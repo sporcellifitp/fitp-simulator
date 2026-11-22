@@ -16,7 +16,7 @@ import { nextPartnerMode, partnerButton, partnerModeFromUrl, readPartnerMode, wr
 // E il formato in fiera (B18: punto decisivo e servizio come nel tie-break, natpf_fair_format.js): dal B20 tre valori,
 // «No · Solo stesso schermo · Sì», di base «Solo stesso schermo».
 // E lo «scambio che si scalda» (B20, natpf_hot_rally.js): Sì · No; dal B42 acceso di base, in tutti i modi.
-// E la «Direzione dei colpi» (B36.1, natpf_direction.js): Classica · Nuova; di base Classica, Nuova in lavorazione.
+// E la «Direzione dei colpi» (B36.1 e B36.3, natpf_direction.js): Classica · Nuova; di base Classica.
 // E gli «Assi del giroscopio» (B74, natpf_gyro_axes.js): Corretti · Come prima; dal B77 di base Corretti.
 // E le due opzioni dello stesso schermo del B25 (natpf_duo_rules.js), spente di base: «Lancio automatico» (No · 30 s) e
 // «Stesso schermo: campo aperto» (No · Sì).
@@ -31,7 +31,7 @@ import { nextPartnerMode, partnerButton, partnerModeFromUrl, readPartnerMode, wr
 import { readAimLevel, writeAimLevel, aimLevelLabel, aimLevelButton, nextAimLevel } from './natpf_aim_level.js';
 import { readFairMode, writeFairMode, nextFairMode, fairForcedByUrl } from './natpf_fair_format.js';
 import { readHotRally, writeHotRally, hotButton, hotToast } from './natpf_hot_rally.js';
-// B36.1: «Direzione dei colpi: Classica · Nuova» (natpf_direction.js), di base «Classica»; «Nuova» in lavorazione
+// B36.1: «Direzione dei colpi: Classica · Nuova» (natpf_direction.js), di base «Classica» (B36.3: «Nuova» non è più «in lavorazione»)
 import { readDirModel, writeDirModel, nextDirModel, dirButton, dirToast } from './natpf_direction.js';
 // B74: «Assi del giroscopio: Corretti · Come prima» (natpf_gyro_axes.js); dal B77 di base «Corretti»
 import { readAxesMode, writeAxesMode, nextAxesMode, axesButton, axesToast, axesHighlighted } from './natpf_gyro_axes.js';

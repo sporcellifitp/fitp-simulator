@@ -1,7 +1,9 @@
 // B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md): proprietà della regola nuova della direzione («Nuova»,
 // solo telefoni con la forma del colpo). Peso del tempo 0,3, niente spinta naturale, punto neutro al centro, ritmo fuori
-// dalla direzione (resta il ritardo abituale), scarto della cima nullo → piatto 0; curva della cima, bordi, aria e
-// profondità come oggi.
+// dalla direzione (resta il ritardo abituale); curva della cima, bordi, aria e profondità come oggi.
+// B36.3 (B77, docs/b77/direzione-b36-3.md): tutto questo vale con la cima CREDIBILE (scarto fino a 45°: intent.faceCred 1,
+// come lo manda il telefono). Con la cima non credibile (oltre 60°, o scarto nullo: prima «piatto 0 con la regola nuova») la
+// palla è quella di «Classica»; in mezzo una miscela: le prove sono in natpf-b36-3-credibilita.test.mjs.
 //   - monotonia: più si gira la cima, più la palla va da quella parte, fino alla mira piena dello staff (17/20/23°), a ogni
 //     tempo dentro la finestra, da ogni posizione, a ogni livello, sul bersaglio del motore e sul rimbalzo vero;
 //   - specchio: dritto e rovescio, destro e mancino, P1 e P2 danno la stessa palla allo specchio;
@@ -11,22 +13,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { strokeOutcome, OUTCOME, assistOf, RHYTHM } from '../src/natpf/natpf_stroke_outcome.js';
-import { faceAimFromDev, AIM_FULL } from '../src/natpf/natpf_stroke_intent.js';
+import { faceAimFromDev, faceCredFromDev, AIM_FULL } from '../src/natpf/natpf_stroke_intent.js';
 import { skillLevel } from '../src/natpf/natpf_skill.js';
 import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { DIRECTION, zoneOf, devOfFace } from '../src/natpf/natpf_direction.js';
 
 const LIVELLI = ['casual', 'pro', 'leggenda', '1v1'];
-// esito della regola nuova per un colpo del telefono con lo scarto della cima dev (gradi), mira piena full, tempo timing (s)
-const esito = ({ dev = 0, full = 17, timing = 0, contact = 1, hitX = .6, level = 'pro', dir = 'nuova', face = faceAimFromDev(dev, full), ...o } = {}) =>
-  strokeOutcome({ intent: { shot: 'topspin', power: .5, depth: .5, rise: .3, face, conf: 1 }, timing, lateSpan: .08, ballVz: 18, contact, hitX, hitZ: 11, quality: .92, level: skillLevel(level), dir, ...o });
+// esito della regola nuova per un colpo del telefono con lo scarto della cima dev (gradi), mira piena full, tempo timing (s);
+// piatto e credibilità della cima dallo scarto, come li manda il telefono (natpf_stroke_intent.strokeIntent)
+const esito = ({ dev = 0, full = 17, timing = 0, contact = 1, hitX = .6, level = 'pro', dir = 'nuova', face = faceAimFromDev(dev, full), faceCred = +faceCredFromDev(dev).toFixed(3), ...o } = {}) =>
+  strokeOutcome({ intent: { shot: 'topspin', power: .5, depth: .5, rise: .3, face, faceCred, conf: 1 }, timing, lateSpan: .08, ballVz: 18, contact, hitX, hitZ: 11, quality: .92, level: skillLevel(level), dir, ...o });
 
 test('B36.1: monotonia — girando di più la cima la palla va di più da quella parte, fino alla mira piena (17°, 20°, 23°)', () => {
   for (const full of [AIM_FULL.alta, AIM_FULL.media, AIM_FULL.bassa]) for (const level of LIVELLI) for (const contact of [1, -1]) for (const hitX of [-2.4, 0, .6, 2.4]) for (const timing of [-.06, -.03, 0, .04, .08]){
     let prev = null;
     for (let dev = 0; dev <= full + 1e-9; dev += .5){
       const o = esito({ dev, full, timing, contact, hitX, level }), tag = `mira ${full}° ${level} c ${contact} palla ${hitX} tempo ${timing}: ${dev}°`;
-      assert.equal(o.rule, 'nuova', tag);
+      assert.equal(o.rule, 'nuova', tag); assert.equal(o.cred, 1, tag);
       if (prev){
         assert.ok(o.x >= prev.x - 1e-9, `${tag}: ${o.x} dopo ${prev.x}`);
         // oltre la zona morta (3°) la palla si sposta davvero, finché non è tenuta sul bordo (assistenza vicino alla riga)
@@ -38,9 +41,12 @@ test('B36.1: monotonia — girando di più la cima la palla va di più da quella
     const a = esito({ dev: full, full, timing, contact, hitX, level }), b = esito({ dev: -full, full, timing, contact, hitX, level });
     assert.ok(a.x > b.x, `mira ${full}° ${level}: ${b.x} < ${a.x}`);
   }
-  // la curva della cima è quella di oggi: piena dalla mira piena a 45°, poi in calo fino a 60° (niente gradini nuovi)
+  // la curva della cima è quella di oggi: piena dalla mira piena a 45°, poi in calo fino a 60° (niente gradini nuovi).
+  // B36.3: oltre 45° cala anche la credibilità, e a 60° (piatto 0, credibilità 0) la palla è quella di «Classica» con la
+  // cima dritta (un poco incrociata e verso la palla), non più il centro della B36.1
   const at = dev => esito({ dev }).x;
-  assert.equal(at(17), at(30)); assert.equal(at(17), at(45)); assert.ok(at(52) < at(45) && at(60) === at(0));
+  assert.equal(at(17), at(30)); assert.equal(at(17), at(45)); assert.ok(at(52) < at(45) && at(60) < at(52));
+  assert.equal(at(60), esito({ dev: 60, dir: null }).x); assert.equal(at(60), esito({ dev: 0, dir: null }).x); assert.notEqual(at(60), at(0));
 });
 
 test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, punto neutro al centro, ritmo fuori dalla direzione', () => {
@@ -72,10 +78,13 @@ test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, pun
   // … il ritardo abituale (B35a, lag) invece resta: sposta il tempo come oggi
   const lagged = esito({ dev: 8, timing: -.06, rhythmLag: RHYTHM.lagMax });
   assert.ok(lagged.lag > 0 && lagged.x !== esito({ dev: 8, timing: -.06 }).x, 'il ritardo abituale conta ancora');
-  // scarto della cima nullo (centro non imparato, gesto verticale, telefono senza direzione): piatto 0 con la regola nuova
-  assert.equal(faceAimFromDev(null), 0); assert.equal(faceAimFromDev(undefined), 0);
-  const nul = esito({ face: faceAimFromDev(null), timing: .05 });
-  assert.equal(nul.rule, 'nuova'); assert.ok(Math.abs(nul.x) <= DIRECTION.timeWeight*xMax + 1e-3, `aimDev nullo: ${nul.x}`);
+  // scarto della cima nullo (centro non imparato, gesto verticale, telefono senza direzione): piatto 0 e credibilità 0.
+  // B36.3: il colpo resta del modello «Nuova» (rule) ma la palla è quella di «Classica» (prima, con la B36.1, piatto 0 con
+  // la regola nuova: la palla entro 1,1 m dal centro, e allo stand il campo si è chiuso)
+  assert.equal(faceAimFromDev(null), 0); assert.equal(faceAimFromDev(undefined), 0); assert.equal(faceCredFromDev(null), 0);
+  const nul = esito({ dev: null, timing: .05 }), nulC = esito({ dev: null, timing: .05, dir: null });
+  assert.deepEqual([nul.rule, nul.cred], ['nuova', 0]); assert.equal(nul.x, nulC.x, `aimDev nullo: ${nul.x}`);
+  assert.ok(Math.abs(nul.x) > DIRECTION.timeWeight*xMax, 'il tempo con peso pieno porta la palla più in là di 1,1 m');
   // la cima piena dà la mira piena, senza spinta naturale (bordi, profondità e spinta oltre la finestra «come oggi»: prova a
   // parte, qui sotto, a parità di mira e di punto neutro)
   assert.equal(esito({ dev: 17 }).aim, 1);
@@ -92,7 +101,7 @@ test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, pun
 // tempo 0 (aimT 0) e oltre la finestra (aimT ±1); dentro la finestra il tempo dell'esito è arrotondato. Tolleranza: un
 // arrotondamento dell'uscita (toFixed(3): 4 casi su 1782 cambiano di 1 mm)
 test('B36.1: bordi, profondità e spinta oltre la finestra come oggi — stessa mira esatta e stesso punto neutro, stessa palla', () => {
-  const it = F => ({ shot: 'topspin', power: .5, depth: .5, rise: .3, face: Math.sign(F), faceWeight: Math.abs(F), conf: 1 });
+  const it = F => ({ shot: 'topspin', power: .5, depth: .5, rise: .3, face: Math.sign(F), faceWeight: Math.abs(F), faceCred: 1, conf: 1 });
   const UN_MM = 1e-3 + 1e-9;
   let n = 0, ginocchio = 0, fuori = 0, oltre = 0;
   for (const level of LIVELLI) for (const contact of [1, -1]) for (const hitZ of [11, 4]) for (const timing of [-.45, -.3, -.2, 0, .2, .3, .45]) for (let k = -16; k <= 16; k++){
@@ -116,17 +125,18 @@ test('B36.1: bordi, profondità e spinta oltre la finestra come oggi — stessa 
 });
 
 test('B36.1: specchio — dritto e rovescio, destro e mancino danno la stessa palla allo specchio', () => {
-  for (const level of LIVELLI) for (const dev of [-30, -17, -9, 0, 6, 14, 25]) for (const timing of [-.12, -.05, 0, .05, .12]) for (const hitX of [-2, 0, 1.3]){
+  // (B36.3: anche nella fascia 45–60° e oltre, dove la palla va verso quella di «Classica»)
+  for (const level of LIVELLI) for (const dev of [-75, -52, -30, -17, -9, 0, 6, 14, 25, 48, 60]) for (const timing of [-.12, -.05, 0, .05, .12]) for (const hitX of [-2, 0, 1.3]){
     const a = esito({ dev, timing, contact: 1, hitX, level }), b = esito({ dev: -dev, timing, contact: -1, hitX: -hitX, level });
     assert.equal(b.x, -a.x === 0 ? 0 : -a.x, `${level} ${dev}° ${timing} ${hitX}`);
-    for (const k of ['depth', 'clear', 'topspin', 'grade', 't', 'excess', 'q', 'failed', 'netFault', 'assist']) assert.deepEqual(b[k], a[k], `${level} ${dev}° ${timing}: ${k}`);
+    for (const k of ['depth', 'clear', 'topspin', 'grade', 't', 'excess', 'q', 'failed', 'netFault', 'assist', 'cred']) assert.deepEqual(b[k], a[k], `${level} ${dev}° ${timing}: ${k}`);
   }
 });
 
 // colpo del telefono con la forma (natpf.intent come lo manda natpf_phone_racket.natpfSwingToEngine)
 const colpoTel = (dev, { hand = 'right', side = 'forehand', full = 17 } = {}) => ({ source: 'natpf-phone', side, shotType: 'topspin', speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand, aimDev: dev, peak: 800, typical: 780, aimFull: full,
-    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: faceAimFromDev(dev, full), conf: 1 } } });
+    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: faceAimFromDev(dev, full), faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } } });
 // il colpo nel motore: chi colpisce è il P1 (verso −z) o il P2 (verso +z, specchiato); palla a `lat` m dal lato del colpo
 function nelMotore(ev, { who = 'p1', tau = 0, lat = .6, x = 0, dir = 'nuova' } = {}){
   const real = Math.random; Math.random = () => .5;

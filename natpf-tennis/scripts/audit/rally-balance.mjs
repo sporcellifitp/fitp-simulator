@@ -9,7 +9,7 @@ import { createHeadlessEngine, mulberry32, gauss } from './headless-engine.mjs';
 import { skillLevel } from '../../src/natpf/natpf_skill.js';
 import { strokePower } from '../../src/natpf/natpf_stroke_intent.js';
 import { OUTCOME, lateSpanOf, directionSpan, assistOf, neutralX, aimForLanding } from '../../src/natpf/natpf_stroke_outcome.js';
-import { cimaSimulata, contaColpo } from './b36/simulati.mjs';
+import { cimaSimulata, contaColpo, CIMA_STAND } from './b36/simulati.mjs';
 
 // Profili: errore di tempo (s, deviazione standard), mira (quanto cerca il campo aperto e con che dispersione),
 // forza del gesto (velocità del motore base 0,8…1,65) e uso dei colpi speciali.
@@ -53,7 +53,9 @@ function phoneIntent(e, P, rng){
   const contact = e.ball.targetLanding.x >= e.player.pos.x ? 1 : -1;
   let tau = 0, face = 0, aimed = false;
   // B36.1: con la direzione «Nuova» della partita (e.natpfDirModel) chi mira usa l'inversa della regola nuova
-  const nuova = e.natpfDirModel === 'nuova';
+  // B36.3, «cima come allo stand» (P.stessoGesto): chi gioca non sa quale regola è accesa e fa lo stesso gesto con tutte,
+  // quello di sempre (mira con il tempo e con il piatto, l'inversa della regola di «Classica»)
+  const nuova = e.natpfDirModel === 'nuova' && !P.stessoGesto;
   if (rng() < P.intent){
     aimed = true;
     // punto voluto sul lato libero (dal 70% della mira piena alla mira piena), come mira attorno al punto neutro, che
@@ -74,8 +76,10 @@ function phoneIntent(e, P, rng){
   const special = rng() < (P.specials || 0);
   const shot = special ? (e.opponent.pos.z > -9 ? 'lob' : 'slice') : 'topspin';
   // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena (b36/simulati.mjs)
-  const cima = cimaSimulata(P, face, aimed, gauss(rng));
-  const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise: shot === 'lob' ? .8 : shot === 'slice' ? -.4 : .3, face: cima.face };
+  // B36.3: la credibilità della cima dallo stesso scarto (intent.faceCred, come la manda il telefono); con la «cima come
+  // allo stand» (P.cimaErr gradi) lo scarto letto ha in più l'errore di lettura dello stand (un sorteggio in più, solo allora)
+  const cima = cimaSimulata(P, face, aimed, gauss(rng), P.cimaErr ? { errore: gauss(rng)*P.cimaErr } : undefined);
+  const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise: shot === 'lob' ? .8 : shot === 'slice' ? -.4 : .3, face: cima.face, faceCred: cima.faceCred };
   // error > 0 = in ritardo (come negli altri profili): per anticipare di tau si colpisce tau secondi prima dello sweet spot
   return { error: -tau + gauss(rng)*P.timingSd + (-.1 - IDEAL_R)/18, sent: false, after: P.afterBounce ? P.afterBounce - tau + gauss(rng)*(P.afterBounceSd || 0) : null,
     swing: { source: 'audit', side: contact > 0 ? 'forehand' : 'backhand', shotType: shot, speed: .8 + power*.85, dirX: 0,
@@ -90,8 +94,11 @@ function phoneIntent(e, P, rng){
 // cap: colpi oltre i quali lo scambio si chiude d'ufficio («scambio infinito»; di base RALLY_CAP; B42: scripts/audit/b42/scambi-lunghi.mjs usa 150)
 // dir (B36.1): direzione dei colpi della partita ('classica' | 'nuova'; engine.natpfDirRule); di base quella salvata, cioè
 // «Classica» nei banchi (senza localStorage)
-export function simulate({ profile = 'medio', difficulty = 'casual', points = 200, seed = 7, maxSeconds = 4000, onStep = null, setup = null, serve = null, cap = RALLY_CAP, dir = null } = {}){
-  const P = typeof profile === 'string' ? PROFILES[profile] : profile;
+// cima (B36.3): 'stand' = «cima come allo stand» per i profili del telefono (b36/simulati.CIMA_STAND: errore di lettura dello
+// scarto con deviazione 71,2°; stesso gesto con tutte le regole). Di base niente (o NATPF_CIMA=stand per i banchi che non
+// hanno la scelta, come audit:legend): i sorteggi e le partite di sempre
+export function simulate({ profile = 'medio', difficulty = 'casual', points = 200, seed = 7, maxSeconds = 4000, onStep = null, setup = null, serve = null, cap = RALLY_CAP, dir = null, cima = process.env.NATPF_CIMA || null } = {}){
+  const P0 = typeof profile === 'string' ? PROFILES[profile] : profile, P = cima === 'stand' && P0.swing ? { ...P0, cimaErr: CIMA_STAND.sd, stessoGesto: true } : P0;
   const rng = mulberry32(seed), engineRng = mulberry32(seed*7919 + 13);
   const realRandom = Math.random; Math.random = engineRng;
   const out = { profile: typeof profile === 'string' ? profile : 'custom', difficulty, points: 0, won: 0, rallies: [], reasons: {}, capped: 0, whiffs: 0, grades: {}, landings: [], cpu: [],
@@ -172,6 +179,8 @@ export function simulate({ profile = 'medio', difficulty = 'casual', points = 20
       if (pending && pending.res == null && e.ball.lastHitter === 'opponent'){ pending.res = 'ripresa'; pending.hitZ = +Math.abs(e.opponent.pos.z).toFixed(2); pending.run = +Math.abs(e.opponent.pos.x - pending.cpuX).toFixed(2); }
       if (pending && pending.res === 'ripresa' && e.ball.lastHitter === 'player') pending = null;
       if (lr && lr !== lastSeenRacket && lr.who === 'player'){ lastSeenRacket = lr; const k = lr.out?.shot || '?'; K.shots[k] = (K.shots[k] || 0) + 1; if (lr.volley) K.volleys++; if (lr.out?.failed) K.failed++; contaColpo(lr.out, out.direzione);
+        // B36.3, «cima come allo stand»: lo scarto della cima letto in ogni colpo del telefono (per controllare la distribuzione)
+        if (P.cimaErr && !lr.intent?.derived && Number.isFinite(intent?.swing?.natpf?.aimDev)) (out.direzione.scarti ||= []).push(intent.swing.natpf.aimDev);
         out.shots.push(pending = { x: +e.ball.targetLanding.x.toFixed(2), z: +e.ball.targetLanding.z.toFixed(2), cpuX: +e.opponent.pos.x.toFixed(2), cpuZ: +e.opponent.pos.z.toFixed(2), res: null });
         out.moves.push({ contactX: +e.player.pos.x.toFixed(2), contactZ: +e.player.pos.z.toFixed(2), targetX: +e.player.targetPos.x.toFixed(2), targetZ: +e.player.targetPos.z.toFixed(2), volley: !!lr.volley, landingX: +e.ball.targetLanding.x.toFixed(2), landingZ: +e.ball.targetLanding.z.toFixed(2) }); }
       const pl = e.natpfPlan;

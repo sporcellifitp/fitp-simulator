@@ -16,7 +16,8 @@
 import { ARC, flightForClear, swingGrade, timingUnits } from './natpf_skill.js';
 import { netOff } from './natpf_net_play.js'; // B31: regole del gioco a rete (spente solo nelle prove di confronto)
 // B36.1: regola nuova della direzione («la cima comanda», solo con l'opzione dello staff «Nuova» e i telefoni con la forma)
-import { newRuleFor, DIRECTION } from './natpf_direction.js';
+// B36.3: credibilità della cima (credOf): con la cima non credibile la palla di «Classica»
+import { newRuleFor, DIRECTION, credOf } from './natpf_direction.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -309,6 +310,9 @@ export const aimForLanding = (x, x0, xMax = OUTCOME.xMax) => (x - x0)/Math.max(.
 // 'nuova' e intenzione dal telefono con la forma (non ricostruita), schiacciata esclusa: la cima comanda (mira = piatto −
 // c · 0,3 · tempo, tempo vero meno il solo ritardo abituale, niente spinta naturale, punto neutro al centro) e l'esito ha
 // rule: 'nuova'. Altrimenti (null, 'classica', intenzione ricostruita, schiacciata) l'esito di sempre, identico
+// B36.3 (docs/b77/direzione-b36-3.md): con la regola nuova la cima comanda quanto è credibile (intent.faceCred, 0…1: 1 fino a
+// 45° di scarto, 0 da 60° o se lo scarto manca; senza il campo 0). Con la cima non credibile la palla è quella di
+// «Classica» per lo stesso colpo; l'esito porta cred (0…1) accanto a rule: 'nuova'
 export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz = null, contact = 1, hitX = 0, hitZ = null, quality = 1, touch = quality, pressure = 1, hotPress = 1, rhythm = 0, rhythmLag = 0, contactY = 1, volley = false, net = false, shortBall = false, level = {}, dir = null } = {}){
   const O = OUTCOME;
   let shot = String(intent.shot || 'topspin').toUpperCase();
@@ -361,11 +365,20 @@ export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz
   // tempo rispetto al proprio ritmo (B35a: la parte del ritmo in ritardo che è diventata un ritardo è già tolta in te)
   // B36.1, regola nuova («la cima comanda»): il ritmo esce dalla direzione (resta il ritardo abituale, già tolto in te), il
   // tempo pesa DIRECTION.timeWeight (0,3) invece del piatto intero, niente spinta naturale e punto neutro al centro
-  const nuova = newRuleFor(dir, intent, shot), DR = DIRECTION;
-  const aimT = nuova ? clamp(te, -1, 1) : clamp(te - rRest, -1, 1);
-  const aim = nuova ? -c*DR.natural*(1 - Math.abs(aimT)) - c*aimT*DR.timeWeight + clamp(finite(intent.face), -1, 1)*finite(intent.faceWeight, O.faceAim)
-    : -c*O.natural*(1 - Math.abs(aimT)) - c*aimT*finite(AS.timingAim, O.timingAim) + clamp(finite(intent.face), -1, 1)*finite(intent.faceWeight, O.faceAim);
-  const x0 = nuova ? (DR.follow ? clamp(finite(hitX), -xMax, xMax)*DR.follow : 0) : neutralX(hitX, xMax), raw = landingFromAim(aim, x0, xMax) - c*Math.sign(te)*excess*finite(AS.pushOut, O.pushOut) + (controlled ? seedUnit(seed, 0)*O.netSpread.x*spread : 0);
+  // B36.3 (docs/b77/direzione-b36-3.md): credibilità della cima cred (0…1, natpf_direction.credOf: dal campo faceCred
+  // dell'intenzione). Con cred 1 la regola nuova qui sopra (la B36.1, identica); con cred 0 (scarto della cima oltre 60° o
+  // che manca) la palla di «Classica» per lo stesso colpo; in mezzo il punto d'atterraggio è la miscela dei due, prima della
+  // spinta oltre la finestra e dei bordi (uguali per le due regole): continuo e sempre tra i due. Mira e punto neutro
+  // dell'esito (registro, diagnostica) sono mescolati allo stesso modo. Agli estremi niente conti: i numeri esatti
+  const nuova = newRuleFor(dir, intent, shot), DR = DIRECTION, cred = nuova ? credOf(intent) : 0;
+  const face = clamp(finite(intent.face), -1, 1)*finite(intent.faceWeight, O.faceAim);
+  // regola di sempre («Classica», e la parte non credibile di «Nuova»)
+  const aimTC = clamp(te - rRest, -1, 1), aimC = -c*O.natural*(1 - Math.abs(aimTC)) - c*aimTC*finite(AS.timingAim, O.timingAim) + face, x0C = neutralX(hitX, xMax);
+  // regola nuova (la parte credibile di «Nuova»)
+  const aimTN = clamp(te, -1, 1), aimN = -c*DR.natural*(1 - Math.abs(aimTN)) - c*aimTN*DR.timeWeight + face, x0N = DR.follow ? clamp(finite(hitX), -xMax, xMax)*DR.follow : 0;
+  const mix = (n, k) => (!nuova || cred <= 0 ? k : cred >= 1 ? n : cred*n + (1 - cred)*k);
+  const aim = mix(aimN, aimC), x0 = mix(x0N, x0C), land = mix(landingFromAim(aimN, x0N, xMax), landingFromAim(aimC, x0C, xMax));
+  const raw = land - c*Math.sign(te)*excess*finite(AS.pushOut, O.pushOut) + (controlled ? seedUnit(seed, 0)*O.netSpread.x*spread : 0);
   const xa = raw + (Math.sign(raw)*softEdge(Math.abs(raw), O.sideKnee*k, O.sideEdge*k) - raw)*sideHold;
   const x = Math.abs(xa) <= O.sideLine ? xa : Math.sign(xa)*(O.sideLine + softEdge(Math.abs(xa) - O.sideLine, O.outKnee, O.outMax));
   // profondità: voluta (forza e ampiezza dello swing), meno per la qualità che manca e il tempo oltre la finestra
@@ -438,7 +451,9 @@ export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz
     dropQ: DC ? DC.c : null, dropLack: DC ? DC.lack : 0, dropWhy: DC ? DC.why : null, dropLong: !!DC && !DC.net && DC.lack >= O.drop.longAt,
     // B36.1: colpo giocato con la regola nuova della direzione (natpf_direction.usedNewRule; campo nr del registro). Con la
     // regola di oggi il campo non c'è: l'esito resta identico a prima
-    ...(nuova ? { rule: 'nuova' } : {}) };
+    // B36.3: cred, credibilità della cima del colpo (0 = palla di «Classica» … 1 = regola nuova piena; campo cr del
+    // registro), solo nei colpi del modello «Nuova» (anche con cred 0 rule resta 'nuova': il registro li conta)
+    ...(nuova ? { rule: 'nuova', cred: +cred.toFixed(3) } : {}) };
 }
 
 // Colpo super potente (richiesta del 29/10: «se rilevi una forte accelerazione o un forte gesto del braccio, un colpo

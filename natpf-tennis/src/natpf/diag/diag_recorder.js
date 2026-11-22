@@ -279,6 +279,8 @@ export class DiagRecorder {
         mano: L.hand || null, fonte: L.source || null, ...(Number.isFinite(L.aimFull) ? { miraPiena: L.aimFull } : {}),
         // B36.1: colpo con la regola nuova della direzione («la cima comanda»: solo con «Nuova» e il telefono con la forma)
         ...(usedNewRule(O) ? { regola: 'nuova' } : {}),
+        // B36.3: credibilità della cima del colpo con la regola nuova (0 = la palla di «Classica» … 1 = regola nuova piena)
+        ...(usedNewRule(O) && Number.isFinite(O.cred) ? { credibilita: O.cred } : {}),
         ...(R.ui?.training?.active || R.ui?.trial?.active ? { allenamento: true } : {}), ...(R.ui?.trial?.active ? { prova: true } : {}), ...(R.ui?.events?.active ? { minigioco: true } : {}) });
       return out;
     });
@@ -290,7 +292,7 @@ export class DiagRecorder {
       R.lastMatch = { n: R.matchN, modo: R.ui?.lobby?.mode || null, difficolta: E.matchConfig?.difficulty || null, formato: E.matchFormat?.id || null,
         '1v1': !!(E.versus?.active || E.isMultiplayer), mano: R.ui?.hand?.hand || E.natpfPhone?.hand || null, mano2: E.natpfPhone2?.hand || null,
         mira: readAimLevel(), miraPiena: aimFullNow(), ruolo: E.playerRole || 'p1',   // ruolo: B18, chi gioca qui (misure del rimbalzo)
-        direzione: dirModelOf(E),   // B36.1: direzione dei colpi della partita («classica» di base, «nuova» in lavorazione)
+        direzione: dirModelOf(E),   // B36.1: direzione dei colpi della partita («classica» di base, «nuova» dal pannello dello stand)
         // B18: formato in fiera (punto decisivo e servizio come nel tie-break) e game per vincere dopo la sua regola
         formatoFiera: !!E.score?.fair, gameDaVincere: E.matchConfig?.gamesToWin ?? null,
         // B18.2 gruppo 3 (revisione): segnale del momento giusto acceso in questa partita (per confrontare la quota di
