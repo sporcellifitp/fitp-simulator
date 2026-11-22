@@ -84,6 +84,28 @@ public class NuovoAbbinamentoTest {
     assertTrue("tre pressioni vere", t.premuto(5_600));
   }
 
+  /** Revisione: il pulsante giallo solo negli avvisi del collegamento, mai in «Non riesco a fissare l'app». */
+  @Test public void pulsanteSoloNegliAvvisiDelCollegamento() {
+    assertTrue(NuovoAbbinamento.Avviso.RETE.conPulsante());
+    assertTrue(NuovoAbbinamento.Avviso.HTTP.conPulsante());
+    assertTrue(NuovoAbbinamento.Avviso.CERTIFICATO.conPulsante());
+    assertFalse("«Non riesco a fissare l'app» può stare sopra la partita", NuovoAbbinamento.Avviso.FISSA_APP.conPulsante());
+    assertEquals("quattro avvisi: uno nuovo va deciso qui", 4, NuovoAbbinamento.Avviso.values().length);
+    for (NuovoAbbinamento.Avviso a : NuovoAbbinamento.Avviso.values()) {
+      assertFalse(a + " con la pagina aperta (qualcuno può giocare): mai il pulsante", NuovoAbbinamento.pulsanteVisibile(a, false));
+      assertEquals(a + " con la pagina fallita", a.conPulsante(), NuovoAbbinamento.pulsanteVisibile(a, true));
+    }
+    assertFalse(NuovoAbbinamento.pulsanteVisibile(null, true));
+  }
+
+  /** Revisione: tornando in primo piano «Fissa app» solo con la pagina aperta e arrivata (non sull'avviso d'errore). */
+  @Test public void alRitornoSiFissaSoloConLaPaginaArrivata() {
+    assertTrue("pagina aperta e arrivata: lo staff aveva tolto «Fissa app», si rifissa", NuovoAbbinamento.fissaAlRitorno(true, true));
+    assertFalse("pagina visibile ma il PC non ha ancora risposto (avvio, dopo il QR, riprova)", NuovoAbbinamento.fissaAlRitorno(true, false));
+    assertFalse("pagina fallita o schermata d'avvio", NuovoAbbinamento.fissaAlRitorno(false, false));
+    assertFalse(NuovoAbbinamento.fissaAlRitorno(false, true));
+  }
+
   /** La scorciatoia dell'icona porta l'azione che l'app aspetta, al pacchetto e all'attività giusti. */
   @Test public void scorciatoiaDichiarataNelManifest() throws Exception {
     Document sc = xml("src/main/res/xml/shortcuts.xml");

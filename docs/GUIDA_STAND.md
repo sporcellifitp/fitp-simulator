@@ -572,8 +572,8 @@ Schermo → il monitor.
 - **Certificato** sui telefoni, una volta per telefono: «Collega il telefono» → «Prima volta su questo telefono» → il
   telefono inquadra il QR e installa il certificato. **Tastiera:** Alt → Rete → «Indirizzi e certificato per i
   telefoni…».
-- Se il PC cambia rete o indirizzo, i telefoni rifanno il QR e il telecomando l'abbinamento. Consiglio: nel router dai al
-  PC un indirizzo fisso.
+- Se il PC cambia rete o indirizzo, i telefoni rifanno il QR (con l'app NATPF Racchetta: «Nuovo abbinamento», 8.9) e il
+  telecomando l'abbinamento. Consiglio: nel router dai al PC un indirizzo fisso.
 
 ### 7.5 Porta occupata
 
@@ -731,6 +731,11 @@ il **solo mouse**.
    «Inquadra il QR con il telefono dello stand».
 4. Prendi il **primo telefono**: apri la fotocamera, inquadra il QR e tocca il link. Sul telefono compare un **numero di
    tre cifre**, grande; nella scheda «Un telefono chiede il posto · numero 482» e lo stesso numero, grande.
+   **Con l'app NATPF Racchetta** (8.9): apri l'app → «Inquadra il QR del PC» e inquadra questo QR. Non usare la
+   fotocamera: da Android 12 il link si apre in Chrome, fuori dall'app, e l'app resta sul collegamento vecchio. Se l'app
+   riapre un collegamento vecchio: con l'app aperta, tre volte «volume giù» (schermo acceso, entro un secondo e mezzo);
+   con l'app chiusa, tieni premuta l'icona → «Nuovo abbinamento»; se scrive in alto «Non raggiungo il PC dello stand…»,
+   il pulsante giallo «Nuovo abbinamento» lì sotto.
 5. Se i due numeri sono uguali clicca **«Conferma»** con il mouse (dal telecomando dello staff non si può); se sono
    diversi clicca **«Rifiuta»**. Un avviso dice «Telefono 1 abbinato: ora sul telefono «Attiva i sensori»».
 6. Sul telefono tocca **«Attiva i sensori»** (su iPhone poi «Consenti»). La scheda diventa verde: **«Telefono 1 pronto ✓
@@ -742,8 +747,8 @@ il **solo mouse**.
    «1 ✓ · 2 ✓ ›». Clicca **«Chiudi»**. Al posto del menu c'è la **pagina della fiera** («Chi gioca?»).
 
 Dal giorno dopo niente QR: il programma riparte in modalità fiera e i telefoni si ricollegano da soli. Sul telefono basta
-riaprire la pagina (la scheda del browser rimasta aperta; conviene aggiungerla alla schermata Home) e, se lo chiede,
-toccare «Attiva i sensori».
+riaprire la pagina (la scheda del browser rimasta aperta; conviene aggiungerla alla schermata Home; con l'app NATPF
+Racchetta basta aprirla) e, se lo chiede, toccare «Attiva i sensori».
 
 **Riaprire il pannello con la modalità fiera accesa.** Il titolo grande del menu non c'è più: tasto destro → «Pannello
 dello stand» (programma), oppure tieni premuto 3 secondi il marchio **«NATPF Simulator» in alto a sinistra** della pagina
@@ -790,7 +795,8 @@ la mano e il livello di chi c'era, e chi arrivava dopo giocava con il nome di pr
   carica»; nel foglio la scheda di quel telefono ha il bordo arancione e dice «Batteria 15% · bassa: mettilo in carica».
   Durante la partita e sulla fine partita l'avviso non c'è (copriva il gioco). Sparisce appena il telefono è in carica.
 - **Telefono rotto o perso**: pannello → «Telefoni dello stand» → nella sua scheda **«Abbina un altro telefono»** e poi
-  come ai passi 3–6 (il telefono di prima non vale più appena confermi quello nuovo), oppure **«Scollega»** (due clic:
+  come ai passi 3–6 (con l'app: passo 4; se il telefono aveva già l'app abbinata, prima «Nuovo abbinamento», 8.9; il
+  telefono di prima non vale più appena confermi quello nuovo), oppure **«Scollega»** (due clic:
   «Sicuro? Clicca ancora»; (B41.3) dal telecomando dello staff due OK). Un telefono nuovo che **non ha mai fatto da
   racchetta su questo PC** vuole prima il **certificato** (capitolo 6.1, passo 1): nel programma tasto destro → «Rete per
   i telefoni» → «Indirizzi e certificato per i telefoni…». La finestra mostra l'indirizzo da aprire sul telefono. Per usare
@@ -799,7 +805,9 @@ la mano e il livello di chi c'era, e chi arrivava dopo giocava con il nome di pr
 - **Classifica a schermo intero durante una partita**. In modalità fiera, confermare «Classifica · A schermo intero»
   termina la partita e azzera il visitatore prima di aprire la classifica.
 - **Il PC ha cambiato rete o indirizzo** (nel programma i telefoni usano l'indirizzo del PC): i telefoni dello stand vanno
-  abbinati di nuovo, un minuto a telefono. Consiglio: indirizzo fisso per il PC nel router dello stand.
+  abbinati di nuovo, un minuto a telefono. Con l'app: il telefono scrive «Non raggiungo il PC dello stand…»; tocca il
+  pulsante giallo «Nuovo abbinamento», poi inquadra il QR di «Abbina» (passo 4). Consiglio: indirizzo fisso per il PC nel
+  router dello stand.
 - **Spegnere la modalità**: pannello → «Modalità fiera · Sì» → diventa «No». Torna il menu di sempre (allenamento,
   minigiochi, sfida tra due computer, webcam, Opzioni) e i telefoni tornano racchette con il QR; (B41.3) «Con cosa giochi»
   e «Calibrazione» tornano come erano prima della fiera (lo dice l'avviso). Riaccesa, i telefoni già
@@ -916,9 +924,11 @@ l'ultimo collegamento. Il blocco dei tocchi in partita (8.6) resta.
   l'app.
 - **Abbinare di nuovo (QR nuovo) senza cancellare i dati dell'app** (B76, app 1.0.6 o più nuova). Tieni premuta l'icona
   di «NATPF Racchetta» → **«Nuovo abbinamento»**: l'app si apre su «Inquadra il QR del PC» e non riapre più il
-  collegamento vecchio. Se l'app è aperta e fissata, l'icona non si raggiunge: prima togli «Fissa app» (gesto qui sotto).
-  Se l'app scrive in alto che non raggiunge il PC, basta il pulsante giallo **«Nuovo abbinamento»** dell'avviso (lì
-  «Riapri l'ultimo collegamento» resta, se il PC torna).
+  collegamento vecchio. Se l'app è aperta e fissata, l'icona non si raggiunge: usa i tre «volume giù» (qui sotto) oppure
+  togli prima «Fissa app» (gesto qui sotto). Se l'app scrive in alto che non raggiunge il PC, basta il pulsante giallo
+  **«Nuovo abbinamento»** dell'avviso (lì «Riapri l'ultimo collegamento» resta, se il PC torna). Non trascinare
+  «Nuovo abbinamento» sulla schermata Home: con l'app non fissata chi gioca potrebbe toccarlo e il telefono perderebbe
+  l'abbinamento.
 - **Uscire o abbinare di nuovo (staff).** Tre pressioni di fila di «volume giù», con lo schermo acceso, entro un secondo e
   mezzo, portano alla schermata dell'app («Inquadra il QR del PC» o «Riapri l'ultimo collegamento»). Per uscire del tutto:
   il gesto di Android per togliere «Fissa app» (di solito Indietro e Panoramica tenuti insieme) e, se attivo, il PIN.

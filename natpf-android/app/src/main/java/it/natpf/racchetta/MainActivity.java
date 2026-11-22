@@ -116,6 +116,12 @@ public class MainActivity extends Activity {
   private String lastError;
   /** La pagina principale non è arrivata (rete, HTTP, certificato): niente «Fissa app» e l'avviso resta. */
   private boolean pageFailed;
+  /**
+   * Revisione della B76: la pagina della racchetta è arrivata davvero (onPageFinished sulla strada buona) dopo l'ultimo
+   * caricamento. pageFailed vale false anche prima che il PC risponda (avvio con l'indirizzo salvato, dopo il QR, a ogni
+   * riprova): tornando in primo piano l'app si fissa solo con la pagina arrivata (NuovoAbbinamento.fissaAlRitorno).
+   */
+  private boolean paginaArrivata;
   /** Tre «volume giù» di fila: schermata dello staff (B76: contati in dispatchKeyEvent). */
   private final NuovoAbbinamento.TreTasti treTasti = new NuovoAbbinamento.TreTasti();
   /** Il «volume giù» che ha aperto la schermata dello staff: anche il suo rilascio resta all'app. */
@@ -241,6 +247,7 @@ public class MainActivity extends Activity {
     // un crash della pagina e «Fissa app» non partono più; «Riapri l'ultimo collegamento» riprende l'indirizzo salvato
     current = null;
     pageFailed = false;
+    paginaArrivata = false;
     chiudiPagina();
     nascondiAvviso();
     // (dopo la pagina chiusa: non può più riaccenderli)
@@ -316,6 +323,7 @@ public class MainActivity extends Activity {
 
   private void openPage(String url) {
     current = url;
+    paginaArrivata = false;
     nascondiAvviso();
     prefs.edit().putString(KEY_URL, url).apply();
     if (startScroll != null) startScroll.setVisibility(View.GONE);
@@ -359,7 +367,7 @@ public class MainActivity extends Activity {
       // (B71, revisione: quello che diceva la pagina di prima su «in uso» non vale per la pagina nuova)
       @Override public void onPageStarted(WebView view, String url, Bitmap favicon) {
         if (view != web) return;
-        pageFailed = false; sensori.ferma(); risveglio.azzera();
+        pageFailed = false; paginaArrivata = false; sensori.ferma(); risveglio.azzera();
       }
       @Override public void onPageFinished(WebView view, String url) {
         // dopo un errore arriva anche la fine del caricamento (della pagina d'errore): l'avviso resta e l'app NON si
@@ -367,22 +375,26 @@ public class MainActivity extends Activity {
         if (view != web || current == null || pageFailed) return;
         view.evaluateJavascript(ORIENTATION_SHIM, null);
         if (banner.getVisibility() == View.VISIBLE && banner.getTag() == null) banner.setVisibility(View.GONE);
+        paginaArrivata = true;
         pin();
       }
-      // B76: negli avvisi del collegamento c'è il pulsante «Nuovo abbinamento» (showBanner con collegamento = true)
+      // B76: negli avvisi del collegamento c'è il pulsante «Nuovo abbinamento» (NuovoAbbinamento.Avviso: RETE, HTTP,
+      // CERTIFICATO; mai in FISSA_APP)
       @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
         if (view != web || current == null || !req.isForMainFrame()) return;
         pageFailed = true;
+        paginaArrivata = false;
         lastError = "rete: " + err.getDescription();
-        showBanner("Non raggiungo il PC dello stand (" + err.getDescription() + "). Riprovo da solo…", true);
+        showBanner("Non raggiungo il PC dello stand (" + err.getDescription() + "). Riprovo da solo…", NuovoAbbinamento.Avviso.RETE);
         ui.removeCallbacks(retry);
         ui.postDelayed(retry, RETRY_MS);
       }
       @Override public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse res) {
         if (view != web || current == null || !req.isForMainFrame()) return;
         pageFailed = true;
+        paginaArrivata = false;
         lastError = "pagina: HTTP " + res.getStatusCode();
-        showBanner("Il PC dello stand risponde con un errore (HTTP " + res.getStatusCode() + "). Riprovo da solo…", true);
+        showBanner("Il PC dello stand risponde con un errore (HTTP " + res.getStatusCode() + "). Riprovo da solo…", NuovoAbbinamento.Avviso.HTTP);
         ui.removeCallbacks(retry);
         ui.postDelayed(retry, RETRY_MS);
       }
@@ -396,14 +408,17 @@ public class MainActivity extends Activity {
         handler.cancel();
         if (view != web || current == null) return;
         pageFailed = true;
+        paginaArrivata = false;
         lastError = "certificato: errore " + error.getPrimaryError() + " su " + error.getUrl();
         showBanner("Il certificato del PC non è valido per questo indirizzo (errore " + error.getPrimaryError()
-            + "). Controlla l'ora del telefono e del PC, poi tocca «Nuovo abbinamento» e inquadra di nuovo il QR.", true);
+            + "). Controlla l'ora del telefono e del PC, poi tocca «Nuovo abbinamento» e inquadra di nuovo il QR.",
+            NuovoAbbinamento.Avviso.CERTIFICATO);
         banner.setTag("ssl");
       }
       @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
         if (view != web) return true;     // (B76: WebView già chiusa dalla schermata d'avvio)
         // la pagina si è chiusa (memoria, errore): si rifà la WebView e si riapre il collegamento
+        paginaArrivata = false;
         root.removeView(web);
         web.destroy();
         web = null;
@@ -426,11 +441,14 @@ public class MainActivity extends Activity {
     root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
   }
 
-  /** Avviso in alto; collegamento = true (la pagina del PC non si apre: rete, HTTP, certificato) con «Nuovo abbinamento». */
-  private void showBanner(String msg, boolean collegamento) {
+  /**
+   * Avviso in alto. Il pulsante «Nuovo abbinamento» solo negli avvisi del collegamento (rete, HTTP, certificato) e con la
+   * pagina della racchetta fallita: NuovoAbbinamento.pulsanteVisibile (revisione della B76, provata con JUnit).
+   */
+  private void showBanner(String msg, NuovoAbbinamento.Avviso a) {
     banner.setTag(null);                 // (chi vuole tenerlo dopo la pagina arrivata lo rimette: «ssl», «pin»)
     bannerText.setText(msg);
-    bannerNuovo.setVisibility(collegamento ? View.VISIBLE : View.GONE);
+    bannerNuovo.setVisibility(NuovoAbbinamento.pulsanteVisibile(a, pageFailed) ? View.VISIBLE : View.GONE);
     banner.setVisibility(View.VISIBLE);
     banner.bringToFront();
   }
@@ -589,7 +607,9 @@ public class MainActivity extends Activity {
       // senza amministratore del telefono è «Fissa app»: Android può chiedere una conferma
       startLockTask();
     } catch (RuntimeException e) {
-      showBanner("Non riesco a fissare l'app: attiva «Fissa app» nelle impostazioni di Android (guida dello stand, 8.9).", false);
+      // (può comparire sopra la partita: mai il pulsante «Nuovo abbinamento»)
+      showBanner("Non riesco a fissare l'app: attiva «Fissa app» nelle impostazioni di Android (guida dello stand, 8.9).",
+          NuovoAbbinamento.Avviso.FISSA_APP);
       banner.setTag("pin");
     }
   }
@@ -606,7 +626,10 @@ public class MainActivity extends Activity {
       }
     }
     if (wifiLock != null) wifiLock.acquire();
-    if (web != null) { web.onResume(); if (current != null && web.getVisibility() == View.VISIBLE) pin(); }
+    // Revisione della B76: si rifissa solo con la pagina della racchetta arrivata (lo staff aveva tolto «Fissa app» a pagina
+    // aperta). Prima bastava la pagina visibile: all'avvio, dopo il QR, durante le riprove e con l'avviso d'errore Android
+    // chiedeva «Fissare l'app?» e con un Sì l'app restava fissata su una pagina d'errore (icona e scorciatoia irraggiungibili)
+    if (web != null) { web.onResume(); if (NuovoAbbinamento.fissaAlRitorno(paginaAperta(), paginaArrivata)) pin(); }
     // B71: sensori dell'app di nuovo accesi (se la pagina li voleva); lo schermo è acceso, il wake lock non serve più
     sensori.primoPiano();
     ui.removeCallbacks(riaccendi);

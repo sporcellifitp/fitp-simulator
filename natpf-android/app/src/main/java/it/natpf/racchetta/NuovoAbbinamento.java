@@ -12,7 +12,9 @@ package it.natpf.racchetta;
  *    certificato), che c'è solo quando la pagina della racchetta non si apre. L'ultimo collegamento resta («Riapri l'ultimo
  *    collegamento», se il PC torna): un tocco per sbaglio non perde l'abbinamento;
  *  - VOLUME: tre «volume giù» di fila (TreTasti), come dalla 1.0.0.
- * Niente Android qui: si prova con JUnit (NuovoAbbinamentoTest).
+ * Qui anche le regole dello stand che la revisione ha tolto da MainActivity: quali avvisi hanno il pulsante (Avviso,
+ * pulsanteVisibile) e quando l'app si fissa tornando in primo piano (fissaAlRitorno).
+ * Niente Android qui: si prova con JUnit (NuovoAbbinamentoTest; i collegamenti in MainActivity con MainActivitySorgenteTest).
  */
 public final class NuovoAbbinamento {
   private NuovoAbbinamento() {}
@@ -56,6 +58,45 @@ public final class NuovoAbbinamento {
         n = "Schermata dello staff: inquadra un QR nuovo o riapri il collegamento.";
     }
     return fissata ? n + FISSATA : n;
+  }
+
+  /**
+   * Gli avvisi in alto dell'app (revisione della B76: la regola «il pulsante solo con l'avviso d'errore» sta qui, provata,
+   * e non in quattro true/false dentro MainActivity):
+   *  - RETE «Non raggiungo il PC dello stand… Riprovo da solo…», HTTP «Il PC dello stand risponde con un errore…» e
+   *    CERTIFICATO «Il certificato del PC non è valido…»: la pagina della racchetta non si apre, quindi nessuno gioca;
+   *    hanno il pulsante «Nuovo abbinamento»;
+   *  - FISSA_APP «Non riesco a fissare l'app…»: può comparire sopra la pagina aperta, anche in partita (pin() gira anche
+   *    tornando in primo piano), dove un visitatore toccherebbe il pulsante (il blocco dei tocchi B51 vale solo dentro la
+   *    pagina, non sopra): mai il pulsante.
+   */
+  public enum Avviso {
+    RETE, HTTP, CERTIFICATO, FISSA_APP;
+
+    /** Avviso del collegamento (la pagina della racchetta non si apre): con il pulsante «Nuovo abbinamento». */
+    public boolean conPulsante() {
+      return this != FISSA_APP;
+    }
+  }
+
+  /**
+   * Il pulsante «Nuovo abbinamento» dell'avviso si vede: solo in un avviso del collegamento e con la pagina della racchetta
+   * fallita (pageFailed di MainActivity). Così anche un avviso scelto male sopra una pagina aperta non lo mostra.
+   */
+  public static boolean pulsanteVisibile(Avviso a, boolean paginaFallita) {
+    return a != null && a.conPulsante() && paginaFallita;
+  }
+
+  /**
+   * «Fissa app» quando l'app torna in primo piano (onResume): solo con la pagina della racchetta aperta (visibile e non
+   * fallita: MainActivity.paginaAperta()) e arrivata davvero (onPageFinished sulla strada buona dopo l'ultimo caricamento).
+   * Revisione della B76: prima bastava la pagina visibile, e pageFailed vale false anche prima che il PC risponda (avvio con
+   * l'indirizzo salvato, dopo il QR, a ogni riprova): Android chiedeva «Fissare l'app?» anche lì e con l'avviso d'errore;
+   * con un Sì l'app restava fissata su una pagina d'errore e la scorciatoia dell'icona non si raggiungeva più. La prima
+   * volta l'app si fissa in onPageFinished; qui si rifissa solo dopo che lo staff ha tolto «Fissa app» a pagina aperta.
+   */
+  public static boolean fissaAlRitorno(boolean paginaAperta, boolean paginaArrivata) {
+    return paginaAperta && paginaArrivata;
   }
 
   /** Una riga per lo staff in fondo alla schermata d'avvio. */

@@ -214,5 +214,9 @@ cosa provare sul telefono in `docs/b76/nuovo-abbinamento.md`.
 - **Tre «volume giù»** contati in `dispatchKeyEvent` (prima di ogni vista) e **schermata d'avvio che chiude davvero la
   pagina**: con l'avviso d'errore la pagina nascosta finiva il caricamento in corso, l'avviso tornava sopra la schermata
   dello staff e le riprove ripartivano (difetto vero, trovato sul codice).
-- Versione `appVersion` 1.0.6, `appCode` 7. Prove qui: test di unità 29/29, lint 0 errori e gli stessi 12 avvisi,
+- Revisione (stessa 1.0.6, `docs/b76/nuovo-abbinamento.md` §7): tornando in primo piano l'app si fissa solo con la pagina
+  della racchetta arrivata (prima chiedeva «Fissare l'app?» anche all'avvio prima della risposta del PC, durante le
+  riprove e con l'avviso d'errore); il pulsante giallo mai nell'avviso «Non riesco a fissare l'app»
+  (`NuovoAbbinamento.Avviso`), con prove anche sul sorgente di `MainActivity`.
+- Versione `appVersion` 1.0.6, `appCode` 7. Prove qui: test di unità 34/34, lint 0 errori e gli stessi 12 avvisi,
   `assembleRelease`, `controlla-classi.mjs` verde. **Non provata su un telefono vero.**
