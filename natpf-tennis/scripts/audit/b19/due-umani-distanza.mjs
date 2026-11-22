@@ -42,7 +42,7 @@ export function mkIntent(e, who, P, rng, opts = {}){
   const rise = opts.rise ?? (shot === 'lob' ? .8 : shot === 'slice' ? -.4 : shot === 'flat' ? 0 : .3);
   // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena
   const cima = cimaSimulata(P, face, aimed, gauss(rng));
-  const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise, face: cima.face };
+  const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise, face: cima.face, faceCred: cima.faceCred };   // B36.3: faceCred
   if (opts.riseRef != null) intent.riseRef = opts.riseRef;
   return { error: -tau + gauss(rng)*P.timingSd + (-.1 - IDEAL_R)/18, sent: false, after: P.afterBounce ? P.afterBounce - tau + gauss(rng)*(P.afterBounceSd || 0) : null,
     swing: { source: 'natpf-phone', side: contact > 0 ? 'forehand' : 'backhand', shotType: shot, speed: .8 + power*.85, dirX: 0,

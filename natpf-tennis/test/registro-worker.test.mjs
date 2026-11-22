@@ -45,7 +45,7 @@ test('Worker del registro: gli elenchi e i limiti sono la copia esatta di quelli
   assert.deepEqual([...CAMPI_VIETATI], [...F.CAMPI_VIETATI]);
   for (const k of ['maxBlocco', 'maxRiga', 'maxTesto', 'maxMessaggio']) assert.equal(LIMITI[k], F.REGISTRO[k], k);
   // B36.0: il formato delle righe del Worker è quello del gioco (campo «v» della riga «avvio») e i campi della direzione ci sono
-  assert.equal(FORMATO, F.REGISTRO.versione); assert.equal(FORMATO, 5, 'formato 5 dal B74 (prima 4 dal B71 revisione)');
+  assert.equal(FORMATO, F.REGISTRO.versione); assert.equal(FORMATO, 6, 'formato 6 dal B77 (prima 5 dal B74, 4 dal B71 revisione)');
   for (const c of F.CAMPI_B36) assert.ok(CAMPI.includes(c), c);
   for (const c of F.CAMPI_B66) assert.ok(CAMPI.includes(c), c);
   for (const c of [...F.CAMPI_B71, ...F.CAMPI_B71T, ...F.CAMPI_B71S]) assert.ok(CAMPI.includes(c), c);
@@ -202,7 +202,7 @@ test('Worker del registro: senza il collegamento al bucket non parte (stato chia
   assert.equal(pagina.res.status, 503); assert.match(pagina.text, /NON è pronto/);
   // con il bucket: pronto
   const ok = await leggi(env(), '/', { chiave: null });
-  assert.equal(ok.res.status, 200); assert.deepEqual(ok.body, { ok: true, registro: 'pronto', spazio: true, chiave: true, formato: 5 });
+  assert.equal(ok.res.status, 200); assert.deepEqual(ok.body, { ok: true, registro: 'pronto', spazio: true, chiave: true, formato: 6 });
 });
 
 test('Worker del registro: senza la chiave niente lettura, niente elenco, niente cancellazione', async () => {
@@ -409,9 +409,9 @@ test('Worker del registro: la pagina dell’utente mostra lo spazio, scarica e c
   for (const pezzo of ['Spazio occupato dal registro', 'Cancella tutto', 'Ricalcola lo spazio', '.jsonl.gz', "'DELETE'", 'type="password"']) assert.ok(p.text.includes(pezzo), pezzo);
   assert.ok(!p.text.includes(CHIAVE)); assert.equal(p.res.headers.get('Cache-Control'), 'no-store'); assert.equal(p.res.headers.get('Referrer-Policy'), 'no-referrer');
   // B36.0: chi ricarica il Worker vede subito la versione nuova (il Worker di prima non ha questa riga)
-  assert.match(p.text, /Formato delle righe: <b class="ok" id="formato">5<\/b>/);
+  assert.match(p.text, /Formato delle righe: <b class="ok" id="formato">6<\/b>/);
   // B71 (revisione): il testo dice anche i campi del B71 (prima era lo stesso prima e dopo il ricaricamento); B74: e gli assi
-  assert.match(p.text, /del B66 e del B71: verso del gesto, ritardo dello schermo, sensori dell'app; dal B74 gli assi del giroscopio\)/);
+  assert.match(p.text, /del B66 e del B71: verso del gesto, ritardo dello schermo, sensori dell'app; dal B74 gli assi del giroscopio; dal B77 sempre scritti, con la forma dei colpi\)/);
 });
 
 // B36.0 (docs/b36/misure-b36-0.md): campi nuovi della direzione dei colpi, un solo ricaricamento del Worker. Compatibilità
@@ -443,7 +443,7 @@ async function workerSenzaB66(){
   const lista = `\n  ${F.CAMPI_B66.map(c => `'${c}'`).join(', ')},`;
   assert.equal(src.split(lista).length, 2, 'i campi del B66 stanno in una riga sola, prima di quelli del B36.0');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'registro-worker-17-11-')), f = path.join(dir, 'registro-worker-17-11.mjs');
-  fs.writeFileSync(f, src.replace(lista, '').replace("'perche', 'pause']);", "'perche']);").replace('export const FORMATO = 5;', 'export const FORMATO = 2;'));
+  fs.writeFileSync(f, src.replace(lista, '').replace("'perche', 'pause']);", "'perche']);").replace('export const FORMATO = 6;', 'export const FORMATO = 2;'));
   const W = await import(pathToFileURL(f).href);
   assert.deepEqual([...W.CAMPI], CAMPI.filter(c => !F.CAMPI_B66.includes(c)), 'il Worker del 17/11: gli stessi campi, senza quelli del B66');
   return W;
@@ -522,17 +522,17 @@ test('Worker del registro, B71: il Worker del 18/11 accetta la riga «partita» 
   const altre = ["\n  // B71 (19/11): verso del gesto nella riga «colpo» (vg, vc, dur, hold, ls) e voti del cambio di segno nella riga «tel»\n  'vg', 'vc', 'dur', 'hold', 'ls', 'voti',",
     "\n  // B71 (19/11): sensori dell'app NATPF Racchetta 1.0.5 (sorgente, fondo scala, valori più grandi, tocchi prima dei buchi, ritardo del browser)\n  'sr', 'fs', 'vs', 'tk', 'rp', 'lg',"];
   // (B71 revisione: il Worker del 18/11 ha il formato 3 e il testo di prima nella pagina; B74: e nemmeno la riga degli assi)
-  const testoPrima = ['(con la direzione dei colpi, le misure dei sensori del B66 e del B71: verso del gesto, ritardo dello schermo, sensori dell\'app; dal B74 gli assi del giroscopio)', '(con la direzione dei colpi e le misure dei sensori del B66)'];
-  assert.equal(src.split('export const FORMATO = 5;').length, 2); assert.equal(src.split(testoPrima[0]).length, 2);
+  const testoPrima = ['(con la direzione dei colpi, le misure dei sensori del B66 e del B71: verso del gesto, ritardo dello schermo, sensori dell\'app; dal B74 gli assi del giroscopio; dal B77 sempre scritti, con la forma dei colpi)', '(con la direzione dei colpi e le misure dei sensori del B66)'];
+  assert.equal(src.split('export const FORMATO = 6;').length, 2); assert.equal(src.split(testoPrima[0]).length, 2);
   assert.equal(src.split(riga).length, 2, 'il campo del B71 sta in una riga sola, dopo «pl»');
   for (const a of altre) assert.equal(src.split(a).length, 2, a);
   assert.equal(src.split(RIGA_B74).length, 2, RIGA_B74);
   assert.deepEqual([...F.CAMPI_B71T], ['displayLagMs']);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'registro-worker-18-11-')), f = path.join(dir, 'registro-worker-18-11.mjs');
-  fs.writeFileSync(f, altre.reduce((s, a) => s.replace(a, ''), src.replace(RIGA_B74, '').replace(riga, '')).replace('export const FORMATO = 5;', 'export const FORMATO = 3;').replace(testoPrima[0], testoPrima[1]));
+  fs.writeFileSync(f, altre.reduce((s, a) => s.replace(a, ''), src.replace(RIGA_B77, '').replace(RIGA_B74, '').replace(riga, '')).replace('export const FORMATO = 6;', 'export const FORMATO = 3;').replace(testoPrima[0], testoPrima[1]));
   const W = await import(pathToFileURL(f).href);
   assert.equal(W.FORMATO, 3);
-  const b71 = [...F.CAMPI_B71, ...F.CAMPI_B71T, ...F.CAMPI_B71S, ...F.CAMPI_B74];
+  const b71 = [...F.CAMPI_B71, ...F.CAMPI_B71T, ...F.CAMPI_B71S, ...F.CAMPI_B74, ...F.CAMPI_B77];
   assert.deepEqual([...W.CAMPI], CAMPI.filter(c => !b71.includes(c)), 'il Worker del 18/11: gli stessi campi, senza quelli del B71 (e del B74)');
   const partita = { ...RIGHE_B66[1], fiera: true, displayLagMs: 80 }, { displayLagMs, ...senza } = partita;
   assert.deepEqual(W.pulisci(partita), senza, 'il Worker di prima toglie solo il campo nuovo');
@@ -546,19 +546,59 @@ test('Worker del registro, B71: il Worker del 18/11 accetta la riga «partita» 
 const RIGA_B74 = "\n  // B74 (20/11): riga «partita», ordine degli assi del giroscopio (stand.assi interruttore dello staff, tel.assi del telefono)\n  'assi',";
 test('Worker del registro, B74: il Worker del 20/11 (formato 4) accetta la riga «partita» con gli assi del giroscopio (li toglie in silenzio); il nuovo li tiene', async () => {
   const src = fs.readFileSync(new URL('../cloudflare/registro-worker.js', import.meta.url), 'utf8');
-  const testo5 = '; dal B74 gli assi del giroscopio)';
+  const testo5 = '; dal B74 gli assi del giroscopio; dal B77 sempre scritti, con la forma dei colpi)';
   assert.equal(src.split(RIGA_B74).length, 2, 'il campo del B74 sta in una riga sola, dopo displayLagMs');
-  assert.equal(src.split('export const FORMATO = 5;').length, 2); assert.equal(src.split(testo5).length, 2);
+  assert.equal(src.split('export const FORMATO = 6;').length, 2); assert.equal(src.split(testo5).length, 2);
   assert.deepEqual([...F.CAMPI_B74], ['assi']);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'registro-worker-20-11-')), f = path.join(dir, 'registro-worker-20-11.mjs');
-  fs.writeFileSync(f, src.replace(RIGA_B74, '').replace('export const FORMATO = 5;', 'export const FORMATO = 4;').replace(testo5, ')'));
+  fs.writeFileSync(f, src.replace(RIGA_B77, '').replace(RIGA_B74, '').replace('export const FORMATO = 6;', 'export const FORMATO = 4;').replace(testo5, ')'));
   const W = await import(pathToFileURL(f).href);
   assert.equal(W.FORMATO, 4);
-  assert.deepEqual([...W.CAMPI], CAMPI.filter(c => !F.CAMPI_B74.includes(c)), 'il Worker del 20/11: gli stessi campi, senza «assi»');
+  assert.deepEqual([...W.CAMPI], CAMPI.filter(c => !F.CAMPI_B74.includes(c) && !F.CAMPI_B77.includes(c)), 'il Worker del 20/11: gli stessi campi, senza «assi» (e senza quelli del B77)');
   const partita = { ...RIGHE_B66[1], stand: { chiosco: true, fiera: 'si', mira: 'alta', caldo: true, assi: 'corretti' }, tel: { ...RIGHE_B66[1].tel, assi: 'corretti' }, tel2: { strada: 'lan', rtt: 21, so: 'iOS 18', browser: 'Safari 18', assi: 'oggi' } };
   const senza = { ...partita, stand: { chiosco: true, fiera: 'si', mira: 'alta', caldo: true }, tel: { ...RIGHE_B66[1].tel }, tel2: { strada: 'lan', rtt: 21, so: 'iOS 18', browser: 'Safari 18' } };
   assert.deepEqual(W.pulisci(partita), senza, 'il Worker di prima toglie solo «assi», la riga resta');
   assert.deepEqual(pulisci(partita), partita); assert.deepEqual(F.pulisci(partita), partita); assert.deepEqual(F.controllaRiga(partita), []);
   // la riga «partita» di un gioco con «Come oggi» non ha il campo: identica per tutti e due i Worker
   assert.deepEqual(W.pulisci(RIGHE_B66[1]), RIGHE_B66[1]); assert.deepEqual(pulisci(RIGHE_B66[1]), RIGHE_B66[1]);
+  // B77: anche «oggi» scritto (formato 6) lo toglie il Worker del formato 4 e lo tiene quello nuovo
+  const prima = { ...partita, stand: { ...partita.stand, assi: 'oggi' }, tel: { ...partita.tel, assi: 'oggi' } };
+  assert.deepEqual(W.pulisci(prima), senza); assert.deepEqual(pulisci(prima), prima);
+});
+
+// B77 (docs/b77/riconoscimento.md §3): formato 6. La scelta degli assi è sempre scritta (campo «assi» di sempre) e la riga
+// «colpo» porta la forma del colpo e gli ingressi del tipo (sh, rr, tp, pk, an, vt, pp) e la credibilità della cima (cr).
+// Il Worker del 21/11 (formato 5, quello da ricaricare) accetta le righe nuove e toglie SOLO i campi nuovi del colpo (gli
+// assi li conosce già: «corretti» e «oggi» restano); il nuovo (formato 6) tiene tutto. I campi stanno in una riga sola
+// (revisione: più `cs` in tq della riga «partita.fine», cadute dei sensori dell'app: [cadute, ritorni, secondi])
+const RIGA_B77 = "\n  // B77 (22/11): riga «colpo», forma del colpo del telefono, ingressi del tipo di colpo e credibilità della cima (cr);\n  // riga «partita.fine», tq: cs cadute dei sensori dell'app [cadute, ritorni all'app, secondi sul browser]\n  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs',";
+test('Worker del registro, B77: il Worker del 21/11 (formato 5) accetta le righe del formato 6 e toglie solo la forma dei colpi (gli assi restano); il nuovo tiene tutto', async () => {
+  const src = fs.readFileSync(new URL('../cloudflare/registro-worker.js', import.meta.url), 'utf8');
+  const testo6 = '; dal B77 sempre scritti, con la forma dei colpi)';
+  assert.equal(src.split(RIGA_B77).length, 2, 'i campi del B77 stanno in una riga sola, dopo «assi»');
+  assert.equal(src.split('export const FORMATO = 6;').length, 2); assert.equal(src.split(testo6).length, 2);
+  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs']); for (const c of F.CAMPI_B77) assert.ok(CAMPI.includes(c), c);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'registro-worker-21-11-')), f = path.join(dir, 'registro-worker-21-11.mjs');
+  fs.writeFileSync(f, src.replace(RIGA_B77, '').replace('export const FORMATO = 6;', 'export const FORMATO = 5;').replace(testo6, ')'));
+  const W = await import(pathToFileURL(f).href);
+  assert.equal(W.FORMATO, 5);
+  assert.deepEqual([...W.CAMPI], CAMPI.filter(c => !F.CAMPI_B77.includes(c)), 'il Worker del 21/11: gli stessi campi, senza quelli del B77');
+  const base = { k: 'colpo', t: 4100, n: 1, gesto: 'LOB', ms: 25, voto: 'early', f: .7, d: -.9, x: -3.9, z: -10.2, lato: 1, pl: 1, pf: -1, dv: -21.5, tu: .6, rx: -4.48, rz: -9.7, nr: 1, cf: .4, mg: 1.2, rit: [55, 63], vg: 1, vc: .9, dur: 180, ls: 'g' };
+  const colpo = { ...base, sh: [.43, -.68, -.01, .38, 13.4, 5], rr: -.23, tp: .73, pk: 1153, an: 156, vt: 'u', pp: 1, cr: .85 };
+  assert.deepEqual(W.pulisci(colpo), base, 'il Worker di prima toglie solo i campi del B77, la riga resta');
+  assert.deepEqual(pulisci(colpo), colpo); assert.deepEqual(F.pulisci(colpo), colpo); assert.deepEqual(F.controllaRiga(colpo), []);
+  // la riga «partita» del formato 6 (assi sempre scritti): identica per tutti e due i Worker
+  for (const assi of ['corretti', 'oggi']){
+    const partita = { ...RIGHE_B66[1], stand: { chiosco: true, fiera: 'si', mira: 'alta', caldo: true, assi }, tel: { ...RIGHE_B66[1].tel, assi } };
+    assert.deepEqual(W.pulisci(partita), partita, `formato 5, ${assi}`); assert.deepEqual(pulisci(partita), partita);
+  }
+  // revisione: le cadute dei sensori dell'app (tq.cs, tre numeri) nella riga «partita.fine»: il Worker nuovo le tiene
+  // intere, quello fermo al formato 5 toglie solo quel campo (il resto di tq resta)
+  const fine = { ...RIGHE_B66[3], tq: { g: { ...RIGHE_B66[3].tq.g, sr: 'nb', rp: 'f', cs: [2, 1, 7] } } };
+  assert.deepEqual(pulisci(fine), fine); assert.deepEqual(pulisci(fine).tq.g.cs, [2, 1, 7]); assert.deepEqual(F.pulisci(fine), fine); assert.deepEqual(F.controllaRiga(fine), []);
+  assert.deepEqual(W.pulisci(fine), { ...fine, tq: { g: { ...RIGHE_B66[3].tq.g, sr: 'nb', rp: 'f' } } }, 'il Worker di prima toglie solo `cs`');
+  // un blocco del gioco nuovo mandato al Worker di prima: accettato per intero (stesse righe, nessuna scartata)
+  const righe = [{ k: 'avvio', t: 0, v: 6, versione: '2026-11-22.1', g: 'abcdefgh' }, colpo];
+  const { righe: buone, scartate } = W.righeBuone(righe.map(r => JSON.stringify(r)).join('\n') + '\n');
+  assert.equal(scartate, 0); assert.deepEqual(buone.map(l => JSON.parse(l)), [righe[0], base]);
 });

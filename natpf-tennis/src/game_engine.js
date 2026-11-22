@@ -1267,7 +1267,7 @@ export class NatpfTennisEngine {
       (this.natpfPartner = typeof this.natpfPartnerRule === "string" ? NDB.partnerModeOf(this.natpfPartnerRule) : NDB.readPartnerMode()),
       (this.natpfHot = NH.hotRallyFor({ split: !!this.natpfSplit?.active, webcam: !!this.natpfUi?.split?.webcam, forced: this.natpfHotRally })),
       // B36.1: direzione dei colpi (natpf_direction.js), decisa a inizio partita (natpfReadDir, la stessa lettura delle
-      // attività fuori dalla partita): «Classica» di base, «Nuova» (in lavorazione) dal pannello dello stand; cambiarla in
+      // attività fuori dalla partita): «Classica» di base, «Nuova» dal pannello dello stand; cambiarla in
       // partita vale dalla prossima partita o attività
       this.natpfReadDir(),
       // B25: regole della partita tra due persone nello stesso schermo (natpf_duo_rules.js), decise a inizio partita:

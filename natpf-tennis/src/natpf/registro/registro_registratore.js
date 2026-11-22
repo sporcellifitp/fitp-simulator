@@ -31,8 +31,8 @@ import { readFairMode } from '../natpf_fair_format.js';
 import { readAimLevel } from '../natpf_aim_level.js';
 import { NATPF_BUILD } from '@natpf/tennis/version.js';
 import { dirModelOf, usedNewRule } from '../natpf_direction.js';
-// B74: interruttore dello staff «Assi del giroscopio» (stand.assi) e ordine usato dal telefono (tel.assi)
-import { axesOn } from '../natpf_gyro_axes.js';
+// B74: voce dello staff «Assi del giroscopio» (stand.assi, dal B77 sempre scritta) e ordine usato dal telefono (tel.assi)
+import { readAxesMode, AXES_DEFAULT } from '../natpf_gyro_axes.js';
 import { MisureTelefono, Pause } from './registro_misure.js';
 
 const prova = (fn, no = null) => { try { return fn(); } catch { return no; } };
@@ -335,8 +335,9 @@ export class RegistroStand {
     // B66: versione della pagina del telefono se non è quella del PC (telefono rimasto indietro, pagina da Cloudflare) e
     // dell'app NATPF Racchetta (dal messaggio «dev»; telefoni di prima: dalla fine del nome del browser)
     const pv = ph.device?.version, app = ph.device?.app || /NATPFApp\/([\w.]+)/.exec(String(ph.device?.ua || ''))?.[1];
-    // B74: assi del giroscopio come li usa il telefono con l'interruttore acceso (messaggio «dev» ax): 'corretti' riordinati
-    // (Android), 'oggi' lasciati com'erano (iPhone e gli altri); niente con l'interruttore spento o una pagina di prima
+    // B74: assi del giroscopio come li usa il telefono (messaggio «dev» ax): 'corretti' riordinati (Android con «Corretti»),
+    // 'oggi' lasciati com'erano (iPhone e gli altri, o Android con «Come prima»); niente se il telefono non lo dice (pagina
+    // del telefono di prima del B74; quelle del B74 lo dicono solo con «Corretti»). Dal B77 la pagina lo dice sempre
     const ax = ph.device?.axes === 1 ? 'corretti' : ph.device?.axes === 0 ? 'oggi' : null;
     return { strada: strada(L?.route, L?.transport), rtt: r(ph.state?.rtt, 0), ...(d || {}), ...(pv && pv !== NATPF_BUILD ? { pv: String(pv).slice(0, 20) } : {}), ...(app ? { app: String(app).slice(0, 12) } : {}), ...(ax ? { assi: ax } : {}) };
   }
@@ -369,9 +370,10 @@ export class RegistroStand {
       // (stand.fiera è l'opzione «Formato in fiera», come «fiera» qui sopra; B71 revisione: modo 'fiera' = modalità fiera
       // accesa, natpfUi.fiera.on, quella che decide correzione dell'anticipo, ritardo dello schermo non sommato, «Perfetto»
       // di fiera e segno di fiera. Prima non era scritta da nessuna parte e il riassunto la confondeva con il formato)
-      // (B74: assi 'corretti' con l'interruttore «Assi del giroscopio: Corretti (prova)» acceso; spento, niente: riga com'era)
+      // (B74: assi = voce dello staff «Assi del giroscopio». B77, formato 6: scritta SEMPRE, 'corretti' (di base) o 'oggi'
+      // («Come prima»); nelle righe fino al formato 5 c'era solo 'corretti', e senza campo voleva dire 'oggi')
       stand: { chiosco: this.chiosco, fiera: prova(() => readFairMode()), mira: prova(() => readAimLevel()), caldo: !!E.natpfHot, ...(split ? { lancioAuto: !!duo?.autoToss, campoAperto: !!duo?.open } : {}),
-        ...(prova(() => E.natpfUi?.fiera?.on || ui?.fiera?.on) ? { modo: 'fiera' } : {}), ...(prova(() => axesOn()) ? { assi: 'corretti' } : {}) },
+        ...(prova(() => E.natpfUi?.fiera?.on || ui?.fiera?.on) ? { modo: 'fiera' } : {}), assi: prova(() => readAxesMode(), AXES_DEFAULT) },
       // B36.0: modello della direzione dei colpi della partita (natpf_direction.js; B36.1: «classica» di base, «nuova» in
       // lavorazione). Sul computer del P2 della sfida la scrive _rigaPartita, con la direzione dell'host
       dir: dirModelOf(E),
@@ -509,6 +511,14 @@ export class RegistroStand {
       // confidenza del verso (0…1), dur durata del gesto (ms), hold ms trattenuto come preparazione prima di essere
       // giocato, ls da dove viene il lato ('g' gesto, 'a' verso atteso dalla palla, 'p' posizione della palla)
       ...versoColpo(ev?.natpf),
+      // B77 (formato 6, docs/b77/riconoscimento.md §3): forma del colpo del telefono e ingressi del tipo di colpo, per
+      // ritarare le soglie con i dati veri (registro_formato.CAMPI_B77). Solo i colpi con la forma: sh, pk, an, vt dal
+      // telefono (registro_misure.formaColpo); rr salita abituale usata, tp forza per il tipo, pp 1 = tipo dal proprio
+      // gesto degli esercizi, dall'intenzione
+      ...(tm?.forma ? { ...tm.forma, ...(Number.isFinite(I.riseRef) ? { rr: r(I.riseRef, 2) } : {}), ...(Number.isFinite(I.typePower) ? { tp: r(I.typePower, 2) } : {}),
+        ...(I.byShape && /^come (il tuo|la tua) /.test(String(I.why?.[0] || '')) ? { pp: 1 } : {}) } : {}),
+      // cr: credibilità della cima (0…1) dall'esito del colpo, solo nei colpi giocati con la direzione «Nuova» (B36.3)
+      ...(Number.isFinite(O.cred) ? { cr: r(O.cred, 2) } : {}),
     }), L.who === 'p2' ? 'opponent' : 'player');
   }
   // B60: km/h del colpo (q: le stesse cose date a natpf_match_stats.shot) nella riga aperta, se è di chi ha colpito

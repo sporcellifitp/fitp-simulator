@@ -3,14 +3,20 @@
 //     (test/b36-casi.mjs) presa sulla base 09cdac6b (2026-11-19.1), prima della regola nuova;
 //   - intenzioni ricostruite (webcam, mouse, tastiera, telefoni senza la forma) e schiacciata: sempre la regola di oggi,
 //     anche con «Nuova»;
+//   - B36.3 (B77, docs/b77/direzione-b36-3.md): la regola nuova vale quanto la cima è credibile (intent.faceCred, come lo
+//     manda il telefono: 1 fino a 45° di scarto). Qui le prove della B36.1 usano la cima credibile; con la cima non
+//     credibile o lo scarto che manca il colpo resta del modello «Nuova» ma la palla è quella di «Classica»
+//     (natpf-b36-3-credibilita.test.mjs);
 //   - l'opzione è dello stand (salvata, di base «Classica») e il motore la legge a inizio partita: cambiarla in partita vale
 //     dalla partita dopo; il registro dello stand la scrive nella riga «partita» (dir) e segna i colpi con la regola nuova (nr).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import fs from 'node:fs';
 import { casiB36 } from './b36-casi.mjs';
 import { strokeOutcome, lateSpanOf, directionSpan, slowFactor, eventIntent, superShot, SUPER } from '../src/natpf/natpf_stroke_outcome.js';
 import { skillLevel } from '../src/natpf/natpf_skill.js';
+import { faceCredFromDev } from '../src/natpf/natpf_stroke_intent.js';
 import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { RegistroStand } from '../src/natpf/registro/registro_registratore.js';
 import { codaMemoria } from '../src/natpf/registro/registro_coda.js';
@@ -36,13 +42,14 @@ test('B36.1: con «Classica» l’esito di 10 000 colpi a caso è identico a pri
 });
 
 test('B36.1: con «Nuova» la regola cambia solo per i telefoni con la forma (non la schiacciata); webcam, mouse e telefoni vecchi restano come oggi', () => {
-  const casi = casiB36(), nuove = casi.map(c => strokeOutcome({ ...c, dir: 'nuova' }));
+  // (B36.3: cima credibile, faceCred 1, in tutti i colpi: la regola nuova piena)
+  const casi = casiB36(), nuove = casi.map(c => strokeOutcome({ ...c, intent: { ...c.intent, faceCred: 1 }, dir: 'nuova' }));
   let nuovi = 0, cambiati = 0;
   for (const [i, c] of casi.entries()){
     const o = strokeOutcome(c), n = nuove[i];
     if (c.intent.derived || String(c.intent.shot).toUpperCase() === 'SMASH'){ assert.deepEqual(n, o, `caso ${i}: regola di oggi`); continue; }
     nuovi++;
-    assert.equal(n.rule, 'nuova', `caso ${i}`); assert.ok(DIR.usedNewRule(n));
+    assert.equal(n.rule, 'nuova', `caso ${i}`); assert.ok(DIR.usedNewRule(n)); assert.equal(n.cred, 1, `caso ${i}`);
     // cambia solo la direzione (e quello che dipende dal lato: profondità in diagonale); voto, tempo, qualità, effetto no
     for (const k of ['grade', 'cursor', 't', 'excess', 'q', 'lag', 'topspin', 'failed', 'netFault', 'weak', 'pressured', 'shot', 'assist', 'controlled'])
       assert.deepEqual(n[k], o[k], `caso ${i}: ${k}`);
@@ -58,7 +65,7 @@ test('B36.1: con «Nuova» la regola cambia solo per i telefoni con la forma (no
   assert.equal(DIR.newRuleFor('classica', { shot: 'topspin', face: 0 }), false);
 });
 
-test('B36.1: opzione dello stand — «Classica» di base, salvata, «Nuova» in lavorazione, il forzato dei banchi comanda', () => {
+test('B36.1: opzione dello stand — «Classica» di base, salvata, «Nuova» (dalla B36.3 non più «in lavorazione»), il forzato dei banchi comanda', () => {
   const st = storageFinto();
   assert.equal(DIR.readDirModel({ storage: st }), 'classica', 'di base Classica');
   assert.equal(DIR.readDirModel({ storage: null }), 'classica');
@@ -70,17 +77,30 @@ test('B36.1: opzione dello stand — «Classica» di base, salvata, «Nuova» in
   st.setItem(DIR.DIR_KEY, 'nuova');
   assert.equal(DIR.dirModelFor({ storage: st }), 'nuova'); assert.equal(DIR.dirModelFor({ forced: 'classica', storage: st }), 'classica'); assert.equal(DIR.dirModelFor({ forced: 'x', storage: st }), 'nuova');
   assert.equal(DIR.DIR_KEY, 'natpf-tennis.direzione');
-  assert.equal(DIR.dirButton('classica'), 'Classica'); assert.equal(DIR.dirButton('nuova'), 'Nuova · in lavorazione');
+  // B36.3 (B77, decisione dell'utente del 22/11: «Nuova» resta accesa allo stand): la voce non dice più «in lavorazione,
+  // non da provare»; dice in breve cosa fa, compresa la cima che non si legge bene. Di base resta «Classica»
+  assert.equal(DIR.DIR_DEFAULT, 'classica', 'il valore di base resta «Classica»');
+  assert.equal(DIR.dirButton('classica'), 'Classica'); assert.equal(DIR.dirButton('nuova'), 'Nuova'); assert.equal(DIR.dirButton('boh'), 'Classica');
   // (revisione del B73: vale anche per i minigiochi, il riscaldamento e gli scambi di prova che cominciano dopo)
-  assert.match(DIR.dirToast('nuova'), /Nuova \(in lavorazione, non da provare\).*Vale dalla prossima partita o minigioco; resta salvata/);
-  assert.match(DIR.dirToast('classica'), /Classica, come sempre\. Vale dalla prossima partita o minigioco/);
+  assert.equal(DIR.dirToast('nuova'), 'Direzione dei colpi: Nuova. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita o minigioco; resta salvata');
+  assert.equal(DIR.dirToast('classica'), 'Direzione dei colpi: Classica, come sempre. Vale dalla prossima partita o minigioco; resta salvata');
+  for (const m of ['nuova', 'classica']) assert.doesNotMatch(`${DIR.dirButton(m)} ${DIR.dirToast(m)}`, /in lavorazione|non da provare/i, m);
+  assert.equal(DIR.DIR_WIP, undefined, 'niente più scritta «in lavorazione»');
+  // il pulsante nel pannello dello stand (index.html): scritta di base «Classica» e title che dice le due cose, senza
+  // «in lavorazione»
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), btn = html.match(/<button type="button" data-staff="dir" title="([^"]*)"><span>([^<]*)<\/span><b>([^<]*)<\/b><\/button/);
+  assert.ok(btn, 'pulsante «Direzione dei colpi» nel pannello dello stand');
+  assert.deepEqual([btn[2], btn[3]], ['Direzione dei colpi', 'Classica']);
+  assert.equal(btn[1], 'Classica (di base): la direzione dei colpi come sempre. Nuova: la cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita e resta salvata: il chiosco e «Nuovo giocatore» non la cambiano.');
+  assert.doesNotMatch(html.slice(html.indexOf('id="natpf-staff"')), /in lavorazione|non da provare/i, 'nel pannello dello stand nessuna scritta «in lavorazione»');
   assert.deepEqual({ ...DIR.DIRECTION }, { timeWeight: .3, natural: 0, follow: 0 });
 });
 
-// colpo del telefono con la forma: piatto face (−1…+1), scarto della cima dev (gradi; null = centro non ancora imparato)
+// colpo del telefono con la forma: piatto face (−1…+1), scarto della cima dev (gradi; null = centro non ancora imparato) e,
+// dallo scarto, la credibilità della cima (B36.3: faceCred, come la manda il telefono)
 const colpoTel = (face, dev, extra = {}) => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: dev, peak: 800, typical: 780, aimFull: 17,
-    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face, conf: 1 } }, ...extra });
+    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face, faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } }, ...extra });
 // un colpo di chi gioca qui (P1) con il tempo u (unità della finestra, + anticipo), come il banco della direzione
 function colpo(e, ev, u = 0){
   const vz = 18, lv = skillLevel(e.matchConfig.difficulty), span = directionSpan(lv)*slowFactor(vz), late = lateSpanOf(vz, lv);
@@ -104,8 +124,12 @@ test('B36.1: il motore legge la direzione a inizio partita (cambiarla in partita
     assert.equal(colpo(e, colpoTel(.5, 10)).rule, undefined);
     e.startNewMatch({ showStartBanner: false });                  // partita dopo
     assert.equal(e.natpfDirModel, 'nuova');
-    assert.equal(colpo(e, colpoTel(.5, 10)).rule, 'nuova', 'telefono con la forma: regola nuova');
-    assert.equal(colpo(e, colpoTel(0, null)).rule, 'nuova', 'centro della mira non ancora imparato (aimDev nullo): piatto 0, sempre la regola nuova');
+    const credibile = colpo(e, colpoTel(.5, 10));
+    assert.deepEqual([credibile.rule, credibile.cred], ['nuova', 1], 'telefono con la forma, cima credibile: regola nuova piena');
+    // B36.3: centro della mira non ancora imparato (aimDev nullo): piatto 0 e credibilità 0. Il colpo resta del modello
+    // «Nuova» (rule: il registro lo conta), ma la palla è quella di «Classica» (prima: piatto 0 con la regola nuova)
+    const senza = colpo(e, colpoTel(0, null));
+    assert.deepEqual([senza.rule, senza.cred], ['nuova', 0], 'scarto della cima che manca: modello «Nuova», credibilità 0');
     assert.equal(colpo(e, { source: 'audit', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: .5 }).rule, undefined, 'mouse e tastiera: regola di oggi');
     assert.equal(colpo(e, { source: 'webcam', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: .5, natpf: { aim: 'swing', shot: 'topspin', source: 'webcam', latency: 0, hand: 'right', wrist: .5 } }).rule, undefined, 'webcam (intenzione ricostruita): regola di oggi');
     // il forzato a mano (test e banchi: natpfDirRule) comanda sulla scelta salvata
@@ -150,7 +174,8 @@ test('B36.1 (revisione B73): il colpo super scatta allo stesso modo con «Classi
   // i 10 000 casi con il gesto forte e chiaro, colpi che possono diventare super, palla spesso alta, buona qualità e tempo
   // dimezzato (nei casi a caso il super scatta solo 3 volte): restano lato, velocità della palla, livelli, intenzioni
   // ricostruite, tempi fuori finestra
-  const casi = casiB36().map((c, i) => ({ ...c, intent: { ...c.intent, shot: ['topspin', 'flat', 'smash'][i % 3], typePower: .86 + .14*((i*7919) % 100)/100, conf: .9 },
+  // (B36.3: cima credibile, faceCred 1: la direzione della regola nuova piena)
+  const casi = casiB36().map((c, i) => ({ ...c, intent: { ...c.intent, shot: ['topspin', 'flat', 'smash'][i % 3], typePower: .86 + .14*((i*7919) % 100)/100, conf: .9, faceCred: 1 },
     contactY: i % 2 ? 1.5 : c.contactY, quality: .95, touch: .95, pressure: 1, hotPress: 1, timing: c.timing/2 }));
   let on = 0, nuoviSuper = 0, altrove = 0;
   for (const [i, c] of casi.entries()){
@@ -178,7 +203,7 @@ test('B36.1 (revisione B73): nel motore, con «Nuova» il super su una palla alt
       e.ball.pos.set(.6, 1.45, 10.9); e.ball.vel.set(0, 0, 18);                     // palla alta: super possibile
       const ev = { source: 'natpf-phone', side: 'forehand', shotType: 'flat', speed: 1.6, dirX: 0, timing: null,
         natpf: { aim: 'swing', shot: 'flat', power: .95, latency: 0, hand: 'right', aimDev: dev, peak: 1400, typical: 780, aimFull: 17,
-          intent: { shot: 'flat', power: .95, typePower: .95, depth: .9, rise: 0, face: 0, conf: 1 } } };
+          intent: { shot: 'flat', power: .95, typePower: .95, depth: .9, rise: 0, face: 0, faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } } };
       e._natpfRacketShot({ ...ev, natpfTau: tau, natpfLateSpan: .075 }, p, { lateral: .6 });
       return e.natpfLastRacket;
     } finally { Math.random = real; }
@@ -187,11 +212,17 @@ test('B36.1 (revisione B73): nel motore, con «Nuova» il super su una palla alt
   for (const tau of [-.04, .04]){
     const c = tiro('classica', 0, tau), n = tiro('nuova', 0, tau);
     assert.equal(c.super, 'alta', `tempo ${tau}: super con «Classica»`); assert.equal(n.super, 'alta', `tempo ${tau}: super con «Nuova»`);
-    assert.equal(c.out.rule, undefined); assert.equal(n.out.rule, 'nuova', 'la direzione del super segue la regola nuova');
+    assert.equal(c.out.rule, undefined); assert.equal(n.out.rule, 'nuova', 'la direzione del super segue la regola nuova'); assert.equal(n.out.cred, 1);
     // quello che decide il super non cambia: altezza sul nastro, effetto, profondità minima del super
     assert.equal(n.out.clear, c.out.clear); assert.equal(n.out.topspin, c.out.topspin); assert.equal(n.out.topspin, SUPER.topspin);
     assert.ok(n.out.depth >= SUPER.minDepth && c.out.depth >= SUPER.minDepth);
     if (Math.abs(n.out.x - c.out.x) > .1) diversi++;
   }
   assert.equal(diversi, 2, 'cima al centro: con «Nuova» il tempo pesa meno e la palla va da un’altra parte');
+  // B36.3: lo stesso super con lo scarto della cima che manca: scatta uguale, e la palla è quella di «Classica»
+  for (const tau of [-.04, .04]){
+    const c = tiro('classica', null, tau), n = tiro('nuova', null, tau);
+    assert.equal(n.super, 'alta'); assert.deepEqual([n.out.rule, n.out.cred], ['nuova', 0]);
+    assert.equal(n.out.x, c.out.x, `tempo ${tau}: cima non credibile, la direzione del super è quella di «Classica»`); assert.equal(n.out.depth, c.out.depth);
+  }
 });

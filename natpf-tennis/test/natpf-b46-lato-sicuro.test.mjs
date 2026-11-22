@@ -155,7 +155,9 @@ test('B46 segno dell\'accelerazione cambiato (messaggio «dev»): verso imparato
   assert.equal(P._accSignSeen(null), false); assert.equal(P._accSignSeen(0), false);
   // il «dev» del collegamento arriva qui
   const src = readFileSync(new URL('../src/natpf/natpf_phone_racket.js', import.meta.url), 'utf8');
-  assert.match(src, /link\.on\('device', d => \{ const prevUa = this\.device\?\.ua \?\? null; this\.device = d; this\._diag\('dispositivo', d\); this\._accSignSeen\(d\?\.accSign, \{ ua: d\?\.ua \?\? null, prevUa \}\);/);
+  // (revisione del B77: il gestore del «dev» è il metodo _onDevice, provato eseguendolo in natpf-b74-assi.test.mjs)
+  assert.match(src, /link\.on\('device', d => this\._onDevice\(d\)\);/);
+  assert.match(src, /_onDevice\(d\)\{\n    const prevUa = this\.device\?\.ua \?\? null; this\.device = d; this\._diag\('dispositivo', d\);\n    this\._accSignSeen\(d\?\.accSign, \{ ua: d\?\.ua \?\? null, prevUa \}\);/);
   assert.match(src, /link\.on\('sign', e => this\._detectorSign\(e\?\.detector, e\?\.votes\)\);/);
 });
 

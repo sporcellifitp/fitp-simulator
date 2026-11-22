@@ -52,8 +52,10 @@ export function playPose(p, poseAt, { t0 = 0, t1, rate = 1, after = null } = {})
 // Telefono simulato con la forma del colpo, fermo nella posa di partenza della sorgente e calibrato con la calibrazione
 // rapida vera: cal 'pose' = il dritto e il rovescio DELL'ANIMAZIONE (chi imita il tutorial anche in calibrazione: la scheda
 // «Dritto» e la scheda «Rovescio» sono anche la calibrazione, specifica §1.5); 'arm' = quelli del braccio simulato.
-export function calibratedPhone(src, { hand = 'right', cal = 'pose', seed = 7 } = {}){
-  const p = simPhone({ seed, shape: true, hand });
+// sim (B77): altre opzioni del telefono simulato, per esempio { order: 'chrome', fix: true, axes: true } = telefono Android
+// con la rotazione di Chrome e «Assi del giroscopio: Corretti»
+export function calibratedPhone(src, { hand = 'right', cal = 'pose', seed = 7, sim = {} } = {}){
+  const p = simPhone({ seed, shape: true, hand, ...sim });
   returnTo(p, src.pose('forehand', 0, hand).q, 60); p.rest(500, 4);
   const armCal = w => armSwing(p, hand === 'left' ? mirrorStroke(w === 'L' ? STROKES.rovescio : STROKES.dritto) : (w === 'L' ? STROKES.dritto : STROKES.rovescio));
   // «L» è il gesto da destra a sinistra: il dritto del destro, il rovescio del mancino
@@ -65,8 +67,10 @@ export function calibratedPhone(src, { hand = 'right', cal = 'pose', seed = 7 } 
 // Legge una scheda con il telefono calibrato: un ciclo completo della posa (attesa, preparazione, colpo, fermo, ritorno),
 // poi 0,9 s fermo. Restituisce i messaggi del telefono, il colpo letto dal gioco per ciascuno e lo scarto tra il picco
 // letto e il contatto disegnato (ms). Servizio: contesto serve → toss dopo il primo gesto, come il gioco.
-export function readCard(src, id, { hand = 'right', cal = 'pose', rate = 1, seed = 7, phone = null } = {}){
+// fixed (B77): il computer legge con la regola «pallonetto da gesto forte» (di base: se il telefono simulato riordina gli assi)
+export function readCard(src, id, { hand = 'right', cal = 'pose', rate = 1, seed = 7, phone = null, fixed = null } = {}){
   const P = src.plan(id), p = phone || calibratedPhone(src, { hand, cal, seed }), poseAt = t => src.pose(id, t, hand);
+  const fx = fixed == null ? !!p.axesFixed : !!fixed;
   if (P.kind === 'serve'){
     const ev = []; let sw = false;
     p.det.on('swing', s => { ev.push(s); if (ev.length === 1) sw = true; });
@@ -83,8 +87,8 @@ export function readCard(src, id, { hand = 'right', cal = 'pose', rate = 1, seed
   const b = p.msgs.length;
   const start = playPose(p, poseAt, { t1: P.total, rate });
   p.rest(900, 4);
-  const msgs = p.msgs.slice(b), read = msgs.map(d => p.game(d, { ballHigh: !!P.ballHigh }));
-  return { kind: P.kind, msgs, read, dPeak: msgs[0] && P.contact != null ? msgs[0].pk - (start + P.contact/rate*1000) : null };
+  const msgs = p.msgs.slice(b), read = msgs.map(d => p.game(d, { ballHigh: !!P.ballHigh, fixed: fx }));
+  return { kind: P.kind, msgs, read, fixed: fx, dPeak: msgs[0] && P.contact != null ? msgs[0].pk - (start + P.contact/rate*1000) : null };
 }
 
 // Esito di una scheda rispetto a ciò che mostra: problemi trovati (vuoto = riconosciuta come mostrata).

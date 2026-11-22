@@ -29,6 +29,11 @@ export const INTENT = Object.freeze({
   lobSoftOver: .35,  // gesto lento: basta che la testa salga di tanto oltre la propria salita abituale (almeno lobRise).
                      // 28/10 sera: a rete il braccio alzato sopra la testa (salita 0,71, forza 0,13) restava un top spin
                      // perché con la salita abituale 0,3 la soglia era 0,9
+  lobStrong: .7,     // B77 (22/11, solo con il telefono che riordina gli assi del giroscopio, classifyStroke axesFixed):
+                     // sopra questa forza per il tipo un gesto che sale con lo swing verticale non è un pallonetto ma
+                     // un top spin (un pallonetto è un gesto morbido o medio). Misure in docs/b77/riconoscimento.md §2
+                     // (scripts/audit/pallonetto-forte.mjs): il pallonetto del tutorial imitato a 0,8–1,25× arriva a
+                     // 0,59 (a 1,4× 0,67); 0,70 vale circa 1020 °/s senza colpo tipico, 1,25× il proprio colpo da 800 °/s
   topRise: .15,      // top spin: la testa sale almeno un poco
   sliceRise: -.22,   // tagliato: la testa scende
   dropPower: .36,    // palla corta: tagliato morbido (forza fino a così) e verticale (|piano| fino a dropVerticalPlane) …
@@ -104,7 +109,13 @@ export const swingReach = angle => (Number.isFinite(angle) ? clamp((angle - INTE
 // Restituisce { shot, conf (margine 0…1 dalla soglia più vicina), why }, più byShape: true quando il colpo è riconosciuto
 // dalla sua forma senza la salita abituale (palla corta «taglio verticale morbido»): non insegna la salita abituale
 // (natpf_phone_racket.createRiseModel.learn).
-export function classifyStroke(shape, { power = .5, angle = null, ballHigh = null, riseRef = null } = {}){
+// axesFixed (B77, decisione dell'utente del 22/11: «ritocco piccolo + dati»): il telefono riordina la rotazione del
+// giroscopio (Android con «Assi del giroscopio: Corretti»: lo dice lui al computer, natpf_phone_racket.axesFixed). Con
+// l'ordine corretto salita e piano sono quelli veri, e un gesto FORTE che sale con lo swing inclinato era letto pallonetto
+// a qualunque forza: allora sopra INTENT.lobStrong la regola «testa che sale decisa + swing verticale» non vale e il gesto
+// è il colpo che sarebbe senza (sempre un top spin: la testa sale ben oltre topRise). Senza (false: «Come prima», iPhone,
+// pagine del telefono di prima) la classificazione è quella di prima del B77, identica.
+export function classifyStroke(shape, { power = .5, angle = null, ballHigh = null, riseRef = null, axesFixed = false } = {}){
   const I = INTENT, r = finite(shape?.rise), P = Math.abs(finite(shape?.plane, 1)), tilt = finite(shape?.tilt), p = clamp(finite(power, .5));
   const ref = clamp(finite(riseRef), I.riseRefMin, I.riseRefMax), rel = r - ref;
   const known = Number.isFinite(Number(riseRef)) && riseRef !== null;
@@ -116,7 +127,9 @@ export function classifyStroke(shape, { power = .5, angle = null, ballHigh = nul
   if (ballHigh && p >= I.smashPower && (r <= smashAt || (P < I.smashPlane && tilt >= I.smashTilt && r <= I.smashMaxRise)))
     return { shot: 'smash', conf: Math.max(m(smashAt - r, .3), m(I.smashPlane - P, .3)), why: ['palla alta', r <= smashAt ? `dall'alto (${said})` : `swing verticale, manico alto (${tilt.toFixed(2)})`] };
   const softLobAt = Math.max(I.lobRise, ref + I.lobSoftOver);
-  if (r >= lobAt && P <= lobPlane)
+  // B77: gesto forte che sale, con gli assi corretti: non è un pallonetto per questa regola (più giù diventa top spin)
+  const strongLob = !!axesFixed && p > I.lobStrong && r >= lobAt && P <= lobPlane;
+  if (r >= lobAt && P <= lobPlane && !strongLob)
     return { shot: 'lob', conf: m(r - lobAt, .3), why: [`la testa sale decisa (${said})`, `swing verticale (${P.toFixed(2)})`] };
   if (p <= I.lobSoft && r >= softLobAt)
     return { shot: 'lob', conf: m(r - softLobAt, .3), why: [`la testa sale decisa (${said})`, `gesto morbido (${p.toFixed(2)})`] };
@@ -139,7 +152,7 @@ export function classifyStroke(shape, { power = .5, angle = null, ballHigh = nul
     if (soft || short) return { shot: 'drop', conf: Math.min(m(sliceAt - r, .3), soft ? m(softAt - p, .2) : m(I.dropAngle - angle, 20)), why: [`dall'alto in basso (${said})`, soft ? `morbido (${p.toFixed(2)})` : `corto (${Math.round(angle)}°)`] };
     return { shot: 'slice', conf: m(sliceAt - r, .3), why: [`dall'alto in basso (${said})`] };
   }
-  if (rel >= I.topRise) return { shot: 'topspin', conf: m(rel - I.topRise, .3), why: [`dal basso verso l'alto (${said})`] };
+  if (rel >= I.topRise) return { shot: 'topspin', conf: m(rel - I.topRise, .3), why: [`dal basso verso l'alto (${said})`, ...(strongLob ? [`gesto forte (${p.toFixed(2)}): non pallonetto`] : [])] };
   if (p >= I.flatPower && Math.abs(rel) <= I.flatRise) return { shot: 'flat', conf: Math.min(m(p - I.flatPower, .2), m(I.flatRise - Math.abs(rel), .12)), why: [`in piano e forte (${p.toFixed(2)})`] };
   return { shot: 'topspin', conf: .5, why: ['colpo normale'] };
 }
@@ -190,13 +203,20 @@ export const aimFullOf = level => AIM_FULL[aimLevelOf(level)];
 // livello dai gradi della mira piena (diagnostica: ogni colpo registra i gradi con cui è stato letto), null se non è uno dei tre
 export const aimLevelFromFull = deg => AIM_LEVELS.find(k => AIM_FULL[k] === deg) || null;
 
+// Credibilità della cima, 0…1 (B36.3, docs/b77/direzione-b36-3.md): la fiducia che il piatto dà da sempre allo scarto della
+// cima dal proprio colpo abituale. Piena (1) fino a INTENT.faceTrust (45°), in calo fino a 0 a faceTrust + faceTrustSpan
+// (60°); 0 se lo scarto manca (centro della mira non ancora imparato, gesto verticale, telefono senza direzione). Con la
+// direzione «Nuova» decide quanto il colpo segue la cima e quanto il momento del colpo, come «Classica»
+// (natpf_stroke_outcome.strokeOutcome, natpf_direction.credOf)
+export const faceCredFromDev = dev => (Number.isFinite(dev) ? 1 - clamp((Math.abs(dev) - INTENT.faceTrust)/INTENT.faceTrustSpan) : 0);
+
 // Mira del piatto: scarto (gradi) della direzione del piatto all'impatto dal proprio colpo abituale per lato, con zona
 // morta. +1 piatto girato a destra … −1 a sinistra; 0 se non misurata. full: gradi della mira piena (AIM_FULL; senza, la
 // base INTENT.faceDead + INTENT.faceSpan = 17°)
 export function faceAimFromDev(dev, full = null){
   if (!Number.isFinite(dev)) return 0;
   const span = Number.isFinite(full) && full > INTENT.faceDead ? full - INTENT.faceDead : INTENT.faceSpan;
-  const a = Math.max(0, Math.abs(dev) - INTENT.faceDead)/span, trust = 1 - clamp((Math.abs(dev) - INTENT.faceTrust)/INTENT.faceTrustSpan);
+  const a = Math.max(0, Math.abs(dev) - INTENT.faceDead)/span, trust = faceCredFromDev(dev);
   return +(Math.sign(dev)*clamp(a)*trust).toFixed(3);
 }
 
@@ -209,14 +229,16 @@ export function faceAimFromDev(dev, full = null){
 //   personal: prototipi dei propri gesti (personalSpecial): pallonetto e palla corta come li fa chi gioca, tranne con
 //   la palla alta (la schiacciata resta quella)
 //   aimFull: gradi della mira piena (sensibilità della mira scelta dallo staff, AIM_FULL); null = la base (17°)
-export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, headingDev = null, riseRef = null, personal = null, aimFull = null } = {}){
+//   axesFixed (B77): il telefono riordina gli assi del giroscopio (classifyStroke: regola «pallonetto da gesto forte»)
+// Restituisce anche faceCred (B36.3): la credibilità della cima dallo stesso scarto (faceCredFromDev)
+export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, headingDev = null, riseRef = null, personal = null, aimFull = null, axesFixed = false } = {}){
   if (!s?.shape) return null;
   const useRaw = Number.isFinite(s.rawPeak) && (Number.isFinite(rawRef) || !Number.isFinite(ref));
   const peak = useRaw ? s.rawPeak : s.peak, pref = useRaw ? (Number.isFinite(rawRef) ? rawRef : null) : ref;
   // forza dell'esito (velocità, profondità, colpo super) e forza per il tipo di colpo (soglie del piatto, della palla
   // corta, del pallonetto morbido: tarate con la pendenza di prima, INTENT.classGain)
   const power = strokePower(peak, pref, INTENT.relGain), typePower = strokePower(peak, pref, INTENT.classGain), reach = swingReach(s.angle);
-  let cls = classifyStroke(s.shape, { power: typePower, angle: s.angle, ballHigh, riseRef });
+  let cls = classifyStroke(s.shape, { power: typePower, angle: s.angle, ballHigh, riseRef, axesFixed });
   const sp = shapePower(s);
   const own = cls.shot === 'smash' ? null : personalSpecial({ rise: finite(s.shape.rise), plane: Math.abs(finite(s.shape.plane, 1)), power: sp }, personal || {});
   if (own && own.shot !== cls.shot) cls = { shot: own.shot, conf: +clamp((own.dN - own.d)/2).toFixed(2), why: [own.shot === 'lob' ? 'come il tuo pallonetto' : 'come la tua palla corta', `distanza ${own.d} (dal colpo normale ${own.dN})`] };
@@ -230,5 +252,7 @@ export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, he
     rise: finite(s.shape.rise), plane: finite(s.shape.plane), tilt: finite(s.shape.tilt), roll: finite(s.shape.roll),
     riseRef: Number.isFinite(riseRef) ? +clamp(riseRef, INTENT.riseRefMin, INTENT.riseRefMax).toFixed(3) : null,
     face: faceAimFromDev(headingDev, aimFull),
+    // B36.3: credibilità della cima (0…1) con cui il piatto qui sopra è stato letto; 0 se lo scarto manca
+    faceCred: +faceCredFromDev(headingDev).toFixed(3),
   };
 }

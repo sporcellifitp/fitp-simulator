@@ -2,13 +2,13 @@
 // (ui-world.mjs: sostituisce variabili globali, per questo è un file a sé):
 //   - sfida tra due computer: l'host manda la direzione dei colpi nello snapshot (campo dir) e il computer del P2 la usa per
 //     la previsione locale del suo colpo; un host di prima (senza il campo) lascia «Classica», la regola di oggi;
-//   - pannello dello stand: la voce «Direzione dei colpi» passa da «Classica» a «Nuova · in lavorazione» e ritorno, resta
-//     salvata e non la toccano il chiosco né «Nuovo giocatore».
+//   - pannello dello stand: la voce «Direzione dei colpi» passa da «Classica» a «Nuova» e ritorno (B36.3: non più
+//     «in lavorazione»), resta salvata e non la toccano il chiosco né «Nuovo giocatore».
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeWorld, fetches, $ } from './ui-world.mjs';
 import { DIR_KEY } from '../src/natpf/natpf_direction.js';
-import { faceAimFromDev } from '../src/natpf/natpf_stroke_intent.js';
+import { faceAimFromDev, faceCredFromDev } from '../src/natpf/natpf_stroke_intent.js';
 import { RegistroStand } from '../src/natpf/registro/registro_registratore.js';
 import { codaMemoria } from '../src/natpf/registro/registro_coda.js';
 import { DiagRecorder } from '../src/natpf/diag/diag_recorder.js';
@@ -39,10 +39,11 @@ test('B36.1, sfida tra due computer: l’host manda la direzione dei colpi nello
   }
 });
 
-// colpo del telefono con la forma, scarto della cima dev (gradi)
+// colpo del telefono con la forma, scarto della cima dev (gradi; null: centro della mira non ancora imparato); piatto e
+// credibilità della cima (B36.3: faceCred) dallo scarto, come li manda il telefono
 const colpoTel = dev => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null, role: 'p2',
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: dev, peak: 800, typical: 780, aimFull: 17,
-    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: faceAimFromDev(dev), conf: 1 } } });
+    intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: faceAimFromDev(dev), faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } } });
 
 test('B36.1, computer del P2: vale la direzione dell’host (anche con «Nuova» salvata qui), e la previsione del colpo del P2 la usa', async () => {
   const w = await makeWorld({ controller: 'mouse', role: 'p2' }); w.advance(300);
@@ -61,21 +62,28 @@ test('B36.1, computer del P2: vale la direzione dell’host (anche con «Nuova»
   snap({ dir: 'boh' });                                           // valore sconosciuto: non cambia niente
   assert.equal(E.natpfDirModel, 'nuova');
   // previsione locale del colpo del P2 (stesso esito dell'host, specchiato): con la regola nuova
-  const prova = () => {
+  const prova = (dev = 10) => {
     const p = E.opponent, real = Math.random; Math.random = () => .5;
     try {
       E.phase = 'RALLY'; E.ball.inPlay = true; E.ball.lastHitter = 'player'; E.ball.bounceCountOnCurrentSide = 1; E.ball.rallyStrokeCount = 3;
       p.pos.set(0, 0, -11.4); p.vel.set(0, 0, 0); E.ball.pos.set(-.6, 1, -10.9); E.ball.vel.set(0, 0, -18);
-      return E._natpfRacketShot({ ...colpoTel(10), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
+      E.natpfRhythm = null;                                        // ogni prova senza il ritmo dei colpi di prima (conta in «Classica»)
+      return E._natpfRacketShot({ ...colpoTel(dev), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
     } finally { Math.random = real; }
   };
   const nuova = prova();
   assert.equal(nuova.out.rule, 'nuova', 'previsione del P2 con la regola nuova dell’host');
+  assert.equal(nuova.out.cred, 1, 'cima credibile (B36.3): la regola nuova piena');
+  // B36.3 sul computer del P2: scarto della cima che manca o non credibile → colpo del modello «Nuova» con credibilità 0
+  const senza = prova(null), lontana = prova(80);
+  assert.deepEqual([senza.out.rule, senza.out.cred, lontana.out.rule, lontana.out.cred], ['nuova', 0, 'nuova', 0]);
   snap({ dir: 'classica' });
   assert.equal(E.natpfDirModel, 'classica');
   const classica = prova();
-  assert.equal(classica.out.rule, undefined, 'con l’host su «Classica» la regola di oggi');
+  assert.equal(classica.out.rule, undefined, 'con l’host su «Classica» la regola di oggi'); assert.equal(classica.out.cred, undefined);
   assert.notEqual(classica.E, nuova.E, 'la palla prevista cambia con la regola dell’host');
+  // … e con la cima non credibile la previsione del P2 è la palla di «Classica» (la stessa che calcola l'host)
+  assert.equal(prova(null).E, senza.E, 'scarto che manca: stessa palla con le due regole dell’host'); assert.equal(prova(80).E, lontana.E);
 });
 
 test('B36.1, pannello dello stand: «Direzione dei colpi» Classica ↔ Nuova, salvata; il chiosco e «Nuovo giocatore» non la toccano', async () => {
@@ -86,9 +94,10 @@ test('B36.1, pannello dello stand: «Direzione dei colpi» Classica ↔ Nuova, s
   assert.equal(voce().parentElement.classList.contains('on'), false);
   K.run('dir');
   assert.equal(localStorage.getItem(DIR_KEY), 'nuova');
-  assert.equal(voce().textContent, 'Nuova · in lavorazione');
+  assert.equal(voce().textContent, 'Nuova');
   assert.equal(voce().parentElement.classList.contains('on'), true, '«Nuova» si vede accesa');
-  assert.match($('natpf-toast').textContent, /Nuova \(in lavorazione, non da provare\).*Vale dalla prossima partita o minigioco; resta salvata/);
+  assert.match($('natpf-toast').textContent, /^Direzione dei colpi: Nuova\. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica\. Vale dalla prossima partita o minigioco; resta salvata$/);
+  assert.doesNotMatch(`${voce().textContent} ${$('natpf-toast').textContent}`, /in lavorazione|non da provare/i);
   // il chiosco azzera chi gioca, non lo stand
   K.reset();
   assert.equal(localStorage.getItem(DIR_KEY), 'nuova', 'dopo il chiosco resta «Nuova»');
@@ -113,12 +122,12 @@ const storageFinto = () => { const m = new Map(); return { getItem: k => (m.has(
 const snapPartita = (E, seq, extra = {}) => E._handleRoomStateUpdate({ p1Online: true, hostName: 'Ada', epoch: 'x', snapshotSeq: seq,
   snapshot: { phase: 'RALLY', phaseTimer: 1, score: { ...E.score }, ball: { px: 0, py: 1.4, pz: 0, vx: 0, vy: 3, vz: -4, inPlay: true, lastHitter: 'player', shotType: 'TOPSPIN', rallyStrokeCount: 3 }, ...extra } });
 // un colpo del P2 (sull'host: il colpo vero; sul P2: la previsione locale), poi la palla vola
-function colpoP2(w){
+function colpoP2(w, dev = 10){
   const E = w.E, p = E.opponent, real = Math.random; Math.random = () => .5;
   try {
     E.autoPlayMode = false; E.phase = 'RALLY'; E.ball.inPlay = true; E.ball.lastHitter = 'player'; E.ball.bounceCountOnCurrentSide = 1; E.ball.rallyStrokeCount = 3;
     p.pos.set(0, 0, -11.4); p.vel.set(0, 0, 0); E.ball.pos.set(-.6, 1, -10.9); E.ball.vel.set(0, 0, -18);
-    return E._natpfRacketShot({ ...colpoTel(10), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
+    return E._natpfRacketShot({ ...colpoTel(dev), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
   } finally { Math.random = real; }
 }
 const righeDi = async (coda, R) => { await R.blocco(); const rows = []; for (const b of await coda.elenco()) for (const l of (await coda.leggi(b.id)).trim().split('\n')) if (l) rows.push(JSON.parse(l)); return rows; };
@@ -207,4 +216,30 @@ test('B36.1 (revisione B73), diagnostica sul computer del P2: la direzione della
   const cambi = ev.filter(e => e.k === 'partita.direzione');
   assert.equal(cambi.length, 1, JSON.stringify(cambi));
   assert.deepEqual({ n: cambi[0].n, direzione: cambi[0].direzione, da: cambi[0].da }, { n: 1, direzione: 'nuova', da: 'host' });
+});
+
+// B77 revisione · giunzione dell'unione: il campo `cr` della riga «colpo» (ramo del riconoscimento, provato lì con un esito
+// finto) con il `cred` dell'esito vero di strokeOutcome (ramo della direzione, B36.3). Registratore vero, colpo vero del
+// telefono del P2 sul computer dell'host
+test('B77 revisione, registro con il registratore vero: con «Nuova» la riga «colpo» porta `cr` dall’esito vero (scarto 10° → 1; 52,5° → 0,5; assente → 0, sempre con nr 1); con «Classica» né `cr` né `nr`', async () => {
+  const colpoDi = async (hostDir, dev) => {
+    const { w, E, R, coda } = await computerSfida('p1', { hostDir });
+    assert.equal(E.natpfDirModel, hostDir);
+    const esito = colpoP2(w, dev)?.out;
+    for (let i = 0; i < 240 && E.ball.inPlay; i++) E.step(1/120);
+    const colpi = (await righeDi(coda, R)).filter(r => r.k === 'colpo');
+    assert.equal(colpi.length, 1, `${hostDir} ${dev}: una riga «colpo»`);
+    return { esito, riga: colpi[0] };
+  };
+  for (const [dev, cr] of [[10, 1], [52.5, .5], [null, 0]]){
+    const { esito, riga } = await colpoDi('nuova', dev);
+    assert.equal(esito.rule, 'nuova'); assert.equal(esito.cred, cr, `scarto ${dev}: credibilità dell’esito`);
+    assert.equal(riga.cr, cr, `scarto ${dev}: cr nella riga`); assert.equal(riga.nr, 1, `scarto ${dev}: nr`);
+    assert.equal(riga.chi, 'a');
+  }
+  for (const dev of [10, 52.5, null]){
+    const { esito, riga } = await colpoDi('classica', dev);
+    assert.equal(esito.rule, undefined); assert.equal(esito.cred, undefined);
+    assert.ok(!('cr' in riga), `«Classica», scarto ${dev}: niente cr`); assert.ok(!('nr' in riga), `«Classica», scarto ${dev}: niente nr`);
+  }
 });

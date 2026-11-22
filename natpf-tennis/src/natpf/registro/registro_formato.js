@@ -30,9 +30,11 @@ export const REGISTRO = Object.freeze({
   // formato delle righe (campo «v» della riga «avvio»): 2 dal B36.0, con i campi della direzione dei colpi (CAMPI_B36); 3
   // dal B66, con le misure di sensori, calibrazione, collegamento, rete e blocco del telefono (CAMPI_B66); 4 dal B71, con il
   // verso del gesto (CAMPI_B71), il ritardo dello schermo (CAMPI_B71T) e i sensori dell'app (CAMPI_B71S); 5 dal B74, con
-  // l'ordine degli assi del giroscopio (CAMPI_B74). Il numero nuovo serve a vedere se il Worker è stato ricaricato (la sua
-  // pagina lo scrive) e al riassunto per dire se i campi mancano
-  versione: 5,
+  // l'ordine degli assi del giroscopio (CAMPI_B74); 6 dal B77: l'ordine degli assi è scritto SEMPRE (stand.assi 'corretti'
+  // o 'oggi': fino al formato 5 senza campo voleva dire 'oggi') e la riga «colpo» porta la forma del colpo e la
+  // credibilità della cima (CAMPI_B77). Il numero nuovo serve a vedere se il Worker è stato ricaricato (la sua pagina lo
+  // scrive) e al riassunto per dire se i campi mancano
+  versione: 6,
   chiave: 'natpf-tennis.registro',          // scelta dello staff (Sì/No) e contatori della giornata, nel browser
   config: '/natpf/registro.json',           // {"url": "https://…workers.dev/"}: indirizzo del Worker (pacchetto)
   maxRiga: 2000,                            // caratteri per riga: oltre, la riga si accorcia ai campi essenziali
@@ -66,11 +68,22 @@ export const CAMPI = Object.freeze(['k', 't', 'n', 'v', 'ora', 'fuso', 'g', 'ver
   // B71 (19/11, docs/b71/registro-tempo.md): riga «partita», displayLagMs = ritardo dello schermo salvato (ms, 0 = mai misurato).
   // Un Worker non ancora ricaricato lo toglie in silenzio (la riga resta)
   'displayLagMs',
-  // B74 (20/11, docs/b74/assi-giroscopio.md): riga «partita», ordine degli assi del giroscopio. stand.assi 'corretti' con
-  // l'interruttore dello staff «Assi del giroscopio: Corretti (prova)» acceso (spento: niente); tel.assi / tel2.assi come
-  // lo usa il telefono con l'interruttore acceso: 'corretti' (Android, rotazione riordinata), 'oggi' (iPhone e gli altri,
-  // lasciata com'è); senza = interruttore spento o pagina del telefono di prima. Un Worker non ancora ricaricato lo toglie
+  // B74 (20/11, docs/b74/assi-giroscopio.md): riga «partita», ordine degli assi del giroscopio. stand.assi = voce dello
+  // staff «Assi del giroscopio»: dal formato 6 (B77) sempre scritta, 'corretti' (di base) o 'oggi' («Come prima»); nel
+  // formato 5 solo 'corretti', e senza campo voleva dire 'oggi'. tel.assi / tel2.assi come lo usa il telefono: 'corretti'
+  // (Android, rotazione riordinata), 'oggi' (lasciata com'è: iPhone e gli altri, o Android con «Come prima»); senza = il
+  // telefono non lo dice (pagina di prima del B74; quelle del B74 solo con «Corretti»). Un Worker fermo al formato 4 lo toglie
   'assi',
+  // B77 (22/11, docs/b77/riconoscimento.md §3): riga «colpo» dei telefoni con la forma del colpo, per ritarare le soglie
+  // dei tipi di colpo con i dati veri. sh forma [piano, salita, rotazione sul manico, inclinazione del manico (2 decimali),
+  // velocità della testa, della mano m/s (1 decimale)] (stroke-shape.js) · rr salita abituale usata (solo se c'è) · tp forza
+  // per il tipo (0…1) · pk picco del gesto °/s (quello vero se c'è, se no la media mobile) · an ampiezza dello swing (gradi)
+  // · vt gesto verticale del telefono ('u' su, 'd' giù, 'v' verticale) · pp 1 = tipo dal proprio gesto degli esercizi
+  // (personalSpecial) · cr credibilità della cima 0…1 (esito.cred, solo nei colpi giocati con la direzione «Nuova», B36.3).
+  // La palla alta non si scrive: la schiacciata c'è solo con la palla alta e negli altri colpi non cambia la lettura.
+  // Riga «partita.fine», in tq per telefono (docs/b77/sensori-app.md): cs cadute dei sensori dell'app NATPF Racchetta in
+  // questa partita, [cadute al browser, ritorni all'app, secondi sul browser]; senza = nessuna caduta, o telefono senza app
+  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs',
   // B66 (18/11, docs/b66/registro-sensori.md), tutti insieme perché il Worker si ricarichi una volta sola. Riga «colpo»:
   // cf confidenza del tipo di colpo · mg picco/soglia · gb buco nei campioni durante il gesto (ms) · rit [ms dal picco
   // all'arrivo, alla risposta del gioco]. Riga «tel» e «partita»: pv versione della pagina del telefono (se diversa da quella
@@ -116,6 +129,10 @@ export const CAMPI_B71T = Object.freeze(['displayLagMs']);
 // il campo del B74 sugli assi del giroscopio (sopra, dopo displayLagMs): un Worker non ancora ricaricato (formato 4) lo toglie
 // in silenzio (le righe le accetta lo stesso)
 export const CAMPI_B74 = Object.freeze(['assi']);
+// i campi del B77 nella riga «colpo» e, l'ultimo (cs), in tq della riga «partita.fine» (sopra, dopo «assi»): un Worker non
+// ancora ricaricato (formato 5) li toglie in silenzio (le righe le accetta lo stesso; lo strumento di riassunto lo dice:
+// «forma dei colpi assente», «cadute e ritorni dei sensori dell'app non noti»)
+export const CAMPI_B77 = Object.freeze(['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs']);
 // campi che sono un elenco «voce: quante volte» (motivi dei gesti scartati, posti della visita, passi della
 // calibrazione): le voci le decide il gioco, i valori sono solo numeri (o un elenco di numeri)
 // (B66: pause della partita per il telefono, { motivo: [volte, secondi] })

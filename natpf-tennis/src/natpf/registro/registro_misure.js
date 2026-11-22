@@ -13,6 +13,17 @@
 const fin = Number.isFinite;
 const MAX = 2000;                                     // valori tenuti per una distribuzione (una partita ne ha ~100)
 const r1 = v => (fin(v) ? Math.round(v*10)/10 : null), r0 = v => (fin(v) ? Math.round(v) : null);
+// B77 (registro formato 6, docs/b77/riconoscimento.md §3): la forma di un colpo letto dal telefono (parseSwingMessage),
+// compatta, per la riga «colpo»: sh [piano, salita, rotazione sul manico, inclinazione del manico (2 decimali), velocità
+// della testa, della mano m/s (1 decimale)], pk picco °/s (quello vero se c'è), an ampiezza (gradi), vt gesto verticale
+// ('u', 'd', 'v'). null senza la forma (pagine del telefono di prima)
+const VT = { up: 'u', down: 'd', v: 'v' };
+export function formaColpo(s){
+  const f = s?.shape; if (!f || typeof f !== 'object') return null;
+  const v = [f.plane, f.rise, f.roll, f.tilt, f.head, f.hand]; if (!v.every(fin)) return null;
+  const pk = fin(s.rawPeak) ? s.rawPeak : s.peak;
+  return { sh: v.map((x, i) => +x.toFixed(i < 4 ? 2 : 1)), ...(fin(pk) ? { pk: Math.round(pk) } : {}), ...(fin(s.angle) ? { an: Math.round(s.angle) } : {}), ...(VT[s.vert] ? { vt: VT[s.vert] } : {}) };
+}
 // percentile q (0…1) di un elenco (ordinato qui)
 export function percentile(v, q){
   if (!v.length) return null;
@@ -51,7 +62,7 @@ export class MisureTelefono {
     // rete e batteria (app; la batteria anche dal browser)
     this.rssi = []; this.mbps = []; this.bande = {}; this.batt = null; this.battFine = null; this.carica = null; this.temp = null; this.fissa = [0, 0]; this.spenti = contatore();
     // telefono bloccato
-    this.lc = [contatore(), contatore(), contatore()]; this.bloccato = null; this.lockS = 0; this.sp = 0; this.sd = 0; this.ss = 0; this.sbloccoPc = -Infinity;
+    this.lc = [contatore(), contatore(), contatore()]; this.cs = [contatore(), contatore(), contatore()]; this.bloccato = null; this.lockS = 0; this.sp = 0; this.sd = 0; this.ss = 0; this.sbloccoPc = -Infinity;
     // calibrazione: colpi prima del colpo tipico proprio e del centro della mira, scarti della cima, cambi
     this.tipN = 0; this.cen = null; this.colpiCal = 0; this.dv = []; this.segni = 0; this.mani = 0; this.ricalibra = 0; this.inizio = null;
   }
@@ -76,6 +87,9 @@ export class MisureTelefono {
     if (typeof d.rp === 'string' && /^[a-z]$/.test(d.rp)) this.rp = d.rp;
     if (Number.isInteger(d.lg) && d.lg >= 0 && d.lg <= 100) this.lg = d.lg;
     const lc = numeri(d.lc, 3); if (lc) lc.forEach((v, i) => this.lc[i].metti(v));
+    // B77 (docs/b77/sensori-app.md): cadute dai sensori dell'app al browser, ritorni all'app, secondi sul browser dopo una
+    // caduta: tre conti che salgono dall'apertura della pagina del telefono (solo con il ponte dell'app)
+    const cs = numeri(d.cr, 3); if (cs) cs.forEach((v, i) => this.cs[i].metti(v));
     // blocco dei tocchi acceso e spento (lk: com'è adesso sul telefono)
     if (d.lk === 1 && this.bloccato == null) this.bloccato = { at: now, ss: this.lc[1].tot };
     else if (d.lk === 0 && this.bloccato){
@@ -113,7 +127,8 @@ export class MisureTelefono {
     } else if (fin(s.at)) this.stimati++;
     this._numero(s.seq);
     if (Number.isInteger(s.seq)){
-      this.colpi.set(s.seq, { at: s.at, arr, now, mg: fin(s.margin) ? s.margin : null, gb: fin(s.gapMs) ? s.gapMs : null, stimato: arr == null });
+      // (B77: forma del colpo e ingressi del tipo come li ha mandati il telefono: formaColpo, per la riga «colpo»)
+      this.colpi.set(s.seq, { at: s.at, arr, now, mg: fin(s.margin) ? s.margin : null, gb: fin(s.gapMs) ? s.gapMs : null, stimato: arr == null, forma: formaColpo(s) });
       if (this.colpi.size > 64) this.colpi.delete(this.colpi.keys().next().value);
     }
   }
@@ -139,7 +154,7 @@ export class MisureTelefono {
     this.colpi.delete(seq);
     const ris = !C.stimato && fin(C.at) ? Math.max(0, now - C.at*1000) : null;
     metti(this.ris, ris);
-    return { rit: C.arr != null && ris != null ? [r0(C.arr), r0(ris)] : null, mg: C.mg, gb: C.gb };
+    return { rit: C.arr != null && ris != null ? [r0(C.arr), r0(ris)] : null, mg: C.mg, gb: C.gb, ...(C.forma ? { forma: C.forma } : {}) };
   }
   // misure di calibrazione di un colpo giocato: proprio = il colpo tipico era già quello imparato giocando; dev = scarto
   // della cima in gradi (null finché il centro della mira non c'è)
@@ -166,6 +181,10 @@ export class MisureTelefono {
       if (this.tk.length) out.tq.tk = [r0(mediana(this.tk)), this.tk.filter(v => v <= TOCCO_VICINO_MS).length];
       if (this.rp) out.tq.rp = this.rp;
       if (this.lg != null) out.tq.lg = this.lg;
+      // B77: cs = [cadute, ritorni, secondi sul browser] dei sensori dell'app in questa partita (niente se tutti zero).
+      // Nel messaggio «st» del telefono i conti si chiamano d.cr; nel registro `cs` (cadute dei sensori), perché `cr` è già
+      // la credibilità della cima della riga «colpo» (revisione del B77)
+      if (this.cs.some(c => c.tot)) out.tq.cs = this.cs.map(c => r0(c.tot));
     }
     if (this.colpiTel){
       const tre = v => (v.length ? [r0(percentile(v, .5)), r0(percentile(v, .9)), r0(percentile(v, .99))] : undefined);

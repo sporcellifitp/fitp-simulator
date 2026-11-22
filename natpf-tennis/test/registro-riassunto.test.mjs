@@ -483,7 +483,7 @@ test('B71 revisione: «non sommato» solo con la modalità fiera (stand.modo), n
 // FORMATO del Worker: registro-worker.test.mjs). Un Worker di prima toglie anche il campo `assi` del B74.
 test('B74 revisione: avviso senza displayLagMs per i giochi con formato 4 o più, con il formato che la pagina del Worker mostra dopo il Deploy', () => {
   const ctx = { giorno: '2026-11-21', postazione: 'abcd1234' }, L = { file: 1, blocchi: 1, righe: 1, byte: 1 };
-  assert.equal(REGISTRO.versione, 5, 'il gioco del B74 scrive il formato 5');
+  assert.equal(REGISTRO.versione, 6, 'il gioco del B74 scriveva il formato 5, quello del B77 il 6: il numero dell’avviso segue');
   const sensori = campi => {
     const R = new Riassunto();
     R.aggiungi({ k: 'avvio', t: 0, v: REGISTRO.versione, versione: '2026-11-21.1', g: 'abcd1234' }, ctx);
@@ -495,8 +495,8 @@ test('B74 revisione: avviso senza displayLagMs per i giochi con formato 4 o più
   // Worker di prima (formato 3): ha tolto displayLagMs (e stand.assi, tel.assi)
   const t = sensori({});
   assert.match(t, /ATTENZIONE: 1 partite con il telefono di un gioco con formato 4 o più senza displayLagMs: il Worker del registro non è stato ricaricato e ha tolto i campi del B71 e, dal formato 5, il campo `assi` del B74/);
-  assert.ok(t.includes('«Formato delle righe: 5»'), t);
-  assert.ok(!t.includes('Formato delle righe: 4'), 'non più il 4 fisso');
+  assert.ok(t.includes(`«Formato delle righe: ${REGISTRO.versione}»`), t); assert.ok(t.includes('«Formato delle righe: 6»'), t);
+  assert.ok(!t.includes('Formato delle righe: 4') && !t.includes('Formato delle righe: 5'), 'non più un numero fisso');
   // controprova: Worker ricaricato (displayLagMs c'è): nessun avviso
   assert.ok(!sensori({ displayLagMs: 40 }).includes('senza displayLagMs'));
 });
@@ -517,7 +517,9 @@ test('B71: registri finti con i voti veri del registro: i «Perfetti» per numer
 });
 
 /* ---------- B74: assi del giroscopio ---------- */
-test('B74: il riassunto conta le partite con «Assi del giroscopio: Corretti (prova)» e cosa hanno fatto i telefoni; spento, niente', () => {
+// (B77: «Corretti» è la scelta di base e non è più «in prova»: il testo conta le partite con ognuna delle due scelte. Queste
+// sono righe del formato 5, con «oggi» senza campo; quelle del formato 6 sono in registro-b77.test.mjs)
+test('B74: il riassunto conta le partite con «Assi del giroscopio: Corretti» e cosa hanno fatto i telefoni, e quelle con «Come prima»; prima del B74, niente', () => {
   const ctx = { giorno: '2026-11-21', postazione: 'abcd1234' }, L = { file: 1, blocchi: 1, righe: 1, byte: 1 };
   const R = new Riassunto();
   R.aggiungi({ k: 'avvio', t: 0, v: 5, versione: '2026-11-21.1', g: 'abcd1234' }, ctx);
@@ -529,10 +531,18 @@ test('B74: il riassunto conta le partite con «Assi del giroscopio: Corretti (pr
   R.aggiungi({ k: 'partita.fine', t: 60, n: 3, esito: 'finita', vince: 'g', durS: 60 }, ctx);
   R.fine();
   assert.deepEqual(R.assi, { partite: 2, tel: { 'riordinati (Android)': 1, 'come oggi (iPhone e altri)': 1, 'senza risposta (pagina di prima)': 1 } });
-  assert.match(rapporto(R, L).find(x => x.titolo === 'Sensori del telefono').testo.join('\n'), /Assi del giroscopio «Corretti \(prova\)» \(B74\): 2 partite; telefoni: .*riordinati \(Android\) 1/);
+  assert.equal(R.assiPrima, 1, 'la terza partita: formato 5 senza campo = «Come prima»');
+  assert.match(rapporto(R, L).find(x => x.titolo === 'Sensori del telefono').testo.join('\n'), /Assi del giroscopio \(B74; dal B77 «Corretti» di base\): «Corretti» in 2 partite, «Come prima» in 1\. Telefoni con «Corretti»: .*riordinati \(Android\) 1/);
+  // un gioco di prima del B74 (formato 4): la voce non c'era, niente riga
   const V = new Riassunto();
-  V.aggiungi({ k: 'avvio', t: 0, v: 5, versione: '2026-11-21.1' }, ctx);
-  V.aggiungi({ k: 'partita', t: 1, n: 1, versione: '2026-11-21.1', modo: 'cpu', ctrl: 'telefono', tel: { strada: 'lan' } }, ctx);
+  V.aggiungi({ k: 'avvio', t: 0, v: 4, versione: '2026-11-19.1' }, ctx);
+  V.aggiungi({ k: 'partita', t: 1, n: 1, versione: '2026-11-19.1', modo: 'cpu', ctrl: 'telefono', displayLagMs: 0, stand: {}, tel: { strada: 'lan' } }, ctx);
   V.fine();
-  assert.ok(!rapporto(V, L).find(x => x.titolo === 'Sensori del telefono').testo.join('\n').includes('Assi del giroscopio'), 'spento: niente riga');
+  assert.equal(V.assiPrima, 0); assert.ok(!rapporto(V, L).find(x => x.titolo === 'Sensori del telefono').testo.join('\n').includes('Assi del giroscopio'), 'prima del B74: niente riga');
+  // formato 5 con «Come oggi» (senza campo): la riga c'è e lo dice
+  const O = new Riassunto();
+  O.aggiungi({ k: 'avvio', t: 0, v: 5, versione: '2026-11-21.1' }, ctx);
+  O.aggiungi({ k: 'partita', t: 1, n: 1, versione: '2026-11-21.1', modo: 'cpu', ctrl: 'telefono', displayLagMs: 0, stand: {}, tel: { strada: 'lan' } }, ctx);
+  O.fine();
+  assert.match(rapporto(O, L).find(x => x.titolo === 'Sensori del telefono').testo.join('\n'), /«Corretti» in 0 partite, «Come prima» in 1\.$/m);
 });

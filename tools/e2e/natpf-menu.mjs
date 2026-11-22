@@ -9,11 +9,11 @@
 //     riga in basso e «Schermo del gioco» nascosto nel browser;
 //   • con il menu aperto il gioco non avanza (niente partita dimostrativa) e l'arena non si ridisegna a ogni
 //     fotogramma: era la causa dello sfarfallio della home, insieme al campo animato dell'intro.
-//   • B36.1: nel pannello dello stand la voce «Direzione dei colpi» (Classica · Nuova · in lavorazione) in vista; con il clic
-//     del mouse passa a «Nuova · in lavorazione» e torna «Classica», salvata, e il foglio continua a non scorrere con
-//     «Chiudi» in vista (la scritta più lunga può andare su due righe).
-//   • B74: la voce «Assi del giroscopio» (Come oggi · Corretti · prova) in vista; con il clic del mouse passa a «Corretti ·
-//     prova» e torna «Come oggi», salvata; il foglio (21 voci) continua a non scorrere con «Chiudi» in vista.
+//   • B36.1: nel pannello dello stand la voce «Direzione dei colpi» (Classica · Nuova) in vista; con il clic del mouse
+//     passa a «Nuova» e torna «Classica», salvata, e il foglio continua a non scorrere con «Chiudi» in vista.
+//     B36.3 (B77): la voce non dice più «in lavorazione» (scritta, title e avviso dopo il clic); di base resta «Classica».
+//   • B74 e B77: la voce «Assi del giroscopio» (Corretti, di base dal B77 · Come prima) in vista; con il clic del mouse passa a
+//     «Come prima» (evidenziata) e torna «Corretti», salvata; il foglio (21 voci) continua a non scorrere con «Chiudi» in vista.
 //   cd tools/e2e && CHROMIUM_PATH=/percorso/chrome node natpf-menu.mjs
 import { spawn } from 'node:child_process';
 import http from 'node:http';
@@ -74,31 +74,33 @@ try {
     // B28 insieme al B27: anche «Calibrazione» (opzione dello stand) è nel foglio, tutta in vista
     const calBtn = await p.evaluate(() => { const s = document.querySelector('#natpf-staff .natpf-sheet').getBoundingClientRect(), b = document.querySelector('#natpf-staff [data-staff="cal"]'), r = b?.getBoundingClientRect(); return b ? { text: b.textContent.replace(/\s+/g, ' ').trim(), inside: r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight) && r.height > 0, n: document.querySelectorAll('#natpf-staff [data-staff]').length } : null; });
     check(`${tag}: «Calibrazione» nel pannello dello stand, in vista`, !!calBtn && calBtn.inside && /Calibrazione/.test(calBtn.text), JSON.stringify(calBtn));
-    // B36.1: «Direzione dei colpi» in vista, si cambia con il clic e il foglio resta com'è (con «Nuova» la scritta è più lunga)
+    // B36.1: «Direzione dei colpi» in vista, si cambia con il clic e il foglio resta com'è
+    // B36.3: la voce (scritta e title) e l'avviso dopo il clic non dicono più «in lavorazione, non da provare»
     const dirBox = () => p.evaluate(() => { const S = document.querySelector('#natpf-staff .natpf-sheet'), s = S.getBoundingClientRect(), b = document.querySelector('#natpf-staff [data-staff="dir"]'), r = b?.getBoundingClientRect(), c = S.querySelector('[data-staff="close"]').getBoundingClientRect();
-      return b ? { text: `${b.querySelector('span').textContent} · ${b.querySelector('b').textContent}`, inside: r.height > 0 && r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight) && r.left >= s.left && r.right <= s.right, on: b.classList.contains('on'), scroll: S.scrollHeight - S.clientHeight, closeIn: c.top >= s.top && c.bottom <= Math.min(s.bottom, innerHeight), saved: localStorage.getItem('natpf-tennis.direzione') } : null; });
+      return b ? { text: `${b.querySelector('span').textContent} · ${b.querySelector('b').textContent}`, title: b.getAttribute('title') || '', toast: document.getElementById('natpf-toast')?.textContent || '', inside: r.height > 0 && r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight) && r.left >= s.left && r.right <= s.right, on: b.classList.contains('on'), scroll: S.scrollHeight - S.clientHeight, closeIn: c.top >= s.top && c.bottom <= Math.min(s.bottom, innerHeight), saved: localStorage.getItem('natpf-tennis.direzione') } : null; });
     const dir0 = await dirBox();
-    check(`${tag}: «Direzione dei colpi: Classica» nel pannello dello stand, in vista`, !!dir0 && dir0.inside && dir0.text === 'Direzione dei colpi · Classica' && !dir0.on && dir0.saved == null, JSON.stringify(dir0));
+    check(`${tag}: «Direzione dei colpi: Classica» (di base) nel pannello dello stand, in vista; il title non dice «in lavorazione»`, !!dir0 && dir0.inside && dir0.text === 'Direzione dei colpi · Classica' && !dir0.on && dir0.saved == null && /^Classica \(di base\).*Nuova: la cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica\./.test(dir0.title) && !/in lavorazione|non da provare/i.test(dir0.title), JSON.stringify(dir0));
     await p.click('#natpf-staff [data-staff="dir"]'); await p.waitForTimeout(300);
     const dir1 = await dirBox();
-    check(`${tag}: un clic → «Nuova · in lavorazione», salvata; il foglio non scorre e «Chiudi» resta in vista`, !!dir1 && dir1.inside && dir1.text === 'Direzione dei colpi · Nuova · in lavorazione' && dir1.on && dir1.saved === 'nuova' && dir1.scroll <= 0 && dir1.closeIn, JSON.stringify(dir1));
+    check(`${tag}: un clic → «Nuova» (accesa), salvata; il foglio non scorre e «Chiudi» resta in vista`, !!dir1 && dir1.inside && dir1.text === 'Direzione dei colpi · Nuova' && dir1.on && dir1.saved === 'nuova' && dir1.scroll <= 0 && dir1.closeIn, JSON.stringify(dir1));
+    check(`${tag}: l'avviso dice cosa fa «Nuova», senza «in lavorazione»`, !!dir1 && /^Direzione dei colpi: Nuova\. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica\. Vale dalla prossima partita o minigioco; resta salvata$/.test(dir1.toast.trim()), JSON.stringify(dir1?.toast));
     if (w === 1024) await p.screenshot({ path: `${SP}/stand-direzione-nuova-${w}x${h}.png` });
     await p.click('#natpf-staff [data-staff="dir"]'); await p.waitForTimeout(300);
     const dir2 = await dirBox();
     check(`${tag}: un altro clic → di nuovo «Classica»`, !!dir2 && dir2.text === 'Direzione dei colpi · Classica' && !dir2.on && dir2.saved === 'classica' && dir2.scroll <= 0 && dir2.closeIn, JSON.stringify(dir2));
-    // B74: «Assi del giroscopio» in vista (di base «Come oggi»), un clic con il mouse → «Corretti · prova», salvata, un altro
-    // → «Come oggi»; il foglio non scorre e «Chiudi» resta in vista
+    // B74, B77: «Assi del giroscopio» in vista (di base «Corretti», non evidenziata), un clic con il mouse → «Come prima»,
+    // evidenziata e salvata, un altro → «Corretti»; il foglio non scorre e «Chiudi» resta in vista
     const axBox = () => p.evaluate(() => { const S = document.querySelector('#natpf-staff .natpf-sheet'), s = S.getBoundingClientRect(), b = document.querySelector('#natpf-staff [data-staff="axes"]'), r = b?.getBoundingClientRect(), c = S.querySelector('[data-staff="close"]').getBoundingClientRect();
       return b ? { text: `${b.querySelector('span').textContent} · ${b.querySelector('b').textContent}`, inside: r.height > 0 && r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight) && r.left >= s.left && r.right <= s.right, on: b.classList.contains('on'), scroll: S.scrollHeight - S.clientHeight, closeIn: c.top >= s.top && c.bottom <= Math.min(s.bottom, innerHeight), saved: localStorage.getItem('natpf-tennis.assiGiroscopio') } : null; });
     const ax0 = await axBox();
-    check(`${tag}: «Assi del giroscopio: Come oggi» nel pannello dello stand, in vista`, !!ax0 && ax0.inside && ax0.text === 'Assi del giroscopio · Come oggi' && !ax0.on && ax0.saved == null && ax0.scroll <= 0 && ax0.closeIn, JSON.stringify(ax0));
+    check(`${tag}: «Assi del giroscopio: Corretti» (di base, non evidenziata) nel pannello dello stand, in vista`, !!ax0 && ax0.inside && ax0.text === 'Assi del giroscopio · Corretti' && !ax0.on && ax0.saved == null && ax0.scroll <= 0 && ax0.closeIn, JSON.stringify(ax0));
     await p.click('#natpf-staff [data-staff="axes"]'); await p.waitForTimeout(300);
     const ax1 = await axBox();
-    check(`${tag}: un clic → «Corretti · prova», salvata; il foglio non scorre e «Chiudi» resta in vista`, !!ax1 && ax1.inside && ax1.text === 'Assi del giroscopio · Corretti · prova' && ax1.on && ax1.saved === 'corretti' && ax1.scroll <= 0 && ax1.closeIn, JSON.stringify(ax1));
-    if (w === 1024) await p.screenshot({ path: `${SP}/stand-assi-corretti-${w}x${h}.png` });
+    check(`${tag}: un clic → «Come prima», evidenziata e salvata; il foglio non scorre e «Chiudi» resta in vista`, !!ax1 && ax1.inside && ax1.text === 'Assi del giroscopio · Come prima' && ax1.on && ax1.saved === 'oggi' && ax1.scroll <= 0 && ax1.closeIn, JSON.stringify(ax1));
+    if (w === 1024) await p.screenshot({ path: `${SP}/stand-assi-come-prima-${w}x${h}.png` });
     await p.click('#natpf-staff [data-staff="axes"]'); await p.waitForTimeout(300);
     const ax2 = await axBox();
-    check(`${tag}: un altro clic → di nuovo «Come oggi»`, !!ax2 && ax2.text === 'Assi del giroscopio · Come oggi' && !ax2.on && ax2.saved === 'oggi' && ax2.scroll <= 0 && ax2.closeIn, JSON.stringify(ax2));
+    check(`${tag}: un altro clic → di nuovo «Corretti»`, !!ax2 && ax2.text === 'Assi del giroscopio · Corretti' && !ax2.on && ax2.saved === 'corretti' && ax2.scroll <= 0 && ax2.closeIn, JSON.stringify(ax2));
     if (w === 1024) await p.screenshot({ path: `${SP}/stand-${w}x${h}.png` });
     if (h === 1024){ await p.click('#natpf-staff [data-staff="remote"]'); await p.waitForTimeout(800); await p.screenshot({ path: `${SP}/telecomando-pannello-${w}x${h}.png` }); const rs = await p.evaluate(() => { const s = document.querySelector('#natpf-remote .natpf-sheet'); return s.scrollHeight - s.clientHeight; }); check(`${tag}: foglio «Telecomando dello staff» senza scorrere`, rs <= 0, String(rs)); await p.click('#natpf-remote [data-remote="close"]'); await p.waitForTimeout(300); }
     await p.click('#natpf-staff [data-staff="close"]');
@@ -131,17 +133,17 @@ try {
     await p.click('#natpf-staff [data-staff="cal"]'); await p.waitForTimeout(300);
     const after = await p.evaluate(() => { const s = document.querySelector('#natpf-staff .natpf-sheet'); return { scroll: s.scrollHeight - s.clientHeight, text: s.querySelector('[data-staff="cal"]').textContent.replace(/\s+/g, ' ').trim(), saved: localStorage.getItem('natpf-tennis.calibrazione') }; });
     check('720 × 720: «Calibrazione» gira (Giocando → Con i gesti) e il foglio continua a non scorrere', after.scroll <= 0 && /Con i gesti/.test(after.text) && after.saved === 'gesti', JSON.stringify(after));
-    // B36.1: «Direzione dei colpi» anche qui in vista; con «Nuova» (scritta più lunga) il foglio continua a non scorrere
+    // B36.1: «Direzione dei colpi» anche qui in vista; con «Nuova» il foglio continua a non scorrere
     await p.click('#natpf-staff [data-staff="dir"]'); await p.waitForTimeout(300);
     const dirQ = await p.evaluate(() => { const S = document.querySelector('#natpf-staff .natpf-sheet'), s = S.getBoundingClientRect(), b = S.querySelector('[data-staff="dir"]'), r = b.getBoundingClientRect(), c = S.querySelector('[data-staff="close"]').getBoundingClientRect();
       return { text: `${b.querySelector('span').textContent} · ${b.querySelector('b').textContent}`, inside: r.height > 0 && r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight), scroll: S.scrollHeight - S.clientHeight, closeIn: c.top >= s.top && c.bottom <= Math.min(s.bottom, innerHeight), saved: localStorage.getItem('natpf-tennis.direzione') }; });
-    check('720 × 720: «Direzione dei colpi» in vista, un clic → «Nuova · in lavorazione»; il foglio non scorre e «Chiudi» resta in vista', dirQ.inside && /Nuova · in lavorazione/.test(dirQ.text) && dirQ.saved === 'nuova' && dirQ.scroll <= 0 && dirQ.closeIn, JSON.stringify(dirQ));
+    check('720 × 720: «Direzione dei colpi» in vista, un clic → «Nuova»; il foglio non scorre e «Chiudi» resta in vista', dirQ.inside && dirQ.text === 'Direzione dei colpi · Nuova' && dirQ.saved === 'nuova' && dirQ.scroll <= 0 && dirQ.closeIn, JSON.stringify(dirQ));
     await p.screenshot({ path: `${SP}/stand-direzione-720x720.png` });
-    // B74: «Assi del giroscopio» anche qui in vista; con «Corretti · prova» il foglio continua a non scorrere
+    // B74, B77: «Assi del giroscopio» anche qui in vista; con «Come prima» il foglio continua a non scorrere
     await p.click('#natpf-staff [data-staff="axes"]'); await p.waitForTimeout(300);
     const axQ = await p.evaluate(() => { const S = document.querySelector('#natpf-staff .natpf-sheet'), s = S.getBoundingClientRect(), b = S.querySelector('[data-staff="axes"]'), r = b.getBoundingClientRect(), c = S.querySelector('[data-staff="close"]').getBoundingClientRect();
       return { text: `${b.querySelector('span').textContent} · ${b.querySelector('b').textContent}`, inside: r.height > 0 && r.top >= s.top && r.bottom <= Math.min(s.bottom, innerHeight), scroll: S.scrollHeight - S.clientHeight, closeIn: c.top >= s.top && c.bottom <= Math.min(s.bottom, innerHeight), saved: localStorage.getItem('natpf-tennis.assiGiroscopio') }; });
-    check('720 × 720: «Assi del giroscopio» in vista, un clic → «Corretti · prova»; il foglio non scorre e «Chiudi» resta in vista', axQ.inside && /Corretti · prova/.test(axQ.text) && axQ.saved === 'corretti' && axQ.scroll <= 0 && axQ.closeIn, JSON.stringify(axQ));
+    check('720 × 720: «Assi del giroscopio» in vista, un clic → «Come prima»; il foglio non scorre e «Chiudi» resta in vista', axQ.inside && /Come prima/.test(axQ.text) && axQ.saved === 'oggi' && axQ.scroll <= 0 && axQ.closeIn, JSON.stringify(axQ));
     await p.screenshot({ path: `${SP}/stand-assi-720x720.png` });
     check('720 × 720: nessun errore JavaScript', !errs.length, errs.join(' | ').slice(0, 300));
     await ctx.close();

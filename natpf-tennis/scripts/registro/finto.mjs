@@ -1,5 +1,5 @@
 // Registri dello stand FINTI, per provare lo strumento di riassunto (riassunto.mjs) senza aspettare lo stand vero.
-//   node natpf-tennis/scripts/registro/finto.mjs --out=cartella [--giorni=3] [--partite=300] [--seme=1] [--forma=spazio|scarico|coda|righe] [--confronto=1]
+//   node natpf-tennis/scripts/registro/finto.mjs --out=cartella [--giorni=3] [--partite=300] [--seme=1] [--forma=spazio|scarico|coda|righe] [--confronto=1 [--formato=5]]
 // Forme (le stesse che lo strumento di riassunto deve leggere):
 //   scarico (di base)  un file per giorno, registro-AAAA-MM-GG.jsonl.gz: quello che dà il Worker con la chiave (i
 //                      blocchi compressi uno dopo l'altro, ognuno con in testa la riga {"k":"blocco",…})
@@ -18,7 +18,10 @@
 // B71 (revisione): con le misure la versione del gioco è una dopo la 2026-11-18.3 (VERSIONE_B71, formato 4): «cf» delle
 // righe «colpo» è sulla scala del gioco e il riassunto la conta solo per quelle versioni (riassunto.cfDelGioco).
 // B75 (confronto: true, spento di base): le partite girano nei quattro gruppi del confronto del riassunto (assi del
-// giroscopio «oggi»/«corretti» × direzione «classica»/«nuova», una partita per gruppo a turno), formato delle righe 5. Con
+// giroscopio «oggi»/«corretti» × direzione «classica»/«nuova», una partita per gruppo a turno), nel formato delle righe
+// del gioco di adesso (B77: formato 6, la scelta degli assi sempre scritta, stand.assi 'corretti' | 'oggi', e il telefono
+// che dice sempre il suo ordine); con formato: 5 le righe del B74 («oggi» senza campo, tel.assi solo con «corretti»): gli
+// stessi numeri, serve a provare che il riassunto legge uguale le righe vecchie e le nuove. Con
 // «corretti» i telefoni Android riordinano (tel.assi 'corretti'), gli iPhone no ('oggi'); i colpi hanno i nomi veri del
 // motore (TOPSPIN…), il verso del B71 (vc, vg, ls), «aiutato» e, con «nuova», la palla che va dove gira la cima (nr: 1,
 // tranne le schiacciate). Differenze inventate apposta, per provare il riassunto: con gli Android riordinati più pallonetti,
@@ -30,7 +33,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { pulisci, testoRiga, idBlocco, REGISTRO } from '../../src/natpf/registro/registro_formato.js';
 import { zipBlob } from '../../src/natpf/diag/diag_zip.js';
-import { faceAimFromDev } from '../../src/natpf/natpf_stroke_intent.js';
+import { faceAimFromDev, classifyStroke } from '../../src/natpf/natpf_stroke_intent.js';
 import { PRECISION_ZONES } from '../../src/natpf/natpf_arcade.js';
 
 // numeri a caso ripetibili (mulberry32)
@@ -50,6 +53,8 @@ const SCARTI = ['troppo debole', 'telefono: gesto scartato', 'doppio', 'fuori te
 export const VERSIONE_B71 = '2026-11-19.1';
 // B75: versione con la voce degli assi (B74) e la direzione «Nuova» (B73), formato delle righe 5
 export const VERSIONE_B75 = '2026-11-20.2';
+// B77: versione con «Corretti» di base e il formato delle righe 6 (inventata: la prima dopo la 2026-11-20.2)
+export const VERSIONE_B77 = '2026-11-22.1';
 // B75: i quattro gruppi del confronto, a turno (partita 1 il primo, 2 il secondo…): [assi, direzione]
 export const GRUPPI_FINTI = Object.freeze([['oggi', 'classica'], ['oggi', 'nuova'], ['corretti', 'classica'], ['corretti', 'nuova']]);
 // B75: tipi di colpo (nomi del motore), un'estrazione sola: di base e con gli Android riordinati (più pallonetti)
@@ -59,8 +64,10 @@ const GESTI_RIORDINATI = ['TOPSPIN', 'TOPSPIN', 'SLICE', 'SLICE', 'LOB', 'LOB', 
 const LIVELLI_OGGI = ['none', 'partial', 'ok', 'none'], LIVELLI_CORRETTI = ['full', 'ok', 'ok', 'partial'];
 
 // Un giorno di stand: { righe: [testo…], verita }. ora0: ora di apertura (locale), fuso: minuti dal tempo universale
-export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g = null, ora0 = 9, ore = 10, fuso = 60, confronto = false, direzione = true, b66 = direzione } = {}){
+// formato (solo con confronto): formato delle righe, quello del gioco di adesso (REGISTRO.versione) o 5 (righe del B74)
+export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g = null, ora0 = 9, ore = 10, fuso = 60, confronto = false, direzione = true, b66 = direzione, formato = REGISTRO.versione } = {}){
   if (confronto){ direzione = true; b66 = true; }
+  const f6 = confronto && formato >= 6;
   const rnd = casuale(seme*7919 + Number(giorno.replace(/-/g, '')) % 100000), scegli = list => list[Math.floor(rnd()*list.length)], tra = (a, b) => a + rnd()*(b - a), prob = p => rnd() < p;
   // B36.0: generatore a parte per la direzione (le righe di prima restano le stesse)
   const rd = casuale(seme*104729 + Number(giorno.replace(/-/g, '')) % 100003 + 17), gd = () => { let u = 0, v = 0; while (!u) u = rd(); while (!v) v = rd(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
@@ -79,10 +86,23 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
     return { cf: r(lim(.5 + gb()*.2, 0, 1)), mg: r(lim(1.6 + gb()*.4, 1, 4)), ...(buco ? { gb: Math.round(40 + rb()*120) } : {}), rit: [a, ri], ...(lato === 1 || lato === -1 ? { pl: rb() < pOk ? lato : -lato } : {}) };
   };
   const pct = (v, q) => { const o = [...v].sort((x, y) => x - y); return o.length ? o[Math.min(o.length - 1, Math.ceil(q*o.length) - 1)] : null; };
+  // B77 (revisione): sorgente dei sensori (sr) e cadute dei sensori dell'app (cs: [cadute, ritorni, secondi sul browser])
+  // nei telefoni con l'app delle righe del formato 6; generatore a parte (le altre estrazioni restano quelle di prima).
+  // verita.cs: partite con almeno una caduta, telefoni, cadute, ritorni, secondi
+  const rs = casuale(seme*49979687 + Number(giorno.replace(/-/g, '')) % 99971 + 53);
+  const sensoriB77 = T => {
+    if (!f6 || !T.app) return {};
+    if (rs() >= .12) return { sr: 'n' };
+    const cadute = 1 + Math.floor(rs()*3), ritorni = cadute - (rs() < .25 ? 1 : 0), secondi = Math.round(cadute*(1 + rs()*8));
+    const C = V.cs || (V.cs = { partite: 0, telefoni: 0, cadute: 0, ritorni: 0, secondi: 0 });
+    C.telefoni++; C.cadute += cadute; C.ritorni += ritorni; C.secondi += secondi; csPartita = true;
+    return { sr: 'nb', rp: 'f', cs: [cadute, ritorni, secondi] };
+  };
+  let csPartita = false;
   const fineB66 = (T, durS) => {
     const n = Math.round(T.hz*durS), b = T.hz < 50 ? 2 + Math.floor(rb()*8) : Math.floor(rb()*3), persi = rb() < .05 ? 1 : 0;
     return {
-      tq: { hz: [r(T.hz, 1), r(T.hz*(.75 + rb()*.2), 1)], n, ...(b ? { b, bm: Math.round(40 + rb()*300) } : {}), ...(T.gb ? { bg: T.gb } : {}), iv: 16, ...(rb() < .1 ? { sat: [Math.floor(rb()*3), Math.floor(rb()*5)] } : {}) },
+      tq: { hz: [r(T.hz, 1), r(T.hz*(.75 + rb()*.2), 1)], n, ...(b ? { b, bm: Math.round(40 + rb()*300) } : {}), ...(T.gb ? { bg: T.gb } : {}), iv: 16, ...(rb() < .1 ? { sat: [Math.floor(rb()*3), Math.floor(rb()*5)] } : {}), ...sensoriB77(T) },
       lat: { ...(T.arr.length ? { arr: [pct(T.arr, .5), pct(T.arr, .9), pct(T.arr, .99)], ris: [pct(T.ris, .5), pct(T.ris, .9), pct(T.ris, .99)], jit: Math.round(5 + rb()*25) } : {}), n: T.colpi, ...(persi ? { persi } : {}), vie: [Math.round(T.colpi*.9), T.colpi - Math.round(T.colpi*.9)] },
       ...(T.app ? { wifi: { rssi: [T.rssi, T.rssi - Math.round(rb()*10)], bd: rb() < .7 ? 5 : 2.4, mbps: [Math.round(150 + rb()*400), Math.round(50 + rb()*100)], bt: [Math.round(60 + rb()*40), 0], ch: rb() < .3 ? 1 : 0, tc: r(28 + rb()*12, 1), fx: rb() < .9 ? 1 : .5 } } : {}),
       ...(T.app ? { blocco: { durS: Math.round(durS*.9), ...(rb() < .4 ? { tb: 1 + Math.floor(rb()*6) } : {}), ...(rb() < .05 ? { ss: 1 } : {}), ...(rb() < .1 ? { us: 1, sc: 1 } : {}) } } : {}),
@@ -105,7 +125,25 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
   const versoB71 = riordinato => { const u = rc(), w = rc(), z = rc(), q = rc(); return { vc: r(riordinato ? .4 + .6*u : .15 + .7*u), vg: w < (riordinato ? .45 : .4) ? -1 : w < (riordinato ? .55 : .6) ? 0 : 1, ls: z < .8 ? 'g' : z < .95 ? 'a' : 'p', ...(q < .4 ? { aiutato: true } : {}) }; };
   // B75: telefono di un giocatore nel confronto (stesse scritte della tabella «Per telefono» del riassunto)
   const telLabel = (t, assi) => (assi === 'corretti' ? (t.assi === 'corretti' ? 'Android riordinato' : 'iPhone e altri, come oggi') : /Android/.test(t.so) ? 'Android' : 'iPhone');
-  const cfrV = key => voceV(V.confronto, key, () => ({ partite: 0, finite: 0, colpi: 0, vuoti: 0, nr: 0, conPf: 0, opposti: 0, conPl: 0, cal: {}, tipi: {}, telefoni: {}, precision: 0, palle: 0, livelli: {} }));
+  const cfrV = key => voceV(V.confronto, key, () => ({ partite: 0, finite: 0, colpi: 0, vuoti: 0, nr: 0, conPf: 0, opposti: 0, conPl: 0, cal: {}, tipi: {}, telefoni: {}, precision: 0, palle: 0, livelli: {}, conSh: 0, lobForti: 0, cr: 0, crBassa: 0 }));
+  // B77 (formato 6): forma del colpo e ingressi del tipo per la riga «colpo» (sh, tp, pk, an, vt), da un generatore a parte
+  // (le altre estrazioni restano quelle di prima: le stesse partite nel formato 5 e nel 6). La forma è coerente con il tipo
+  // scritto: la classificazione del gioco (classifyStroke) rifatta sui numeri della riga dà quel tipo. Differenza inventata
+  // apposta: dai telefoni che NON riordinano gli assi un pallonetto su tre viene da un gesto forte (forza per il tipo oltre
+  // 0,7), da quelli che riordinano mai (la regola del B77). verita.confronto: conSh, lobForti, cr, crBassa
+  const rf = casuale(seme*32452843 + Number(giorno.replace(/-/g, '')) % 99989 + 41), tf = (a, b) => a + rf()*(b - a);
+  const FORME = { TOPSPIN: [[.2, .5], [.6, .95], [.3, .95]], FLAT: [[-.1, .1], [.7, .95], [.65, 1]], SLICE: [[-.9, -.4], [.7, .95], [.45, .9]], LOB: [[.65, 1], [0, .5], [.1, .68]], DROP: [[-.9, -.3], [.1, .9], [.05, .25]], SMASH: [[-.9, -.2], [.2, .9], [.4, 1]] };
+  const SHOT_DI = { TOPSPIN: 'topspin', FLAT: 'flat', SLICE: 'slice', LOB: 'lob', DROP: 'drop', SMASH: 'smash' };
+  const formaB77 = (gesto, riordinato) => {
+    const F0 = FORME[gesto]; if (!F0) return {};
+    for (let i = 0; i < 40; i++){
+      const forte = gesto === 'LOB' && !riordinato && rf() < .33;
+      const rise = r(tf(...F0[0])), plane = r(tf(...F0[1])*(rf() < .5 ? -1 : 1)), tp = r(forte ? tf(.72, 1) : tf(...F0[2])), an = Math.round(gesto === 'DROP' ? tf(20, 45) : tf(60, 160));
+      if (classifyStroke({ rise, plane, tilt: .3 }, { power: tp, angle: an, ballHigh: gesto === 'SMASH', axesFixed: riordinato }).shot !== SHOT_DI[gesto]) continue;
+      return { sh: [plane, rise, r(tf(-.2, .2)), .3, r(tf(2, 15), 1), r(tf(1, 6), 1)], tp, pk: Math.round(250 + 1100*tp + tf(-60, 60)), an, ...(rf() < .2 ? { vt: rise > 0 ? 'u' : 'd' } : {}) };
+    }
+    return {};
+  };
   const post = g || Array.from({ length: 8 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(rnd()*32) % 32]).join('');
   const inizio = Date.parse(`${giorno}T${String(ora0).padStart(2, '0')}:00:00Z`) - fuso*60000, passo = ore*3600000/Math.max(1, partite);
   const righe = [], V = { giorno, postazione: post, partite: 0, finite: 0, abbandonate: 0, punti: 0, colpi: 0, perModo: {}, perChi: {}, aiuto: { partite: 0, vinteDalGiovane: 0 }, errori: 0, cadute: 0, tutorial: 0, calibrazioni: 0, visite: 0, superRiusciti: 0, ...(confronto ? { confronto: {} } : {}) };
@@ -113,8 +151,8 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
   const riga = (k, d) => { const row = pulisci({ k, t: Math.round(t), ...d }); const s = row && testoRiga(row); if (!s) throw new Error(`riga finta non valida: ${k} ${JSON.stringify(d)}`); righe.push(s); };
   const ora = () => new Date(inizio + t).toISOString();
   const tel = () => ({ strada: prob(.8) ? 'lan' : prob(.7) ? 'relay' : 'internet', rtt: r(tra(8, 90), 0), so: prob(.7) ? `Android ${11 + Math.floor(rnd()*5)}` : `iPhone iOS ${16 + Math.floor(rnd()*3)}`, browser: prob(.7) ? `Chrome ${120 + Math.floor(rnd()*12)}` : 'Safari 17' });
-  const versione = confronto ? VERSIONE_B75 : b66 ? VERSIONE_B71 : '2026-11-12.4';
-  riga('avvio', { v: confronto ? REGISTRO.versione : b66 ? 4 : direzione ? 2 : 1, ora: ora(), fuso, g: post, versione, dove: 'programma', motivo: 'avvio', schermo: [1920, 1080], area: [1024, 1024], dpr: 1, cpu: 8, gpu: true, gpuTipo: 'NVIDIA GeForce RTX 3060', pagina: 'navigate', chiosco: true, prima: prob(.2) ? 'improvvisa' : 'pulita' });
+  const versione = confronto ? (f6 ? VERSIONE_B77 : VERSIONE_B75) : b66 ? VERSIONE_B71 : '2026-11-12.4';
+  riga('avvio', { v: confronto ? (f6 ? formato : 5) : b66 ? 4 : direzione ? 2 : 1, ora: ora(), fuso, g: post, versione, dove: 'programma', motivo: 'avvio', schermo: [1920, 1080], area: [1024, 1024], dpr: 1, cpu: 8, gpu: true, gpuTipo: 'NVIDIA GeForce RTX 3060', pagina: 'navigate', chiosco: true, prima: prob(.2) ? 'improvvisa' : 'pulita' });
   for (let n = 1; n <= partite; n++){
     t = (n - 1)*passo + tra(0, passo*.2);
     const t0 = t;
@@ -146,10 +184,11 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
     const tb66 = b66 ? { g: telB66(), ...(split ? { a: telB66() } : {}) } : {};
     // B66: versione dell'app e, a volte, della pagina del telefono rimasta indietro
     const telV = T => (T ? { ...(T.app ? { app: '1.0.4' } : {}), ...(rb() < .05 ? { pv: '2026-11-17.4' } : {}) } : {});
-    // (B75: con «corretti» il telefono dice come usa gli assi: Android riordinato, iPhone come oggi)
-    const telDi = {}, conAssi = (t, k) => { if (corretti) t.assi = /Android/.test(t.so) ? 'corretti' : 'oggi'; telDi[k] = t; return t; };
+    // (B75: con «corretti» il telefono dice come usa gli assi: Android riordinato, iPhone come oggi. B77, formato 6: il
+    // telefono lo dice sempre, anche con «oggi» ('oggi' tutti), e lo stand scrive sempre la scelta)
+    const telDi = {}, conAssi = (t, k) => { if (corretti) t.assi = /Android/.test(t.so) ? 'corretti' : 'oggi'; else if (f6) t.assi = 'oggi'; telDi[k] = t; return t; };
     riga('partita', { n, ora: ora(), g: post, versione, modo, ...(split ? {} : { chi, livello: LIVELLO[chi] }), formato: 'quick', game: 2, fiera: split, batte: 'g', personaggi: prob(.5) ? 'sempre' : 'lobdrop', ctrl: 'telefono', mano: prob(.9) ? 'right' : 'left', ...(split ? { mano2: 'right' } : {}),
-      segnale: true, nomeInserito: prob(.4), ...(split ? { nomeInserito2: prob(.4) } : {}), stand: { chiosco: true, fiera: 'split', mira: 'alta', caldo: true, ...(split ? { lancioAuto: prob(.5), campoAperto } : {}), ...(corretti ? { assi: 'corretti' } : {}) },
+      segnale: true, nomeInserito: prob(.4), ...(split ? { nomeInserito2: prob(.4) } : {}), stand: { chiosco: true, fiera: 'split', mira: 'alta', caldo: true, ...(split ? { lancioAuto: prob(.5), campoAperto } : {}), ...(corretti ? { assi: 'corretti' } : f6 ? { assi: 'oggi' } : {}) },
       ...(split ? { fasce, aiuto } : {}), ...(evento ? { ek } : {}), ...(b66 ? { displayLagMs: 0 } : {}), tel: conAssi({ ...tel(), ...telV(tb66.g) }, 'g'), ...(split ? { tel2: conAssi({ ...tel(), ...telV(tb66.a) }, 'a') } : {}), ...(direzione ? { dir: gr ? gr[1] : 'classica' } : {}) });
     const telK = k => (gr && telDi[k] ? telLabel(telDi[k], gr[0]) : null), riordinatoK = k => corretti && telDi[k]?.assi === 'corretti';
     const Vc = gr ? cfrV(key) : null, Vl = Vc ? voceV(Vc.livelli, split ? 'stesso schermo' : LIVELLO[chi], () => ({ partite: 0, finite: 0, vinte: 0, punti: 0, vinti: 0 })) : null;
@@ -179,8 +218,9 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
         const chiK = diG ? 'g' : 'a', nuovaQui = nuova && gesto !== 'SMASH', D = direzione ? dirColpo(pers[chiK], fatti[chiK]++, null, nuovaQui) : null, sx = diG ? 1 : -1;
         const dirCampi = D ? { d: r(D.d), x: r(sx*D.xt, 1), lato: D.lato, pf: r(D.pf), ...(D.dv != null ? { dv: r(D.dv, 1) } : {}), tu: r(D.tu), ...(sbaglia && rd() < .5 ? {} : { rx: r(sx*D.xr), rz: r(sx*Math.abs(zz)*-.98), ...(D.fu ? { fu: 1 } : {}) }) } : {};
         riga('colpo', { n, ...(diG ? {} : { chi: 'a' }), gesto, ms: r(ms, 0), voto, f: r(forza), d: dd, ...(ee ? { e: ee } : {}), x: xx, z: zz,
-          ...(forza >= .8 ? (prob(.25) ? { sup: c >= 20 ? 'calda' : 'alta' } : { supNo: scegli(['palla bassa', 'fuori tempo', 'troppo lontano']) }) : {}), ...(prob(.08) ? { volee: true } : {}), ...dirCampi, ...(nuovaQui ? { nr: 1 } : {}), ...colpoB66(tb66[chiK], dirCampi.lato, riordinatoK(chiK) ? .97 : .93), ...(gr ? versoB71(riordinatoK(chiK)) : {}) });
-        if (Vc){ const last = JSON.parse(righe[righe.length - 1]); Vc.colpi++; Vc.tipi[gesto] = (Vc.tipi[gesto] || 0) + 1; const tk = telK(chiK); Vc.telefoni[tk] = (Vc.telefoni[tk] || 0) + 1; if (last.nr) Vc.nr++; if (Number.isFinite(last.pf)) Vc.conPf++; if ((last.pl === 1 || last.pl === -1) && (last.lato === 1 || last.lato === -1)){ Vc.conPl++; if (last.pl !== last.lato) Vc.opposti++; } }
+          ...(forza >= .8 ? (prob(.25) ? { sup: c >= 20 ? 'calda' : 'alta' } : { supNo: scegli(['palla bassa', 'fuori tempo', 'troppo lontano']) }) : {}), ...(prob(.08) ? { volee: true } : {}), ...dirCampi, ...(nuovaQui ? { nr: 1 } : {}), ...colpoB66(tb66[chiK], dirCampi.lato, riordinatoK(chiK) ? .97 : .93), ...(gr ? versoB71(riordinatoK(chiK)) : {}),
+          ...(f6 ? { ...formaB77(gesto, riordinatoK(chiK)), ...(nuovaQui ? { cr: r(rf()) } : {}) } : {}) });
+        if (Vc){ const last = JSON.parse(righe[righe.length - 1]); Vc.colpi++; Vc.tipi[gesto] = (Vc.tipi[gesto] || 0) + 1; const tk = telK(chiK); Vc.telefoni[tk] = (Vc.telefoni[tk] || 0) + 1; if (last.nr) Vc.nr++; if (Number.isFinite(last.pf)) Vc.conPf++; if ((last.pl === 1 || last.pl === -1) && (last.lato === 1 || last.lato === -1)){ Vc.conPl++; if (last.pl !== last.lato) Vc.opposti++; } if (Array.isArray(last.sh)){ Vc.conSh++; if (last.gesto === 'LOB' && last.tp > .7) Vc.lobForti++; } if (Number.isFinite(last.cr)){ Vc.cr++; if (last.cr < .5) Vc.crBassa++; } }
         if (diG) colpi++; else colpi2++; V.colpi++;
         if (righe[righe.length - 1].includes('"sup":')) V.superRiusciti++;
       }
@@ -202,7 +242,7 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
     riga('partita.fine', { n, esito: finita ? 'finita' : 'abbandonata', ...(finita ? {} : { dove: 'a metà partita', come: prob(.5) ? 'chiosco' : 'menu' }), vince: finita ? (pg > og ? 'g' : 'a') : null, game: [pg, og], punti, puntiVinti: vinti, colpi, ...(colpi2 ? { colpi2 } : {}),
       durS: r((t - t0)/1000, 0), lanci: lanciTot, ...(vuotiTot ? { lanciVuoti: vuotiTot } : {}), ...(evento ? { ek } : {}), fps: { medi: r(tra(55, 60), 1), peggiori: r(tra(28, 58), 1), maxMs: r(tra(20, 90), 0), lunghi: Math.floor(rnd()*4), n: Math.round((t - t0)/16.7) },
       tel: { ...(cadute ? { cadute, riprese: cadute } : {}), rtt: r(tra(10, 60), 0), rttMax: r(tra(60, 200), 0) }, ...(errori ? { errori } : {}), ...(Object.keys(scarti).length ? { scartati: scarti } : {}), costoMs: r(tra(.5, 4), 1),
-      ...(b66 ? (() => { const o = {}; for (const [k, T] of Object.entries(tb66)){ const f = fineB66(T, (t - t0)/1000); if (f.wifi) f.wifi.bt[1] = Math.max(0, f.wifi.bt[0] - Math.round((t - t0)/1000/400)); for (const [g2, v] of Object.entries(f)) (o[g2] || (o[g2] = {}))[k] = v; } const ps = rb() < .1 ? { pause: { [rb() < .7 ? 'segnale debole' : 'pagina nascosta']: [1, r(1 + rb()*6, 1)] } } : {}; return { ...o, ...ps }; })() : {}) });
+      ...(b66 ? (() => { const o = {}; csPartita = false; for (const [k, T] of Object.entries(tb66)){ const f = fineB66(T, (t - t0)/1000); if (f.wifi) f.wifi.bt[1] = Math.max(0, f.wifi.bt[0] - Math.round((t - t0)/1000/400)); for (const [g2, v] of Object.entries(f)) (o[g2] || (o[g2] = {}))[k] = v; } if (csPartita) V.cs.partite++; const ps = rb() < .1 ? { pause: { [rb() < .7 ? 'segnale debole' : 'pagina nascosta']: [1, r(1 + rb()*6, 1)] } } : {}; return { ...o, ...ps }; })() : {}) });
     if (finita){ V.finite++; if (aiuto){ V.aiuto.partite++; if ((pg > og ? 'g' : 'a') === aiuto) V.aiuto.vinteDalGiovane++; } } else V.abbandonate++;
     if (Vc && finita){ Vc.finite++; Vl.finite++; if (!split && pg > og) Vl.vinte++; }
     if (prob(.5)){ riga('visita', { durS: r((t - t0)/1000 + 30, 0), partite: 1, posti: { menu: 8, partita: Math.round((t - t0)/1000) }, come: prob(.5) ? 'chiosco' : 'menu' }); V.visite++; }
@@ -239,13 +279,13 @@ const testa = b => JSON.stringify({ k: 'blocco', giorno: b.giorno, postazione: b
 export const bloccoSalvato = b => zlib.gzipSync(testa(b) + b.testo);
 
 // Scrive i registri finti in `out` nella forma chiesta. Risponde con la verità di ogni giorno e i byte scritti
-export async function scriviFinto({ out, giorni = 3, partite = 300, seme = 1, forma = 'scarico', primo = '2026-11-14', confronto = false } = {}){
+export async function scriviFinto({ out, giorni = 3, partite = 300, seme = 1, forma = 'scarico', primo = '2026-11-14', confronto = false, formato = REGISTRO.versione } = {}){
   if (!out) throw new Error('manca --out=cartella');
   fs.mkdirSync(out, { recursive: true });
   const verita = [], coda = []; let byte = 0, chiaro = 0;
   for (let i = 0; i < giorni; i++){
     const giorno = new Date(Date.parse(`${primo}T12:00:00Z`) + i*86400000).toISOString().slice(0, 10);
-    const { righe, verita: V } = giornoFinto({ giorno, partite, seme: seme + i, confronto }), blocchi = inBlocchi(giorno, V.postazione, righe, { seme: seme + i });
+    const { righe, verita: V } = giornoFinto({ giorno, partite, seme: seme + i, confronto, formato }), blocchi = inBlocchi(giorno, V.postazione, righe, { seme: seme + i });
     verita.push(V); chiaro += righe.reduce((a, l) => a + l.length + 1, 0);
     if (forma === 'righe'){ const f = path.join(out, `registro-${giorno}.jsonl`); fs.writeFileSync(f, righe.join('\n') + '\n'); byte += fs.statSync(f).size; }
     else if (forma === 'scarico'){ const f = path.join(out, `registro-${giorno}.jsonl.gz`); fs.writeFileSync(f, Buffer.concat(blocchi.map(bloccoSalvato))); byte += fs.statSync(f).size; }
@@ -260,7 +300,7 @@ export async function scriviFinto({ out, giorni = 3, partite = 300, seme = 1, fo
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)){
   const opts = Object.fromEntries(process.argv.slice(2).map(a => { const m = /^--([\w-]+)=(.*)$/.exec(a); if (!m){ console.error(`argomento non valido: ${a} (si usa --nome=valore)`); process.exit(1); } return [m[1], m[2]]; }));
   try {
-    const res = await scriviFinto({ out: opts.out, giorni: +opts.giorni || 3, partite: +opts.partite || 300, seme: +opts.seme || 1, forma: opts.forma || 'scarico', ...(opts.primo ? { primo: opts.primo } : {}), confronto: /^(1|si|sì|true)$/i.test(opts.confronto || '') });
+    const res = await scriviFinto({ out: opts.out, giorni: +opts.giorni || 3, partite: +opts.partite || 300, seme: +opts.seme || 1, forma: opts.forma || 'scarico', ...(opts.primo ? { primo: opts.primo } : {}), confronto: /^(1|si|sì|true)$/i.test(opts.confronto || ''), ...(+opts.formato ? { formato: +opts.formato } : {}) });
     const tot = res.verita.reduce((a, v) => a + v.partite, 0);
     console.log(`Registri finti in ${path.resolve(opts.out)}: ${res.verita.length} giorni, ${tot} partite, ${res.byte} byte su disco (${(res.byte/1024/tot).toFixed(2)} kB a partita; in chiaro ${(res.chiaro/1024/tot).toFixed(2)} kB).`);
   } catch (e){ console.error(`Errore: ${e.message}`); process.exit(1); }

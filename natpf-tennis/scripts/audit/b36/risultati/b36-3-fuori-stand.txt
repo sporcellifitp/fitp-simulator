@@ -1,0 +1,111 @@
+== «cima come allo stand» (errore di lettura dello scarto: normale, deviazione 71.2°) ==
+livello   situazione  gesto            rumore  regola        fuori/rete  giusti  oltre 2,5 m  cred<1  cred 0  colpi
+pro       da fermo    naturale         buono   Classica              1%     41%        27.4%      –%      –%    288
+pro       da fermo    naturale         buono   Nuova B36.1           0%     31%        32.6%      0%      0%    288
+pro       da fermo    naturale         buono   Nuova B36.3           0%     42%        33.7%   55.2%     42%    288
+pro       da fermo    naturale         vero    Classica              1%     37%        30.6%      –%      –%    288
+pro       da fermo    naturale         vero    Nuova B36.1           0%     32%        27.8%      0%      0%    288
+pro       da fermo    naturale         vero    Nuova B36.3           0%     39%        35.8%   55.9%   41.7%    288
+pro       da fermo    insegnato        buono   Classica              0%     33%        25.7%      –%      –%    288
+pro       da fermo    insegnato        buono   Nuova B36.1           0%     31%        36.1%      0%      0%    288
+pro       da fermo    insegnato        buono   Nuova B36.3           0%     33%        36.1%   56.9%   41.7%    288
+pro       da fermo    insegnato        vero    Classica              0%     31%        32.6%      –%      –%    288
+pro       da fermo    insegnato        vero    Nuova B36.1           0%     32%        26.7%      0%      0%    288
+pro       da fermo    insegnato        vero    Nuova B36.3           0%     36%          33%   55.2%   42.7%    288
+pro       da fermo    riga             buono   Classica              1%     51%        30.2%      –%      –%    288
+pro       da fermo    riga             buono   Nuova B36.1           0%     33%        34.4%      0%      0%    288
+pro       da fermo    riga             buono   Nuova B36.3           0%     50%        34.7%   56.6%   41.7%    288
+pro       da fermo    riga             vero    Classica              1%     42%        31.9%      –%      –%    288
+pro       da fermo    riga             vero    Nuova B36.1           0%     34%        31.3%      0%      0%    288
+pro       da fermo    riga             vero    Nuova B36.3           0%     45%        36.5%   55.2%   43.8%    288
+pro       in corsa    naturale         buono   Classica              1%     42%        29.2%      –%      –%    288
+pro       in corsa    naturale         buono   Nuova B36.1           0%     31%          33%      0%      0%    288
+pro       in corsa    naturale         buono   Nuova B36.3           0%     42%          34%   55.2%     42%    288
+pro       in corsa    naturale         vero    Classica              2%     40%        36.1%      –%      –%    288
+pro       in corsa    naturale         vero    Nuova B36.1           0%     30%        27.1%      0%      0%    288
+pro       in corsa    naturale         vero    Nuova B36.3           0%     40%        37.8%   55.9%   41.7%    288
+pro       in corsa    insegnato        buono   Classica              0%     35%        28.1%      –%      –%    288
+pro       in corsa    insegnato        buono   Nuova B36.1           0%     30%        34.7%      0%      0%    288
+pro       in corsa    insegnato        buono   Nuova B36.3           0%     33%        34.4%   56.9%   41.7%    288
+pro       in corsa    insegnato        vero    Classica              2%     34%        35.1%      –%      –%    288
+pro       in corsa    insegnato        vero    Nuova B36.1           0%     31%        29.2%      0%      0%    288
+pro       in corsa    insegnato        vero    Nuova B36.3           0%     35%        36.5%   55.2%   42.7%    288
+pro       in corsa    riga             buono   Classica              1%     48%        35.4%      –%      –%    288
+pro       in corsa    riga             buono   Nuova B36.1           0%     34%        35.1%      0%      0%    288
+pro       in corsa    riga             buono   Nuova B36.3           0%     48%        39.6%   56.6%   41.7%    288
+pro       in corsa    riga             vero    Classica              2%     46%        35.1%      –%      –%    288
+pro       in corsa    riga             vero    Nuova B36.1           0%     34%        30.6%      0%      0%    288
+pro       in corsa    riga             vero    Nuova B36.3           0%     47%        37.8%   55.2%   43.8%    288
+pro       tempo largo naturale         buono   Classica             11%     28%        61.5%      –%      –%    288
+pro       tempo largo naturale         buono   Nuova B36.1           4%     36%        24.7%      0%      0%    288
+pro       tempo largo naturale         buono   Nuova B36.3           7%     31%        56.6%   55.2%     42%    288
+pro       tempo largo naturale         vero    Classica             10%     34%        53.8%      –%      –%    288
+pro       tempo largo naturale         vero    Nuova B36.1           4%     31%          26%      0%      0%    288
+pro       tempo largo naturale         vero    Nuova B36.3           7%     35%        51.4%   55.9%   41.7%    288
+pro       tempo largo insegnato        buono   Classica             11%     24%        52.1%      –%      –%    288
+pro       tempo largo insegnato        buono   Nuova B36.1           4%     32%        24.7%      0%      0%    288
+pro       tempo largo insegnato        buono   Nuova B36.3           7%     28%        51.7%   56.9%   41.7%    288
+pro       tempo largo insegnato        vero    Classica             10%     31%        53.8%      –%      –%    288
+pro       tempo largo insegnato        vero    Nuova B36.1           2%     30%        27.1%      0%      0%    288
+pro       tempo largo insegnato        vero    Nuova B36.3           6%     33%        53.8%   55.2%   42.7%    288
+pro       tempo largo riga             buono   Classica             11%     29%        54.2%      –%      –%    288
+pro       tempo largo riga             buono   Nuova B36.1           5%     39%        26.7%      0%      0%    288
+pro       tempo largo riga             buono   Nuova B36.3           7%     31%        54.9%   56.6%   41.7%    288
+pro       tempo largo riga             vero    Classica             10%     31%        52.4%      –%      –%    288
+pro       tempo largo riga             vero    Nuova B36.1           2%     34%        26.7%      0%      0%    288
+pro       tempo largo riga             vero    Nuova B36.3           6%     33%        53.1%   55.2%   43.8%    288
+leggenda  da fermo    naturale         buono   Classica              2%     41%        27.4%      –%      –%    288
+leggenda  da fermo    naturale         buono   Nuova B36.1           0%     31%        32.3%      0%      0%    288
+leggenda  da fermo    naturale         buono   Nuova B36.3           0%     42%        33.3%   55.2%     42%    288
+leggenda  da fermo    naturale         vero    Classica              2%     36%        34.7%      –%      –%    288
+leggenda  da fermo    naturale         vero    Nuova B36.1           0%     32%        26.4%      0%      0%    288
+leggenda  da fermo    naturale         vero    Nuova B36.3           0%     39%        37.5%   55.9%   41.7%    288
+leggenda  da fermo    insegnato        buono   Classica              2%     31%          26%      –%      –%    288
+leggenda  da fermo    insegnato        buono   Nuova B36.1           0%     31%        36.1%      0%      0%    288
+leggenda  da fermo    insegnato        buono   Nuova B36.3           0%     31%        36.1%   56.9%   41.7%    288
+leggenda  da fermo    insegnato        vero    Classica              3%     33%        32.6%      –%      –%    288
+leggenda  da fermo    insegnato        vero    Nuova B36.1           0%     32%          25%      0%      0%    288
+leggenda  da fermo    insegnato        vero    Nuova B36.3           0%     39%        31.3%   55.2%   42.7%    288
+leggenda  da fermo    riga             buono   Classica              2%     49%        30.9%      –%      –%    288
+leggenda  da fermo    riga             buono   Nuova B36.1           0%     33%        34.4%      0%      0%    288
+leggenda  da fermo    riga             buono   Nuova B36.3           0%     48%        35.8%   56.6%   41.7%    288
+leggenda  da fermo    riga             vero    Classica              2%     43%        35.8%      –%      –%    288
+leggenda  da fermo    riga             vero    Nuova B36.1           0%     34%        29.5%      0%      0%    288
+leggenda  da fermo    riga             vero    Nuova B36.3           0%     45%        38.2%   55.2%   43.8%    288
+leggenda  in corsa    naturale         buono   Classica              4%     41%        28.1%      –%      –%    288
+leggenda  in corsa    naturale         buono   Nuova B36.1           0%     31%          33%      0%      0%    288
+leggenda  in corsa    naturale         buono   Nuova B36.3           0%     44%        33.7%   55.2%     42%    288
+leggenda  in corsa    naturale         vero    Classica              5%     38%        36.1%      –%      –%    288
+leggenda  in corsa    naturale         vero    Nuova B36.1           0%     30%        25.7%      0%      0%    288
+leggenda  in corsa    naturale         vero    Nuova B36.3           0%     40%        36.8%   55.9%   41.7%    288
+leggenda  in corsa    insegnato        buono   Classica              3%     35%        25.7%      –%      –%    288
+leggenda  in corsa    insegnato        buono   Nuova B36.1           0%     30%        34.4%      0%      0%    288
+leggenda  in corsa    insegnato        buono   Nuova B36.3           0%     33%        34.4%   56.9%   41.7%    288
+leggenda  in corsa    insegnato        vero    Classica              5%     34%        34.4%      –%      –%    288
+leggenda  in corsa    insegnato        vero    Nuova B36.1           0%     31%        27.1%      0%      0%    288
+leggenda  in corsa    insegnato        vero    Nuova B36.3           0%     39%          34%   55.2%   42.7%    288
+leggenda  in corsa    riga             buono   Classica              5%     45%        35.8%      –%      –%    288
+leggenda  in corsa    riga             buono   Nuova B36.1           0%     34%        33.3%      0%      0%    288
+leggenda  in corsa    riga             buono   Nuova B36.3           0%     48%        39.2%   56.6%   41.7%    288
+leggenda  in corsa    riga             vero    Classica              6%     42%        37.2%      –%      –%    288
+leggenda  in corsa    riga             vero    Nuova B36.1           0%     34%        29.5%      0%      0%    288
+leggenda  in corsa    riga             vero    Nuova B36.3           0%     46%        40.6%   55.2%   43.8%    288
+leggenda  tempo largo naturale         buono   Classica             16%     26%        63.2%      –%      –%    288
+leggenda  tempo largo naturale         buono   Nuova B36.1           6%     34%        28.1%      0%      0%    288
+leggenda  tempo largo naturale         buono   Nuova B36.3          13%     29%        56.9%   55.2%     42%    288
+leggenda  tempo largo naturale         vero    Classica             17%     31%        54.5%      –%      –%    288
+leggenda  tempo largo naturale         vero    Nuova B36.1           6%     33%        30.9%      0%      0%    288
+leggenda  tempo largo naturale         vero    Nuova B36.3          14%     30%        52.1%   55.9%   41.7%    288
+leggenda  tempo largo insegnato        buono   Classica             15%     25%        55.9%      –%      –%    288
+leggenda  tempo largo insegnato        buono   Nuova B36.1           7%     30%        28.5%      0%      0%    288
+leggenda  tempo largo insegnato        buono   Nuova B36.3          13%     26%        54.5%   56.9%   41.7%    288
+leggenda  tempo largo insegnato        vero    Classica             16%     30%        56.3%      –%      –%    288
+leggenda  tempo largo insegnato        vero    Nuova B36.1           5%     30%        28.1%      0%      0%    288
+leggenda  tempo largo insegnato        vero    Nuova B36.3          14%     30%        54.2%   55.2%   42.7%    288
+leggenda  tempo largo riga             buono   Classica             19%     25%        55.2%      –%      –%    288
+leggenda  tempo largo riga             buono   Nuova B36.1           7%     35%        30.6%      0%      0%    288
+leggenda  tempo largo riga             buono   Nuova B36.3          17%     25%        55.6%   56.6%   41.7%    288
+leggenda  tempo largo riga             vero    Classica             16%     28%        53.1%      –%      –%    288
+leggenda  tempo largo riga             vero    Nuova B36.1           6%     34%        30.9%      0%      0%    288
+leggenda  tempo largo riga             vero    Nuova B36.3          15%     28%        52.1%   55.2%   43.8%    288
+[B36] colpi della racchetta simulata con la regola nuova della direzione: 27648 su 41472 (cima non del tutto credibile 6654, per niente 5244)
