@@ -274,9 +274,20 @@ il registro della giornata arriva stasera o domattina.
       «pallonetto da gesto forte» solo con «Corretti», registro formato 6 con la forma dei colpi e i campi della direzione,
       riassunto con le righe nuove); **«Nuova» accesa allo stand + tappa B36.3** (cima non credibile → tempo pieno come
       «Classica»); **sensori dell'app che tornano**. Non scelti ora: Razzo, guida dello staff, ritardo lg di base.
-- [~] Workflow `wf_1973b23a-953` (B77): rami `b77-riconoscimento`, `b77-direzione`, `b77-sensori` → `b77-int` (checkout
-      principale), revisione, prove. Poi unione con il B76 (app 1.0.6), versione nuova, push, Worker formato 6 da ricaricare.
-      **Ripresa**: `git branch --list 'b77-*'`, `resumeFromRunId: 'wf_1973b23a-953'`.
+- [ ] Workflow `wf_1973b23a-953` (B77): **PERSO**. La sessione di quell'agente si è interrotta il 22/11 dopo le 10:19 e i
+      rami `b77-*` non erano su GitHub né in un'altra macchina raggiungibile; persi anche i rapporti `b75an/` e i file dei
+      registri del 20–21/11 (stavano nel suo scratchpad). Restano le decisioni e i numeri scritti qui sopra.
+- [~] **B77 rifatto da capo** (22/11, pomeriggio, richiesta dell'utente: «rifai tu il B77 da qui»), da un'altra sessione,
+      base `natpf-simulator` `41b5b14` (20.2 + B76). Tre agenti in worktree, un ramo ciascuno, niente push dei rami:
+      - `b77-riconoscimento`: «Assi del giroscopio: Corretti» di base; regola «pallonetto da gesto forte» solo con
+        «Corretti»; registro formato 6 (forma dei colpi, campi della direzione), Worker e riassunto;
+      - `b77-direzione`: tappa B36.3 della «Nuova» (cima non credibile → tempo pieno come «Classica»; l'esito porta `cred`);
+      - `b77-sensori`: i sensori dell'app che tornano dopo il passaggio al browser (`sensori-nativi.js`).
+      Poi: unione in `natpf-simulator` (ramo `b77-int`), revisore indipendente, prove complete, versione nuova, push,
+      pacchetti, Worker formato 6 da far ricaricare all'utente.
+      **Ripresa se si interrompe**: `git worktree list | grep b77` e `git branch --list 'b77-*'` nel checkout
+      `/home/user/foro-italico-world`; il lavoro non salvato in un commit «IN CORSO … NON verificato», poi si riprende.
+      Documenti dei tre rami: `docs/b77/riconoscimento.md`, `docs/b77/direzione-b36-3.md`, `docs/b77/sensori-app.md`.
 
 ## 22/11 · B76 «Nuovo abbinamento» nell'app NATPF Racchetta (richiesta dell'utente)
 

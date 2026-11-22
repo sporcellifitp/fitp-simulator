@@ -36,9 +36,11 @@ quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
 **Prossima azione esatta (22/11):** analisi dei registri del 20–21/11 fatta (B75, sintesi in `docs/TRACCIA_PASSI.md`); decisioni
 dell'utente: «Corretti» di base, regola del pallonetto forte e registro formato 6, «Nuova» accesa allo stand con la tappa
-B36.3, sensori dell'app che tornano. In corso due workflow: **B76** (`wf_2a870b0c-4ad`, app 1.0.6 «Nuovo abbinamento») e
-**B77** (`wf_1973b23a-953`, rami `b77-*` → `b77-int` nel checkout principale: non toccarlo mentre lavora l'unione). Poi:
-unire B76 e B77 in `natpf-simulator`, documenti vivi, versione nuova, push, APK 1.0.6, Worker formato 6 da far ricaricare.
+B36.3, sensori dell'app che tornano. **B76 fatto** (app 1.0.6 su R2). **B77**: il primo run (`wf_1973b23a-953`) è perso
+con la sessione interrotta il 22/11; **rifatto da capo** il 22/11 pomeriggio da un'altra sessione, base `41b5b14`: rami
+`b77-riconoscimento`, `b77-direzione`, `b77-sensori` in worktree di `/home/user/foro-italico-world` → `b77-int` → revisore
+indipendente → prove complete → versione nuova, push, pacchetti, Worker formato 6 da far ricaricare. Stato passo per
+passo in `docs/TRACCIA_PASSI.md` (sezione 21/11, ultima voce).
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
