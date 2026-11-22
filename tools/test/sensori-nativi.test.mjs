@@ -770,3 +770,27 @@ test('B77: app muta durante la prova all’avvio: non si aspetta più per sempre
   H.nm.start(); H.run(1000); H.nm.hidden(); H.run(60000, { native: false, browser: false }); H.nm.visible(); H.run(5000);
   assert.equal(H.nm.state, 'prova'); assert.equal(H.states.length, 1);
 });
+
+// B77 revisione: la scala delle cadute «non sale» quando i sensori non ripartono dopo lo schermo spento e riacceso; non
+// deve nemmeno azzerarsi. Prima un'app che perdeva i campioni di continuo ripartiva dall'attesa di 1 s a ogni schermo
+// spento (di nuovo l'altalena: sei cadute al minuto)
+test('B77 revisione: app che perde i campioni di continuo e schermo spento e riacceso con i sensori che non ripartono: la scala delle cadute non riparte da 1 s', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi');
+  const cade = () => { A.run(200); A.mute = true; assert.ok(A.until('browser', 1000)); const t = A.T; A.run(80); A.mute = false; return t; };
+  const sulBrowser = [];
+  // quattro cadute: attese di 1, 2, 5, 15 s
+  for (let i = 0; i < 4; i++){ const t = cade(); assert.ok(A.until('nativi', 400000)); sulBrowser.push(A.T - t); }
+  for (const [i, ms] of sulBrowser.entries()) assert.ok(ms >= NATIVI.attese[i] && ms <= NATIVI.attese[i] + NATIVI.ascoltoMs + 20, `caduta ${i}: ${ms}`);
+  // schermo spento 1 s e riacceso: i sensori dell'app non ripartono da soli → riaccesi subito (non è una caduta dell'app
+  // che perde i campioni: nessuna attesa)
+  A.run(1000);
+  A.nm.hidden(); A.bloccata = true; A.run(1000, { native: false, browser: false }); A.nm.visible();
+  assert.ok(A.until('browser', 3000)); const caduta = A.T;
+  assert.ok(A.until('nativi', 3000)); assert.ok(A.T - caduta <= 800, `riaccesi subito: ${A.T - caduta} ms`);
+  // … e la caduta dopo (l'app perde ancora i campioni) aspetta il gradino che le toccava (30 s), non 1 s
+  const t = cade();
+  assert.equal(A.until('nativi', 29000), false, 'non riparte dalla scala di 1 s');
+  assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t >= 30000 && A.T - t <= 30000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
+});

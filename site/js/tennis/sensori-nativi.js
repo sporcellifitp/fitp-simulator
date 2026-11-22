@@ -331,9 +331,11 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     // sono ripartiti. Non è un'app che perde i campioni: si riaccendono subito, senza attesa e senza allungare le attese)
     const mai = w === 'f' && lastArrival < resumedAt;
     if (state === 'nativi'){
-      // una caduta dai sensori dell'app: un gradino in più sulla scala delle cadute, da capo se l'app aveva retto stabileMs
+      // una caduta dai sensori dell'app: un gradino in più sulla scala delle cadute, da capo se l'app aveva retto stabileMs.
+      // (Revisione del B77: con `mai` la scala non sale e non si azzera: il ramo qui sotto riprova già subito; azzerarla
+      // faceva ripartire da 1 s, a ogni schermo spento, un'app che perde i campioni di continuo)
       falls++; away = true; awayClock(!hidden, t);
-      if (mai || (since != null && t - since >= NATIVI.stabileMs)) passo = 0;
+      if (since != null && t - since >= NATIVI.stabileMs) passo = 0;
       if (mai){ nextAt = kickAt = t; giro = 0; }
       else { nextAt = kickAt = t + attesa(passo); passo++; giro = passo; }
     } else {
