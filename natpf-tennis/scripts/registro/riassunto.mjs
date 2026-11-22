@@ -309,7 +309,7 @@ export class Riassunto {
     // gesti forti che salgono (regola del pallonetto), tipo rifatto fuori dal gioco, credibilità della cima
     const fasce = () => FASCE_FORZA.map(() => ({ n: 0, lob: 0 }));
     this.forma = { colpi: 0, perTipo: {}, fasce: { si: fasce(), no: fasce() }, regola: { si: { n: 0, lob: 0, top: 0 }, no: { n: 0, lob: 0, top: 0 } }, ricl: { n: 0, uguali: 0, diversi: {}, pp: 0 },
-      cr: new Misura(), crBassa: 0, crFasce: [0, 1, 2, 3].map(() => ({ n: 0, nr: 0 })), partite: { conForma: 0, senzaForma: 0 } };
+      cr: new Misura(), crBassa: 0, crZero: 0, crFasce: [0, 1, 2, 3].map(() => ({ n: 0 })), partite: { conForma: 0, senzaForma: 0 } };
     this.tel = { stati: {}, cadutePerOra: {}, strade: {}, rtt: new Misura(), rttMax: new Misura(), so: {}, browser: {}, cadutePartite: 0, dopoS: new Misura(),
       // B46: cambi di mano (mano · causa) e del segno del verso (causa · segno), con quanti in partita
       mano: {}, segno: {}, manoInPartita: 0, segnoInPartita: 0,
@@ -406,7 +406,7 @@ export class Riassunto {
   _formaColpo(r, P, k){
     const F = this.forma; P.forma = P.forma || { pf: 0, sh: 0 };
     if (Number.isFinite(r.pf)) P.forma.pf++;
-    if (Number.isFinite(r.cr)){ F.cr.metti(r.cr); if (r.cr < CR_BASSA) F.crBassa++; const b = F.crFasce[Math.min(3, Math.floor(r.cr*4))]; b.n++; if (r.nr) b.nr++; }
+    if (Number.isFinite(r.cr)){ F.cr.metti(r.cr); if (r.cr < CR_BASSA) F.crBassa++; if (r.cr === 0) F.crZero++; F.crFasce[Math.min(3, Math.floor(r.cr*4))].n++; }
     const sh = r.sh; if (!Array.isArray(sh) || sh.length < 6 || !sh.slice(0, 6).every(Number.isFinite)) return;
     P.forma.sh++; F.colpi++;
     const tipo = tipoColpo(r.voluto || r.gesto), riordinato = (k === 'a' ? P.r.tel2 : P.r.tel)?.assi === 'corretti', tp = Number.isFinite(r.tp) ? r.tp : null;
@@ -1141,14 +1141,14 @@ export function sezioneForma(R, sez){
     `Colpi del telefono in partita con la forma del colpo (riga «colpo» del formato 6: sh, rr, tp, pk, an, vt): ${N(F.colpi)}, in ${N(P.conForma)} partite. Servono a ritarare le soglie dei tipi di colpo con i dati veri (docs/b77/riconoscimento.md).`,
     `Regola «pallonetto da gesto forte» (B77): gesti forti che salgono, cioè testa che sale decisa e swing verticale con la forza per il tipo oltre ${N(S, 2)}: dai telefoni che riordinano gli assi (regola accesa) ${N(G.si.n)}: letti pallonetto ${N(G.si.lob)}, top spin ${N(G.si.top)}; dagli altri (regola spenta) ${N(G.no.n)}: letti pallonetto ${N(G.no.lob)}, top spin ${N(G.no.top)}.`,
     `Tipo di colpo rifatto fuori dal gioco con i campi della riga (classificazione del gioco di adesso): uguale a quello scritto in ${N(F.ricl.uguali)} colpi su ${N(F.ricl.n)} (${pc(F.ricl.uguali, F.ricl.n)})${D.length ? `; diversi (scritto → rifatto): ${D.slice(0, 6).map(([k, v]) => `${k} ${N(v)}`).join(' · ')}` : ''}. I numeri della riga sono arrotondati e la palla alta non è scritta: qualche differenza vicino alle soglie è attesa; tante differenze vogliono dire soglie cambiate dopo quel registro.${F.ricl.pp ? ` Colpi letti dal proprio gesto degli esercizi (pp), non rifatti: ${N(F.ricl.pp)}.` : ''}`,
-    F.cr.n ? `Credibilità della cima (cr, solo con la direzione «Nuova»): ${N(F.cr.n)} colpi, ${mis(F.cr, 2)}; sotto ${N(CR_BASSA, 2)}: ${N(F.crBassa)} (${pc(F.crBassa, F.cr.n, 1)}).` : 'Credibilità della cima (cr): nessun colpo la porta (direzione «Classica», o gioco senza la tappa B36.3).',
+    F.cr.n ? `Credibilità della cima (cr, solo con la direzione «Nuova»): ${N(F.cr.n)} colpi, ${mis(F.cr, 2)}; sotto ${N(CR_BASSA, 2)}: ${N(F.crBassa)} (${pc(F.crBassa, F.cr.n, 1)}). Nota: dal B77 \`nr: 1\` comprende anche i colpi con cr 0 (qui ${N(F.crZero)}), che sono palle di «Classica» (cima non credibile o scarto assente): chi confronta con i registri del 21/11, dove \`nr: 1\` erano solo colpi giocati con la regola nuova, li tolga.` : 'Credibilità della cima (cr): nessun colpo la porta (direzione «Classica», o gioco senza la tappa B36.3).',
   ] : [avviso, 'Nessun colpo con la forma: il registro è di una versione prima del B77 (formato delle righe sotto 6)' + (P.senzaForma ? ' o il Worker non è stato ricaricato.' : '.')], F.colpi ? [
     { titolo: 'Forma per tipo di colpo letto (mediane)', colonne: ['Tipo', 'Colpi', 'Salita della testa', '|Piano| dello swing', 'Inclinazione del manico', 'Forza per il tipo', 'Picco (°/s)'],
       righe: [...TIPI_COLPO, 'altri'].filter(t => F.perTipo[t]).map(t => { const T = F.perTipo[t]; return [t, N(T.n), med(T.rise), med(T.plane), med(T.tilt), med(T.tp), med(T.pk, 0)]; }) },
     { titolo: 'Pallonetti per fascia di forza (forza per il tipo) e telefono', colonne: ['Telefono', 'Forza per il tipo', 'Colpi', 'Pallonetti', 'Quota'],
       righe: [['si', 'assi riordinati'], ['no', 'assi non riordinati']].flatMap(([k, nome]) => F.fasce[k].map((b, i) => [nome, nomiFasce[i], N(b.n), N(b.lob), pc(b.lob, b.n, 1)])) },
-    ...(F.cr.n ? [{ titolo: 'Credibilità della cima (direzione «Nuova»)', colonne: ['Credibilità', 'Colpi', 'Giocati con la regola nuova (nr)'],
-      righe: ['0–0,25', '0,25–0,50', '0,50–0,75', '0,75–1'].map((nome, i) => [nome, N(F.crFasce[i].n), N(F.crFasce[i].nr)]) }] : []),
+    ...(F.cr.n ? [{ titolo: 'Credibilità della cima (direzione «Nuova»)', colonne: ['Credibilità', 'Colpi', 'Quota'],
+      righe: ['0–0,25', '0,25–0,50', '0,50–0,75', '0,75–1'].map((nome, i) => [nome, N(F.crFasce[i].n), pc(F.crFasce[i].n, F.cr.n, 1)]) }] : []),
   ] : []);
 }
 export function inMarkdown(sezioni, { titolo = 'Registro dello stand · riassunto', quando = null } = {}){

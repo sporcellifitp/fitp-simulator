@@ -168,6 +168,11 @@ test('B77, registri finti del formato 6: sezione «Forma dei colpi» con i numer
   assert.ok(tot('cr') > 300); assert.equal(R.forma.cr.n, tot('cr')); assert.equal(R.forma.crBassa, tot('crBassa'));
   assert.match(T, new RegExp(`Credibilità della cima \\(cr, solo con la direzione «Nuova»\\): ${tot('cr').toLocaleString('it-IT')} colpi`));
   assert.equal(tabella(F, 'Credibilità della cima').righe.reduce((s, r) => s + n(r[1]), 0), tot('cr'));
+  // revisione: niente colonna «Giocati con la regola nuova (nr)» (era sempre uguale a «Colpi»: cr c'è solo con nr 1), e una
+  // nota per chi confronta con i registri del 21/11: dal B77 nr 1 comprende anche i colpi con cr 0, palle di «Classica»
+  assert.deepEqual(tabella(F, 'Credibilità della cima').colonne, ['Credibilità', 'Colpi', 'Quota']);
+  const zero = colpi.filter(c => c.cr === 0).length; assert.equal(R.forma.crZero, zero);
+  assert.ok(T.includes(`Nota: dal B77 \`nr: 1\` comprende anche i colpi con cr 0 (qui ${zero.toLocaleString('it-IT')}), che sono palle di «Classica»`), T);
 });
 test('B77, Worker non ricaricato (fermo al formato 5): le righe del formato 6 arrivano senza la forma → avviso con il formato da vedere nella pagina; con il formato 5 del gioco nessun avviso', () => {
   const senza = finti(6, true), F = forma(senza.S), T = F.testo.join('\n');
