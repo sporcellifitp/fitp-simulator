@@ -262,3 +262,12 @@ il registro della giornata arriva stasera o domattina.
 - [~] Workflow `wf_2a70e136-b85` (B75 analisi): riconoscimento con intervalli di confidenza, tipi di colpo e proposta di
       ritaratura (solo «Corretti»), direzione «Nuova», salute dello stand; sintesi e verifica avversaria. Poi domande a scelta
       all'utente: «Corretti» di base, ritaratura, «Nuova».
+
+## 22/11 · B76 «Nuovo abbinamento» nell'app NATPF Racchetta (richiesta dell'utente)
+
+«Il telefono si riconnette spesso da solo, però a volte devo rinquadrare nuovamente il QR code e per farlo devo
+necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut che posso attivare.»
+- [~] Workflow `wf_2a870b0c-4ad` (in parallelo all'analisi B75, che è solo lettura): app 1.0.6 con la scorciatoia
+      dell'icona «Nuovo abbinamento» e il pulsante nell'avviso «Non raggiungo il PC dello stand», senza cancellare i dati;
+      revisione, costruzione Android (SDK nello scratchpad del B66). Ramo `b76-abbinamento`. **Ripresa**: `git branch --list
+      'b76-*'`, `resumeFromRunId: 'wf_2a870b0c-4ad'`. Poi: unione, versione, push, APK 1.0.6 dalla CI, consegna.
