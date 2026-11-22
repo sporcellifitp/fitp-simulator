@@ -47,6 +47,8 @@
 //    la verifica breve guarda questi due (campioni senza buchi oltre bucoMs, almeno verificaRitmo del ritmo di 60 Hz,
 //    l'ultimo non più vecchio di frescoMs e nessuno nel futuro);
 //  - senza la prova passata (motivo 'p' all'avvio o durante la prova) si riparte dalla prova intera, con le stesse attese;
+//    lo stesso se l'app resta muta per provaFermiMs durante la prova (prima la prova aspettava per sempre): motivo 'f',
+//    sensori dell'app spenti fino alla scadenza, poi riaccesi e prova da capo. Mai i sensori dell'app senza la prova;
 //  - 'g' e 'r' restano definitivi fino alla pagina nuova: la prova ha visto sensori diversi da quelli del browser, e
 //    riprovare darebbe a un telefono con un asse sbagliato un'altra occasione di passare con un blocco fortunato;
 //  - cambio di sorgente a metà di un colpo: al ritorno all'app passano al rilevatore solo i campioni con l'istante (con lo
@@ -87,6 +89,7 @@ export const NATIVI = Object.freeze({
   frescoMs: 150,         // … e con l'ultimo campione non più vecchio di così (orologi allineati)
   futuroMs: 100,         // un campione più avanti di così dell'orologio della pagina: orologio dell'app da riallineare
   ripresaMs: 300,        // dopo il ritorno in primo piano o una ripartenza: tempo all'app prima della riaccensione
+  provaFermiMs: 3000,    // in prova: nessun campione dell'app per tanto a pagina visibile → 'f' e, alla scadenza, prova da capo
 });
 
 const fin = Number.isFinite;
@@ -310,11 +313,12 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     let ok = false;
     try { clock = createClock(bridge, now); ok = !!bridge.sensoriAvvia() && !!clock.sync(); } catch { ok = false; }
     if (!ok){ fall('p'); return; }
-    cross = createCrossCheck(check); lastNative = -Infinity; graceUntil = now() + NATIVI.graziaMs; hidden = false; shift = 0; verified = false; listening = false; flow = null;
+    cross = createCrossCheck(check); lastNative = -Infinity; lastArrival = now(); graceUntil = lastArrival + NATIVI.graziaMs; hidden = false; shift = 0; verified = false; listening = false; flow = null;
     set('prova'); run(NATIVI.ogniMs);
   }
   // i colpi tornano al browser (motivo w). 'g' e 'r': definitivo fino alla pagina nuova, sensori dell'app spenti. 'f' e 'p'
-  // (B77): si riprova. Con 'f' i sensori dell'app restano accesi e si ascolta; con 'p' il ponte non si tocca fino alla
+  // (B77): si riprova. Con 'f' i sensori dell'app restano accesi e si ascolta (solo con la prova già passata: senza, i
+  // sensori dell'app non guidano mai i colpi, alla scadenza si rifà la prova); con 'p' il ponte non si tocca fino alla
   // scadenza dell'attesa
   function fall(w){
     const t = now();
@@ -326,7 +330,7 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
       falls++; away = true; awayClock(!hidden, t);
       if (mai || (since != null && t - since >= NATIVI.stabileMs)) passo = 0;
     }
-    listening = w === 'f'; flow = null; lastNative = -Infinity;
+    listening = w === 'f' && verified; flow = null; lastNative = -Infinity;
     if (!listening) off();
     nextAt = kickAt = mai ? t : schedule(t);
     set('browser', w);
@@ -400,6 +404,9 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
       const v = cross.tick(t);
       if (v?.ok){ shift = cross.lag ?? 0; verified = true; since = t; set('nativi'); }
       else if (v) fall(v.why);
+      // (B77: app muta durante la prova, a pagina visibile. Prima la prova aspettava per sempre e il telefono restava sul
+      // browser senza un motivo; ora 'f', e alla scadenza i sensori dell'app si riaccendono e la prova riparte)
+      else if (!hidden && t > graceUntil && t - lastArrival > NATIVI.provaFermiMs) fall('f');
     } else if (!hidden && t > graceUntil && t - lastArrival > NATIVI.fermiMs) fall('f');
   }
   // B77 · si riparte: ritorno in primo piano, partita nuova, «Riattiva i sensori», «Attiva i sensori» di nuovo. Le attese

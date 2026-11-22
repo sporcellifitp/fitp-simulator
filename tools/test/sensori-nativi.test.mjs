@@ -740,3 +740,30 @@ test('B77: al cambio dal browser all’app la stessa lettura non arriva due volt
     assert.equal(larghi.length, 1, `sfasa ${sfasa}: ${JSON.stringify(larghi)}`);
   }
 });
+
+test('B77: app muta durante la prova all’avvio: non si aspetta più per sempre, i sensori dell’app si riaccendono e la prova riparte (mai l’app senza la prova)', () => {
+  // telefono fermo fino a 9 s; a 0,5 s dall'avvio i sensori dell'app si bloccano (muti finché non si riaccendono da capo)
+  const A = world({ swingFrom: 9000 });
+  A.nm.start(); A.run(500);
+  assert.equal(A.nm.state, 'prova');
+  A.bloccata = true;
+  A.run(2900); assert.equal(A.nm.state, 'prova', 'fino a 3 s senza campioni si aspetta');
+  assert.ok(A.until('browser', 400)); assert.equal(A.nm.why, 'f');
+  assert.equal(A.calls.ferma, 1, 'senza la prova passata non si ascolta: sensori dell’app spenti fino alla scadenza');
+  const chiamate = A.calls.campioni;
+  A.run(900); assert.equal(A.calls.campioni, chiamate, 'nessuna chiamata al ponte durante l’attesa');
+  // alla scadenza (1 s): sensori riaccesi e PROVA da capo; con il fermo e poi la rotazione si passa all'app
+  assert.ok(A.until('prova', 300), A.nm.state);
+  assert.equal(A.fed.length, 0, 'nessun campione dell’app al rilevatore prima della prova');
+  assert.ok(A.until('nativi', 20000), JSON.stringify(A.states));
+  assert.deepEqual(A.states.map(s => s[0]), ['prova', 'browser', 'prova', 'nativi']);
+  assert.deepEqual(A.nm.counts, [0, 0, 0], 'non è una caduta dai sensori dell’app');
+  // telefono fermo con i campioni che arrivano: la prova aspetta come prima, senza cadute
+  const F = world({ swingFrom: Infinity });
+  F.nm.start(); F.run(60000);
+  assert.equal(F.nm.state, 'prova'); assert.equal(F.calls.avvia, 1); assert.equal(F.states.length, 1);
+  // pagina nascosta durante la prova (schermo spento un minuto): nessuna caduta, e al ritorno i campioni riprendono
+  const H = world({ swingFrom: Infinity });
+  H.nm.start(); H.run(1000); H.nm.hidden(); H.run(60000, { native: false, browser: false }); H.nm.visible(); H.run(5000);
+  assert.equal(H.nm.state, 'prova'); assert.equal(H.states.length, 1);
+});
