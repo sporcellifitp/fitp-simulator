@@ -34,8 +34,9 @@ const round = m => ({ rot: m.rot.map(r1), acc: m.acc.map(r1), accG: m.accG.map(r
 // in più sull'orologio dell'app (elapsedRealtime corre anche nel sonno profondo, performance.now no). Come racchetta.js,
 // il campione del browser va alla sorgente e al rilevatore solo se i colpi non li guida l'app (W.all: quello che riceve
 // il rilevatore, dal browser 'b' e dall'app 'n', nell'ordine d'arrivo). motionAt: movimento al posto di quello finto;
-// browserLag(T): ritardo dell'evento del browser sulla lettura (di base 8 ms, come l'app finta)
-function world({ change = k => k, swingFrom = 1200, avvia = true, motionAt = null, browserLag = () => 8, bridge = true } = {}){
+// browserLag(T): ritardo dell'evento del browser sulla lettura (di base 8 ms, come l'app finta); sfasa: ms tra la lettura
+// dell'app e quella del browser nello stesso passo (di base 0: la stessa lettura)
+function world({ change = k => k, swingFrom = 1200, avvia = true, motionAt = null, browserLag = () => 8, bridge = true, sfasa = 0 } = {}){
   const W = { T: 0, queue: [], polls: null, pace: null, due: 0, calls: { avvia: 0, ferma: 0, campioni: 0, orologio: 0 }, persi: 0, fail: false, avvia, on: false, mute: false, bloccata: false, skew: 0 };
   const mot = t => round(motionAt ? motionAt(t) : motion(t, { swingFrom }));
   W.bridge = {
@@ -52,7 +53,7 @@ function world({ change = k => k, swingFrom = 1200, avvia = true, motionAt = nul
   // un passo di 1/60 s: il sensore dell'app (istante vero, 8 ms prima), l'evento del browser (istante dell'evento), il poll
   W.step = ({ native = true, browser = true, poll = true } = {}) => {
     W.T += 1000/60;
-    if (native && W.on && !W.mute && !W.bloccata){ const tn = W.T - 8; W.queue.push(change({ t: tn, skew: W.skew, ...mot(tn) })); }
+    if (native && W.on && !W.mute && !W.bloccata){ const tn = W.T - 8 + sfasa; W.queue.push(change({ t: tn, skew: W.skew, ...mot(tn) })); }
     if (browser && !W.nm.feeds){ const k = { t: W.T, ...mot(W.T - browserLag(W.T)) }; W.nm.browser(k); W.all.push({ ...k, via: 'b' }); }
     if (poll && W.polls && W.T >= W.due - 1e-6){ W.due = W.T + W.pace; W.polls(); }
   };
@@ -719,4 +720,23 @@ test('B77: sensori dell’app che non ripartono dopo il ritorno in primo piano (
   }
   assert.deepEqual(A.nm.counts.slice(0, 2), [6, 6]);
   assert.equal(A.nm.shift, 8); assert.equal(sempreAvanti(A), true);
+});
+
+test('B77: al cambio dal browser all’app la stessa lettura non arriva due volte al rilevatore (primo campione dell’app almeno mezzo intervallo dopo l’ultimo del browser)', () => {
+  // letture dell'app sfasate rispetto a quelle del browser (due timer diversi sullo stesso sensore): senza la regola il
+  // primo campione dell'app poteva cadere a pochi ms dall'ultimo del browser (stessa lettura due volte; la frequenza che
+  // il telefono dice al computer saltava a centinaia di Hz per un paio di secondi)
+  for (const sfasa of [-7.5, -4, -1, 0, 1, 3, 5.9, 7.9]){
+    const A = world({ sfasa });
+    A.nm.start(); A.run(3600);
+    assert.equal(A.nm.state, 'nativi', `sfasa ${sfasa}`);
+    A.mute = true; assert.ok(A.until('browser', 1000));
+    A.run(80); A.mute = false;
+    assert.ok(A.until('nativi', 3000)); A.run(500);
+    assert.equal(sempreAvanti(A), true);
+    const t = tempi(A), dt = t.slice(1).map((v, i) => v - t[i]), stretti = dt.filter(d => d < NATIVI.intervallo/2), larghi = dt.filter(d => d > 26);
+    assert.deepEqual(stretti, [], `sfasa ${sfasa}: campioni troppo vicini ${JSON.stringify(stretti)}`);
+    // (un solo buco, quello della caduta; ai due cambi, dalla prova all'app e dal browser all'app, al più un intervallo e mezzo)
+    assert.equal(larghi.length, 1, `sfasa ${sfasa}: ${JSON.stringify(larghi)}`);
+  }
 });

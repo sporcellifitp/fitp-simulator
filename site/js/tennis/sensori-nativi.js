@@ -275,7 +275,8 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
   // se a quell'ora non arriva niente; listening: sensori dell'app accesi, si ascolta; flow: istanti (veri, senza shift)
   // degli ultimi campioni arrivati senza buchi; since: da quando i colpi li guida l'app; falls, returns, awayMs: conti per
   // il registro (away: sul browser dopo una caduta; awayFrom: da quando, a pagina visibile); resumedAt: ultimo ritorno in
-  // primo piano o «Riattiva i sensori»
+  // primo piano o «Riattiva i sensori»; fedByBrowser: l'ultimo campione dato al rilevatore (lastFed) era del browser
+  let fedByBrowser = false;
   let wanted = false, verified = false, passo = 0, nextAt = Infinity, kickAt = Infinity, listening = false, flow = null, since = null, falls = 0, returns = 0, awayMs = 0, awayFrom = null, away = false, resumedAt = -Infinity;
   const set = (s, w = null) => { if (s === state && w === why) return; state = s; why = w; onState(s, w); };
   const run = ms => { if (timer != null && pace === ms) return; if (timer != null) stopEvery(timer); pace = ms; timer = every(poll, ms); };
@@ -294,13 +295,15 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
   }
   // un campione dell'app al rilevatore (i colpi li guida l'app), con lo shift e sempre in avanti: dopo il passaggio dal
   // browser i campioni dell'app hanno l'istante vero, un po' prima di quello dell'evento del browser, e i primi possono
-  // essere già coperti (lastFed)
+  // essere già coperti (lastFed). B77: il primo dopo un campione del browser deve venire almeno mezzo intervallo dopo: la
+  // stessa lettura del sensore, già data dal browser, con lo shift cade entro pochi ms dal suo evento (prima o dopo, secondo
+  // il ritardo di quell'evento) e non va data due volte; la lettura dopo cade oltre mezzo intervallo
   function feed(k0, t0p, t){
     const tp = shift ? Math.round((t0p + shift)*1000)/1000 : t0p;
     if (tp <= lastNative) return;
     lastNative = tp; lastArrival = t;
-    if (tp <= lastFed) return;
-    lastFed = tp; onSample({ ...k0, t: tp });
+    if (tp <= lastFed + (fedByBrowser ? NATIVI.intervallo/2 : 0)) return;
+    lastFed = tp; fedByBrowser = false; onSample({ ...k0, t: tp });
   }
   // avvio da capo: sensori dell'app accesi, orologio allineato, prova incrociata con il browser
   function begin(){
@@ -444,7 +447,7 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     // confronto; sempre, è l'ultimo istante dato al rilevatore (B77: al ritorno all'app si riparte da dopo)
     browser(k){
       if (state === 'prova') cross.browser(k);
-      if (state !== 'nativi' && fin(k?.t) && k.t > lastFed) lastFed = k.t;
+      if (state !== 'nativi' && fin(k?.t) && k.t > lastFed){ lastFed = k.t; fedByBrowser = true; }
     },
     poll,
     again,

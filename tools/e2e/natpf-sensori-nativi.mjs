@@ -7,7 +7,10 @@
 //      ('nativi'), lo stato dice sr 'n' e il fondo scala, i campioni continuano (frequenza ~60 Hz, sensori vivi);
 //      l’app sa che il telefono è in uso (calibrazione);
 //   3. l'app smette di mandare campioni a pagina visibile → di nuovo devicemotion (sr 'b', rp 'f') e i sensori restano vivi;
-//   4. app con la gravità al contrario → la prova lo vede e resta il browser (rp 'g');
+//      B77 (docs/b77/sensori-app.md): non è più definitivo. La pagina riaccende i sensori dell'app per riprovare e, quando
+//      dopo 2 s i campioni tornano, la sorgente torna 'n' da sola: stesso ritardo lg, conti cr [1 caduta, 1 ritorno,
+//      secondi], istanti al rilevatore sempre in avanti con il solo buco della caduta;
+//   4. app con la gravità al contrario → la prova lo vede e resta il browser (rp 'g'), e lì resta (nessun tentativo);
 //   5. nessun errore nella pagina.
 // Il ponte e il telefono sono finti: non sostituiscono la prova sul telefono vero (docs/b71/sensori.md §6).
 //   CHROMIUM_PATH=… node tools/e2e/run-local.mjs natpf-sensori-nativi.mjs     (prima: npm ci --prefix tools/e2e)
@@ -89,6 +92,8 @@ try {
     const r = await p.evaluate(`({ s: __racchetta.state, st: (${st})() })`);
     check('app 1.0.4 (o Chrome): sorgente «off», i sensori del browser come sempre', r.s.sorgente === 'off' && ['cal', 'ready', 'idle'].includes(r.s.sensor), JSON.stringify(r.s));
     check('lo stato dice sr «b», niente fondo scala né motivo, sensori vivi', r.st?.sr === 'b' && !r.st.fs && !r.st.rp && r.st.sa != null && r.st.sa < 200, JSON.stringify(r.st));
+    // (B77: senza il ponte nuovo niente conti delle cadute nello stato: il messaggio è quello di sempre)
+    check('B77: senza il ponte dei sensori lo stato non ha i conti cr', r.st && !('cr' in r.st) && r.s.conti === null, JSON.stringify(r.st) + ' ' + JSON.stringify(r.s.conti));
     check('nessun errore (app 1.0.4)', !errs.length, errs.join(' | ').slice(0, 300));
     await p.context().close();
   }
@@ -111,13 +116,40 @@ try {
     check('lo stato dice il ritardo del browser sull’app misurato dalla prova (lg, 0–40 ms)', Number.isInteger(b.st?.lg) && b.st.lg >= 0 && b.st.lg <= 40, JSON.stringify(b.st?.lg));
     check('la pagina chiede i lotti all’app (~60 volte al secondo)', b.calls.campioni > 100, JSON.stringify(b.calls));
     check('l’app sa che il telefono è in uso (calibrazione)', b.inUso[0] === true, JSON.stringify(b.inUso));
+    check('B77: con l’app lo stato porta i conti cr, a zero finché non cade [0, 0, 0]', JSON.stringify(b.st?.cr) === '[0,0,0]', JSON.stringify(b.st?.cr));
+    // (B77: gli istanti dei campioni che arrivano al rilevatore, dal browser e dall'app, nell'ordine d'arrivo)
+    await p.evaluate(() => { window.fedT = []; const det = __racchetta.det, feed = det.feed; det.feed = k => { window.fedT.push(k.t); return feed(k); }; });
+    await p.waitForTimeout(400);
     // 3. l'app smette di mandare campioni (a pagina visibile): di nuovo devicemotion
-    await p.evaluate(() => { window.app.mute = true; });
+    const muta = await p.evaluate(() => { window.app.mute = true; return performance.now(); });
     await p.waitForFunction(() => __racchetta.state.sorgente === 'browser', null, { timeout: 5000 }).catch(() => {});
     await p.waitForTimeout(1500);
     const c = await p.evaluate(`({ s: __racchetta.state, st: (${st})(), calls: { ...window.app.calls } })`);
-    check('app ferma a pagina visibile: di nuovo il browser (rp «f»), sensori dell’app spenti', c.s.sorgente === 'browser' && c.s.ripiego === 'f' && c.calls.ferma >= 1, JSON.stringify(c.s) + JSON.stringify(c.calls));
+    // (B77: 1 s dopo la caduta, senza campioni, la pagina riaccende i sensori dell'app da capo: sensoriFerma + sensoriAvvia)
+    check('app ferma a pagina visibile: di nuovo il browser (rp «f»); la pagina riaccende i sensori dell’app per riprovare', c.s.sorgente === 'browser' && c.s.ripiego === 'f' && c.calls.ferma >= 1 && c.calls.avvia >= 2, JSON.stringify(c.s) + JSON.stringify(c.calls));
     check('dopo il ritorno al browser i sensori restano vivi (sr «b», ultimo campione recente)', c.st?.sr === 'b' && c.st.rp === 'f' && c.st.sa != null && c.st.sa < 200, JSON.stringify(c.st));
+    check('B77: lo stato conta la caduta (cr [1, 0, secondi sul browser])', c.st?.cr?.[0] === 1 && c.st.cr[1] === 0 && c.st.cr[2] >= 0 && c.st.cr[2] <= 3, JSON.stringify(c.st?.cr));
+    // B77 · l'app ha perso i campioni per 2 s e poi torna: la sorgente torna «n» da sola (prima restava «b» fino alla
+    // pagina nuova: 118 partite sui sensori del browser il 21/11)
+    const torna = await p.evaluate(async muta => { while (performance.now() - muta < 2000) await new Promise(r => setTimeout(r, 20)); window.app.mute = false; return performance.now(); }, muta);
+    await p.waitForFunction(() => __racchetta.state.sorgente === 'nativi', null, { timeout: 8000 }).catch(() => {});
+    const tornata = await p.evaluate(() => performance.now());
+    await p.waitForTimeout(1500);
+    const e = await p.evaluate(`({ s: __racchetta.state, st: (${st})(), calls: { ...window.app.calls }, fedT: window.fedT.slice() })`);
+    check('B77: i campioni dell’app tornano dopo 2 s → la sorgente torna «nativi» da sola, in meno di 1,5 s', e.s.sorgente === 'nativi' && e.s.ripiego == null && tornata - torna < 1500, `${JSON.stringify(e.s.sorgente)} ${JSON.stringify(e.s.ripiego)} dopo ${Math.round(tornata - torna)} ms`);
+    check('B77: lo stato dice di nuovo sr «n», senza motivo, con lo stesso ritardo lg di prima', e.st?.sr === 'n' && !e.st.rp && e.st.lg === b.st.lg, JSON.stringify(e.st));
+    check('B77: conti cr [1 caduta, 1 ritorno, 2–4 s sul browser]', e.st?.cr?.[0] === 1 && e.st.cr[1] === 1 && e.st.cr[2] >= 2 && e.st.cr[2] <= 4 && JSON.stringify(e.s.conti) === JSON.stringify(e.st.cr), JSON.stringify(e.st?.cr));
+    // (frequenza dal conto vero dei campioni dell'ultimo secondo, sq: la media mobile hz risente dei timer di questa prova
+    // quando la macchina è carica; intervallo dichiarato 16,7 ms = campioni dell'app)
+    const hzVero = e.st?.sq?.[1] > 0 ? e.st.sq[0]*1000/e.st.sq[1] : 0;
+    check('B77: di nuovo i campioni dell’app al rilevatore: sensori vivi, ~60 Hz', e.st?.sa != null && e.st.sa < 200 && hzVero >= 50 && hzVero <= 70 && e.st.sq[4] === 16.7 && e.calls.campioni > c.calls.campioni + 60, `sa ${e.st?.sa} sq ${JSON.stringify(e.st?.sq)} hz ${e.st?.hz}`);
+    // il rilevatore riceve gli istanti sempre in avanti; un solo buco, quello della caduta (≥ 0,5 s senza campioni
+    // dell'app); al ritorno all'app nessun buco e nessun campione due volte
+    const dt = e.fedT.slice(1).map((t, i) => t - e.fedT[i]), buchi = dt.filter(d => d > 250);
+    check('B77: istanti al rilevatore sempre in avanti', e.fedT.length > 200 && dt.every(d => d > 0), `${e.fedT.length} campioni, minimo ${Math.min(...dt)}`);
+    check('B77: un solo buco, quello della caduta (0,5–0,8 s); nessuno al ritorno all’app', buchi.length === 1 && buchi[0] >= 500 && buchi[0] < 800, JSON.stringify(buchi.map(Math.round)));
+    const attorno = e.fedT.filter(t => t > tornata - 400 && t < tornata + 400), passi = attorno.slice(1).map((t, i) => t - attorno[i]);
+    check('B77: attorno al ritorno i campioni continuano al ritmo di prima (nessun salto oltre 100 ms)', attorno.length >= 30 && Math.max(...passi) < 100, `${attorno.length} campioni, salto più lungo ${Math.round(Math.max(...passi))} ms`);
     check('nessun errore nella pagina (app 1.0.5)', !errs.length, errs.join(' | ').slice(0, 300));
     await p.context().close();
   }
@@ -131,6 +163,11 @@ try {
     const d = await p.evaluate(`({ s: __racchetta.state, st: (${st})() })`);
     check('app con la gravità al contrario: la prova lo vede e resta il browser (rp «g»)', d.s.sorgente === 'browser' && d.s.ripiego === 'g', JSON.stringify(d.s));
     check('con il browser i sensori sono vivi', d.st?.sr === 'b' && d.st.sa != null && d.st.sa < 200, JSON.stringify(d.st));
+    // B77: «g» resta definitivo (la prova ha visto sensori diversi): nessun tentativo, nemmeno dopo qualche secondo
+    const prima = await p.evaluate(() => ({ ...window.app.calls }));
+    await p.waitForTimeout(3500);
+    const f = await p.evaluate(`({ s: __racchetta.state, st: (${st})(), calls: { ...window.app.calls } })`);
+    check('B77: con «g» nessun tentativo di tornare all’app (ponte lasciato stare, conti a zero)', f.s.sorgente === 'browser' && f.s.ripiego === 'g' && f.calls.avvia === prima.avvia && f.calls.campioni === prima.campioni && JSON.stringify(f.st?.cr) === '[0,0,0]', JSON.stringify(f.s) + JSON.stringify(f.calls) + JSON.stringify(prima));
     check('nessun errore (gravità al contrario)', !errs.length, errs.join(' | ').slice(0, 300));
     await p.context().close();
   }
