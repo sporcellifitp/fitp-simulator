@@ -1,0 +1,72 @@
+livello    profilo      regola        punti  vinti%  colpi/p  oltre2,5m%  3celle%  persi fuori/rete%  colpi nuovi   cred<1%  cred0%
+casual     tennista     Classica        450    99.3     4.54        39.1     22.3                0.7  0/838               –       –
+casual     tennista     Nuova B36.1     450    99.8     3.70        70.6     32.5                0.2  660/664             0       0
+casual     tennista     Nuova B36.3     450    99.8     3.70        70.6     32.5                0.2  660/664             0       0
+casual     amatore      Classica        450    87.3     9.37        39.3     17.3                8.7  0/1888              –       –
+casual     amatore      Nuova B36.1     450    88.4    12.59        33.6     19.3                3.1  2584/2593           0       0
+casual     amatore      Nuova B36.3     450    88.4    12.59        33.6     19.3                3.1  2584/2593           0       0
+casual     bambino      Classica        450    55.6     7.47        47.0     17.3               15.6  0/1414              –       –
+casual     bambino      Nuova B36.1     450    42.4    10.27        19.0       28                1.6  1999/1999           0       0
+casual     bambino      Nuova B36.3     450    42.4    10.27        19.0       28                1.6  1999/1999           0       0
+casual     giraTanto40  Classica        450    90.2     4.27        82.8       38                9.1  0/784               –       –
+casual     giraTanto40  Nuova B36.1     450    95.3     6.75        73.6     36.4                2.0  1299/1301           0       0
+casual     giraTanto40  Nuova B36.3     450    94.0     6.33        72.3     33.1                2.7  1201/1202        28.3     3.7
+evento     tennista     Classica        450    93.6     8.95        42.8     16.9                5.6  0/1879              –       –
+evento     tennista     Nuova B36.1     450    97.1     9.68        65.3     23.6                1.3  2031/2034           0       0
+evento     tennista     Nuova B36.3     450    97.1     9.68        65.3     23.6                1.3  2031/2034           0       0
+evento     amatore      Classica        450    66.2    12.46        47.1     14.7               19.1  0/2592              –       –
+evento     amatore      Nuova B36.1     450    66.0    17.73        33.4     18.2                5.8  3739/3742           0       0
+evento     amatore      Nuova B36.3     450    66.0    17.73        33.4     18.2                5.8  3739/3742           0       0
+evento     bambino      Classica        450    49.6     8.00        45.3     18.5               17.3  0/1540              –       –
+evento     bambino      Nuova B36.1     450    38.0    10.40        17.4     27.1                2.9  2025/2026           0       0
+evento     bambino      Nuova B36.3     450    38.0    10.40        17.4     27.1                2.9  2025/2026           0       0
+evento     giraTanto40  Classica        450    64.2     6.24        78.6     30.1               30.4  0/1215              –       –
+evento     giraTanto40  Nuova B36.1     450    73.6    12.90        71.3     28.9                9.1  2688/2689           0       0
+evento     giraTanto40  Nuova B36.3     450    72.4    11.76        68.4     26.8               10.7  2434/2435        27.5     4.2
+pro        tennista     Classica        450    93.6     8.50        41.2     18.4                5.3  0/1774              –       –
+pro        tennista     Nuova B36.1     450    97.1     8.78        68.0     27.7                2.7  1834/1836           0       0
+pro        tennista     Nuova B36.3     450    97.1     8.78        68.0     27.7                2.7  1834/1836           0       0
+pro        amatore      Classica        450    54.4    11.97        46.6       15               27.8  0/2501              –       –
+pro        amatore      Nuova B36.1     450    43.8    16.09        33.5     18.5               18.0  3382/3382           0       0
+pro        amatore      Nuova B36.3     450    43.8    16.09        33.5     18.5               18.0  3382/3382           0       0
+pro        bambino      Classica        450    13.3     6.91        51.0     17.4               24.4  0/1278              –       –
+pro        bambino      Nuova B36.1     450     6.7     9.08        19.5     29.5                8.9  1724/1726           0       0
+pro        bambino      Nuova B36.3     450     6.7     9.08        19.5     29.5                8.9  1724/1726           0       0
+pro        giraTanto40  Classica        450    54.9     6.59        79.2     27.5               40.4  0/1316              –       –
+pro        giraTanto40  Nuova B36.1     450    72.9    11.32        73.7     30.6                7.1  2344/2344           0       0
+pro        giraTanto40  Nuova B36.3     450    69.6    11.26        68.7     26.8               10.9  2343/2343        26.6     4.1
+leggenda   tennista     Classica        450    28.2    16.70        55.8     17.1               56.9  0/3569              –       –
+leggenda   tennista     Nuova B36.1     450    44.0    19.43        71.1     26.3               50.9  4174/4183           0       0
+leggenda   tennista     Nuova B36.3     450    44.0    19.43        71.1     26.3               50.9  4174/4183           0       0
+leggenda   amatore      Classica        450    14.7    12.33        47.6     15.6               39.3  0/2527              –       –
+leggenda   amatore      Nuova B36.1     450    20.0    14.68        36.6     18.2               31.1  3024/3038           0       0
+leggenda   amatore      Nuova B36.3     450    20.0    14.68        36.6     18.2               31.1  3024/3038           0       0
+leggenda   bambino      Classica        450     6.0     6.37        54.3     14.6               30.0  0/1167              –       –
+leggenda   bambino      Nuova B36.1     450    13.1     7.87        21.7     23.2                7.1  1434/1446           0       0
+leggenda   bambino      Nuova B36.3     450    13.1     7.87        21.7     23.2                7.1  1434/1446           0       0
+leggenda   giraTanto40  Classica        450     5.6     5.50        79.1     15.5               68.7  0/1053              –       –
+leggenda   giraTanto40  Nuova B36.1     450    13.3    11.90        75.8     27.6               54.2  2457/2464           0       0
+leggenda   giraTanto40  Nuova B36.3     450    13.1    11.38        72.4     24.9               51.1  2328/2337        26.7     3.8
+
+-- media delle righe, per regola --
+regola        vinti%  colpi/p  oltre2,5m%  persi fuori/rete%  cred<1%  cred0%
+Classica        54.8     8.51        54.8               25.0        –       –
+Nuova B36.1     57.0    11.45        49.0               12.9      0.0     0.0
+Nuova B36.3     56.6    11.31        48.2               13.1      6.8     1.0
+-- casual --
+Classica        83.1     6.41        52.0                8.5
+Nuova B36.1     81.5     8.33        49.2                1.7
+Nuova B36.3     81.2     8.22        48.9                1.9
+-- evento --
+Classica        68.4     8.91        53.4               18.1
+Nuova B36.1     68.7    12.68        46.8                4.8
+Nuova B36.3     68.4    12.39        46.1                5.2
+-- pro --
+Classica        54.1     8.49        54.5               24.5
+Nuova B36.1     55.1    11.32        48.7                9.2
+Nuova B36.3     54.3    11.30        47.4               10.1
+-- leggenda --
+Classica        13.6    10.22        59.2               48.7
+Nuova B36.1     22.6    13.47        51.3               35.8
+Nuova B36.3     22.5    13.34        50.4               35.0
+[B36] colpi della racchetta simulata con la regola nuova della direzione: 74314 su 101788 (cima non del tutto credibile 2254, per niente 332)

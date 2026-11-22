@@ -43,11 +43,13 @@ export function matrice({ models = ['piatto', 'naturale', 'tempo', 'insegnato'],
 }
 
 // colpi fuori o in rete sul rimbalzo vero: Esperta e Leggenda, da fermi e in corsa (corsa 0,7, palla a 1,6 m), gesto buono e
-// persona vera; destri e mancini, tre calibrazioni, semi 1–2. cima 'stand': con la «cima come allo stand»
+// persona vera; destri e mancini, tre calibrazioni, semi 1–2. cima 'stand': con la «cima come allo stand».
+// «tempo largo» (B36.3): da fermo, errore di tempo con deviazione 1,2 finestre senza limite (circa 4 colpi su 10 oltre la
+// finestra): i colpi fuori tempo, dove «Classica» manda fuori di lato e la B36.1 no
 export function fuori({ cima = null, regole = REGOLE_B36, livelli = ['pro', 'leggenda'], models = ['naturale', 'insegnato', 'riga'] } = {}){
   const out = [];
   console.log(`${cima === 'stand' ? `== «cima come allo stand» (errore di lettura dello scarto: normale, deviazione ${CIMA_STAND.sd}°) ==\n` : ''}livello   situazione  gesto            rumore  regola        fuori/rete  giusti  oltre 2,5 m  cred<1  cred 0  colpi`);
-  for (const difficulty of livelli) for (const [sit, o] of [['da fermo', {}], ['in corsa', { run: .7, lateral: 1.6 }]]) for (const model of models) for (const noise of ['buono', 'vero']) for (const regola of regole){
+  for (const difficulty of livelli) for (const [sit, o] of [['da fermo', {}], ['in corsa', { run: .7, lateral: 1.6 }], ['tempo largo', { tempoSd: 1.2 }]]) for (const model of models) for (const noise of ['buono', 'vero']) for (const regola of regole){
     const rows = conRegola(regola, dir => D.audit({ seeds: [1, 2], n: 4, cals: D.CALS_B36, models: [model], noise, difficulty, giudice: 'rimbalzo', dir, cima, ...o })), S = D.sintesi(rows);
     const caduti = rows.filter(r => Number.isFinite(r.x)), larghi = caduti.filter(r => Math.abs(r.x) > 2.5).length, conCred = rows.filter(r => r.cred != null);
     const r = { difficulty, sit, model, noise, regola, fuori: S.fuori, giusti: S.giusti, colpi: S.colpi, larghi: +pct(larghi, caduti.length), credMeno: conCred.length ? +pct(conCred.filter(x => x.cred < 1).length, conCred.length) : null, credZero: conCred.length ? +pct(conCred.filter(x => x.cred === 0).length, conCred.length) : null };

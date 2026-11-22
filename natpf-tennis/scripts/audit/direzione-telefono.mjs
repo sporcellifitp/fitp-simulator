@@ -164,7 +164,7 @@ export const got = r => (!r ? 'perso' : r.netFault ? 'rete' : r.fuori ? 'fuori' 
 // misurato; aimFull: gradi della mira piena (opzione «Mira» dello stand: alta 17, media 20, bassa 23)
 // cima (B36.3): 'stand' = «cima come allo stand»: lo scarto della cima di ogni colpo delle prove (non dei colpi che
 // imparano) riletto con l'errore di lettura dello stand (b36/simulati.CIMA_STAND; un sorteggio in più, solo con l'opzione)
-export function match({ cal = 'prova', hand = 'right', seed = 1, n = 4, model = 'naturale', noise = 'buono', difficulty = 'pro', run = 0, lateral = .6, warm = 8, late = 0, aimFull = null, posizione = 0, giudice = 'bersaglio', dir = DIR, cima = null } = {}){
+export function match({ cal = 'prova', hand = 'right', seed = 1, n = 4, model = 'naturale', noise = 'buono', difficulty = 'pro', run = 0, lateral = .6, warm = 8, late = 0, aimFull = null, posizione = 0, giudice = 'bersaglio', dir = DIR, cima = null, tempoSd = null } = {}){
   const p = CALS[cal].make(seed, hand); p.hand = hand;
   const e = motore(difficulty, dir);
   const R = rng(seed*977 + 13), M = MODELS[model], N = NOISE[noise], rows = [];
@@ -172,7 +172,8 @@ export function match({ cal = 'prova', hand = 'right', seed = 1, n = 4, model = 
     const c = contactOf(hand, side), w = want === 'cross' ? 1 : want === 'line' ? -1 : 0;
     // piatto girato verso l'incrociato: a sinistra (−) per il dritto del destro, cioè −c gradi; lo spostamento dell'arco
     // nel verso del colpo è già «verso l'incrociato»
-    const turn = -c*w*M.face + gauss(R)*N.face, shift = w*M.shift, u = clip(N.uMed + w*M.u + gauss(R)*N.u, -.95, .95) + late;
+    // tempoSd (B36.3): errore di tempo largo, anche oltre la finestra (deviazione in unità della finestra, senza il limite ±0,95)
+    const turn = -c*w*M.face + gauss(R)*N.face, shift = w*M.shift, u0 = N.uMed + w*M.u + gauss(R)*(tempoSd ?? N.u), u = (tempoSd ? u0 : clip(u0, -.95, .95)) + late;
     const msgs = stroke(p, { side, turn, shift, k: clip(1 + gauss(R)*.15, .6, 1.5), R });
     if (msgs.length !== 1){ if (!learnOnly) rows.push({ side, want, got: 'perso', n: msgs.length }); return; }
     const r = p.game(msgs[0], { aimFull }), ev = cima === 'stand' && !learnOnly ? cimaStandEv(r.ev, gauss(R)*CIMA_STAND.sd) : r.ev, o = strike(ev, { e, difficulty, u, rally: 3 + rows.length, run, lateral, posizione, giudice });
@@ -209,10 +210,10 @@ export function matrix(rows){
   const all = rows.length, hit = rows.filter(r => r.want === r.got).length;
   return { m, ok: pct(hit, all), fuori: pct(rows.filter(r => r.got === 'fuori' || r.got === 'rete').length, all), crossFuori: pct(rows.filter(r => r.want !== 'line' && (r.got === 'fuori' || r.got === 'rete')).length, rows.filter(r => r.want !== 'line').length) };
 }
-export function audit({ seeds = [1, 2], n = 4, hands = ['right', 'left'], cals = Object.keys(CALS), models = MAIN_MODELS, noise = 'buono', difficulty = 'pro', run = 0, lateral = .6, late = 0, aimFull = null, posizione = 0, giudice = 'bersaglio', dir = DIR, cima = null } = {}){
+export function audit({ seeds = [1, 2], n = 4, hands = ['right', 'left'], cals = Object.keys(CALS), models = MAIN_MODELS, noise = 'buono', difficulty = 'pro', run = 0, lateral = .6, late = 0, aimFull = null, posizione = 0, giudice = 'bersaglio', dir = DIR, cima = null, tempoSd = null } = {}){
   const res = [];
   for (const hand of hands) for (const cal of cals) for (const model of models) for (const seed of seeds){
-    const r = match({ cal, hand, seed, n, model, noise, difficulty, run, lateral, late, aimFull, posizione, giudice, dir, cima });
+    const r = match({ cal, hand, seed, n, model, noise, difficulty, run, lateral, late, aimFull, posizione, giudice, dir, cima, tempoSd });
     for (const row of r.rows) res.push({ hand, cal, model, seed, sign: r.sign, ...row });
   }
   return res;
