@@ -794,3 +794,35 @@ test('B77 revisione: app che perde i campioni di continuo e schermo spento e ria
   assert.equal(A.until('nativi', 29000), false, 'non riparte dalla scala di 1 s');
   assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t >= 30000 && A.T - t <= 30000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
 });
+
+// B77 revisione (dubbio del revisore, vero): la riaccensione partiva solo con il flusso assente (`!flow`). Un'app che dà
+// campioni radi e irregolari (uno ogni 100–500 ms) tiene `flow` sempre vivo e mai regolare: la pagina non riaccendeva mai i
+// sensori dell'app. Ora alla scadenza si riaccendono anche con un flusso che c'è ma non promette (non è un tratto
+// regolare e fresco che sta arrivando a verificaMs)
+test('B77 revisione: app che dà campioni radi e irregolari (uno ogni 100–500 ms) dopo una caduta: i sensori dell’app si riaccendono alle scadenze della scala, e la riaccensione che li rimette a posto fa tornare all’app', () => {
+  let prossimo = 0, seme = 7;
+  const caso = () => (seme = (seme*1103515245 + 12345) % 2147483648)/2147483648;
+  const A = world({ change: k => { if (!A.guasto) return k; if (k.t < prossimo) return { ...k, t: NaN }; prossimo = k.t + 100 + caso()*400; return k; } });
+  A.nm.start(); A.run(3600); assert.equal(A.nm.state, 'nativi');
+  A.mute = true; assert.ok(A.until('browser', 1000)); A.mute = false; A.guasto = true;
+  const caduta = A.T, avvia = A.calls.avvia, fed = A.fed.length;
+  // 70 s di campioni radi: riaccensioni dopo 1, 2, 5, 15, 30 s (scala delle attese), mai il ritorno, niente al rilevatore
+  const quando = []; let visti = avvia;
+  while (A.T < caduta + 70000){ A.step(); if (A.calls.avvia > visti){ visti = A.calls.avvia; quando.push(A.T - caduta); } }
+  assert.deepEqual([A.nm.state, A.nm.why], ['browser', 'f']); assert.equal(A.fed.length, fed);
+  assert.equal(quando.length, 5, `riaccensioni a ${quando.map(v => Math.round(v))} ms`);
+  const attese = [1000, 3000, 8000, 23000, 53000];
+  for (const [i, ms] of quando.entries()) assert.ok(ms >= attese[i] && ms <= attese[i] + 1500, `riaccensione ${i} a ${Math.round(ms)} ms (attesa ${attese[i]})`);
+  assert.equal(A.calls.ferma, quando.length, 'ogni riaccensione è sensoriFerma + sensoriAvvia');
+  // la riaccensione dopo (60 s) rimette a posto i sensori: si torna all'app
+  const avviaVero = A.bridge.sensoriAvvia; A.bridge.sensoriAvvia = () => { A.guasto = false; return avviaVero(); };
+  assert.ok(A.until('nativi', 70000), A.nm.state); assert.equal(sempreAvanti(A), true);
+});
+test('B77 revisione: un flusso regolare che sta tornando proprio alla scadenza non viene interrotto da una riaccensione (i campioni tornavano da soli)', () => {
+  const A = world();
+  A.nm.start(); A.run(3600); assert.equal(A.nm.state, 'nativi');
+  // l'app tace per 0,8 s dalla caduta: i campioni tornano 0,2 s prima della scadenza di 1 s (verifica di 0,4 s a metà)
+  A.mute = true; assert.ok(A.until('browser', 1000)); const t = A.T; A.run(800); A.mute = false;
+  assert.ok(A.until('nativi', 2000)); assert.ok(A.T - t <= 1400, `${A.T - t}`);
+  assert.deepEqual([A.calls.avvia, A.calls.ferma], [1, 0], 'nessuna riaccensione');
+});

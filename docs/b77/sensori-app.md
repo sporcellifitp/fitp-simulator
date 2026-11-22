@@ -110,7 +110,14 @@ A pagina nascosta non si tenta niente (l'app spegne i suoi sensori in `onPause`:
 dopo il ritorno in primo piano (il tempo che i sensori hanno per ripartire, `graziaMs`) non arriva nessun campione
 dell'app, non è un'app che perde i campioni ma sensori non ripartiti: la caduta c'è (i colpi passano al browser), ma i
 sensori dell'app si riaccendono **subito** e la scala delle cadute **non** sale (sei volte di fila nella prova: ogni
-volta ritorno entro 0,8 s).
+volta ritorno entro 0,8 s) **e non si azzera** (revisione: prima si azzerava, e un'app che perde i campioni di continuo
+ripartiva dall'attesa di 1 s a ogni schermo spento; prova: quattro cadute, schermo spento e riacceso, la caduta dopo
+aspetta i 30 s che le toccavano).
+
+**Campioni radi e irregolari** (revisione): se dopo una caduta l'app dà campioni ma radi (uno ogni 100–500 ms), il flusso
+non è mai assente e mai regolare. Prima la riaccensione partiva solo con il flusso assente e non partiva mai; ora alla
+scadenza i sensori dell'app si riaccendono anche così (prova: riaccensioni dopo 1, 2, 5, 15, 30 s dalla precedente), a
+meno che stia arrivando un tratto regolare e fresco non ancora lungo 0,4 s, che si lascia finire.
 
 ### 2.3 Al ritorno la prova incrociata non si rifà (se è già passata): perché
 

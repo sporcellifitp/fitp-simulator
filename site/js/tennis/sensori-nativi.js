@@ -365,6 +365,9 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     while (flow.length > 2 && flow[1] <= t0p - NATIVI.verificaMs) flow.shift();
   }
   const steady = t => { const last = flow[flow.length - 1], d = last - flow[0]; return d >= NATIVI.verificaMs && flow.length - 1 >= NATIVI.verificaRitmo*d/NATIVI.intervallo && t - last <= NATIVI.frescoMs; };
+  // un tratto che promette: regolare fin qui (stesso ritmo della verifica) e fresco, ma non ancora lungo verificaMs. Alla
+  // scadenza della riaccensione lo si lascia finire (i campioni stanno tornando da soli: riaccendere li butterebbe via)
+  const building = t => { const last = flow[flow.length - 1], d = last - flow[0]; return d < NATIVI.verificaMs && flow.length - 1 >= NATIVI.verificaRitmo*d/NATIVI.intervallo && t - last <= NATIVI.frescoMs; };
   // i colpi tornano all'app: prima lo stato (racchetta.js toglie devicemotion: da qui il browser non dà più niente), poi i
   // campioni di questo lotto che vengono dopo l'ultimo del browser
   function back(t, got){
@@ -393,7 +396,9 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
         if (flow && t >= nextAt && steady(t)){ back(t, got); return; }
       }
     }
-    if (t >= kickAt && !flow) kick(t);
+    // (revisione del B77: anche con un flusso che c'è ma non promette. Prima solo senza flusso: un'app che dà campioni
+    // radi e irregolari, uno ogni 100–500 ms, tiene `flow` sempre vivo e mai regolare, e i sensori non si riaccendevano mai)
+    if (t >= kickAt && !(flow && building(t))) kick(t);
   }
   function poll(){
     const t = now();
