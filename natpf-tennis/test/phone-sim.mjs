@@ -31,12 +31,15 @@ export function rng(seed = 1){ let a = seed >>> 0; return () => { a = (a + 0x6D2
 // la riporta al segno di Android (normalizeSample), come racchetta.js
 // makeAim: fabbrica del centro della mira (predefinita createAimModel; il banco scripts/audit/colpi.mjs ci prova dei candidati)
 // B74 (docs/b74/assi-giroscopio.md): order 'chrome' = il telefono manda la rotazione come Chrome su Android e l'app NATPF
-// Racchetta (α attorno a x, β attorno a y, γ attorno a z); di base 'w3c' (α attorno a z), come prima. axes: interruttore dello
-// staff «Assi del giroscopio: Corretti (prova)» acceso; con fix la pagina del telefono riordina allora la rotazione dei
-// telefoni Android (normalizeSample con motion-sign.rotOrderFor), come racchetta.js. Telefono Android, iPhone con ios
+// Racchetta (α attorno a x, β attorno a y, γ attorno a z); di base 'w3c' (α attorno a z), come prima. axes: voce dello
+// staff «Assi del giroscopio: Corretti» (dal B77 di base nel gioco; qui spenta di base: il telefono simulato di sempre manda
+// già la rotazione nell'ordine del codice); con fix la pagina del telefono riordina allora la rotazione dei
+// telefoni Android (normalizeSample con motion-sign.rotOrderFor), come racchetta.js. Telefono Android, iPhone con ios.
+// B77: axesFixed = quello che la pagina dice al computer con il messaggio «dev» (ax 1: riordina); il computer legge allora
+// i colpi con la regola «pallonetto da gesto forte» (game: opzione fixed, di base axesFixed)
 export const SIM_UA = Object.freeze({ android: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.0.0 Mobile Safari/537.36', iphone: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1' });
 export function simPhone({ hand = 'right', seed = 7, shape = false, habitual = true, calibrationHeading = true, ios = false, fix = false, makeAim = createAimModel, order = 'w3c', axes = false } = {}){
-  const rotOrder = rotOrderFor(axes, { ua: ios ? SIM_UA.iphone : SIM_UA.android });
+  const rotOrder = rotOrderFor(axes, { ua: ios ? SIM_UA.iphone : SIM_UA.android }), axesFixed = !!fix && rotOrder === 'chrome';
   const det = createSwingDetector(), face = createFaceTracker({ quietHold: 400, relax: 2.5 });
   const cal = createCalibration(det), R = rng(seed);
   det.on('status', s => { if (s.s === 'still-ok') face.setRest(s.gravity, det.profile.bias); });
@@ -126,7 +129,8 @@ export function simPhone({ hand = 'right', seed = 7, shape = false, habitual = t
   // expect: gesto speciale chiesto da un esercizio («lob», «drop»): come nel gioco, non insegna il colpo normale
   // learn: false legge il colpo senza che insegni niente ai riferimenti (banchi: la stessa variante letta più volte)
   // aimFull: gradi della mira piena (sensibilità della mira dello staff, B16); null = la base (17°)
-  const game = (d, { ballHigh = false, rally = true, own = null, expect = null, learn = true, aimFull = null } = {}) => {
+  // fixed (B77): il computer sa che il telefono riordina gli assi (NatpfPhoneRacket.axesFixed); di base quello che dice il telefono
+  const game = (d, { ballHigh = false, rally = true, own = null, expect = null, learn = true, aimFull = null, fixed = axesFixed } = {}) => {
     lifts.model ||= createLiftModel(liftBaselineFromProfile(prof()) ?? 0);
     heads.model ||= createLiftModel(headBaselineFromProfile(prof(), hand) ?? 0);
     let s = parseSwingMessage(d, { at: 10, now: 10020 });
@@ -137,7 +141,7 @@ export function simPhone({ hand = 'right', seed = 7, shape = false, habitual = t
     // come NatpfPhoneRacket._onSwing (B35a): il telefono ha girato da sé verso e piatto, i riferimenti per verso ripartono
     const ps = s.absSign === -1 ? -1 : 1; if (ps !== phoneSign){ phoneSign = ps; aims.reset(); rises.reset(); faces.reset(); }
     const p = prof(), { ref, rawRef } = powerRefs(p, typical.value, { seen: typical.seen, peak: s.peak });
-    const ev = natpfSwingToEngine(s, { hand, now: 10.02, ballHigh, liftBaseline: lifts.model.value, headBaseline: heads.model.value, faceCenter: faces.center(s.dir), aimModel: aims, ref, rawRef, riseRef: habitual ? habitualRise(p, s.dir, rises) : null, own: typeof own === 'function' ? own(s, habitual ? habitualRise(p, s.dir, rises) : null) : own, aimFull });
+    const ev = natpfSwingToEngine(s, { hand, now: 10.02, ballHigh, liftBaseline: lifts.model.value, headBaseline: heads.model.value, faceCenter: faces.center(s.dir), aimModel: aims, ref, rawRef, riseRef: habitual ? habitualRise(p, s.dir, rises) : null, own: typeof own === 'function' ? own(s, habitual ? habitualRise(p, s.dir, rises) : null) : own, aimFull, axesFixed: !!fixed });
     // come NatpfPhoneRacket._onSwing: colpo tipico di prima di questo colpo (il motore decide così se il gesto è debole)
     ev.natpf.typical = typical.value ?? profileTypical(p); if (Number.isFinite(s.peak) && !Number.isFinite(ev.natpf.peak)) ev.natpf.peak = s.peak;
     if (!learn) return { s, ev };
@@ -172,5 +176,5 @@ export function simPhone({ hand = 'right', seed = 7, shape = false, habitual = t
   };
   return { det, face, cal, msgs, rest, pose, swing, calibrate, skip, game, sampleWorld, fresh, beginTrial, trialBall, endTrial, learner, get profile(){ return prof(); },
     set legacyMark(v){ legacyMark = !!v; }, get legacyMark(){ return legacyMark; },
-    models: { aims, typical, rises }, get t(){ return t; }, get q(){ return q; } };
+    models: { aims, typical, rises }, get t(){ return t; }, get q(){ return q; }, axesFixed };
 }
