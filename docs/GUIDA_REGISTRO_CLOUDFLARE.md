@@ -122,6 +122,12 @@ partita**:
 | 1.000 | circa 2,5 MB | circa **800** giorni | circa **4.000** giorni |
 | 5.000 | circa 12,5 MB | circa **160** giorni | circa **800** giorni |
 
+**Dal formato 6 (B77, 22/11)** ogni colpo del telefono porta anche la forma del colpo: circa 70 caratteri in più in
+chiaro, 25 byte compressi. Sui registri finti (1.000 partite, circa 18 colpi del telefono a partita, come allo stand il
+18–19/11) una partita passa da 2,51 a **2,96 kB** compressi (+0,45 kB, +18%) e da 9,1 a 10,4 kB in chiaro. Con la
+stima prudente di **3 kB a partita**: 1.000 partite al giorno = circa 3 MB (circa 680 giorni in 2 GB), 5.000 = circa
+15 MB (circa 135 giorni). Non ancora misurato su un registro vero del formato 6.
+
 In pratica, per le giornate dello stand, il registro occupa una piccola parte dei 10 GB dell'account (che contengono
 anche installer e trailer).
 
@@ -168,6 +174,16 @@ andato: il Worker accetta lo stesso le righe ma toglie il campo `assi` (serve so
 giroscopio: Corretti (prova)»). Attenzione: un Worker fermo al formato 4 lascia `displayLagMs` e il riassunto **non può
 accorgersene** (con l'interruttore spento il gioco non manda `assi`): prima di accendere l'interruttore controllare che la
 pagina dica 5.
+La quinta è il B77 (22/11: «Assi del giroscopio: Corretti» di base, forma dei colpi nel registro, formato delle righe 6;
+`docs/b77/riconoscimento.md` §3): stessi passi, con il file `natpf-tennis/cloudflare/registro-worker.js` della versione
+nuova; dopo il Deploy la pagina dice **«Formato delle righe: 6 (… dal B74 gli assi del giroscopio; dal B77 sempre scritti,
+con la forma dei colpi)»**. Se dice ancora 5, il Deploy non è andato: il Worker accetta lo stesso le righe e tiene gli
+assi, ma toglie i campi nuovi della riga «colpo» (`sh`, `rr`, `tp`, `pk`, `an`, `vt`, `pp`, `cr`), quelli che servono a
+ritarare i tipi di colpo. Il riassunto lo dice nella sezione «Forma dei colpi»: «ATTENZIONE: … partite … hanno colpi con il
+piatto (`pf`) ma nessuno con la forma (`sh`): il Worker del registro non è stato ricaricato (è fermo al formato 5)…».
+Dal formato 6 la scelta degli assi è scritta in ogni partita (`stand.assi`: `corretti` o `oggi`, cioè «Come prima»):
+se manca, il Worker è fermo al formato 4 o prima, e adesso il riassunto se ne accorge (gruppo «non noti»).
+Con il formato 6 ogni colpo del telefono pesa circa 70 caratteri in più: vedi la parte H.
 
 ## Sicurezza in breve
 
