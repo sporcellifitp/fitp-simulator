@@ -6,14 +6,14 @@
 //   - modello della direzione di una partita: engine.natpfDirModel ('classica' | 'nuova'), letto a inizio partita
 //     (game_engine.natpfReadDir: dirModelFor; dalla revisione del B73 anche all'inizio di minigiochi, riscaldamento e
 //     scambi di prova) e scritto nel registro in ogni riga «partita» e «minigioco» (campo dir);
-//   - colpo giocato con la regola nuova: lo dice l'esito del colpo (out.rule === 'nuova'; campo nr della riga «colpo»).
+//   - colpo giocato con la regola nuova: lo dice l'esito del colpo (out.rule === 'nuova'; campo nr della riga «colpo»);
+//     dalla B36.3 l'esito porta anche la credibilità della cima (out.cred, 0…1; campo cr della riga «colpo»).
 //
 // Tappa B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md, richiesta dell'utente del 20/11: «vai avanti»).
 // Interruttore dello staff «Direzione dei colpi: Classica · Nuova» nel pannello dello stand, accanto a «Mira del telefono».
-// «Classica» è il valore di base e il gioco di sempre, identico. «Nuova» è IN LAVORAZIONE, NON DA PROVARE (il piano la apre
-// alle persone al traguardo A, dopo le tappe B36.3–B36.5). Con «Nuova», solo per i colpi dei telefoni con la forma del
+// «Classica» è il valore di base e il gioco di sempre, identico. Con «Nuova», solo per i colpi dei telefoni con la forma del
 // colpo (intenzione dal telefono, non ricostruita: webcam, mouse, tastiera e telefoni vecchi restano con la regola di oggi)
-// e non per la schiacciata (il piano la lascia com'è):
+// e non per la schiacciata (il piano la lascia com'è), quando la cima è credibile (B36.3, qui sotto):
 //   • la cima comanda: la mira è il piatto (natpf_stroke_intent.faceAimFromDev, la curva di oggi: piena alla mira piena
 //     dello staff, 17/20/23°, poi in calo tra 45° e 60°) meno c · 0,3 · tempo (DIRECTION.timeWeight; c = +1 dritto del
 //     destro e rovescio del mancino, −1 l'altro lato). Oggi il tempo pesa quanto il piatto (1);
@@ -21,11 +21,25 @@
 //   • punto neutro al centro del campo (DIRECTION.follow 0; oggi segue la palla al 40%);
 //   • il ritmo esce dalla direzione: il tempo è quello vero con il solo ritardo abituale del B35a tolto (lag), non più
 //     rispetto al proprio tempo abituale (rRest);
-//   • scarto della cima che manca (aimDev nullo: centro non ancora imparato, gesto verticale, telefono senza direzione):
-//     piatto 0 con la regola nuova, mai il ritorno alla regola di oggi;
 //   • bordi, aria, profondità, voto, finestra d'impatto, scambio caldo: come oggi;
 //   • colpo super: quando scatta e cosa fa (profondità, altezza sul nastro, effetto, velocità) come oggi; la direzione è
 //     quella del colpo da cui nasce, cioè la regola nuova (piano §5.2, chiarito nella revisione del B73).
+//
+// Tappa B36.3 «Cima non credibile → tempo pieno come Classica» (B77, docs/b77/direzione-b36-3.md; decisione dell'utente del
+// 22/11: «Nuova» resta accesa allo stand, con la B36.3 ridefinita così rispetto al piano, che la chiamava «Riferimento della
+// mira»). Allo stand, con «Nuova» accesa il 21/11 (276 partite), la cima non era credibile in metà dei colpi (metà entro
+// ±48°, 52,7% oltre 45°): quei colpi avevano piatto 0 e il tempo che pesava solo 0,3, cioè la palla al centro (palle oltre
+// 2,5 m dal centro 54% → 27%: «campo chiuso»). Ora ogni colpo con la regola nuova ha una CREDIBILITÀ DELLA CIMA cred (0…1):
+// la fiducia che il piatto dà da sempre allo scarto della cima (natpf_stroke_intent.faceCredFromDev: 1 fino a 45°, in calo
+// fino a 0 a 60°; 0 se lo scarto manca: centro della mira non ancora imparato, gesto verticale, telefono senza direzione).
+// La porta l'intenzione (campo faceCred) e la riporta l'esito (campo cred, solo con rule: 'nuova'):
+//   • cred 1: la regola nuova qui sopra, identica alla B36.1;
+//   • cred 0: la palla di «Classica» per lo stesso colpo (tempo con peso pieno, spinta naturale, punto neutro che segue la
+//     palla, ritmo); il colpo resta del modello «Nuova» (rule: 'nuova': il registro lo conta);
+//   • in mezzo (45–60°): punto d'atterraggio = cred · quello della regola nuova + (1 − cred) · quello di «Classica», prima
+//     dei bordi: continuo, senza gradini, sempre tra i due.
+// Un'intenzione senza faceCred (telefono con una versione di prima nella sfida tra due computer, prove fatte a mano) vale
+// cred 0: nel dubbio la palla di «Classica».
 // Dove si cambia: pannello dello stand (Ctrl+Maiusc+K, F9 nel programma Windows, 3 s sul marchio NATPF del menu, ❚❚ tenuto
 // 3 s in campo) → «Direzione dei colpi». Resta salvata (localStorage, chiave natpf-tennis.direzione: 'classica' | 'nuova';
 // senza chiave «Classica»); il chiosco e «Nuovo giocatore» non la toccano (è dello stand, non di chi gioca). Vale dalla
@@ -51,6 +65,12 @@ export const DIRECTION = Object.freeze({ timeWeight: .3, natural: 0, follow: 0 }
 // natpf_stroke_outcome.eventIntent mette derived) e colpo che non sia la schiacciata
 export const newRuleFor = (model, intent, shot = intent?.shot) =>
   model === 'nuova' && !!intent && typeof intent === 'object' && !intent.derived && String(shot || '').toUpperCase() !== 'SMASH';
+// B36.3: credibilità della cima di un colpo con la regola nuova (0…1), dal campo faceCred dell'intenzione
+// (natpf_stroke_intent.strokeIntent); senza il campo, o con un valore che non è un numero, 0: la palla di «Classica».
+// credRules.off: la B36.3 si spegne SOLO nelle prove di confronto e nei banchi («Nuova» della B36.1, la regola di prima:
+// credibilità sempre 1), come serveChoiceRules.off e netPlayRules.off; nel gioco è sempre accesa
+export const credRules = { off: false };
+export const credOf = intent => (credRules.off ? 1 : Number.isFinite(intent?.faceCred) ? Math.max(0, Math.min(1, intent.faceCred)) : 0);
 
 // opzione dello staff, salvata su questo computer
 export const DIR_KEY = 'natpf-tennis.direzione';
@@ -67,12 +87,12 @@ export const nextDirModel = model => (dirModelFrom(model) === 'nuova' ? 'classic
 // modello della partita che comincia: `forced` a mano (engine.natpfDirRule: test e banchi) comanda sulla scelta salvata
 export const dirModelFor = ({ forced = null, storage = globalThis.localStorage } = {}) => (DIR_MODELS.includes(forced) ? forced : readDirModel({ storage }));
 
-// pannello dello stand: scritta del pulsante e avviso dopo il clic (funzioni pure). Fino al traguardo A la regola nuova dice
-// che è in lavorazione e non da provare (piano §8)
-export const DIR_WIP = 'in lavorazione, non da provare';
-export const dirButton = model => (dirModelFrom(model) === 'nuova' ? 'Nuova · in lavorazione' : 'Classica');
+// pannello dello stand: scritta del pulsante e avviso dopo il clic (funzioni pure). B36.3 (decisione dell'utente del 22/11:
+// «Nuova» resta accesa allo stand): la voce non dice più «in lavorazione, non da provare» (B36.1, piano §8); dice in breve
+// cosa fa, anche quando la cima non si legge bene. Il valore di base resta «Classica» (DIR_DEFAULT)
+export const dirButton = model => (dirModelFrom(model) === 'nuova' ? 'Nuova' : 'Classica');
 export const dirToast = model => `${dirModelFrom(model) === 'nuova'
-  ? `Direzione dei colpi: Nuova (${DIR_WIP}): con il telefono la cima decide la direzione, il momento del colpo la ritocca`
+  ? 'Direzione dei colpi: Nuova. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica'
   : 'Direzione dei colpi: Classica, come sempre'}. Vale dalla prossima partita o minigioco; resta salvata`;
 
 // Zona del rimbalzo per chi colpisce (banchi e prove; la parola sullo schermo arriva con la B36.6): x nel riferimento di chi

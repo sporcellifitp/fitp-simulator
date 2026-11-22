@@ -190,13 +190,20 @@ export const aimFullOf = level => AIM_FULL[aimLevelOf(level)];
 // livello dai gradi della mira piena (diagnostica: ogni colpo registra i gradi con cui è stato letto), null se non è uno dei tre
 export const aimLevelFromFull = deg => AIM_LEVELS.find(k => AIM_FULL[k] === deg) || null;
 
+// Credibilità della cima, 0…1 (B36.3, docs/b77/direzione-b36-3.md): la fiducia che il piatto dà da sempre allo scarto della
+// cima dal proprio colpo abituale. Piena (1) fino a INTENT.faceTrust (45°), in calo fino a 0 a faceTrust + faceTrustSpan
+// (60°); 0 se lo scarto manca (centro della mira non ancora imparato, gesto verticale, telefono senza direzione). Con la
+// direzione «Nuova» decide quanto il colpo segue la cima e quanto il momento del colpo, come «Classica»
+// (natpf_stroke_outcome.strokeOutcome, natpf_direction.credOf)
+export const faceCredFromDev = dev => (Number.isFinite(dev) ? 1 - clamp((Math.abs(dev) - INTENT.faceTrust)/INTENT.faceTrustSpan) : 0);
+
 // Mira del piatto: scarto (gradi) della direzione del piatto all'impatto dal proprio colpo abituale per lato, con zona
 // morta. +1 piatto girato a destra … −1 a sinistra; 0 se non misurata. full: gradi della mira piena (AIM_FULL; senza, la
 // base INTENT.faceDead + INTENT.faceSpan = 17°)
 export function faceAimFromDev(dev, full = null){
   if (!Number.isFinite(dev)) return 0;
   const span = Number.isFinite(full) && full > INTENT.faceDead ? full - INTENT.faceDead : INTENT.faceSpan;
-  const a = Math.max(0, Math.abs(dev) - INTENT.faceDead)/span, trust = 1 - clamp((Math.abs(dev) - INTENT.faceTrust)/INTENT.faceTrustSpan);
+  const a = Math.max(0, Math.abs(dev) - INTENT.faceDead)/span, trust = faceCredFromDev(dev);
   return +(Math.sign(dev)*clamp(a)*trust).toFixed(3);
 }
 
@@ -209,6 +216,7 @@ export function faceAimFromDev(dev, full = null){
 //   personal: prototipi dei propri gesti (personalSpecial): pallonetto e palla corta come li fa chi gioca, tranne con
 //   la palla alta (la schiacciata resta quella)
 //   aimFull: gradi della mira piena (sensibilità della mira scelta dallo staff, AIM_FULL); null = la base (17°)
+// Restituisce anche faceCred (B36.3): la credibilità della cima dallo stesso scarto (faceCredFromDev)
 export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, headingDev = null, riseRef = null, personal = null, aimFull = null } = {}){
   if (!s?.shape) return null;
   const useRaw = Number.isFinite(s.rawPeak) && (Number.isFinite(rawRef) || !Number.isFinite(ref));
@@ -230,5 +238,7 @@ export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, he
     rise: finite(s.shape.rise), plane: finite(s.shape.plane), tilt: finite(s.shape.tilt), roll: finite(s.shape.roll),
     riseRef: Number.isFinite(riseRef) ? +clamp(riseRef, INTENT.riseRefMin, INTENT.riseRefMax).toFixed(3) : null,
     face: faceAimFromDev(headingDev, aimFull),
+    // B36.3: credibilità della cima (0…1) con cui il piatto qui sopra è stato letto; 0 se lo scarto manca
+    faceCred: +faceCredFromDev(headingDev).toFixed(3),
   };
 }
