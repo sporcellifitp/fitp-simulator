@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- B76: QR stilizzato (tre quadrati d'angolo e qualche modulo) nella zona sicura dell'icona adattiva (66 dp su 108) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+  <path android:fillColor="#E8FC53"
+      android:pathData="M30,30h20v20h-20zM35,35v10h10v-10zM38,38h4v4h-4zM58,30h20v20h-20zM63,35v10h10v-10zM66,38h4v4h-4zM30,58h20v20h-20zM35,63v10h10v-10zM38,66h4v4h-4zM58,58h6v6h-6zM66,66h6v6h-6zM72,58h6v6h-6zM58,72h6v6h-6zM72,72h6v6h-6z" />
+</vector>

@@ -35,6 +35,8 @@
         <action android:name="android.intent.action.MAIN" />
         <category android:name="android.intent.category.LAUNCHER" />
       </intent-filter>
+      <!-- B76: tenendo premuta l'icona dell'app compare «Nuovo abbinamento» (schermata del QR, docs/b76/nuovo-abbinamento.md) -->
+      <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
       <!-- link della pagina della racchetta (fino ad Android 11 la fotocamera chiede con che app aprirlo) -->
       <intent-filter>
         <action android:name="android.intent.action.VIEW" />

@@ -21,6 +21,7 @@ una WebView, e in più:
   Android 11, il link aperto dalla fotocamera;
 - **Indietro** va alla pagina (che durante il gioco lo intrappola, B51): l'app non si chiude mai con Indietro;
 - **schermata dello staff**: tre pressioni di fila di «volume giù» → schermata d'avvio (QR nuovo o riapri l'ultimo);
+  dalla 1.0.6 (B76, §9) anche **«Nuovo abbinamento»** tenendo premuta l'icona dell'app o dal pulsante dell'avviso d'errore;
 - il **blocco dell'orientamento** della pagina passa all'app (ponte `NATPFApp.lock`), perché la WebView non lo sa fare
   da sola; lo schermo intero, che l'app ha già, risponde subito di sì alla pagina.
 
@@ -200,3 +201,18 @@ Dai registri della fiera del 18 e 19/11 (325 partite, tutti con l'app 1.0.4). De
 - **Non provata su un telefono vero**: frequenza vera dei sensori, assi e segni rispetto a Chrome 157 (la pagina li
   controlla da sola e, se non tornano, resta il browser), il wake lock che riaccende lo schermo su Android 17, la Wi-Fi.
   Come provarla allo stand: `docs/b71/sensori.md` §6.
+
+## 9. Versione 1.0.6 (22/11/2026): «Nuovo abbinamento» (B76)
+
+Richiesta dell'utente del 22/11: per inquadrare di nuovo il QR del PC doveva cancellare i dati dell'app. Dettaglio, prove e
+cosa provare sul telefono in `docs/b76/nuovo-abbinamento.md`.
+
+- **Scorciatoia dell'icona** «Nuovo abbinamento» (tenendo premuta l'icona): schermata «Inquadra il QR del PC», si dimentica
+  solo l'indirizzo dell'abbinamento vecchio (`NuovoAbbinamento`, `res/xml/shortcuts.xml`).
+- **Pulsante giallo «Nuovo abbinamento»** negli avvisi del collegamento (PC non raggiungibile, HTTP, certificato): schermata
+  del QR, l'ultimo collegamento resta.
+- **Tre «volume giù»** contati in `dispatchKeyEvent` (prima di ogni vista) e **schermata d'avvio che chiude davvero la
+  pagina**: con l'avviso d'errore la pagina nascosta finiva il caricamento in corso, l'avviso tornava sopra la schermata
+  dello staff e le riprove ripartivano (difetto vero, trovato sul codice).
+- Versione `appVersion` 1.0.6, `appCode` 7. Prove qui: test di unità 29/29, lint 0 errori e gli stessi 12 avvisi,
+  `assembleRelease`, `controlla-classi.mjs` verde. **Non provata su un telefono vero.**

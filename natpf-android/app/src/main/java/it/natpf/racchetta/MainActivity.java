@@ -10,6 +10,7 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageInfo;
+import android.content.res.ColorStateList;
 import android.graphics.Bitmap;
 import android.graphics.Color;
 import android.net.http.SslError;
@@ -48,6 +49,7 @@ import android.webkit.WebViewClient;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -67,6 +69,11 @@ import com.journeyapps.barcodescanner.ScanOptions;
  *  · legge il QR del PC con la fotocamera (da Android 12 i link della fotocamera vanno sempre al browser), accetta anche
  *    il link condiviso da Chrome («Condividi») o aperto da un link.
  * Lo staff torna alla schermata d'avvio (per un QR nuovo) premendo tre volte di fila «volume giù».
+ * B76 (1.0.6, richiesta dell'utente del 22/11, docs/b76/nuovo-abbinamento.md): «Nuovo abbinamento» senza cancellare i dati
+ * dell'app (NuovoAbbinamento): scorciatoia dell'icona (tenendola premuta), pulsante nell'avviso d'errore del collegamento e
+ * i tre «volume giù», ora presi prima di ogni vista (dispatchKeyEvent). La schermata d'avvio chiude davvero la pagina di
+ * prima: prima un caricamento in corso finiva in errore dopo i tre «volume giù», l'avviso tornava sopra la schermata dello
+ * staff e la pagina nascosta riprovava da sola (e, se il PC tornava, si apriva nascosta e fissava l'app).
  * B66 (1.0.4): il ponte dà alla pagina anche lo stato del telefono per il registro dello stand (PhoneStatus: segnale e banda
  * della Wi-Fi, velocità, batteria, carica, temperatura, «Fissa app», schermi spenti), solo numeri: mai nome della rete,
  * indirizzi o identificativi.
@@ -80,8 +87,6 @@ import com.journeyapps.barcodescanner.ScanOptions;
 public class MainActivity extends Activity {
   private static final String PREFS = "natpf-racchetta", KEY_URL = "url";
   private static final long RETRY_MS = 5000;
-  /** Tre «volume giù» entro questo tempo: schermata d'avvio (staff). */
-  private static final long STAFF_KEYS_MS = 1500;
   private static final int SCAN_REQUEST = 0xc0de;
 
   // Lo script che gira nella pagina: il blocco dell'orientamento della pagina (lockOrientation in racchetta.js) passa
@@ -97,8 +102,13 @@ public class MainActivity extends Activity {
   private final Handler ui = new Handler(Looper.getMainLooper());
   private FrameLayout root;
   private WebView web;
+  /** Schermata d'avvio (dentro uno ScrollView: sui telefoni piccoli le righe dello staff non si tagliano). */
+  private ScrollView startScroll;
   private LinearLayout start;
-  private TextView banner;
+  /** Avviso in alto: testo e (B76) pulsante «Nuovo abbinamento», solo negli avvisi del collegamento. */
+  private LinearLayout banner;
+  private TextView bannerText;
+  private Button bannerNuovo;
   private SharedPreferences prefs;
   private WifiManager.WifiLock wifiLock;
   private String current;
@@ -106,8 +116,10 @@ public class MainActivity extends Activity {
   private String lastError;
   /** La pagina principale non è arrivata (rete, HTTP, certificato): niente «Fissa app» e l'avviso resta. */
   private boolean pageFailed;
-  private final long[] volumeDown = new long[3];
-  private int volumeIdx;
+  /** Tre «volume giù» di fila: schermata dello staff (B76: contati in dispatchKeyEvent). */
+  private final NuovoAbbinamento.TreTasti treTasti = new NuovoAbbinamento.TreTasti();
+  /** Il «volume giù» che ha aperto la schermata dello staff: anche il suo rilascio resta all'app. */
+  private boolean consumaSu;
   /** B66: schermi spenti dall'avvio dell'app (per il registro dello stand: telefono bloccato e schermo spento). */
   private volatile int screensOff;
   private final BroadcastReceiver screenOff = new BroadcastReceiver() {
@@ -150,12 +162,25 @@ public class MainActivity extends Activity {
     setContentView(root);
     // B66: lo schermo che si spegne (trasmissione di sistema: nessun permesso)
     registerReceiver(screenOff, new IntentFilter(Intent.ACTION_SCREEN_OFF));
-    banner = text("", 18, false);
+    banner = new LinearLayout(this);
+    banner.setOrientation(LinearLayout.VERTICAL);
     banner.setBackgroundColor(Color.argb(220, 8, 16, 34));
     banner.setPadding(dp(16), dp(12), dp(16), dp(12));
     banner.setVisibility(View.GONE);
+    bannerText = text("", 18, false);
+    banner.addView(bannerText, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+    // B76: ben visibile (giallo dell'app), solo negli avvisi del collegamento: la pagina della racchetta non c'è, quindi
+    // nessuno sta giocando; l'ultimo collegamento resta («Riapri l'ultimo collegamento»)
+    bannerNuovo = button("Nuovo abbinamento");
+    bannerNuovo.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(232, 252, 83)));
+    bannerNuovo.setTextColor(Color.rgb(8, 16, 34));
+    bannerNuovo.setTypeface(Typeface.DEFAULT_BOLD);
+    bannerNuovo.setOnClickListener(v -> nuovoAbbinamento(NuovoAbbinamento.Origine.AVVISO));
+    LinearLayout.LayoutParams nuovoLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
+    nuovoLp.topMargin = dp(12);
+    banner.addView(bannerNuovo, nuovoLp);
     root.addView(banner, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.TOP));
-    if (!handleLink(getIntent())) {
+    if (!gestisciIntent(getIntent(), state != null)) {
       String saved = prefs.getString(KEY_URL, null);
       if (RacketLink.isRacketUrl(saved)) openPage(saved); else showStart(null);
     }
@@ -164,7 +189,30 @@ public class MainActivity extends Activity {
   @Override protected void onNewIntent(Intent intent) {
     super.onNewIntent(intent);
     setIntent(intent);
-    handleLink(intent);
+    gestisciIntent(intent, false);
+  }
+
+  /**
+   * B76: la scorciatoia «Nuovo abbinamento» (tenendo premuta l'icona) o un link della racchetta: true se c'era una delle
+   * due. La scorciatoia statica arriva con FLAG_ACTIVITY_CLEAR_TASK (Android rifà l'attività: onCreate) o, con qualche
+   * launcher, con l'app già aperta (onNewIntent); un'attività ricreata o riaperta dalle app recenti la ignora.
+   */
+  private boolean gestisciIntent(Intent intent, boolean ricreata) {
+    if (intent != null && NuovoAbbinamento.daEseguire(intent.getAction(), intent.getFlags(), ricreata)) {
+      nuovoAbbinamento(NuovoAbbinamento.Origine.SCORCIATOIA);
+      return true;
+    }
+    return handleLink(intent);
+  }
+
+  /**
+   * B76: schermata «Inquadra il QR del PC». Con la scorciatoia si dimentica anche l'indirizzo salvato (come cancellare i
+   * dati dell'app, ma senza toccare altro: archivio della pagina, permessi, «Fissa app»); con l'avviso e con i tre
+   * «volume giù» resta «Riapri l'ultimo collegamento». Con l'app fissata si resta fissati e la nota dice come uscire.
+   */
+  private void nuovoAbbinamento(NuovoAbbinamento.Origine o) {
+    if (NuovoAbbinamento.dimenticaIndirizzo(o)) prefs.edit().remove(KEY_URL).apply();
+    showStart(NuovoAbbinamento.nota(o, fissata()));
   }
 
   /** Link da «apri con» o da «Condividi»: true se c'era un link della racchetta. */
@@ -186,20 +234,32 @@ public class MainActivity extends Activity {
 
   private void showStart(String note) {
     ui.removeCallbacks(retry);
+    // B76: la pagina di prima si chiude davvero (prima restava nascosta e viva). Un caricamento in corso (riprova dopo un
+    // errore) finiva in errore DOPO i tre «volume giù»: l'avviso tornava sopra questa schermata e la pagina nascosta
+    // riprovava ogni 5 s; se il PC tornava si apriva nascosta, si collegava al PC con l'abbinamento vecchio e fissava
+    // l'app. Ora la WebView si distrugge (openPage ne fa una nuova) e, senza «current», errori, riprove, riapertura dopo
+    // un crash della pagina e «Fissa app» non partono più; «Riapri l'ultimo collegamento» riprende l'indirizzo salvato
+    current = null;
+    pageFailed = false;
+    chiudiPagina();
+    nascondiAvviso();
+    // (dopo la pagina chiusa: non può più riaccenderli)
     sensori.ferma();
     // (B71, revisione: sulla schermata d'avvio il telefono non è in uso, anche se la pagina nascosta diceva «in uso»)
     risveglio.azzera();
-    if (web != null) web.setVisibility(View.GONE);
-    banner.setVisibility(View.GONE);
     if (start == null) {
+      startScroll = new ScrollView(this);
+      startScroll.setFillViewport(true);
       start = new LinearLayout(this);
       start.setOrientation(LinearLayout.VERTICAL);
       start.setGravity(Gravity.CENTER);
       start.setPadding(dp(28), dp(28), dp(28), dp(28));
-      root.addView(start, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+      startScroll.addView(start, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+      root.addView(startScroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     }
     start.removeAllViews();
-    start.setVisibility(View.VISIBLE);
+    startScroll.scrollTo(0, 0);
+    startScroll.setVisibility(View.VISIBLE);
     TextView title = text("NATPF Racchetta", 30, true);
     title.setTextColor(Color.rgb(232, 252, 83));
     start.addView(title);
@@ -214,6 +274,10 @@ public class MainActivity extends Activity {
       again.setOnClickListener(v -> openPage(saved));
       start.addView(again);
     }
+    // B76: come si torna qui per un abbinamento nuovo (una riga per lo staff)
+    TextView staff = text(NuovoAbbinamento.RIGA_STAFF, 13, false);
+    staff.setTextColor(Color.rgb(147, 168, 188));
+    start.addView(staff);
     TextView ver = text("App " + versionName() + " · Android " + Build.VERSION.RELEASE + " · WebView " + webViewVersion(), 13, false);
     ver.setTextColor(Color.rgb(147, 168, 188));
     start.addView(ver);
@@ -252,13 +316,22 @@ public class MainActivity extends Activity {
 
   private void openPage(String url) {
     current = url;
-    banner.setTag(null);
-    banner.setVisibility(View.GONE);
+    nascondiAvviso();
     prefs.edit().putString(KEY_URL, url).apply();
-    if (start != null) start.setVisibility(View.GONE);
+    if (startScroll != null) startScroll.setVisibility(View.GONE);
     if (web == null) createWebView();
     web.setVisibility(View.VISIBLE);
     web.loadUrl(url);
+  }
+
+  /** B76: WebView distrutta (niente pagina nascosta, storia di Indietro o richiami di caricamenti vecchi). */
+  private void chiudiPagina() {
+    if (web == null) return;
+    WebView w = web;
+    web = null;
+    root.removeView(w);
+    w.stopLoading();
+    w.destroy();
   }
 
   private void createWebView() {
@@ -277,34 +350,39 @@ public class MainActivity extends Activity {
     web.setOverScrollMode(View.OVER_SCROLL_NEVER);
     web.addJavascriptInterface(new Bridge(), "NATPFApp");
     web.setWebViewClient(new WebViewClient() {
+      // (B76: i richiami di una WebView già chiusa, view != web, e quelli senza pagina, current null, non fanno niente)
       @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
         // dentro l'app solo la pagina del PC che l'ha aperta; tutto il resto resta fuori (niente browser)
-        return current == null || !RacketLink.sameOrigin(current, req.getUrl().toString());
+        return view != web || current == null || !RacketLink.sameOrigin(current, req.getUrl().toString());
       }
       // (B71: una pagina nuova chiede di nuovo i sensori dell'app se li vuole; fino ad allora spenti)
       // (B71, revisione: quello che diceva la pagina di prima su «in uso» non vale per la pagina nuova)
-      @Override public void onPageStarted(WebView view, String url, Bitmap favicon) { pageFailed = false; sensori.ferma(); risveglio.azzera(); }
+      @Override public void onPageStarted(WebView view, String url, Bitmap favicon) {
+        if (view != web) return;
+        pageFailed = false; sensori.ferma(); risveglio.azzera();
+      }
       @Override public void onPageFinished(WebView view, String url) {
         // dopo un errore arriva anche la fine del caricamento (della pagina d'errore): l'avviso resta e l'app NON si
         // fissa (nella 1.0.1 si fissava su una pagina vuota e lo staff restava bloccato senza sapere perché)
-        if (pageFailed) return;
+        if (view != web || current == null || pageFailed) return;
         view.evaluateJavascript(ORIENTATION_SHIM, null);
         if (banner.getVisibility() == View.VISIBLE && banner.getTag() == null) banner.setVisibility(View.GONE);
         pin();
       }
+      // B76: negli avvisi del collegamento c'è il pulsante «Nuovo abbinamento» (showBanner con collegamento = true)
       @Override public void onReceivedError(WebView view, WebResourceRequest req, WebResourceError err) {
-        if (!req.isForMainFrame()) return;
+        if (view != web || current == null || !req.isForMainFrame()) return;
         pageFailed = true;
         lastError = "rete: " + err.getDescription();
-        showBanner("Non raggiungo il PC dello stand (" + err.getDescription() + "). Riprovo da solo…");
+        showBanner("Non raggiungo il PC dello stand (" + err.getDescription() + "). Riprovo da solo…", true);
         ui.removeCallbacks(retry);
         ui.postDelayed(retry, RETRY_MS);
       }
       @Override public void onReceivedHttpError(WebView view, WebResourceRequest req, WebResourceResponse res) {
-        if (!req.isForMainFrame()) return;
+        if (view != web || current == null || !req.isForMainFrame()) return;
         pageFailed = true;
         lastError = "pagina: HTTP " + res.getStatusCode();
-        showBanner("Il PC dello stand risponde con un errore (HTTP " + res.getStatusCode() + "). Riprovo da solo…");
+        showBanner("Il PC dello stand risponde con un errore (HTTP " + res.getStatusCode() + "). Riprovo da solo…", true);
         ui.removeCallbacks(retry);
         ui.postDelayed(retry, RETRY_MS);
       }
@@ -314,15 +392,17 @@ public class MainActivity extends Activity {
       // il collegamento wss del PC. Altrimenti si dice cosa non va, mai schermo vuoto
       @SuppressLint("WebViewClientOnReceivedSslError")
       @Override public void onReceivedSslError(WebView view, SslErrorHandler handler, SslError error) {
-        if (current != null && RacketLink.trustStandCertificate(current, error.getUrl())) { handler.proceed(); return; }
+        if (view == web && current != null && RacketLink.trustStandCertificate(current, error.getUrl())) { handler.proceed(); return; }
         handler.cancel();
+        if (view != web || current == null) return;
         pageFailed = true;
         lastError = "certificato: errore " + error.getPrimaryError() + " su " + error.getUrl();
         showBanner("Il certificato del PC non è valido per questo indirizzo (errore " + error.getPrimaryError()
-            + "). Controlla l'ora del telefono e del PC, poi inquadra di nuovo il QR (tre volte «volume giù»).");
+            + "). Controlla l'ora del telefono e del PC, poi tocca «Nuovo abbinamento» e inquadra di nuovo il QR.", true);
         banner.setTag("ssl");
       }
       @Override public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+        if (view != web) return true;     // (B76: WebView già chiusa dalla schermata d'avvio)
         // la pagina si è chiusa (memoria, errore): si rifà la WebView e si riapre il collegamento
         root.removeView(web);
         web.destroy();
@@ -346,10 +426,19 @@ public class MainActivity extends Activity {
     root.addView(web, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
   }
 
-  private void showBanner(String msg) {
-    banner.setText(msg);
+  /** Avviso in alto; collegamento = true (la pagina del PC non si apre: rete, HTTP, certificato) con «Nuovo abbinamento». */
+  private void showBanner(String msg, boolean collegamento) {
+    banner.setTag(null);                 // (chi vuole tenerlo dopo la pagina arrivata lo rimette: «ssl», «pin»)
+    bannerText.setText(msg);
+    bannerNuovo.setVisibility(collegamento ? View.VISIBLE : View.GONE);
     banner.setVisibility(View.VISIBLE);
     banner.bringToFront();
+  }
+
+  private void nascondiAvviso() {
+    banner.setTag(null);
+    banner.setVisibility(View.GONE);
+    bannerNuovo.setVisibility(View.GONE);
   }
 
   /**
@@ -396,7 +485,11 @@ public class MainActivity extends Activity {
 
   /** App fissata con la pagina della racchetta aperta: vale come «in uso» con le pagine di prima della 1.0.5. */
   private boolean fissataConPagina() {
-    if (!paginaAperta()) return false;
+    return paginaAperta() && fissata();
+  }
+
+  /** «Fissa app» (lock task) attiva. */
+  private boolean fissata() {
     try {
       ActivityManager am = (ActivityManager) getSystemService(Context.ACTIVITY_SERVICE);
       return am != null && am.getLockTaskModeState() != ActivityManager.LOCK_TASK_MODE_NONE;
@@ -496,7 +589,7 @@ public class MainActivity extends Activity {
       // senza amministratore del telefono è «Fissa app»: Android può chiedere una conferma
       startLockTask();
     } catch (RuntimeException e) {
-      showBanner("Non riesco a fissare l'app: attiva «Fissa app» nelle impostazioni di Android (guida dello stand, 8.9).");
+      showBanner("Non riesco a fissare l'app: attiva «Fissa app» nelle impostazioni di Android (guida dello stand, 8.9).", false);
       banner.setTag("pin");
     }
   }
@@ -556,19 +649,25 @@ public class MainActivity extends Activity {
     if (web != null && web.getVisibility() == View.VISIBLE && web.canGoBack()) web.goBack();
   }
 
-  @Override public boolean onKeyDown(int keyCode, KeyEvent event) {
-    if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN && event.getRepeatCount() == 0) {
-      long now = SystemClock.uptimeMillis();
-      volumeDown[volumeIdx % 3] = now;
-      volumeIdx++;
-      long oldest = volumeDown[volumeIdx % 3];
-      if (volumeIdx >= 3 && now - oldest <= STAFF_KEYS_MS) {
-        volumeIdx = 0;
-        showStart("Schermata dello staff: inquadra un QR nuovo o riapri il collegamento.");
+  /**
+   * Tre «volume giù» di fila: schermata dello staff. B76: qui e non più in onKeyDown, che arriva solo se nessuna vista
+   * (WebView con il fuoco, campo del nome) ha tenuto il tasto per sé; dispatchKeyEvent dell'attività lo vede prima di
+   * tutte. Le prime due pressioni abbassano il volume come sempre; la terza (e il suo rilascio) resta all'app.
+   * Con lo schermo spento Android non manda i tasti del volume alle app: va acceso.
+   */
+  @Override public boolean dispatchKeyEvent(KeyEvent event) {
+    if (event.getKeyCode() == KeyEvent.KEYCODE_VOLUME_DOWN) {
+      if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0 && treTasti.premuto(event.getDownTime())) {
+        consumaSu = true;
+        nuovoAbbinamento(NuovoAbbinamento.Origine.VOLUME);
+        return true;
+      }
+      if (event.getAction() == KeyEvent.ACTION_UP && consumaSu) {
+        consumaSu = false;
         return true;
       }
     }
-    return super.onKeyDown(keyCode, event);
+    return super.dispatchKeyEvent(event);
   }
 
   @Override protected void onDestroy() {

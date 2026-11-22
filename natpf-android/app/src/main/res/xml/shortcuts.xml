@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- B76 (22/11/2026): scorciatoia statica dell'icona. Tenendo premuta l'icona di «NATPF Racchetta» compare «Nuovo
+     abbinamento»: l'app si apre sulla schermata «Inquadra il QR del PC» e dimentica l'indirizzo dell'abbinamento vecchio
+     (nient'altro si cancella). L'azione la legge MainActivity (NuovoAbbinamento.AZIONE); NuovoAbbinamentoTest controlla
+     che azione, pacchetto e classe tornino. Con l'app fissata («Fissa app») l'icona non si raggiunge: prima si toglie. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut
+      android:shortcutId="nuovo_abbinamento"
+      android:enabled="true"
+      android:icon="@mipmap/ic_scorciatoia_qr"
+      android:shortcutShortLabel="@string/scorciatoia_nuovo_abbinamento"
+      android:shortcutLongLabel="@string/scorciatoia_nuovo_abbinamento">
+    <intent
+        android:action="it.natpf.racchetta.NUOVO_ABBINAMENTO"
+        android:targetPackage="it.natpf.racchetta"
+        android:targetClass="it.natpf.racchetta.MainActivity" />
+  </shortcut>
+</shortcuts>

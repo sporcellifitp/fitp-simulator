@@ -903,8 +903,9 @@ l'ultimo collegamento. Il blocco dei tocchi in partita (8.6) resta.
   (per esempio «File» o «Chrome») → Consenti → Installa. Con l'app il certificato NATPF del PC (7.4) sul telefono **non
   serve** (dalla 1.0.2). **Usa la 1.0.2 o più nuova**: la 1.0.0 si chiudeva da sola toccando «Inquadra il QR del PC», la
   1.0.1 senza il certificato si fissava e restava ferma su uno schermo vuoto.
-- **Se qualcosa non va** l'app lo scrive in alto e non si fissa. Tre volte «volume giù»: in fondo alla schermata dello
-  staff ci sono le versioni (app, Android, WebView) e l'ultimo errore: mandale a chi segue il programma.
+- **Se qualcosa non va** l'app lo scrive in alto e non si fissa. Tre volte «volume giù» (o «Nuovo abbinamento», sotto): in
+  fondo alla schermata dello staff ci sono le versioni (app, Android, WebView) e l'ultimo errore: mandale a chi segue il
+  programma.
 - **Aggiornare.** Togli «Fissa app» (vedi sotto), poi apri il file della versione nuova come sopra → «Aggiorna»:
   abbinamento e collegamento salvati restano. Se Android dice che l'app non è compatibile o è firmata in un altro modo, il
   file non viene dallo stand: non disinstallare, chiedi il file giusto.
@@ -913,9 +914,14 @@ l'ultimo collegamento. Il blocco dei tocchi in partita (8.6) resta.
   chiede «Fissare l'app?» rispondi Sì. Dal giorno dopo basta aprire l'app: riapre da sola il collegamento.
 - **Se non si fissa.** Su alcuni telefoni va prima attivato «Fissa app» nelle impostazioni (passi in 8.6); poi riapri
   l'app.
-- **Uscire o abbinare di nuovo (staff).** Tre pressioni di fila di «volume giù» portano alla schermata dell'app («Inquadra
-  il QR del PC» o «Riapri l'ultimo collegamento»). Per uscire del tutto: il gesto di Android per togliere «Fissa app»
-  (di solito Indietro e Panoramica tenuti insieme) e, se attivo, il PIN.
+- **Abbinare di nuovo (QR nuovo) senza cancellare i dati dell'app** (B76, app 1.0.6 o più nuova). Tieni premuta l'icona
+  di «NATPF Racchetta» → **«Nuovo abbinamento»**: l'app si apre su «Inquadra il QR del PC» e non riapre più il
+  collegamento vecchio. Se l'app è aperta e fissata, l'icona non si raggiunge: prima togli «Fissa app» (gesto qui sotto).
+  Se l'app scrive in alto che non raggiunge il PC, basta il pulsante giallo **«Nuovo abbinamento»** dell'avviso (lì
+  «Riapri l'ultimo collegamento» resta, se il PC torna).
+- **Uscire o abbinare di nuovo (staff).** Tre pressioni di fila di «volume giù», con lo schermo acceso, entro un secondo e
+  mezzo, portano alla schermata dell'app («Inquadra il QR del PC» o «Riapri l'ultimo collegamento»). Per uscire del tutto:
+  il gesto di Android per togliere «Fissa app» (di solito Indietro e Panoramica tenuti insieme) e, se attivo, il PIN.
 - **Se il PC non risponde** l'app lo scrive in alto e riprova da sola ogni 5 secondi.
 - **Non provata su un telefono vero** (documento `docs/b52/app-android.md`, §4: cosa provare sul primo telefono).
 

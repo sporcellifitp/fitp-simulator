@@ -1,8 +1,8 @@
 plugins { id 'com.android.application' }
 
 // Versione dell'app (non del gioco): si alza a ogni consegna dell'APK
-def appVersion = '1.0.5'
-def appCode = 6
+def appVersion = '1.0.6'
+def appCode = 7
 
 android {
   namespace 'it.natpf.racchetta'
