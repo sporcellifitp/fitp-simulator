@@ -12,8 +12,8 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 
 ## STATO ATTUALE (22/11/2026, sera)
 
-- **Versione 2026-11-22.1** (B77, dettagli nella sezione del 21/11 più sotto): in pubblicazione; Worker del registro
-  **da ricaricare** (formato 6). App NATPF Racchetta 1.0.6 invariata.
+- **Versione 2026-11-22.1** (B77, dettagli nella sezione del 21/11 più sotto): pubblicata e verificata (installer sha256 `ca3f3bef…a1c2`, zip `93ec94ac…c30d`); Worker del registro
+  **da ricaricare** dall'utente (formato 6). App NATPF Racchetta 1.0.6 invariata.
 
 **Prima (20/11): 2026-11-20.2**
 
@@ -303,7 +303,10 @@ il registro della giornata arriva stasera o domattina.
         gesture-calibration 21/21, natpf-rally 10/10, stesso-schermo-b20 52/52 e -b25 57/57, pannello-cadute 45/45.
       - **Non verificato**: telefono vero (Android, iPhone), app vera, Windows, ledwall, registri veri del formato 6; la
         regola del pallonetto sui dati veri (i registri del 20–21/11 sono persi).
-- [~] Versione **2026-11-22.1**: test verdi, push; poi zip Cloudflare, installer dal link fisso, Worker formato 6 all'utente.
+- [x] Versione **2026-11-22.1** (`90bffd0`): push; installer dal link fisso verificato (131.428.680 B, sha256
+      `ca3f3bef7d8c07442339a8b3e88c15acdd3116e78c2ef7f262cb2d09433ca1c2`); zip Cloudflare 24.035.571 B, sha256
+      `93ec94ac347da5af9ca3e2e26a6f4078d565162ba9003851962bd9212481c30d`, provato estratto; consegnati con il file del Worker
+      (formato 6). **Aspetta l'utente**: Worker da ricaricare, collaudo allo stand, primo registro del formato 6.
 
 ## 22/11 · B76 «Nuovo abbinamento» nell'app NATPF Racchetta (richiesta dell'utente)
 
