@@ -201,6 +201,12 @@ Vedi il rapporto dell'agente per i numeri dell'ultimo giro. Prove nuove:
 - **Guadagno della regola allo stand**: non misurato (§2). Soglia 0,70 da rivedere con il primo registro del formato 6.
 - **Registri veri del formato 6**: nessuno; peso e sezione nuova provati solo con registri finti e righe scritte a mano.
 - **`cr`** e **`cs`**: provati con il registratore vero, registri finti e righe scritte a mano; nessun registro vero.
+- **Sfida tra due computer con versioni diverse e «Nuova»**: non provata. La previsione del colpo sul computer del P2 e
+  il calcolo dell'host possono usare regole diverse per i colpi con la cima non credibile (un PC con la B36.3, l'altro
+  senza) finché i due PC non hanno lo stesso installer: la palla prevista dal P2 può non essere quella dell'host.
+- **Scheda nuova del telefono con il gioco NATPF** (revisione, §1): il cambio d'ordine all'arrivo del primo `cfg`
+  è provato eseguendo `createAxes` e con il computer finto; non su un telefono vero né nel browser con un telefono
+  Android finto (le prove nel browser usano Chromium da tavolo, che non riordina).
 - Programma Windows installato, ledwall, Worker su Cloudflare (lo ricarica l'utente).
 
 ## 7. Da confermare con l'utente

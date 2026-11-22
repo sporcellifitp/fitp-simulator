@@ -175,6 +175,9 @@ piano B36.
 - **Persone vere, telefono vero, programma Windows, ledwall**: niente. Tutti i numeri sono simulati.
 - La «cima come allo stand» è un modello con due numeri; i file dei registri del 20–21/11 non ci sono più.
 - Sfida tra due computer nel browser con «Nuova»; doppio 2v2 con «Nuova»; equilibrio dei livelli con «Nuova».
+- **Sfida tra due computer con versioni diverse e «Nuova»**: non provata. La previsione del colpo sul computer del P2 e
+  il calcolo dell'host possono usare regole diverse per i colpi con la cima non credibile (un PC con la B36.3, l'altro
+  senza) finché i due PC non hanno lo stesso installer: la palla prevista dal P2 può non essere quella dell'host.
 - `audit:legend` con la «cima come allo stand» non lanciato (tempo); `matrice` con le tre regole non rilanciata (con la cima
   credibile la B36.3 è la B36.1).
 - I banchi con intenzioni fatte a mano senza `faceCred` (`colpi.mjs`, `palla-corta`, `precision-combo`, `rete-diag`,

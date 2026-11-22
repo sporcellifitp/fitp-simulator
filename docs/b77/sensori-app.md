@@ -295,6 +295,11 @@ Non verificato:
   il codice nuovo non entra in gioco, §6). **Ore di uso allo stand**: non provate; le attese e i conti sono provati su
   ore di tempo finto.
 - **La causa dei buchi del 21/11**: non nota (§1, §4).
+- **Sfida tra due computer con versioni diverse e «Nuova»**: non provata. La previsione del colpo sul computer del P2 e
+  il calcolo dell'host possono usare regole diverse per i colpi con la cima non credibile (un PC con la B36.3, l'altro
+  senza) finché i due PC non hanno lo stesso installer: la palla prevista dal P2 può non essere quella dell'host.
+- **Campioni radi e irregolari dell'app** (revisione, §2.2): il caso è costruito a mano nel mondo finto; non si sa se un
+  telefono vero lo fa, né se la riaccensione lo rimette a posto.
 - **APK**: non costruito e non serve (app non toccata). Windows, ledwall: non toccati.
 - **Prova nel browser sotto carico**: su sette giri uno ha dato 25/27, tutti e due per la frequenza «~60 Hz» letta dalla
   media mobile `hz` (76 e 72 con la macchina carica: i timer della prova si ammucchiano); uno dei due è il controllo
