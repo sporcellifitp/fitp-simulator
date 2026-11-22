@@ -852,7 +852,7 @@ test('registro, B77 (formato 6): la riga del colpo del telefono porta la forma (
     [[1, 0, 1, -1, 0, 0], .3, 1, 850, 90, 'd', N, 0],
     [[0, .5, 0, 0, 2, 1], N, .05, 300, 20, 'v', N, 1],
   ]);
-  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr']); for (const c of F.CAMPI_B77) assert.ok(F.CAMPI.includes(c), c);
+  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs']); for (const c of F.CAMPI_B77) assert.ok(F.CAMPI.includes(c), c);
   for (const r of rows) assert.deepEqual(F.controllaRiga(r, { nomi: M.nomi }), [], JSON.stringify(r));
   const W = await import('../cloudflare/registro-worker.js'); for (const r of colpi) assert.deepEqual(W.pulisci(r), r, 'il Worker nuovo tiene i campi');
   // peso: i campi nuovi di un colpo con tutto costano meno di 100 caratteri
