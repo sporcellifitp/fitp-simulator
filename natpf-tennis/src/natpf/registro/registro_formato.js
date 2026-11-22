@@ -80,8 +80,10 @@ export const CAMPI = Object.freeze(['k', 't', 'n', 'v', 'ora', 'fuso', 'g', 'ver
   // per il tipo (0…1) · pk picco del gesto °/s (quello vero se c'è, se no la media mobile) · an ampiezza dello swing (gradi)
   // · vt gesto verticale del telefono ('u' su, 'd' giù, 'v' verticale) · pp 1 = tipo dal proprio gesto degli esercizi
   // (personalSpecial) · cr credibilità della cima 0…1 (esito.cred, solo nei colpi giocati con la direzione «Nuova», B36.3).
-  // La palla alta non si scrive: la schiacciata c'è solo con la palla alta e negli altri colpi non cambia la lettura
-  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr',
+  // La palla alta non si scrive: la schiacciata c'è solo con la palla alta e negli altri colpi non cambia la lettura.
+  // Riga «partita.fine», in tq per telefono (docs/b77/sensori-app.md): cs cadute dei sensori dell'app NATPF Racchetta in
+  // questa partita, [cadute al browser, ritorni all'app, secondi sul browser]; senza = nessuna caduta, o telefono senza app
+  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs',
   // B66 (18/11, docs/b66/registro-sensori.md), tutti insieme perché il Worker si ricarichi una volta sola. Riga «colpo»:
   // cf confidenza del tipo di colpo · mg picco/soglia · gb buco nei campioni durante il gesto (ms) · rit [ms dal picco
   // all'arrivo, alla risposta del gioco]. Riga «tel» e «partita»: pv versione della pagina del telefono (se diversa da quella
@@ -127,9 +129,10 @@ export const CAMPI_B71T = Object.freeze(['displayLagMs']);
 // il campo del B74 sugli assi del giroscopio (sopra, dopo displayLagMs): un Worker non ancora ricaricato (formato 4) lo toglie
 // in silenzio (le righe le accetta lo stesso)
 export const CAMPI_B74 = Object.freeze(['assi']);
-// i campi del B77 nella riga «colpo» (sopra, dopo «assi»): un Worker non ancora ricaricato (formato 5) li toglie in silenzio
-// (le righe le accetta lo stesso; lo strumento di riassunto lo dice: «forma dei colpi assente»)
-export const CAMPI_B77 = Object.freeze(['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr']);
+// i campi del B77 nella riga «colpo» e, l'ultimo (cs), in tq della riga «partita.fine» (sopra, dopo «assi»): un Worker non
+// ancora ricaricato (formato 5) li toglie in silenzio (le righe le accetta lo stesso; lo strumento di riassunto lo dice:
+// «forma dei colpi assente», «cadute e ritorni dei sensori dell'app non noti»)
+export const CAMPI_B77 = Object.freeze(['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs']);
 // campi che sono un elenco «voce: quante volte» (motivi dei gesti scartati, posti della visita, passi della
 // calibrazione): le voci le decide il gioco, i valori sono solo numeri (o un elenco di numeri)
 // (B66: pause della partita per il telefono, { motivo: [volte, secondi] })

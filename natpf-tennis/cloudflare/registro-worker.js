@@ -124,8 +124,9 @@ export const CAMPI = Object.freeze(['k', 't', 'n', 'v', 'ora', 'fuso', 'g', 'ver
   'displayLagMs',
   // B74 (20/11): riga «partita», ordine degli assi del giroscopio (stand.assi interruttore dello staff, tel.assi del telefono)
   'assi',
-  // B77 (22/11): riga «colpo», forma del colpo del telefono, ingressi del tipo di colpo e credibilità della cima
-  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr',
+  // B77 (22/11): riga «colpo», forma del colpo del telefono, ingressi del tipo di colpo e credibilità della cima (cr);
+  // riga «partita.fine», tq: cs cadute dei sensori dell'app [cadute, ritorni all'app, secondi sul browser]
+  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs',
   // B66 (18/11): misure di sensori, calibrazione, collegamento, rete e blocco del telefono
   'cf', 'mg', 'gb', 'rit', 'pv', 'app', 'tq', 'lat', 'wifi', 'blocco', 'cal', 'pause', 'a', 'hz', 'b', 'bm', 'bg', 'iv', 'sat', 'arr', 'ris', 'jit', 'stimati', 'persi', 'ordine', 'vie', 'rssi', 'bd', 'mbps', 'bt', 'ch', 'tc', 'fx', 'tb', 'ss', 'sp', 'sd', 'us', 'sc', 'tip', 'tipN', 'cen', 'dvi', 'seg', 'ric', 'ref', 'soglia',
   // B71 (19/11): sensori dell'app NATPF Racchetta 1.0.5 (sorgente, fondo scala, valori più grandi, tocchi prima dei buchi, ritardo del browser)

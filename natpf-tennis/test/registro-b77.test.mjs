@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Riassunto, rapporto, assiDellaPartita, CONFRONTO_GRUPPI } from '../scripts/registro/riassunto.mjs';
 import { giornoFinto } from '../scripts/registro/finto.mjs';
-import { REGISTRO, CAMPI_B77 } from '../src/natpf/registro/registro_formato.js';
+import { REGISTRO, CAMPI, CAMPI_B77, pulisci, controllaRiga } from '../src/natpf/registro/registro_formato.js';
 
 const L0 = { file: 1, blocchi: 1, righe: 1, byte: 1 };
 const confronto = S => S.find(x => x.titolo.startsWith('Confronto: assi del giroscopio × direzione dei colpi'));
@@ -137,9 +137,9 @@ test('B77: con sole partite del formato 5 senza «Corretti» resta il dubbio di 
 const forma = S => S.find(x => x.titolo.startsWith('Forma dei colpi'));
 const finti = (formato, togli = false) => {
   const { righe, verita } = giornoFinto({ giorno: '2026-11-23', partite: 160, seme: 9, confronto: true, formato }), R = new Riassunto();
-  for (const l of righe){ const r = JSON.parse(l); if (togli) for (const c of CAMPI_B77) delete r[c]; R.aggiungi(r, { giorno: '2026-11-23', postazione: 'abcd1234' }); }
+  for (const l of righe){ const r = JSON.parse(l); if (togli){ for (const c of CAMPI_B77) delete r[c]; for (const t of Object.values(r.tq || {})) for (const c of CAMPI_B77) delete t[c]; } R.aggiungi(r, { giorno: '2026-11-23', postazione: 'abcd1234' }); }
   R.fine();
-  return { R, S: rapporto(R, L0), V: Object.values(verita.confronto), righe: righe.map(l => JSON.parse(l)) };
+  return { R, S: rapporto(R, L0), V: Object.values(verita.confronto), verita, righe: righe.map(l => JSON.parse(l)) };
 };
 test('B77, registri finti del formato 6: sezione «Forma dei colpi» con i numeri del generatore (colpi con la forma, pallonetti da gesto forte solo dai telefoni che non riordinano, tipo rifatto fuori dal gioco, credibilità della cima)', () => {
   const { R, S, V, righe } = finti(6), F = forma(S), T = F.testo.join('\n'), tot = k => V.reduce((s, v) => s + v[k], 0);
@@ -183,9 +183,11 @@ test('B77, Worker non ricaricato (fermo al formato 5): le righe del formato 6 ar
   assert.match(T5, /Nessun colpo con la forma: il registro è di una versione prima del B77 \(formato delle righe sotto 6\)/);
 });
 
-// B77 sensori (docs/b77/sensori-app.md): il telefono manda nello stato «st» tre conti che salgono (cadute dai sensori
-// dell'app al browser, ritorni all'app, secondi sul browser); la riga «partita» li porta in tq.cr solo se non sono tutti zero
-test('B77 sensori: tq.cr = [cadute, ritorni, secondi] della partita dai conti del telefono', async () => {
+// B77 sensori (docs/b77/sensori-app.md): il telefono manda nello stato «st» tre conti che salgono (d.cr: cadute dai sensori
+// dell'app al browser, ritorni all'app, secondi sul browser); la riga «partita» li porta in tq.cs solo se non sono tutti
+// zero. (Revisione: nel registro il campo si chiama `cs`, cadute dei sensori; `cr` è la credibilità della cima della riga
+// «colpo» e un nome solo per due cose non si poteva leggere)
+test('B77 sensori: tq.cs = [cadute, ritorni, secondi] della partita dai conti del telefono (d.cr del messaggio st)', async () => {
   const { MisureTelefono } = await import('../src/natpf/registro/registro_misure.js');
   const sq = [60, 0, 0, 1000, 17, 0, 0];
   // conti che salgono dall'apertura della pagina: 2 cadute e 1 ritorno prima della partita non contano
@@ -194,11 +196,57 @@ test('B77 sensori: tq.cr = [cadute, ritorni, secondi] della partita dai conti de
   M.stato({ sq, sr: 'b', cr: [3, 1, 31] }, 2000);
   M.stato({ sq, sr: 'n', cr: [3, 2, 34] }, 3000);
   const out = M.fine(4000);
-  assert.deepEqual(out.tq.cr, [1, 1, 4]);
+  assert.deepEqual(out.tq.cs, [1, 1, 4]); assert.equal(out.tq.cr, undefined, '`cr` nel registro è solo la credibilità della cima del colpo');
   // nessuna caduta nella partita (o telefono senza app, che non manda cr): il campo non c'è
   const Z = new MisureTelefono();
   Z.stato({ sq, sr: 'n', cr: [0, 0, 0] }, 1000); Z.stato({ sq, sr: 'n', cr: [0, 0, 0] }, 2000);
-  assert.equal(Z.fine(3000).tq?.cr, undefined);
+  assert.equal(Z.fine(3000).tq?.cs, undefined);
   const S = new MisureTelefono(); S.stato({ sq }, 1000); S.stato({ sq }, 2000);
-  assert.equal(S.fine(3000).tq?.cr, undefined);
+  assert.equal(S.fine(3000).tq?.cs, undefined);
+});
+test('B77 revisione: `cs` è tra i campi del registro (CAMPI, CAMPI_B77) e passa intero da pulisci e controllaRiga', () => {
+  assert.ok(CAMPI.includes('cs')); assert.ok(CAMPI_B77.includes('cs')); assert.ok(CAMPI_B77.includes('cr'));
+  const fine = { k: 'partita.fine', t: 90000, n: 1, esito: 'finita', durS: 89, tq: { g: { hz: [59.8, 41.2], n: 5300, sr: 'nb', rp: 'f', cs: [2, 1, 7] }, a: { hz: [60, 55], n: 5200, sr: 'n' } } };
+  assert.deepEqual(pulisci(fine), fine); assert.deepEqual(controllaRiga(fine), []);
+});
+// righe scritte a mano: una sfida del formato 6 con due telefoni dell'app, tutti e due con cadute
+function conCadute({ fermo5 = false } = {}){
+  const c = { giorno: '2026-11-23', postazione: 'cccc3333' }, R = new Riassunto();
+  R.aggiungi({ k: 'avvio', t: 0, v: 6, versione: '2026-11-22.1', ora: '2026-11-23T09:00:00.000Z', fuso: 60 }, c);
+  const partita = (n, t, tq) => {
+    R.aggiungi({ k: 'partita', t, n, versione: '2026-11-22.1', modo: 'sfida', chi: 'adulto', livello: 'evento', ctrl: 'telefono', displayLagMs: 0, stand: { assi: 'corretti' }, tel: { so: 'Android 14', browser: 'Chrome 131', app: '1.0.6', assi: 'corretti' }, tel2: { so: 'Android 14', browser: 'Chrome 131', app: '1.0.6', assi: 'corretti' }, dir: 'classica' }, c);
+    for (let i = 0; i < 3; i++) R.aggiungi({ k: 'colpo', t: t + 1 + i, n, gesto: 'TOPSPIN', voto: 'perfect', ms: 0, pl: 1, lato: 1, pf: .2, ...(fermo5 ? {} : { sh: [.4, .1, 0, .3, 9, 4], tp: .5, pk: 700, an: 90 }) }, c);
+    const senza = Object.fromEntries(Object.entries(tq).map(([k, v]) => { const { cs, ...resto } = v; return [k, resto]; }));
+    R.aggiungi({ k: 'partita.fine', t: t + 50, n, esito: 'finita', vince: 'g', durS: 60, tq: fermo5 ? senza : tq }, c);
+  };
+  partita(1, 100, { g: { hz: [60, 55], n: 3600, sr: 'nb', rp: 'f', cs: [1, 1, 4] }, a: { hz: [60, 55], n: 3600, sr: 'nb', rp: 'f', cs: [2, 1, 3] } });
+  partita(2, 200, { g: { hz: [60, 55], n: 3600, sr: 'n' }, a: { hz: [60, 55], n: 3600, sr: 'nb', rp: 'f', cs: [1, 0, 9] } });
+  partita(3, 300, { g: { hz: [60, 55], n: 3600, sr: 'n' }, a: { hz: [60, 55], n: 3600, sr: 'n' } });
+  R.fine();
+  return { R, T: sensori(rapporto(R, L0)).testo.join('\n') };
+}
+test('B77 revisione, riassunto «Sensori del telefono»: le PARTITE con almeno una caduta si contano una volta (non una per telefono), con cadute, ritorni e secondi di tutti i telefoni', () => {
+  const { R, T } = conCadute();
+  assert.deepEqual(R.b66.b71.cs, { partite: 2, telefoni: 3, cadute: 4, ritorni: 2, secondi: 16, nonNoti: 0 });
+  assert.match(T, /sensori dell'app caduti e tornati \(B77, `cs`\): 2 partite con almeno una caduta \(3 telefoni\), 4 cadute, 2 ritorni all'app, 16 s in tutto sui sensori del browser/);
+  assert.doesNotMatch(T, /non noti: Worker fermo/);
+});
+test('B77 revisione, riassunto: Worker fermo al formato 5 (ha tolto `cs` e la forma dalle righe del formato 6) → «cadute e ritorni dei sensori dell’app non noti: Worker fermo al formato 5», non il silenzio', () => {
+  const { R, T } = conCadute({ fermo5: true });
+  assert.equal(R.b66.b71.cs.partite, 0); assert.equal(R.b66.b71.cs.nonNoti, 3, 'le tre partite con i sensori dell’app');
+  assert.match(T, /cadute e ritorni dei sensori dell'app non noti: Worker fermo al formato 5 \(3 partite con i sensori dell'app;/);
+  assert.doesNotMatch(T, /partite con almeno una caduta/);
+});
+test('B77 revisione, registri finti del formato 6: `cs` nei telefoni con l’app, il riassunto dà i numeri del generatore; tolti i campi del formato 6 (Worker fermo al 5) lo dice; nel formato 5 non ci sono', () => {
+  const { R, S, verita, righe } = finti(6), T = sensori(S).testo.join('\n'), V = verita.cs;
+  const conCs = righe.filter(r => r.k === 'partita.fine' && Object.values(r.tq || {}).some(t => Array.isArray(t.cs)));
+  assert.ok(V.partite >= 5, `${V.partite} partite con cadute`); assert.equal(conCs.length, V.partite);
+  for (const r of conCs){ assert.deepEqual(pulisci(r), r); assert.deepEqual(controllaRiga(r), []); for (const t of Object.values(r.tq)) if (t.cs){ assert.equal(t.cs.length, 3); assert.ok(t.cs[0] >= 1); assert.match(t.sr, /^nb?$/); } }
+  assert.deepEqual({ ...R.b66.b71.cs, secondi: Math.round(R.b66.b71.cs.secondi) }, { partite: V.partite, telefoni: V.telefoni, cadute: V.cadute, ritorni: V.ritorni, secondi: Math.round(V.secondi), nonNoti: 0 });
+  assert.ok(T.includes(`${V.partite} partite con almeno una caduta (${V.telefoni} telefoni), ${V.cadute} cadute, ${V.ritorni} ritorni all'app`), T);
+  const senza = finti(6, true), Ts = sensori(senza.S).testo.join('\n');
+  assert.equal(senza.R.b66.b71.cs.partite, 0); assert.ok(senza.R.b66.b71.cs.nonNoti > 50);
+  assert.match(Ts, /cadute e ritorni dei sensori dell'app non noti: Worker fermo al formato 5/);
+  const v5 = finti(5); assert.equal(v5.verita.cs, undefined); assert.ok(v5.righe.every(r => !JSON.stringify(r).includes('"cs"')));
+  assert.doesNotMatch(sensori(v5.S).testo.join('\n'), /non noti: Worker fermo/);
 });

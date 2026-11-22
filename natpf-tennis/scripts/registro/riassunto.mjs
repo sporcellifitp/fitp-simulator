@@ -186,7 +186,7 @@ const nuovoB66 = () => ({
   // nelle partite con il telefono: se manca, il Worker del registro non è stato ricaricato); lato del colpo per origine (ls),
   // confidenza del verso (vc) e, dai telefoni, sorgente dei sensori (sr), ritorni al browser (rp), ritardo del browser (lg);
   // colpi con la confidenza del telefono (registri fino alla 2026-11-18.3), contati a parte
-  b71: { conCampi: 0, senzaCampi: 0, ls: {}, vc: { n: 0, bassa: 0 }, sr: {}, rp: {}, lg: new Misura(), cfTelefono: 0, cr: { partite: 0, cadute: 0, ritorni: 0, secondi: 0 } },
+  b71: { conCampi: 0, senzaCampi: 0, ls: {}, vc: { n: 0, bassa: 0 }, sr: {}, rp: {}, lg: new Misura(), cfTelefono: 0, cs: { partite: 0, telefoni: 0, cadute: 0, ritorni: 0, secondi: 0, nonNoti: 0 } },
 });
 // B71: verso del gesto incerto sotto questa confidenza (natpf_phone_racket.VERSE_FAIR.conf)
 export const VC_INCERTA = .35;
@@ -521,6 +521,7 @@ export class Riassunto {
     if (!conB66) return;
     B.partite.n++;
     const tel = k => (k === 'a' ? P.r.tel2 : P.r.tel) || {}, chi = k => `${tel(k).so || '—'} · ${tel(k).browser || '—'}`;
+    let cadute = false, conApp = false;
     for (const [k, t] of Object.entries(r.tq || {})){
       const S = B.sensori, G = voce(S.perTel, chi(k), () => ({ n: 0, hz: new Misura(), hzMin: new Misura(), buchi: new Misura(), sotto50: 0 }));
       S.n++; G.n++;
@@ -530,9 +531,15 @@ export class Riassunto {
       if (Number.isFinite(t.iv)) piu(S.intervallo, `${N(t.iv, 1)} ms`);
       if (Array.isArray(t.sat) && (t.sat[0] || t.sat[1])){ S.saturi++; S.satAcc += t.sat[0] || 0; S.satGiro += t.sat[1] || 0; }
       if (typeof t.sr === 'string') piu(B.b71.sr, t.sr); if (typeof t.rp === 'string') piu(B.b71.rp, t.rp); if (Number.isFinite(t.lg)) B.b71.lg.metti(t.lg);
-      // B77: cadute dai sensori dell'app al browser, ritorni all'app, secondi sul browser (tq.cr, docs/b77/sensori-app.md)
-      if (Array.isArray(t.cr) && t.cr.length >= 3){ const C = B.b71.cr; C.partite++; C.cadute += +t.cr[0] || 0; C.ritorni += +t.cr[1] || 0; C.secondi += +t.cr[2] || 0; }
+      // B77: cadute dai sensori dell'app al browser, ritorni all'app, secondi sul browser (tq.cs, docs/b77/sensori-app.md)
+      if (typeof t.sr === 'string' && t.sr.includes('n')) conApp = true;
+      if (Array.isArray(t.cs) && t.cs.length >= 3){ const C = B.b71.cs; cadute = true; C.telefoni++; C.cadute += +t.cs[0] || 0; C.ritorni += +t.cs[1] || 0; C.secondi += +t.cs[2] || 0; }
     }
+    // (revisione: le PARTITE con almeno una caduta, una volta sola anche con due telefoni caduti; e le partite con i sensori
+    // dell'app di un gioco del formato 6 a cui il Worker fermo al formato 5 ha tolto i campi nuovi, come in _formaFine: colpi
+    // con il piatto ma nessuno con la forma. Lì `cs` è stato tolto e le cadute non si sanno)
+    if (cadute) B.b71.cs.partite++;
+    else if (conApp && (x?.formato ?? 0) >= 6 && P.forma?.pf && !P.forma.sh) B.b71.cs.nonNoti++;
     for (const [k, l] of Object.entries(r.lat || {})){
       const C = B.coll; C.n++; C.colpi += l.n || 0; C.stimati += l.stimati || 0; C.persi += l.persi || 0; C.ordine += l.ordine || 0;
       if (Number.isFinite(l.jit)) C.jit.metti(l.jit); if (Array.isArray(l.arr)) C.arrP90.metti(l.arr[1]);
@@ -893,7 +900,7 @@ export function sezioniB66(R, sez){
     // B74 (revisione, S2): si contano i giochi con formato 4 o più e la pagina del Worker da caricare dice il formato di
     // adesso (REGISTRO.versione, uguale al FORMATO del Worker: registro-worker.test.mjs), non più un «4» fisso
     B.b71.senzaCampi ? `ATTENZIONE: ${N(B.b71.senzaCampi)} partite con il telefono di un gioco con formato 4 o più senza displayLagMs: il Worker del registro non è stato ricaricato e ha tolto i campi del B71 e, dal formato 5, il campo \`assi\` del B74 (docs/GUIDA_REGISTRO_CLOUDFLARE.md §I: dopo il Deploy la pagina del Worker dice «Formato delle righe: ${REGISTRO.versione}»).` : ''].filter(Boolean).join(' ');
-  const T71 = B.b71, srTesto = Object.keys(T71.sr).length ? `Sensori in partita (B71, app NATPF Racchetta 1.0.5): ${elenco(T71.sr).map(([k, v]) => `${{ n: 'app', b: 'browser', nb: 'app e browser' }[k] || k} ${v}`).join(' · ')}${Object.keys(T71.rp).length ? `; ritorni al browser per motivo (g gravità, r rotazione, f sensori dell'app fermi, p ponte): ${elenco(T71.rp).map(([k, v]) => `${k} ${v}`).join(' · ')}` : ''}${T71.lg.n ? `; ritardo dei campioni del browser su quelli dell'app (prova all'avvio) ${mis(T71.lg, 0, ' ms')}` : ''}${T71.cr.partite ? `; sensori dell'app caduti e tornati (B77): ${T71.cr.partite} partite con almeno una caduta, ${T71.cr.cadute} cadute, ${T71.cr.ritorni} ritorni all'app, ${Math.round(T71.cr.secondi)} s in tutto sui sensori del browser` : ''}.` : '';
+  const T71 = B.b71, srTesto = Object.keys(T71.sr).length ? `Sensori in partita (B71, app NATPF Racchetta 1.0.5): ${elenco(T71.sr).map(([k, v]) => `${{ n: 'app', b: 'browser', nb: 'app e browser' }[k] || k} ${v}`).join(' · ')}${Object.keys(T71.rp).length ? `; ritorni al browser per motivo (g gravità, r rotazione, f sensori dell'app fermi, p ponte): ${elenco(T71.rp).map(([k, v]) => `${k} ${v}`).join(' · ')}` : ''}${T71.lg.n ? `; ritardo dei campioni del browser su quelli dell'app (prova all'avvio) ${mis(T71.lg, 0, ' ms')}` : ''}${T71.cs.partite ? `; sensori dell'app caduti e tornati (B77, \`cs\`): ${N(T71.cs.partite)} partite con almeno una caduta (${N(T71.cs.telefoni)} telefoni), ${N(T71.cs.cadute)} cadute, ${N(T71.cs.ritorni)} ritorni all'app, ${N(Math.round(T71.cs.secondi))} s in tutto sui sensori del browser` : ''}${T71.cs.nonNoti ? `; cadute e ritorni dei sensori dell'app non noti: Worker fermo al formato 5 (${N(T71.cs.nonNoti)} partite con i sensori dell'app; docs/GUIDA_REGISTRO_CLOUDFLARE.md §I)` : ''}.` : '';
   const vuoto = 'Nessuna partita con le misure del B66: il registro è di una versione prima della 2026-11-18.1' + (Pt.senzaMisure ? ' o il Worker non è stato ricaricato.' : '.');
   const S = B.sensori, totColpiTel = B.coll.colpi;
   // B74: la voce dello staff «Assi del giroscopio» (docs/b74/assi-giroscopio.md). B77: «Corretti» di base; si contano le

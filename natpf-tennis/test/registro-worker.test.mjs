@@ -570,13 +570,14 @@ test('Worker del registro, B74: il Worker del 20/11 (formato 4) accetta la riga 
 // «colpo» porta la forma del colpo e gli ingressi del tipo (sh, rr, tp, pk, an, vt, pp) e la credibilità della cima (cr).
 // Il Worker del 21/11 (formato 5, quello da ricaricare) accetta le righe nuove e toglie SOLO i campi nuovi del colpo (gli
 // assi li conosce già: «corretti» e «oggi» restano); il nuovo (formato 6) tiene tutto. I campi stanno in una riga sola
-const RIGA_B77 = "\n  // B77 (22/11): riga «colpo», forma del colpo del telefono, ingressi del tipo di colpo e credibilità della cima\n  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr',";
+// (revisione: più `cs` in tq della riga «partita.fine», cadute dei sensori dell'app: [cadute, ritorni, secondi])
+const RIGA_B77 = "\n  // B77 (22/11): riga «colpo», forma del colpo del telefono, ingressi del tipo di colpo e credibilità della cima (cr);\n  // riga «partita.fine», tq: cs cadute dei sensori dell'app [cadute, ritorni all'app, secondi sul browser]\n  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs',";
 test('Worker del registro, B77: il Worker del 21/11 (formato 5) accetta le righe del formato 6 e toglie solo la forma dei colpi (gli assi restano); il nuovo tiene tutto', async () => {
   const src = fs.readFileSync(new URL('../cloudflare/registro-worker.js', import.meta.url), 'utf8');
   const testo6 = '; dal B77 sempre scritti, con la forma dei colpi)';
   assert.equal(src.split(RIGA_B77).length, 2, 'i campi del B77 stanno in una riga sola, dopo «assi»');
   assert.equal(src.split('export const FORMATO = 6;').length, 2); assert.equal(src.split(testo6).length, 2);
-  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr']); for (const c of F.CAMPI_B77) assert.ok(CAMPI.includes(c), c);
+  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr', 'cs']); for (const c of F.CAMPI_B77) assert.ok(CAMPI.includes(c), c);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'registro-worker-21-11-')), f = path.join(dir, 'registro-worker-21-11.mjs');
   fs.writeFileSync(f, src.replace(RIGA_B77, '').replace('export const FORMATO = 6;', 'export const FORMATO = 5;').replace(testo6, ')'));
   const W = await import(pathToFileURL(f).href);
@@ -591,6 +592,11 @@ test('Worker del registro, B77: il Worker del 21/11 (formato 5) accetta le righe
     const partita = { ...RIGHE_B66[1], stand: { chiosco: true, fiera: 'si', mira: 'alta', caldo: true, assi }, tel: { ...RIGHE_B66[1].tel, assi } };
     assert.deepEqual(W.pulisci(partita), partita, `formato 5, ${assi}`); assert.deepEqual(pulisci(partita), partita);
   }
+  // revisione: le cadute dei sensori dell'app (tq.cs, tre numeri) nella riga «partita.fine»: il Worker nuovo le tiene
+  // intere, quello fermo al formato 5 toglie solo quel campo (il resto di tq resta)
+  const fine = { ...RIGHE_B66[3], tq: { g: { ...RIGHE_B66[3].tq.g, sr: 'nb', rp: 'f', cs: [2, 1, 7] } } };
+  assert.deepEqual(pulisci(fine), fine); assert.deepEqual(pulisci(fine).tq.g.cs, [2, 1, 7]); assert.deepEqual(F.pulisci(fine), fine); assert.deepEqual(F.controllaRiga(fine), []);
+  assert.deepEqual(W.pulisci(fine), { ...fine, tq: { g: { ...RIGHE_B66[3].tq.g, sr: 'nb', rp: 'f' } } }, 'il Worker di prima toglie solo `cs`');
   // un blocco del gioco nuovo mandato al Worker di prima: accettato per intero (stesse righe, nessuna scartata)
   const righe = [{ k: 'avvio', t: 0, v: 6, versione: '2026-11-22.1', g: 'abcdefgh' }, colpo];
   const { righe: buone, scartate } = W.righeBuone(righe.map(r => JSON.stringify(r)).join('\n') + '\n');

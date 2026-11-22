@@ -179,8 +179,11 @@ La quinta è il B77 (22/11: «Assi del giroscopio: Corretti» di base, forma dei
 nuova; dopo il Deploy la pagina dice **«Formato delle righe: 6 (… dal B74 gli assi del giroscopio; dal B77 sempre scritti,
 con la forma dei colpi)»**. Se dice ancora 5, il Deploy non è andato: il Worker accetta lo stesso le righe e tiene gli
 assi, ma toglie i campi nuovi della riga «colpo» (`sh`, `rr`, `tp`, `pk`, `an`, `vt`, `pp`, `cr`), quelli che servono a
-ritarare i tipi di colpo. Il riassunto lo dice nella sezione «Forma dei colpi»: «ATTENZIONE: … partite … hanno colpi con il
-piatto (`pf`) ma nessuno con la forma (`sh`): il Worker del registro non è stato ricaricato (è fermo al formato 5)…».
+ritarare i tipi di colpo, e il campo nuovo `cs` della riga «partita.fine» (in `tq`, per telefono: cadute dei sensori
+dell'app NATPF Racchetta, `[cadute al browser, ritorni all'app, secondi sul browser]`; `cr` invece è la credibilità della
+cima del colpo). Il riassunto lo dice nella sezione «Forma dei colpi»: «ATTENZIONE: … partite … hanno colpi con il
+piatto (`pf`) ma nessuno con la forma (`sh`): il Worker del registro non è stato ricaricato (è fermo al formato 5)…», e
+nella sezione «Sensori del telefono»: «cadute e ritorni dei sensori dell'app non noti: Worker fermo al formato 5».
 Dal formato 6 la scelta degli assi è scritta in ogni partita (`stand.assi`: `corretti` o `oggi`, cioè «Come prima»):
 se manca, il Worker è fermo al formato 4 o prima, e adesso il riassunto se ne accorge (gruppo «non noti»).
 Con il formato 6 ogni colpo del telefono pesa circa 70 caratteri in più: vedi la parte H.

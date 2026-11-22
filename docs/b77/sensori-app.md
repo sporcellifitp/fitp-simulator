@@ -18,8 +18,9 @@ Prodotto **FIERA** (telefoni dello stand con l'app «NATPF Racchetta»). Ramo lo
   stand: **basta l'installer del PC** della versione nuova. L'app resta la 1.0.6 (va bene anche la 1.0.5).
 - **Cosa vede lo staff.** Niente di nuovo sul telefono né sul computer: nessun pulsante, nessun avviso, niente da fare.
   Non serve più ricaricare la pagina del telefono per «riavere» i sensori dell'app.
-- **Come si misura.** Il telefono ora conta cadute e ritorni e li manda al computer nello stato (`cr`): con il campo del
-  registro proposto al §7 il riassunto potrà dire quante cadute, quanti ritorni e quanti secondi sul browser per partita.
+- **Come si misura.** Il telefono ora conta cadute e ritorni e li manda al computer nello stato (`cr`): il registro li
+  scrive nel campo **`cs`** della riga «partita» (§7) e il riassunto dice quante partite con cadute, quante cadute, quanti
+  ritorni e quanti secondi sul browser.
 - **Chi non ha l'app** (Chrome, per esempio l'Android 10 che si è collegato dopo il riavvio del PC del 21/11): non cambia
   niente, i sensori sono quelli del browser come sempre (§6).
 - **Non provato su un telefono vero** (§9): tutto con un ponte finto dell'app, in Node e in Chromium.
@@ -203,7 +204,7 @@ Lo stato dei sensori **non** è nel messaggio `dev` ma nel messaggio di stato **
 | `sr` | B71 | sorgente adesso: `n` app, `b` browser | `tq.sr`: `n`, `b` o `nb` (tutte e due viste nella partita) |
 | `rp` | B71 | motivo, solo mentre i colpi li guida il browser dopo l'app: `f`, `p`, `g`, `r` | `tq.rp`: l'ultimo visto nella partita |
 | `lg` | B71 | ritardo del browser sull'app misurato dalla prova (ms) | `tq.lg` |
-| **`cr`** | **B77** | **`[cadute, ritorni, secondi]`** dall'apertura della pagina (sotto) | **da aggiungere (§7)** |
+| **`cr`** | **B77** | **`[cadute, ritorni, secondi]`** dall'apertura della pagina (sotto) | **`tq.cs`** (§7): nel registro si chiama `cs`, perché `cr` è già la credibilità della cima della riga «colpo» |
 
 `cr` (solo con il ponte dell'app; sempre, anche `[0,0,0]`, come `lc`: il computer prende il primo valore della partita
 come partenza):
@@ -223,24 +224,30 @@ senza app del 21/11, iPhone, app 1.0.4) `createNativeMotion` resta `off`: `start
 fanno niente, **nessun timer** viene creato, `counts` è `null` e lo stato `st` non ha `cr` (prove: unità «senza il ponte
 dell'app…», browser «senza il ponte dei sensori lo stato non ha i conti cr»). `onMotion` e `feedSample` non sono toccati.
 
-## 7. Campo del registro proposto (lo aggiunge l'unione: registro formato 6)
+## 7. Campo del registro: `cs` (aggiunto dall'unione, registro formato 6)
 
-Non ho toccato `natpf-tennis/src/natpf/registro/`, il Worker né `natpf-tennis/scripts/registro/`.
+Il campo c'è (unione e revisione del B77): `registro_misure.js`, `registro_formato.js` (`CAMPI`, `CAMPI_B77`), il Worker
+(`natpf-tennis/cloudflare/registro-worker.js`, stessa lista), `scripts/registro/riassunto.mjs` e `finto.mjs`.
 
-- **Nome**: `cr`, dentro `tq` della riga «partita» alla fine (`partita.fine`), per telefono (`tel`, `tel2`), accanto a
-  `sr`, `rp`, `lg`.
+- **Nome**: **`cs`** (cadute dei sensori), dentro `tq` della riga «partita» alla fine (`partita.fine`), per telefono
+  (`tel`, `tel2`), accanto a `sr`, `rp`, `lg`. La proposta diceva `cr`, come nel messaggio `st`: nel registro però `cr` è
+  la credibilità della cima della riga «colpo» (`docs/b77/riconoscimento.md` §3, scritta con l'esito vero del colpo), e
+  un nome solo per due cose non si poteva leggere. Il messaggio `st` del telefono continua a chiamarlo `d.cr`.
 - **Valore**: `[cadute, ritorni, secondi]` **della partita**: tre interi ≥ 0.
 - **Da dove si legge**: da `d.cr` del messaggio di stato `st` del telefono, lo stesso oggetto `d` che
   `MisureTelefono.stato(d, now)` riceve già (da lì legge `d.sr`, `d.rp`, `d.lg`). `d.cr` sono tre conti che salgono
   dall'apertura della pagina: nella partita si prende la **somma dei passi in avanti**, con `contatore()` come per `lc`
   (se un conto torna indietro la pagina è ripartita).
 - **Come** (in `registro_misure.js`, tre righe):
-  - costruttore: `this.cr = [contatore(), contatore(), contatore()];`
-  - `stato(d)`: `const cr = numeri(d.cr, 3); if (cr) cr.forEach((v, i) => this.cr[i].metti(v));`
-  - `fine()`: `if (this.cr.some(c => c.tot)) out.tq.cr = this.cr.map(c => r0(c.tot));` (niente campo se tutto a zero:
+  - costruttore: `this.cs = [contatore(), contatore(), contatore()];`
+  - `stato(d)`: `const cs = numeri(d.cr, 3); if (cs) cs.forEach((v, i) => this.cs[i].metti(v));`
+  - `fine()`: `if (this.cs.some(c => c.tot)) out.tq.cs = this.cs.map(c => r0(c.tot));` (niente campo se tutto a zero:
     le righe delle partite senza cadute restano uguali)
-  - più `'cr'` tra i campi permessi di `tq` in `registro_formato.js` e nella copia del Worker.
-- **Riassunto** («Sensori del telefono»), proposta: partite con almeno una caduta e cadute per partita; ritorni su cadute;
+  - più `'cs'` tra i campi permessi in `registro_formato.js` e nella copia del Worker. Un Worker fermo al formato 5 lo
+    toglie (la riga resta) e il riassunto lo dice: «cadute e ritorni dei sensori dell'app non noti: Worker fermo al
+    formato 5».
+- **Riassunto** («Sensori del telefono»), fatto: partite con almeno una caduta (una volta sola anche con due telefoni
+  caduti), telefoni, cadute, ritorni, secondi sul browser. Ancora da fare, proposta: cadute per partita; ritorni su cadute;
   partite finite sul browser dopo una caduta (`sr` con `b`, `rp` presente, cadute > ritorni o secondi ≈ durata); secondi
   sul browser per caduta (mediana); `rp` per motivo. Atteso con il B77: `sr` = `nb` nelle partite con una caduta,
   **non più `b` per partite intere**, secondi sul browser per caduta ≈ 1–3.

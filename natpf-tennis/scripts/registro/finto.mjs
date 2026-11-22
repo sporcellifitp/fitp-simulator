@@ -86,10 +86,23 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
     return { cf: r(lim(.5 + gb()*.2, 0, 1)), mg: r(lim(1.6 + gb()*.4, 1, 4)), ...(buco ? { gb: Math.round(40 + rb()*120) } : {}), rit: [a, ri], ...(lato === 1 || lato === -1 ? { pl: rb() < pOk ? lato : -lato } : {}) };
   };
   const pct = (v, q) => { const o = [...v].sort((x, y) => x - y); return o.length ? o[Math.min(o.length - 1, Math.ceil(q*o.length) - 1)] : null; };
+  // B77 (revisione): sorgente dei sensori (sr) e cadute dei sensori dell'app (cs: [cadute, ritorni, secondi sul browser])
+  // nei telefoni con l'app delle righe del formato 6; generatore a parte (le altre estrazioni restano quelle di prima).
+  // verita.cs: partite con almeno una caduta, telefoni, cadute, ritorni, secondi
+  const rs = casuale(seme*49979687 + Number(giorno.replace(/-/g, '')) % 99971 + 53);
+  const sensoriB77 = T => {
+    if (!f6 || !T.app) return {};
+    if (rs() >= .12) return { sr: 'n' };
+    const cadute = 1 + Math.floor(rs()*3), ritorni = cadute - (rs() < .25 ? 1 : 0), secondi = Math.round(cadute*(1 + rs()*8));
+    const C = V.cs || (V.cs = { partite: 0, telefoni: 0, cadute: 0, ritorni: 0, secondi: 0 });
+    C.telefoni++; C.cadute += cadute; C.ritorni += ritorni; C.secondi += secondi; csPartita = true;
+    return { sr: 'nb', rp: 'f', cs: [cadute, ritorni, secondi] };
+  };
+  let csPartita = false;
   const fineB66 = (T, durS) => {
     const n = Math.round(T.hz*durS), b = T.hz < 50 ? 2 + Math.floor(rb()*8) : Math.floor(rb()*3), persi = rb() < .05 ? 1 : 0;
     return {
-      tq: { hz: [r(T.hz, 1), r(T.hz*(.75 + rb()*.2), 1)], n, ...(b ? { b, bm: Math.round(40 + rb()*300) } : {}), ...(T.gb ? { bg: T.gb } : {}), iv: 16, ...(rb() < .1 ? { sat: [Math.floor(rb()*3), Math.floor(rb()*5)] } : {}) },
+      tq: { hz: [r(T.hz, 1), r(T.hz*(.75 + rb()*.2), 1)], n, ...(b ? { b, bm: Math.round(40 + rb()*300) } : {}), ...(T.gb ? { bg: T.gb } : {}), iv: 16, ...(rb() < .1 ? { sat: [Math.floor(rb()*3), Math.floor(rb()*5)] } : {}), ...sensoriB77(T) },
       lat: { ...(T.arr.length ? { arr: [pct(T.arr, .5), pct(T.arr, .9), pct(T.arr, .99)], ris: [pct(T.ris, .5), pct(T.ris, .9), pct(T.ris, .99)], jit: Math.round(5 + rb()*25) } : {}), n: T.colpi, ...(persi ? { persi } : {}), vie: [Math.round(T.colpi*.9), T.colpi - Math.round(T.colpi*.9)] },
       ...(T.app ? { wifi: { rssi: [T.rssi, T.rssi - Math.round(rb()*10)], bd: rb() < .7 ? 5 : 2.4, mbps: [Math.round(150 + rb()*400), Math.round(50 + rb()*100)], bt: [Math.round(60 + rb()*40), 0], ch: rb() < .3 ? 1 : 0, tc: r(28 + rb()*12, 1), fx: rb() < .9 ? 1 : .5 } } : {}),
       ...(T.app ? { blocco: { durS: Math.round(durS*.9), ...(rb() < .4 ? { tb: 1 + Math.floor(rb()*6) } : {}), ...(rb() < .05 ? { ss: 1 } : {}), ...(rb() < .1 ? { us: 1, sc: 1 } : {}) } } : {}),
@@ -229,7 +242,7 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
     riga('partita.fine', { n, esito: finita ? 'finita' : 'abbandonata', ...(finita ? {} : { dove: 'a metà partita', come: prob(.5) ? 'chiosco' : 'menu' }), vince: finita ? (pg > og ? 'g' : 'a') : null, game: [pg, og], punti, puntiVinti: vinti, colpi, ...(colpi2 ? { colpi2 } : {}),
       durS: r((t - t0)/1000, 0), lanci: lanciTot, ...(vuotiTot ? { lanciVuoti: vuotiTot } : {}), ...(evento ? { ek } : {}), fps: { medi: r(tra(55, 60), 1), peggiori: r(tra(28, 58), 1), maxMs: r(tra(20, 90), 0), lunghi: Math.floor(rnd()*4), n: Math.round((t - t0)/16.7) },
       tel: { ...(cadute ? { cadute, riprese: cadute } : {}), rtt: r(tra(10, 60), 0), rttMax: r(tra(60, 200), 0) }, ...(errori ? { errori } : {}), ...(Object.keys(scarti).length ? { scartati: scarti } : {}), costoMs: r(tra(.5, 4), 1),
-      ...(b66 ? (() => { const o = {}; for (const [k, T] of Object.entries(tb66)){ const f = fineB66(T, (t - t0)/1000); if (f.wifi) f.wifi.bt[1] = Math.max(0, f.wifi.bt[0] - Math.round((t - t0)/1000/400)); for (const [g2, v] of Object.entries(f)) (o[g2] || (o[g2] = {}))[k] = v; } const ps = rb() < .1 ? { pause: { [rb() < .7 ? 'segnale debole' : 'pagina nascosta']: [1, r(1 + rb()*6, 1)] } } : {}; return { ...o, ...ps }; })() : {}) });
+      ...(b66 ? (() => { const o = {}; csPartita = false; for (const [k, T] of Object.entries(tb66)){ const f = fineB66(T, (t - t0)/1000); if (f.wifi) f.wifi.bt[1] = Math.max(0, f.wifi.bt[0] - Math.round((t - t0)/1000/400)); for (const [g2, v] of Object.entries(f)) (o[g2] || (o[g2] = {}))[k] = v; } if (csPartita) V.cs.partite++; const ps = rb() < .1 ? { pause: { [rb() < .7 ? 'segnale debole' : 'pagina nascosta']: [1, r(1 + rb()*6, 1)] } } : {}; return { ...o, ...ps }; })() : {}) });
     if (finita){ V.finite++; if (aiuto){ V.aiuto.partite++; if ((pg > og ? 'g' : 'a') === aiuto) V.aiuto.vinteDalGiovane++; } } else V.abbandonate++;
     if (Vc && finita){ Vc.finite++; Vl.finite++; if (!split && pg > og) Vl.vinte++; }
     if (prob(.5)){ riga('visita', { durS: r((t - t0)/1000 + 30, 0), partite: 1, posti: { menu: 8, partita: Math.round((t - t0)/1000) }, come: prob(.5) ? 'chiosco' : 'menu' }); V.visite++; }

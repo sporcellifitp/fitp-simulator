@@ -129,12 +129,20 @@ nel Worker):
 | `pp` | 1 = tipo letto dal proprio gesto degli esercizi (solo allora) | `1` |
 | `cr` | credibilità della cima 0…1 (`esito.cred`), solo nei colpi giocati con la direzione «Nuova» | `0.85` |
 
+Campo nuovo nella riga «partita.fine», in `tq` per telefono (anche lui in `CAMPI_B77`; `docs/b77/sensori-app.md` §7):
+
+| Campo | Che cosa è | Esempio |
+| --- | --- | --- |
+| `cs` | cadute dei sensori dell'app NATPF Racchetta nella partita: cadute al browser, ritorni all'app, secondi sul browser. Solo se c'è stata almeno una caduta. Nel messaggio `st` del telefono i conti si chiamano `cr`; nel registro `cs`, perché `cr` è la credibilità della cima | `[2,1,7]` |
+
 - Con questi campi e quelli di prima (`gesto`, `voluto`, `f`, `cf`) la classificazione si rifà fuori dal gioco: il
   riassunto lo fa con `classifyStroke` e dice in quanti colpi torna. La palla alta non è scritta: la schiacciata c'è solo
   con la palla alta e negli altri colpi non cambia la lettura. I prototipi dei propri gesti non sono scritti (`pp` dice
   quando hanno deciso).
 - `sh`, `pk`, `an`, `vt` vengono dal colpo come arriva dal telefono (`registro_misure.formaColpo`), `rr`, `tp`, `pp`
-  dall'intenzione, `cr` dall'esito. `cr` arriva dal ramo `b77-direzione`: qui è provato con un esito finto.
+  dall'intenzione, `cr` dall'esito. Dopo l'unione `cr` è scritto con l'esito vero di `strokeOutcome` (prova con il
+  registratore vero in `natpf-b36-sfida.test.mjs`: scarto 10° → 1; 52,5° → 0,5; assente → 0; con «Classica» né `cr` né
+  `nr`). Dal B77 `nr: 1` comprende anche i colpi con `cr` 0, che sono palle di «Classica».
 - **Riga «partita»**: `stand.assi` sempre scritto (§1). Niente dati personali: solo numeri del gesto.
 - **Worker** (`natpf-tennis/cloudflare/registro-worker.js`, `FORMATO = 6`): da ricaricare una volta
   (`docs/GUIDA_REGISTRO_CLOUDFLARE.md` §I). Un Worker fermo al formato 5 accetta le righe, tiene gli assi e toglie solo gli
@@ -192,7 +200,7 @@ Vedi il rapporto dell'agente per i numeri dell'ultimo giro. Prove nuove:
 - **iPhone**: l'ordine di Safari non è verificato; il codice lo lascia com'era.
 - **Guadagno della regola allo stand**: non misurato (§2). Soglia 0,70 da rivedere con il primo registro del formato 6.
 - **Registri veri del formato 6**: nessuno; peso e sezione nuova provati solo con registri finti e righe scritte a mano.
-- **`cr`**: il campo `cred` dell'esito non è in questo ramo; provato con un esito finto.
+- **`cr`** e **`cs`**: provati con il registratore vero, registri finti e righe scritte a mano; nessun registro vero.
 - Programma Windows installato, ledwall, Worker su Cloudflare (lo ricarica l'utente).
 
 ## 7. Da confermare con l'utente
