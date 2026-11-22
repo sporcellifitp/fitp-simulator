@@ -933,6 +933,10 @@ l'ultimo collegamento. Il blocco dei tocchi in partita (8.6) resta.
   mezzo, portano alla schermata dell'app («Inquadra il QR del PC» o «Riapri l'ultimo collegamento»). Per uscire del tutto:
   il gesto di Android per togliere «Fissa app» (di solito Indietro e Panoramica tenuti insieme) e, se attivo, il PIN.
 - **Se il PC non risponde** l'app lo scrive in alto e riprova da sola ogni 5 secondi.
+- **Sensori dell'app (B77): non c'è niente da fare.** Con l'app i colpi li leggono i sensori presi dall'app. Se per un
+  attimo non arrivano (schermo spento e riacceso, telefono passato di mano) il telefono gioca con quelli del browser e
+  **torna da solo** a quelli dell'app, di solito in un secondo: non serve più ricaricare la pagina del telefono, e non
+  serve reinstallare l'app (basta la versione nuova del programma sul PC). Dettagli: `docs/b77/sensori-app.md`.
 - **Non provata su un telefono vero** (documento `docs/b52/app-android.md`, §4: cosa provare sul primo telefono).
 
 ### 8.10 (B55) Una versione nuova ha rotto qualcosa: «Torna alla versione di prima»
