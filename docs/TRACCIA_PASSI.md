@@ -281,7 +281,9 @@ il registro della giornata arriva stasera o domattina.
 
 «Il telefono si riconnette spesso da solo, però a volte devo rinquadrare nuovamente il QR code e per farlo devo
 necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut che posso attivare.»
-- [~] Workflow `wf_2a870b0c-4ad` (in parallelo all'analisi B75, che è solo lettura): app 1.0.6 con la scorciatoia
-      dell'icona «Nuovo abbinamento» e il pulsante nell'avviso «Non raggiungo il PC dello stand», senza cancellare i dati;
-      revisione, costruzione Android (SDK nello scratchpad del B66). Ramo `b76-abbinamento`. **Ripresa**: `git branch --list
-      'b76-*'`, `resumeFromRunId: 'wf_2a870b0c-4ad'`. Poi: unione, versione, push, APK 1.0.6 dalla CI, consegna.
+- [x] Workflow `wf_2a870b0c-4ad`: app **1.0.6** (codice 7): scorciatoia dell'icona «Nuovo abbinamento» (dimentica solo
+      l'indirizzo vecchio), pulsante giallo «Nuovo abbinamento» negli avvisi del collegamento, tre «volume giù» che
+      funzionano anche con l'avviso d'errore (prima l'avviso tornava sopra e le riprove ripartivano), l'app si fissa solo
+      con la pagina arrivata; guida dello stand 8.4/8.9 (`docs/b76/nuovo-abbinamento.md`). Revisione: quattro rilievi
+      confermati e corretti. Prove: JUnit 34/34, lint 0 errori (12 avvisi come la 1.0.5), controlla-classi verde,
+      natpf-app-android 5/5, sito 328/328. Unito in `natpf-simulator`; l'APK firmato lo fa la CI al push.

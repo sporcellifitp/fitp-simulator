@@ -500,3 +500,13 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   gesti veri del 28–29/10 rigiocati nei due ordini; direzione «Nuova»; salute dello stand), sintesi, sei verifiche
   avversarie (tutte confermate). Rapporti e script nello scratchpad (`b75an/`), dati dei visitatori mai nel repository.
 - Numeri principali in `docs/TRACCIA_PASSI.md` (sezione 21/11) e decisioni in PROJECT_MEMORY (B75).
+
+## B76 · «Nuovo abbinamento» nell'app NATPF Racchetta 1.0.6 (22/11/2026) · [x]
+- Richiesta dell'utente del 22/11. Workflow `wf_2a870b0c-4ad`: a9966be1 (app 1.0.6), 4c6b8977 (revisione: l'app si fissa
+  solo con la pagina arrivata, pulsante solo negli avvisi del collegamento, guida 8.4). File: `natpf-android/app/build.gradle`
+  (1.0.6, codice 7), `AndroidManifest.xml`, `res/xml/shortcuts.xml` (nuovo), `MainActivity.java`, `NuovoAbbinamento.java`
+  (nuovo), prove `NuovoAbbinamentoTest`, `MainActivitySorgenteTest`; `docs/b76/nuovo-abbinamento.md`, `docs/b52/app-android.md`,
+  `docs/GUIDA_STAND.md`.
+- Verifiche: JUnit 34/34, lint 0 errori, assembleRelease ok (scorciatoia controllata con aapt2), controlla-classi verde,
+  natpf-app-android 5/5, sito 328/328, gioco invariato.
+- Non verificato: telefono vero (scorciatoia nei launcher Samsung/Xiaomi, pulsante, volume giù con l'app fissata).

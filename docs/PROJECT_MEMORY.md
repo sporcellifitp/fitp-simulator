@@ -1824,3 +1824,11 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
   B36.3 = in quei colpi il tempo pieno come «Classica». Il cancello B36.0 (al più 5% dei colpi oltre 45°) è lontano (52,7%):
   prima della B36.5 si torna dall'utente.
 - `sensori-nativi.js`: il passaggio al browser non deve essere definitivo (21/11: 118 partite sui sensori del browser).
+
+## B76 · «Nuovo abbinamento» nell'app (22/11/2026; `docs/b76/nuovo-abbinamento.md`)
+
+- Per abbinare di nuovo un telefono non si cancellano i dati dell'app: scorciatoia dell'icona «Nuovo abbinamento» (solo
+  l'indirizzo dell'abbinamento vecchio si dimentica; ignorata se l'attività è ricreata o riaperta dalle app recenti),
+  pulsante giallo negli avvisi del collegamento (lì «Riapri l'ultimo collegamento» resta), tre «volume giù» (contati in
+  dispatchKeyEvent). La scorciatoia NON va messa sulla schermata Home del telefono dello stand: un visitatore la
+  toccherebbe. L'app si fissa solo quando la pagina è arrivata senza errori (`paginaArrivata`).
