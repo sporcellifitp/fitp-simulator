@@ -13,7 +13,7 @@ Prodotto **FIERA** (telefoni dello stand con l'app «NATPF Racchetta»). Ramo lo
 - **Cosa cambia.** Il passaggio al browser non è più definitivo. La pagina continua ad ascoltare l'app e, appena i
   campioni tornano regolari, **rimette i colpi sui sensori dell'app da sola, di solito in circa un secondo**. Se non
   tornano da soli, riaccende i sensori dell'app a intervalli che crescono (1 s, 2 s, 5 s, … fino a una volta ogni
-  5 minuti), per sempre; riparte subito quando la pagina torna in primo piano e a ogni partita nuova.
+  5 minuti), per sempre; riprova subito quando la pagina torna in primo piano e a ogni partita nuova.
 - **Serve reinstallare l'app? No.** La correzione è tutta nella pagina del telefono, che i telefoni prendono dal PC dello
   stand: **basta l'installer del PC** della versione nuova. L'app resta la 1.0.6 (va bene anche la 1.0.5).
 - **Cosa vede lo staff.** Niente di nuovo sul telefono né sul computer: nessun pulsante, nessun avviso, niente da fare.
@@ -262,10 +262,10 @@ Prove (22/11, in questo contenitore, macchina condivisa con altri due agenti):
 |---|---|
 | `tools/test/sensori-nativi.test.mjs` | **28/28** (11 di prima + 17 nuove); impronta dei gesti veri del 28/10 dal percorso dell'app invariata (`933e330650269e1e`) |
 | Sito completo `node --test tools/test/*.test.mjs` | **345/345** (erano 328) |
-| Gioco `npm test` (`natpf-tennis`) | @GIOCO@ |
-| `npm run build` | @BUILD@ |
-| Browser `natpf-sensori-nativi.mjs` (pagina vera, ponte finto) | **27/27**, tre volte di fila (erano 16) |
-| Browser `natpf-app-android.mjs`, `natpf-telefono-bloccato.mjs`, `phone-only.mjs`, `gesture-calibration.mjs` | @BROWSER@ |
+| Gioco `npm test` (`natpf-tennis`) | **1977/1978**, 0 rossi, 1 saltato (come prima). In un primo giro con la macchina carica un rosso, il limite di tempo di `natpf-registro.test.mjs` «testi enormi» (69 ms): da solo 35/35 tre volte, non toccato da questo blocco |
+| `npm run build` | ok |
+| Browser `natpf-sensori-nativi.mjs` (pagina vera, ponte finto) | **30/30** (erano 16) |
+| Browser `natpf-app-android.mjs`, `natpf-telefono-bloccato.mjs`, `phone-only.mjs`, `gesture-calibration.mjs` | **5/5**, **12/12**, **10/10**, **21/21** (invariati) |
 | App Android (JUnit, lint, controlla-classi) | non serve: l'app non è toccata |
 
 Le prove nel browser sono state fatte con porte proprie (3350–3352) e un avviatore fuori dal repository, uguale a
@@ -282,13 +282,13 @@ Non verificato:
   ore di tempo finto.
 - **La causa dei buchi del 21/11**: non nota (§1, §4).
 - **APK**: non costruito e non serve (app non toccata). Windows, ledwall: non toccati.
-- **Prova nel browser sotto carico**: su sei giri uno ha dato 25/27, tutti e due per la frequenza «~60 Hz» letta dalla
+- **Prova nel browser sotto carico**: su sette giri uno ha dato 25/27, tutti e due per la frequenza «~60 Hz» letta dalla
   media mobile `hz` (76 e 72 con la macchina carica: i timer della prova si ammucchiano); uno dei due è il controllo
   del B71, non toccato. Il mio l'ho rifatto sul conto vero dei campioni (`sq`); quello del B71 è rimasto com'è.
 
 Scelte da confermare:
 
-1. **Attese e tetto**: 1 s … 5 min, poi una ogni 5 min. Con un tetto più basso (1 min) un'app guasta darebbe un buco di
+1. **Attese e tetto**: 1 s … 5 min, poi una ogni 5 min; partita nuova e primo piano riprovano subito ma non azzerano la scala delle cadute (§2.2). Con un tetto più basso (1 min) un'app guasta darebbe un buco di
    mezzo secondo al minuto; con 5 min uno a partita circa.
 2. **`g` e `r` definitivi** fino alla pagina nuova (§2.4). L'alternativa è una sola prova nuova a ogni partita nuova: più
    telefoni recuperati dopo un rifiuto sfortunato, ma un telefono con un asse sbagliato prima o poi passerebbe.
