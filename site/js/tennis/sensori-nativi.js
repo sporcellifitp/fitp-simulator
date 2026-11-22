@@ -35,10 +35,12 @@
 //    regolare per verificaMs (verifica breve, sotto) e l'attesa è passata, i colpi tornano all'app. Se non arriva niente,
 //    alla scadenza dell'attesa i sensori dell'app si riaccendono da capo (sensoriFerma + sensoriAvvia: listener nuovi) e
 //    l'orologio si riallinea. Dopo un 'p' (ponte in errore) niente chiamate al ponte fino alla scadenza;
-//  - niente altalena: le attese crescono a ogni caduta e a ogni riaccensione senza esito (NATIVI.attese, da 1 s a 5 min,
-//    poi una ogni 5 min: mai «per sempre»); ripartono dalla più breve se i sensori dell'app hanno retto stabileMs, al
-//    ritorno in primo piano della pagina, a «Riattiva i sensori» e quando racchetta.js dice che si riparte (again():
-//    partita nuova);
+//  - niente altalena: le attese crescono a ogni caduta (NATIVI.attese, da 1 s a 5 min, poi sempre 5 min: mai «per
+//    sempre») e a ogni riaccensione senza esito. La scala delle cadute riparte dalla più breve solo se i sensori dell'app
+//    hanno retto stabileMs. Al ritorno in primo piano della pagina, a «Riattiva i sensori» e quando racchetta.js dice che
+//    si riparte (again(): partita nuova) si riprova subito, ma la scala delle cadute resta dov'è: un'app che perde i
+//    campioni di continuo fa una caduta a partita, non sei. Sensori non ripartiti dopo il ritorno in primo piano (nessun
+//    campione da allora): riaccesi subito, e non contano per la scala;
 //  - al ritorno NON si rifà la prova incrociata se in questa pagina è già passata: segno, assi e unità dipendono dal
 //    telefono, dall'app e dal browser, che in una pagina non cambiano (SensoriNativi.accendi registra sempre gli stessi tre
 //    sensori con le stesse conversioni), e lo sfasamento misurato (shift) deve restare quello: rifare la prova lo
@@ -274,19 +276,21 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
   // misurato dalla prova): i colpi restano con l'istante del browser, su cui sono tarate le finestre del tempo
   let state = 'off', why = null, timer = null, pace = 0, clock = null, cross = null, lastNative = -Infinity, lastFed = -Infinity, lastArrival = -Infinity, graceUntil = 0, hidden = false, persi = 0, info = null, shift = 0;
   // B77 · wanted: racchetta.js vuole i sensori (start … stop); verified: la prova è passata in questa pagina (shift vale);
-  // passo: quante attese già usate; nextAt: prima di allora non si torna all'app; kickAt: riaccensione dei sensori dell'app
+  // passo: scala delle cadute (quante di fila senza stabileMs sui sensori dell'app: la difesa dall'altalena); giro: scala
+  // delle riaccensioni senza esito in questa permanenza sul browser (parte dal gradino della caduta); nextAt: prima di
+  // allora non si torna all'app; kickAt: riaccensione dei sensori dell'app
   // se a quell'ora non arriva niente; listening: sensori dell'app accesi, si ascolta; flow: istanti (veri, senza shift)
   // degli ultimi campioni arrivati senza buchi; since: da quando i colpi li guida l'app; falls, returns, awayMs: conti per
   // il registro (away: sul browser dopo una caduta; awayFrom: da quando, a pagina visibile); resumedAt: ultimo ritorno in
   // primo piano o «Riattiva i sensori»; fedByBrowser: l'ultimo campione dato al rilevatore (lastFed) era del browser
   let fedByBrowser = false;
-  let wanted = false, verified = false, passo = 0, nextAt = Infinity, kickAt = Infinity, listening = false, flow = null, since = null, falls = 0, returns = 0, awayMs = 0, awayFrom = null, away = false, resumedAt = -Infinity;
+  let wanted = false, verified = false, passo = 0, giro = 0, nextAt = Infinity, kickAt = Infinity, listening = false, flow = null, since = null, falls = 0, returns = 0, awayMs = 0, awayFrom = null, away = false, resumedAt = -Infinity;
   const set = (s, w = null) => { if (s === state && w === why) return; state = s; why = w; onState(s, w); };
   const run = ms => { if (timer != null && pace === ms) return; if (timer != null) stopEvery(timer); pace = ms; timer = every(poll, ms); };
   const idle = () => { if (timer != null){ stopEvery(timer); timer = null; } };
   const off = () => { try { bridge?.sensoriFerma(); } catch {} };
   const final = () => why === 'g' || why === 'r';
-  const schedule = t => { const A = NATIVI.attese, at = t + A[Math.min(passo, A.length - 1)]; passo++; return at; };
+  const attesa = i => NATIVI.attese[Math.min(i, NATIVI.attese.length - 1)];
   const awayClock = (on, t) => { if (on){ if (away && awayFrom == null) awayFrom = t; } else if (awayFrom != null){ awayMs += Math.max(0, t - awayFrom); awayFrom = null; } };
   // istante sulla pagina di un campione dell'app (senza shift), null se non vale. B77: un istante oltre futuroMs nel futuro
   // non può esistere, è l'orologio dell'app che si è staccato da quello della pagina (sonno profondo): si riallinea subito
@@ -327,12 +331,17 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     // sono ripartiti. Non è un'app che perde i campioni: si riaccendono subito, senza attesa e senza allungare le attese)
     const mai = w === 'f' && lastArrival < resumedAt;
     if (state === 'nativi'){
+      // una caduta dai sensori dell'app: un gradino in più sulla scala delle cadute, da capo se l'app aveva retto stabileMs
       falls++; away = true; awayClock(!hidden, t);
       if (mai || (since != null && t - since >= NATIVI.stabileMs)) passo = 0;
+      if (mai){ nextAt = kickAt = t; giro = 0; }
+      else { nextAt = kickAt = t + attesa(passo); passo++; giro = passo; }
+    } else {
+      // avvio o prova non riusciti (non è una caduta): solo la scala delle riaccensioni
+      nextAt = kickAt = mai ? t : t + attesa(giro); giro++;
     }
     listening = w === 'f' && verified; flow = null; lastNative = -Infinity;
     if (!listening) off();
-    nextAt = kickAt = mai ? t : schedule(t);
     if (wanted) run(NATIVI.ascoltoMs); else idle();
     set('browser', w);
   }
@@ -344,7 +353,7 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     try { bridge.sensoriFerma(); ok = !!bridge.sensoriAvvia() && !!clock.sync(); } catch { ok = false; }
     listening = ok; flow = null; lastNative = -Infinity;
     if (!ok) off();
-    kickAt = schedule(t);
+    kickAt = t + attesa(giro); giro++;
   }
   // verifica breve: campioni regolari da verificaMs, al ritmo giusto, con l'ultimo fresco
   // (flow: istanti degli ultimi campioni senza buchi, quanto basta a coprire verificaMs: conta solo l'ultimo tratto)
@@ -402,20 +411,21 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     }
     if (state === 'prova'){
       const v = cross.tick(t);
-      if (v?.ok){ shift = cross.lag ?? 0; verified = true; since = t; set('nativi'); }
+      if (v?.ok){ shift = cross.lag ?? 0; verified = true; since = t; giro = 0; set('nativi'); }
       else if (v) fall(v.why);
       // (B77: app muta durante la prova, a pagina visibile. Prima la prova aspettava per sempre e il telefono restava sul
       // browser senza un motivo; ora 'f', e alla scadenza i sensori dell'app si riaccendono e la prova riparte)
       else if (!hidden && t > graceUntil && t - lastArrival > NATIVI.provaFermiMs) fall('f');
     } else if (!hidden && t > graceUntil && t - lastArrival > NATIVI.fermiMs) fall('f');
   }
-  // B77 · si riparte: ritorno in primo piano, partita nuova, «Riattiva i sensori», «Attiva i sensori» di nuovo. Le attese
-  // ripartono dalla più breve e si riprova subito (ripresaMs: il tempo all'app di riaccendere i suoi sensori). Con 'g' e
-  // 'r' niente
+  // B77 · si riparte: ritorno in primo piano, partita nuova, «Riattiva i sensori», «Attiva i sensori» di nuovo. Si riprova
+  // subito (ripresaMs: il tempo all'app di riaccendere i suoi sensori) e le riaccensioni ripartono dalla più breve. La scala
+  // delle cadute NON riparte (un'app che perde i campioni di continuo tornerebbe a farlo a ogni partita): quella riparte
+  // solo quando i sensori dell'app hanno retto stabileMs. Con 'g' e 'r' niente
   function again(){
     if (!bridge || !wanted || state !== 'browser' || final()) return;
     const t = now();
-    passo = 0; nextAt = kickAt = t + NATIVI.ripresaMs; awayClock(!hidden, t);
+    giro = 0; nextAt = kickAt = t + NATIVI.ripresaMs; awayClock(!hidden, t);
     run(NATIVI.ascoltoMs);
   }
   return {
@@ -446,7 +456,7 @@ export function createNativeMotion({ bridge = null, now = () => performance.now(
     start(){
       if (!bridge) return state;
       wanted = true;
-      if (state === 'off'){ lastFed = -Infinity; passo = 0; begin(); }
+      if (state === 'off'){ lastFed = -Infinity; passo = 0; giro = 0; begin(); }
       else if (state === 'browser') again();
       return state;
     },

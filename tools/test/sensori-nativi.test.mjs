@@ -473,7 +473,7 @@ test('B77: la caduta a metà di un colpo può perderlo (l’app non ha dato i ca
   assert.ok(persi >= 1 && persi < provati, `colpi persi nel buco: ${persi} su ${provati}`);
 });
 
-test('B77: niente altalena: attese crescenti a ogni caduta (1 s … 5 min), mai «per sempre»; ripartono dopo 60 s stabili, in primo piano e con again()', () => {
+test('B77: niente altalena: attese crescenti a ogni caduta (1 s … 5 min), mai «per sempre»; partita nuova e primo piano riprovano subito ma la scala delle cadute riparte solo dopo 60 s stabili', () => {
   const A = world();
   A.nm.start(); A.run(3600);
   assert.equal(A.nm.state, 'nativi');
@@ -490,18 +490,21 @@ test('B77: niente altalena: attese crescenti a ogni caduta (1 s … 5 min), mai 
   // again() (partita nuova): l'attesa lunga in corso si chiude, si torna subito
   let t = cade(); A.run(2000); assert.equal(A.nm.state, 'browser');
   A.nm.again(); assert.ok(A.until('nativi', 1000)); assert.ok(A.T - t < 3000);
-  // dopo again() la scala è ripartita: la caduta dopo aspetta 1 s, quella dopo ancora 2 s
-  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t <= 1000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
-  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t >= 2000 && A.T - t <= 2000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
-  // 60 s sui sensori dell'app senza cadute: la scala riparte da sola
+  // … ma la scala delle cadute NON è ripartita: l'app che perde i campioni di continuo, alla caduta dopo, aspetta ancora
+  // 5 min (una caduta a partita, non sei); again() durante l'attesa fa tornare subito anche stavolta
+  t = cade(); assert.equal(A.until('nativi', 290000), false, 'la caduta dopo aspetta ancora i 5 min');
+  A.nm.again(); const dopo = A.T; assert.ok(A.until('nativi', 1000)); assert.ok(A.T - dopo <= NATIVI.ripresaMs + NATIVI.ascoltoMs + 20, `${A.T - dopo}`);
+  // 60 s sui sensori dell'app senza cadute: la scala riparte da sola (1 s, poi 2 s, poi 5 s)
   A.run(NATIVI.stabileMs + 100);
   t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t <= 1000 + NATIVI.ascoltoMs + 20, `dopo 60 s stabili: ${A.T - t}`);
-  // pagina nascosta e di nuovo in primo piano durante un'attesa lunga (la terza, 5 s): si riparte subito
-  cade(); assert.ok(A.until('nativi', 5000)); cade(); assert.ok(A.until('nativi', 5000)); cade();
-  A.run(500); assert.equal(A.nm.state, 'browser');
+  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t >= 2000 && A.T - t <= 2000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
+  // pagina nascosta e di nuovo in primo piano durante un'attesa (la terza, 5 s): si riprova subito
+  cade(); A.run(500); assert.equal(A.nm.state, 'browser');
   A.nm.hidden(); A.run(1000, { native: false, browser: false }); A.nm.visible();
   const visibile = A.T;
   assert.ok(A.until('nativi', 2000)); assert.ok(A.T - visibile <= 1000, `in primo piano: ${A.T - visibile} ms`);
+  // … e anche qui la scala resta: la caduta dopo aspetta la quarta attesa (15 s)
+  t = cade(); assert.ok(A.until('nativi', 20000)); assert.ok(A.T - t >= 15000 && A.T - t <= 15000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
 });
 
 test('B77: se i campioni non tornano da soli la pagina riaccende i sensori dell’app (sensoriFerma + sensoriAvvia) alle scadenze, mai «per sempre»', () => {
