@@ -156,15 +156,27 @@ test('B74, ordine usato dal telefono (dev ax): al cambio tra riordinati e no rip
   resets.length = 0; assert.equal(P._axesSeen(1), false); assert.deepEqual(resets, []);
   assert.equal(P._axesSeen(undefined), true, 'di nuovo senza riordino'); assert.deepEqual(diag.at(-1), { corretti: false, ruolo: 'p1' });
 });
-test('B77, ordine usato dal telefono: un telefono Android nuovo si presenta già riordinato (dev ax 1): niente da azzerare, neanche ai cfg ripetuti; si riparte solo quando l’ordine cambia davvero', async () => {
-  const w = await makeWorld({ controller: 'phone' }), P = w.ui.phone, resets = [];
+// B77 revisione: la pagina del telefono non parte più con «Corretti» da sola (il gioco del sito non manda cfg): una scheda
+// nuova dice «dev» ax 0 provvisorio (axp 1 → device.axesWait), riceve il cfg con ax 1, riordina (prima della calibrazione)
+// e dice «dev» ax 1. Il computer non deve azzerare niente per quello 0 provvisorio, né la prima volta né quando prima
+// c'era un telefono riordinato (app riavviata a metà partita: 1 → 0 provvisorio → 1 buttava via due volte l'imparato)
+test('B77, ordine usato dal telefono: un telefono Android nuovo dice 0 provvisorio e poi 1 dopo il cfg: niente da azzerare, neanche ai cfg ripetuti; si riparte solo quando l’ordine cambia davvero', async () => {
+  const w = await makeWorld({ controller: 'phone' }), P = w.ui.phone, resets = [], diag = [];
+  P.onDiag((k, d) => { if (k === 'assi') diag.push(d); });
   for (const m of ['aimModel', 'riseModel', 'faceModel', 'learner']){ const o = P[m], f = o.reset.bind(o); o.reset = (...a) => { resets.push(m); return f(...a); }; }
+  const dev = d => P._onDevice({ ua: SIM_UA.android, accSign: 1, ...d });
   assert.equal(P.axesApplied, null); assert.equal(P.axesFixed, false, 'prima del «dev» non si sa: la regola del pallonetto del B77 resta spenta');
-  assert.equal(P._axesSeen(1), false, 'primo «dev» con ax 1: niente da azzerare'); assert.equal(P.axesFixed, true);
-  for (let i = 0; i < 3; i++) assert.equal(P._axesSeen(1), false);
+  dev({ axes: 0, axesWait: true }); assert.equal(P.axesApplied, null, '0 provvisorio: non ancora visto'); assert.equal(P.axesFixed, false);
+  dev({ axes: 1 }); assert.equal(P.axesFixed, true); assert.deepEqual(resets, [], 'primo ordine vero: niente da azzerare');
+  for (let i = 0; i < 3; i++) dev({ axes: 1 });
   assert.deepEqual(resets, [], 'nessun riferimento buttato');
-  assert.equal(P._axesSeen(0), true, 'lo staff passa a «Come prima»: l’ordine cambia davvero'); assert.equal(P.axesFixed, false);
-  assert.equal(resets.length, 4);
+  // scheda nuova dello stesso telefono (app riavviata): 0 provvisorio e poi 1, come prima → niente azzerato, nessun evento «assi»
+  dev({ axes: 0, axesWait: true }); assert.equal(P.axesApplied, 1); assert.equal(P.axesFixed, true);
+  dev({ axes: 1 }); assert.deepEqual(resets, []); assert.deepEqual(diag, []);
+  // dopo l'attesa un iPhone (o «Come prima») dice 0 davvero: allora sì
+  dev({ axes: 0, axesWait: true }); dev({ axes: 0 }); assert.equal(P.axesFixed, false); assert.equal(resets.length, 4); assert.deepEqual(diag, [{ corretti: false, ruolo: 'p1' }]);
+  resets.length = 0;
+  assert.equal(P._axesSeen(1), true, 'lo staff passa a «Corretti»: l’ordine cambia davvero'); assert.equal(resets.length, 4);
 });
 
 /* ---------- 3. registro ---------- */

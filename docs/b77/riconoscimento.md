@@ -34,7 +34,7 @@ giocatore e l'altro. La regola del pallonetto non ha un interruttore suo: segue 
 | Computer → telefono (`cfg`) | `ax: 1` | `ax: 0` |
 | Telefono Android | rotazione riordinata all'ingresso | rotazione com'è |
 | iPhone, iPad | rotazione com'è | rotazione com'è |
-| Telefono → computer (`dev`) | `ax: 1` Android, `ax: 0` iPhone | `ax: 0` |
+| Telefono → computer (`dev`) | `ax: 1` Android (dopo il primo `cfg`), `ax: 0` iPhone | `ax: 0` |
 | Regola «pallonetto da gesto forte» | accesa per i telefoni con `ax: 1` | spenta |
 | Registro, riga «partita» | `stand.assi: 'corretti'`; `tel.assi` `'corretti'` o `'oggi'` | `stand.assi: 'oggi'`; `tel.assi: 'oggi'` |
 
@@ -44,16 +44,23 @@ giocatore e l'altro. La regola del pallonetto non ha un interruttore suo: segue 
 - **Pagine del telefono in cache.** Quelle del B74 leggono `ax === 1`: con 1 riordinano, con 0 no (come con il campo
   assente). Quelle di prima del B74 ignorano il campo, non riordinano e non dicono l'ordine: il computer le tratta come
   «non riordina» (regola del pallonetto spenta, `tel.assi` assente nel registro).
-- **Pagina nuova.** Una scheda che non ha mai ricevuto la scelta parte già con «Corretti» (`motion-sign.axesStart`): il
-  primo `cfg` non le fa cambiare ordine, quindi niente calibrazione rifatta e niente riferimenti buttati sul computer al
-  collegamento. Con un computer di prima che non manda `ax` torna all'ordine di prima (`axesFromCfg`).
+- **Pagina nuova** (corretto dopo la revisione). Una scheda che non ha mai ricevuto la scelta parte con **l'ordine di
+  prima** e riordina solo quando riceve un `cfg` con `ax: 1` (`motion-sign.createAxes`): «Corretti» è la scelta di base del
+  gioco NATPF, non della pagina. Il gioco del sito (`site/tennis/index.html`) non manda mai `cfg`: con quello un telefono
+  Android resta com'era. Con il gioco NATPF il `cfg` arriva appena collegati, prima che si tocchi «Attiva i sensori»:
+  l'ordine cambia a sensori spenti, senza calibrazione da rifare. Fino a quel `cfg` il `dev` del telefono porta `axp: 1`
+  (ordine provvisorio, `device.axesWait`) e il computer non lo conta (`_onDevice`): niente riferimenti buttati per lo 0
+  provvisorio, nemmeno quando prima c'era un telefono riordinato (app riavviata: 1 → 0 provvisorio → 1). Al primo `cfg`
+  il telefono rimanda sempre il `dev` definitivo. L'ultima scelta ricevuta resta nella scheda (pagina ricaricata: riparte
+  da quella). Con un computer di prima che non manda `ax` resta l'ordine di prima (`axesFromCfg`).
 - **Ricalibrazione solo quando l'ordine cambia davvero**: sul telefono `setAxes` non fa niente se l'ordine resta quello;
   sul computer `_axesSeen` butta centro della mira, salita, piatto e scambi di prova solo al passaggio 1 ↔ 0.
 - **Scelta salvata.** `readAxesMode` tiene il valore salvato. Un PC dove lo staff il 20–21/11 aveva acceso e poi rimesso
   «Come oggi» ha salvato `oggi` e resta su «Come prima» finché qualcuno non clicca (vedi «Da confermare»).
 
 File: `natpf_gyro_axes.js`, `natpf_kiosk.js`, `index.html`, `natpf_phone_racket.js` (`_cfg`, `axesFixed`),
-`site/js/tennis/motion-sign.js` (`axesStart`, `axesFromCfg`), `racchetta.js` (solo le parti `ax`), `link.js` (commento).
+`site/js/tennis/motion-sign.js` (`createAxes`, `axesStart`, `axesFromCfg`), `racchetta.js` (solo le parti `ax`), `link.js`
+(`axp` → `axesWait`).
 
 ## 2. Regola «pallonetto da gesto forte»
 

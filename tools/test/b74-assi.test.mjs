@@ -13,7 +13,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { normalizeSample, rotOrderFor, isAndroid, codeRotation, rawRotation, ROT_ORDERS, axesStart, axesFromCfg } from '../../site/js/tennis/motion-sign.js';
+import { normalizeSample, rotOrderFor, isAndroid, codeRotation, rawRotation, ROT_ORDERS, axesStart, axesFromCfg, createAxes } from '../../site/js/tennis/motion-sign.js';
 import { createFaceTracker, rotate } from '../../site/js/tennis/face-tracker.js';
 import { createSwingDetector } from '../../site/js/tennis/swing-detect.js';
 import { PROFILE_2810, WINDOWS_2810 } from './session-28-10.data.mjs';
@@ -121,24 +121,49 @@ test('B74, gesti veri del 28/10: interruttore spento → impronta B66 di sempre;
 });
 
 /* ---------- B77: «Corretti» di base, sul telefono ---------- */
-test('B77: la pagina del telefono parte con «Corretti» se non ha mai ricevuto la scelta; il cfg vale 1 = «Corretti», 0 o niente = «Come prima»', () => {
-  // scheda nuova (niente di ricordato): l'ordine corretto da subito su Android; iPhone e gli altri come sempre
-  assert.equal(axesStart(null), true); assert.equal(axesStart(undefined), true); assert.equal(axesStart(1), true);
+// B77 revisione: «Corretti» è la scelta di base del GIOCO NATPF, che la manda nel cfg. La pagina del telefono riordina solo
+// dopo un cfg con ax 1: il gioco del sito (site/tennis/index.html) non manda mai cfg e un telefono Android con quel gioco
+// deve restare con l'ordine di prima
+test('B77: la pagina del telefono parte con l’ordine di prima finché il gioco non manda ax 1; il cfg vale 1 = «Corretti», 0 o niente = «Come prima»', () => {
+  assert.equal(axesStart(null), false); assert.equal(axesStart(undefined), false); assert.equal(axesStart(1), true);
   assert.equal(axesStart(0), false, 'l’ultimo cfg ricevuto in questa scheda diceva «Come prima»: resta così fino al prossimo cfg');
-  assert.equal(rotOrderFor(axesStart(null), { ua: UA.android }), 'chrome'); assert.equal(rotOrderFor(axesStart(null), { ua: UA.app }), 'chrome');
-  assert.equal(rotOrderFor(axesStart(null), { ua: UA.iphone }), 'w3c', 'iPhone resta com’è'); assert.equal(rotOrderFor(axesStart(0), { ua: UA.android }), 'w3c');
+  assert.equal(rotOrderFor(axesStart(null), { ua: UA.android }), 'w3c'); assert.equal(rotOrderFor(axesStart(null), { ua: UA.app }), 'w3c');
+  assert.equal(rotOrderFor(axesStart(1), { ua: UA.android }), 'chrome'); assert.equal(rotOrderFor(axesStart(1), { ua: UA.iphone }), 'w3c', 'iPhone resta com’è');
   // cfg del gioco: dal B77 sempre esplicito (1 o 0); i computer di prima con «Come oggi» non mandavano niente
   assert.equal(axesFromCfg(1), true); assert.equal(axesFromCfg(0), false); assert.equal(axesFromCfg(undefined), false, 'computer di prima del B77 senza ax: l’ordine di prima');
   for (const v of [null, '1', true, 2, NaN]) assert.equal(axesFromCfg(v), false, String(v));
+});
+test('B77 revisione, codice eseguito (createAxes, quello che usa racchetta.js): scheda nuova senza cfg → ordine di prima; cfg ax 1 → riordino su Android; cfg ax 0 → ordine di prima', () => {
+  // scheda nuova, nessun cfg (il gioco del sito non lo manda mai): Android e app restano com'erano, e il «dev» lo dice
+  // provvisorio (wait: il computer non azzera niente finché il telefono non ha ricevuto la scelta)
+  for (const ua of [UA.android, UA.app, UA.iphone]){ const a = createAxes({ saved: null, device: { ua } }); assert.equal(a.order, 'w3c', ua); assert.equal(a.on, false); assert.equal(a.wait, true); }
+  // gioco NATPF con «Corretti»: il primo cfg riordina su Android (changed), si ricorda (save 1) e si dice al computer (told)
+  const a = createAxes({ saved: null, device: { ua: UA.android } });
+  assert.deepEqual(a.cfg(1), { told: true, changed: true, save: 1 }); assert.equal(a.order, 'chrome'); assert.equal(a.wait, false);
+  assert.deepEqual(a.cfg(1), { told: false, changed: false, save: 1 }, 'cfg ripetuto: niente');
+  // la rotazione passa davvero riordinata, e torna com'era con ax 0 (e con il cfg senza ax dei computer di prima)
+  const raw = { rot: [1, 2, 3], acc: [0, 0, 0], accG: [0, 9.8, 0], t: 0 };
+  assert.deepEqual(normalizeSample(raw, 1, a.order).rot, [3, 1, 2]);
+  assert.deepEqual(a.cfg(0), { told: true, changed: true, save: 0 }); assert.equal(a.order, 'w3c'); assert.deepEqual(normalizeSample(raw, 1, a.order).rot, [1, 2, 3]);
+  a.cfg(1); assert.deepEqual(a.cfg(undefined), { told: true, changed: true, save: 0 }); assert.equal(a.order, 'w3c');
+  // scheda nuova e primo cfg che NON cambia l'ordine (iPhone, o «Come prima»): si dice lo stesso al computer, una volta
+  const i = createAxes({ saved: null, device: { ua: UA.iphone } });
+  assert.deepEqual(i.cfg(1), { told: true, changed: false, save: 1 }); assert.equal(i.order, 'w3c'); assert.equal(i.wait, false);
+  const z = createAxes({ saved: null, device: { ua: UA.android } });
+  assert.deepEqual(z.cfg(0), { told: true, changed: false, save: 0 }); assert.equal(z.wait, false); assert.deepEqual(z.cfg(0), { told: false, changed: false, save: 0 });
+  // pagina ricaricata: l'ultima scelta ricevuta resta nella scheda (niente calibrazione rifatta per niente, niente attesa)
+  const r = createAxes({ saved: 1, device: { ua: UA.android } }); assert.equal(r.order, 'chrome'); assert.equal(r.wait, false);
+  assert.deepEqual(r.cfg(1), { told: false, changed: false, save: 1 });
+  const r0 = createAxes({ saved: 0, device: { ua: UA.android } }); assert.equal(r0.order, 'w3c'); assert.equal(r0.wait, false);
 });
 
 /* ---------- racchetta.js e link.js ---------- */
 test('B74 racchetta.js: cfg ax dal gioco → setAxes; riordino in feedSample con raw intatto; profilo salvato solo con lo stesso ordine; dev ax e rs grezzo con o', () => {
   const js = readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
-  // B77: «Corretti» di base anche sul telefono. Una scheda che non ha mai ricevuto niente parte con l'ordine corretto (il
-  // primo cfg del gioco, che dal B77 porta sempre ax, non fa cambiare niente); resta spenta solo se l'ultimo cfg diceva 0
-  assert.match(js, /let axesOn = axesStart\(ss\.get\('ax'\)\), rotOrder = rotOrderFor\(axesOn, AXES_DEVICE\);/);
-  assert.doesNotMatch(js, /ss\.get\('ax'\) === 1/);
+  // B77 revisione: una scheda che non ha mai ricevuto la scelta parte con l'ordine di prima e riordina al primo cfg con ax 1
+  // (createAxes di motion-sign.js, provato eseguendolo qui sopra); l'ultima scelta ricevuta resta nella scheda
+  assert.match(js, /const axes = createAxes\(\{ saved: ss\.get\('ax'\), device: AXES_DEVICE \}\);\nlet rotOrder = axes\.order;/);
+  assert.doesNotMatch(js, /axesStart\(ss\.get\('ax'\)\)/, 'non più «Corretti» senza che il gioco l’abbia detto');
   assert.match(js, /const AXES_DEVICE = \{ ua: navigator\.userAgent, platform: navigator\.userAgentData\?\.platform \|\| '' \};/);
   assert.match(js, /const k = normalizeSample\(raw, accSign\.sign, rotOrder\);/);
   assert.match(js, /sampleStats\.feed\(raw\.t, \{ rot: raw\.rot, accG: raw\.accG, interval: e\.interval \}\)/, 'misure del registro sui campioni grezzi');
@@ -147,14 +172,15 @@ test('B74 racchetta.js: cfg ax dal gioco → setAxes; riordino in feedSample con
   assert.match(js, /\(saved\.accSign \?\? 1\) === accSign\.sign && \(saved\.ro \|\| 'w3c'\) === rotOrder\)/);
   assert.match(js, /ss\.set\('profile', \{ \.\.\.p, accSign: accSign\.sign, \.\.\.\(rotOrder !== 'w3c' \? \{ ro: rotOrder \} : \{\}\) \}\)/);
   // B77: il telefono dice SEMPRE al computer l'ordine che usa (1 riordinata, 0 com'è), con tutte e due le scelte
-  assert.match(js, /nm: 1, \.\.\.\(cd \? \{ cd \} : \{\}\), ax: rotOrder === 'chrome' \? 1 : 0, \.\.\.appVersion\(\) \}\);/);
+  // (revisione: axp 1 finché la scheda non ha ricevuto la scelta, così il computer non azzera niente per lo 0 provvisorio)
+  assert.match(js, /nm: 1, \.\.\.\(cd \? \{ cd \} : \{\}\), ax: rotOrder === 'chrome' \? 1 : 0, \.\.\.\(axes\.wait \? \{ axp: 1 \} : \{\}\), \.\.\.appVersion\(\) \}\);/);
   // il cfg: 1 = «Corretti», tutto il resto «Come prima» (0 dei computer dal B77; niente = computer di prima con «Come oggi»)
-  assert.match(js, /setAxes\(axesFromCfg\(d\.ax\)\);\n      sendState\(\); paint\(\); break;/, 'nel messaggio cfg');
+  assert.match(js, /setAxes\(d\.ax\);\n      sendState\(\); paint\(\); break;/, 'nel messaggio cfg');
   // al cambio d'ordine: posa di riposo da capo e calibrazione rifatta, come al cambio del segno dei sensori
-  const i = js.indexOf('function setAxes(on){'), block = js.slice(i, js.indexOf('\n}\n', i));
+  const i = js.indexOf('function setAxes(ax){'), block = js.slice(i, js.indexOf('\n}\n', i));
   assert.ok(i > 0);
-  assert.match(block, /rotOrder = next; face\.reset\(\);\n  if \(inputMode === 'motion' && \(sensor === 'ready' \|\| sensor === 'cal'\)\)\{ ss\.del\('profile'\); needCal\(\); \}/);
-  assert.match(block, /if \(told\)\{ axesOn = want; ss\.set\('ax', want \? 1 : 0\); \}/);
+  assert.match(block, /rotOrder = axes\.order; face\.reset\(\);\n  if \(inputMode === 'motion' && \(sensor === 'ready' \|\| sensor === 'cal'\)\)\{ ss\.del\('profile'\); needCal\(\); \}/);
+  assert.match(block, /const r = axes\.cfg\(ax\);\n  if \(r\.told\) ss\.set\('ax', r\.save\);/);
 });
 
 class Emitter { constructor(){ this.h = {}; } on(k, f){ (this.h[k] ||= []).push(f); return this; } emit(k, v){ for (const f of this.h[k] || []) f(v); } }
@@ -176,6 +202,9 @@ test('B74 link.js (computer): «dev» ax → device.axes (1, 0; niente senza); r
     main.emit('data', { t: 'dev', ua: 'Telefono di prova', vr: '2026-11-20.1', as: 1, ax: 0 });
     main.emit('data', { t: 'dev', ua: 'Telefono di prova', vr: '2026-11-20.1', as: 1, ax: 'x' });
     assert.deepEqual(dev.map(d => d.axes), [undefined, 1, 0, undefined]);
+    // B77 revisione: «dev» provvisorio di una scheda che non ha ancora ricevuto la scelta (axp 1) → device.axesWait
+    main.emit('data', { t: 'dev', ua: 'Telefono di prova', vr: '2026-11-22.1', as: 1, ax: 0, axp: 1 });
+    assert.equal(dev[4].axes, 0); assert.equal(dev[4].axesWait, true); assert.ok(!('axesWait' in dev[2]));
     assert.ok(!('axes' in dev[0]), 'senza ax il «dev» è quello di prima');
     main.emit('data', { t: 'rs', q: 1, k: 10, r: [1, 2, 3], a: [0, 0, 0], g: [0, 9.8, 0] });
     main.emit('data', { t: 'rs', q: 2, k: 27, r: [1, 2, 3], a: [0, 0, 0], g: [0, 9.8, 0], o: 'c' });

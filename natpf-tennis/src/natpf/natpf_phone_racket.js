@@ -776,7 +776,7 @@ export class NatpfPhoneRacket {
     link.on('mark', d => { this._activity(); this._diag('segno', d); });
     // (B46: il segno dei sensori; B45.1: il racconto della caduta del telefono, una volta dopo il benvenuto)
     // (B74: l'ordine degli assi del giroscopio che il telefono usa, con l'interruttore «Assi del giroscopio» acceso)
-    link.on('device', d => { const prevUa = this.device?.ua ?? null; this.device = d; this._diag('dispositivo', d); this._accSignSeen(d?.accSign, { ua: d?.ua ?? null, prevUa }); this._axesSeen(d?.axes); this._onStory(d?.story); });
+    link.on('device', d => this._onDevice(d));
     // B45.1: il collegamento è caduto, con il motivo visto da questo computer (link.js, evento «drop»)
     // (B45.2: non gli eventi di un collegamento di prima, fermato da useStand)
     link.on('drop', d => { if (this.link === link) this._onDrop(d); });
@@ -1191,11 +1191,19 @@ export class NatpfPhoneRacket {
   }
   // B74: ordine degli assi del giroscopio che il telefono usa davvero (messaggio «dev» ax, natpf_gyro_axes.js): 1 rotazione
   // riordinata (Android con «Corretti»), 0 lasciata com'era (iPhone, o «Come prima»), senza = pagina del telefono di prima
-  // (quelle del B74 lo dicevano solo con «Corretti»; dal B77 sempre, e una pagina nuova su Android parte già riordinata:
-  // il primo «dev» dice 1 e non c'è niente da azzerare).
+  // (quelle del B74 lo dicevano solo con «Corretti»; dal B77 sempre; una scheda nuova su Android dice 0 provvisorio, che
+  // _onDevice salta, e 1 dopo il primo cfg: non c'è niente da azzerare).
   // Quando cambia tra riordinata e no, la cima, la salita e il piatto imparati con l'altro ordine non valgono più e ripartono,
   // con quello che si era imparato dagli scambi di prova (come al cambio del segno); il telefono, se era calibrato, rifà la
   // calibrazione da sé. true se è cambiato
+  // «dev» del telefono. (Revisione del B77: axesWait = scheda del telefono che non ha ancora ricevuto il cfg; il suo ordine
+  // degli assi è provvisorio, quello vero arriva con il «dev» dopo il cfg: fino ad allora non si tocca niente)
+  _onDevice(d){
+    const prevUa = this.device?.ua ?? null; this.device = d; this._diag('dispositivo', d);
+    this._accSignSeen(d?.accSign, { ua: d?.ua ?? null, prevUa });
+    if (!d?.axesWait) this._axesSeen(d?.axes);
+    this._onStory(d?.story);
+  }
   _axesSeen(ax){
     const v = ax === 1 ? 1 : 0, prev = this.axesApplied;
     this.axesApplied = v;

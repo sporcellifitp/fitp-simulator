@@ -51,17 +51,36 @@ export function createAccSign({ prior = 1 } = {}){
 // restano nell'ordine del sensore.
 export const ROT_ORDERS = Object.freeze(['w3c', 'chrome']);
 // B77 · la scelta sul telefono. axesStart: quella con cui parte la pagina, cioè l'ultima ricevuta dal gioco in questa scheda
-// (1 o 0, ricordata: pagina ricaricata, niente calibrazione rifatta per niente); mai ricevuta = «Corretti», la scelta di
-// base (il primo cfg del gioco di oggi non fa allora cambiare ordine a nessuno). axesFromCfg: quella scritta nel cfg del
-// gioco: 1 = «Corretti»; 0 (computer dal B77 con «Come prima») e niente (computer di prima del B77 con «Come oggi», o di
-// prima del B74) = l'ordine di prima
-export const axesStart = saved => saved !== 0;
+// (1 o 0, ricordata: pagina ricaricata, niente calibrazione rifatta per niente); mai ricevuta = l'ordine di prima.
+// «Corretti» è la scelta di base del GIOCO NATPF, che la manda nel cfg: la pagina da sola non riordina (revisione del B77:
+// il gioco del sito, site/tennis/index.html, non manda mai cfg e un telefono Android con quel gioco restava con gli assi
+// riordinati senza che nessuno l'avesse deciso). axesFromCfg: quella scritta nel cfg del gioco: 1 = «Corretti»; 0
+// (computer dal B77 con «Come prima») e niente (computer di prima del B77 con «Come oggi», o di prima del B74) = l'ordine
+// di prima
+export const axesStart = saved => saved === 1;
 export const axesFromCfg = ax => ax === 1;
 // telefono Android (anche l'app NATPF Racchetta, che è un WebView di Android): dal nome del browser o, dove c'è, dalla
 // piattaforma dichiarata (Chrome con «Sito desktop» toglie «Android» dal nome)
 export const isAndroid = ({ ua = '', platform = '' } = {}) => /Android/i.test(String(ua || '')) || /^Android$/i.test(String(platform || ''));
 // ordine della rotazione di questo telefono: 'chrome' (da riordinare) solo con l'interruttore acceso su Android
 export const rotOrderFor = (on, device = {}) => (on && isAndroid(device) ? 'chrome' : 'w3c');
+// La scelta nella pagina del telefono (racchetta.js), in una funzione che si prova eseguendola. saved: ss 'ax' della scheda
+// (1, 0 o niente). order: l'ordine in uso. wait: la scheda non ha ancora ricevuto nessun cfg: l'ordine è quello di prima ma
+// provvisorio, e il «dev» lo dice al computer (axp 1), che così non azzera i riferimenti per uno 0 che un attimo dopo, al
+// primo cfg, diventa 1. cfg(ax): il cfg del gioco → { told: da ricordare nella scheda e da dire al computer (scelta nuova, o
+// la prima ricevuta: il «dev» definitivo va mandato anche se l'ordine non cambia), changed: l'ordine della rotazione è
+// cambiato (Android: posa di riposo e calibrazione da rifare), save: il valore da ricordare }
+export function createAxes({ saved = null, device = {} } = {}){
+  let known = saved === 1 || saved === 0, on = axesStart(saved), order = rotOrderFor(on, device);
+  return {
+    get on(){ return on; }, get order(){ return order; }, get wait(){ return !known; },
+    cfg(ax){
+      const want = axesFromCfg(ax), next = rotOrderFor(want, device), told = !known || want !== on, changed = next !== order;
+      known = true; on = want; order = next;
+      return { told, changed, save: want ? 1 : 0 };
+    }
+  };
+}
 // rotazione nell'ordine del codice [α(z), β(x), γ(y)] da quella del sensore; rawRotation è l'inversa
 export const codeRotation = (rot, order = 'w3c') => (order === 'chrome' && Array.isArray(rot) && rot.length >= 3 ? [rot[2], rot[0], rot[1]] : rot);
 export const rawRotation = (rot, order = 'w3c') => (order === 'chrome' && Array.isArray(rot) && rot.length >= 3 ? [rot[1], rot[2], rot[0]] : rot);
