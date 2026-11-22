@@ -34,11 +34,11 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (21/11):** l'utente prova allo stand «Assi del giroscopio: Corretti · prova» e «Direzione dei
-colpi: Nuova» con la 2026-11-20.2 (Worker del registro al formato 5, controllato). Pronto il confronto nel riassunto del
-registro (B75 preparazione, `docs/b75/confronto-registro.md`). Appena arriva il registro della giornata: riassunto,
-sezione di confronto, proposta di ritaratura di tipi di colpo e verso con «Corretti» (B75) e decisione sull'accensione;
-B36 dopo. Se il lavoro si ferma: `docs/TRACCIA_PASSI.md` sezione 21/11.
+**Prossima azione esatta (22/11):** analisi dei registri del 20–21/11 fatta (B75, sintesi in `docs/TRACCIA_PASSI.md`); decisioni
+dell'utente: «Corretti» di base, regola del pallonetto forte e registro formato 6, «Nuova» accesa allo stand con la tappa
+B36.3, sensori dell'app che tornano. In corso due workflow: **B76** (`wf_2a870b0c-4ad`, app 1.0.6 «Nuovo abbinamento») e
+**B77** (`wf_1973b23a-953`, rami `b77-*` → `b77-int` nel checkout principale: non toccarlo mentre lavora l'unione). Poi:
+unire B76 e B77 in `natpf-simulator`, documenti vivi, versione nuova, push, APK 1.0.6, Worker formato 6 da far ricaricare.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

@@ -259,9 +259,23 @@ il registro della giornata arriva stasera o domattina.
       lato dal gesto 63% → 83%, verso grezzo −1/0/+1 58·17·25 → 47·7·46, calibrazione ok+full 64% → 76%, colpi a vuoto
       13,6 → 9,2 ogni 100, cima metà entro ±63° → ±48°; tipi spostati (topspin 40 → 55%, piatto 7 → 16%, tagliati 25 → 13%,
       pallonetti 14 → 7%); «Nuova»: palla dalla parte della cima 98%, E1 0,76 (obiettivo 0,80), peso del tempo 73% → 40%.
-- [~] Workflow `wf_2a70e136-b85` (B75 analisi): riconoscimento con intervalli di confidenza, tipi di colpo e proposta di
-      ritaratura (solo «Corretti»), direzione «Nuova», salute dello stand; sintesi e verifica avversaria. Poi domande a scelta
-      all'utente: «Corretti» di base, ritaratura, «Nuova».
+- [x] Workflow `wf_2a70e136-b85` (B75 analisi, 22/11; rapporti nello scratchpad `b75an/`, mai nel repository): «Corretti»
+      cambia la lettura del verso in modo **certo** (verso incerto 34,4% → 12,5%, −21,9 punti [−24,2; −19,6]; squilibrio
+      verso il rovescio −19,7 → −5,5; lato dal gesto 63 → 83%; uguale sul P2 con lo stesso telefono nei due giorni); per chi
+      gioca il guadagno è piccolo (parte opposta su tutti i colpi 32,1 → 28,8%, non dimostrato); colpi a vuoto e calibrazione
+      giocando migliori (probabile); tipi di colpo di prima in gran parte rumore, resta «pallonetto da gesto forte».
+      «Nuova»: punti fuori 31 → 19%, scambi +24%, vincenti e super in più, abbandoni uguali; campo chiuso (palle oltre 2,5 m
+      54 → 27%), partite +8%. Stand: sensori dell'app persi per 118 partite il 21/11 (difetto di `sensori-nativi.js`: il
+      ritorno al browser per «f» è definitivo), riavvio delle 18:40 con un Android 10 senza app e finestra 905×681, caduta dei
+      due telefoni 22:02–22:35, telefono del P2 al 6%, Razzo troppo facile. Sei affermazioni chiave verificate da scettici
+      indipendenti: tutte confermate.
+- [x] Decisioni dell'utente (22/11, domande a scelta): **«Corretti» di base subito**; **ritocco piccolo + dati** (regola
+      «pallonetto da gesto forte» solo con «Corretti», registro formato 6 con la forma dei colpi e i campi della direzione,
+      riassunto con le righe nuove); **«Nuova» accesa allo stand + tappa B36.3** (cima non credibile → tempo pieno come
+      «Classica»); **sensori dell'app che tornano**. Non scelti ora: Razzo, guida dello staff, ritardo lg di base.
+- [~] Workflow `wf_1973b23a-953` (B77): rami `b77-riconoscimento`, `b77-direzione`, `b77-sensori` → `b77-int` (checkout
+      principale), revisione, prove. Poi unione con il B76 (app 1.0.6), versione nuova, push, Worker formato 6 da ricaricare.
+      **Ripresa**: `git branch --list 'b77-*'`, `resumeFromRunId: 'wf_1973b23a-953'`.
 
 ## 22/11 · B76 «Nuovo abbinamento» nell'app NATPF Racchetta (richiesta dell'utente)
 

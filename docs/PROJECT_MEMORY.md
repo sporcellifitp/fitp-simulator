@@ -1810,3 +1810,17 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
 - **Registro formato 5**: campo `assi` nella riga «partita» (stand e telefoni). Il Worker va ricaricato.
 - Il telefono simulato dei test emette l'ordine W3C: con l'ordine di Chrome e il codice di oggi perderebbe tutti i pallonetti
   e metà dei tagliati; con la correzione è identico ai test di sempre.
+
+## B75 · Registri del 20–21/11 e decisioni dell'utente del 22/11
+
+- «Assi del giroscopio: Corretti» **di base** (decisione del 22/11): sui registri veri la lettura del verso migliora in modo
+  certo (verso incerto 34% → 12%, squilibrio verso il rovescio sparito, lato dal gesto 63% → 83%); con «Corretti» la
+  confidenza del verso (vc) satura vicino a 1 e non separa più i colpi giusti da quelli sbagliati: non usarla da sola.
+- Attenzione al ragionamento circolare: alzare la soglia della confidenza del verso fa prendere più spesso il lato dalla
+  palla, e la «parte opposta alla palla» si abbassa per costruzione.
+- Con «Corretti» resta un difetto: un gesto forte che sale può essere letto pallonetto; regola «pallonetto da gesto forte»
+  (B77) solo con «Corretti». Le altre soglie dei tipi si ritarano solo con la forma dei colpi nel registro (formato 6).
+- Direzione «Nuova»: meno fuori e scambi più lunghi ma campo chiuso quando la cima non è credibile (48% dei colpi): tappa
+  B36.3 = in quei colpi il tempo pieno come «Classica». Il cancello B36.0 (al più 5% dei colpi oltre 45°) è lontano (52,7%):
+  prima della B36.5 si torna dall'utente.
+- `sensori-nativi.js`: il passaggio al browser non deve essere definitivo (21/11: 118 partite sui sensori del browser).

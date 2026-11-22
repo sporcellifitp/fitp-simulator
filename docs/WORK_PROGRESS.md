@@ -494,3 +494,9 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: gioco **1978/1978**, sito **328/328**; riassunto sui registri veri del 18–19/11: un solo gruppo «oggi · classica»
   (325 partite, 5.618 colpi), nessun errore; due revisori indipendenti hanno rifatto i numeri con script propri.
 - Non verificato: nessun registro vero con «Corretti» o «Nuova» ancora.
+
+## B75 · Analisi dei registri del 20–21/11 (22/11/2026) · [x] (solo lettura)
+- Workflow `wf_2a70e136-b85`: quattro analisi (riconoscimento con bootstrap per partita e sottoinsiemi; tipi di colpo con i
+  gesti veri del 28–29/10 rigiocati nei due ordini; direzione «Nuova»; salute dello stand), sintesi, sei verifiche
+  avversarie (tutte confermate). Rapporti e script nello scratchpad (`b75an/`), dati dei visitatori mai nel repository.
+- Numeri principali in `docs/TRACCIA_PASSI.md` (sezione 21/11) e decisioni in PROJECT_MEMORY (B75).
