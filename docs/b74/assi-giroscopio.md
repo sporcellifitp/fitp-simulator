@@ -1,5 +1,11 @@
 # B74 · «Assi del giroscopio: Come oggi · Corretti (prova)» (20/11/2026)
 
+> **Dal B77 (22/11/2026) di base «Corretti».** Decisione dell'utente dopo i registri veri del 20 e 21/11. La voce del
+> pannello dello stand è ora «Corretti» (di base) · «Come prima» (quella che qui si chiama «Come oggi»; il valore salvato e
+> scritto nel registro resta `oggi`); il computer manda sempre `ax` nel cfg (1 o 0), il telefono dice sempre il suo ordine,
+> il registro (formato 6) scrive sempre `stand.assi`. Questo documento resta com'era il 20/11: quello che è cambiato è in
+> `docs/b77/riconoscimento.md`.
+
 Prodotto: **FIERA**. Decisione dell'utente del 20/11: «Verifica e correzione spenta». La verifica è in
 `docs/b74/verifica-assi.md` (confermata per Android). Questo documento è **la correzione**: un interruttore dello staff,
 **spento di base**, che corregge l'ordine degli assi del giroscopio solo sui telefoni Android. Da provare sul telefono vero

@@ -265,7 +265,10 @@ test('B75: Worker non ricaricato: avviso chiaro, partite nei gruppi «non noti»
   W.fine();
   const t2 = confronto(rapporto(W, L0)).testo.join('\n');
   assert.ok(!t2.includes('ATTENZIONE'));
-  assert.match(t2, /Nessuna partita con «Corretti»: o la voce dello stand era spenta, o il Worker è fermo al formato 4 \(lascia displayLagMs e toglie solo `assi`: il riassunto non può accorgersene\)\. Prima della prova controllare che la pagina del Worker dica «Formato delle righe: 5»\./);
+  // (B77: il dubbio resta solo per le righe del formato 5, dove «oggi» era sottinteso; la pagina del Worker da vedere dice
+  // il formato di adesso, non più un «5» fisso. Con le righe del formato 6 si vede: registro-b77.test.mjs)
+  assert.match(t2, /Nessuna partita con «Corretti» tra quelle del formato 5: o la voce dello stand era su «Come oggi», o il Worker era fermo al formato 4 \(lascia displayLagMs e toglie solo `assi`: con le righe del formato 5 il riassunto non può accorgersene; dal formato 6 la scelta è sempre scritta e si vede\)\./);
+  assert.ok(t2.includes(`La pagina del Worker deve dire «Formato delle righe: ${REGISTRO.versione}».`), t2);
 });
 
 /* ---------- revisione del B75 (docs/b75/confronto-registro.md, «Revisione»): rilievi B75-N1 e U1–U6 ---------- */

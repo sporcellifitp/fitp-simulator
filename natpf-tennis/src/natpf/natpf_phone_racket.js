@@ -291,7 +291,9 @@ function writeSpecials(v, key = SPECIALS_KEY){ try { localStorage.setItem(key, J
 // aimFull: gradi della mira piena (sensibilità della mira, AIM_FULL); null = la base (17°). Torna in natpf.aimFull con
 // l'intenzione, per la diagnostica
 // anticipation (s, B56): anticipo medio dei visitatori da togliere (modalità fiera): il gesto vale come fatto così più tardi
-export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaseline = 0, headBaseline = 0, faceCenter = null, aimModel = null, personal = null, own = null, now = null, prep = null, prepCapable = false, ballHigh = false, anticipation = 0, displayLag = 0, ref = null, rawRef = null, riseRef = null, aimFull = null } = {}){
+// axesFixed (B77): il telefono riordina gli assi del giroscopio (Android con «Corretti»): regola «pallonetto da gesto forte»
+// di natpf_stroke_intent.classifyStroke; false (di base) = la lettura di prima
+export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaseline = 0, headBaseline = 0, faceCenter = null, aimModel = null, personal = null, own = null, now = null, prep = null, prepCapable = false, ballHigh = false, anticipation = 0, displayLag = 0, ref = null, rawRef = null, riseRef = null, aimFull = null, axesFixed = false } = {}){
   const flat = !!s.face && Number.isFinite(s.face.yaw) && (s.grip === 'flat' || grip === 'flat');
   if (flat) return faceSwingToEngine(s, { hand });
   const dirX = Math.max(-1, Math.min(1, gestureAim(s)));
@@ -316,7 +318,7 @@ export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaselin
   const heading = aimModel && Number.isFinite(s.heading) ? aimModel.aim(s.dir || 0, s.heading) : null;
   // telefoni con la forma del colpo (stroke-shape.js): intenzione dalla forma (natpf_stroke_intent.js), deterministica;
   // il motore aggiunge tempo ed esecuzione all'impatto (natpf_stroke_outcome.js). Senza forma, la tabella di prima.
-  const intent = chosen ? null : strokeIntent(s, { ref, rawRef, ballHigh, headingDev: heading?.dev ?? null, riseRef, personal: own, aimFull });
+  const intent = chosen ? null : strokeIntent(s, { ref, rawRef, ballHigh, headingDev: heading?.dev ?? null, riseRef, personal: own, aimFull, axesFixed });
   const cls = chosen ? { shot: chosen, why: ['scelto sul telefono'] } : intent ? { shot: intent.shot, conf: intent.conf, why: intent.why } : classifyPhoneShot({ dir: s.dir || 0, vert: s.vert || null, lift, liftBaseline, head, headBaseline, personal, facePitch: face ? face.pitch : null, power, speed: Number.isFinite(s.speed) ? s.speed : null, ballHigh });
   const shot = cls.shot;
   const faceAim = heading ? heading.aim : face ? face.aim : null, faceUnreliable = heading ? heading.aim == null : !!face && !Number.isFinite(face.aim);
@@ -591,8 +593,8 @@ export class NatpfPhoneRacket {
     // in cui è arrivato; segno del rilevatore del telefono (swing-detect.js, absSign: dal colpo o dal messaggio «sgn»)
     this.accSign = null; this.accSignJoins = null; this.phoneSign = 1;
     // B74: ordine degli assi del giroscopio usato dal telefono (1 riordinati, 0 no, null non ancora visto: _axesSeen) e
-    // interruttore mandato nell'ultimo cfg (cfgAx)
-    this.axesApplied = null; this.cfgAx = false;
+    // scelta mandata nell'ultimo cfg (cfgAx: true «Corretti», false «Come prima», null nessun cfg ancora)
+    this.axesApplied = null; this.cfgAx = null;
     // B46 (revisione, punto 6): telefono (ua) e abbinamento (pairs) del segno visto per ultimo: un telefono diverso tra due
     // visitatori è un «telefono nuovo», non una «pagina» ricaricata
     this.accSignUa = null; this.accSignPairs = null;
@@ -841,10 +843,15 @@ export class NatpfPhoneRacket {
   // TRIAL_SIGN.detector voti contrari concordi (prima 4 voti in tutto: il 18-19/11 74 cambi in partita con lo stesso telefono)
   get signNeed(){ return this.engine.natpfUi?.fiera?.on ? TRIAL_SIGN.detector : 0; }
   // lg (B72): la lingua di chi tiene il telefono, solo quando il gioco la conosce (le pagine di prima ignorano il campo)
-  // ax (B74): 1 con l'interruttore dello staff «Assi del giroscopio: Corretti (prova)», natpf_gyro_axes.js; con «Come oggi»
-  // niente (cfg identico a prima). Il telefono Android riordina la rotazione; le pagine di prima ignorano il campo
+  // ax (B74; B77: sempre, esplicito): 1 con la voce dello staff «Assi del giroscopio: Corretti» (di base dal B77,
+  // natpf_gyro_axes.js), 0 con «Come prima». Il telefono Android con 1 riordina la rotazione, con 0 torna all'ordine di
+  // prima (anche se aveva ricevuto 1); le pagine del telefono del B74 leggono «ax === 1», quelle di prima ignorano il campo
   get axesWanted(){ return axesOn(); }
-  _cfg(){ const sn = this.signNeed, ax = this.axesWanted; this.cfgSn = sn; this.cfgAx = ax; return { t: 'cfg', prep: 1, mo: 1, hand: this.hand, ...(this.diagStream ? { diag: 1 } : {}), ...(this.tutWait ? { tut: 1, tv: 2 } : {}), ...(this.atNet ? { net: 1 } : {}), ...(sn ? { sn } : {}), ...(this.lang ? { lg: this.lang } : {}), ...(ax ? { ax: 1 } : {}) }; }
+  // il telefono collegato riordina davvero la rotazione (messaggio «dev» ax 1: Android con «Corretti»): solo allora vale
+  // la regola «pallonetto da gesto forte» (B77, natpf_stroke_intent.classifyStroke). false finché il telefono non lo dice
+  // (pagine di prima del B74), con «Come prima» e sugli iPhone
+  get axesFixed(){ return this.axesApplied === 1; }
+  _cfg(){ const sn = this.signNeed, ax = this.axesWanted; this.cfgSn = sn; this.cfgAx = ax; return { t: 'cfg', prep: 1, mo: 1, hand: this.hand, ...(this.diagStream ? { diag: 1 } : {}), ...(this.tutWait ? { tut: 1, tv: 2 } : {}), ...(this.atNet ? { net: 1 } : {}), ...(sn ? { sn } : {}), ...(this.lang ? { lg: this.lang } : {}), ax: ax ? 1 : 0 }; }
   // a rete: entro NET_Z.in m dalla rete nello scambio; si esce oltre NET_Z.out (isteresi: niente cfg a ogni passo sul confine).
   // Manda cfg al telefono quando cambia; true se è cambiato
   setNet(v){
@@ -1083,7 +1090,7 @@ export class NatpfPhoneRacket {
     const riseRef = habitualRise(this.profile, s.dir, this.riseModel);
     // pallonetto e palla corta come li fa chi gioca (esercizi del riscaldamento), rispetto al proprio colpo normale
     const own = ownShapes(this.ownShape, { rise: riseRef, forehandRise: this.profileRise(this.hand === 'left' ? -1 : 1), normal: this.shapeModel.value });
-    const ev = { ...natpfSwingToEngine(s, { hand: this.hand, grip: this.grip, liftBaseline: this.liftModel.value, headBaseline: this.headModel.value, personal: this.personal, own, faceCenter: this.faceModel.center(s.dir), aimModel: this.aimModel, now: performance.now()/1000, displayLag: this.displayLagMs/1000, anticipation: anticipationFor(this.engine), prep: this.lastPrep, prepCapable: !!this.state.prep, ballHigh: ballIsHigh(this.engine, this.role), ref, rawRef, riseRef, aimFull: aimFullNow() }), role: this.role };
+    const ev = { ...natpfSwingToEngine(s, { hand: this.hand, grip: this.grip, liftBaseline: this.liftModel.value, headBaseline: this.headModel.value, personal: this.personal, own, faceCenter: this.faceModel.center(s.dir), aimModel: this.aimModel, now: performance.now()/1000, displayLag: this.displayLagMs/1000, anticipation: anticipationFor(this.engine), prep: this.lastPrep, prepCapable: !!this.state.prep, ballHigh: ballIsHigh(this.engine, this.role), ref, rawRef, riseRef, aimFull: aimFullNow(), axesFixed: this.axesFixed }), role: this.role };
     // numero del colpo del telefono: la diagnostica lega così il gesto (tel.colpo) al suo esito nel motore (colpo.gioco)
     ev.natpf.seq = Number.isFinite(s.seq) ? s.seq : null;
     // colpo tipico di chi gioca, prima di questo colpo: il motore decide così se il gesto è debole (natpf_impact.WEAK)
@@ -1183,7 +1190,9 @@ export class NatpfPhoneRacket {
     return true;
   }
   // B74: ordine degli assi del giroscopio che il telefono usa davvero (messaggio «dev» ax, natpf_gyro_axes.js): 1 rotazione
-  // riordinata (Android con «Corretti»), 0 lasciata com'era (iPhone con «Corretti»), senza = «Come oggi» o pagina di prima.
+  // riordinata (Android con «Corretti»), 0 lasciata com'era (iPhone, o «Come prima»), senza = pagina del telefono di prima
+  // (quelle del B74 lo dicevano solo con «Corretti»; dal B77 sempre, e una pagina nuova su Android parte già riordinata:
+  // il primo «dev» dice 1 e non c'è niente da azzerare).
   // Quando cambia tra riordinata e no, la cima, la salita e il piatto imparati con l'altro ordine non valgono più e ripartono,
   // con quello che si era imparato dagli scambi di prova (come al cambio del segno); il telefono, se era calibrato, rifà la
   // calibrazione da sé. true se è cambiato
@@ -1432,7 +1441,8 @@ export class NatpfPhoneRacket {
     // B71: modalità fiera accesa o spenta con il telefono già collegato: il segno di fiera va al telefono (cfg sn)
     if (this.connected && this.gripSent && this.signNeed !== (this.cfgSn ?? 0)) this.link.send(this._cfg());
     // B74: «Assi del giroscopio» cambiato nel pannello dello stand con il telefono già collegato: va al telefono (cfg ax)
-    else if (this.connected && this.gripSent && this.axesWanted !== (this.cfgAx ?? false)) this.link.send(this._cfg());
+    // (B77: cfgAx null = nessun cfg ancora mandato a questo collegamento: lo manda _sendGrip)
+    else if (this.connected && this.gripSent && this.cfgAx != null && this.axesWanted !== this.cfgAx) this.link.send(this._cfg());
     if (!this.connected) this.lastPhase = null;
     this._syncPhoneState();
   }

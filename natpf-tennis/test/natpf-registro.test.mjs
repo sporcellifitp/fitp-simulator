@@ -245,11 +245,12 @@ function mondo({ storage = storageFinto(), coda = codaMemoria(), invio = null, s
     startNewMatch(){ this.autoPlayMode = false; this.phase = 'SERVE'; Object.assign(this.score, { playerPoints: 0, opponentPoints: 0, playerGames: 0, opponentGames: 0, server: 'player' }); },
     _startServeToss(){ this.phase = 'SERVE_TOSS'; },
     _executeServeHit(actor){ if (this.noGesto && this.ball.inPlay) return; if (!this.noGesto) this.natpfLastServe = { kind: 'piatto', q: .8, tau: .02, kmh: 142, grade: 'Perfetto • 142 km/h' }; this.ball.inPlay = true; this.ball.rallyStrokeCount = 1; this.ball.lastHitter = actor === this.player ? 'player' : 'opponent'; this.phase = 'RALLY'; },
-    // (B36.0: face, derived, t, rule facoltativi: piatto e intenzione ricostruita, tempo in finestre, regola dell'esito;
+    // (B36.0: face, derived, t, rule facoltativi: piatto e intenzione ricostruita, tempo in finestre, regola dell'esito; B77:
+    // int = altri campi dell'intenzione (typePower, riseRef, why…), esito = altri campi dell'esito (cred);
     // la palla appena colpita non ha ancora rimbalzato)
     _natpfRacketShot(e){ this.ball.rallyStrokeCount++; this.ball.lastHitter = e.who === 'p2' ? 'opponent' : 'player'; this.ball.bounceCountOnCurrentSide = 0;
-      this.natpfLastRacket = { who: e.who || 'player', intent: { shot: e.intento || e.shot || 'forehand', power: e.power ?? .6, typePower: e.power ?? .6, ...(e.face != null ? { face: e.face } : {}), ...(e.derived ? { derived: true } : {}), ...(e.conf != null ? { conf: e.conf } : {}) },
-        out: { shot: e.shot || 'forehand', grade: e.grade || 'Perfetto', aim: .2, failed: !!e.failed, netFault: !!e.net, ...(e.t != null ? { t: e.t } : {}), ...(e.rule ? { rule: e.rule } : {}) },
+      this.natpfLastRacket = { who: e.who || 'player', intent: { shot: e.intento || e.shot || 'forehand', power: e.power ?? .6, typePower: e.power ?? .6, ...(e.face != null ? { face: e.face } : {}), ...(e.derived ? { derived: true } : {}), ...(e.conf != null ? { conf: e.conf } : {}), ...(e.int || {}) },
+        out: { shot: e.shot || 'forehand', grade: e.grade || 'Perfetto', aim: .2, failed: !!e.failed, netFault: !!e.net, ...(e.t != null ? { t: e.t } : {}), ...(e.rule ? { rule: e.rule } : {}), ...(e.esito || {}) },
         timing: e.tau ?? .01, source: 'phone', ...(e.contact != null ? { contact: e.contact } : {}), ...(e.super ? { super: e.super } : { superWhy: ['palla troppo bassa'] }) };
       return { E: 1.5, N: -8.2 }; },
     // B36.0: anello del rimbalzo (il motore vero lo chiama a ogni rimbalzo, prima di contarlo)
@@ -329,7 +330,8 @@ test('registro, registratore: stesso schermo (fasce, aiuto, nomi mai scritti), p
   const [partita] = di('partita'), [fine] = di('partita.fine');
   assert.equal(partita.modo, 'stesso-schermo'); assert.deepEqual(partita.fasce, ['bambino', 'adulto']); assert.equal(partita.aiuto, 'g');
   assert.equal(partita.nomeInserito, true); assert.equal(partita.nomeInserito2, false, '«Player 2» non è un nome scritto');
-  assert.deepEqual(partita.stand, { chiosco: true, caldo: false, lancioAuto: true, campoAperto: false, ...(partita.stand.fiera != null ? { fiera: partita.stand.fiera } : {}), ...(partita.stand.mira != null ? { mira: partita.stand.mira } : {}) });
+  // (B77, formato 6: la scelta degli assi del giroscopio è sempre scritta; senza niente di salvato «corretti», la scelta di base)
+  assert.deepEqual(partita.stand, { chiosco: true, caldo: false, lancioAuto: true, campoAperto: false, assi: 'corretti', ...(partita.stand.fiera != null ? { fiera: partita.stand.fiera } : {}), ...(partita.stand.mira != null ? { mira: partita.stand.mira } : {}) });
   assert.ok(di('colpo').some(c => c.chi === 'a'), 'i colpi del secondo giocatore');
   assert.deepEqual(di('servizio').filter(r => r.fonte).map(r => [r.chi, r.fonte, r.voto]), [['a', 'senza gesto', undefined]], 'servizio senza gesto: uno solo, del Player 2');
   assert.equal(fine.esito, 'abbandonata'); assert.equal(fine.dove, 'a metà partita'); assert.equal(fine.come, 'menu'); assert.equal(fine.punti, 3); assert.equal(fine.errori, 14);
@@ -567,7 +569,7 @@ test('registro, B36.0: la riga del colpo aspetta il primo rimbalzo vero (rx, rz,
   E.ball.lastHitter = 'opponent'; M.avanti(800); E._awardPoint('player', 'Nice Shot!');
   await R.blocco();
   const rows = await tutte(M.coda), colpi = rows.filter(r => r.k === 'colpo'), [partita] = rows.filter(r => r.k === 'partita'), [avvio] = rows.filter(r => r.k === 'avvio');
-  assert.equal(avvio.v, 5, 'formato delle righe 5: con i campi della direzione, le misure del B66, i campi del B71 e gli assi del B74'); assert.equal(partita.dir, 'classica');
+  assert.equal(avvio.v, 6, 'formato delle righe 6: con i campi della direzione, le misure del B66, i campi del B71, gli assi del B74 e, dal B77, gli assi sempre scritti e la forma dei colpi'); assert.equal(partita.dir, 'classica');
   const v = c => [c.pf, c.dv, c.tu, c.rx, c.rz, c.fu, c.nr];
   assert.deepEqual(colpi.map(v), [
     [.42, 8.9, -.38, 1.41, -8.62, undefined, undefined],
@@ -811,4 +813,49 @@ test('registro, B71 revisione: la riga «partita» dice la modalità fiera (stan
     assert.deepEqual(F.controllaRiga(p, { nomi: M.nomi }), [], tag);
     const W = await import('../cloudflare/registro-worker.js'); assert.deepEqual(W.pulisci(p), p, `${tag}: anche il Worker (modo è un campo di sempre)`);
   }
+});
+
+/* ---------- B77: forma del colpo e credibilità della cima (formato 6, docs/b77/riconoscimento.md §3) ---------- */
+// La riga «colpo» del telefono porta, compatti: sh la forma [piano, salita, rotazione sul manico, inclinazione del manico,
+// velocità della testa, della mano], rr la salita abituale usata, tp la forza per il tipo, pk il picco °/s (quello vero se
+// c'è), an l'ampiezza in gradi, vt il gesto verticale (u, d, v), pp 1 = tipo dal proprio gesto degli esercizi, cr la
+// credibilità della cima (esito.cred: lo aggiunge la tappa B36.3 della direzione «Nuova»; qui con un esito finto)
+test('registro, B77 (formato 6): la riga del colpo del telefono porta la forma (sh), gli ingressi del tipo (rr, tp, pk, an, vt, pp) e la credibilità della cima (cr)', async () => {
+  const M = mondo(), { E, ui, R } = M, ph = E.natpfPhone;
+  Object.assign(ph, { link: { ...ph.link, stats: () => ({ clockOk: true }) } });
+  ui.lobby.visible = false; E.startNewMatch(); E.ball.inPlay = true;
+  let seq = 0;
+  const colpo = (s, e = {}) => { M.avanti(900); seq++; const now = R.now(); ph._sw({ natpf: {} }, { seq, at: (now - 55)/1000, receivedAt: now/1000, path: 'fast', margin: 1.2, ...s }); M.avanti(8); E._natpfRacketShot({ shot: 'TOPSPIN', ...e, natpf: { seq } }); };
+  // 1: forma intera, salita abituale, gesto verticale, picco vero, credibilità della cima
+  colpo({ peak: 987.4, rawPeak: 1153.2, angle: 156, vert: 'up', shape: { plane: .4264, rise: -.6781, roll: -.0094, tilt: .3812, head: 13.43, hand: 4.97 } },
+    { shot: 'SLICE', power: .731, int: { typePower: .7349, riseRef: -.228, why: ["dall'alto in basso (-0.68, abituale -0.23)"] }, esito: { cred: .8472 } });
+  // 2: senza salita abituale né gesto verticale né picco vero; tipo dal proprio pallonetto degli esercizi
+  colpo({ peak: 520, angle: 80.6, shape: { plane: -.2, rise: .95, roll: 0, tilt: .5, head: 5.04, hand: 2 } },
+    { shot: 'LOB', power: .4, int: { typePower: .25, riseRef: null, byShape: true, why: ['come il tuo pallonetto', 'distanza 0.4 (dal colpo normale 2.1)'] } });
+  // 3: pagina del telefono senza la forma: nessun campo nuovo (nemmeno tp)
+  colpo({ peak: 700, angle: 60 }, { power: .5, int: { typePower: .5, riseRef: .1 } });
+  // 4: colpo senza numero (webcam, mouse) e credibilità non finita: niente
+  M.avanti(900); E._natpfRacketShot({ shot: 'TOPSPIN', esito: { cred: NaN } });
+  // 5: estremi (credibilità 0, forma ai limiti, gesto verticale verso il basso)
+  colpo({ peak: 800, rawPeak: 850, angle: 90, vert: 'down', shape: { plane: 1, rise: 0, roll: 1, tilt: -1, head: 0, hand: 0 } }, { int: { typePower: 1, riseRef: .3 }, esito: { cred: 0 } });
+  // 6: gesto verticale senza verso, credibilità 1
+  colpo({ peak: 300, angle: 20, vert: 'v', shape: { plane: 0, rise: .5, roll: 0, tilt: 0, head: 2, hand: 1 } }, { int: { typePower: .05 }, esito: { cred: 1 } });
+  E.ball.lastHitter = 'opponent'; M.avanti(800); E._awardPoint('player', 'Nice Shot!');
+  await R.blocco();
+  const rows = await tutte(M.coda), colpi = rows.filter(r => r.k === 'colpo');
+  const N = undefined;
+  assert.deepEqual(colpi.map(c => [c.sh, c.rr, c.tp, c.pk, c.an, c.vt, c.pp, c.cr]), [
+    [[.43, -.68, -.01, .38, 13.4, 5], -.23, .73, 1153, 156, 'u', N, .85],
+    [[-.2, .95, 0, .5, 5, 2], N, .25, 520, 81, N, 1, N],
+    [N, N, N, N, N, N, N, N],
+    [N, N, N, N, N, N, N, N],
+    [[1, 0, 1, -1, 0, 0], .3, 1, 850, 90, 'd', N, 0],
+    [[0, .5, 0, 0, 2, 1], N, .05, 300, 20, 'v', N, 1],
+  ]);
+  assert.deepEqual([...F.CAMPI_B77], ['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr']); for (const c of F.CAMPI_B77) assert.ok(F.CAMPI.includes(c), c);
+  for (const r of rows) assert.deepEqual(F.controllaRiga(r, { nomi: M.nomi }), [], JSON.stringify(r));
+  const W = await import('../cloudflare/registro-worker.js'); for (const r of colpi) assert.deepEqual(W.pulisci(r), r, 'il Worker nuovo tiene i campi');
+  // peso: i campi nuovi di un colpo con tutto costano meno di 100 caratteri
+  const { sh, rr, tp, pk, an, vt, pp, cr, ...prima } = colpi[0];
+  const piu = JSON.stringify(colpi[0]).length - JSON.stringify(prima).length; assert.ok(piu > 40 && piu < 100, `${piu} caratteri in più`);
 });
