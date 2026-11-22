@@ -16,7 +16,7 @@ import { swingMessage } from './swing-message.js';
 import { NATPF_BUILD } from './version.js';
 import { createWakeKeeper, createSensorWatch, createResumeVeil } from './phone-keep.js';
 import { gripSvg, GRIP } from './grip-art.js';
-import { platformAccSign, createAccSign, normalizeSample, SIGN, rotOrderFor } from './motion-sign.js';
+import { platformAccSign, createAccSign, normalizeSample, SIGN, rotOrderFor, axesStart, axesFromCfg } from './motion-sign.js';
 import { phoneView, gateOnCfg, gateOnProgress, gateRestore, gateNav, sensorOnGateOpen, sensorOnGateClose, sensorForCal, reportedSensor, tutorialTexts, tutConfirmable, countFlash, rematchOnMsg, rematchView, pauseNote, eventFlash, verdictText, veilText, trialOnMsg, TRIAL_TEXT, trialThresholds, nextOnMsg, nextTap, NEXT_REARM_MS, readyView, nameOnMsg, nameSubmit, NAME_REARM_MS, NAME_TEXT, standView, STAFF_HOLD, batteryAlert, standSignStep, tapVotesSign, handTap, handLabel, HAND_CONFIRM } from './phone-screen.js';
 import { touchLockActive, createTouchLockHistory, installStaffTouch } from './phone-touch-lock.js';
 import { createSampleStats, createLockStats, createAppReader } from './phone-stats.js';
@@ -66,12 +66,14 @@ const det = createSwingDetector(), face = createFaceTracker(ALLOW_FLAT ? {} : { 
 // (telefono dello stand: il segno confermato e salvato su questo telefono, B41.3)
 const accSign = createAccSign({ prior: stand?.as ?? platformAccSign(navigator.userAgent, navigator.maxTouchPoints || 0) });
 let lastRawG = null;
-// B74 · ordine degli assi del giroscopio (motion-sign.js, docs/b74/assi-giroscopio.md). axesOn: l'interruttore dello staff
-// «Assi del giroscopio» come l'ha mandato il gioco (cfg ax 1 = «Corretti»; senza = «Come oggi», anche dai computer di
-// prima), ricordato nella scheda (pagina ricaricata: niente calibrazione rifatta per niente). rotOrder: 'chrome' (rotazione
-// riordinata all'ingresso, in feedSample) solo con l'interruttore acceso su un telefono Android; 'w3c' (com'è) altrimenti
+// B74 · ordine degli assi del giroscopio (motion-sign.js, docs/b74/assi-giroscopio.md). axesOn: la voce dello staff
+// «Assi del giroscopio» come l'ha mandata il gioco (cfg ax 1 = «Corretti»; 0 o niente = «Come prima», anche dai computer
+// di prima), ricordata nella scheda (pagina ricaricata: niente calibrazione rifatta per niente). B77: «Corretti» è la
+// scelta di base, quindi una scheda che non ha ancora ricevuto niente parte già con «Corretti» (axesStart) e il primo cfg
+// non le fa cambiare ordine. rotOrder: 'chrome' (rotazione riordinata all'ingresso, in feedSample) solo con «Corretti» su
+// un telefono Android; 'w3c' (com'è) altrimenti (iPhone sempre)
 const AXES_DEVICE = { ua: navigator.userAgent, platform: navigator.userAgentData?.platform || '' };
-let axesOn = ss.get('ax') === 1, rotOrder = rotOrderFor(axesOn, AXES_DEVICE);
+let axesOn = axesStart(ss.get('ax')), rotOrder = rotOrderFor(axesOn, AXES_DEVICE);
 // ogni gesto porta con sé il piatto all'istante del picco (l'impatto)
 // … e la forma del colpo (stroke-shape.js): piano, verso della testa della racchetta, rotazione sul manico
 det.on('swing', s => { if (face.ready){ s.face = face.strokeFace(s.peakT, s.t - s.dur); s.head = face.headAt(s.peakT, s.axis); s.shape = strokeShape(face.history(), face.up, { peakT: s.peakT }); } });
@@ -454,8 +456,9 @@ function onData(c, d){
         // il computer ha chiuso il tutorial da solo (o non lo chiede più): chi aspettava calibra
         else if (was && sensor === 'idle') startCal();
       }
-      // B74: interruttore dello staff «Assi del giroscopio» (ax 1 = «Corretti»; i computer di prima non lo mandano)
-      setAxes(d.ax === 1);
+      // B74: voce dello staff «Assi del giroscopio» (ax 1 = «Corretti»; 0 = «Come prima»: dal B77 il gioco lo manda sempre;
+      // i computer di prima con «Come oggi» non mandavano niente: vale «Come prima»)
+      setAxes(axesFromCfg(d.ax));
       sendState(); paint(); break;
     // avanzamento del tutorial dal computer: scheda mostrata, schede viste (solo informazione: «ho capito» è acceso da subito, B28)
     case 'tp': if (gate){ setGate(gateOnProgress(gate, d)); paint(); } break;
@@ -677,9 +680,10 @@ function b66State(){
 // telefono e browser, una volta per collegamento (diagnostica): versione, blocco dello schermo e sensori disponibili
 // (B45.1: cd = il racconto dell'ultima caduta, una volta sola; i computer di prima ignorano il campo)
 // (B72: subito dopo, la lingua di questa pagina: annuncio a ogni collegamento, k 1; toccata senza collegamento vale come un tocco)
-// (B74: ax solo con l'interruttore «Assi del giroscopio» acceso: 1 = rotazione riordinata (Android), 0 = ricevuto ma
-// lasciata com'è (iPhone e gli altri); senza ax = interruttore spento o pagina di prima)
-const sendDevice = () => { const cd = story.tell(); send({ t: 'dev', ua: navigator.userAgent, wl: 'wakeLock' in navigator, dm: typeof DeviceMotionEvent !== 'undefined', or: window.screen.orientation?.type || null, sc: [window.screen.width, window.screen.height, +(devicePixelRatio || 1).toFixed(2)], vr: NATPF_BUILD, as: accSign.sign, nm: 1, ...(cd ? { cd } : {}), ...(axesOn ? { ax: rotOrder === 'chrome' ? 1 : 0 } : {}), ...appVersion() }); sendLang(); };
+// (B74: ax = ordine degli assi del giroscopio che questo telefono usa: 1 = rotazione riordinata (Android con «Corretti»),
+// 0 = lasciata com'è (iPhone e gli altri, o «Come prima»). B77: sempre scritto, con tutte e due le scelte; le pagine del
+// B74 lo mandavano solo con «Corretti», quelle di prima mai)
+const sendDevice = () => { const cd = story.tell(); send({ t: 'dev', ua: navigator.userAgent, wl: 'wakeLock' in navigator, dm: typeof DeviceMotionEvent !== 'undefined', or: window.screen.orientation?.type || null, sc: [window.screen.width, window.screen.height, +(devicePixelRatio || 1).toFixed(2)], vr: NATPF_BUILD, as: accSign.sign, nm: 1, ...(cd ? { cd } : {}), ax: rotOrder === 'chrome' ? 1 : 0, ...appVersion() }); sendLang(); };
 function sendLang(){ send(langMsg(lang, { link: !langDirty })); langDirty = false; }
 // B66: versione dell'app NATPF Racchetta (dentro l'app), per il registro dello stand
 function appVersion(){ try { const v = window.NATPFApp?.version?.(); return typeof v === 'string' && v ? { av: v.slice(0, 16) } : {}; } catch (e){ return {}; } }
@@ -840,10 +844,11 @@ function command(c){
   if (c === 'skip' && sensor === 'cal' && inputMode === 'motion'){ const p = cal.skip(); det.setContext(phase); if (p){ sensor = 'ready'; sendState(); paint(); } }
   if (c === 'confirm'){ const p = cal.confirm(); det.setContext(phase); if (p){ ss.set('profile', { ...p, accSign: accSign.sign, ...(rotOrder !== 'w3c' ? { ro: rotOrder } : {}) }); sensor = 'ready'; sendState(); paint(); } }
 }
-// B74 · interruttore dello staff «Assi del giroscopio» dal gioco (cfg ax). Cambia l'ordine della rotazione solo su Android
+// B74 · voce dello staff «Assi del giroscopio» dal gioco (cfg ax). Cambia l'ordine della rotazione solo su Android
 // (motion-sign.rotOrderFor); allora il profilo, la posa di riposo e i riferimenti fatti con l'altro ordine non valgono più:
 // si rifà la calibrazione (con «Giocando» il computer chiede subito il profilo semplice), come al cambio del segno dei
-// sensori. Il computer lo sa dal messaggio «dev» (ax), anche quando l'ordine non cambia (iPhone: ricevuto, lasciato com'è)
+// sensori. Solo quando l'ordine cambia davvero: un cfg ripetuto con la stessa scelta, o una scelta diversa su un iPhone,
+// non tocca niente. Il computer lo sa dal messaggio «dev» (ax), anche quando l'ordine non cambia (iPhone: lasciato com'è)
 function setAxes(on){
   const want = !!on, next = rotOrderFor(want, AXES_DEVICE), told = want !== axesOn;
   if (told){ axesOn = want; ss.set('ax', want ? 1 : 0); }

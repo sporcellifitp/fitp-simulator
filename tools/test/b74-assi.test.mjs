@@ -13,7 +13,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { normalizeSample, rotOrderFor, isAndroid, codeRotation, rawRotation, ROT_ORDERS } from '../../site/js/tennis/motion-sign.js';
+import { normalizeSample, rotOrderFor, isAndroid, codeRotation, rawRotation, ROT_ORDERS, axesStart, axesFromCfg } from '../../site/js/tennis/motion-sign.js';
 import { createFaceTracker, rotate } from '../../site/js/tennis/face-tracker.js';
 import { createSwingDetector } from '../../site/js/tennis/swing-detect.js';
 import { PROFILE_2810, WINDOWS_2810 } from './session-28-10.data.mjs';
@@ -120,19 +120,36 @@ test('B74, gesti veri del 28/10: interruttore spento → impronta B66 di sempre;
   assert.deepEqual(on.mp.filter(m => m.expect === 0).map(m => m.dir), [-1, -1]);
 });
 
+/* ---------- B77: «Corretti» di base, sul telefono ---------- */
+test('B77: la pagina del telefono parte con «Corretti» se non ha mai ricevuto la scelta; il cfg vale 1 = «Corretti», 0 o niente = «Come prima»', () => {
+  // scheda nuova (niente di ricordato): l'ordine corretto da subito su Android; iPhone e gli altri come sempre
+  assert.equal(axesStart(null), true); assert.equal(axesStart(undefined), true); assert.equal(axesStart(1), true);
+  assert.equal(axesStart(0), false, 'l’ultimo cfg ricevuto in questa scheda diceva «Come prima»: resta così fino al prossimo cfg');
+  assert.equal(rotOrderFor(axesStart(null), { ua: UA.android }), 'chrome'); assert.equal(rotOrderFor(axesStart(null), { ua: UA.app }), 'chrome');
+  assert.equal(rotOrderFor(axesStart(null), { ua: UA.iphone }), 'w3c', 'iPhone resta com’è'); assert.equal(rotOrderFor(axesStart(0), { ua: UA.android }), 'w3c');
+  // cfg del gioco: dal B77 sempre esplicito (1 o 0); i computer di prima con «Come oggi» non mandavano niente
+  assert.equal(axesFromCfg(1), true); assert.equal(axesFromCfg(0), false); assert.equal(axesFromCfg(undefined), false, 'computer di prima del B77 senza ax: l’ordine di prima');
+  for (const v of [null, '1', true, 2, NaN]) assert.equal(axesFromCfg(v), false, String(v));
+});
+
 /* ---------- racchetta.js e link.js ---------- */
 test('B74 racchetta.js: cfg ax dal gioco → setAxes; riordino in feedSample con raw intatto; profilo salvato solo con lo stesso ordine; dev ax e rs grezzo con o', () => {
   const js = readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
-  assert.match(js, /let axesOn = ss\.get\('ax'\) === 1, rotOrder = rotOrderFor\(axesOn, AXES_DEVICE\);/);
+  // B77: «Corretti» di base anche sul telefono. Una scheda che non ha mai ricevuto niente parte con l'ordine corretto (il
+  // primo cfg del gioco, che dal B77 porta sempre ax, non fa cambiare niente); resta spenta solo se l'ultimo cfg diceva 0
+  assert.match(js, /let axesOn = axesStart\(ss\.get\('ax'\)\), rotOrder = rotOrderFor\(axesOn, AXES_DEVICE\);/);
+  assert.doesNotMatch(js, /ss\.get\('ax'\) === 1/);
   assert.match(js, /const AXES_DEVICE = \{ ua: navigator\.userAgent, platform: navigator\.userAgentData\?\.platform \|\| '' \};/);
-  assert.match(js, /setAxes\(d\.ax === 1\);\n      sendState\(\); paint\(\); break;/, 'nel messaggio cfg');
   assert.match(js, /const k = normalizeSample\(raw, accSign\.sign, rotOrder\);/);
   assert.match(js, /sampleStats\.feed\(raw\.t, \{ rot: raw\.rot, accG: raw\.accG, interval: e\.interval \}\)/, 'misure del registro sui campioni grezzi');
   assert.match(js, /r: raw\.rot && raw\.rot\.map\(v => Math\.round\(v\*10\)\/10\)/, 'flusso diagnostico: rotazione com’è il sensore');
   assert.match(js, /\.\.\.\(rotOrder === 'chrome' \? \{ o: 'c' \} : \{\}\) \};/);
   assert.match(js, /\(saved\.accSign \?\? 1\) === accSign\.sign && \(saved\.ro \|\| 'w3c'\) === rotOrder\)/);
   assert.match(js, /ss\.set\('profile', \{ \.\.\.p, accSign: accSign\.sign, \.\.\.\(rotOrder !== 'w3c' \? \{ ro: rotOrder \} : \{\}\) \}\)/);
-  assert.match(js, /\.\.\.\(axesOn \? \{ ax: rotOrder === 'chrome' \? 1 : 0 \} : \{\}\), \.\.\.appVersion\(\) \}\);/);
+  // B77: il telefono dice SEMPRE al computer l'ordine che usa (1 riordinata, 0 com'è), con tutte e due le scelte
+  assert.match(js, /nm: 1, \.\.\.\(cd \? \{ cd \} : \{\}\), ax: rotOrder === 'chrome' \? 1 : 0, \.\.\.appVersion\(\) \}\);/);
+  // il cfg: 1 = «Corretti», tutto il resto «Come prima» (0 dei computer dal B77; niente = computer di prima con «Come oggi»)
+  assert.match(js, /setAxes\(axesFromCfg\(d\.ax\)\);\n      sendState\(\); paint\(\); break;/, 'nel messaggio cfg');
   // al cambio d'ordine: posa di riposo da capo e calibrazione rifatta, come al cambio del segno dei sensori
   const i = js.indexOf('function setAxes(on){'), block = js.slice(i, js.indexOf('\n}\n', i));
   assert.ok(i > 0);

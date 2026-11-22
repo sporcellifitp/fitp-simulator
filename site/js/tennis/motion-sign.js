@@ -44,11 +44,19 @@ export function createAccSign({ prior = 1 } = {}){
 // (sensori-nativi.js). La verifica del B74 sui campioni veri del 28–29/10 lo conferma: la gravità ruotata con il giroscopio
 // sbaglia di 5,2° in media con l'ordine di Chrome e di 20,7° con quello del codice. Safari su iPhone: non verificato (nessun
 // campione grezzo), il codice di oggi resta com'è.
-// Correzione dietro l'interruttore dello staff «Assi del giroscopio: Come oggi · Corretti (prova)», SPENTO di base: con
-// «Corretti» un telefono Android riordina la rotazione una volta sola, all'ingresso (normalizeSample), [x, y, z] di Chrome
-// → [z, x, y], l'ordine che il codice si aspetta. Soglie, profili e gioco non cambiano; i campioni grezzi (prova
-// app/browser, misure del registro, flusso diagnostico rs) restano nell'ordine del sensore.
+// Correzione dietro la voce dello staff «Assi del giroscopio: Corretti · Come prima» (B77, decisione dell'utente del 22/11:
+// «Corretti» DI BASE; nel B74 era spenta di base): con «Corretti» un telefono Android riordina la rotazione una volta
+// sola, all'ingresso (normalizeSample), [x, y, z] di Chrome → [z, x, y], l'ordine che il codice si aspetta. Soglie e
+// profili del telefono non cambiano; i campioni grezzi (prova app/browser, misure del registro, flusso diagnostico rs)
+// restano nell'ordine del sensore.
 export const ROT_ORDERS = Object.freeze(['w3c', 'chrome']);
+// B77 · la scelta sul telefono. axesStart: quella con cui parte la pagina, cioè l'ultima ricevuta dal gioco in questa scheda
+// (1 o 0, ricordata: pagina ricaricata, niente calibrazione rifatta per niente); mai ricevuta = «Corretti», la scelta di
+// base (il primo cfg del gioco di oggi non fa allora cambiare ordine a nessuno). axesFromCfg: quella scritta nel cfg del
+// gioco: 1 = «Corretti»; 0 (computer dal B77 con «Come prima») e niente (computer di prima del B77 con «Come oggi», o di
+// prima del B74) = l'ordine di prima
+export const axesStart = saved => saved !== 0;
+export const axesFromCfg = ax => ax === 1;
 // telefono Android (anche l'app NATPF Racchetta, che è un WebView di Android): dal nome del browser o, dove c'è, dalla
 // piattaforma dichiarata (Chrome con «Sito desktop» toglie «Android» dal nome)
 export const isAndroid = ({ ua = '', platform = '' } = {}) => /Android/i.test(String(ua || '')) || /^Android$/i.test(String(platform || ''));

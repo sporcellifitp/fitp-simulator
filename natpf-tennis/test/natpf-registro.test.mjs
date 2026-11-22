@@ -329,7 +329,8 @@ test('registro, registratore: stesso schermo (fasce, aiuto, nomi mai scritti), p
   const [partita] = di('partita'), [fine] = di('partita.fine');
   assert.equal(partita.modo, 'stesso-schermo'); assert.deepEqual(partita.fasce, ['bambino', 'adulto']); assert.equal(partita.aiuto, 'g');
   assert.equal(partita.nomeInserito, true); assert.equal(partita.nomeInserito2, false, '«Player 2» non è un nome scritto');
-  assert.deepEqual(partita.stand, { chiosco: true, caldo: false, lancioAuto: true, campoAperto: false, ...(partita.stand.fiera != null ? { fiera: partita.stand.fiera } : {}), ...(partita.stand.mira != null ? { mira: partita.stand.mira } : {}) });
+  // (B77, formato 6: la scelta degli assi del giroscopio è sempre scritta; senza niente di salvato «corretti», la scelta di base)
+  assert.deepEqual(partita.stand, { chiosco: true, caldo: false, lancioAuto: true, campoAperto: false, assi: 'corretti', ...(partita.stand.fiera != null ? { fiera: partita.stand.fiera } : {}), ...(partita.stand.mira != null ? { mira: partita.stand.mira } : {}) });
   assert.ok(di('colpo').some(c => c.chi === 'a'), 'i colpi del secondo giocatore');
   assert.deepEqual(di('servizio').filter(r => r.fonte).map(r => [r.chi, r.fonte, r.voto]), [['a', 'senza gesto', undefined]], 'servizio senza gesto: uno solo, del Player 2');
   assert.equal(fine.esito, 'abbandonata'); assert.equal(fine.dove, 'a metà partita'); assert.equal(fine.come, 'menu'); assert.equal(fine.punti, 3); assert.equal(fine.errori, 14);
@@ -567,7 +568,7 @@ test('registro, B36.0: la riga del colpo aspetta il primo rimbalzo vero (rx, rz,
   E.ball.lastHitter = 'opponent'; M.avanti(800); E._awardPoint('player', 'Nice Shot!');
   await R.blocco();
   const rows = await tutte(M.coda), colpi = rows.filter(r => r.k === 'colpo'), [partita] = rows.filter(r => r.k === 'partita'), [avvio] = rows.filter(r => r.k === 'avvio');
-  assert.equal(avvio.v, 5, 'formato delle righe 5: con i campi della direzione, le misure del B66, i campi del B71 e gli assi del B74'); assert.equal(partita.dir, 'classica');
+  assert.equal(avvio.v, 6, 'formato delle righe 6: con i campi della direzione, le misure del B66, i campi del B71, gli assi del B74 e, dal B77, gli assi sempre scritti e la forma dei colpi'); assert.equal(partita.dir, 'classica');
   const v = c => [c.pf, c.dv, c.tu, c.rx, c.rz, c.fu, c.nr];
   assert.deepEqual(colpi.map(v), [
     [.42, 8.9, -.38, 1.41, -8.62, undefined, undefined],

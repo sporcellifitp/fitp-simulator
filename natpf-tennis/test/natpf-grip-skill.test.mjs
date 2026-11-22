@@ -130,9 +130,24 @@ test('presa: solo verticale; il gioco la manda al telefono appena è collegato',
   phone.link = { connected: true, send: m => sent.push(m) };
   phone._sendGrip(); phone._sendGrip();
   phone.setGrip('flat');
-  const cfg = { t: 'cfg', prep: 1, mo: 1, hand: 'right' };   // con la presa: preparazione, flusso dei sensori e mano del gioco
+  // con la presa: preparazione, flusso dei sensori e mano del gioco e, dal B77, sempre la scelta degli assi del giroscopio
+  // (ax 1 = «Corretti», la scelta di base; prima del B77, con «Come oggi» di base, il cfg non la portava)
+  const cfg = { t: 'cfg', prep: 1, mo: 1, hand: 'right', ax: 1 };
   assert.deepEqual(sent, [{ t: 'grip', g: 'upright' }, cfg, { t: 'grip', g: 'upright' }, cfg]);
   assert.equal(normalizeGrip('flat'), 'upright');
+});
+// controprova con la scelta di prima: con «Come prima» salvato il gioco manda il cfg di sempre più il solo ax 0
+test('presa, con «Assi del giroscopio: Come prima» salvato: lo stesso cfg di sempre, con ax 0 al posto di ax 1', () => {
+  const prima = globalThis.localStorage, m = new Map();
+  globalThis.localStorage = { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } };
+  try {
+    localStorage.setItem('natpf-tennis.assiGiroscopio', 'oggi');
+    const sent = [], phone = new NatpfPhoneRacket({ playerRole: 'p1' });
+    phone.link = { connected: true, send: x => sent.push(x) };
+    phone._sendGrip();
+    assert.deepEqual(sent, [{ t: 'grip', g: 'upright' }, { t: 'cfg', prep: 1, mo: 1, hand: 'right', ax: 0 }]);
+    const { ax, ...resto } = sent[1]; assert.deepEqual(resto, { t: 'cfg', prep: 1, mo: 1, hand: 'right' }, 'il cfg di prima del B74, senza altro');
+  } finally { globalThis.localStorage = prima; }
 });
 
 /* ---------- skill gap ---------- */

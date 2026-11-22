@@ -213,6 +213,18 @@ export const tipoColpo = g => TIPO_DI[String(g || '').trim().toLowerCase()] || '
 export const LIVELLI_CAL = Object.freeze(['none', 'partial', 'ok', 'full']);
 const LIVELLO_CAL_DI = { none: 'none', partial: 'partial', ok: 'ok', full: 'full', nessuno: 'none', parziale: 'partial', pieno: 'full' };
 const livelloCal = r => LIVELLO_CAL_DI[String(r.livello || '').toLowerCase()] || (r.livello ? 'altro' : 'senza livello');
+// B77 · scelta degli assi del giroscopio di una riga «partita» ('corretti' | 'oggi' | 'non noti'), con il formato delle
+// righe del gioco che l'ha scritta (campo «v» della riga «avvio»). Formato 6 (B77, «Corretti» di base): stand.assi è scritto
+// SEMPRE, 'corretti' o 'oggi'; senza campo = l'ha tolto un Worker non ricaricato (fermo al formato 4 o prima): non noti.
+// Formato 5 (B74, «Come oggi» di base): solo 'corretti' è scritto, senza campo = 'oggi'; ma se in una partita con il
+// telefono manca anche displayLagMs il Worker è fermo al formato 3 o prima e ha tolto tutto: non noti. Prima del B74
+// (formato sotto 5) la voce non c'era: 'oggi'
+export function assiDellaPartita(r, formato){
+  const a = r?.stand?.assi, f = Number.isFinite(formato) ? formato : 0;
+  if (a === 'corretti' || a === 'oggi') return a;
+  if (f >= 6) return 'non noti';
+  return f >= 5 && r?.ctrl === 'telefono' && !Number.isFinite(r.displayLagMs) ? 'non noti' : 'oggi';
+}
 // telefono di un colpo: con «corretti» quello che ha detto il telefono (tel.assi), altrimenti il sistema (tel.so)
 export function telefonoCfr(t, assi){
   if (assi === 'corretti') return t?.assi === 'corretti' ? 'Android riordinato' : t?.assi === 'oggi' ? 'iPhone e altri, come oggi' : 'senza risposta (pagina di prima)';
@@ -230,7 +242,10 @@ const nuovoCfrLivello = () => ({ partite: 0, finite: 0, vinte: 0, punti: 0, vint
 // calibrazioni giocando del P2 della sfida nelle partite dell'host, fuori dai gruppi; nVisite, visite con Precision, U2)
 const nuovoConfronto = () => ({ gruppi: {}, telefoni: {}, livelli: {}, precision: {},
   partite: { formato5: 0, vecchie: 0, conAssi: 0, assiNonNoti: 0, dirNonNota: 0, p2: 0, p2Corretti: 0, senzaTelefono: 0 }, calSenzaPartita: 0, precisionSenzaPartita: 0,
-  p2Remoti: { colpi: 0, vuoti: 0, cal: 0 }, nVisite: 0 });
+  p2Remoti: { colpi: 0, vuoti: 0, cal: 0 }, nVisite: 0,
+  // B77: partite del confronto scritte con il formato 5 esatto (f5) e, tra queste, con «Corretti» (f5Corretti): solo lì
+  // resta il dubbio «voce spenta o Worker fermo al formato 4»; senzaAssi6: partite del formato 6 o più senza `assi`
+  b77: { f5: 0, f5Corretti: 0, senzaAssi6: 0 } });
 const mediana = v => { const s = [...v].sort((a, b) => a - b), k = s.length >> 1; return s.length % 2 ? s[k] : (s[k - 1] + s[k])/2; };
 // un colpo del telefono nelle misure di un gruppo (o di un telefono di un gruppo)
 function cfrColpo(S, r){
@@ -281,8 +296,9 @@ export class Riassunto {
     // oltre 20 e oltre 30 colpi nelle partite con l'opzione accesa (c) e spenta (s), colpi super con la «palla calda»
     this.lunghi = { partite: 0, caldo: 0, c: { punti: 0, oltre20: 0, oltre30: 0 }, s: { punti: 0, oltre20: 0, oltre30: 0 }, superCaldi: 0 };
     this.evento = { n: 0, inizio: new Misura(), fine: new Misura(), delta: new Misura(), sale: 0, scende: 0, uguale: 0, perOrdine: [] };
-    // B74: partite con «Assi del giroscopio: Corretti (prova)» e, per telefono, cosa ha fatto il telefono
-    this.assi = { partite: 0, tel: {} };
+    // B74: partite con «Assi del giroscopio: Corretti» e, per telefono, cosa ha fatto il telefono. B77: assiPrima, partite
+    // con «Come prima» ('oggi') dei giochi che hanno la voce (formato 5: senza campo; formato 6: scritto)
+    this.assi = { partite: 0, tel: {} }; this.assiPrima = 0;
     this.tel = { stati: {}, cadutePerOra: {}, strade: {}, rtt: new Misura(), rttMax: new Misura(), so: {}, browser: {}, cadutePartite: 0, dopoS: new Misura(),
       // B46: cambi di mano (mano · causa) e del segno del verso (causa · segno), con quanti in partita
       mano: {}, segno: {}, manoInPartita: 0, segnoInPartita: 0,
@@ -324,8 +340,11 @@ export class Riassunto {
     // B36.0: i campi della direzione ci sono? (un gioco nuovo, formato 2, senza «dir» = Worker non ricaricato)
     const D = this.dir.partite; if (r.dir != null) D.conCampi++; else if ((x.formato ?? 0) >= 2) D.senzaCampi++; else D.vecchie++;
     for (const t of [r.tel, r.tel2]) if (t){ piu(this.tel.strade, t.strada); piu(this.tel.so, t.so); piu(this.tel.browser, t.browser); }
-    // B74: assi del giroscopio (stand.assi con l'interruttore acceso; tel.assi come li usa il telefono, docs/b74/assi-giroscopio.md)
-    if (r.stand?.assi === 'corretti'){ const A = this.assi; A.partite++; for (const t of [r.tel, r.tel2]) if (t) piu(A.tel, t.assi === 'corretti' ? 'riordinati (Android)' : t.assi === 'oggi' ? 'come oggi (iPhone e altri)' : 'senza risposta (pagina di prima)'); }
+    // B74: assi del giroscopio (stand.assi la voce dello staff; tel.assi come li usa il telefono, docs/b74/assi-giroscopio.md)
+    // (B77: assiDellaPartita legge le righe del formato 5, «oggi» sottinteso, e quelle del formato 6, sempre scritte)
+    const ax = assiDellaPartita(r, x.formato);
+    if (ax === 'corretti'){ const A = this.assi; A.partite++; for (const t of [r.tel, r.tel2]) if (t) piu(A.tel, t.assi === 'corretti' ? 'riordinati (Android)' : t.assi === 'oggi' ? 'come oggi (iPhone e altri)' : 'senza risposta (pagina di prima)'); }
+    else if (ax === 'oggi' && (x.formato ?? 0) >= 5) this.assiPrima++;
     this._cfrPartita(r, x);
     this._b66Partita(r, x);
     if (r.modo === 'stesso-schermo'){ const S = this.split; S.n++; if (Array.isArray(r.fasce)) piu(S.fasce, r.fasce.join(' · ')); if (r.stand?.caldo) S.caldo++; if (r.stand?.lancioAuto) S.lancioAuto++; }
@@ -521,7 +540,8 @@ export class Riassunto {
   // «non nota» quando il Worker non ricaricato ha tolto i campi (si vede da displayLagMs e da dir che mancano nei giochi nuovi)
   _cfrPartita(r, x){
     const C = this.cfr, Pt = C.partite, f = x.formato ?? 0;
-    const assi = r.stand?.assi === 'corretti' ? 'corretti' : f >= 5 && r.ctrl === 'telefono' && !Number.isFinite(r.displayLagMs) ? 'non noti' : 'oggi';
+    // (B77: righe del formato 5, «oggi» sottinteso, e del formato 6, scelta sempre scritta: assiDellaPartita)
+    const assi = assiDellaPartita(r, f);
     x.assi = assi;
     // computer del P2 della sfida: fuori (le sue righe «colpo» sono la previsione locale del colpo, B73 §7.2). Revisione N1:
     // i colpi del P2 restano fuori anche dalla partita dell'host (_cfrRemoto): gli assi del suo telefono li decide il suo
@@ -531,6 +551,7 @@ export class Riassunto {
     const dir = r.dir === 'classica' || r.dir === 'nuova' ? r.dir : r.dir != null ? String(r.dir).slice(0, 20) : f >= 2 ? 'non nota' : 'classica';
     if (f >= 5) Pt.formato5++; else Pt.vecchie++;
     if (assi === 'corretti') Pt.conAssi++; else if (assi === 'non noti') Pt.assiNonNoti++;
+    if (f === 5){ C.b77.f5++; if (assi === 'corretti') C.b77.f5Corretti++; } else if (f >= 6 && assi === 'non noti') C.b77.senzaAssi6++;
     if (dir === 'non nota') Pt.dirNonNota++;
     const key = `${assi} · ${dir}`, G = voce(C.gruppi, key, nuovoCfrGruppo); G.partite++; piu(G.giorni, x.P.giorno);
     const L = r.modo === 'cpu' || r.modo === 'stesso-schermo' ? voce(C.livelli, `${key} · ${r.modo === 'cpu' ? r.livello || '—' : 'stesso schermo'}`, nuovoCfrLivello) : null; if (L) L.partite++;
@@ -834,8 +855,9 @@ export function sezioniB66(R, sez){
   const T71 = B.b71, srTesto = Object.keys(T71.sr).length ? `Sensori in partita (B71, app NATPF Racchetta 1.0.5): ${elenco(T71.sr).map(([k, v]) => `${{ n: 'app', b: 'browser', nb: 'app e browser' }[k] || k} ${v}`).join(' · ')}${Object.keys(T71.rp).length ? `; ritorni al browser per motivo (g gravità, r rotazione, f sensori dell'app fermi, p ponte): ${elenco(T71.rp).map(([k, v]) => `${k} ${v}`).join(' · ')}` : ''}${T71.lg.n ? `; ritardo dei campioni del browser su quelli dell'app (prova all'avvio) ${mis(T71.lg, 0, ' ms')}` : ''}.` : '';
   const vuoto = 'Nessuna partita con le misure del B66: il registro è di una versione prima della 2026-11-18.1' + (Pt.senzaMisure ? ' o il Worker non è stato ricaricato.' : '.');
   const S = B.sensori, totColpiTel = B.coll.colpi;
-  // B74: l'interruttore dello staff «Assi del giroscopio» (docs/b74/assi-giroscopio.md), solo se è stato acceso
-  const AX = R.assi, assiTesto = AX?.partite ? `Assi del giroscopio «Corretti (prova)» (B74): ${N(AX.partite)} partite; telefoni: ${elenco(AX.tel).map(([k, v]) => `${k} ${v}`).join(' · ') || 'nessuno'}.` : '';
+  // B74: la voce dello staff «Assi del giroscopio» (docs/b74/assi-giroscopio.md). B77: «Corretti» di base; si contano le
+  // partite con ognuna delle due scelte (nei giochi che hanno la voce: formato 5 e 6) e cosa hanno fatto i telefoni
+  const AX = R.assi, assiTesto = AX?.partite || R.assiPrima ? `Assi del giroscopio (B74; dal B77 «Corretti» di base): «Corretti» in ${N(AX.partite)} partite, «Come prima» in ${N(R.assiPrima)}.${AX.partite ? ` Telefoni con «Corretti»: ${elenco(AX.tel).map(([k, v]) => `${k} ${v}`).join(' · ') || 'nessuno'}.` : ''}` : '';
   sez('Sensori del telefono', S.n ? [
     avviso, assiTesto,
     `Telefoni in partita con le misure: ${N(S.n)}. Frequenza vera dei sensori (campioni contati sul telefono): mediana di ogni partita ${mis(S.hz, 1, ' Hz')}; la più bassa di ogni partita ${mis(S.hzMin, 1, ' Hz')}. Partite con un tratto sotto 50 Hz: ${N(S.sotto50)} (${pc(S.sotto50, S.n, 1)}).${S.soloMedia ? ` Di ${N(S.soloMedia)} telefoni (pagina di prima) solo la frequenza dichiarata dal telefono (media mobile).` : ''}`,
@@ -1012,12 +1034,16 @@ export function sezioneConfronto(R, sez){
   const nuove = chiavi.filter(k => k.endsWith(' · nuova') && G(k).partite);
   const prec = chiavi.filter(k => C.precision[k]).concat(Object.keys(C.precision).filter(k => !chiavi.includes(k)).sort());
   sez('Confronto: assi del giroscopio × direzione dei colpi (B75)', [
-    'Quattro gruppi, partita per partita: assi del giroscopio «oggi» (voce dello stand spenta, di base) o «corretti» («Assi del giroscopio: Corretti · prova», B74) × direzione dei colpi «classica» (di base) o «nuova» (B73). Colpi del telefono in partita di chi gioca e del Player 2 dello stesso schermo; niente allenamento, minigiochi (Precision a parte) e scambi di prova; niente colpi del Player 2 della sfida tra due computer, né dalla partita dell’host né da quella del suo computer (gli assi del suo telefono li decide il suo computer, non l’host). Con «corretti» i telefoni Android riordinano la rotazione, gli iPhone restano come oggi: la tabella «Per telefono» li tiene separati. Come leggerla e cosa serve per decidere: docs/b75/confronto-registro.md.',
+    'Quattro gruppi, partita per partita: assi del giroscopio «oggi» («Come prima»: di base fino alla 2026-11-20.2; nelle righe fino al formato 5 senza campo, dal formato 6 scritto) o «corretti» (di base dal B77; nel B74 era la voce da accendere) × direzione dei colpi «classica» (di base) o «nuova» (B73). Colpi del telefono in partita di chi gioca e del Player 2 dello stesso schermo; niente allenamento, minigiochi (Precision a parte) e scambi di prova; niente colpi del Player 2 della sfida tra due computer, né dalla partita dell’host né da quella del suo computer (gli assi del suo telefono li decide il suo computer, non l’host). Con «corretti» i telefoni Android riordinano la rotazione, gli iPhone restano come oggi: la tabella «Per telefono» li tiene separati. Come leggerla e cosa serve per decidere: docs/b75/confronto-registro.md.',
     `Gruppi: ${chiavi.filter(k => CONFRONTO_GRUPPI.includes(k) || G(k).partite).map(k => `${k} ${G(k).partite ? `${N(G(k).partite)} partite, ${N(G(k).colpi)} colpi` : 'nessuna partita'}`).join(' · ')}.`,
-    Pt.assiNonNoti ? `ATTENZIONE: ${N(Pt.assiNonNoti)} partite con il telefono di un gioco con il formato delle righe 5 o più senza displayLagMs: il Worker del registro non è stato ricaricato e ha tolto anche \`assi\`. Non si sa se avevano «Corretti»: sono nel gruppo «non noti», fuori dai quattro (docs/GUIDA_REGISTRO_CLOUDFLARE.md §I: dopo il Deploy la pagina del Worker dice «Formato delle righe: ${REGISTRO.versione}»).` : '',
+    // (B77: nel formato 6 la scelta è sempre scritta: una partita senza `assi` è un Worker fermo al formato 4 o prima, e si vede)
+    C.b77.senzaAssi6 ? `ATTENZIONE: ${N(C.b77.senzaAssi6)} partite di un gioco con il formato delle righe 6 o più senza \`assi\` (dal formato 6 la scelta è sempre scritta): il Worker del registro non è stato ricaricato (è fermo al formato 4 o prima) e ha tolto il campo. Non si sa se avevano «Corretti» o «Come prima»: sono nel gruppo «non noti», fuori dai quattro (docs/GUIDA_REGISTRO_CLOUDFLARE.md §I: dopo il Deploy la pagina del Worker dice «Formato delle righe: ${REGISTRO.versione}»).` : '',
+    Pt.assiNonNoti - C.b77.senzaAssi6 > 0 ? `ATTENZIONE: ${N(Pt.assiNonNoti - C.b77.senzaAssi6)} partite con il telefono di un gioco con il formato delle righe 5 o più senza displayLagMs: il Worker del registro non è stato ricaricato e ha tolto anche \`assi\`. Non si sa se avevano «Corretti»: sono nel gruppo «non noti», fuori dai quattro (docs/GUIDA_REGISTRO_CLOUDFLARE.md §I: dopo il Deploy la pagina del Worker dice «Formato delle righe: ${REGISTRO.versione}»).` : '',
     Pt.dirNonNota ? `ATTENZIONE: ${N(Pt.dirNonNota)} partite di un gioco con il formato delle righe 2 o più senza \`dir\`: il Worker del registro non è stato ricaricato e ha tolto il modello della direzione. Non si sa se avevano «Nuova»: sono nel gruppo «non nota», fuori dai quattro.` : '',
-    Pt.formato5 && !Pt.conAssi ? (Pt.p2Corretti ? `Nessuna partita con «Corretti» nel confronto: la voce era accesa solo sul computer del Player 2 della sfida (${N(Pt.p2Corretti)} partite), i cui colpi restano fuori. Il Worker ha tenuto \`assi\`: è al formato 5.`
-      : 'Nessuna partita con «Corretti»: o la voce dello stand era spenta, o il Worker è fermo al formato 4 (lascia displayLagMs e toglie solo `assi`: il riassunto non può accorgersene). Prima della prova controllare che la pagina del Worker dica «Formato delle righe: 5».') : '',
+    // (B77: il dubbio resta solo per le partite scritte con il formato 5, dove «oggi» era sottinteso; il numero da vedere
+    // nella pagina del Worker è quello di adesso, REGISTRO.versione, non più un «5» fisso)
+    C.b77.f5 && !C.b77.f5Corretti ? (Pt.p2Corretti ? `Nessuna partita con «Corretti» nel confronto: la voce era accesa solo sul computer del Player 2 della sfida (${N(Pt.p2Corretti)} partite), i cui colpi restano fuori. Il Worker ha tenuto \`assi\`: è almeno al formato 5.`
+      : `Nessuna partita con «Corretti» tra quelle del formato 5: o la voce dello stand era su «Come oggi», o il Worker era fermo al formato 4 (lascia displayLagMs e toglie solo \`assi\`: con le righe del formato 5 il riassunto non può accorgersene; dal formato 6 la scelta è sempre scritta e si vede). La pagina del Worker deve dire «Formato delle righe: ${REGISTRO.versione}».`) : '',
     Object.keys(giorni).length > 1 ? `Più giornate nello stesso confronto: ${Object.keys(giorni).sort().map(d => `${d} (${N(giorni[d])} partite)`).join(', ')}. I gruppi possono mescolare giornate diverse (visitatori, versioni del gioco, postazioni): per decidere usare solo il file del giorno della prova (docs/b75/confronto-registro.md §4.1 punto 3).` : '',
     Pt.vecchie ? `Partite di versioni del gioco prima del B74 (formato delle righe sotto 5, senza la voce degli assi): ${N(Pt.vecchie)}, contate con gli assi «oggi».` : '',
     Pt.p2 ? `Partite del computer del Player 2 della sfida: ${N(Pt.p2)}${Pt.p2Corretti ? ` (${N(Pt.p2Corretti)} con «Corretti»)` : ''}, fuori dal confronto.` : '',
