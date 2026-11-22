@@ -511,6 +511,14 @@ export class RegistroStand {
       // confidenza del verso (0…1), dur durata del gesto (ms), hold ms trattenuto come preparazione prima di essere
       // giocato, ls da dove viene il lato ('g' gesto, 'a' verso atteso dalla palla, 'p' posizione della palla)
       ...versoColpo(ev?.natpf),
+      // B77 (formato 6, docs/b77/riconoscimento.md §3): forma del colpo del telefono e ingressi del tipo di colpo, per
+      // ritarare le soglie con i dati veri (registro_formato.CAMPI_B77). Solo i colpi con la forma: sh, pk, an, vt dal
+      // telefono (registro_misure.formaColpo); rr salita abituale usata, tp forza per il tipo, pp 1 = tipo dal proprio
+      // gesto degli esercizi, dall'intenzione
+      ...(tm?.forma ? { ...tm.forma, ...(Number.isFinite(I.riseRef) ? { rr: r(I.riseRef, 2) } : {}), ...(Number.isFinite(I.typePower) ? { tp: r(I.typePower, 2) } : {}),
+        ...(I.byShape && /^come (il tuo|la tua) /.test(String(I.why?.[0] || '')) ? { pp: 1 } : {}) } : {}),
+      // cr: credibilità della cima (0…1) dall'esito del colpo, solo nei colpi giocati con la direzione «Nuova» (B36.3)
+      ...(Number.isFinite(O.cred) ? { cr: r(O.cred, 2) } : {}),
     }), L.who === 'p2' ? 'opponent' : 'player');
   }
   // B60: km/h del colpo (q: le stesse cose date a natpf_match_stats.shot) nella riga aperta, se è di chi ha colpito

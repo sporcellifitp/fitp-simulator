@@ -13,6 +13,17 @@
 const fin = Number.isFinite;
 const MAX = 2000;                                     // valori tenuti per una distribuzione (una partita ne ha ~100)
 const r1 = v => (fin(v) ? Math.round(v*10)/10 : null), r0 = v => (fin(v) ? Math.round(v) : null);
+// B77 (registro formato 6, docs/b77/riconoscimento.md §3): la forma di un colpo letto dal telefono (parseSwingMessage),
+// compatta, per la riga «colpo»: sh [piano, salita, rotazione sul manico, inclinazione del manico (2 decimali), velocità
+// della testa, della mano m/s (1 decimale)], pk picco °/s (quello vero se c'è), an ampiezza (gradi), vt gesto verticale
+// ('u', 'd', 'v'). null senza la forma (pagine del telefono di prima)
+const VT = { up: 'u', down: 'd', v: 'v' };
+export function formaColpo(s){
+  const f = s?.shape; if (!f || typeof f !== 'object') return null;
+  const v = [f.plane, f.rise, f.roll, f.tilt, f.head, f.hand]; if (!v.every(fin)) return null;
+  const pk = fin(s.rawPeak) ? s.rawPeak : s.peak;
+  return { sh: v.map((x, i) => +x.toFixed(i < 4 ? 2 : 1)), ...(fin(pk) ? { pk: Math.round(pk) } : {}), ...(fin(s.angle) ? { an: Math.round(s.angle) } : {}), ...(VT[s.vert] ? { vt: VT[s.vert] } : {}) };
+}
 // percentile q (0…1) di un elenco (ordinato qui)
 export function percentile(v, q){
   if (!v.length) return null;
@@ -113,7 +124,8 @@ export class MisureTelefono {
     } else if (fin(s.at)) this.stimati++;
     this._numero(s.seq);
     if (Number.isInteger(s.seq)){
-      this.colpi.set(s.seq, { at: s.at, arr, now, mg: fin(s.margin) ? s.margin : null, gb: fin(s.gapMs) ? s.gapMs : null, stimato: arr == null });
+      // (B77: forma del colpo e ingressi del tipo come li ha mandati il telefono: formaColpo, per la riga «colpo»)
+      this.colpi.set(s.seq, { at: s.at, arr, now, mg: fin(s.margin) ? s.margin : null, gb: fin(s.gapMs) ? s.gapMs : null, stimato: arr == null, forma: formaColpo(s) });
       if (this.colpi.size > 64) this.colpi.delete(this.colpi.keys().next().value);
     }
   }
@@ -139,7 +151,7 @@ export class MisureTelefono {
     this.colpi.delete(seq);
     const ris = !C.stimato && fin(C.at) ? Math.max(0, now - C.at*1000) : null;
     metti(this.ris, ris);
-    return { rit: C.arr != null && ris != null ? [r0(C.arr), r0(ris)] : null, mg: C.mg, gb: C.gb };
+    return { rit: C.arr != null && ris != null ? [r0(C.arr), r0(ris)] : null, mg: C.mg, gb: C.gb, ...(C.forma ? { forma: C.forma } : {}) };
   }
   // misure di calibrazione di un colpo giocato: proprio = il colpo tipico era già quello imparato giocando; dev = scarto
   // della cima in gradi (null finché il centro della mira non c'è)

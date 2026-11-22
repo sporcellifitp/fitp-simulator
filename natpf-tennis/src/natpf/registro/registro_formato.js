@@ -74,6 +74,14 @@ export const CAMPI = Object.freeze(['k', 't', 'n', 'v', 'ora', 'fuso', 'g', 'ver
   // (Android, rotazione riordinata), 'oggi' (lasciata com'è: iPhone e gli altri, o Android con «Come prima»); senza = il
   // telefono non lo dice (pagina di prima del B74; quelle del B74 solo con «Corretti»). Un Worker fermo al formato 4 lo toglie
   'assi',
+  // B77 (22/11, docs/b77/riconoscimento.md §3): riga «colpo» dei telefoni con la forma del colpo, per ritarare le soglie
+  // dei tipi di colpo con i dati veri. sh forma [piano, salita, rotazione sul manico, inclinazione del manico (2 decimali),
+  // velocità della testa, della mano m/s (1 decimale)] (stroke-shape.js) · rr salita abituale usata (solo se c'è) · tp forza
+  // per il tipo (0…1) · pk picco del gesto °/s (quello vero se c'è, se no la media mobile) · an ampiezza dello swing (gradi)
+  // · vt gesto verticale del telefono ('u' su, 'd' giù, 'v' verticale) · pp 1 = tipo dal proprio gesto degli esercizi
+  // (personalSpecial) · cr credibilità della cima 0…1 (esito.cred, solo nei colpi giocati con la direzione «Nuova», B36.3).
+  // La palla alta non si scrive: la schiacciata c'è solo con la palla alta e negli altri colpi non cambia la lettura
+  'sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr',
   // B66 (18/11, docs/b66/registro-sensori.md), tutti insieme perché il Worker si ricarichi una volta sola. Riga «colpo»:
   // cf confidenza del tipo di colpo · mg picco/soglia · gb buco nei campioni durante il gesto (ms) · rit [ms dal picco
   // all'arrivo, alla risposta del gioco]. Riga «tel» e «partita»: pv versione della pagina del telefono (se diversa da quella
@@ -119,6 +127,9 @@ export const CAMPI_B71T = Object.freeze(['displayLagMs']);
 // il campo del B74 sugli assi del giroscopio (sopra, dopo displayLagMs): un Worker non ancora ricaricato (formato 4) lo toglie
 // in silenzio (le righe le accetta lo stesso)
 export const CAMPI_B74 = Object.freeze(['assi']);
+// i campi del B77 nella riga «colpo» (sopra, dopo «assi»): un Worker non ancora ricaricato (formato 5) li toglie in silenzio
+// (le righe le accetta lo stesso; lo strumento di riassunto lo dice: «forma dei colpi assente»)
+export const CAMPI_B77 = Object.freeze(['sh', 'rr', 'tp', 'pk', 'an', 'vt', 'pp', 'cr']);
 // campi che sono un elenco «voce: quante volte» (motivi dei gesti scartati, posti della visita, passi della
 // calibrazione): le voci le decide il gioco, i valori sono solo numeri (o un elenco di numeri)
 // (B66: pause della partita per il telefono, { motivo: [volte, secondi] })
