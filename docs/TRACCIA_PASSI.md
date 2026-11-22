@@ -254,5 +254,11 @@ il registro della giornata arriva stasera o domattina.
       (11), documento `docs/b75/confronto-registro.md` (come leggerlo e criteri per accendere «Corretti» e per ritarare).
       Revisione con due revisori: sette rilievi corretti. Prove: gioco 1978/1978, sito 328/328. Nessun pacchetto nuovo
       (valgono quelli della 2026-11-20.2).
-- [ ] Quando arriva il registro: `node natpf-tennis/scripts/registro/riassunto.mjs <file del giorno> --out=<cartella>`,
-      leggere la sezione di confronto (`docs/b75/confronto-registro.md` §4), proporre la ritaratura (B75) all'utente.
+- [x] Registri del 20/11 (171 partite 19.1 «oggi · classica» + 2 di prova 20.2) e del 21/11 (276 partite 20.2 «corretti ·
+      nuova») ricevuti il 22/11 (nello scratchpad, mai nel repository). Primo confronto dal riassunto: verso incerto 34% → 12%,
+      lato dal gesto 63% → 83%, verso grezzo −1/0/+1 58·17·25 → 47·7·46, calibrazione ok+full 64% → 76%, colpi a vuoto
+      13,6 → 9,2 ogni 100, cima metà entro ±63° → ±48°; tipi spostati (topspin 40 → 55%, piatto 7 → 16%, tagliati 25 → 13%,
+      pallonetti 14 → 7%); «Nuova»: palla dalla parte della cima 98%, E1 0,76 (obiettivo 0,80), peso del tempo 73% → 40%.
+- [~] Workflow `wf_2a70e136-b85` (B75 analisi): riconoscimento con intervalli di confidenza, tipi di colpo e proposta di
+      ritaratura (solo «Corretti»), direzione «Nuova», salute dello stand; sintesi e verifica avversaria. Poi domande a scelta
+      all'utente: «Corretti» di base, ritaratura, «Nuova».
