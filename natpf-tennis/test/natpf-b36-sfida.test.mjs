@@ -122,12 +122,12 @@ const storageFinto = () => { const m = new Map(); return { getItem: k => (m.has(
 const snapPartita = (E, seq, extra = {}) => E._handleRoomStateUpdate({ p1Online: true, hostName: 'Ada', epoch: 'x', snapshotSeq: seq,
   snapshot: { phase: 'RALLY', phaseTimer: 1, score: { ...E.score }, ball: { px: 0, py: 1.4, pz: 0, vx: 0, vy: 3, vz: -4, inPlay: true, lastHitter: 'player', shotType: 'TOPSPIN', rallyStrokeCount: 3 }, ...extra } });
 // un colpo del P2 (sull'host: il colpo vero; sul P2: la previsione locale), poi la palla vola
-function colpoP2(w){
+function colpoP2(w, dev = 10){
   const E = w.E, p = E.opponent, real = Math.random; Math.random = () => .5;
   try {
     E.autoPlayMode = false; E.phase = 'RALLY'; E.ball.inPlay = true; E.ball.lastHitter = 'player'; E.ball.bounceCountOnCurrentSide = 1; E.ball.rallyStrokeCount = 3;
     p.pos.set(0, 0, -11.4); p.vel.set(0, 0, 0); E.ball.pos.set(-.6, 1, -10.9); E.ball.vel.set(0, 0, -18);
-    return E._natpfRacketShot({ ...colpoTel(10), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
+    return E._natpfRacketShot({ ...colpoTel(dev), natpfTau: .03, natpfLateSpan: .075 }, p, { lateral: .6 });
   } finally { Math.random = real; }
 }
 const righeDi = async (coda, R) => { await R.blocco(); const rows = []; for (const b of await coda.elenco()) for (const l of (await coda.leggi(b.id)).trim().split('\n')) if (l) rows.push(JSON.parse(l)); return rows; };
@@ -216,4 +216,30 @@ test('B36.1 (revisione B73), diagnostica sul computer del P2: la direzione della
   const cambi = ev.filter(e => e.k === 'partita.direzione');
   assert.equal(cambi.length, 1, JSON.stringify(cambi));
   assert.deepEqual({ n: cambi[0].n, direzione: cambi[0].direzione, da: cambi[0].da }, { n: 1, direzione: 'nuova', da: 'host' });
+});
+
+// B77 revisione · giunzione dell'unione: il campo `cr` della riga «colpo» (ramo del riconoscimento, provato lì con un esito
+// finto) con il `cred` dell'esito vero di strokeOutcome (ramo della direzione, B36.3). Registratore vero, colpo vero del
+// telefono del P2 sul computer dell'host
+test('B77 revisione, registro con il registratore vero: con «Nuova» la riga «colpo» porta `cr` dall’esito vero (scarto 10° → 1; 52,5° → 0,5; assente → 0, sempre con nr 1); con «Classica» né `cr` né `nr`', async () => {
+  const colpoDi = async (hostDir, dev) => {
+    const { w, E, R, coda } = await computerSfida('p1', { hostDir });
+    assert.equal(E.natpfDirModel, hostDir);
+    const esito = colpoP2(w, dev)?.out;
+    for (let i = 0; i < 240 && E.ball.inPlay; i++) E.step(1/120);
+    const colpi = (await righeDi(coda, R)).filter(r => r.k === 'colpo');
+    assert.equal(colpi.length, 1, `${hostDir} ${dev}: una riga «colpo»`);
+    return { esito, riga: colpi[0] };
+  };
+  for (const [dev, cr] of [[10, 1], [52.5, .5], [null, 0]]){
+    const { esito, riga } = await colpoDi('nuova', dev);
+    assert.equal(esito.rule, 'nuova'); assert.equal(esito.cred, cr, `scarto ${dev}: credibilità dell’esito`);
+    assert.equal(riga.cr, cr, `scarto ${dev}: cr nella riga`); assert.equal(riga.nr, 1, `scarto ${dev}: nr`);
+    assert.equal(riga.chi, 'a');
+  }
+  for (const dev of [10, 52.5, null]){
+    const { esito, riga } = await colpoDi('classica', dev);
+    assert.equal(esito.rule, undefined); assert.equal(esito.cred, undefined);
+    assert.ok(!('cr' in riga), `«Classica», scarto ${dev}: niente cr`); assert.ok(!('nr' in riga), `«Classica», scarto ${dev}: niente nr`);
+  }
 });
