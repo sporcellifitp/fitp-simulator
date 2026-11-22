@@ -97,6 +97,22 @@ try {
     check('nessun errore (app 1.0.4)', !errs.length, errs.join(' | ').slice(0, 300));
     await p.context().close();
   }
+  // 1b. B77 · Chrome senza l'app (per esempio l'Android 10 che si è collegato dopo il riavvio del PC dello stand il 21/11):
+  // nessun ponte, niente del percorso dei sensori dell'app, nemmeno dopo qualche secondo e un ritorno in primo piano
+  {
+    const { p, errs } = await open(`(${init})();`);
+    await p.waitForFunction(() => window.__racchetta?.state.linkState === 'on', null, { timeout: 15000 });
+    await p.locator('#enable').tap();
+    await p.waitForTimeout(2500);
+    await p.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
+    await p.waitForTimeout(1500);
+    const r = await p.evaluate(`({ s: __racchetta.state, st: (${st})(), app: typeof window.NATPFApp })`);
+    const chiavi = Object.keys(r.st || {}).filter(k => ['cr', 'fs', 'rp', 'lg', 'ap'].includes(k));
+    check('B77: Chrome senza app: sorgente «off», nessun conto, sensori del browser vivi (sr «b»)', r.app === 'undefined' && r.s.sorgente === 'off' && r.s.ripiego == null && r.s.conti === null && r.st?.sr === 'b' && r.st.sa != null && r.st.sa < 200, JSON.stringify(r.s));
+    check('B77: Chrome senza app: lo stato non ha nessun campo dei sensori dell’app (cr, fs, rp, lg, ap)', r.st && chiavi.length === 0, JSON.stringify(r.st));
+    check('nessun errore (Chrome senza app)', !errs.length, errs.join(' | ').slice(0, 300));
+    await p.context().close();
+  }
   // 2–3. app 1.0.5: prova, sensori dell’app, poi l'app che si ferma
   {
     const { p, errs } = await open(`(${init})(); (${bridge})();`);
