@@ -33,7 +33,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { pulisci, testoRiga, idBlocco, REGISTRO } from '../../src/natpf/registro/registro_formato.js';
 import { zipBlob } from '../../src/natpf/diag/diag_zip.js';
-import { faceAimFromDev } from '../../src/natpf/natpf_stroke_intent.js';
+import { faceAimFromDev, classifyStroke } from '../../src/natpf/natpf_stroke_intent.js';
 import { PRECISION_ZONES } from '../../src/natpf/natpf_arcade.js';
 
 // numeri a caso ripetibili (mulberry32)
@@ -112,7 +112,25 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
   const versoB71 = riordinato => { const u = rc(), w = rc(), z = rc(), q = rc(); return { vc: r(riordinato ? .4 + .6*u : .15 + .7*u), vg: w < (riordinato ? .45 : .4) ? -1 : w < (riordinato ? .55 : .6) ? 0 : 1, ls: z < .8 ? 'g' : z < .95 ? 'a' : 'p', ...(q < .4 ? { aiutato: true } : {}) }; };
   // B75: telefono di un giocatore nel confronto (stesse scritte della tabella «Per telefono» del riassunto)
   const telLabel = (t, assi) => (assi === 'corretti' ? (t.assi === 'corretti' ? 'Android riordinato' : 'iPhone e altri, come oggi') : /Android/.test(t.so) ? 'Android' : 'iPhone');
-  const cfrV = key => voceV(V.confronto, key, () => ({ partite: 0, finite: 0, colpi: 0, vuoti: 0, nr: 0, conPf: 0, opposti: 0, conPl: 0, cal: {}, tipi: {}, telefoni: {}, precision: 0, palle: 0, livelli: {} }));
+  const cfrV = key => voceV(V.confronto, key, () => ({ partite: 0, finite: 0, colpi: 0, vuoti: 0, nr: 0, conPf: 0, opposti: 0, conPl: 0, cal: {}, tipi: {}, telefoni: {}, precision: 0, palle: 0, livelli: {}, conSh: 0, lobForti: 0, cr: 0, crBassa: 0 }));
+  // B77 (formato 6): forma del colpo e ingressi del tipo per la riga «colpo» (sh, tp, pk, an, vt), da un generatore a parte
+  // (le altre estrazioni restano quelle di prima: le stesse partite nel formato 5 e nel 6). La forma è coerente con il tipo
+  // scritto: la classificazione del gioco (classifyStroke) rifatta sui numeri della riga dà quel tipo. Differenza inventata
+  // apposta: dai telefoni che NON riordinano gli assi un pallonetto su tre viene da un gesto forte (forza per il tipo oltre
+  // 0,7), da quelli che riordinano mai (la regola del B77). verita.confronto: conSh, lobForti, cr, crBassa
+  const rf = casuale(seme*32452843 + Number(giorno.replace(/-/g, '')) % 99989 + 41), tf = (a, b) => a + rf()*(b - a);
+  const FORME = { TOPSPIN: [[.2, .5], [.6, .95], [.3, .95]], FLAT: [[-.1, .1], [.7, .95], [.65, 1]], SLICE: [[-.9, -.4], [.7, .95], [.45, .9]], LOB: [[.65, 1], [0, .5], [.1, .68]], DROP: [[-.9, -.3], [.1, .9], [.05, .25]], SMASH: [[-.9, -.2], [.2, .9], [.4, 1]] };
+  const SHOT_DI = { TOPSPIN: 'topspin', FLAT: 'flat', SLICE: 'slice', LOB: 'lob', DROP: 'drop', SMASH: 'smash' };
+  const formaB77 = (gesto, riordinato) => {
+    const F0 = FORME[gesto]; if (!F0) return {};
+    for (let i = 0; i < 40; i++){
+      const forte = gesto === 'LOB' && !riordinato && rf() < .33;
+      const rise = r(tf(...F0[0])), plane = r(tf(...F0[1])*(rf() < .5 ? -1 : 1)), tp = r(forte ? tf(.72, 1) : tf(...F0[2])), an = Math.round(gesto === 'DROP' ? tf(20, 45) : tf(60, 160));
+      if (classifyStroke({ rise, plane, tilt: .3 }, { power: tp, angle: an, ballHigh: gesto === 'SMASH', axesFixed: riordinato }).shot !== SHOT_DI[gesto]) continue;
+      return { sh: [plane, rise, r(tf(-.2, .2)), .3, r(tf(2, 15), 1), r(tf(1, 6), 1)], tp, pk: Math.round(250 + 1100*tp + tf(-60, 60)), an, ...(rf() < .2 ? { vt: rise > 0 ? 'u' : 'd' } : {}) };
+    }
+    return {};
+  };
   const post = g || Array.from({ length: 8 }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(rnd()*32) % 32]).join('');
   const inizio = Date.parse(`${giorno}T${String(ora0).padStart(2, '0')}:00:00Z`) - fuso*60000, passo = ore*3600000/Math.max(1, partite);
   const righe = [], V = { giorno, postazione: post, partite: 0, finite: 0, abbandonate: 0, punti: 0, colpi: 0, perModo: {}, perChi: {}, aiuto: { partite: 0, vinteDalGiovane: 0 }, errori: 0, cadute: 0, tutorial: 0, calibrazioni: 0, visite: 0, superRiusciti: 0, ...(confronto ? { confronto: {} } : {}) };
@@ -187,8 +205,9 @@ export function giornoFinto({ giorno = '2026-11-14', partite = 300, seme = 1, g 
         const chiK = diG ? 'g' : 'a', nuovaQui = nuova && gesto !== 'SMASH', D = direzione ? dirColpo(pers[chiK], fatti[chiK]++, null, nuovaQui) : null, sx = diG ? 1 : -1;
         const dirCampi = D ? { d: r(D.d), x: r(sx*D.xt, 1), lato: D.lato, pf: r(D.pf), ...(D.dv != null ? { dv: r(D.dv, 1) } : {}), tu: r(D.tu), ...(sbaglia && rd() < .5 ? {} : { rx: r(sx*D.xr), rz: r(sx*Math.abs(zz)*-.98), ...(D.fu ? { fu: 1 } : {}) }) } : {};
         riga('colpo', { n, ...(diG ? {} : { chi: 'a' }), gesto, ms: r(ms, 0), voto, f: r(forza), d: dd, ...(ee ? { e: ee } : {}), x: xx, z: zz,
-          ...(forza >= .8 ? (prob(.25) ? { sup: c >= 20 ? 'calda' : 'alta' } : { supNo: scegli(['palla bassa', 'fuori tempo', 'troppo lontano']) }) : {}), ...(prob(.08) ? { volee: true } : {}), ...dirCampi, ...(nuovaQui ? { nr: 1 } : {}), ...colpoB66(tb66[chiK], dirCampi.lato, riordinatoK(chiK) ? .97 : .93), ...(gr ? versoB71(riordinatoK(chiK)) : {}) });
-        if (Vc){ const last = JSON.parse(righe[righe.length - 1]); Vc.colpi++; Vc.tipi[gesto] = (Vc.tipi[gesto] || 0) + 1; const tk = telK(chiK); Vc.telefoni[tk] = (Vc.telefoni[tk] || 0) + 1; if (last.nr) Vc.nr++; if (Number.isFinite(last.pf)) Vc.conPf++; if ((last.pl === 1 || last.pl === -1) && (last.lato === 1 || last.lato === -1)){ Vc.conPl++; if (last.pl !== last.lato) Vc.opposti++; } }
+          ...(forza >= .8 ? (prob(.25) ? { sup: c >= 20 ? 'calda' : 'alta' } : { supNo: scegli(['palla bassa', 'fuori tempo', 'troppo lontano']) }) : {}), ...(prob(.08) ? { volee: true } : {}), ...dirCampi, ...(nuovaQui ? { nr: 1 } : {}), ...colpoB66(tb66[chiK], dirCampi.lato, riordinatoK(chiK) ? .97 : .93), ...(gr ? versoB71(riordinatoK(chiK)) : {}),
+          ...(f6 ? { ...formaB77(gesto, riordinatoK(chiK)), ...(nuovaQui ? { cr: r(rf()) } : {}) } : {}) });
+        if (Vc){ const last = JSON.parse(righe[righe.length - 1]); Vc.colpi++; Vc.tipi[gesto] = (Vc.tipi[gesto] || 0) + 1; const tk = telK(chiK); Vc.telefoni[tk] = (Vc.telefoni[tk] || 0) + 1; if (last.nr) Vc.nr++; if (Number.isFinite(last.pf)) Vc.conPf++; if ((last.pl === 1 || last.pl === -1) && (last.lato === 1 || last.lato === -1)){ Vc.conPl++; if (last.pl !== last.lato) Vc.opposti++; } if (Array.isArray(last.sh)){ Vc.conSh++; if (last.gesto === 'LOB' && last.tp > .7) Vc.lobForti++; } if (Number.isFinite(last.cr)){ Vc.cr++; if (last.cr < .5) Vc.crBassa++; } }
         if (diG) colpi++; else colpi2++; V.colpi++;
         if (righe[righe.length - 1].includes('"sup":')) V.superRiusciti++;
       }

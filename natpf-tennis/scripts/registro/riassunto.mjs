@@ -25,6 +25,8 @@ import { controllaRiga, eErrore, FINI, REGISTRO } from '../../src/natpf/registro
 import { readZip } from '../../src/natpf/diag/diag_zip.js';
 import { sideJudge, SIDE } from '../../src/natpf/diag/diag_metrics.js';
 import { PRECISION_ZONES, precisionPoints } from '../../src/natpf/natpf_arcade.js';
+// B77: la classificazione del gioco, per rifare il tipo di colpo dai campi del registro (forma, forza, salita abituale)
+import { classifyStroke, INTENT } from '../../src/natpf/natpf_stroke_intent.js';
 
 /* ---------- lettura: una riga alla volta ---------- */
 const NEL_PERCORSO = /(?:^|[\\/])registro[\\/](\d{4}-\d{2}-\d{2})[\\/]([a-z0-9]{8})[\\/](\d{5,7}-[a-z0-9]{4})\.jsonl(?:\.gz)?$/;
@@ -225,6 +227,10 @@ export function assiDellaPartita(r, formato){
   if (f >= 6) return 'non noti';
   return f >= 5 && r?.ctrl === 'telefono' && !Number.isFinite(r.displayLagMs) ? 'non noti' : 'oggi';
 }
+// B77 · fasce della forza per il tipo (tp) per i pallonetti: l'ultima soglia in mezzo è INTENT.lobStrong (0,70), quella
+// della regola «pallonetto da gesto forte»; credibilità della cima «bassa» sotto CR_BASSA
+export const FASCE_FORZA = Object.freeze([[0, .3], [.3, .5], [.5, INTENT.lobStrong + 1e-9], [INTENT.lobStrong + 1e-9, .85], [.85, 1.01]]);
+export const CR_BASSA = .5;
 // telefono di un colpo: con «corretti» quello che ha detto il telefono (tel.assi), altrimenti il sistema (tel.so)
 export function telefonoCfr(t, assi){
   if (assi === 'corretti') return t?.assi === 'corretti' ? 'Android riordinato' : t?.assi === 'oggi' ? 'iPhone e altri, come oggi' : 'senza risposta (pagina di prima)';
@@ -299,6 +305,11 @@ export class Riassunto {
     // B74: partite con «Assi del giroscopio: Corretti» e, per telefono, cosa ha fatto il telefono. B77: assiPrima, partite
     // con «Come prima» ('oggi') dei giochi che hanno la voce (formato 5: senza campo; formato 6: scritto)
     this.assi = { partite: 0, tel: {} }; this.assiPrima = 0;
+    // B77: forma dei colpi (formato 6): per tipo letto, pallonetti per fascia di forza e telefono (si = riordina gli assi),
+    // gesti forti che salgono (regola del pallonetto), tipo rifatto fuori dal gioco, credibilità della cima
+    const fasce = () => FASCE_FORZA.map(() => ({ n: 0, lob: 0 }));
+    this.forma = { colpi: 0, perTipo: {}, fasce: { si: fasce(), no: fasce() }, regola: { si: { n: 0, lob: 0, top: 0 }, no: { n: 0, lob: 0, top: 0 } }, ricl: { n: 0, uguali: 0, diversi: {}, pp: 0 },
+      cr: new Misura(), crBassa: 0, crFasce: [0, 1, 2, 3].map(() => ({ n: 0, nr: 0 })), partite: { conForma: 0, senzaForma: 0 } };
     this.tel = { stati: {}, cadutePerOra: {}, strade: {}, rtt: new Misura(), rttMax: new Misura(), so: {}, browser: {}, cadutePartite: 0, dopoS: new Misura(),
       // B46: cambi di mano (mano · causa) e del segno del verso (causa · segno), con quanti in partita
       mano: {}, segno: {}, manoInPartita: 0, segnoInPartita: 0,
@@ -388,8 +399,34 @@ export class Riassunto {
   _kmhMax(x, k, kmh, colpo = false){ const P = x?.P; if (!P || !Number.isFinite(kmh)) return; P.kmh = P.kmh || {}; P.kmh[k] = Math.max(P.kmh[k] || 0, kmh); if (colpo) P.kmhColpi = true; }
   _servizio(r, x){ const S = this.servizio; if (r.fonte === 'senza gesto'){ S.senzaGesto = (S.senzaGesto || 0) + 1; return; } S.righe++; piu(S.voti, r.voto || '—'); S.kmh.metti(kmhVeri(r.kmh, x?.P?.r?.versione)); this._kmhMax(x, r.chi === 'a' ? 'a' : 'g', kmhVeri(r.kmh, x?.P?.r?.versione)); S.ms.metti(r.ms); if (r.auto) S.auto++; }
   _vuoto(r, x){ if (!r.amb) piu(this.vuoti, r.perche || '—'); this._cfrVuoto(r, x); }
+  /* ---------- B77: forma dei colpi (formato 6, docs/b77/riconoscimento.md §3) ---------- */
+  // un colpo del telefono in partita: conti per la forma (sh), i pallonetti per fascia di forza, la regola «pallonetto da
+  // gesto forte» (solo i telefoni che riordinano gli assi, tel.assi 'corretti'), il tipo rifatto fuori dal gioco con i
+  // campi della riga (classifyStroke del gioco) e la credibilità della cima (cr)
+  _formaColpo(r, P, k){
+    const F = this.forma; P.forma = P.forma || { pf: 0, sh: 0 };
+    if (Number.isFinite(r.pf)) P.forma.pf++;
+    if (Number.isFinite(r.cr)){ F.cr.metti(r.cr); if (r.cr < CR_BASSA) F.crBassa++; const b = F.crFasce[Math.min(3, Math.floor(r.cr*4))]; b.n++; if (r.nr) b.nr++; }
+    const sh = r.sh; if (!Array.isArray(sh) || sh.length < 6 || !sh.slice(0, 6).every(Number.isFinite)) return;
+    P.forma.sh++; F.colpi++;
+    const tipo = tipoColpo(r.voluto || r.gesto), riordinato = (k === 'a' ? P.r.tel2 : P.r.tel)?.assi === 'corretti', tp = Number.isFinite(r.tp) ? r.tp : null;
+    const T = voce(F.perTipo, tipo, () => ({ n: 0, rise: new Misura(), plane: new Misura(), tilt: new Misura(), tp: new Misura(), pk: new Misura() }));
+    T.n++; T.rise.metti(sh[1]); T.plane.metti(Math.abs(sh[0])); T.tilt.metti(sh[3]); if (tp != null) T.tp.metti(tp); if (Number.isFinite(r.pk)) T.pk.metti(r.pk);
+    if (tp != null){ const b = F.fasce[riordinato ? 'si' : 'no'][FASCE_FORZA.findIndex(([a, z]) => tp >= a && tp < z)]; if (b){ b.n++; if (tipo === 'pallonetto') b.lob++; } }
+    if (tp == null) return;
+    // gesto forte che sale: testa che sale decisa e swing verticale (le soglie del gioco), forza per il tipo oltre lobStrong
+    const opt = { power: tp, angle: Number.isFinite(r.an) ? r.an : null, riseRef: Number.isFinite(r.rr) ? r.rr : null, ballHigh: tipo === 'schiacciata' }, shape = { rise: sh[1], plane: sh[0], tilt: sh[3] };
+    if (tp > INTENT.lobStrong && classifyStroke(shape, opt).shot === 'lob'){ const G = F.regola[riordinato ? 'si' : 'no']; G.n++; if (tipo === 'pallonetto') G.lob++; else if (tipo === 'topspin') G.top++; }
+    // il tipo rifatto fuori dal gioco (non i colpi letti dal proprio gesto degli esercizi, pp)
+    if (r.pp){ F.ricl.pp++; return; }
+    const rifatto = tipoColpo(classifyStroke(shape, { ...opt, axesFixed: riordinato }).shot);
+    F.ricl.n++; if (rifatto === tipo) F.ricl.uguali++; else piu(F.ricl.diversi, `${tipo} → ${rifatto}`);
+  }
+  // fine partita: un gioco del formato 6 con colpi con il piatto (telefoni con la forma) ma nessuno con sh = Worker fermo al formato 5
+  _formaFine(P, formato){ const f = P.forma; if (!f) return; if (f.sh) this.forma.partite.conForma++; else if (f.pf && (formato ?? 0) >= 6) this.forma.partite.senzaForma++; }
   _chiudi(x, r){
     const P = x.P; x.P = null; if (!P) return;
+    this._formaFine(P, x.formato);
     this._dirFine(P, r);
     this._b66Fine(P, r, x);
     this._cfrFine(P, r);
@@ -571,6 +608,7 @@ export class Riassunto {
     const P = x?.P, Q = P?.cfr; if (r.amb || !Q) return;
     const k = r.chi === 'a' ? 'a' : 'g';
     if (this._cfrRemoto(P, k, 'colpi')) return;
+    this._formaColpo(r, P, k);
     for (const S of this._cfrMisure(P, k)) cfrColpo(S, r);
     if (Number.isFinite(r.dv) && Q.dv[k].length < 20) Q.dv[k].push(r.dv);
     if (Number.isFinite(r.pf) && Q.primi[k] < 10){ Q.primi[k]++; const pieno = Math.abs(r.pf) >= CIMA_GIRATA; for (const S of this._cfrMisure(P, k)){ S.primi++; if (pieno) S.primi05++; } }
@@ -756,6 +794,7 @@ export function rapporto(R, L){
   ]);
   sezioneDirezione(R, sez);
   sezioneConfronto(R, sez);
+  sezioneForma(R, sez);
   sez('Servizio', [
     `Punti: ${N(sv.punti)}. Lanci: ${N(sv.lanci)} (${N(sv.punti ? sv.lanci/sv.punti : null, 2)} a punto); lanci a vuoto: ${N(sv.lanciVuoti)} (${pc(sv.lanciVuoti, sv.lanci, 1)} dei lanci).`,
     `Servizio in rete o fuori (una palla sola: vale come un doppio fallo): ${N(sv.doppiFalli)} (${pc(sv.doppiFalli, sv.punti, 1)} dei punti). Ace: ${N(sv.ace)} (${pc(sv.ace, sv.punti, 1)}).`,
@@ -1079,6 +1118,30 @@ export function sezioneConfronto(R, sez){
   ]);
 }
 const md = v => String(v).replace(/\|/g, '\\|').replace(/\n/g, ' ');
+// B77 · sezione «Forma dei colpi» (docs/b77/riconoscimento.md §3): i campi del formato 6 della riga «colpo». Serve a
+// ritarare le soglie dei tipi di colpo con i dati veri: forma per tipo letto, pallonetti per fascia di forza (la regola
+// «pallonetto da gesto forte» vale solo per i telefoni che riordinano gli assi), il tipo rifatto fuori dal gioco con i
+// campi della riga, la credibilità della cima (direzione «Nuova», B36.3)
+export function sezioneForma(R, sez){
+  const F = R.forma, P = F.partite, med = (m, d = 2) => (m.n ? N(m.p(.5), d) : '—'), S = INTENT.lobStrong;
+  const nomiFasce = ['fino a 0,30', '0,30–0,50', `0,50–${N(S, 2)}`, `${N(S, 2)}–0,85 (forte)`, '0,85–1,00 (forte)'];
+  const avviso = P.senzaForma ? `ATTENZIONE: ${N(P.senzaForma)} partite con il telefono di un gioco con il formato delle righe 6 o più hanno colpi con il piatto (\`pf\`) ma nessuno con la forma (\`sh\`): il Worker del registro non è stato ricaricato (è fermo al formato 5) e ha tolto i campi del B77 (docs/GUIDA_REGISTRO_CLOUDFLARE.md §I: dopo il Deploy la pagina del Worker dice «Formato delle righe: ${REGISTRO.versione}»).` : '';
+  const G = F.regola, D = Object.entries(F.ricl.diversi).sort((a, b) => b[1] - a[1]);
+  sez('Forma dei colpi e pallonetti per forza (B77)', F.colpi ? [
+    avviso,
+    `Colpi del telefono in partita con la forma del colpo (riga «colpo» del formato 6: sh, rr, tp, pk, an, vt): ${N(F.colpi)}, in ${N(P.conForma)} partite. Servono a ritarare le soglie dei tipi di colpo con i dati veri (docs/b77/riconoscimento.md).`,
+    `Regola «pallonetto da gesto forte» (B77): gesti forti che salgono, cioè testa che sale decisa e swing verticale con la forza per il tipo oltre ${N(S, 2)}: dai telefoni che riordinano gli assi (regola accesa) ${N(G.si.n)}: letti pallonetto ${N(G.si.lob)}, top spin ${N(G.si.top)}; dagli altri (regola spenta) ${N(G.no.n)}: letti pallonetto ${N(G.no.lob)}, top spin ${N(G.no.top)}.`,
+    `Tipo di colpo rifatto fuori dal gioco con i campi della riga (classificazione del gioco di adesso): uguale a quello scritto in ${N(F.ricl.uguali)} colpi su ${N(F.ricl.n)} (${pc(F.ricl.uguali, F.ricl.n)})${D.length ? `; diversi (scritto → rifatto): ${D.slice(0, 6).map(([k, v]) => `${k} ${N(v)}`).join(' · ')}` : ''}. I numeri della riga sono arrotondati e la palla alta non è scritta: qualche differenza vicino alle soglie è attesa; tante differenze vogliono dire soglie cambiate dopo quel registro.${F.ricl.pp ? ` Colpi letti dal proprio gesto degli esercizi (pp), non rifatti: ${N(F.ricl.pp)}.` : ''}`,
+    F.cr.n ? `Credibilità della cima (cr, solo con la direzione «Nuova»): ${N(F.cr.n)} colpi, ${mis(F.cr, 2)}; sotto ${N(CR_BASSA, 2)}: ${N(F.crBassa)} (${pc(F.crBassa, F.cr.n, 1)}).` : 'Credibilità della cima (cr): nessun colpo la porta (direzione «Classica», o gioco senza la tappa B36.3).',
+  ] : [avviso, 'Nessun colpo con la forma: il registro è di una versione prima del B77 (formato delle righe sotto 6)' + (P.senzaForma ? ' o il Worker non è stato ricaricato.' : '.')], F.colpi ? [
+    { titolo: 'Forma per tipo di colpo letto (mediane)', colonne: ['Tipo', 'Colpi', 'Salita della testa', '|Piano| dello swing', 'Inclinazione del manico', 'Forza per il tipo', 'Picco (°/s)'],
+      righe: [...TIPI_COLPO, 'altri'].filter(t => F.perTipo[t]).map(t => { const T = F.perTipo[t]; return [t, N(T.n), med(T.rise), med(T.plane), med(T.tilt), med(T.tp), med(T.pk, 0)]; }) },
+    { titolo: 'Pallonetti per fascia di forza (forza per il tipo) e telefono', colonne: ['Telefono', 'Forza per il tipo', 'Colpi', 'Pallonetti', 'Quota'],
+      righe: [['si', 'assi riordinati'], ['no', 'assi non riordinati']].flatMap(([k, nome]) => F.fasce[k].map((b, i) => [nome, nomiFasce[i], N(b.n), N(b.lob), pc(b.lob, b.n, 1)])) },
+    ...(F.cr.n ? [{ titolo: 'Credibilità della cima (direzione «Nuova»)', colonne: ['Credibilità', 'Colpi', 'Giocati con la regola nuova (nr)'],
+      righe: ['0–0,25', '0,25–0,50', '0,50–0,75', '0,75–1'].map((nome, i) => [nome, N(F.crFasce[i].n), N(F.crFasce[i].nr)]) }] : []),
+  ] : []);
+}
 export function inMarkdown(sezioni, { titolo = 'Registro dello stand · riassunto', quando = null } = {}){
   const out = [`# ${titolo}`, '', ...(quando ? [`Fatto il ${quando}.`, ''] : [])];
   for (const s of sezioni){

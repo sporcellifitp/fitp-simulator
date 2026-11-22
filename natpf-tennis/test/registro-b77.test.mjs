@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Riassunto, rapporto, assiDellaPartita, CONFRONTO_GRUPPI } from '../scripts/registro/riassunto.mjs';
 import { giornoFinto } from '../scripts/registro/finto.mjs';
-import { REGISTRO } from '../src/natpf/registro/registro_formato.js';
+import { REGISTRO, CAMPI_B77 } from '../src/natpf/registro/registro_formato.js';
 
 const L0 = { file: 1, blocchi: 1, righe: 1, byte: 1 };
 const confronto = S => S.find(x => x.titolo.startsWith('Confronto: assi del giroscopio × direzione dei colpi'));
@@ -131,4 +131,54 @@ test('B77: con sole partite del formato 5 senza «Corretti» resta il dubbio di 
   const testo = confronto(rapporto(R, L0)).testo.join('\n');
   assert.match(testo, /Nessuna partita con «Corretti» tra quelle del formato 5: o la voce dello stand era su «Come oggi», o il Worker era fermo al formato 4/);
   assert.match(testo, new RegExp(`«Formato delle righe: ${REGISTRO.versione}»`));
+});
+
+/* ---------- 2. forma dei colpi, pallonetti per fascia di forza, credibilità della cima (formato 6) ---------- */
+const forma = S => S.find(x => x.titolo.startsWith('Forma dei colpi'));
+const finti = (formato, togli = false) => {
+  const { righe, verita } = giornoFinto({ giorno: '2026-11-23', partite: 160, seme: 9, confronto: true, formato }), R = new Riassunto();
+  for (const l of righe){ const r = JSON.parse(l); if (togli) for (const c of CAMPI_B77) delete r[c]; R.aggiungi(r, { giorno: '2026-11-23', postazione: 'abcd1234' }); }
+  R.fine();
+  return { R, S: rapporto(R, L0), V: Object.values(verita.confronto), righe: righe.map(l => JSON.parse(l)) };
+};
+test('B77, registri finti del formato 6: sezione «Forma dei colpi» con i numeri del generatore (colpi con la forma, pallonetti da gesto forte solo dai telefoni che non riordinano, tipo rifatto fuori dal gioco, credibilità della cima)', () => {
+  const { R, S, V, righe } = finti(6), F = forma(S), T = F.testo.join('\n'), tot = k => V.reduce((s, v) => s + v[k], 0);
+  const colpi = righe.filter(r => r.k === 'colpo' && !r.amb);
+  assert.ok(tot('conSh') > 1500 && tot('conSh') === colpi.filter(c => Array.isArray(c.sh)).length);
+  assert.equal(R.forma.colpi, tot('conSh')); assert.equal(R.forma.partite.senzaForma, 0); assert.doesNotMatch(T, /ATTENZIONE/);
+  // la regola del pallonetto: dai telefoni che riordinano nessun pallonetto forte, dagli altri quelli del generatore
+  assert.ok(tot('lobForti') > 20); assert.equal(R.forma.regola.no.lob, tot('lobForti')); assert.equal(R.forma.regola.si.lob, 0);
+  assert.match(T, new RegExp(`dai telefoni che riordinano gli assi \\(regola accesa\\) ${R.forma.regola.si.n}: letti pallonetto 0`));
+  assert.match(T, new RegExp(`dagli altri \\(regola spenta\\) ${R.forma.regola.no.n}: letti pallonetto ${tot('lobForti')}`));
+  // il tipo rifatto con i campi della riga è quello scritto, sempre (il generatore scrive forme coerenti con il tipo)
+  assert.equal(R.forma.ricl.n, tot('conSh')); assert.equal(R.forma.ricl.uguali, R.forma.ricl.n); assert.match(T, /uguale a quello scritto in .* \(100%\)/);
+  // tabelle: forma per tipo (tutti e sei), pallonetti per fascia di forza, credibilità
+  const perTipo = tabella(F, 'Forma per tipo di colpo letto');
+  assert.deepEqual(perTipo.righe.map(r => r[0]).sort(), ['palla corta', 'pallonetto', 'piatto', 'schiacciata', 'tagliato', 'topspin']);
+  const lob = perTipo.righe.find(r => r[0] === 'pallonetto'), top = perTipo.righe.find(r => r[0] === 'topspin');
+  assert.ok(parseFloat(lob[2].replace(',', '.')) > .6 && parseFloat(lob[3].replace(',', '.')) < .5, `pallonetto: salita ${lob[2]}, |piano| ${lob[3]}`);
+  assert.ok(parseFloat(top[3].replace(',', '.')) > .6, `topspin: |piano| ${top[3]}`);
+  const fasce = tabella(F, 'Pallonetti per fascia di forza');
+  const righeDi = tel => fasce.righe.filter(r => r[0] === tel), n = v => +String(v).replace(/\./g, '');
+  assert.equal(righeDi('assi riordinati').length, 5); assert.equal(righeDi('assi non riordinati').length, 5);
+  assert.equal(righeDi('assi riordinati').filter(r => /^oltre|^0,70|^0,85/.test(r[1])).reduce((s, r) => s + n(r[3]), 0), 0, 'riordinati: nessun pallonetto sopra 0,70');
+  assert.equal(righeDi('assi non riordinati').filter(r => /^0,70|^0,85/.test(r[1])).reduce((s, r) => s + n(r[3]), 0), tot('lobForti'));
+  assert.equal(fasce.righe.reduce((s, r) => s + n(r[2]), 0), tot('conSh'), 'ogni colpo con la forma in una fascia');
+  // credibilità della cima: solo i colpi con la direzione «Nuova»
+  assert.ok(tot('cr') > 300); assert.equal(R.forma.cr.n, tot('cr')); assert.equal(R.forma.crBassa, tot('crBassa'));
+  assert.match(T, new RegExp(`Credibilità della cima \\(cr, solo con la direzione «Nuova»\\): ${tot('cr').toLocaleString('it-IT')} colpi`));
+  assert.equal(tabella(F, 'Credibilità della cima').righe.reduce((s, r) => s + n(r[1]), 0), tot('cr'));
+});
+test('B77, Worker non ricaricato (fermo al formato 5): le righe del formato 6 arrivano senza la forma → avviso con il formato da vedere nella pagina; con il formato 5 del gioco nessun avviso', () => {
+  const senza = finti(6, true), F = forma(senza.S), T = F.testo.join('\n');
+  const nS = senza.R.forma.partite.senzaForma; assert.equal(senza.R.forma.colpi, 0); assert.ok(nS >= 150 && nS <= 160, `${nS} partite con colpi del telefono (le altre non hanno colpi con il piatto)`);
+  assert.ok(T.includes(`ATTENZIONE: ${nS} partite`), T);
+  assert.match(T, /ATTENZIONE: \d+ partite con il telefono di un gioco con il formato delle righe 6 o più hanno colpi con il piatto \(`pf`\) ma nessuno con la forma \(`sh`\): il Worker del registro non è stato ricaricato \(è fermo al formato 5\) e ha tolto i campi del B77/);
+  assert.ok(T.includes(`«Formato delle righe: ${REGISTRO.versione}»`), T); assert.match(T, /Formato delle righe: 6/);
+  // gli assi invece restano (il Worker del formato 5 li conosce): il confronto non ha «non noti»
+  assert.equal(senza.R.cfr.partite.assiNonNoti, 0);
+  // registro di un gioco del formato 5: niente forma e niente avviso (non c'era ancora)
+  const v5 = finti(5), T5 = forma(v5.S).testo.join('\n');
+  assert.equal(v5.R.forma.colpi, 0); assert.equal(v5.R.forma.partite.senzaForma, 0); assert.doesNotMatch(T5, /ATTENZIONE/);
+  assert.match(T5, /Nessun colpo con la forma: il registro è di una versione prima del B77 \(formato delle righe sotto 6\)/);
 });
