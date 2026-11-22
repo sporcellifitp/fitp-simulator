@@ -66,7 +66,7 @@ function makeSwing(e, me, other, sgn, P, rng){
   const power = strokePower(peak, typ), typePower = strokePower(peak, typ, INTENT.classGain);
   // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena
   const cima = cimaSimulata(P, face, aims, gauss(rng), { sd: P.wSd });
-  const intent = { shot, power: +power.toFixed(3), typePower: +typePower.toFixed(3), depth: +(power*.91).toFixed(3), rise, conf: 1, face: cima.face };
+  const intent = { shot, power: +power.toFixed(3), typePower: +typePower.toFixed(3), depth: +(power*.91).toFixed(3), rise, conf: 1, face: cima.face, faceCred: cima.faceCred };   // B36.3: faceCred
   return { lead: tau + gauss(rng)*P.tSd + (P.bias || 0) + (P.netLag || 0), after: P.after ? P.after - tau + gauss(rng)*(P.afterSd || 0) : null, sent: false,
     ev: { source: 'natpf-phone', side: side > 0 ? 'forehand' : 'backhand', hand: 'right', shotType: shot === 'drop' ? 'slice' : shot, speed: .8 + power*.85, dirX: 0,
       natpf: { aim: 'swing', shot, intent, power, peak: Math.round(peak), typical: typ || undefined, angle, latency: 0, hand: 'right', aimDev: cima.aimDev, aimFull: cima.aimFull, prepCapable: true, prep: rng() < (P.prep || 0) ? { lead: .35, amount: .8 } : null } } };

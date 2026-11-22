@@ -1,0 +1,106 @@
+== «cima come allo stand»: scarto della cima letto con un errore normale di deviazione 71.2° (riportato in ±180°); stesso gesto con le tre regole ==
+livello    profilo      regola        punti  vinti%  colpi/p  oltre2,5m%  3celle%  persi fuori/rete%  colpi nuovi   cred<1%  cred0%
+bambini    bambino      Classica        480    85.4     9.70        41.3     20.1                4.8  0/2064              –       –
+bambini    bambino      Nuova B36.1     480    87.9    10.49        35.8     29.7                1.9  2105/2273           0       0
+bambini    bambino      Nuova B36.3     480    87.7     9.89        44.6       22                2.7  1968/2119        53.9    42.5
+bambini    amatore      Classica        480    98.3     8.19        40.2     18.8                1.5  0/1757              –       –
+bambini    amatore      Nuova B36.1     480    99.2     8.84        38.4     30.7                0.4  1782/1905           0       0
+bambini    amatore      Nuova B36.3     480    99.0     8.54        44.6     20.3                0.6  1710/1835        52.9    41.2
+bambini    umano        Classica        480    80.2     7.22        35.8       20                3.1  0/1479              –       –
+bambini    umano        Nuova B36.1     480    85.2     8.74        29.5     23.3                0.0  1085/1841           0       0
+bambini    umano        Nuova B36.3     480    86.0     8.07        38.0     20.7                0.2  1002/1684        53.2    41.7
+bambini    medioTel     Classica        480    97.5     6.79        39.4       17                1.5  0/1421              –       –
+bambini    medioTel     Nuova B36.1     480    99.2     7.58        36.1     28.7                0.2  1495/1618           0       0
+bambini    medioTel     Nuova B36.3     480    99.2     7.17        46.7     18.8                0.0  1421/1504        51.7    39.5
+bambini    tennista     Classica        480   100.0     4.00        38.7     23.7                0.0  0/786               –       –
+bambini    tennista     Nuova B36.1     480   100.0     4.85        37.5       35                0.0  926/982             0       0
+bambini    tennista     Nuova B36.3     480   100.0     3.99        43.6     21.7                0.0  735/779          52.2      40
+casual     bambino      Classica        480    57.5     7.62        51.9     19.4               14.0  0/1477              –       –
+casual     bambino      Nuova B36.1     480    51.3     9.40        35.4     26.6                7.9  1876/1882           0       0
+casual     bambino      Nuova B36.3     480    59.8     8.16        54.1     23.3                7.9  1585/1587        51.7    39.7
+casual     amatore      Classica        480    89.2     8.16        44.5     17.7                7.7  0/1720              –       –
+casual     amatore      Nuova B36.1     480    90.6    10.69        37.1     27.9                3.5  2304/2315           0       0
+casual     amatore      Nuova B36.3     480    90.4     8.84        49.8     18.6                4.8  1859/1867        52.8    41.1
+casual     umano        Classica        480    83.3     7.69        41.1     16.9               12.9  0/1601              –       –
+casual     umano        Nuova B36.1     480    89.8     9.71        34.2     21.2                3.5  1343/2093           0       0
+casual     umano        Nuova B36.3     480    90.8     8.19        42.4       17                4.2  1142/1733        55.4    43.3
+casual     medioTel     Classica        480    86.5     6.74        45.7     18.1                7.5  0/1378              –       –
+casual     medioTel     Nuova B36.1     480    87.1     8.47        37.6     27.9                4.0  1764/1778           0       0
+casual     medioTel     Nuova B36.3     480    91.7     6.70        52.4     19.9                4.4  1374/1379        52.9    40.3
+casual     tennista     Classica        480    99.8     4.34        43.0     22.2                0.2  0/854               –       –
+casual     tennista     Nuova B36.1     480    99.4     5.28        39.2     33.7                0.6  1073/1079           0       0
+casual     tennista     Nuova B36.3     480    99.8     4.33        48.6     20.5                0.2  851/854          52.9      40
+evento     bambino      Classica        480    30.2     8.06        56.1     19.5               23.5  0/1608              –       –
+evento     bambino      Nuova B36.1     480    30.8     9.67        35.0     24.6               10.2  1951/1951           0       0
+evento     bambino      Nuova B36.3     480    35.4     9.24        58.6     21.9                9.0  1843/1844        52.5    40.2
+evento     amatore      Classica        480    62.1    12.41        49.8     14.7               24.6  0/2692              –       –
+evento     amatore      Nuova B36.1     480    61.9    17.06        34.0     24.4               11.3  3759/3760           0       0
+evento     amatore      Nuova B36.3     480    73.1    14.22        52.2     15.9                9.6  3130/3133        53.7    40.6
+evento     umano        Classica        480    69.2    14.39        42.4       18               23.3  0/3174              –       –
+evento     umano        Nuova B36.1     480    75.8    17.70        35.1     20.4               12.3  1635/3981           0       0
+evento     umano        Nuova B36.3     480    82.5    16.55        44.1     16.9                8.5  1633/3714        51.9    40.7
+evento     medioTel     Classica        480    59.4    10.84        50.8     15.1               25.2  0/2321              –       –
+evento     medioTel     Nuova B36.1     480    56.5    14.45        33.8     23.4               11.7  3142/3143           0       0
+evento     medioTel     Nuova B36.3     480    69.4    11.95        53.2     16.2               10.4  2587/2590        52.3      40
+evento     tennista     Classica        480    91.5     7.77        45.9     15.8                5.8  0/1689              –       –
+evento     tennista     Nuova B36.1     480    89.6    11.45        36.8     28.6                5.0  2554/2560           0       0
+evento     tennista     Nuova B36.3     480    93.5     8.94        49.7     17.5                2.7  1961/1965        54.7    42.5
+pro        bambino      Classica        480    17.1     7.53        54.8       15               19.2  0/1475              –       –
+pro        bambino      Nuova B36.1     480    12.7     8.89        34.9     25.1               12.9  1792/1792           0       0
+pro        bambino      Nuova B36.3     480    24.0     8.76        56.7       19                9.0  1756/1756        51.8    39.4
+pro        amatore      Classica        480    56.9    12.77        47.6     15.7               28.1  0/2796              –       –
+pro        amatore      Nuova B36.1     480    46.3    16.36        35.6     25.5               26.5  3634/3636           0       0
+pro        amatore      Nuova B36.3     480    64.2    14.90        50.9     15.7               15.2  3302/3304        54.2    40.8
+pro        umano        Classica        480    59.4    14.05        43.2       15               27.9  0/3113              –       –
+pro        umano        Nuova B36.1     480    61.3    16.54        35.5     18.2               21.9  1582/3704           0       0
+pro        umano        Nuova B36.3     480    71.9    15.13        45.4     14.3               15.6  1492/3383        52.2    39.4
+pro        medioTel     Classica        480    51.3     9.88        50.9       15               26.7  0/2101              –       –
+pro        medioTel     Nuova B36.1     480    45.6    13.09        33.7     23.9               18.1  2833/2834           0       0
+pro        medioTel     Nuova B36.3     480    62.1    11.54        52.2       16               13.8  2494/2496          54    41.6
+pro        tennista     Classica        480    89.8     7.99        45.5     17.9                9.4  0/1756              –       –
+pro        tennista     Nuova B36.1     480    88.5    11.20        35.0       32                7.9  2503/2506           0       0
+pro        tennista     Nuova B36.3     480    95.4     8.67        50.2     17.8                2.9  1916/1918        53.7    41.8
+leggenda   bambino      Classica        480     8.1     5.98        56.2     14.8               32.9  0/1145              –       –
+leggenda   bambino      Nuova B36.1     480    11.3     7.59        35.5       23               15.2  1468/1488           0       0
+leggenda   bambino      Nuova B36.3     480    11.3     7.10        59.5     16.7               19.8  1364/1388        51.3    40.6
+leggenda   amatore      Classica        480    12.9    11.38        51.6     13.1               45.8  0/2471              –       –
+leggenda   amatore      Nuova B36.1     480    17.7    14.19        33.5     25.4               28.8  3072/3093           0       0
+leggenda   amatore      Nuova B36.3     480    18.8    13.36        54.1     15.3               30.0  2868/2900        51.2    39.2
+leggenda   umano        Classica        480    21.3    15.39        43.2     16.8               38.3  0/3406              –       –
+leggenda   umano        Nuova B36.1     480    29.4    16.09        39.4       17               31.9  666/3549            0       0
+leggenda   umano        Nuova B36.3     480    25.6    15.73        44.2     16.4               30.2  681/3469         55.2    42.6
+leggenda   medioTel     Classica        480    15.0     8.88        53.4     13.3               38.1  0/1852              –       –
+leggenda   medioTel     Nuova B36.1     480    16.9    11.89        35.0       24               22.9  2505/2534           0       0
+leggenda   medioTel     Nuova B36.3     480    17.1    11.03        55.5     16.4               24.4  2300/2329        51.1    39.4
+leggenda   tennista     Classica        480    33.3    15.77        50.7     14.9               54.2  0/3527              –       –
+leggenda   tennista     Nuova B36.1     480    39.0    18.90        35.3     28.3               45.8  4198/4262           0       0
+leggenda   tennista     Nuova B36.3     480    35.6    17.87        55.0     16.2               48.5  3960/4012        53.1      41
+
+-- media delle righe, per regola --
+regola        vinti%  colpi/p  oltre2,5m%  persi fuori/rete%  cred<1%  cred0%
+Classica        62.2     9.34        46.5               19.0        –       –
+Nuova B36.1     62.9    11.56        35.6               12.2      0.0     0.0
+Nuova B36.3     67.4    10.35        49.9               11.0     52.9    40.8
+-- bambini --
+Classica        92.3     7.18        39.1                2.2
+Nuova B36.1     94.3     8.10        35.5                0.5
+Nuova B36.3     94.4     7.53        43.5                0.7
+-- casual --
+Classica        83.3     6.91        45.2                8.5
+Nuova B36.1     83.6     8.71        36.7                3.9
+Nuova B36.3     86.5     7.24        49.5                4.3
+-- evento --
+Classica        62.5    10.69        49.0               20.5
+Nuova B36.1     62.9    14.07        34.9               10.1
+Nuova B36.3     70.8    12.18        51.6                8.0
+-- pro --
+Classica        54.9    10.44        48.4               22.3
+Nuova B36.1     50.9    13.22        34.9               17.5
+Nuova B36.3     63.5    11.80        51.1               11.3
+-- leggenda --
+Classica        18.1    11.48        51.0               41.9
+Nuova B36.1     22.9    13.73        35.7               28.9
+Nuova B36.3     21.7    13.02        53.7               30.6
+
+scarto della cima letto (colpi del telefono con «Classica», 42453 colpi): metà entro ±48.3°, entro ±48° 49.8%, oltre 45° 52.7%, da 60° in su 40.7%  (stand, 21/11: metà entro ±48°, 52,7% oltre 45°)
+[B36] colpi della racchetta simulata con la regola nuova della direzione: 99981 su 167764 (cima non del tutto credibile 24826, per niente 19105)
