@@ -1832,3 +1832,14 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
   pulsante giallo negli avvisi del collegamento (lì «Riapri l'ultimo collegamento» resta), tre «volume giù» (contati in
   dispatchKeyEvent). La scorciatoia NON va messa sulla schermata Home del telefono dello stand: un visitatore la
   toccherebbe. L'app si fissa solo quando la pagina è arrivata senza errori (`paginaArrivata`).
+
+## B77 · cosa è stato deciso nel codice (22/11/2026; `docs/b77/`)
+- La pagina del telefono riordina gli assi solo dopo un `cfg` con `ax` 1 (mai da sola: il vecchio gioco del sito non manda
+  `cfg`); il `dev` mandato prima del primo cfg porta `axp: 1` e il computer lo salta.
+- Regola del pallonetto: soglia sulla forza per il tipo (`INTENT.lobStrong` 0,70), solo con `axesFixed`; tarata sul telefono
+  simulato, da rivedere con il primo registro del formato 6.
+- B36.3: miscela sul punto d'atterraggio (cred · B36.1 + (1 − cred) · Classica); `rule: 'nuova'` e `nr: 1` anche con cred 0.
+- Registro: `cr` (colpo) = credibilità della cima; `cs` (partita, dentro `tq`) = cadute dei sensori dell'app. Liste dei campi
+  piatte e uguali tra gioco e Worker.
+- Sensori dell'app: i motivi `g`/`r` restano definitivi fino alla pagina nuova; `f` e `p` si riprovano con la scala.
+

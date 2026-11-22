@@ -10,7 +10,12 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (20/11/2026, sera)
+## STATO ATTUALE (22/11/2026, sera)
+
+- **Versione 2026-11-22.1** (B77, dettagli nella sezione del 21/11 più sotto): in pubblicazione; Worker del registro
+  **da ricaricare** (formato 6). App NATPF Racchetta 1.0.6 invariata.
+
+**Prima (20/11): 2026-11-20.2**
 
 - **Versione pubblicata: 2026-11-20.2** (`9dfd3f58`, B74: voce dello stand «Assi del giroscopio», «Come oggi» di base;
   pannello dello stand che non scorre a 1280×720 con la riga delle cadute). Pacchetti verificati: installer dal link fisso
@@ -277,17 +282,28 @@ il registro della giornata arriva stasera o domattina.
 - [ ] Workflow `wf_1973b23a-953` (B77): **PERSO**. La sessione di quell'agente si è interrotta il 22/11 dopo le 10:19 e i
       rami `b77-*` non erano su GitHub né in un'altra macchina raggiungibile; persi anche i rapporti `b75an/` e i file dei
       registri del 20–21/11 (stavano nel suo scratchpad). Restano le decisioni e i numeri scritti qui sopra.
-- [~] **B77 rifatto da capo** (22/11, pomeriggio, richiesta dell'utente: «rifai tu il B77 da qui»), da un'altra sessione,
-      base `natpf-simulator` `41b5b14` (20.2 + B76). Tre agenti in worktree, un ramo ciascuno, niente push dei rami:
-      - `b77-riconoscimento`: «Assi del giroscopio: Corretti» di base; regola «pallonetto da gesto forte» solo con
-        «Corretti»; registro formato 6 (forma dei colpi, campi della direzione), Worker e riassunto;
-      - `b77-direzione`: tappa B36.3 della «Nuova» (cima non credibile → tempo pieno come «Classica»; l'esito porta `cred`);
-      - `b77-sensori`: i sensori dell'app che tornano dopo il passaggio al browser (`sensori-nativi.js`).
-      Poi: unione in `natpf-simulator` (ramo `b77-int`), revisore indipendente, prove complete, versione nuova, push,
-      pacchetti, Worker formato 6 da far ricaricare all'utente.
-      **Ripresa se si interrompe**: `git worktree list | grep b77` e `git branch --list 'b77-*'` nel checkout
-      `/home/user/foro-italico-world`; il lavoro non salvato in un commit «IN CORSO … NON verificato», poi si riprende.
-      Documenti dei tre rami: `docs/b77/riconoscimento.md`, `docs/b77/direzione-b36-3.md`, `docs/b77/sensori-app.md`.
+- [x] **B77 rifatto da capo** (22/11, richiesta dell'utente: «rifai tu il B77 da qui»), base `41b5b14`. Tre agenti in
+      worktree (fermati una volta dal limite d'uso e ripresi), rami `b77-riconoscimento`, `b77-direzione`, `b77-sensori` →
+      `b77-int` → revisore indipendente (nessun bloccante; 2 rilievi importanti e 5 minori, tutti corretti) → unito in
+      `natpf-simulator` (`429c476`).
+      - **Riconoscimento** (`docs/b77/riconoscimento.md`): «Assi del giroscopio: Corretti» **di base** (l'altra scelta è
+        «Come prima»; una scelta salvata resta; il telefono riordina solo dopo un `cfg` con `ax` 1); regola «pallonetto da
+        gesto forte» solo con il telefono che riordina (`INTENT.lobStrong` 0,70: sopra, top spin); registro **formato 6**:
+        riga «colpo» con `sh rr tp pk an vt pp cr`, riga «partita» con `tq.cs` = [cadute, ritorni, secondi] dei sensori
+        dell'app; circa 3 kB a partita (era 2,5). **Worker da ricaricare** (pagina: «Formato delle righe: 6»).
+      - **Direzione** (`docs/b77/direzione-b36-3.md`): con «Nuova» la cima non credibile (oltre 45–60° o scarto assente)
+        dà la palla di «Classica», miscela continua; l'esito porta `cred`; di base resta «Classica»; la voce non dice più
+        «in lavorazione». Simulato: palle oltre 2,5 m 35,6% → 49,9% (Classica 46,5%); punti vinti a Evento +8 ed Esperta
+        +9 rispetto a «Classica» (da guardare nel prossimo registro).
+      - **Sensori** (`docs/b77/sensori-app.md`): dopo il motivo `f` la pagina torna ai sensori dell'app (circa 1 s) e se
+        non ripartono li riaccende a 1, 2, 5, 15, 30, 60, 120, 300 s, mai «per sempre»; solo la pagina, **app invariata
+        (1.0.6)**.
+      - Prove sul codice finale: gioco **2020/2020**, sito **350/350**, LAN 13/13, desktop 56/56, build ok; nel browser
+        natpf-menu 75/75, natpf-registro-sensori 23/23, natpf-sensori-nativi 30/30, phone-only 10/10,
+        gesture-calibration 21/21, natpf-rally 10/10, stesso-schermo-b20 52/52 e -b25 57/57, pannello-cadute 45/45.
+      - **Non verificato**: telefono vero (Android, iPhone), app vera, Windows, ledwall, registri veri del formato 6; la
+        regola del pallonetto sui dati veri (i registri del 20–21/11 sono persi).
+- [~] Versione **2026-11-22.1**: test verdi, push; poi zip Cloudflare, installer dal link fisso, Worker formato 6 all'utente.
 
 ## 22/11 · B76 «Nuovo abbinamento» nell'app NATPF Racchetta (richiesta dell'utente)
 

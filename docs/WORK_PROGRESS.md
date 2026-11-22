@@ -510,3 +510,15 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: JUnit 34/34, lint 0 errori, assembleRelease ok (scorciatoia controllata con aapt2), controlla-classi verde,
   natpf-app-android 5/5, sito 328/328, gioco invariato.
 - Non verificato: telefono vero (scorciatoia nei launcher Samsung/Xiaomi, pulsante, volume giù con l'app fissata).
+
+## B77 · «Corretti» di base, pallonetto da gesto forte, registro formato 6, «Nuova» B36.3, sensori dell'app che tornano (22/11/2026) · [x] versione 2026-11-22.1
+- Il primo run (`wf_1973b23a-953`) è perso con la sessione interrotta; rifatto da capo: rami `b77-riconoscimento`,
+  `b77-direzione`, `b77-sensori` → `b77-int` → revisione indipendente → `natpf-simulator` `429c476`.
+- File principali: `natpf_gyro_axes.js`, `natpf_stroke_intent.js` (`lobStrong`, `axesFixed`, `faceCredFromDev`),
+  `natpf_direction.js`, `natpf_stroke_outcome.js` (`cred`), `natpf_phone_racket.js`, registro (`registro_formato.js`,
+  `registro_registratore.js`, `registro_misure.js`, `cloudflare/registro-worker.js`, `scripts/registro/riassunto.mjs`,
+  `finto.mjs`), pagina del telefono (`motion-sign.js` `createAxes`, `racchetta.js`, `sensori-nativi.js`, `link.js`),
+  banchi `scripts/audit/b36/*` e `pallonetto-forte.mjs`, documenti `docs/b77/*.md`, guide.
+- Verifiche: gioco 2020/2020, sito 350/350, LAN 13/13, desktop 56/56, build ok; prove nel browser nella traccia.
+- Non verificato: telefono vero, app vera, Windows, ledwall, registri veri del formato 6.
+

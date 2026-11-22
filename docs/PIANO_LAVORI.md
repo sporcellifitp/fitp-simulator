@@ -34,13 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (22/11):** analisi dei registri del 20–21/11 fatta (B75, sintesi in `docs/TRACCIA_PASSI.md`); decisioni
-dell'utente: «Corretti» di base, regola del pallonetto forte e registro formato 6, «Nuova» accesa allo stand con la tappa
-B36.3, sensori dell'app che tornano. **B76 fatto** (app 1.0.6 su R2). **B77**: il primo run (`wf_1973b23a-953`) è perso
-con la sessione interrotta il 22/11; **rifatto da capo** il 22/11 pomeriggio da un'altra sessione, base `41b5b14`: rami
-`b77-riconoscimento`, `b77-direzione`, `b77-sensori` in worktree di `/home/user/foro-italico-world` → `b77-int` → revisore
-indipendente → prove complete → versione nuova, push, pacchetti, Worker formato 6 da far ricaricare. Stato passo per
-passo in `docs/TRACCIA_PASSI.md` (sezione 21/11, ultima voce).
+**Prossima azione esatta (22/11, sera):** B76 e B77 fatti e uniti (`429c476`), versione **2026-11-22.1** (gioco 2020/2020, sito 350/350, LAN 13/13, desktop 56/56, build ok). Da fare: verificare installer e zip, far ricaricare all'utente il Worker del registro (formato 6), poi aspettare il collaudo allo stand e il primo registro del formato 6 (regola del pallonetto, `cr`, `cs`, equilibrio di Evento ed Esperta con «Nuova»). Dettagli in `docs/TRACCIA_PASSI.md`.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
