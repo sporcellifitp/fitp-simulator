@@ -16,7 +16,7 @@ const APP_OFF = 123456789.25;                 // orologio dell'app = orologio de
 
 // lotto come CampioniNativi.svuota: «persi;t µs,ax,ay,az,lx,ly,lz,ra,rb,rg;…»
 function encode(samples, persi = 0){
-  return [String(persi), ...samples.map(k => [Math.round((k.t + APP_OFF)*1000), ...k.accG.map(tenth), ...(k.acc ? k.acc.map(tenth) : ['', '', '']), ...k.rot.map(tenth)].join(','))].join(';');
+  return [String(persi), ...samples.map(k => [Math.round((k.t + APP_OFF + (k.skew || 0))*1000), ...k.accG.map(tenth), ...(k.acc ? k.acc.map(tenth) : ['', '', '']), ...k.rot.map(tenth)].join(','))].join(';');
 }
 
 // movimento vero del telefono: fermo (gravità sull'asse y, poco rumore) e poi colpi attorno all'asse gamma (e un po' alpha)
@@ -28,27 +28,37 @@ function motion(t, { swingFrom = 1200 } = {}){
 }
 const round = m => ({ rot: m.rot.map(r1), acc: m.acc.map(r1), accG: m.accG.map(r1) });
 
-// mondo finto: orologio della pagina, app con il suo buffer, poll a mano (every/stopEvery finti)
-function world({ change = k => k, swingFrom = 1200, avvia = true } = {}){
-  const W = { T: 0, queue: [], polls: null, calls: { avvia: 0, ferma: 0 }, persi: 0, fail: false };
+// mondo finto: orologio della pagina, app con il suo buffer, poll con il ritmo chiesto dalla sorgente (every/stopEvery finti)
+// B77: come l'app vera, i sensori danno campioni solo se accesi (sensoriAvvia) e sensoriFerma li spegne; mute = accesi ma
+// muti (il buco nei campioni); bloccata = muti finché la pagina non li riaccende (sensoriFerma + sensoriAvvia); skew = ms
+// in più sull'orologio dell'app (elapsedRealtime corre anche nel sonno profondo, performance.now no). Come racchetta.js,
+// il campione del browser va alla sorgente e al rilevatore solo se i colpi non li guida l'app (W.all: quello che riceve
+// il rilevatore, dal browser 'b' e dall'app 'n', nell'ordine d'arrivo). motionAt: movimento al posto di quello finto;
+// browserLag(T): ritardo dell'evento del browser sulla lettura (di base 8 ms, come l'app finta)
+function world({ change = k => k, swingFrom = 1200, avvia = true, motionAt = null, browserLag = () => 8, bridge = true } = {}){
+  const W = { T: 0, queue: [], polls: null, pace: null, due: 0, calls: { avvia: 0, ferma: 0, campioni: 0, orologio: 0 }, persi: 0, fail: false, avvia, on: false, mute: false, bloccata: false, skew: 0 };
+  const mot = t => round(motionAt ? motionAt(t) : motion(t, { swingFrom }));
   W.bridge = {
     sensoriVersione: () => 1,
-    sensoriAvvia: () => { W.calls.avvia++; return avvia; },
-    sensoriFerma: () => { W.calls.ferma++; },
-    orologio: () => W.T + APP_OFF,
-    campioni: () => { if (W.fail) throw new Error('ponte'); const due = W.queue.filter(k => k.t <= W.T); W.queue = W.queue.filter(k => k.t > W.T); const s = encode(due, W.persi); W.persi = 0; return s; },
+    sensoriAvvia: () => { W.calls.avvia++; if (W.fail) throw new Error('ponte'); if (W.avvia && !W.on){ W.on = true; W.queue = []; W.bloccata = false; } return W.avvia; },
+    sensoriFerma: () => { W.calls.ferma++; W.on = false; W.queue = []; },
+    orologio: () => { if (W.fail) throw new Error('ponte'); W.calls.orologio++; return W.T + APP_OFF + W.skew; },
+    campioni: () => { if (W.fail) throw new Error('ponte'); W.calls.campioni++; const due = W.queue.filter(k => k.t <= W.T); W.queue = W.queue.filter(k => k.t > W.T); const s = encode(due, W.persi); W.persi = 0; return s; },
     infoSensori: () => JSON.stringify({ p: 1, us: 16667, acc: [78.5, 0.0024, 2404, 0], gir: [2000, 0.061, 2404, 300], lin: [78.5, 0.0024, 2404, 0] }),
   };
-  W.fed = []; W.states = [];
-  W.nm = createNativeMotion({ bridge: W.bridge, now: () => W.T, every: f => { W.polls = f; return 1; }, stopEvery: () => { W.polls = null; }, onSample: k => W.fed.push(k), onState: (s, w) => W.states.push([s, w]) });
+  W.fed = []; W.states = []; W.all = [];
+  W.nm = createNativeMotion({ bridge: bridge ? W.bridge : null, now: () => W.T, every: (f, ms) => { W.polls = f; W.pace = ms; W.due = W.T + ms; return 1; }, stopEvery: () => { W.polls = null; W.pace = null; },
+    onSample: k => { W.fed.push(k); W.all.push({ ...k, via: 'n' }); }, onState: (s, w) => W.states.push([s, w]) });
   // un passo di 1/60 s: il sensore dell'app (istante vero, 8 ms prima), l'evento del browser (istante dell'evento), il poll
   W.step = ({ native = true, browser = true, poll = true } = {}) => {
     W.T += 1000/60;
-    if (native){ const tn = W.T - 8; W.queue.push(change({ t: tn, ...round(motion(tn, { swingFrom })) })); }
-    if (browser) W.nm.browser({ t: W.T, ...round(motion(W.T - 8, { swingFrom })) });
-    if (poll && W.polls) W.polls();
+    if (native && W.on && !W.mute && !W.bloccata){ const tn = W.T - 8; W.queue.push(change({ t: tn, skew: W.skew, ...mot(tn) })); }
+    if (browser && !W.nm.feeds){ const k = { t: W.T, ...mot(W.T - browserLag(W.T)) }; W.nm.browser(k); W.all.push({ ...k, via: 'b' }); }
+    if (poll && W.polls && W.T >= W.due - 1e-6){ W.due = W.T + W.pace; W.polls(); }
   };
   W.run = (ms, o) => { const end = W.T + ms; while (W.T < end) W.step(o); };
+  // fino allo stato voluto (al più ms): true se ci arriva
+  W.until = (state, ms = 10000, o) => { const end = W.T + ms; while (W.T < end && W.nm.state !== state) W.step(o); return W.nm.state === state; };
   return W;
 }
 
@@ -172,10 +182,11 @@ test('B71: ritorno al browser se l’app non manda più niente a pagina visibile
   A.run(700, { native: false });
   assert.deepEqual([A.nm.state, A.nm.why], ['browser', 'f']);
   assert.deepEqual(A.states.at(-1), ['browser', 'f']);
-  assert.equal(A.calls.ferma, 1);
-  assert.equal(A.polls, null, 'niente più poll');
-  // non si riparte da soli: resta il browser fino alla pagina nuova
-  assert.equal(A.nm.start(), 'browser');
+  // (B77: non è più definitivo. I sensori dell'app restano accesi e la pagina ascolta ogni 0,1 s se tornano; prima:
+  // sensori spenti, niente più poll e «resta il browser fino alla pagina nuova»)
+  assert.equal(A.calls.ferma, 0, 'sensori dell’app ancora accesi: si ascolta');
+  assert.equal(A.pace, NATIVI.ascoltoMs, 'poll lento di ascolto');
+  assert.equal(A.nm.start(), 'browser', 'subito resta il browser: il ritorno passa dalla verifica');
   // ponte che dà errore; app che non accende i sensori
   const P = world(); P.nm.start(); P.run(200); P.fail = true; P.step();
   assert.deepEqual([P.nm.state, P.nm.why], ['browser', 'p']);
@@ -300,4 +311,412 @@ test('B71 revisione: con l’app gli istanti dei campioni prendono il ritardo de
   // racchetta.js manda il ritardo nello stato (lg, ms interi) quando si sa
   const js = readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
   assert.match(js, /\.\.\.\(native\.lag != null \? \{ lg: native\.lag \} : \{\}\)/);
+});
+
+// ============================================================================================================
+// B77 (22/11, docs/b77/sensori-app.md) · i sensori dell'app TORNANO dopo il passaggio al browser. Registri veri dello
+// stand del 21/11 (analisi B75): sensori dell'app persi per 118 partite, perché il ritorno al browser per il motivo 'f'
+// era definitivo fino alla pagina nuova (ore). Decisione dell'utente del 22/11: «sensori dell'app che tornano».
+// ============================================================================================================
+
+// Il difetto, riprodotto: l'app smette di dare campioni per più di fermiMs (0,5 s) a pagina visibile e poi riprende.
+// Prima del B77 questa prova era ROSSA: la sorgente restava 'browser' (motivo 'f') per sempre
+test('B77: un buco di 0,7 s nei campioni dell’app non lascia più il telefono sui sensori del browser: l’app torna da sola', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi');
+  // buco di 0,7 s (telefono passato di mano, schermo, app in secondo piano per un attimo): i colpi passano al browser
+  A.mute = true; A.run(700);
+  assert.deepEqual([A.nm.state, A.nm.why, A.nm.source], ['browser', 'f', 'b']);
+  // i campioni dell'app riprendono: la sorgente deve tornare all'app da sola, in pochi secondi
+  A.mute = false;
+  assert.ok(A.until('nativi', 5000), `dopo 5 s ancora ${A.nm.state} (${A.nm.why}): ${JSON.stringify(A.states)}`);
+  assert.deepEqual([A.nm.state, A.nm.why, A.nm.source], ['nativi', null, 'n']);
+});
+
+const tempi = W => W.all.map(k => k.t);
+const sempreAvanti = (W, da = -Infinity) => { const t = tempi(W).filter(v => v >= da); for (let i = 1; i < t.length; i++) if (!(t[i] > t[i - 1])) return `${t[i - 1]} → ${t[i]}`; return true; };
+
+test('B77: al ritorno niente prova rifatta, stesso sfasamento, nessun campione due volte né perso, istanti sempre in avanti', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi'); assert.equal(A.nm.shift, 8);
+  const cadeDa = A.T;
+  A.mute = true; assert.ok(A.until('browser', 1000));
+  const caduta = A.T;
+  assert.ok(caduta - cadeDa >= NATIVI.fermiMs && caduta - cadeDa <= NATIVI.fermiMs + 40, `caduta dopo ${caduta - cadeDa} ms senza campioni`);
+  assert.deepEqual(A.nm.counts, [1, 0, 0]);
+  A.run(100); A.mute = false;
+  assert.ok(A.until('nativi', 3000));
+  const ritorno = A.T;
+  // la prima attesa (1 s) più il passo dell'ascolto: i campioni sono tornati dopo 0,1 s e la verifica breve (0,4 s) è già
+  // passata quando l'attesa scade
+  assert.ok(ritorno - caduta >= NATIVI.attese[0] && ritorno - caduta <= NATIVI.attese[0] + NATIVI.ascoltoMs + 20, `ritorno dopo ${ritorno - caduta} ms`);
+  assert.deepEqual(A.states, [['prova', null], ['nativi', null], ['browser', 'f'], ['nativi', null]], 'nessuna prova rifatta');
+  assert.deepEqual([A.calls.avvia, A.calls.ferma], [1, 0], 'i campioni sono tornati da soli: nessuna riaccensione');
+  assert.deepEqual(A.nm.counts, [1, 1, 1], 'una caduta, un ritorno, 1 s sul browser');
+  // stesso sfasamento di prima della caduta: il valore è quello del sensore 8 ms prima dell'istante dato
+  assert.equal(A.nm.shift, 8); assert.equal(A.nm.lag, 8);
+  A.run(600);
+  const dopo = A.all.filter(k => k.t > ritorno);
+  assert.ok(dopo.length >= 34 && dopo.every(k => k.via === 'n'), 'dopo il ritorno solo campioni dell’app');
+  for (const k of dopo) assert.deepEqual(k.rot, round(motion(k.t - 8)).rot);
+  // quello che riceve il rilevatore: sempre in avanti, e un solo buco, quello dei campioni che l'app non ha dato
+  assert.equal(sempreAvanti(A), true);
+  const t = tempi(A).filter(v => v > 3400), salti = t.slice(1).map((v, i) => v - t[i]).filter(d => d > 17);
+  assert.equal(salti.length, 1, JSON.stringify(salti));
+  assert.ok(salti[0] >= NATIVI.fermiMs && salti[0] <= NATIVI.fermiMs + 60, `buco della caduta: ${salti[0]} ms`);
+  // ogni lettura una volta sola (in questo mondo lettura = istante − 8 ms, dal browser e dall'app)
+  assert.equal(new Set(t.map(v => Math.round(v*10))).size, t.length);
+});
+
+// la sorgente con i colpi che passano al rilevatore vero, come in racchetta.js; motionAt: gesti veri del 28/10 messi sulla
+// linea del tempo (interpolati sulla griglia dei campioni), fermo tra un gesto e l'altro
+const FERMO = { rot: [0.2, -0.4, 0.3], acc: [0, 0, 0.2], accG: PROFILE_2810.gravity.map(v => v*9.8) };
+function linea(posti){
+  return t => {
+    if (t < 4000) return motion(t);                       // la prova all'avvio (fermo, poi oscillazioni)
+    for (const P of posti){
+      const u = t - P.at, R = P.rows;
+      if (u < R[0][0] || u > R[R.length - 1][0]) continue;
+      let i = 1; while (i < R.length - 1 && R[i][0] < u) i++;
+      const a = R[i - 1], z = R[i], f = z[0] > a[0] ? (u - a[0])/(z[0] - a[0]) : 0, v = j => a[j] + (z[j] - a[j])*f;
+      return { rot: [v(1), v(2), v(3)], acc: [v(4), v(5), v(6)], accG: [v(7), v(8), v(9)] };
+    }
+    return FERMO;
+  };
+}
+const picco = rows => rows.reduce((b, r) => (Math.hypot(r[1], r[2], r[3]) > b[1] ? [r[0], Math.hypot(r[1], r[2], r[3])] : b), [0, 0])[0];
+function colpi(W, da){
+  const det = createSwingDetector(), out = [];
+  det.setProfile(PROFILE_2810); det.run(); det.setContext('play');
+  det.on('swing', s => { if (s.peakT >= da) out.push({ dir: s.dir, shot: s.shot || '', peakT: s.peakT, peak: s.peak }); });
+  for (const k of W.all) det.feed({ t: k.t, rot: k.rot, acc: k.acc, accG: k.accG });
+  return out;
+}
+const uguali = (a, b, tol) => a.length === b.length && a.every((s, i) => s.dir === b[i].dir && s.shot === b[i].shot && Math.abs(s.peakT - b[i].peakT) <= tol);
+
+test('B77: il ritorno all’app a metà di un colpo vero non lo fa perdere né raddoppiare (rilevatore vero, 37 allineamenti)', () => {
+  const G = WINDOWS_2810, p = picco(G.dritto);
+  let provati = 0, aMeta = 0;
+  for (let d = -300; d <= 300; d += 1000/60){
+    // tre gesti veri: uno prima della caduta, uno attorno al ritorno all'app (spostato di d), uno dopo
+    const posti = [{ at: 4500, rows: G.rovescio }, { at: 7560 - p + d, rows: G.dritto }, { at: 9600, rows: G.rovescioMatchPoint }];
+    const R = world({ bridge: false, motionAt: linea(posti) }); R.nm.start(); R.run(11500);
+    assert.equal(R.nm.state, 'off');
+    const attesi = colpi(R, 4300);
+    assert.equal(attesi.length, 4, `riferimento (solo browser: rovescio, dritto, preparazione e rovescio): ${JSON.stringify(attesi)}`);
+    const A = world({ motionAt: linea(posti) }); A.nm.start(); A.run(3600);
+    assert.equal(A.nm.state, 'nativi');
+    A.run(6000 - A.T); A.mute = true; assert.ok(A.until('browser', 1000));
+    A.run(80); A.mute = false;
+    assert.ok(A.until('nativi', 3000)); const ritorno = A.T;
+    A.run(11500 - A.T);
+    assert.equal(sempreAvanti(A), true, `d ${d}`);
+    const visti = colpi(A, 4300);
+    // stessi colpi, stesso verso e tipo, stesso istante del picco (i campioni dell'app hanno l'istante del browser)
+    assert.ok(uguali(visti, attesi, 1), `d ${d.toFixed(0)} ms, ritorno a ${ritorno.toFixed(0)}: ${JSON.stringify(visti)} ≠ ${JSON.stringify(attesi)}`);
+    provati++;
+    if (attesi[1].peakT - 400 < ritorno && ritorno < attesi[1].peakT + 300) aMeta++;
+  }
+  assert.equal(provati, 37);
+  assert.ok(aMeta >= 30, `ritorni dentro il gesto: ${aMeta}`);
+});
+
+test('B77: lo stesso con il ritardo del browser che cambia a ogni evento (2–14 ms): al più una lettura doppia o saltata, il colpo è uno', () => {
+  const G = WINDOWS_2810, p = picco(G.dritto);
+  let seme = 7; const caso = () => (seme = (seme*1103515245 + 12345) % 2147483648)/2147483648;
+  for (let d = -300; d <= 300; d += 50){
+    const posti = [{ at: 4500, rows: G.rovescio }, { at: 7560 - p + d, rows: G.dritto }, { at: 9600, rows: G.rovescioMatchPoint }];
+    const lag = new Map(), browserLag = T => { if (!lag.has(T)) lag.set(T, 2 + Math.round(caso()*12)); return lag.get(T); };
+    const R = world({ bridge: false, motionAt: linea(posti), browserLag }); R.nm.start(); R.run(11500);
+    const attesi = colpi(R, 4300);
+    assert.equal(attesi.length, 4);
+    const A = world({ motionAt: linea(posti), browserLag }); A.nm.start(); A.run(3600);
+    assert.equal(A.nm.state, 'nativi', `d ${d}`);
+    A.run(6000 - A.T); A.mute = true; assert.ok(A.until('browser', 1000));
+    A.run(80); A.mute = false;
+    assert.ok(A.until('nativi', 3000));
+    A.run(11500 - A.T);
+    assert.equal(sempreAvanti(A), true, `d ${d}`);
+    const visti = colpi(A, 4300);
+    assert.ok(uguali(visti, attesi, 20), `d ${d}: ${JSON.stringify(visti)} ≠ ${JSON.stringify(attesi)}`);
+  }
+});
+
+test('B77: la caduta a metà di un colpo può perderlo (l’app non ha dato i campioni), mai raddoppiarlo', () => {
+  const G = WINDOWS_2810, p = picco(G.dritto);
+  let persi = 0, provati = 0;
+  for (let d = -400; d <= 400; d += 50){
+    const posti = [{ at: 4500, rows: G.rovescio }, { at: 6250 - p + d, rows: G.dritto }, { at: 9600, rows: G.rovescioMatchPoint }];
+    const R = world({ bridge: false, motionAt: linea(posti) }); R.nm.start(); R.run(11500);
+    const attesi = colpi(R, 4300);
+    const A = world({ motionAt: linea(posti) }); A.nm.start(); A.run(3600);
+    A.run(6000 - A.T); A.mute = true; assert.ok(A.until('browser', 1000));
+    A.run(80); A.mute = false;
+    assert.ok(A.until('nativi', 3000));
+    A.run(11500 - A.T);
+    assert.equal(sempreAvanti(A), true);
+    const visti = colpi(A, 4300);
+    // ogni colpo visto è uno dei colpi veri, ognuno al più una volta
+    const usati = new Set();
+    for (const s of visti){
+      const i = attesi.findIndex((a, j) => !usati.has(j) && a.dir === s.dir && Math.abs(a.peakT - s.peakT) <= 60);
+      assert.ok(i >= 0, `d ${d}: colpo in più ${JSON.stringify(s)} (attesi ${JSON.stringify(attesi)})`);
+      usati.add(i);
+    }
+    assert.ok(visti.length >= attesi.length - 1, `d ${d}: al più il colpo dentro il buco`);
+    persi += attesi.length - visti.length; provati++;
+  }
+  // il colpo si perde quando il suo picco cade nel buco di 0,5 s (non è una novità del B77: quei campioni non esistono)
+  assert.ok(persi >= 1 && persi < provati, `colpi persi nel buco: ${persi} su ${provati}`);
+});
+
+test('B77: niente altalena: attese crescenti a ogni caduta (1 s … 5 min), mai «per sempre»; ripartono dopo 60 s stabili, in primo piano e con again()', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi');
+  // l'app perde i campioni di continuo: 0,2 s dopo ogni ritorno un buco di 0,6 s
+  const cade = () => { A.run(200); A.mute = true; assert.ok(A.until('browser', 1000)); const t = A.T; A.run(80); A.mute = false; return t; };
+  const sulBrowser = [];
+  for (let i = 0; i < 10; i++){ const t = cade(); assert.ok(A.until('nativi', 400000), `giro ${i}: ${A.nm.state}`); sulBrowser.push(A.T - t); }
+  const attese = [...NATIVI.attese, 300000, 300000];
+  for (const [i, ms] of sulBrowser.entries()) assert.ok(ms >= attese[i] && ms <= attese[i] + NATIVI.ascoltoMs + 20, `giro ${i}: ${ms} ms sul browser, attesa ${attese[i]}`);
+  assert.deepEqual(NATIVI.attese.slice(), [1000, 2000, 5000, 15000, 30000, 60000, 120000, 300000]);
+  assert.equal(A.nm.counts[0], 10); assert.equal(A.nm.counts[1], 10);
+  assert.equal(A.nm.counts[2], Math.round(sulBrowser.reduce((s, v) => s + v, 0)/1000));
+  assert.deepEqual([A.calls.avvia, A.calls.ferma], [1, 0], 'i campioni tornavano da soli: mai una riaccensione');
+  // again() (partita nuova): l'attesa lunga in corso si chiude, si torna subito
+  let t = cade(); A.run(2000); assert.equal(A.nm.state, 'browser');
+  A.nm.again(); assert.ok(A.until('nativi', 1000)); assert.ok(A.T - t < 3000);
+  // dopo again() la scala è ripartita: la caduta dopo aspetta 1 s, quella dopo ancora 2 s
+  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t <= 1000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
+  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t >= 2000 && A.T - t <= 2000 + NATIVI.ascoltoMs + 20, `${A.T - t}`);
+  // 60 s sui sensori dell'app senza cadute: la scala riparte da sola
+  A.run(NATIVI.stabileMs + 100);
+  t = cade(); assert.ok(A.until('nativi', 5000)); assert.ok(A.T - t <= 1000 + NATIVI.ascoltoMs + 20, `dopo 60 s stabili: ${A.T - t}`);
+  // pagina nascosta e di nuovo in primo piano durante un'attesa lunga (la terza, 5 s): si riparte subito
+  cade(); assert.ok(A.until('nativi', 5000)); cade(); assert.ok(A.until('nativi', 5000)); cade();
+  A.run(500); assert.equal(A.nm.state, 'browser');
+  A.nm.hidden(); A.run(1000, { native: false, browser: false }); A.nm.visible();
+  const visibile = A.T;
+  assert.ok(A.until('nativi', 2000)); assert.ok(A.T - visibile <= 1000, `in primo piano: ${A.T - visibile} ms`);
+});
+
+test('B77: se i campioni non tornano da soli la pagina riaccende i sensori dell’app (sensoriFerma + sensoriAvvia) alle scadenze, mai «per sempre»', () => {
+  // sensori dell'app bloccati finché non si riaccendono da capo: basta la prima riaccensione, 1 s dopo la caduta
+  const A = world();
+  A.nm.start(); A.run(3600);
+  A.bloccata = true; assert.ok(A.until('browser', 1000)); const caduta = A.T;
+  assert.deepEqual([A.calls.avvia, A.calls.ferma], [1, 0]);
+  assert.ok(A.until('nativi', 3000), A.nm.state);
+  assert.deepEqual([A.calls.avvia, A.calls.ferma], [2, 1], 'una riaccensione da capo');
+  assert.ok(A.T - caduta >= 1400 && A.T - caduta <= 1700, `ritorno ${A.T - caduta} ms dopo la caduta (1 s di attesa + 0,4 s di verifica)`);
+  assert.equal(A.nm.shift, 8);
+  assert.deepEqual(A.nm.counts.slice(0, 2), [1, 1]);
+  // app che non dà più niente: riaccensioni a 1, 3, 8, 23, 53, 113, 233, 533 s dalla caduta, poi una ogni 5 min
+  const D = world();
+  D.nm.start(); D.run(3600);
+  D.mute = true; assert.ok(D.until('browser', 1000)); const t0 = D.T, quando = [];
+  let prima = D.calls.avvia;
+  while (D.T - t0 < 3600e3){ D.step({ browser: false }); if (D.calls.avvia !== prima){ prima = D.calls.avvia; quando.push(Math.round((D.T - t0)/1000)); } }
+  assert.deepEqual(quando.slice(0, 9), [1, 3, 8, 23, 53, 113, 233, 533, 833]);
+  assert.equal(quando.length, 18, `riaccensioni in un'ora: ${quando}`);
+  assert.deepEqual([D.nm.state, D.nm.why], ['browser', 'f']);
+  assert.equal(D.calls.ferma, D.calls.avvia - 1, 'ogni riaccensione spegne e riaccende');
+  assert.equal(D.fed.filter(k => k.t > t0).length, 0);
+  assert.deepEqual(D.nm.counts, [1, 0, 3600]);
+  // nella seconda ora ancora (12 volte), e quando l'app ricomincia a dare campioni si torna entro 0,6 s
+  while (D.T - t0 < 7200e3) D.step({ browser: false });
+  assert.equal(D.calls.avvia - 1, 30);
+  D.mute = false; const riprende = D.T;
+  assert.ok(D.until('nativi', 2000)); assert.ok(D.T - riprende <= 600, `${D.T - riprende}`);
+  assert.equal(D.nm.shift, 8);
+});
+
+test('B77: ‘g’ e ‘r’ (la prova dice che i sensori dell’app sono diversi) restano definitivi: nessun tentativo, nemmeno in primo piano o con again()', () => {
+  for (const [why, change] of [['g', k => ({ ...k, accG: k.accG.map(v => -v) })], ['r', k => ({ ...k, rot: k.rot.map(v => -v) })]]){
+    const G = world({ change });
+    G.nm.start(); G.run(5000);
+    assert.deepEqual([G.nm.state, G.nm.why], ['browser', why]);
+    assert.equal(G.polls, null, 'nessun timer');
+    const prima = JSON.stringify(G.calls);
+    assert.equal(G.calls.ferma, 1, 'sensori dell’app spenti');
+    G.run(60000); G.nm.hidden(); G.run(1000, { native: false, browser: false }); G.nm.visible(); G.run(5000);
+    G.nm.again(); G.run(5000); G.nm.revive(); G.run(5000); assert.equal(G.nm.start(), 'browser'); G.run(600000);
+    assert.deepEqual([G.nm.state, G.nm.why], ['browser', why]);
+    assert.equal(G.polls, null);
+    // (visible riallinea l'orologio, come prima: tre letture; nient'altro)
+    assert.deepEqual({ ...G.calls, orologio: 0 }, { ...JSON.parse(prima), orologio: 0 }, 'nessuna chiamata ai sensori dell’app');
+    assert.equal(G.fed.length, 0);
+    assert.deepEqual(G.nm.counts, [0, 0, 0]);
+    // dopo stop() resta definitivo (solo la pagina nuova rifà la prova)
+    G.nm.stop(); assert.equal(G.nm.start(), 'browser'); G.run(5000);
+    assert.deepEqual([G.nm.state, G.nm.why], ['browser', why]);
+  }
+});
+
+test('B77: ‘p’ (ponte in errore): si riprova con le stesse attese; senza la prova passata si rifà la prova intera, con la prova passata basta la verifica breve', () => {
+  // app che all'avvio non accende i sensori (per esempio non è in primo piano): niente ponte fino alla scadenza, poi di nuovo
+  // (telefono fermo fino a 9,5 s e poi in movimento: la prova vuole un blocco a telefono fermo e uno con la rotazione)
+  const Q = world({ avvia: false, swingFrom: 9500 });
+  assert.equal(Q.nm.start(), 'browser'); assert.equal(Q.nm.why, 'p');
+  assert.deepEqual([Q.calls.avvia, Q.calls.campioni], [1, 0]);
+  Q.run(900); assert.deepEqual([Q.calls.avvia, Q.calls.campioni], [1, 0], 'nessuna chiamata al ponte durante l’attesa');
+  Q.run(200); assert.equal(Q.calls.avvia, 2, 'riprova dopo 1 s');
+  Q.run(2100); assert.equal(Q.calls.avvia, 3, 'e dopo altri 2 s');
+  assert.deepEqual([Q.nm.state, Q.nm.why], ['browser', 'p']);
+  // ora l'app li accende: alla scadenza dopo (5 s) parte la PROVA intera (mai i sensori dell'app senza la prova)
+  Q.avvia = true;
+  assert.ok(Q.until('prova', 6000), Q.nm.state);
+  assert.equal(Q.fed.length, 0);
+  assert.ok(Q.until('nativi', 20000), JSON.stringify(Q.states));
+  assert.deepEqual(Q.states.map(s => s[0]), ['browser', 'prova', 'nativi']);
+  assert.deepEqual(Q.nm.counts, [0, 0, 0], 'non è una caduta dai sensori dell’app né un ritorno');
+  // ponte che dà errore durante la prova: di nuovo la prova intera
+  const R = world({ swingFrom: 3000 }); R.nm.start(); R.run(500); R.fail = true; R.step();
+  assert.deepEqual([R.nm.state, R.nm.why], ['browser', 'p']);
+  R.fail = false; assert.ok(R.until('prova', 2000)); assert.ok(R.until('nativi', 20000));
+  assert.deepEqual(R.states.map(s => s[0]), ['prova', 'browser', 'prova', 'nativi']);
+  // ponte che dà errore con i sensori dell'app in uso: caduta 'p', ponte lasciato in pace fino alla scadenza, poi sensori
+  // riaccesi e verifica breve (la prova era passata)
+  const P = world(); P.nm.start(); P.run(3600);
+  assert.equal(P.nm.state, 'nativi');
+  P.fail = true; P.step(); const caduta = P.T;
+  assert.deepEqual([P.nm.state, P.nm.why], ['browser', 'p']);
+  const chiamate = [P.calls.avvia, P.calls.campioni, P.calls.orologio];
+  P.run(900); assert.deepEqual([P.calls.avvia, P.calls.campioni, P.calls.orologio], chiamate, 'ponte lasciato in pace');
+  P.fail = false;
+  assert.ok(P.until('nativi', 3000)); assert.ok(P.T - caduta <= 1700, `${P.T - caduta}`);
+  assert.deepEqual(P.states.map(s => s[0]), ['prova', 'nativi', 'browser', 'nativi'], 'nessuna prova rifatta');
+  assert.equal(P.nm.shift, 8); assert.deepEqual(P.nm.counts.slice(0, 2), [1, 1]);
+  assert.equal(sempreAvanti(P), true);
+  // ponte rotto per sempre: in un'ora 18 tentativi (uno ogni 5 min a regime), i colpi restano al browser
+  const X = world(); X.nm.start(); X.run(3600); X.fail = true; X.step();
+  const da = X.calls.avvia; X.run(3600e3, { native: false, browser: false });
+  assert.equal(X.calls.avvia - da, 18);
+  assert.deepEqual([X.nm.state, X.nm.why], ['browser', 'p']);
+});
+
+test('B77: a pagina nascosta nessun tentativo; il tempo sul browser si conta solo a pagina visibile; stop() ferma tutto e start() riparte', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  A.mute = true; assert.ok(A.until('browser', 1000));
+  A.run(300); A.nm.hidden();
+  const prima = JSON.stringify(A.calls);
+  A.run(120000, { native: false, browser: false });
+  assert.equal(JSON.stringify(A.calls), prima, 'pagina nascosta: nessuna chiamata al ponte');
+  assert.deepEqual(A.nm.counts, [1, 0, 0], '0,3 s sul browser a pagina visibile');
+  // di nuovo in primo piano con l'app che non dà campioni: riaccensione dopo ripresaMs
+  A.nm.visible(); A.run(NATIVI.ripresaMs + 120);
+  assert.equal(A.calls.avvia, 2);
+  // stop() («Scollega», sensori negati): sensori dell'app spenti, niente più timer né chiamate
+  A.nm.stop();
+  assert.equal(A.polls, null); assert.deepEqual([A.nm.state, A.nm.why], ['browser', 'f']);
+  const fermo = JSON.stringify(A.calls);
+  A.mute = false; A.run(60000);
+  assert.equal(JSON.stringify(A.calls), fermo);
+  // start() («Attiva i sensori» di nuovo): si riparte, e con i campioni che arrivano si torna all'app senza rifare la prova
+  assert.equal(A.nm.start(), 'browser');
+  assert.ok(A.until('nativi', 2000)); assert.equal(A.nm.shift, 8);
+  assert.deepEqual(A.states.map(s => s[0]), ['prova', 'nativi', 'browser', 'nativi']);
+});
+
+test('B77: la verifica breve non fa tornare un’app che dà campioni a singhiozzo, lenti o vecchi', () => {
+  const prova = (nome, dopo, ms = 20000) => {
+    const A = world({ change: k => (A.guasto ? dopo(k, A) : k) });
+    A.nm.start(); A.run(3600); assert.equal(A.nm.state, 'nativi', nome);
+    A.mute = true; assert.ok(A.until('browser', 1000), nome); A.mute = false; A.guasto = true; A.n = 0;
+    const fed = A.fed.length;
+    A.run(ms);
+    assert.deepEqual([A.nm.state, A.nm.why], ['browser', 'f'], nome);
+    assert.equal(A.fed.length, fed, `${nome}: nessun campione dell’app al rilevatore`);
+    assert.equal(sempreAvanti(A), true, nome);
+    // … e appena l'app torna regolare si rientra
+    A.guasto = false; assert.ok(A.until('nativi', 6000), `${nome}: ${A.nm.state}`);
+    return A;
+  };
+  // a singhiozzo: 0,3 s di campioni e 0,2 s di niente (mai 0,4 s regolari)
+  prova('singhiozzo', k => (Math.floor(k.t/100) % 5 < 3 ? k : { ...k, t: NaN }));
+  // lenti: un campione su tre (20 Hz: sotto il 60% del ritmo)
+  prova('lenti', (k, A) => (A.n++ % 3 === 0 ? k : { ...k, t: NaN }));
+  // vecchi: istanti 0,4 s indietro (orologi non allineati): mai «freschi»
+  prova('vecchi', k => ({ ...k, t: k.t - 400 }));
+});
+
+test('B77: orologio dell’app che salta avanti (sonno profondo) → campioni «nel futuro»: si riallinea subito, al rilevatore mai un istante nel futuro', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi');
+  const n = A.fed.length, sync = A.calls.orologio;
+  // elapsedRealtime è andato avanti di 5 s rispetto a performance.now, senza che la pagina se ne accorga
+  A.skew = 5000; A.run(1000);
+  assert.equal(A.nm.state, 'nativi');
+  assert.ok(A.calls.orologio > sync, 'orologio riallineato');
+  const dopo = A.fed.slice(n);
+  assert.ok(dopo.length >= 58, `campioni dopo il salto: ${dopo.length}`);
+  for (const k of dopo) assert.ok(k.t <= A.T + 1 && k.t > A.T - 1100, `istante ${k.t} con la pagina a ${A.T}`);
+  assert.equal(sempreAvanti(A), true);
+  const t = tempi(A).filter(v => v > 3000);
+  assert.ok(t.slice(1).every((v, i) => v - t[i] < 17.5), 'nessun buco');
+  // orologio che non si lascia riallineare (campioni sempre 5 s avanti): buttati, poi caduta 'f' come un'app muta
+  const B = world({ change: k => (B.avanti ? { ...k, t: k.t + 5000 } : k) });
+  B.nm.start(); B.run(3600); B.avanti = true; const m = B.fed.length;
+  B.run(700, { browser: false });
+  assert.equal(B.fed.length, m, 'nessun campione dal futuro al rilevatore');
+  assert.deepEqual([B.nm.state, B.nm.why], ['browser', 'f']);
+});
+
+test('B77: senza il ponte dell’app (Chrome, Android 10 senza app, app di prima) non cambia niente: stato «off», nessun timer, nessun conto', () => {
+  let timer = 0, stati = 0, campioni = 0;
+  const N = createNativeMotion({ bridge: nativeBridge({}), now: () => 0, every: () => { timer++; return 1; }, stopEvery: () => {}, onSample: () => { campioni++; }, onState: () => { stati++; } });
+  assert.equal(N.start(), 'off');
+  for (let i = 0; i < 100; i++){ N.browser({ t: i*16, rot: [1, 2, 3], acc: [0, 0, 0], accG: [0, 9.8, 0] }); N.poll(); }
+  N.hidden(); N.visible(); N.revive(); N.again(); N.poll(); N.stop(); assert.equal(N.start(), 'off');
+  assert.deepEqual([N.state, N.why, N.source, N.feeds, N.wantsBrowser, N.lag, N.shift, N.counts, N.fullScale], ['off', null, 'b', false, false, null, 0, null, null]);
+  assert.deepEqual([timer, stati, campioni], [0, 0, 0]);
+  // app 1.0.4 (ponte senza i sensori): lo stesso
+  assert.equal(createNativeMotion({ bridge: nativeBridge({ NATPFApp: { lock(){}, version: () => '1.0.4', stato: () => '{}' } }) }).start(), 'off');
+  // con il ponte ma senza «Attiva i sensori»: again(), visible() e revive() non accendono niente
+  const A = world();
+  A.nm.again(); A.nm.visible(); A.nm.revive(); A.nm.hidden(); A.nm.visible();
+  assert.equal(A.nm.state, 'off'); assert.equal(A.polls, null); assert.equal(A.calls.avvia, 0);
+  assert.deepEqual(A.nm.counts, [0, 0, 0]);
+});
+
+test('B77: racchetta.js: conti nello stato solo con l’app (cr), si riparte a ogni partita nuova, il percorso senza app resta quello di sempre', () => {
+  const js = readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
+  // cr nello stato «st» solo se la sorgente ha i conti (cioè c'è il ponte dell'app): senza app il messaggio è quello di prima
+  assert.match(js, /const cr = native\.counts;\n    return \{ \.\.\.\(sq \? \{ sq \} : \{\}\), lc, \.\.\.\(ap \? \{ ap \} : \{\}\), sr: native\.source, .*\.\.\.\(cr \? \{ cr \} : \{\}\) \};/);
+  // partita nuova (si esce dal menu o dalla fine partita): le attese ripartono
+  assert.match(js, /if \(d\.t === 'ph' && d\.ph !== phase && \(phase === 'menu' \|\| phase === 'over'\)\) native\.again\(\);\n  switch \(d\.t\)\{/);
+  // cambio di stato della sorgente: con l'app devicemotion si toglie, con il browser si rimette (anche dopo ogni caduta)
+  assert.match(js, /function nativeState\(s\)\{\n  if \(s === 'nativi'\) removeEventListener\('devicemotion', onMotion\);\n  else if \(s === 'browser' && motionWanted\)\{ removeEventListener\('devicemotion', onMotion\); addEventListener\('devicemotion', onMotion\); \}\n  sendState\(\);\n\}/);
+  // il campione del browser passa dalla sorgente ogni volta che i colpi li guida lui (in prova e dopo una caduta): è da lì
+  // che la sorgente sa da dove ripartire al ritorno (lastFed)
+  assert.match(js, /if \(native\.state !== 'off'\)\{ if \(native\.feeds\) return; native\.browser\(raw\); \}\n  feedSample\(raw, e\);/);
+  // «Riattiva i sensori» e il ritorno in primo piano passano dalla sorgente
+  assert.match(js, /native\.revive\(\);/);
+  assert.match(js, /if \(document\.hidden\) native\.hidden\(\); else native\.visible\(\);/);
+});
+
+test('B77: sensori dell’app che non ripartono dopo il ritorno in primo piano (schermo spento e riacceso): riaccesi subito, ogni volta, senza attese che crescono', () => {
+  const A = world();
+  A.nm.start(); A.run(3600);
+  assert.equal(A.nm.state, 'nativi');
+  for (let giro = 0; giro < 6; giro++){
+    // schermo spento 2 s, poi di nuovo in primo piano; i sensori dell'app non ripartono da soli
+    A.run(5000);
+    A.nm.hidden(); A.bloccata = true; A.run(2000, { native: false, browser: false }); A.nm.visible();
+    const visibile = A.T, riaccensioni = A.calls.avvia;
+    assert.ok(A.until('browser', 3000), `giro ${giro}`);
+    assert.ok(A.T - visibile >= NATIVI.graziaMs && A.T - visibile <= NATIVI.graziaMs + 40, `caduta ${A.T - visibile} ms dopo il ritorno in primo piano`);
+    const caduta = A.T;
+    assert.ok(A.until('nativi', 3000), `giro ${giro}: ${A.nm.state}`);
+    // riaccensione al primo ascolto (0,1 s), poi 0,4 s di verifica: mai l'attesa di 1, 2, 5… s
+    assert.ok(A.T - caduta <= 800, `giro ${giro}: ritorno ${A.T - caduta} ms dopo la caduta`);
+    assert.equal(A.calls.avvia, riaccensioni + 1, `giro ${giro}: una riaccensione`);
+  }
+  assert.deepEqual(A.nm.counts.slice(0, 2), [6, 6]);
+  assert.equal(A.nm.shift, 8); assert.equal(sempreAvanti(A), true);
 });

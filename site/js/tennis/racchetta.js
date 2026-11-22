@@ -412,6 +412,9 @@ const sendCal = e => send({ t: 'cal', e: { ...e, shot: e.shot || (inputMode === 
 function onData(c, d){
   if (!d || typeof d !== 'object') return;
   if (c === conn || d.t === 'welcome') lastRx = performance.now();
+  // (B77: si esce dal menu o dalla fine partita = partita nuova, giocatore nuovo. Se i colpi li guida il browser dopo una
+  // caduta dei sensori dell'app, le attese ripartono e si riprova subito: sensori-nativi.js again())
+  if (d.t === 'ph' && d.ph !== phase && (phase === 'menu' || phase === 'over')) native.again();
   switch (d.t){
     // B41 · abbinamento dello stand: il numero da confermare sul computer (lo stesso sul computer e qui)
     case 'wait': if (pair?.standPair && Number.isInteger(d.num)){ clearTimeout(connect.t); ui(String(d.num), 'Sul computer compare lo stesso numero: lo staff preme «Conferma».', 'ready'); } break;
@@ -671,7 +674,10 @@ function b66State(){
     const sq = sampleStats.report(), tk = sampleStats.gapTouches(), lc = lockStats.counts, ap = appReader.read(performance.now()), fs = native.fullScale;
     // (lc sempre, anche a zero: il computer prende il primo valore della partita come partenza)
     // (B71 revisione: lg ritardo dei campioni del browser su quelli dell'app misurato dalla prova all'avvio, ms interi)
-    return { ...(sq ? { sq } : {}), lc, ...(ap ? { ap } : {}), sr: native.source, ...(fs ? { fs } : {}), ...(native.why ? { rp: native.why } : {}), ...(tk.length ? { tk } : {}), ...(native.lag != null ? { lg: native.lag } : {}) };
+    // (B77: cr solo con l'app, tre conti che salgono dall'apertura della pagina, anche a zero come lc: [cadute dai sensori
+    // dell'app al browser, ritorni all'app, secondi passati sul browser dopo una caduta]; docs/b77/sensori-app.md)
+    const cr = native.counts;
+    return { ...(sq ? { sq } : {}), lc, ...(ap ? { ap } : {}), sr: native.source, ...(fs ? { fs } : {}), ...(native.why ? { rp: native.why } : {}), ...(tk.length ? { tk } : {}), ...(native.lag != null ? { lg: native.lag } : {}), ...(cr ? { cr } : {}) };
   } catch (e){ return {}; }
 }
 // telefono e browser, una volta per collegamento (diagnostica): versione, blocco dello schermo e sensori disponibili
@@ -1168,4 +1174,4 @@ if (lang !== 'it') applyLang();
 checkOrientation();
 connect();
 $('#gripMode').value = grip;
-window.__racchetta = { det, cal, face, setGrip, setLang, get state(){ return { linkState, sensor, phase, rtt, step: cal.state.step, grip, wake: awake.state, screen: viewScreen, touchLocked, gate: gate ? { ...gate } : null, veil: !$('#wakeVeil').classList.contains('hidden'), sorgente: native.state, ripiego: native.why, lang }; } };
+window.__racchetta = { det, cal, face, setGrip, setLang, get state(){ return { linkState, sensor, phase, rtt, step: cal.state.step, grip, wake: awake.state, screen: viewScreen, touchLocked, gate: gate ? { ...gate } : null, veil: !$('#wakeVeil').classList.contains('hidden'), sorgente: native.state, ripiego: native.why, conti: native.counts, lang }; } };
