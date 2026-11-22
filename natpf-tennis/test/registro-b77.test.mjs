@@ -182,3 +182,23 @@ test('B77, Worker non ricaricato (fermo al formato 5): le righe del formato 6 ar
   assert.equal(v5.R.forma.colpi, 0); assert.equal(v5.R.forma.partite.senzaForma, 0); assert.doesNotMatch(T5, /ATTENZIONE/);
   assert.match(T5, /Nessun colpo con la forma: il registro è di una versione prima del B77 \(formato delle righe sotto 6\)/);
 });
+
+// B77 sensori (docs/b77/sensori-app.md): il telefono manda nello stato «st» tre conti che salgono (cadute dai sensori
+// dell'app al browser, ritorni all'app, secondi sul browser); la riga «partita» li porta in tq.cr solo se non sono tutti zero
+test('B77 sensori: tq.cr = [cadute, ritorni, secondi] della partita dai conti del telefono', async () => {
+  const { MisureTelefono } = await import('../src/natpf/registro/registro_misure.js');
+  const sq = [60, 0, 0, 1000, 17, 0, 0];
+  // conti che salgono dall'apertura della pagina: 2 cadute e 1 ritorno prima della partita non contano
+  const M = new MisureTelefono();
+  M.stato({ sq, sr: 'n', cr: [2, 1, 30] }, 1000);
+  M.stato({ sq, sr: 'b', cr: [3, 1, 31] }, 2000);
+  M.stato({ sq, sr: 'n', cr: [3, 2, 34] }, 3000);
+  const out = M.fine(4000);
+  assert.deepEqual(out.tq.cr, [1, 1, 4]);
+  // nessuna caduta nella partita (o telefono senza app, che non manda cr): il campo non c'è
+  const Z = new MisureTelefono();
+  Z.stato({ sq, sr: 'n', cr: [0, 0, 0] }, 1000); Z.stato({ sq, sr: 'n', cr: [0, 0, 0] }, 2000);
+  assert.equal(Z.fine(3000).tq?.cr, undefined);
+  const S = new MisureTelefono(); S.stato({ sq }, 1000); S.stato({ sq }, 2000);
+  assert.equal(S.fine(3000).tq?.cr, undefined);
+});

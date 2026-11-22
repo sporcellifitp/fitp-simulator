@@ -62,7 +62,7 @@ export class MisureTelefono {
     // rete e batteria (app; la batteria anche dal browser)
     this.rssi = []; this.mbps = []; this.bande = {}; this.batt = null; this.battFine = null; this.carica = null; this.temp = null; this.fissa = [0, 0]; this.spenti = contatore();
     // telefono bloccato
-    this.lc = [contatore(), contatore(), contatore()]; this.bloccato = null; this.lockS = 0; this.sp = 0; this.sd = 0; this.ss = 0; this.sbloccoPc = -Infinity;
+    this.lc = [contatore(), contatore(), contatore()]; this.cr = [contatore(), contatore(), contatore()]; this.bloccato = null; this.lockS = 0; this.sp = 0; this.sd = 0; this.ss = 0; this.sbloccoPc = -Infinity;
     // calibrazione: colpi prima del colpo tipico proprio e del centro della mira, scarti della cima, cambi
     this.tipN = 0; this.cen = null; this.colpiCal = 0; this.dv = []; this.segni = 0; this.mani = 0; this.ricalibra = 0; this.inizio = null;
   }
@@ -87,6 +87,9 @@ export class MisureTelefono {
     if (typeof d.rp === 'string' && /^[a-z]$/.test(d.rp)) this.rp = d.rp;
     if (Number.isInteger(d.lg) && d.lg >= 0 && d.lg <= 100) this.lg = d.lg;
     const lc = numeri(d.lc, 3); if (lc) lc.forEach((v, i) => this.lc[i].metti(v));
+    // B77 (docs/b77/sensori-app.md): cadute dai sensori dell'app al browser, ritorni all'app, secondi sul browser dopo una
+    // caduta: tre conti che salgono dall'apertura della pagina del telefono (solo con il ponte dell'app)
+    const cr = numeri(d.cr, 3); if (cr) cr.forEach((v, i) => this.cr[i].metti(v));
     // blocco dei tocchi acceso e spento (lk: com'è adesso sul telefono)
     if (d.lk === 1 && this.bloccato == null) this.bloccato = { at: now, ss: this.lc[1].tot };
     else if (d.lk === 0 && this.bloccato){
@@ -178,6 +181,8 @@ export class MisureTelefono {
       if (this.tk.length) out.tq.tk = [r0(mediana(this.tk)), this.tk.filter(v => v <= TOCCO_VICINO_MS).length];
       if (this.rp) out.tq.rp = this.rp;
       if (this.lg != null) out.tq.lg = this.lg;
+      // B77: [cadute, ritorni, secondi sul browser] dei sensori dell'app in questa partita (niente se tutti zero)
+      if (this.cr.some(c => c.tot)) out.tq.cr = this.cr.map(c => r0(c.tot));
     }
     if (this.colpiTel){
       const tre = v => (v.length ? [r0(percentile(v, .5)), r0(percentile(v, .9)), r0(percentile(v, .99))] : undefined);
