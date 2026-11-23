@@ -101,18 +101,7 @@ test('giocatore umano: si muove, salta e colpisce', () => {
   assert.ok(y > .5, 'il salto alza il giocatore');
 });
 
-import { encodeChallenge, decodeChallenge } from '../../site/js/ugc/challenge.js';
-test('codici sfida: andata e ritorno, codici alterati rifiutati', () => {
-  const code = encodeChallenge({ game: 'vetro', seed: 123456789, score: 27, nick: 'Falco Rapido' });
-  assert.deepEqual(decodeChallenge(code), { game: 'vetro', seed: 123456789, score: 27, nick: 'Falco Rapido' });
-  assert.equal(decodeChallenge(code.replace('.1', '.2')), null);
-  assert.equal(decodeChallenge('ciao'), null);
-  assert.equal(encodeChallenge({ game: 'tennis', seed: 1, score: 1 }), null);
-  const nasty = encodeChallenge({ game: 'serve', seed: 5, score: 3, nick: '<script>alert(1)</script>' });
-  assert.equal(decodeChallenge(nasty).nick, 'scriptalertscript');
-});
-
-// partite tra amici (match/online.js): più giocatori veri, ognuno con i suoi comandi
+// più giocatori veri nella stessa partita (MatchCore): ognuno con i suoi comandi
 function botInputs(core, ids){
   const inp = {};
   for (const id of ids){

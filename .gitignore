@@ -4,11 +4,7 @@ desktop.ini
 .vscode/
 node_modules/
 
-# file temporanei dei test
-site/data/_test-*.json
-data/osm/parts/
-
-# pacchetti del sito da caricare a mano su Cloudflare Pages
+# pacchetti del gioco (zip Cloudflare) da caricare a mano
 *.zip
 
 # prove nel browser: dipendenze installate a parte

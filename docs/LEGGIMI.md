@@ -21,7 +21,7 @@ Windows), `DESKTOP_WINDOWS.md`, `GUIDA_AGGIORNAMENTI_R2.md`, `GUIDA_REGISTRO_CLO
 
 ## Blocchi di lavoro: `docs/bNN/`
 
-Una cartella per blocco (`b9` … `b69`), con il documento del blocco, misure e immagini. Il numero è quello del registro
+Una cartella per blocco (`b9` … `b78`), con il documento del blocco, misure e immagini. Il numero è quello del registro
 dei blocchi (`PIANO_LAVORI.md` §4) e delle voci di `WORK_PROGRESS.md`. Il codice cita questi percorsi nei commenti: non
 rinominarli. Alcune cartelle sono anche uscita di script: `b9/img`, `b17/img`, `b23/img`; `b17/gesti-video.json` è letto da
 `natpf-tennis/scripts/video/ottimizza.mjs` e `tools/e2e/natpf-gesti-video-confronto.mjs`.
@@ -43,7 +43,12 @@ Altre cartelle:
 | `consegna-2026-11-15/` | passaggio di consegne del 15/11 e script di rilascio di allora |
 | `MEMORY.md`, `SESSION_HANDOFF.md`, `WORKLOG.md` | diari fino al 28/10 (prima alla radice del repository) |
 | `GAMEPLAY_PROPOSAL.md`, `PRIORITY_AUDIT.md`, `NATPF_*_2026-10-1x.md` | analisi del 15–16/10 |
+| `vecchio-sito/` | documenti del sito 3D «Foro Italico World» tolto il 23/11 (B78): `ROADMAP.md` (era alla radice), `v0.2-planimetria.md`, `v0.5-village.md`, `v0.6-multiplayer.md`, `mondo-analisi-e-piano.md`. I collegamenti interni sono quelli di allora |
 
 Restano ancora alla radice di `docs/` altri documenti fermi al 21–27/10 (`NATPF_*.md` non elencati sopra,
-`RIPRESA_AGENTE.md`, `revisione-finale-2026-11-13.md`) e quelli del vecchio sito «Foro Italico World» (`v0.*.md`,
-`mondo-analisi-e-piano.md`): da spostare in archivio solo con l'accordo dell'utente (alcuni sono citati nei commenti).
+`RIPRESA_AGENTE.md`, `revisione-finale-2026-11-13.md`) e i due documenti storici della pagina del telefono
+(`v0.7-tennis-racchetta.md`, `v0.8-racchetta.md`): da spostare in archivio solo con l'accordo dell'utente.
+
+Il vecchio sito «Foro Italico World» è stato tolto dal repository il 23/11/2026 (B78, `b78/pulizia.md`; resta nella
+storia di git). I suoi documenti sono in `archivio/vecchio-sito/`; i rami di GitHub da cancellare sono in
+`b78/rami-da-cancellare.md`.
