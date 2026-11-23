@@ -3,6 +3,7 @@
 // dal gioco (aggiornamenti.mjs).
 import fs from 'node:fs';
 import path from 'node:path';
+import { PRODOTTI } from './prodotto.mjs';   // B79.6: i testi con il nome del programma vengono dal prodotto (di base la fiera)
 
 export const DESKTOP = Object.freeze({
   // B39 (stand con il solo mouse): la pagina dell'avvio guidato della LAN (tools/lan/launcher.mjs) nel programma non
@@ -308,34 +309,37 @@ export function displayItems(displays = [], { currentId = null, primaryId = null
     commandItem('monitor-successivo', { enabled: displays.length > 1 }),
   ];
 }
+// voce «Cartella dei file salvati»: per la fiera il testo di sempre, per gli altri prodotti il nome della loro cartella
+const salvati = p => commandItem('cartella-salvati', p.id === 'fiera' ? {} : { label: `Cartella dei file salvati (Download › ${p.scaricati})` });
 // Menu del tasto destro (B39, decisione dell'utente: menu di Windows al puntatore). gamePage: la pagina del gioco (con i
 // comandi della pagina); false sulla pagina «Avvio del gioco…» (solo i comandi del programma). editable: tasto destro in un
 // campo di testo (Taglia, Copia, Incolla in cima). «Riavvia» ed «Esci» chiedono conferma con un sottomenu, che si apre
 // accanto al puntatore (una finestra di Windows al centro potrebbe cadere fuori dalla parte visibile del ledwall); «Esci»
 // non tocca la scelta dello schermo intero
-export function staffMenu({ gamePage = true, fullscreen = true, displays = [], currentId = null, primaryId = null, editable = false, version = '' } = {}){
+// prodotto (B79.6): nel programma generico («Tennis Simulator») la voce del pannello dello stand non c'è
+export function staffMenu({ gamePage = true, fullscreen = true, displays = [], currentId = null, primaryId = null, editable = false, version = '', prodotto = PRODOTTI.fiera } = {}){
   const out = [];
   if (editable) out.push({ role: 'cut', label: 'Taglia' }, { role: 'copy', label: 'Copia' }, { role: 'paste', label: 'Incolla' }, SEPARATOR);
-  if (gamePage) out.push(commandItem('pannello-stand', { arg: 'open' }), commandItem('diagnostica'), SEPARATOR, commandItem('calibra'), commandItem('azzera-calibrazione'), SEPARATOR);
+  if (gamePage) out.push(...(prodotto.stand ? [commandItem('pannello-stand', { arg: 'open' })] : []), commandItem('diagnostica'), SEPARATOR, commandItem('calibra'), commandItem('azzera-calibrazione'), SEPARATOR);
   out.push(commandItem('schermo-intero', { type: 'checkbox', checked: !!fullscreen }));
   out.push({ label: 'Schermo del gioco', submenu: displayItems(displays, { currentId, primaryId }) });
   out.push(SEPARATOR);
   if (gamePage) out.push(commandItem('ricarica'));
   out.push({ label: 'Rete per i telefoni', submenu: [commandItem('rete-apri'), commandItem('rete-indirizzi')] });
-  out.push({ label: 'Programma', submenu: [commandItem('aggiornamenti'), commandItem('cartella-salvati'), commandItem('cartella-dati'), commandItem('scheda-grafica'), SEPARATOR, { label: `Versione ${version || '?'}`, enabled: false }] });
+  out.push({ label: 'Programma', submenu: [commandItem('aggiornamenti'), salvati(prodotto), commandItem('cartella-dati'), commandItem('scheda-grafica'), SEPARATOR, { label: `Versione ${version || '?'}`, enabled: false }] });
   out.push(SEPARATOR);
   out.push({ label: 'Riavvia il programma', submenu: [commandItem('riavvia', { label: 'Sì, riavvia adesso' })] });
-  out.push({ label: 'Esci', submenu: [commandItem('esci', { label: 'Sì, chiudi NATPF Simulator' })] });
+  out.push({ label: 'Esci', submenu: [commandItem('esci', { label: `Sì, chiudi ${prodotto.nome}` })] });
   return out;
 }
 // Barra del menu del programma (in finestra con Alt): le voci di sempre, dallo stesso elenco. «Esci» qui resta diretto
 // (Ctrl+Q, chi usa la tastiera); la voce del pannello dice il tasto nel nome (B37: F9 lo esegue 'before-input-event')
-export function appMenu({ displays = [], currentId = null, primaryId = null, version = '' } = {}){
+export function appMenu({ displays = [], currentId = null, primaryId = null, version = '', prodotto = PRODOTTI.fiera } = {}){
   return [
-    { label: 'NATPF', submenu: [commandItem('schermo-intero'), commandItem('ricarica'), commandItem('pannello-stand', { label: 'Pannello dello stand (F9)', accel: undefined, arg: 'toggle' }), commandItem('diagnostica'), SEPARATOR, commandItem('esci')] },
+    { label: prodotto.menu, submenu: [commandItem('schermo-intero'), commandItem('ricarica'), ...(prodotto.stand ? [commandItem('pannello-stand', { label: 'Pannello dello stand (F9)', accel: undefined, arg: 'toggle' })] : []), commandItem('diagnostica'), SEPARATOR, commandItem('esci')] },
     { label: 'Schermo', submenu: [...displayItems(displays, { currentId, primaryId }), SEPARATOR, commandItem('calibra'), commandItem('azzera-calibrazione')] },
     { label: 'Rete', submenu: [commandItem('rete-apri'), commandItem('rete-indirizzi')] },
-    { label: 'Aiuto', submenu: [commandItem('aggiornamenti'), commandItem('cartella-salvati'), commandItem('cartella-dati'), commandItem('scheda-grafica'), commandItem('strumenti'), { label: `Versione ${version || '?'}`, enabled: false }] },
+    { label: 'Aiuto', submenu: [commandItem('aggiornamenti'), salvati(prodotto), commandItem('cartella-dati'), commandItem('scheda-grafica'), commandItem('strumenti'), { label: `Versione ${version || '?'}`, enabled: false }] },
   ];
 }
 // tutti i comandi di un menu (anche nei sottomenu), per le prove e per il controllo all'avvio
@@ -418,12 +422,15 @@ export function tasklistImage(csv){
 }
 // Testo della finestra quando il gioco non parte. Porta occupata: quale porta, chi la tiene (se si sa), cosa fare; i
 // pulsanti sono «Riprova» e «Chiudi il programma» (main.mjs). Altrimenti l'errore e dove sta il registro
-export function startupProblem(message, { port = null, owner = null, logPath = '' } = {}){
+export function startupProblem(message, { port = null, owner = null, logPath = '', prodotto = PRODOTTI.fiera } = {}){
   if (port){
     const who = owner?.name ? ` da «${owner.name}»${owner.pid ? ` (PID ${owner.pid})` : ''}` : owner?.pid ? ` dal programma con PID ${owner.pid}` : ' da un altro programma';
     const what = port === DESKTOP.port ? 'il gioco e i telefoni' : port === DESKTOP.caPort ? 'la pagina del certificato dei telefoni' : 'il gioco';
     return { busy: true, port, message: `La porta ${port} è già in uso${who}.`,
-      detail: `NATPF Simulator usa la porta ${port} per ${what}. Chiudi l'altro programma (per esempio una finestra «AVVIA NATPF LAN» o un altro server) e clicca «Riprova». Se non sai quale programma è, riavvia il computer.` };
+      detail: prodotto.id === 'fiera'
+        ? `NATPF Simulator usa la porta ${port} per ${what}. Chiudi l'altro programma (per esempio una finestra «AVVIA NATPF LAN» o un altro server) e clicca «Riprova». Se non sai quale programma è, riavvia il computer.`
+        // i due programmi (fiera e generico) usano le stesse porte: installati insieme sì, aperti insieme no
+        : `${prodotto.nome} usa la porta ${port} per ${what}. Chiudi l'altro programma (per esempio un altro simulatore di tennis già aperto, o un altro server) e clicca «Riprova». Se non sai quale programma è, riavvia il computer.` };
   }
   return { busy: false, port: null, message: 'Il gioco non è partito.', detail: `${String(message || 'errore sconosciuto').slice(0, 400)}\n\nRegistro: ${logPath}` };
 }

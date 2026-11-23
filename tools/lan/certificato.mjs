@@ -33,7 +33,7 @@ function loadOrCreateCa(){
   const keys = forge.pki.rsa.generateKeyPair(2048), cert = forge.pki.createCertificate();
   cert.publicKey = keys.publicKey; cert.serialNumber = serial();
   cert.validity.notBefore = new Date(Date.now() - DAY); cert.validity.notAfter = new Date(Date.now() + 3650*DAY);
-  const attrs = [{ name: 'commonName', value: `NATPF Simulator LAN (${os.hostname()})` }, { name: 'organizationName', value: 'NATPF Simulator' }];
+  const attrs = [{ name: 'commonName', value: `${nomeProgramma()} LAN (${os.hostname()})` }, { name: 'organizationName', value: nomeProgramma() }];
   cert.setSubject(attrs); cert.setIssuer(attrs);
   cert.setExtensions([{ name: 'basicConstraints', cA: true, critical: true, pathLenConstraint: 0 }, { name: 'keyUsage', keyCertSign: true, cRLSign: true, critical: true }, { name: 'subjectKeyIdentifier' }]);
   cert.sign(keys.privateKey, forge.md.sha256.create());
@@ -77,12 +77,16 @@ export function ensureCertificate({ addresses = lanAddresses(), force = false } 
 }
 
 // Pagina per i telefoni: scarica natpf-ca.crt e istruzioni per iPhone e Android. Serve solo la parte pubblica.
-const page = url => `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NATPF · certificato</title>
-<body style="font:17px/1.45 system-ui,sans-serif;margin:0;padding:20px;background:#071233;color:#f3f6fb"><h1 style="font-size:24px">NATPF Simulator · telefono</h1>
-<p>Una volta sola per telefono: installa il certificato della rete NATPF, così il telefono può usare i sensori con il gioco.</p>
+// B79.6: il programma Windows generico («Tennis Simulator», natpf-desktop/src/prodotto.mjs) dice il suo nome nel
+// certificato e nella pagina del telefono: main.mjs mette NATPF_NOME_PROGRAMMA. Senza, il nome di sempre
+export const NOME_BASE = 'NATPF Simulator';
+export const nomeProgramma = (env = process.env) => String(env.NATPF_NOME_PROGRAMMA || '').replace(/[^\p{L}\p{N} .-]/gu, '').trim().slice(0, 40) || NOME_BASE;
+export const paginaCertificato = url => `<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${nomeProgramma() === NOME_BASE ? 'NATPF' : nomeProgramma()} · certificato</title>
+<body style="font:17px/1.45 system-ui,sans-serif;margin:0;padding:20px;background:#071233;color:#f3f6fb"><h1 style="font-size:24px">${nomeProgramma()} · telefono</h1>
+<p>Una volta sola per telefono: installa il certificato della rete ${nomeProgramma() === NOME_BASE ? 'NATPF' : 'del gioco'}, così il telefono può usare i sensori con il gioco.</p>
 <p><a href="/natpf-ca.crt" style="display:inline-block;padding:14px 22px;border-radius:999px;background:#e8ff3a;color:#071233;font-weight:700;text-decoration:none">Scarica il certificato</a></p>
 <h2 style="font-size:19px">iPhone</h2><ol><li>Tocca «Scarica il certificato», poi «Consenti».</li><li>Impostazioni → Profilo scaricato → Installa.</li>
-<li>Impostazioni → Generali → Info → Impostazioni attendibilità certificati → attiva «NATPF Simulator LAN».</li></ol>
+<li>Impostazioni → Generali → Info → Impostazioni attendibilità certificati → attiva «${nomeProgramma()} LAN».</li></ol>
 <h2 style="font-size:19px">Android</h2><ol><li>Tocca «Scarica il certificato».</li><li>Impostazioni → Sicurezza (o Password e sicurezza) → Altre impostazioni → Crittografia e credenziali → Installa un certificato → Certificato CA.</li>
 <li>Scegli il file scaricato «natpf-ca.crt». I nomi delle voci cambiano un po' da marca a marca.</li></ol>
 <p>Poi apri il gioco sul computer e inquadra il QR. Indirizzo di questa pagina: ${url}</p></body></html>`;
@@ -90,7 +94,7 @@ export function serveCa({ port = 8081, ips = lanAddresses() } = {}){
   const server = http.createServer((req, res) => {
     const p = (req.url || '/').split('?')[0];
     if (p === '/natpf-ca.crt'){ res.writeHead(200, { 'Content-Type': 'application/x-x509-ca-cert', 'Content-Disposition': 'attachment; filename="natpf-ca.crt"', 'Cache-Control': 'no-store' }); res.end(fs.readFileSync(files.publicCa)); return; }
-    if (p === '/'){ res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(page(`http://${req.headers.host}/`)); return; }
+    if (p === '/'){ res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' }); res.end(paginaCertificato(`http://${req.headers.host}/`)); return; }
     res.writeHead(404).end();
   });
   return new Promise((resolve, reject) => { server.once('error', reject); server.listen(port, '0.0.0.0', () => resolve({ server, urls: ips.map(ip => `http://${ip}:${port}/`) })); });

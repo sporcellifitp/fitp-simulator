@@ -76,7 +76,12 @@ export function compareBuilds(a, b){
   for (let i = 0; i < 4; i++) if (pa[i] !== pb[i]) return pa[i] - pb[i];
   return 0;
 }
-export const installerName = build => `NATPF-Simulator-Setup-${build}.exe`;
+// B79.6: due prodotti (src/prodotto.mjs), ognuno con il suo nome dell'installer e il suo canale sul bucket. Chi non
+// dice niente ha quelli di sempre (NATPF Simulator, la fiera): prefisso NATPF-Simulator-Setup, cartella windows/
+export const INSTALLER_BASE = 'NATPF-Simulator-Setup';
+const reEsc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+// (prefisso solo se è un testo: installerName si usa anche in «.map(installerName)», dove il secondo argomento è l'indice)
+export const installerName = (build, prefisso) => `${typeof prefisso === 'string' && prefisso ? prefisso : INSTALLER_BASE}-${build}.exe`;
 
 // --- configurazione e indirizzi ---------------------------------------------------------------------------------------
 const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -112,7 +117,8 @@ export function urlAllowed(url, base, hosts = []){
 
 // --- manifesto --------------------------------------------------------------------------------------------------------
 const invalid = what => new UpdateError('manifesto', 'Informazioni sull\'aggiornamento non valide.', what);
-export function validateManifest(m, base){
+// folder: cartella del canale sul bucket; prefisso (se c'è): il file deve essere l'installer di quel prodotto
+export function validateManifest(m, base, { folder = UPDATES.folder, prefisso = '' } = {}){
   if (!m || typeof m !== 'object' || Array.isArray(m)) throw invalid('non è un oggetto');
   const build = String(m.build ?? '');
   if (!parseBuild(build)) throw invalid(`build ${build}`);
@@ -120,13 +126,15 @@ export function validateManifest(m, base){
   const file = String(m.file ?? '');
   // solo un nome di file nella cartella windows/ della base: niente percorsi, niente indirizzi assoluti
   if (!/^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.exe$/.test(file) || file.includes('..')) throw invalid(`file ${file}`);
+  if (prefisso && !file.startsWith(`${prefisso}-`)) throw invalid(`file ${file} non è di questo programma`);
+  if (!/^[a-z0-9][a-z0-9-]{0,40}$/.test(folder)) throw invalid(`canale ${folder}`);
   const size = m.size;
   if (!Number.isSafeInteger(size) || size <= 0 || size > UPDATES.maxInstallerBytes) throw invalid(`size ${size}`);
   const sha256 = String(m.sha256 ?? '').toLowerCase();
   if (!/^[0-9a-f]{64}$/.test(sha256)) throw invalid('sha256');
   const notes = typeof m.notes === 'string' ? m.notes.replace(/\r\n?/g, '\n').trim().slice(0, UPDATES.maxNotes) : '';
   const published = typeof m.published === 'string' ? m.published.slice(0, 40) : '';
-  return { build, version: windowsVersion(build), file, url: `${base}/${UPDATES.folder}/${file}`, size, sha256, notes, published };
+  return { build, version: windowsVersion(build), file, url: `${base}/${folder}/${file}`, size, sha256, notes, published };
 }
 
 // --- HTTP -------------------------------------------------------------------------------------------------------------
@@ -160,13 +168,13 @@ async function readBody(res, max){
   for await (const c of res){ n += c.length; if (n > max){ res.destroy(); throw invalid('manifesto troppo grande'); } chunks.push(c); }
   return Buffer.concat(chunks).toString('utf8');
 }
-export async function fetchManifest(base, { hosts = [], timeoutMs, userAgent, now = Date.now } = {}){
+export async function fetchManifest(base, { hosts = [], timeoutMs, userAgent, now = Date.now, folder = UPDATES.folder, prefisso = '' } = {}){
   // ?t= per non ricevere una copia vecchia dalla cache di Cloudflare
-  const { res } = await httpGet(`${base}/${UPDATES.manifest}?t=${now()}`, { base, hosts, timeoutMs, userAgent });
+  const { res } = await httpGet(`${base}/${folder}/latest.json?t=${now()}`, { base, hosts, timeoutMs, userAgent });
   if (res.statusCode === 404){ res.resume(); throw new UpdateError('nessuno', 'Nessuna versione pubblicata sul server degli aggiornamenti.'); }
   if (res.statusCode !== 200){ res.resume(); throw new UpdateError('http', `Server degli aggiornamenti in errore (${res.statusCode}).`); }
   let json; try { json = JSON.parse(await readBody(res, UPDATES.maxManifestBytes)); } catch (e){ throw e instanceof UpdateError ? e : invalid('JSON'); }
-  return validateManifest(json, base);
+  return validateManifest(json, base, { folder, prefisso });
 }
 
 export function sha256File(file){
@@ -263,10 +271,11 @@ export function installerLaunchArgs(file, args = UPDATES.installerArgs){
 // (anche quelli scaricati a metà); tutto il resto si lascia
 // keep (B55): versioni il cui installer resta (il file intero, non a metà): la versione di prima, per «Torna alla versione
 // di prima», e quella in uso, che sarà la versione di prima dopo il prossimo aggiornamento
-export function staleFiles(names = [], current, keep = []){
+export function staleFiles(names = [], current, keep = [], prefisso = INSTALLER_BASE){
+  const re = new RegExp(`^${reEsc(prefisso)}-(.+)\\.exe(\\.parziale)?$`);
   const K = new Set([].concat(keep || []).filter(Boolean));
   return names.filter(n => {
-    const m = /^NATPF-Simulator-Setup-(.+)\.exe(\.parziale)?$/.exec(n);
+    const m = re.exec(n);
     if (!m || compareBuilds(m[1], current) > 0) return false;
     return !(K.has(m[1]) && !m[2]);
   });
@@ -304,10 +313,10 @@ export function noteInstalled(history, current){
   return { ...history, versioni: v.slice(-UPDATES.maxHistory) };
 }
 // elenco delle versioni pubblicate (windows/versioni.json: { versioni: [{ build, file, size, sha256 }] }), valido
-export function validateVersions(j, base){
+export function validateVersions(j, base, opts = {}){
   const list = Array.isArray(j?.versioni) ? j.versioni : [];
   const out = [];
-  for (const v of list.slice(0, 200)){ try { out.push(validateManifest({ ...v, version: undefined }, base)); } catch {} }
+  for (const v of list.slice(0, 200)){ try { out.push(validateManifest({ ...v, version: undefined }, base, opts)); } catch {} }
   return out;
 }
 
@@ -317,8 +326,11 @@ export function validateVersions(j, base){
 // avvia l'installer; quit() chiude il programma dopo un avvio riuscito. Niente parte da sola: solo check() all'avvio.
 export class Updater {
   constructor({ current, base = '', hosts = [], dir, enabled = true, launch = async () => ({ ok: false, error: 'non disponibile' }), quit = () => {}, log = () => {},
-    now = Date.now, timeoutMs, attempts, retryMs, progressMs = 250 } = {}){
-    Object.assign(this, { current: String(current || ''), base, hosts, dir, launch, quit, log, now, timeoutMs, attempts, retryMs, progressMs });
+    now = Date.now, timeoutMs, attempts, retryMs, progressMs = 250,
+    // B79.6: canale sul bucket, prefisso dell'installer e User-Agent del prodotto (src/prodotto.mjs); di base la fiera
+    canale = UPDATES.folder, installer = INSTALLER_BASE, agente = 'NATPF-Simulator', soloInstallerProprio = false } = {}){
+    Object.assign(this, { current: String(current || ''), base, hosts, dir, launch, quit, log, now, timeoutMs, attempts, retryMs, progressMs, canale, installer, agente });
+    this.manifestOpts = { folder: canale, prefisso: soloInstallerProprio ? installer : '' };
     this.enabled = !!(enabled && base && dir && parseBuild(this.current));
     this.listeners = new Set();
     this.manifest = null;
@@ -336,7 +348,8 @@ export class Updater {
     for (const cb of this.listeners){ try { cb(copy); } catch {} }
   }
   info(){ const m = this.manifest; return m ? { latest: m.build, notes: m.notes, size: m.size } : {}; }
-  fileFor(m){ return path.join(this.dir, installerName(m.build)); }
+  nameFor(build){ return installerName(build, this.installer); }
+  fileFor(m){ return path.join(this.dir, this.nameFor(m.build)); }
 
   // B55: storia delle versioni, versione di prima e il suo installer (se c'è ed è quello giusto)
   historyFile(){ return path.join(this.dir, UPDATES.history); }
@@ -345,7 +358,7 @@ export class Updater {
   async previousReady(){
     const prev = this.previous(); if (!prev) return false;
     const meta = this.history().installer[prev];
-    return !!meta && await verifiedFile(path.join(this.dir, installerName(prev)), meta);
+    return !!meta && await verifiedFile(path.join(this.dir, this.nameFor(prev)), meta);
   }
   // la versione in uso nella storia (all'avvio); la versione lasciata con il ritorno resta lasciata
   noteVersion(){
@@ -363,9 +376,9 @@ export class Updater {
   async _withPrevious(){ this.s.previous = this.previous() || undefined; this.s.previousReady = this.s.previous ? await this.previousReady() : undefined; }
   // l'installer della versione di prima, se manca, da windows/versioni.json (in sottofondo, quando c'è internet); mai errori
   async publishedVersions(){
-    const { res } = await httpGet(`${this.base}/${UPDATES.versions}?t=${this.now()}`, { base: this.base, hosts: this.hosts, timeoutMs: this.timeoutMs, userAgent: `NATPF-Simulator/${this.current}` });
+    const { res } = await httpGet(`${this.base}/${this.canale}/versioni.json?t=${this.now()}`, { base: this.base, hosts: this.hosts, timeoutMs: this.timeoutMs, userAgent: `${this.agente}/${this.current}` });
     if (res.statusCode !== 200){ res.resume(); return []; }
-    return validateVersions(JSON.parse(await readBody(res, UPDATES.maxVersionsBytes)), this.base);
+    return validateVersions(JSON.parse(await readBody(res, UPDATES.maxVersionsBytes)), this.base, this.manifestOpts);
   }
   async prefetchPrevious(){
     if (!this.enabled) return false;
@@ -383,7 +396,7 @@ export class Updater {
       }
       const v = list.find(x => x.build === prev);
       if (!v) return false;
-      await downloadVerified({ url: v.url, dest: path.join(this.dir, installerName(prev)), size: v.size, sha256: v.sha256, base: this.base, hosts: this.hosts, timeoutMs: this.timeoutMs, attempts: this.attempts, retryMs: this.retryMs, userAgent: `NATPF-Simulator/${this.current}` });
+      await downloadVerified({ url: v.url, dest: path.join(this.dir, this.nameFor(prev)), size: v.size, sha256: v.sha256, base: this.base, hosts: this.hosts, timeoutMs: this.timeoutMs, attempts: this.attempts, retryMs: this.retryMs, userAgent: `${this.agente}/${this.current}` });
       this.rememberInstaller(prev, v);
       this.log('aggiornamenti: versione di prima pronta', { versione: prev });
       await this._withPrevious(); this.set({ ...this.s }, { quiet: true });
@@ -401,7 +414,7 @@ export class Updater {
     const h = this.history();
     if (!h.saltate.includes(this.current)) h.saltate.push(this.current);
     writeHistory(this.historyFile(), h);
-    const file = path.join(this.dir, installerName(prev)), meta = h.installer[prev];
+    const file = path.join(this.dir, this.nameFor(prev)), meta = h.installer[prev];
     const back = { ...this.s };
     this.set({ ...this.info(), status: 'installing', rollbackTo: prev });
     let r;
@@ -424,7 +437,7 @@ export class Updater {
     if (!this.dir) return [];
     try {
       this.noteVersion();
-      const gone = staleFiles(fs.readdirSync(this.dir), this.current, [this.previous(), this.current]);
+      const gone = staleFiles(fs.readdirSync(this.dir), this.current, [this.previous(), this.current], this.installer);
       for (const n of gone) fs.rmSync(path.join(this.dir, n), { force: true });
       if (gone.length) this.log('aggiornamenti: tolti i file vecchi', gone);
       return gone;
@@ -439,7 +452,7 @@ export class Updater {
     this.set({ ...this.info(), status: 'checking', checkedAt: this.s.checkedAt });
     this.checking = (async () => {
       try {
-        const m = await fetchManifest(this.base, { hosts: this.hosts, timeoutMs: this.timeoutMs, now: this.now, userAgent: `NATPF-Simulator/${this.current}` });
+        const m = await fetchManifest(this.base, { ...this.manifestOpts, hosts: this.hosts, timeoutMs: this.timeoutMs, now: this.now, userAgent: `${this.agente}/${this.current}` });
         const checkedAt = this.now();
         // (B55: la versione lasciata con «Torna alla versione di prima» non si ripropone finché non ne esce una più nuova)
         if (compareBuilds(m.build, this.current) <= 0 || this.history().saltate.includes(m.build)){
@@ -473,13 +486,13 @@ export class Updater {
       try {
         // installer di altre versioni scaricati a metà: via (spazio su disco)
         // (B55: non l'installer della versione di prima)
-        const keep = [this.previous(), this.current].filter(Boolean).map(installerName);
-        try { for (const n of fs.readdirSync(this.dir)) if (/^NATPF-Simulator-Setup-.*\.exe(\.parziale)?$/.test(n) && !n.startsWith(installerName(m.build)) && !keep.includes(n)) fs.rmSync(path.join(this.dir, n), { force: true }); } catch {}
+        const keep = [this.previous(), this.current].filter(Boolean).map(b => this.nameFor(b)), mio = new RegExp(`^${reEsc(this.installer)}-.*\\.exe(\\.parziale)?$`);
+        try { for (const n of fs.readdirSync(this.dir)) if (mio.test(n) && !n.startsWith(this.nameFor(m.build)) && !keep.includes(n)) fs.rmSync(path.join(this.dir, n), { force: true }); } catch {}
         const partial = Math.max(0, sizeOf(dest + UPDATES.partSuffix));
         this.set({ ...this.info(), status: 'downloading', progress: Math.min(1, partial/m.size) });
         this.lastProgressAt = 0;
         await downloadVerified({ url: m.url, dest, size: m.size, sha256: m.sha256, base: this.base, hosts: this.hosts, timeoutMs: this.timeoutMs, attempts: this.attempts, retryMs: this.retryMs,
-          userAgent: `NATPF-Simulator/${this.current}`,
+          userAgent: `${this.agente}/${this.current}`,
           onProgress: (done, total) => {
             const t = this.now();
             if (done < total && t - this.lastProgressAt < this.progressMs) return;

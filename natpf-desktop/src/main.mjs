@@ -21,9 +21,20 @@ import { DESKTOP, chooseDisplay, nextDisplay, isOwnUrl, samePem, firewallCommand
   busyPort, netstatListener, tasklistImage, startupProblem } from './desktop-core.mjs';
 import { UPDATES, Updater, readUpdateConfig, updateEnv, installerLaunchArgs } from './aggiornamenti.mjs';
 import { REGISTRO_PC, creaCodaRegistro, leggiIndirizzo } from './registro.mjs';
+import { prodottoDaPacchetto, disinstallazione } from './prodotto.mjs';
 
 const ROOT = app.getAppPath();
-const DATA = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), 'NATPF');
+const PACCHETTO = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')); } catch { return {}; } })();
+// B79.6: quale dei due programmi è questo (src/prodotto.mjs): «NATPF Simulator» della fiera, come sempre, o il generico
+// «Tennis Simulator». Lo scrive scripts/prepara.mjs in package.json (natpfProdotto); senza la voce è la fiera.
+// Nome, cartella dei dati, regola del firewall, cartella dei file salvati e canale degli aggiornamenti vengono da qui:
+// i due programmi stanno sullo stesso PC senza toccarsi (per la fiera i valori sono quelli di sempre)
+const P = prodottoDaPacchetto(PACCHETTO);
+const DATA = path.join(process.env.LOCALAPPDATA || app.getPath('appData'), P.dati);
+// il server dei telefoni (tools/lan/storage.mjs, certificato.mjs) tiene i certificati in %LOCALAPPDATA%\NATPF e si
+// chiama «NATPF Simulator»: per la fiera resta così; un altro prodotto gli dice la sua cartella e il suo nome (le due
+// variabili si leggono quando il server parte, in startServers)
+if (P.id !== 'fiera'){ process.env.NATPF_DATA_DIR = DATA; process.env.NATPF_NOME_PROGRAMMA = P.nome; }
 // profilo del browser (impostazioni del gioco, record) con i dati di NATPF: uguale per portatile e installato
 app.setPath('userData', path.join(DATA, 'programma'));
 // Chromium: suoni senza tocco, niente rallentamenti in secondo piano, indirizzi LAN veri nel WebRTC (i telefoni li
@@ -50,7 +61,7 @@ process.on('uncaughtException', e => {
   log('errore non gestito', e?.stack || String(e));
   if (crashBox || !app.isReady()) return;
   crashBox = true;
-  dialog.showMessageBox(win && !win.isDestroyed() ? win : undefined, { type: 'error', title: 'NATPF Simulator', message: 'Errore nel programma.',
+  dialog.showMessageBox(win && !win.isDestroyed() ? win : undefined, { type: 'error', title: P.nome, message: 'Errore nel programma.',
     detail: `${String(e?.message || e).slice(0, 300)}\n\nSe il gioco non risponde, riavvia il programma. Registro: ${LOG}`,
     buttons: ['Continua', 'Riavvia il programma', 'Chiudi il programma'], defaultId: 0, cancelId: 0, noLink: true })
     .then(r => { crashBox = false; if (r.response === 1) restartApp(); else if (r.response === 2) app.quit(); }, () => { crashBox = false; });
@@ -64,14 +75,14 @@ function restartApp(){ log('riavvio del programma'); app.relaunch(); app.quit();
 const registro = creaCodaRegistro({ dir: path.join(DATA, 'log', REGISTRO_PC.cartella), log, url: leggiIndirizzo(path.join(app.getAppPath(), REGISTRO_PC.config)) });
 
 // regola del firewall (la crea l'installer; dal menu Rete si rifà)
-const RULE = DESKTOP.ruleName;
+const RULE = P.regola;
 
 // --- aggiornamenti dal gioco (richiesta del 07/11/2026) -------------------------------------------------------------
 // Indirizzo base in aggiornamenti.json del pacchetto (vuoto → 'off'). Attivi solo nel programma installato (c'è la
 // disinstallazione accanto all'eseguibile): l'installer è per il computer e sa aggiornare sopra se stesso. Su Linux
 // (prova-linux) con NATPF_AGGIORNAMENTI_PROVA=1 l'installazione è simulata: non si avvia niente e non si chiude.
-const BUILD = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')).natpfBuild || ''; } catch { return ''; } })();
-const INSTALLED = process.platform === 'win32' && app.isPackaged && fs.existsSync(path.join(path.dirname(process.execPath), DESKTOP.uninstaller));
+const BUILD = PACCHETTO.natpfBuild || '';
+const INSTALLED = process.platform === 'win32' && app.isPackaged && fs.existsSync(path.join(path.dirname(process.execPath), disinstallazione(P)));
 const SIMULATE_INSTALL = process.platform !== 'win32' && process.env[UPDATES.envSimulate] === '1';
 // l'indirizzo dall'ambiente (NATPF_AGGIORNAMENTI_BASE) vale solo nelle prove: nel programma costruito vince sempre
 // aggiornamenti.json del pacchetto (una variabile dell'utente non deve poter indicare un altro installer da approvare)
@@ -100,6 +111,7 @@ function launchInstaller(file){
 }
 const updater = new Updater({ current: BUILD, base: updateConfig.base, hosts: updateConfig.hosts, dir: path.join(DATA, UPDATES.dir),
   enabled: INSTALLED || SIMULATE_INSTALL, launch: launchInstaller, log,
+  canale: P.canale, installer: P.installer, agente: P.agente, soloInstallerProprio: P.soloInstallerProprio,
   // install() risponde alla pagina, poi il programma si chiude e libera i file e le porte; l'installer riapre il gioco
   quit: () => { if (SIMULATE_INSTALL) log('aggiornamenti: chiusura simulata (prova)'); else setTimeout(() => app.quit(), 300); } });
 let win = null, lan = null, ca = null, certPath = null, addresses = [], settings = readSettings(DATA), blocker = null;
@@ -126,7 +138,9 @@ app.on('certificate-error', (event, _wc, url, _error, certificate, callback) => 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // pagina «Avvio del gioco…» (e, B39, il motivo quando il gioco non parte: si legge sul ledwall anche se la finestra di
 // Windows con «Riprova» compare altrove). Tasto destro: i comandi del programma (contextMenuMode 'avvio')
-const loading = (text, note = '') => `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html lang="it"><body style="margin:0;height:100vh;display:grid;place-items:center;background:#050a1c;color:#f4f6fc;font:600 22px system-ui,sans-serif"><div style="text-align:center;max-width:80vw"><div style="font:italic 800 56px system-ui,sans-serif;letter-spacing:.02em">NATPF <span style="color:#ff3d8b;font-size:28px">SIMULATOR</span></div><p>${esc(text)}</p>${note ? `<p style="font-weight:400;font-size:18px;color:#c9d2ee">${esc(note)}</p>` : ''}</div></body></html>`)}`;
+// titolo della pagina dell'avvio: le due metà del nome del programma («NATPF» «SIMULATOR», «TENNIS» «SIMULATOR»)
+const TITOLO = (([a, ...b]) => [a === 'NATPF' ? a : a.toUpperCase(), b.join(' ').toUpperCase()])(P.nome.split(' '));
+const loading = (text, note = '') => `data:text/html;charset=utf-8,${encodeURIComponent(`<!doctype html><html lang="it"><body style="margin:0;height:100vh;display:grid;place-items:center;background:#050a1c;color:#f4f6fc;font:600 22px system-ui,sans-serif"><div style="text-align:center;max-width:80vw"><div style="font:italic 800 56px system-ui,sans-serif;letter-spacing:.02em">${esc(TITOLO[0])} <span style="color:#ff3d8b;font-size:28px">${esc(TITOLO[1])}</span></div><p>${esc(text)}</p>${note ? `<p style="font-weight:400;font-size:18px;color:#c9d2ee">${esc(note)}</p>` : ''}</div></body></html>`)}`;
 let loadingShown = false;
 async function showLoading(text, note = ''){ loadingShown = true; try { await win?.loadURL(loading(text, note)); } catch (e){ log('pagina di avvio non mostrata', e.message); } }
 
@@ -311,7 +325,7 @@ function pageNotice(n){
 // cartelle che il programma apre in Esplora file: le sceglie il programma (per chiave dal menu), mai la pagina
 function downloadsDir(){
   let base; try { base = app.getPath('downloads'); } catch { base = null; }
-  return base ? path.join(base, DESKTOP.downloadsFolder) : path.join(DATA, 'salvati');
+  return base ? path.join(base, P.scaricati) : path.join(DATA, 'salvati');
 }
 async function openFolder(dir){
   try { fs.mkdirSync(dir, { recursive: true }); const err = await shell.openPath(dir); if (err) log('cartella non aperta', err); }
@@ -341,7 +355,7 @@ function showContextMenu(params = {}){
   if (!win) return;
   const mode = contextMenuMode(win.webContents.getURL(), addresses, { loading: loadingShown });
   if (!mode) return;
-  const items = staffMenu({ gamePage: mode === 'gioco', fullscreen: win.isFullScreen(), editable: !!params.isEditable, version: BUILD || app.getVersion(), ...displaysForMenu() });
+  const items = staffMenu({ gamePage: mode === 'gioco', fullscreen: win.isFullScreen(), editable: !!params.isEditable, version: BUILD || app.getVersion(), prodotto: P, ...displaysForMenu() });
   log('menu del tasto destro', { pagina: mode, voci: menuCommands(items).length });
   // (senza x e y: si apre dove c'è il puntatore)
   Menu.buildFromTemplate(electronMenu(items, { context: true })).popup({ window: win });
@@ -362,8 +376,8 @@ async function openFirewall({ ask = true } = {}){
     const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), waitMs);
     let r = { response: 1 };
     try {
-      r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Apri la rete ai telefoni', 'Più tardi'], defaultId: 0, cancelId: 1, title: 'NATPF Simulator', signal: ctrl.signal,
-        message: 'I telefoni devono poter raggiungere questo computer.', detail: `Windows chiederà il permesso di amministratore per aprire NATPF Simulator alla rete locale (solo dispositivi della stessa rete). Si fa una volta per ogni posizione del programma.\n\nSe nessuno risponde entro ${Math.round(waitMs/1000)} secondi il gioco parte lo stesso («Più tardi»): la rete si apre dopo con il tasto destro → «Rete per i telefoni».` });
+      r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Apri la rete ai telefoni', 'Più tardi'], defaultId: 0, cancelId: 1, title: P.nome, signal: ctrl.signal,
+        message: 'I telefoni devono poter raggiungere questo computer.', detail: `Windows chiederà il permesso di amministratore per aprire ${P.nome} alla rete locale (solo dispositivi della stessa rete). Si fa una volta per ogni posizione del programma.\n\nSe nessuno risponde entro ${Math.round(waitMs/1000)} secondi il gioco parte lo stesso («Più tardi»): la rete si apre dopo con il tasto destro → «Rete per i telefoni».` });
     } catch (e){ log('domanda del firewall non riuscita', e.message); }
     clearTimeout(timer);
     if (ctrl.signal.aborted) log('firewall: nessuna risposta, più tardi');
@@ -372,20 +386,20 @@ async function openFirewall({ ask = true } = {}){
   const ok = await new Promise(resolve => execFile('powershell.exe', elevatedPowershellArgs(firewallCommand(process.execPath, RULE)), { windowsHide: true, timeout: 120000 }, err => resolve(!err)));
   const ready = await firewallReady();
   log('firewall', { richiesto: ok, pronto: ready, exe: process.execPath, regola: RULE });
-  if (!ready) dialog.showMessageBox(win, { type: 'warning', title: 'NATPF Simulator', message: 'Rete non aperta.', detail: 'Il gioco funziona, ma i telefoni potrebbero non collegarsi. Riprova con il tasto destro sul gioco → «Rete per i telefoni» → «Apri la rete ai telefoni», oppure chiedi a chi gestisce il PC.' });
+  if (!ready) dialog.showMessageBox(win, { type: 'warning', title: P.nome, message: 'Rete non aperta.', detail: 'Il gioco funziona, ma i telefoni potrebbero non collegarsi. Riprova con il tasto destro sul gioco → «Rete per i telefoni» → «Apri la rete ai telefoni», oppure chiedi a chi gestisce il PC.' });
   return ready;
 }
 
 function showAddresses(){
   const s = lan?.status?.() || {};
   const urls = (ca?.urls || []).join('\n') || 'nessuno (il computer non è collegato a una rete)';
-  dialog.showMessageBox(win, { type: 'info', title: 'NATPF Simulator', message: 'Rete del computer',
-    detail: `Indirizzi del computer: ${(s.addresses || []).join(', ') || 'nessuno'}\n\nPrima volta su un telefono (certificato della rete NATPF), sulla stessa Wi-Fi apri:\n${urls}\n\nPoi inquadra il QR mostrato dal gioco.` });
+  dialog.showMessageBox(win, { type: 'info', title: P.nome, message: 'Rete del computer',
+    detail: `Indirizzi del computer: ${(s.addresses || []).join(', ') || 'nessuno'}\n\nPrima volta su un telefono (${P.reteTelefoni}), sulla stessa Wi-Fi apri:\n${urls}\n\nPoi inquadra il QR mostrato dal gioco.` });
 }
 
 // scheda grafica usata dal gioco (integrata o dedicata, accelerazione attiva o software): pagina di Chromium
 function showGpu(){
-  const w = new BrowserWindow({ width: 1000, height: 800, title: 'Scheda grafica · NATPF Simulator', autoHideMenuBar: true, icon: path.join(ROOT, 'icon.ico') });
+  const w = new BrowserWindow({ width: 1000, height: 800, title: `Scheda grafica · ${P.nome}`, autoHideMenuBar: true, icon: path.join(ROOT, 'icon.ico') });
   w.setMenuBarVisibility(false);
   w.loadURL('chrome://gpu');
 }
@@ -400,10 +414,10 @@ function onUpdateState(s){
 // Aiuto → Cerca aggiornamenti…: la stessa cosa del gioco, con le finestre di Windows (se la pagina del gioco non
 // risponde o per chi usa il menu). Niente parte senza i clic dell'utente
 async function updatesDialog(){
-  const box = opts => dialog.showMessageBox(win, { title: 'NATPF Simulator', ...opts });
+  const box = opts => dialog.showMessageBox(win, { title: P.nome, ...opts });
   let s = updater.state();
   if (s.status === 'off'){
-    await box({ type: 'info', message: 'Aggiornamenti non attivi in questa copia.', detail: updateConfig.base ? 'Gli aggiornamenti dal gioco funzionano nel programma installato con NATPF-Simulator-Setup.' : 'Indirizzo degli aggiornamenti non impostato: installa una versione nuova a mano.' });
+    await box({ type: 'info', message: 'Aggiornamenti non attivi in questa copia.', detail: updateConfig.base ? `Gli aggiornamenti dal gioco funzionano nel programma installato con ${P.installer}.` : 'Indirizzo degli aggiornamenti non impostato: installa una versione nuova a mano.' });
     return;
   }
   if (!['ready', 'available', 'downloading'].includes(s.status)) s = await updater.check();
@@ -457,7 +471,7 @@ async function askDisplay(){
   const ctrl = new AbortController(), timer = setTimeout(() => ctrl.abort(), waitMs);
   let clicked = null;
   try {
-    const r = await dialog.showMessageBox({ type: 'question', title: 'NATPF Simulator', noLink: false, signal: ctrl.signal,
+    const r = await dialog.showMessageBox({ type: 'question', title: P.nome, noLink: false, signal: ctrl.signal,
       // ultimo pulsante (ed Esc o la finestra chiusa): «decidi tu», come nessuna risposta
       buttons: [...q.choices.map(c => c.label), 'Decidi tu'], defaultId: idx, cancelId: q.choices.length,
       message: 'Su quale schermo mostro il gioco?',
@@ -478,7 +492,7 @@ function buildMenu(){
   // acceleratori qui servono da etichetta e quando la barra del menu ha il fuoco: con il fuoco sul gioco le scorciatoie le
   // esegue 'before-input-event' (che le toglie alla pagina e al menu: mai due volte). B37: la voce del pannello è senza
   // acceleratore, il tasto F9 è già nel nome
-  const template = electronMenu(appMenu({ version: BUILD || app.getVersion(), ...displaysForMenu() }));
+  const template = electronMenu(appMenu({ version: BUILD || app.getVersion(), prodotto: P, ...displaysForMenu() }));
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
   // il menu nuovo non deve comparire sopra il gioco a schermo intero
   syncMenuBar();
@@ -511,7 +525,7 @@ function onUnresponsive(){
     log('pagina del gioco: finestra «Il gioco non risponde»');
     let r = null;
     try {
-      r = await dialog.showMessageBox(win, { type: 'warning', title: 'NATPF Simulator', signal: h.ctrl.signal, noLink: true,
+      r = await dialog.showMessageBox(win, { type: 'warning', title: P.nome, signal: h.ctrl.signal, noLink: true,
         buttons: ['Ricarica il gioco', 'Aspetta', 'Chiudi il programma'], defaultId: 0, cancelId: 1,
         message: 'Il gioco non risponde.', detail: `Ricarica il gioco: si riparte dal menu (la partita in corso si chiude). Aspetta: se il gioco torna a rispondere questa finestra si chiude da sola.\n\nSe nessuno risponde entro ${Math.round(waits.reload/1000)} secondi il gioco si ricarica da solo.` });
     } catch (e){ log('finestra del blocco non riuscita', e.message); }
@@ -541,7 +555,7 @@ function onWillDownload(event, item, wc){
     file = downloadTarget(dir, item.getFilename(), p => fs.existsSync(p));
     item.setSavePath(file);
   } catch (e){ log('download: cartella non pronta', e.message); event.preventDefault(); pageNotice({ kind: 'download', ok: false, name: '', folder: '' }); return; }
-  const name = path.basename(file), folder = `Download › ${DESKTOP.downloadsFolder}`;
+  const name = path.basename(file), folder = `Download › ${P.scaricati}`;
   item.once('done', (_e, state) => {
     log('file salvato', { file, stato: state, byte: item.getReceivedBytes() });
     pageNotice({ kind: 'download', ok: state === 'completed', name, folder });
@@ -583,7 +597,7 @@ async function main(){
   // Cornice normale (non la finestra senza cornice di Electron, che si limiterebbe a coprire il monitor senza lo schermo
   // intero di Windows) e niente kiosk: lo schermo intero vero di Windows, sopra la barra delle applicazioni
   win = new BrowserWindow({ ...(windowedBounds(display) || {}), fullscreen: settings.fullscreen !== false, show: false, backgroundColor: '#050a1c',
-    title: 'NATPF Simulator', autoHideMenuBar: true, icon: path.join(ROOT, 'icon.ico'),
+    title: P.nome, autoHideMenuBar: true, icon: path.join(ROOT, 'icon.ico'),
     webPreferences: { preload: path.join(ROOT, DESKTOP.preload), contextIsolation: true, sandbox: true, backgroundThrottling: false } });
   // menu e barra del menu subito: l'evento di schermo intero della creazione è già passato (buildMenu → syncMenuBar)
   buildMenu();
@@ -673,10 +687,10 @@ async function main(){
     catch (e){
       log('avvio non riuscito', e.stack || e.message);
       const port = busyPort(e.message), owner = port ? await portOwner(port) : null;
-      const p = startupProblem(e.message, { port, owner, logPath: LOG });
+      const p = startupProblem(e.message, { port, owner, logPath: LOG, prodotto: P });
       log('motivo', { porta: p.port, chi: owner });
       await showLoading(p.message, p.detail);
-      const r = await dialog.showMessageBox(win, { type: 'error', title: 'NATPF Simulator', message: p.message, detail: p.detail, noLink: true,
+      const r = await dialog.showMessageBox(win, { type: 'error', title: P.nome, message: p.message, detail: p.detail, noLink: true,
         buttons: ['Riprova', 'Chiudi il programma'], defaultId: 0, cancelId: 1 });
       if (r.response !== 0){ app.quit(); return; }
       await showLoading('Avvio del gioco…');
@@ -718,4 +732,4 @@ app.on('will-quit', () => {
   try { ca?.server?.close(); } catch {}
   try { lan?.close?.(); } catch {}
 });
-if (FIRST) main().catch(e => { log('errore', e.stack || e.message); dialog.showErrorBox('NATPF Simulator', e.message); app.quit(); });
+if (FIRST) main().catch(e => { log('errore', e.stack || e.message); dialog.showErrorBox(P.nome, e.message); app.quit(); });

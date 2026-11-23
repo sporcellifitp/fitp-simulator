@@ -16,11 +16,16 @@ import { fileURLToPath } from 'node:url';
 import builder from 'electron-builder';
 import * as ResEdit from 'resedit';
 import windowsToolset from 'app-builder-lib/out/toolsets/windows.js';
+import { prodottoDaPacchetto, eseguibile, disinstallazione, nomeInstaller } from '../src/prodotto.mjs';
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const app = JSON.parse(fs.readFileSync(path.join(HERE, 'app/package.json'), 'utf8'));
 const electronVersion = JSON.parse(fs.readFileSync(path.join(HERE, 'node_modules/electron/package.json'), 'utf8')).version;
 const build = app.natpfBuild, [a, b, c] = app.version.split('.').map(Number);
+// B79.6: il prodotto scritto da prepara.mjs in app/package.json (fiera «NATPF Simulator», o generico «Tennis Simulator»):
+// nome, appId, eseguibile, installer, cartella dei dati e regola del firewall vengono da lì (src/prodotto.mjs)
+const P = prodottoDaPacchetto(app), NOME = P.nome, EXE = eseguibile(P);
+if (app.productName !== NOME) throw new Error(`app/package.json è di «${app.productName}», il prodotto «${P.id}» è «${NOME}»: rifai «node scripts/prepara.mjs».`);
 
 // icona e informazioni sulla versione dentro «NATPF Simulator.exe» (prima di comporre l'installazione)
 function editExe(exe){
@@ -34,8 +39,8 @@ function editExe(exe){
   const lang = vi.getAllLanguagesForStringValues?.()[0] || { lang: 1033, codepage: 1200 };
   // prima i numeri (resedit riscrive anche le stringhe delle versioni), poi i testi: versione prodotto = quella del gioco
   vi.setFileVersion(a, b, c, 0, lang.lang); vi.setProductVersion(a, b, c, 0, lang.lang);
-  vi.setStringValues(lang, { ProductName: 'NATPF Simulator', FileDescription: 'NATPF Simulator', CompanyName: 'NATPF Simulator',
-    LegalCopyright: 'NATPF Simulator', OriginalFilename: 'NATPF Simulator.exe', InternalName: 'NATPF Simulator', ProductVersion: build, FileVersion: app.version });
+  vi.setStringValues(lang, { ProductName: NOME, FileDescription: NOME, CompanyName: NOME,
+    LegalCopyright: NOME, OriginalFilename: EXE, InternalName: NOME, ProductVersion: build, FileVersion: app.version });
   vi.outputToResourceEntries(res.entries);
   res.outputResource(exeFile);
   fs.writeFileSync(exe, Buffer.from(exeFile.generate()));
@@ -44,7 +49,7 @@ function editExe(exe){
 const DIST = path.join(HERE, 'dist'), UNPACKED = path.join(DIST, 'win-unpacked');
 fs.rmSync(DIST, { recursive: true, force: true });
 const config = {
-  appId: 'it.natpf.simulator', productName: 'NATPF Simulator', copyright: 'NATPF Simulator',
+  appId: P.appId, productName: NOME, copyright: NOME,
   directories: { app: 'app', output: 'dist', buildResources: 'build' },
   electronVersion, asar: false, npmRebuild: false, nodeGypRebuild: false,
   electronLanguages: ['it', 'en-US'],
@@ -52,7 +57,7 @@ const config = {
   afterPack: async ctx => { const exe = path.join(ctx.appOutDir, `${ctx.packager.appInfo.productFilename}.exe`); editExe(exe); console.log(`icona e versione: ${exe}`); },
 };
 await builder.build({ projectDir: HERE, targets: builder.Platform.WINDOWS.createTarget(null, builder.Arch.x64), config, publish: 'never' });
-if (!fs.existsSync(path.join(UNPACKED, 'NATPF Simulator.exe'))) throw new Error('manca dist/win-unpacked/NATPF Simulator.exe');
+if (!fs.existsSync(path.join(UNPACKED, EXE))) throw new Error(`manca dist/win-unpacked/${EXE}`);
 
 // file del programma (primo livello di win-unpacked): l'installazione li toglie per aggiornare e per disinstallare,
 // così non cancella altro se la cartella scelta contiene anche altri file
@@ -62,10 +67,12 @@ fs.writeFileSync(elenco, ['; generato da scripts/costruisci.mjs: file del progra
   '!macroend', ''].join('\n'));
 
 const makensis = await windowsToolset.getMakeNsisPath();
+// nomi del prodotto per l'installer (build/installatore.nsi: senza queste voci valgono quelli della fiera)
 const defines = { VERSION: app.version, BUILD: build, SRC: UNPACKED, ELENCO: elenco,
-  ICONA: path.join(HERE, 'build/icon.ico'), LATO: path.join(HERE, 'build/installatore-lato.bmp'), TESTATA: path.join(HERE, 'build/installatore-testata.bmp') };
+  NOME, EXE, DISINST: disinstallazione(P), REGOLA: P.regola, DATI: P.dati, ...(P.stand ? {} : { SENZA_STAND: '1' }),
+  ICONA: path.join(HERE, 'build/icon.ico'), LATO: path.join(HERE, 'build', P.grafica, 'installatore-lato.bmp'), TESTATA: path.join(HERE, 'build', P.grafica, 'installatore-testata.bmp') };
 const out = [];
-for (const [script, name] of [['installatore.nsi', `NATPF-Simulator-Setup-${build}.exe`]]){
+for (const [script, name] of [['installatore.nsi', nomeInstaller(P, build)]]){
   const file = path.join(DIST, name);
   console.log(`makensis ${script} → ${name} (compressione lzma, qualche minuto)`);
   execFileSync(makensis.path, ['-V2', '-INPUTCHARSET', 'UTF8', '-WX', ...Object.entries({ ...defines, OUT: file }).map(([k, v]) => `-D${k}=${v}`), path.join(HERE, 'build', script)],

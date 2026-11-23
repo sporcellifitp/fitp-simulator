@@ -11,6 +11,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { validateManifest, compareBuilds, parseBuild, installerName, UPDATES } from '../src/aggiornamenti.mjs';
 import { windowsVersion } from '../src/desktop-core.mjs';
+import { PRODOTTI, versioneDaInstaller } from '../src/prodotto.mjs';
 
 // note per l'utente: testo semplice, una riga o poche, senza le righe di attribuzione dei commit
 export function cleanNotes(text = ''){
@@ -23,9 +24,10 @@ export function notesFor(text = '', build){
   return String(text).split(/\r?\n/).map(l => l.trim()).filter(l => l && !l.startsWith('#'))
     .map(l => /^(\d{4}-\d{2}-\d{2}\.\d+)\s*:\s*(.*)$/.exec(l)).filter(m => m && m[1] === build && m[2]).map(m => m[2]).join('\n');
 }
-export function makeManifest({ build, bytes, notes = '', published = new Date().toISOString() }){
+// file (B79.6): nome dell'installer se non è quello della fiera («Tennis-Simulator-Setup-<versione>.exe»)
+export function makeManifest({ build, bytes, notes = '', published = new Date().toISOString(), file = installerName(build) }){
   if (!parseBuild(build)) throw new Error(`versione non valida: ${build}`);
-  const m = { build, version: windowsVersion(build), file: installerName(build), size: bytes.length,
+  const m = { build, version: windowsVersion(build), file, size: bytes.length,
     sha256: crypto.createHash('sha256').update(bytes).digest('hex'), notes: cleanNotes(notes) || `Versione ${build}.`, published };
   validateManifest(m, 'https://controllo.invalid');
   return m;
@@ -47,11 +49,12 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     process.exit(ok ? 0 : 3);
   }
   const exe = path.resolve(String(args.exe || ''));
-  const m = /NATPF-Simulator-Setup-(.+)\.exe$/.exec(path.basename(exe));
-  if (!m || !fs.existsSync(exe)){ console.error('Serve --exe=dist/NATPF-Simulator-Setup-<versione>.exe'); process.exit(1); }
+  // l'installer di uno dei prodotti (src/prodotto.mjs): «<prefisso>-<versione>.exe»; il manifesto porta quel nome
+  const m = Object.values(PRODOTTI).map(p => versioneDaInstaller(p, path.basename(exe))).find(v => v && !v.parziale && parseBuild(v.build));
+  if (!m || !fs.existsSync(exe)){ console.error('Serve --exe=dist/NATPF-Simulator-Setup-<versione>.exe (o Tennis-Simulator-Setup-<versione>.exe)'); process.exit(1); }
   let notes = typeof args.note === 'string' ? args.note : '';
-  if (!notes && typeof args.novita === 'string'){ try { notes = notesFor(fs.readFileSync(args.novita, 'utf8'), m[1]); } catch (e){ if (e.code !== 'ENOENT') throw e; } }
-  const manifest = makeManifest({ build: m[1], bytes: fs.readFileSync(exe), notes });
+  if (!notes && typeof args.novita === 'string'){ try { notes = notesFor(fs.readFileSync(args.novita, 'utf8'), m.build); } catch (e){ if (e.code !== 'ENOENT') throw e; } }
+  const manifest = makeManifest({ build: m.build, bytes: fs.readFileSync(exe), notes, file: path.basename(exe) });
   const out = path.resolve(String(args.out || path.join(path.dirname(exe), 'latest.json')));
   fs.writeFileSync(out, `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(`${out}\n${JSON.stringify(manifest, null, 2)}`);
