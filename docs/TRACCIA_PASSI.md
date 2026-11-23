@@ -318,3 +318,12 @@ necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut
       con la pagina arrivata; guida dello stand 8.4/8.9 (`docs/b76/nuovo-abbinamento.md`). Revisione: quattro rilievi
       confermati e corretti. Prove: JUnit 34/34, lint 0 errori (12 avvisi come la 1.0.5), controlla-classi verde,
       natpf-app-android 5/5, sito 328/328. Unito in `natpf-simulator`; l'APK firmato lo fa la CI al push.
+
+## 23/11 · Fiera finita (utente: «La fiera è finita, non ho più dati»)
+
+- Non arriveranno altri registri dello stand: le verifiche sui dati veri del B77 (regola del pallonetto da gesto forte,
+  `cr`, `cs`, equilibrio di Evento ed Esperta con «Nuova») **restano non fatte** finché il gioco non viene usato di nuovo
+  con il registro acceso. Il Worker formato 6 serve solo allora.
+- La 2026-11-22.1 resta l'ultima versione della FIERA. Prossimo lavoro possibile: il punto 3 dei «Prossimi passi»
+  (separazione FIERA / ONLINE, Classici di base, white label), che aspetta le risposte dell'utente alle domande di
+  `docs/PRODOTTI_FIERA_E_ONLINE.md` §4.
