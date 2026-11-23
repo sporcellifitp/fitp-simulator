@@ -391,7 +391,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       telefono senza «NATPF» con `ed=generico`. Prove sul codice unito: gioco 2037/2037, sito 347/347, LAN 15/15,
       desktop 64/64, build fiera ok.
 - **Decisione dell'utente (23/11, a scelta)**: «Pubblica ora» l'installer generico nel suo canale.
-- [~] Versione **2026-11-23.2**: push, due installer (fiera e Tennis Simulator), zip fiera.
+- [x] Versione **2026-11-23.2** pubblicata (`cb0b539`), link fisso = latest.json per tutti e due:
+      NATPF Simulator 131.435.866 B, sha256 `111102cefac819e352fb98f396143d0967c2fcb2930b9396027549f74ca780fa`;
+      **Tennis Simulator** (prima pubblicazione, canale `tennis-simulator/`) 129.156.254 B, sha256
+      `47c05124d691cdcc43ebbe510f999415208502d7380c4f9e933045ddb6637e97`; zip Cloudflare fiera 24.040.607 B, sha256
+      `a8705dba52bda94ecf0a0d53b0f42f871594644d84f7f1a8616039d1236c47c9`. Mai provati su Windows vero.
 - Limiti noti del generico: i due programmi non si aprono insieme (stesse porte 8443/8081); immagini dell'evento ancora
   nella build generica (non visibili); parametri d'indirizzo dello stand ancora validi; titoli dei brani con «Torino»;
   niente zip web generico né app Android generica (B79.10). Mai provato: Windows vero, telefono vero.
