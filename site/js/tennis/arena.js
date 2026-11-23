@@ -26,7 +26,7 @@ const loader = new THREE.TextureLoader();
 // anisotropia: la massima della scheda video (buildArena la riceve dal renderer); i loghi visti di taglio (rete,
 // tabelloni laterali, scritta sul campo) restano nitidi invece di sfocarsi con le mipmap
 let ANISO = 8;
-const ART = name => { const t = loader.load(new URL('../../assets/arena/' + name, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; return t; };
+const ART = name => { const t = loader.load(new URL('../../assets/arena/' + name, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.name = name; return t; };
 // Rotazione (nel piano del campo) delle scritte TORINO per chi guarda dalla metà «viewer» (+1 = P1, dietro z positiva;
 // −1 = P2): come nei riferimenti, le due scritte dietro le linee di fondo si leggono dritte dalla camera di chi gioca,
 // quella vicina sotto la camera e quella in fondo al campo. Ognuno vede il proprio campo uguale all'altro.

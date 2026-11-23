@@ -108,7 +108,8 @@ test('MediaPipe senza SIMD: Hands e Pose nella pagina passano locateFile con la 
 
 test('build del gioco: solo i loghi che il gioco nomina, un logo nominato ma mancante ferma la build', () => {
   assert.deepEqual(brandFiles(SITE, ROOT), ['assets/brand/esports-fitp-neg.png', 'assets/brand/nitto-atp-finals-white.png']);
-  const index = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  // (B79: i loghi dei partner non stanno più in index.html, che porta il gioco generico, ma nel pacchetto dell'evento)
+  const index = fs.readFileSync(path.join(ROOT, 'src/natpf/edizioni/torino-2026.js'), 'utf8');
   for (const f of brandFiles(SITE, ROOT)) assert.ok(index.includes(`./natpf/${f}`), f);
   // gioco finto: un logo nominato in src/ entra, uno inesistente ferma la build
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-brand-'));

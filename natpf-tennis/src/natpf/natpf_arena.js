@@ -6,6 +6,24 @@
 import * as THREE from 'three';
 import { buildArena } from '@natpf/tennis/arena.js';
 import { scoreText } from './natpf_i18n.js';
+import { graficheArena } from './natpf_edition.js';
+
+// B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
+// Nel gioco generico non si vedono: le scritte e i loghi con il fondo trasparente (campo, rete, muro, stendardi) si
+// nascondono; gli schermi pieni (pannelli LED, cubo, anello, maxischermi) restano accesi di un blu senza grafica, così
+// l'arena non ha buchi. Gli oggetti restano nella scena: il pacchetto dell'evento li disegna così come sono.
+export const ARENA_EVENT_LOGOS = Object.freeze(['torino.png', 'rete-logo.png', 'nitto-atp-finals.png', 'logo-impilato.png', 'esports.png', 'esports-piccolo.png', 'stendardo.png']);
+export const ARENA_EVENT_SCREENS = Object.freeze(['pannello-led.png', 'fascia-led.png', 'maxischermo.png']);
+export const ARENA_BLANK_SCREEN = 0x16329c;
+export function hideEventArt(group){
+  let hidden = 0, blank = 0, plain = null;
+  group?.traverse?.(o => {
+    const name = o.material?.map?.name; if (!name) return;
+    if (ARENA_EVENT_LOGOS.includes(name)){ o.visible = false; hidden++; }
+    else if (ARENA_EVENT_SCREENS.includes(name)){ o.userData.eventMaterial = o.material; o.material = plain || (plain = new THREE.MeshBasicMaterial({ color: ARENA_BLANK_SCREEN, side: THREE.DoubleSide })); blank++; }
+  });
+  return { hidden, blank };
+}
 
 // Luci e atmosfera di site/js/tennis/scene.js (palazzetto al chiuso in luce blu).
 const NATPF_LIGHTS = {
@@ -44,6 +62,7 @@ export function installNatpfArena(engine, { quality = 1 } = {}){
   if (fill){ fill.color.setHex(NATPF_LIGHTS.fill.color); fill.intensity = NATPF_LIGHTS.fill.intensity; fill.position.set(...NATPF_LIGHTS.fill.position); }
 
   const arena = buildArena(scene, { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8 });
+  if (!graficheArena()) hideEventArt(arena.group);
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
   const look = L => {
