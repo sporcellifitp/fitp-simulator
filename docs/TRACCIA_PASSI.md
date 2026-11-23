@@ -364,6 +364,22 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       browser `natpf-training-flow.mjs` 17/21 già sulla base (calibrazione con i gesti: da guardare a parte); commento
       con il vecchio nome in `natpf-tennis/scripts/natpf-site-plugin.mjs` da togliere alla prossima versione; due
       workflow partono sulle pull request verso `main` (da cambiare se `main` si cancella).
-- [~] **B79** separazione (ramo `b79-separazione`, agente in
-      worktree: prima il piano in `docs/b79/piano-separazione.md`, poi il codice). Ripresa: `git worktree list`,
-      `git branch --list 'b7[89]-*'`.
+- [x] **B79.1–B79.5 fatte e unite** (`aa45def` → `e79b670`; piano e inventario in `docs/b79/piano-separazione.md`): un punto
+      solo per l'edizione (`natpf-tennis/src/natpf/natpf_edition.js`); di base **«generico» = Tennis Simulator**
+      (`edizioni/generico.js`: Classici, niente marchi, stand nascosto e non apribile, intro senza trailer, arena blu); la
+      fiera è il pacchetto `edizioni/torino-2026.js`. Si accende con `NATPF_EDIZIONE=torino-2026` alla costruzione o con
+      `?edizione=torino-2026` nell'indirizzo. **Installer e zip della CI restano FIERA** (workflow con
+      `NATPF_EDIZIONE: torino-2026`; `prepara.mjs` si ferma se la build non è l'edizione attesa). Le prove di sempre girano
+      in fiera (`test/register.mjs`, `tools/e2e/th.mjs`). Prove sul codice unito: gioco 2028/2028, sito 344/344, LAN 13/13,
+      desktop 56/56, build fiera ok; nel browser (agente) menu 75/75, fiera-telefoni 66/66, stesso-schermo-b20 52/52,
+      fine-partita 68/68, lob-drop 137/137, nuovo `natpf-generico` 34/34; schermate in `docs/b79/img/`.
+- [~] Versione **2026-11-23.1** (fiera, stesso gioco per chi gioca): push, zip, installer.
+- **Decisioni dell'utente (23/11, domande a scelta) per il resto del B79**: il programma installato allo stand **resta
+  fiera** (canale di oggi invariato); il generico esce come **installer nuovo «Tennis Simulator»** (dati e canale suoi,
+  convive con la fiera); arena del generico **con il nome del gioco** sui cartelloni e sugli schermi (niente loghi di
+  altri); regolazioni dello staff nel generico = **valori fissi**, niente da scegliere.
+- [ ] **B79.6–B79.10** (dopo la 2026-11-23.1): installer generico (appId, cartella dati, canale R2 separati, workflow a parte);
+      arena con «Tennis Simulator»; valori fissi nel generico anche su un PC con tarature salvate dalla fiera; pagina del
+      telefono e telecomando senza «NATPF» nel generico; titoli dei brani e file dell'evento fuori dal pacchetto generico;
+      zip web generico; app Android (da decidere). Aperti: prova `natpf-training-flow.mjs` 17/21 (già prima del B78).
+

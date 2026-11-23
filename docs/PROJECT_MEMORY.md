@@ -1843,3 +1843,10 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
   piatte e uguali tra gioco e Worker.
 - Sensori dell'app: i motivi `g`/`r` restano definitivi fino alla pagina nuova; `f` e `p` si riprovano con la scala.
 
+## B79 · Edizioni: generico «Tennis Simulator» e pacchetti evento (23/11/2026; `docs/b79/piano-separazione.md`)
+- Un codice, due modalità: `natpf_edition.js` decide l'edizione (indirizzo `?edizione=`, poi costruzione `NATPF_EDIZIONE`,
+  poi «generico»). La fiera di Torino è il pacchetto `edizioni/torino-2026.js` (solo dati).
+- Le prove esistenti girano in fiera per costruzione; il generico ha le sue (`natpf-edizione.test.mjs`, `natpf-generico.mjs`).
+- I pacchetti pubblicati dalla CI sono fiera; il generico sarà un installer a parte («Tennis Simulator», decisione dell'utente).
+- Prima di fare uno zip a mano: costruire con `NATPF_EDIZIONE=torino-2026` (una build senza variabile è il generico).
+
