@@ -1,4 +1,5 @@
 // Arena delle Nitto ATP Finals di NATPF Simulator dentro la scena del motore base.
+// (B80: è l'ambiente «palazzetto», quello della fiera; il gioco generico gioca nell'ambiente «aperto», vedi AMBIENTI)
 // L'arena è quella di site/js/tennis/arena.js, usata così com'è: stesse coordinate del motore base (campo centrato
 // nell'origine, lunghezza lungo z, misure ITF), quindi tabelloni, sponsor, tribune, cubo e stendardi restano
 // nella disposizione originale. È simmetrica: ognuno dei due giocatori la vede dal proprio lato, con lo
@@ -6,8 +7,9 @@
 import * as THREE from 'three';
 import { buildArena } from '@natpf/tennis/arena.js';
 import { scoreText } from './natpf_i18n.js';
-import { graficheArena, edizione } from './natpf_edition.js';
+import { graficheArena, ambienteArena, edizione } from './natpf_edition.js';
 import { vestiArenaGenerica } from './natpf_arena_generica.js';
+import { buildCampoAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
 
 // B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
 // Nel gioco generico non si vedono: al loro posto cartelloni e schermi con il NOME DEL GIOCO disegnati nel codice
@@ -44,45 +46,82 @@ const PRACTICE_LIGHTS = {
 };
 // I personaggi del motore base sono pensati per il sole: un po' di luce in più sul campo li tiene leggibili.
 const CHARACTER_LIFT = { hemi: 1.25, key: 1.12 };
+// B80 · Campo all'aperto di giorno (natpf_campo_aperto.js): la luce del sole del motore base, per cui sono pensati i
+// personaggi (nessun rinforzo), dalla direzione del sole disegnato nel cielo; foschia chiara e lontana. Lo sfondo è il
+// colore dell'orizzonte (il cielo vero è la cupola dell'ambiente). L'allenamento è lo stesso campo senza pubblico.
+const APERTO_LIGHTS = {
+  background: 0xbfe6fb, fog: [0xbfe6fb, 70, 230],
+  hemi: { sky: 0xa6dcff, ground: 0x6fb08a, intensity: 1.22 },
+  key: { color: 0xfffaec, intensity: 2.55, position: [...SOLE_APERTO] },
+  fill: { color: 0xcbe6ff, intensity: .72, position: [-15, 16, -12] },
+};
 
-export function installNatpfArena(engine, { quality = 1 } = {}){
-  const scene = engine.scene;
-  // all'aperto → al chiuso: cielo, nuvole e orizzonte del motore base fuori dalla scena
+// B80 · AMBIENTI: dove si gioca. Lo sceglie il pacchetto dell'edizione (edizioni/*.js, arena.ambiente; natpf_edition.js,
+// ambienteArena()): la fiera gioca nel «palazzetto» (l'arena al chiuso di sempre, identica), il generico nell'«aperto».
+// Ogni ambiente dice le sue luci (partita e allenamento), il rinforzo per i personaggi, il riquadro delle ombre del
+// sole e chi lo costruisce: una funzione (scene, { quality, anisotropy, nome }) che dà la forma di buildArena
+// ({ group, setScore, setSpeed, setViewer, setCrowd, update }). Un ambiente nuovo è una voce in più qui, non un «if».
+export const AMBIENTI = Object.freeze({
+  palazzetto: Object.freeze({
+    nome: 'palazzetto', luci: Object.freeze({ partita: NATPF_LIGHTS, prova: PRACTICE_LIGHTS }), rinforzo: CHARACTER_LIFT,
+    ombre: Object.freeze({ left: -14, right: 14, top: 24, bottom: -24, near: 5, far: 60 }),
+  }),
+  aperto: Object.freeze({
+    nome: 'aperto', luci: Object.freeze({ partita: APERTO_LIGHTS, prova: APERTO_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
+    ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
+  }),
+});
+// ambiente per nome; un nome sconosciuto o mancante vale il palazzetto
+export const sceltaAmbiente = nome => (typeof nome === 'string' && Object.prototype.hasOwnProperty.call(AMBIENTI, nome) ? AMBIENTI[nome] : AMBIENTI.palazzetto);
+// chi costruisce ciascun ambiente (sostituibile nelle prove)
+const COSTRUTTORI = Object.freeze({
+  // l'arena di sempre; senza il pacchetto di un evento le sue grafiche sono rivestite con il nome del gioco (B79.8)
+  palazzetto(scene, { quality, anisotropy, nome }){
+    const arena = buildArena(scene, { quality, anisotropy });
+    if (!graficheArena()){
+      try { vestiArenaGenerica(arena.group, { nome }); }
+      catch (e){ console.warn('[natpf-arena] grafiche generiche non disegnate', e?.message || e); hideEventArt(arena.group); }
+    }
+    return arena;
+  },
+  aperto: (scene, o) => buildCampoAperto(scene, o),
+});
+
+export function installNatpfArena(engine, { quality = 1, ambiente = ambienteArena(), costruttori = COSTRUTTORI } = {}){
+  const scene = engine.scene, A = sceltaAmbiente(ambiente), LUCI = A.luci.partita, RINFORZO = A.rinforzo;
+  // cielo, nuvole e orizzonte del motore base fuori dalla scena: il palazzetto è al chiuso, l'aperto ha il suo cielo
   for (const key of ['skyDome', 'cloudRing1', 'cloudRing2', 'horizonRing']) if (engine[key]) scene.remove(engine[key]);
-  scene.background = new THREE.Color(NATPF_LIGHTS.background);
-  scene.fog = new THREE.Fog(...NATPF_LIGHTS.fog);
+  scene.background = new THREE.Color(LUCI.background);
+  scene.fog = new THREE.Fog(...LUCI.fog);
 
   const lights = scene.children.filter(o => o.isLight);
   const hemi = lights.find(l => l.isHemisphereLight);
-  if (hemi){ hemi.color.setHex(NATPF_LIGHTS.hemi.sky); hemi.groundColor.setHex(NATPF_LIGHTS.hemi.ground); hemi.intensity = NATPF_LIGHTS.hemi.intensity*CHARACTER_LIFT.hemi; }
+  if (hemi){ hemi.color.setHex(LUCI.hemi.sky); hemi.groundColor.setHex(LUCI.hemi.ground); hemi.intensity = LUCI.hemi.intensity*RINFORZO.hemi; }
   if (engine.sunLight){
-    const s = engine.sunLight; s.color.setHex(NATPF_LIGHTS.key.color); s.intensity = NATPF_LIGHTS.key.intensity*CHARACTER_LIFT.key;
-    s.position.set(...NATPF_LIGHTS.key.position);
-    Object.assign(s.shadow.camera, { left: -14, right: 14, top: 24, bottom: -24, near: 5, far: 60 }); s.shadow.normalBias = .02; s.shadow.camera.updateProjectionMatrix();
+    const s = engine.sunLight; s.color.setHex(LUCI.key.color); s.intensity = LUCI.key.intensity*RINFORZO.key;
+    s.position.set(...LUCI.key.position);
+    Object.assign(s.shadow.camera, A.ombre); s.shadow.normalBias = .02; s.shadow.camera.updateProjectionMatrix();
   }
   const fill = lights.find(l => l.isDirectionalLight && l !== engine.sunLight);
-  if (fill){ fill.color.setHex(NATPF_LIGHTS.fill.color); fill.intensity = NATPF_LIGHTS.fill.intensity; fill.position.set(...NATPF_LIGHTS.fill.position); }
+  if (fill){ fill.color.setHex(LUCI.fill.color); fill.intensity = LUCI.fill.intensity; fill.position.set(...LUCI.fill.position); }
 
-  const arena = buildArena(scene, { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8 });
-  if (!graficheArena()){
-    try { vestiArenaGenerica(arena.group, { nome: edizione().nome }); }
-    catch (e){ console.warn('[natpf-arena] grafiche generiche non disegnate', e?.message || e); hideEventArt(arena.group); }
-  }
+  const arena = costruttori[A.nome](scene, { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8, nome: edizione().nome });
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
   const look = L => {
     scene.background = new THREE.Color(L.background); scene.fog = new THREE.Fog(...L.fog);
-    if (hemi){ hemi.color.setHex(L.hemi.sky); hemi.groundColor.setHex(L.hemi.ground); hemi.intensity = L.hemi.intensity*CHARACTER_LIFT.hemi; }
-    if (engine.sunLight){ engine.sunLight.color.setHex(L.key.color); engine.sunLight.intensity = L.key.intensity*CHARACTER_LIFT.key; }
+    if (hemi){ hemi.color.setHex(L.hemi.sky); hemi.groundColor.setHex(L.hemi.ground); hemi.intensity = L.hemi.intensity*RINFORZO.hemi; }
+    if (engine.sunLight){ engine.sunLight.color.setHex(L.key.color); engine.sunLight.intensity = L.key.intensity*RINFORZO.key; }
     if (fill){ fill.color.setHex(L.fill.color); fill.intensity = L.fill.intensity; }
   };
   return {
     arena,
+    ambiente: A.nome,   // B80: 'palazzetto' | 'aperto'
     get practice(){ return practice; },
     // campo d'allenamento (riscaldamento) ↔ arena della partita
     setPractice(on){
       on = !!on; if (on === practice) return; practice = on;
-      look(on ? PRACTICE_LIGHTS : NATPF_LIGHTS); arena.setCrowd?.(!on);
+      look(on ? A.luci.prova : A.luci.partita); arena.setCrowd?.(!on);
       lastScore = ''; arena.setScore(on ? 'PROVA' : '0-0');
     },
     // Lo stadio, la rete e il pubblico GLB del motore base restano caricati ma non visibili: l'arena NATPF ha i suoi.
