@@ -16,6 +16,7 @@
 //   • puntatore per il ledwall (B39.5, natpf_cursor.js): grande, nascosto in campo dopo 3 s fermo, freccia sul bordo
 //     dell'area quando esce dalla parte che si vede.
 // Funzioni pure in testa (provate con node:test); la classe tocca il DOM solo nel costruttore e nei gestori.
+import { standAcceso } from './natpf_edition.js';
 import { HoldPress } from './natpf_hold.js';
 import { ClickGuard } from './natpf_click_guard.js';
 import { NatpfCursor } from './natpf_cursor.js';
@@ -90,7 +91,7 @@ export class NatpfStandMouse {
     try { this.cursor = new NatpfCursor(engine, ui); } catch (e){ console.warn('[natpf-mouse] puntatore', e?.message || e); }
     // B39.3 · ❚❚ tenuto 3 secondi in campo: pannello dello stand (il clic breve resta la pausa)
     const pauseBtn = doc?.getElementById?.('natpf-pause-btn');
-    if (pauseBtn) this.pauseHold = new HoldPress(pauseBtn, { onDone: () => this.ui.kiosk?.open?.() });
+    if (pauseBtn && standAcceso()) this.pauseHold = new HoldPress(pauseBtn, { onDone: () => this.ui.kiosk?.open?.() });
     // mouse in movimento: html.mouse-active per MOUSE_ACTIVE_MS (mostra «× Chiudi» della classifica a schermo intero).
     // B39.7: html.input-mouse finché l'ultimo comando è del mouse (la riga dei tasti in basso nel menu si nasconde; un tasto
     // la rimette)

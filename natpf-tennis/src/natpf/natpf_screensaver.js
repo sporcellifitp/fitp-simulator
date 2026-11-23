@@ -20,6 +20,7 @@
 //     online) e nel server di sviluppo (le prove nel browser restano ferme nel menu più di un minuto: lì coprirebbe la
 //     pagina; le prove del salvaschermo lo accendono loro), dove resta da scegliere.
 // Solo disegno e stato della pagina: niente registro dello stand, nessun effetto su partite, classifica e telefoni.
+import { standAcceso } from './natpf_edition.js';
 export const SAVER_KEY = 'natpf-tennis.salvaschermo';
 export const SAVER_STEPS = Object.freeze([60, 120, 300, 0]);   // secondi; 0 = spento
 export const SAVER_TEXT = Object.freeze({ tag: 'Dimostrazione', title: 'Gioca a tennis con il telefono', sub: 'Chiedi allo staff: si comincia in un attimo' });
@@ -31,7 +32,9 @@ export const SAVER_SWALLOW_MS = 500;
 const ok = v => SAVER_STEPS.includes(v);
 // di base: acceso (1 minuto) nel programma Windows, spento nel browser e nel server di sviluppo
 export function saverDefault({ desktop = globalThis.natpfDesktop } = {}){ return desktop ? 60 : 0; }
-export function readSaver({ storage = globalThis.localStorage, ...env } = {}){
+// B79: nel gioco generico il salvaschermo dello stand non c'è (0, anche se era rimasto salvato)
+export function readSaver({ storage = globalThis.localStorage, stand = standAcceso(), ...env } = {}){
+  if (!stand) return 0;
   let v = null; try { v = storage?.getItem(SAVER_KEY); } catch {}
   const n = v == null || v === '' ? NaN : Number(v);
   return ok(n) ? n : saverDefault(env);

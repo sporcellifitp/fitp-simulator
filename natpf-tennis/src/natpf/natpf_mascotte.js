@@ -21,6 +21,8 @@
 // (in metà dei file si muove meno del 2% dei pixel: da lontano sembrano ferme) la figura intera si muove con i piedi:
 // saltelli, passi avanti, indietro e di lato (natpf-hud.css, .card-mascot[data-move]); tre giri diversi per esito.
 
+import { mascotteAccese } from './natpf_edition.js';   // B79
+
 export const MASCOT_DIR = './media/mascotte/';
 export const MASCOT_KEY = 'natpf-tennis.mascotte';
 const five = p => [1, 2, 3, 4, 5].map(n => `${p}-0${n}.webp`);
@@ -46,7 +48,8 @@ export function mascotMove(file){
 // Dove si vedono: programma Windows (FIERA) e server di sviluppo (prove nel browser). import.meta.env c'è solo con vite.
 // Spente a mano (prove dei ritratti 3D, o allo stand se servisse): localStorage natpf-tennis.mascotteGif = '0'
 export const MASCOT_OFF_KEY = 'natpf-tennis.mascotteGif';
-export function mascotsOn({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, storage = globalThis.localStorage } = {}){
+export function mascotsOn({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, storage = globalThis.localStorage, evento = mascotteAccese() } = {}){
+  if (!evento) return false;   // B79: le mascotte sono del pacchetto dell'evento
   let off = false; try { off = storage?.getItem(MASCOT_OFF_KEY) === '0'; } catch {}
   return !off && (!!desktop || !!dev);
 }

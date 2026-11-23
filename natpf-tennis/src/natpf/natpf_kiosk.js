@@ -44,6 +44,7 @@ import { readOskMode, writeOskMode, nextOskMode, oskButton, oskToast } from './n
 import { HoldPress } from './natpf_hold.js';
 // B62: «Salvaschermo: Dopo 1 min · Dopo 2 min · Dopo 5 min · No» (natpf_screensaver.js)
 import { readSaver, nextSaver, saverButton, saverToast } from './natpf_screensaver.js';
+import { standAcceso } from './natpf_edition.js';   // B79: senza il pacchetto di un evento lo stand non c'è
 // B46: chi arriva dopo parte destro (Player 1 e Player 2), come con «Nuovo giocatore»
 import { resetHands } from './natpf_hand.js';
 // B47: «Battuta: Sempre lo stesso · Alternata» (natpf_battuta.js), di base «Sempre lo stesso»
@@ -99,7 +100,10 @@ export class NatpfKiosk {
   constructor(engine, ui){
     this.engine = engine; this.ui = ui;
     let saved = {}; try { saved = JSON.parse(localStorage.getItem(KIOSK_KEY) || '{}'); } catch {}
-    this.enabled = !!saved.enabled; this.touchLockEnabled = saved.touchLockEnabled !== false; this.limit = IDLE_STEPS.includes(saved.limit) ? saved.limit : 45;
+    // B79: nel gioco generico (natpf_edition.js) lo stand è nascosto: niente pannello (nessun tasto, pressione lunga o
+    // comando lo apre), niente chiosco anche se era rimasto salvato acceso
+    this.stand = standAcceso();
+    this.enabled = this.stand && !!saved.enabled; this.touchLockEnabled = saved.touchLockEnabled !== false; this.limit = IDLE_STEPS.includes(saved.limit) ? saved.limit : 45;
     this.last = performance.now();
     // B45.1: niente da azzerare (nessuno dall'avvio o dall'ultimo azzeramento): al menu il chiosco non riparte di continuo
     this.clean = true;
@@ -119,16 +123,16 @@ export class NatpfKiosk {
     // (onChange: disarmato, il pulsante riprende la scritta di adesso, non quella di quando era armato)
     this.confirm = new TwoStep({ onChange: on => { if (!on) this.paint(); } });
     this.el?.addEventListener('click', e => { const b = e.target.closest('[data-staff]'); if (b){ e.stopPropagation(); this.press(b); } });
-    window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyK'){ e.preventDefault(); e.stopImmediatePropagation(); this.toggle(); } }, true);
+    if (this.stand) window.addEventListener('keydown', e => { if (e.ctrlKey && e.shiftKey && e.code === 'KeyK'){ e.preventDefault(); e.stopImmediatePropagation(); this.toggle(); } }, true);
     // (B41.3: area del gioco cambiata con il pannello aperto: la riga sotto le voci si rimisura, _fitNote)
     window.addEventListener('resize', () => { if (this.isOpen) this._fitNote(); });
     // B37: nel programma Windows anche F9 e la voce del menu «Pannello dello stand (F9)» (processo principale, ponte del
     // preload: window.natpfDesktop.staffPanel). Sul PC dello stand Ctrl+Maiusc+K non arrivava al gioco
-    window.natpfDesktop?.staffPanel?.onToggle?.(a => { poke(); a === 'open' ? this.open() : a === 'close' ? this.close() : this.toggle(); });
+    if (this.stand) window.natpfDesktop?.staffPanel?.onToggle?.(a => { poke(); a === 'open' ? this.open() : a === 'close' ? this.close() : this.toggle(); });
     // tenere premuto il marchio del menu per 3 secondi. B39: anche il titolo grande della pagina principale (lì il marchio
     // piccolo è nascosto), con l'anello che si riempie e una pressione che tollera piccoli spostamenti (natpf_hold.js);
     // in campo ❚❚ tenuto 3 secondi (natpf_stand_mouse.js)
-    for (const brand of document.querySelectorAll?.('.lobby-brand, .menu-brand') || []) new HoldPress(brand, { onDone: () => { poke(); this.open(); } });
+    if (this.stand) for (const brand of document.querySelectorAll?.('.lobby-brand, .menu-brand') || []) new HoldPress(brand, { onDone: () => { poke(); this.open(); } });
     setInterval(() => this.check(), 1000);
   }
   _save(){ try { localStorage.setItem(KIOSK_KEY, JSON.stringify({ enabled: this.enabled, limit: this.limit, touchLockEnabled: this.touchLockEnabled })); } catch {} }
@@ -161,7 +165,7 @@ export class NatpfKiosk {
   }
   get isOpen(){ return !!this.el && !this.el.classList.contains('hidden'); }
   // B43: aperto o chiuso, la partita si ferma o riparte (natpf_ui._syncPause conta il pannello)
-  open(){ show(this.el); this.paint(); this.ui._syncPause?.(); }
+  open(){ if (!this.stand) return; show(this.el); this.paint(); this.ui._syncPause?.(); }
   close(){ this.confirm?.disarm(); show(this.el, false); this.ui._syncPause?.(); }
   // in campo (partita, scambi di prova, allenamento, minigioco), non a partita finita
   get gameRunning(){ return !!this.ui.pause?.inGame && this.engine.phase !== 'MATCH_OVER'; }
@@ -263,6 +267,7 @@ export class NatpfKiosk {
   run(cmd){
     const ui = this.ui;
     if (cmd === 'close') return this.close();
+    if (!this.stand) return;   // B79: nel generico i comandi dello stand non fanno niente
     // «Nuovo giocatore» (B18, natpf_new_player.js): azzera chi gioca senza scollegare il telefono e lo porta al passo giusto
     if (cmd === 'newplayer'){ this.close(); ui.newPlayer?.(); return; }
     if (cmd === 'kiosk'){ this.enabled = !this.enabled; this._save(); }

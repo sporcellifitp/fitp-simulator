@@ -19,6 +19,7 @@ import { NatpfPhoneRacket } from './natpf_phone_racket.js';
 import { STAND, gameStoreKey, isSlot, slotLabel, isStandSession, isStandKey } from '@natpf/tennis/stand-pairing.js';
 import { dayKey } from './natpf_events.js';
 import { readSavedCalMode, writeCalMode, calModeFromUrl, CAL_MODES } from './natpf_trial_learn.js';
+import { standAcceso } from './natpf_edition.js';
 
 export const FAIR_MODE_KEY = 'natpf-tennis.fiera';
 // Modalità fiera da indirizzo e salvataggio (funzione pura): l'indirizzo vince (prove), poi la scelta salvata; di base spenta
@@ -29,7 +30,9 @@ export function fairModeFrom({ search = '', saved = null } = {}){
   if (v === 'normale' || v === 'no') return { on: false, forced: true };
   return { on: saved === '1' || saved === 1 || saved === true, forced: false };
 }
-export function readFairMode(){
+// B79: nel gioco generico la modalità fiera non c'è: né ?stand=fiera né la scelta salvata la accendono
+export function readFairMode({ stand = standAcceso() } = {}){
+  if (!stand) return { on: false, forced: false };
   let saved = null; try { saved = localStorage.getItem(FAIR_MODE_KEY); } catch {}
   return fairModeFrom({ search: typeof location !== 'undefined' ? location.search : '', saved });
 }
