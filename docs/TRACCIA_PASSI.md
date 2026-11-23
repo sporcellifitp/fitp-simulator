@@ -353,6 +353,17 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - separazione: **un codice, due modalità**: di base il gioco generico «Tennis Simulator» (Classici, nessun marchio di
   evento); la fiera è un pacchetto che si accende (marchio, Lob e Drop, funzioni dello stand);
 - funzioni dello stand nel gioco generico: **nascoste, riattivabili** con il pacchetto fiera.
-- [~] **B78** pulizia (ramo `b78-pulizia`, agente in worktree) e **B79** separazione (ramo `b79-separazione`, agente in
+- [x] **B78 fatto e unito** (`a0207da`; `docs/b78/pulizia.md`): tolti 70 file (circa 5,5 MB) del vecchio sito 3D
+      (mondo 3D in `site/js`, `site/assets/photos`, `data/osm`, strumenti OSM, `vercel.json`, `wrangler.jsonc`);
+      `site/index.html` ora rimanda a `tennis/`; documenti del vecchio sito in `docs/archivio/vecchio-sito/`; README nuovo.
+      Tenuti `site/tennis`, `site/js/tennis`, 7 file di `site/js/match` e `site/js/vendor` (usati da gioco, telefono e
+      prove). Prove: gioco 2020/2020, sito 344/344 (6 tolte: OSM e codici sfida), LAN 13/13, desktop 56/56, build ok,
+      `prepara.mjs` ok; zip Cloudflare identico (146 file su 147 uguali, cambia solo l'ora nel manifesto): **nessun
+      pacchetto nuovo, vale la 2026-11-22.1**. Elenco dei rami per l'utente: `docs/b78/rami-da-cancellare.md` (26 rami;
+      da tenere `claude/higgsfield-connector-modify-gph02v`, unica copia di un altro gioco). Punti aperti: prova nel
+      browser `natpf-training-flow.mjs` 17/21 già sulla base (calibrazione con i gesti: da guardare a parte); commento
+      con il vecchio nome in `natpf-tennis/scripts/natpf-site-plugin.mjs` da togliere alla prossima versione; due
+      workflow partono sulle pull request verso `main` (da cambiare se `main` si cancella).
+- [~] **B79** separazione (ramo `b79-separazione`, agente in
       worktree: prima il piano in `docs/b79/piano-separazione.md`, poi il codice). Ripresa: `git worktree list`,
       `git branch --list 'b7[89]-*'`.
