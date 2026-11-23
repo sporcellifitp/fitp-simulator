@@ -198,6 +198,45 @@ resta della fiera (il generico usa il browser del telefono).
   fiera / generico (B79) · ENTRAMBE · tappe 1–5 fatte»; §4.1 rimando a questo piano.
 - `CLAUDE.md` (Comandi): `NATPF_EDIZIONE=torino-2026 npm run build` per la fiera; `node tools/e2e/natpf-generico.mjs`.
 
-## 9. Esito delle prove
+## 9. Che cosa è stato fatto e come è stato provato (23/11/2026)
 
-(compilato alla fine del lavoro, vedi sotto)
+Tappe B79.1–B79.5 fatte sul ramo `b79-separazione` (5 commit dopo `23e7660`). Non fatte: B79.6–B79.10 (aspettano il §7).
+
+**Fiera identica: come è stato dimostrato**
+
+- `index.html` con il pacchetto di Torino confrontato con quello di `23e7660` (tolti gli attributi `data-ed*`): le sole
+  differenze sono il commento del B79, due `<span>` attorno a «NATPF» (fascia del cambio pagina) e a «certificato
+  NATPF», e le tre righe che applicano l'edizione all'avvio. Titolo, descrizione, etichette e riga dei partner uguali
+  carattere per carattere (c'è anche una prova: `test/natpf-edizione.test.mjs`).
+- Suite del gioco con il pacchetto acceso: **2028/2028** (le 2020 di prima più 8 nuove; una sola prova ritoccata,
+  `mediapipe-simd.test.mjs`: i loghi dei partner ora sono nominati nel pacchetto e non in `index.html`). Sito 350/350,
+  LAN 13/13, programma Windows 56/56. Build delle due edizioni riuscita; `prepara.mjs` passa con la build della fiera
+  («app/ pronta: NATPF 2026-11-22.1») e si ferma con quella generica.
+- Prove nel browser con il pacchetto (Chromium, porte 3440–3457): natpf-menu 75/75, natpf-fiera-telefoni 66/66,
+  natpf-stesso-schermo-b20 52/52, natpf-fine-partita 68/68, natpf-lob-drop 137/137, natpf-training-flow **17/21**: le
+  4 verifiche fallite (secondo gesto della calibrazione mai chiesto) falliscono uguali sulla copia di `23e7660`
+  (stessa prova, stesso 17/21): difetto di prima, non del B79.
+- Generico: `tools/e2e/natpf-generico.mjs` 34/34 (titolo, nessun testo né file dell'evento, stand irraggiungibile da
+  tasti, F9, pressioni lunghe e comandi anche con i valori della fiera salvati, solo Classici, arena e intro senza
+  marchi, partita giocata fino alla fine, e la stessa copia con `?edizione=torino-2026` di nuovo fiera). Schermate
+  guardate a 1280×720 e 1920×1080: `docs/b79/img/generico-*.webp` (intro, menu, «Con cosa giochi», «Pronto per la
+  partita», campo, fine partita) e `fiera-da-indirizzo-*.webp`.
+- Zip Cloudflare dalla build generica: riuscito (147 file); non pubblicato.
+
+**Limiti di questa tappa (cose vere da sapere)**
+
+- Nel generico restano, perché comuni o non ancora decise: il livello che si chiama «Evento», i titoli di due brani
+  («Notte a Torino», «Combo Torino», si leggono solo nel pulsante della musica dell'HUD del motore), la tastiera a
+  schermo, «Calibra lo schermo», la diagnostica (Maiusc+D e Pausa: nei suoi testi nomina il pannello dello stand), il
+  blocco del tocco del telefono in partita, il formato «Solo stesso schermo» e le altre tarature dello staff ai valori
+  di base o salvati (B79.9). La pagina del telefono dice ancora «NATPF» (B79.7).
+- La build generica porta ancora i due loghi dei partner (352 KB, `dist/natpf/assets/brand/`, nominati nel pacchetto) e
+  le cartelle delle mascotte e delle grafiche dell'arena: non si vedono e non si scaricano (provato), ma i file ci
+  sono. Toglierli dal pacchetto generico è un filtro in `natpf-site-plugin.mjs` / `pacchetto-cloudflare.mjs` (B79.8).
+- `?edizione=torino-2026` accende la fiera su qualunque copia: è voluto («riattivabili»), ma chi conosce l'indirizzo
+  la accende. Se non deve essere possibile su una copia pubblica, la build generica può ignorare il parametro (una riga
+  in `natpf_edition.js`): da decidere con la domanda 1.
+- I documenti e i nomi interni (`natpf-*`, chiavi `natpf-tennis.*`, variabili `NATPF_*`) non sono stati rinominati.
+
+**Non verificato**: programma Windows vero e installer (solo `prepara.mjs` e le 56 prove su Linux); i workflow su
+GitHub (modificati, mai eseguiti); telefono vero; pubblicazione su Cloudflare; app Android (non toccata); ledwall.
