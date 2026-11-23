@@ -11,7 +11,7 @@ const MIME = {
   '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml',
   '.txt': 'text/plain; charset=utf-8', '.LICENSE': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json',
 };
-// Solo ciò che serve al telefono e all'arena: nient'altro di site/.
+// Solo ciò che serve al telefono e all'arena: niente mondo esplorabile, minigiochi o dati del Foro.
 // B27: anche la pagina del telecomando dello staff (telecomando.html con il suo modulo, il manifest per l'icona sulla
 // schermata Home e le due icone)
 const ENTRIES = ['tennis/racchetta.html', 'js/tennis/racchetta.js', 'js/vendor/peerjs.min.js', 'js/vendor/peerjs.LICENSE', 'js/vendor/qrcode.js',
