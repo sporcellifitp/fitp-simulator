@@ -7,9 +7,13 @@
 //      accende la modalità fiera; chiosco, salvaschermo e registro spenti anche con i valori della fiera rimasti salvati
 //      e con il ponte del programma Windows;
 //   C. personaggi: solo Classici (la riga «Personaggi» non si vede; ?personaggi=lobdrop e il valore salvato non valgono);
-//   D. arena senza le grafiche dell'evento; intro senza il trailer dell'evento;
+//   D. arena senza le grafiche dell'evento: al loro posto cartelloni e schermi con il nome del gioco disegnati nel
+//      codice (B79.8); intro senza il trailer dell'evento;
+//   G. regolazioni dello staff ai valori di base anche con le tarature della fiera salvate nel browser (B79.9);
 //   E. una partita contro l'avversario parte e finisce (giocatore simulato, come natpf-fine-partita.mjs): card con il
 //      ritratto del tennista, nessuna mascotte;
+//   H. pagina del telefono: il QR del generico porta «ed=generico» e la pagina non dice «NATPF» (B79.7); senza il
+//      parametro è quella della fiera;
 //   F. la stessa copia con ?edizione=torino-2026 è la fiera: titolo, partner, pannello dello stand, Lob & Drop.
 // Schermate a 1280×720 e 1920×1080 in OUT (di base la cartella temporanea delle prove).
 //   cd tools/e2e && CHROMIUM_PATH=/percorso/chrome node natpf-generico.mjs
@@ -17,7 +21,7 @@
 import { spawn } from 'node:child_process';
 import http from 'node:http';
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { launch, page, check, summary, SP } from './th.mjs';
 
@@ -38,7 +42,11 @@ const ready = p => p.waitForFunction(() => window.__natpfTennis?.player?.model &
 // ponte finto del programma Windows: quanto basta perché il gioco creda di essere nel programma (F9, salvaschermo, mascotte)
 const ponte = () => { window.__staffCb = null; window.natpfDesktop = { staffPanel: { onToggle: cb => { window.__staffCb = cb; } } }; };
 // valori che un computer dello stand può avere salvati
-const salvati = () => { try { const L = localStorage; L.setItem('natpf-tennis.fiera', '1'); L.setItem('natpf-tennis.chiosco', JSON.stringify({ enabled: true, limit: 30 })); L.setItem('natpf-tennis.salvaschermo', '60'); L.setItem('natpf-tennis.personaggi', 'lobdrop'); L.setItem('natpf-tennis.classificaFine', '1'); } catch {} };
+const TARATURE = { 'natpf-tennis.formatoFiera': '1', 'natpf-tennis.battuta': 'alternata', 'natpf-tennis.scambioCaldo': '0', 'natpf-tennis.lancioAuto': '1', 'natpf-tennis.campoAperto': '1',
+  'natpf-tennis.compagno': 'gesto', 'natpf-tennis.calibrazione': 'none', 'natpf-tennis.tastiera': 'mai', 'natpf-tennis.assiGiroscopio': 'oggi', 'natpf-tennis.mira': 'x' };
+const salvati = TARATURE => { try { const L = localStorage; L.setItem('natpf-tennis.fiera', '1'); L.setItem('natpf-tennis.chiosco', JSON.stringify({ enabled: true, limit: 30 })); L.setItem('natpf-tennis.salvaschermo', '60'); L.setItem('natpf-tennis.personaggi', 'lobdrop'); L.setItem('natpf-tennis.classificaFine', '1');
+  // B79.9: tarature dello staff diverse da quelle di base (formato, chi batte, scambio caldo, lancio, campo aperto, compagno, calibrazione, tastiera, assi, mira)
+  for (const [k, v] of Object.entries(TARATURE)) L.setItem(k, v); } catch {} };
 const fogli = p => p.evaluate(() => ['natpf-staff', 'natpf-remote', 'natpf-fiera', 'natpf-fiera-alert'].filter(id => { const n = document.getElementById(id); return n && (!n.classList.contains('hidden') || getComputedStyle(n).display !== 'none'); }));
 const hold = async (p, sel, ms = 3600) => { const b = await p.locator(sel).first().boundingBox(); if (!b) return false; await p.mouse.move(b.x + b.width/2, b.y + b.height/2); await p.mouse.down(); await p.waitForTimeout(ms); await p.mouse.up(); return true; };
 
@@ -83,7 +91,7 @@ try {
 
   /* ---------- B. stand nascosto, C. personaggi, D. arena ---------- */
   {
-    const { ctx, p, errs } = await page(B, `${URL0}?intro=0&stand=fiera&personaggi=lobdrop&mascotte3d=1`, { w: 1280, h: 720, init: `(${ponte})(); (${salvati})();` });
+    const { ctx, p, errs } = await page(B, `${URL0}?intro=0&stand=fiera&personaggi=lobdrop&mascotte3d=1`, { w: 1280, h: 720, init: `(${ponte})(); (${salvati})(${JSON.stringify(TARATURE)});` });
     await ready(p); await p.waitForTimeout(800);
     const st = await p.evaluate(async () => { const E = __natpfTennis, ui = E.natpfUi, P = await import('/src/natpf/natpf_personaggi.js'), Ed = await import('/src/natpf/natpf_edition.js');
       return { ed: Ed.edizione().id, fiera: !!ui.fiera?.on, kiosk: !!ui.kiosk?.enabled, saver: ui.screensaver?.secs, registro: ui.registro == null, remote: !!ui.remote?.link?.started, cast: P.getCast(), step: ui.lobby.step, f9: typeof window.__staffCb,
@@ -101,10 +109,30 @@ try {
     await p.waitForTimeout(400); prove.push(['kiosk.open, toggle, run, remote.open, fieraSheet.open dal codice', await fogli(p)]);
     const dopo = await p.evaluate(() => { const ui = __natpfTennis.natpfUi; return { fiera: !!ui.fiera?.on, kiosk: !!ui.kiosk?.enabled, staffOpen: ui.staffOpen(), saved: localStorage.getItem('natpf-tennis.fiera') }; });
     check('B: nessun tasto, pressione lunga o comando apre un foglio dello stand', prove.every(([, f]) => f.length === 0) && !dopo.staffOpen && !dopo.fiera && !dopo.kiosk, JSON.stringify({ prove: prove.filter(([, f]) => f.length), dopo }));
-    // D. arena: nessuna grafica dell'evento disegnata
-    const arena = await p.evaluate(async () => { const A = await import('/src/natpf/natpf_arena.js'); const names = [...A.ARENA_EVENT_LOGOS, ...A.ARENA_EVENT_SCREENS]; let shown = 0, hidden = 0, blank = 0;
-      __natpfTennis.natpfArena.arena.group.traverse(o => { const n = o.material?.map?.name; if (n && names.includes(n)){ if (o.visible) shown++; else hidden++; } if (o.userData?.eventMaterial) blank++; }); return { shown, hidden, blank }; });
-    check('D: arena senza le grafiche dell\'evento (scritte e loghi nascosti, schermi senza grafica)', arena.shown === 0 && arena.hidden >= 20 && arena.blank >= 10, JSON.stringify(arena));
+    // D. arena: nessuna grafica dell'evento disegnata; al loro posto le grafiche con il nome del gioco (B79.8: fino alla
+    // 2026-11-23.1 qui le scritte erano nascoste e gli schermi senza grafica; ora ogni superficie è rivestita)
+    const arena = await p.evaluate(async () => { const A = await import('/src/natpf/natpf_arena.js'); const names = [...A.ARENA_EVENT_LOGOS, ...A.ARENA_EVENT_SCREENS]; let evento = 0, vestiti = 0, nascosti = 0; const tele = new Set();
+      __natpfTennis.natpfArena.arena.group.traverse(o => { const n = o.material?.map?.name; if (n && names.includes(n)) evento++; if (o.userData?.eventMaterial){ if (/^generico:/.test(n || '') && o.visible) vestiti++; else nascosti++; tele.add(n); } }); return { evento, vestiti, nascosti, tele: [...tele].sort() }; });
+    check('D: arena senza le grafiche dell\'evento, con cartelloni e schermi «Tennis Simulator» disegnati nel codice', arena.evento === 0 && arena.vestiti >= 30 && arena.nascosti === 0 && arena.tele.length === 10, JSON.stringify(arena));
+    // le tele portano il nome del gioco: un pixel chiaro (la scritta) su ognuna, e sono piccole
+    const tele = await p.evaluate(() => { const out = {}; __natpfTennis.natpfArena.arena.group.traverse(o => { const m = o.material?.map; if (!/^generico:/.test(m?.name || '') || out[m.name]) return; const c = m.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let chiari = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 200 && d[i + 1] > 200) chiari++; out[m.name] = { w: c.width, h: c.height, chiari }; }); return out; });
+    check('D: ogni tela è disegnata (scritta o palla) e piccola (al massimo 1024 × 512)', Object.keys(tele).length === 10 && Object.values(tele).every(t => t.chiari > 200 && t.w*t.h <= 1024*512), JSON.stringify(tele));
+    // schermate dell'arena da tre punti (camera a parte, disegno diretto: la partita non c'entra)
+    for (const [nome, pos, guarda, fov] of [['arena-fondo', [0, 5.2, 13.5], [0, 2.2, -24], 55], ['arena-lato', [-3, 3.2, 9], [14, .8, -9], 60], ['arena-cubo', [0, 7, 19], [0, 17, 0], 58]]){
+      const png = await p.evaluate(([pos, guarda, fov]) => { const E = __natpfTennis, T = E.camera.constructor, c = new T(fov, E.renderer.domElement.width/E.renderer.domElement.height, .1, 260); c.position.set(...pos); c.lookAt(...guarda); c.updateMatrixWorld(); E.renderer.render(E.scene, c); return E.renderer.domElement.toDataURL('image/png'); }, [pos, guarda, fov]);
+      writeFileSync(`${OUT}/${nome}-1280x720.png`, Buffer.from(png.split(',')[1], 'base64'));
+    }
+    /* ---------- G. regolazioni dello staff: valori fissi ---------- */
+    const staff = await p.evaluate(async TARATURE => {
+      const I = f => import(`/src/natpf/${f}.js`);
+      const [fair, bat, hot, duo, dbl, cal, osk, axes, aim, si] = await Promise.all(['natpf_fair_format', 'natpf_battuta', 'natpf_hot_rally', 'natpf_duo_rules', 'natpf_doubles', 'natpf_trial_learn', 'natpf_tastiera', 'natpf_gyro_axes', 'natpf_aim_level', 'natpf_stroke_intent'].map(I));
+      const salvate = Object.entries(TARATURE).filter(([k, v]) => localStorage.getItem(k) === v).length;
+      return { salvate, letti: { formato: fair.readFairMode(), battuta: bat.readServeRule(), caldo: hot.readHotRally(), lancio: duo.readAutoToss(), aperto: duo.readOpenCourt(), compagno: dbl.readPartnerMode(), calibrazione: cal.readSavedCalMode(), tastiera: osk.readOskMode(), assi: axes.readAxesMode(), mira: aim.readAimLevel() },
+        base: { formato: fair.FAIR_DEFAULT, battuta: bat.SERVE_RULE_DEFAULT, caldo: true, lancio: false, aperto: false, compagno: dbl.PARTNER_DEFAULT, calibrazione: cal.CAL_MODE_DEFAULT, tastiera: 'auto', assi: axes.AXES_DEFAULT, mira: si.aimLevelOf(null) },
+        blocco: __natpfTennis.natpfUi.kiosk.touchLockEnabled };
+    }, TARATURE);
+    check('G: le tarature della fiera sono ancora salvate nel browser (non si cancellano)', staff.salvate === Object.keys(TARATURE).length, String(staff.salvate));
+    check('G: le regolazioni dello staff valgono i valori di base (le tarature salvate non si leggono)', JSON.stringify(staff.letti) === JSON.stringify(staff.base) && staff.blocco === true, JSON.stringify(staff));
 
     /* ---------- E. una partita che parte e finisce ---------- */
     await p.evaluate(() => {
@@ -150,6 +178,24 @@ try {
     await p.setViewportSize({ width: 1920, height: 1080 }); await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/fine-1920x1080.png` });
     check('B–E: nessun errore nella pagina', errs.length === 0, errs.join(' · '));
     await ctx.close();
+  }
+
+  /* ---------- H. pagina del telefono (B79.7) ---------- */
+  {
+    // il QR del gioco generico porta «ed=generico» (qui l'indirizzo come lo compone il gioco, senza collegare un telefono)
+    const { ctx, p } = await page(B, `${URL0}?intro=0`, { w: 1280, h: 720 });
+    await ready(p);
+    const qr = await p.evaluate(async () => { const P = await import('/src/natpf/natpf_phone_racket.js'); const s = P.phoneSearch(''); return { s, url: P.phonePageUrl(window.location) + s }; });
+    check('H: l\'indirizzo del telefono nel gioco generico porta «ed=generico»', qr.s === '?ed=generico' && /\/natpf\/tennis\/racchetta\.html\?ed=generico$/.test(qr.url), JSON.stringify(qr));
+    await ctx.close();
+    for (const [nome, search, titolo, vietato] of [['generico', '?ed=generico', 'Tennis Simulator · controller smartphone', /NATPF/], ['fiera (senza parametro)', '', 'NATPF Simulator · controller smartphone', /Tennis Simulator/]]){
+      const t = await page(B, `${URL0}natpf/tennis/racchetta.html${search}`, { w: 390, h: 844, mobile: true });
+      await t.p.waitForTimeout(1200);
+      const v = await t.p.evaluate(() => ({ title: document.title, testo: document.body.innerText }));
+      check(`H: pagina del telefono ${nome}: titolo «${titolo}»`, v.title === titolo && !vietato.test(v.title + ' ' + v.testo), JSON.stringify({ title: v.title, testo: v.testo.slice(0, 160) }));
+      if (search) await t.p.screenshot({ path: `${OUT}/telefono-generico-390x844.png` });
+      await t.ctx.close();
+    }
   }
 
   /* ---------- F. la stessa copia con il pacchetto della fiera dall'indirizzo ---------- */
