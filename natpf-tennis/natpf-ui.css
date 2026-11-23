@@ -2455,3 +2455,14 @@ html.mouse-active #title-modal .menu-item:hover, html.mouse-active #title-modal 
 .db-empty { text-align: center; color: var(--text-2); }
 .db-out { margin: 0; text-align: center; font: 600 clamp(13px, min(2.4cqh, 2.4cqw), 28px)/1.3 var(--font-text); color: var(--text-2); }
 .db-foot { margin: 0; text-align: center; font: 500 clamp(11px, min(1.9cqh, 1.8cqw), 22px)/1.2 var(--font-text); color: var(--text-2); }
+
+/* B79 · edizione del gioco (src/natpf/natpf_edition.js): la radice <html> porta data-ed-partner, data-ed-personaggi e
+   data-ed-stand solo quando il pacchetto dell'evento li accende. Nel gioco generico «Tennis Simulator» non ci sono: niente
+   riga dei partner, niente scelta dei personaggi (Classici e basta), nessun foglio dello stand in vista. */
+html:not([data-ed-partner]) .intro-partners,
+html:not([data-ed-partner]) .menu-partners,
+html:not([data-ed-personaggi]) #match-cast-row,
+html:not([data-ed-stand]) #natpf-staff,
+html:not([data-ed-stand]) #natpf-remote,
+html:not([data-ed-stand]) #natpf-fiera,
+html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }

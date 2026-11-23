@@ -54,6 +54,10 @@ jobs:
       - name: NATPF ↔ motore base integration tests
         run: npm test
       - name: Production build (motore base 3D models, NATPF phone page and arena art)
+        # B79: i pacchetti pubblicati restano quelli della FIERA finché l'utente non decide (docs/b79/piano-separazione.md):
+        # senza questa variabile la build è il gioco generico «Tennis Simulator»
+        env:
+          NATPF_EDIZIONE: torino-2026
         run: npm run build
       - name: Check bundled NATPF files
         run: |

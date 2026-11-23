@@ -1,0 +1,101 @@
+// B79 · Edizione del gioco: IL punto solo che dice che cosa sta girando (docs/b79/piano-separazione.md).
+// Decisione dell'utente del 23/11/2026: un codice, due modalità. DI BASE il gioco è il generico «Tennis Simulator»
+// (personaggi Classici, nessun marchio di evento, funzioni dello stand nascoste); un evento è un PACCHETTO che si
+// accende: nome e marchio, riga dei partner, personaggi e mascotte, grafiche dell'arena, trailer, funzioni dello stand.
+// I pacchetti sono dati (edizioni/*.js); il primo è la fiera di Torino (edizioni/torino-2026.js), con cui il gioco è
+// identico a quello pubblicato fino alla 2026-11-22.1.
+//
+// Quale edizione gira (in ordine):
+//   1. l'indirizzo: ?edizione=torino-2026 oppure ?edizione=generico, per quella pagina (non si salva);
+//   2. la costruzione: NATPF_EDIZIONE=torino-2026 (vite.config.ts la scrive qui come __NATPF_EDIZIONE__ e la applica a
+//      index.html, scripts/edizione-plugin.mjs); nelle prove con Node la stessa variabile d'ambiente
+//      (test/register.mjs la mette a torino-2026: le prove di sempre girano «in fiera»);
+//   3. altrimenti il generico.
+// Un nome sconosciuto vale come se non ci fosse (mai un errore a schermo per un indirizzo scritto male).
+// Chi legge: edizione() dà il pacchetto; standAcceso(), sceltaPersonaggi(), mascotteAccese(), graficheArena(),
+// trailerEvento() le domande di tutti i giorni. Qui niente three.js né DOM all'import: lo usano anche le funzioni pure.
+import GENERICO from './edizioni/generico.js';
+import TORINO_2026 from './edizioni/torino-2026.js';
+
+export const EDIZIONE_BASE = 'generico';
+export const EDIZIONE_PARAM = 'edizione';
+export const EDIZIONI = Object.freeze({ [GENERICO.id]: GENERICO, [TORINO_2026.id]: TORINO_2026 });
+export const edizioneNota = id => (typeof id === 'string' && Object.prototype.hasOwnProperty.call(EDIZIONI, id) ? id : null);
+
+// edizione scritta nell'indirizzo (null se manca o non è una di quelle note)
+export function edizioneDaIndirizzo(search = ''){
+  try { return edizioneNota(String(new URLSearchParams(search || '').get(EDIZIONE_PARAM) || '').toLowerCase()); } catch { return null; }
+}
+// edizione della costruzione: la costante scritta da vite, o la variabile d'ambiente nelle prove con Node
+export function edizioneCostruita(){
+  /* global __NATPF_EDIZIONE__ */
+  try { if (typeof __NATPF_EDIZIONE__ === 'string') return edizioneNota(__NATPF_EDIZIONE__); } catch {}
+  try { return edizioneNota(globalThis.process?.env?.NATPF_EDIZIONE); } catch { return null; }
+}
+// Funzione pura: indirizzo, poi costruzione, poi il generico
+export function scegliEdizione({ search = '', costruita = null } = {}){
+  return edizioneDaIndirizzo(search) || edizioneNota(costruita) || EDIZIONE_BASE;
+}
+
+// Edizione in uso: letta una volta sola (poi è una variabile)
+let attuale = null;
+export function edizione(){
+  return attuale || (attuale = EDIZIONI[scegliEdizione({ search: globalThis.location?.search || '', costruita: edizioneCostruita() })]);
+}
+// Per le prove: forza un'edizione (null: si rilegge da indirizzo e costruzione alla prossima domanda)
+export function impostaEdizione(id){ attuale = id == null ? null : EDIZIONI[edizioneNota(id) || EDIZIONE_BASE]; return attuale; }
+
+export const standAcceso = () => edizione().stand === true;
+export const sceltaPersonaggi = () => edizione().personaggi?.scelta === true;
+export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
+export const graficheArena = () => edizione().arena?.grafiche === true;
+export const trailerEvento = () => edizione().intro?.trailer === true;
+// testo del pacchetto per chiave con i punti («titolo.forte», «testi.arena»); '' se manca
+export function testoEdizione(chiave, ed = edizione()){
+  let v = ed; for (const k of String(chiave || '').split('.')) v = v?.[k];
+  return typeof v === 'string' ? v : '';
+}
+
+/* ---------- testi e marchio nella pagina ---------- */
+// index.html porta i testi del generico e dei segnaposto:
+//   data-ed="chiave"            il testo dell'elemento (una foglia, senza altri elementi dentro)
+//   data-ed-attr="attr:chiave"  un attributo dell'elemento (aria-label, title, content)
+//   data-ed-html="partner"      la riga dei partner
+// e sulla radice <html>: data-edizione="<id>" più data-ed-stand, data-ed-personaggi, data-ed-partner quando sono accesi
+// (natpf-ui.css nasconde con questi quello che l'edizione non ha). La stessa regola si applica due volte: al file nella
+// costruzione (applicaHtml, scripts/edizione-plugin.mjs: niente lampi, titolo giusto già nel file) e al documento
+// all'avvio (applicaDocumento: serve quando l'indirizzo chiede un'edizione diversa da quella costruita).
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const escAttr = s => esc(s).replace(/"/g, '&quot;');
+export function segniRadice(ed = edizione()){
+  return { 'data-edizione': ed.id, 'data-ed-stand': ed.stand === true, 'data-ed-personaggi': ed.personaggi?.scelta === true, 'data-ed-partner': Array.isArray(ed.partner) && ed.partner.length > 0 };
+}
+export function partnerHtml(ed = edizione()){
+  return (ed.partner || []).map(p => (p.logo ? `<img src="${escAttr(p.logo)}" alt="${escAttr(p.alt || '')}" />` : `<span>${esc(p.testo || '')}</span>`)).join('');
+}
+// Funzione pura sul testo di index.html
+export function applicaHtml(html, ed = edizione()){
+  const segni = segniRadice(ed);
+  let out = String(html).replace(/<html\b([^>]*)>/, (m, a) => {
+    const puliti = a.replace(/\sdata-ed(?:izione|-[a-z]+)(?:="[^"]*")?/g, '');
+    const nuovi = Object.entries(segni).map(([k, v]) => (v === true ? ` ${k}` : v ? ` ${k}="${escAttr(v)}"` : '')).join('');
+    return `<html${puliti}${nuovi}>`;
+  });
+  out = out.replace(/(<[^<>]*\sdata-ed="([\w.]+)"[^<>]*>)([^<]*)/g, (m, tag, k) => tag + esc(testoEdizione(k, ed)));
+  out = out.replace(/<[^<>]*\sdata-ed-attr="([\w-]+):([\w.]+)"[^<>]*>/g, (tag, attr, k) => tag.replace(new RegExp(`(\\s${attr}=")[^"]*(")`), (m, a, b) => a + escAttr(testoEdizione(k, ed)) + b));
+  out = out.replace(/(<(\w+)[^<>]*\sdata-ed-html="partner"[^<>]*>)([\s\S]*?)(<\/\2>)/g, (m, tag, name, old, end) => tag + partnerHtml(ed) + end);
+  return out;
+}
+// Lo stesso sul documento della pagina. Se la pagina è già di questa edizione (costruzione) non tocca niente.
+export function applicaDocumento(doc = globalThis.document, ed = edizione()){
+  const root = doc?.documentElement;
+  if (!root || root.getAttribute?.('data-edizione') === ed.id) return false;
+  for (const [k, v] of Object.entries(segniRadice(ed))){ if (v === true) root.setAttribute(k, ''); else if (v) root.setAttribute(k, v); else root.removeAttribute(k); }
+  for (const el of doc.querySelectorAll?.('[data-ed]') || []) el.textContent = testoEdizione(el.getAttribute('data-ed'), ed);
+  for (const el of doc.querySelectorAll?.('[data-ed-attr]') || []){
+    const [attr, k] = String(el.getAttribute('data-ed-attr')).split(':');
+    if (attr && k) el.setAttribute(attr, testoEdizione(k, ed));
+  }
+  for (const el of doc.querySelectorAll?.('[data-ed-html="partner"]') || []) el.innerHTML = partnerHtml(ed);
+  return true;
+}

@@ -57,6 +57,10 @@ jobs:
           echo "Versione $build"
       - name: Gioco (dipendenze e build di produzione)
         working-directory: natpf-tennis
+        # B79: i pacchetti pubblicati restano quelli della FIERA finché l'utente non decide (docs/b79/piano-separazione.md):
+        # senza questa variabile la build è il gioco generico «Tennis Simulator»
+        env:
+          NATPF_EDIZIONE: torino-2026
         run: |
           npm ci --no-audit --no-fund
           npm run build

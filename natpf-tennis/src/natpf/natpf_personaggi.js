@@ -13,6 +13,8 @@
 // Solo disegno: non cambia fisica, colpi, esiti, sorteggi (niente Math.random) né il riconoscimento dei gesti.
 // Qui niente three.js: il modulo serve anche al menu e ai ritratti. I modelli sono in natpf_lob_drop.js.
 
+import { sceltaPersonaggi } from './natpf_edition.js';   // B79: senza il pacchetto di un evento in campo ci sono i Classici e basta
+
 export const CAST_KEY = 'natpf-tennis.personaggi';
 export const CAST_PARAM = 'personaggi';
 export const CASTS = Object.freeze(['sempre', 'lobdrop']);
@@ -27,7 +29,9 @@ export function readSavedCast({ storage = globalThis.localStorage } = {}){
   try { return resolveCast(storage?.getItem(CAST_KEY)) || 'sempre'; } catch { return 'sempre'; }
 }
 // Scelta all'avvio: prima l'indirizzo, poi il valore salvato, altrimenti «Classici»
-export function readCast({ storage = globalThis.localStorage, search = globalThis.location?.search } = {}){
+// (B79: nel gioco generico sempre «Classici»: né l'indirizzo né un valore rimasto salvato portano Lob & Drop in campo)
+export function readCast({ storage = globalThis.localStorage, search = globalThis.location?.search, scelta = sceltaPersonaggi() } = {}){
+  if (!scelta) return 'sempre';
   return castFromSearch(search) || readSavedCast({ storage });
 }
 
@@ -38,7 +42,7 @@ const listeners = new Set();
 export function onCastChange(fn){ listeners.add(fn); return () => listeners.delete(fn); }
 // Dalle Opzioni: vale subito (i personaggi cambiano al fotogramma dopo) e resta salvata
 export function setCast(value, { storage = globalThis.localStorage, save = true } = {}){
-  const next = resolveCast(value) || 'sempre', changed = next !== current;
+  const next = (sceltaPersonaggi() && resolveCast(value)) || 'sempre', changed = next !== current;
   current = next;
   if (save) try { storage?.setItem(CAST_KEY, next); } catch {}
   if (changed) for (const fn of listeners) try { fn(next); } catch (err) { console.warn('[natpf-personaggi]', err); }

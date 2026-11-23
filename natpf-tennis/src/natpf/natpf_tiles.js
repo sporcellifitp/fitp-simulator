@@ -1,6 +1,8 @@
 // Tessere della lobby NATPF: racchetta (smartphone NATPF, webcam e mouse/tastiera del motore base) e visuale.
 // Le stesse tessere servono nella lobby e nel pannello del Player 2.
 const svg = body => `<svg class="tile-icon" viewBox="0 0 48 48" aria-hidden="true">${body}</svg>`;
+import { edizione } from './natpf_edition.js';   // B79: etichetta della tessera del telefono dal pacchetto
+
 export const ICONS = {
   phone: svg('<rect x="18" y="5" width="13" height="24" rx="3"/><path d="M14 27c0-3 2-4 4-4h12c3 0 5 2 4 6l-2 11c-1 3-3 4-6 4h-6c-4 0-6-2-6-5z"/><path d="M18 30h13M18 34h12"/>'),
   webcam: svg('<circle cx="24" cy="20" r="11"/><circle cx="24" cy="20" r="4"/><path d="M16 41h16M24 31v10"/>'),
@@ -9,7 +11,7 @@ export const ICONS = {
   first: svg('<path d="M4 42 18 20h12l14 22"/><path d="M33 40c3-6 4-11 9-14M36 25a6 6 0 1 0 8 4"/><circle cx="12" cy="38" r="3"/>'),
 };
 export const CONTROLLER_TILES = [
-  { id: 'phone', name: 'Smartphone', tag: 'NATPF', desc: 'Il telefono è la racchetta: lo tieni nel palmo' },
+  { id: 'phone', name: 'Smartphone', get tag(){ return edizione().testi.tesseraTelefono; }, desc: 'Il telefono è la racchetta: lo tieni nel palmo' },
   { id: 'webcam', name: 'Webcam', tag: 'Mano libera', desc: 'Colpisci a mano libera davanti alla webcam' },
   { id: 'mouse', name: 'Mouse e tastiera', tag: 'Classico', desc: 'Trascina per colpire, oppure Spazio e frecce' },
 ];

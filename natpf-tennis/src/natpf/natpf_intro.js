@@ -33,6 +33,8 @@
 //     di prima più --intro-shift, che per il trailer vale TRAILER.shiftMs; partono quando il video parte davvero.
 const $ = id => document.getElementById(id);
 const clock = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
+import { trailerEvento } from './natpf_edition.js';   // B79: il trailer è del pacchetto dell'evento
+
 export const INTRO_KEY = 'natpf-tennis.intro';
 // durata dell'animazione completa (ms) e di quella breve (sessione già vista): allineate alle animazioni dell'intro in natpf-ui.css
 export const INTRO_MS = { full: 7800, short: 1500 };
@@ -80,9 +82,10 @@ export function trailerUrl({ desktop = false } = {}){
 // Dal server del programma Windows aperto da un altro computer (?lan=1 senza window.natpfDesktop: il programma apre il
 // gioco con /?lan=1) il trailer è servito dallo stesso server: prima quello, poi il bucket (se il file non c'è, 404
 // subito e si passa al bucket)
-export function introPlan({ search = '', desktop = false } = {}){
+export function introPlan({ search = '', desktop = false, trailer = trailerEvento() } = {}){
   const old = { id: 'intro', src: null, waitMs: 0, shiftMs: 0 }, q = new URLSearchParams(search);
-  if (q.get('trailer') === '0') return [old];
+  // (B79: nel gioco generico solo il video senza marchi: il trailer mostra l'arena e le mascotte dell'evento)
+  if (!trailer || q.get('trailer') === '0') return [old];
   const local = { id: 'trailer', src: trailerUrl({ desktop: true }), waitMs: TRAILER.waitLocalMs, shiftMs: TRAILER.shiftMs, sure: true };
   const remote = { id: 'trailer', src: trailerUrl({ desktop: false }), waitMs: TRAILER.waitMs, shiftMs: TRAILER.shiftMs };
   if (desktop) return [local, old];

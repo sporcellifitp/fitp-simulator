@@ -13,6 +13,7 @@
 // Il foglio è dello staff come il pannello: la partita resta ferma finché è aperto (natpf_ui.staffOpen), Esc lo chiude
 // (natpf_lobby._key), il chiosco aspetta (natpf_kiosk.check). «‹ Pannello» (o Esc, o Indietro del telecomando) torna al
 // pannello dello stand.
+import { standAcceso } from './natpf_edition.js';
 import { batteryText } from './natpf_fiera.js';
 import { TwoStep } from './natpf_confirm.js';
 
@@ -63,7 +64,7 @@ export class NatpfFieraSheet {
   get F(){ return this.ui.fiera; }
   // dal pannello dello stand (o dalla pagina della fiera); la partita si ferma come con il pannello
   open(){
-    if (!this.el) return false;
+    if (!this.el || !standAcceso()) return false;   // B79: nel generico il foglio dei telefoni dello stand non c'è
     this.ui.kiosk?.close?.();
     show(this.el, true);
     this._libs();

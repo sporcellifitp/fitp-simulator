@@ -25,6 +25,7 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
+import { edizione, standAcceso } from './natpf_edition.js';   // B79
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -162,7 +163,8 @@ export class NatpfUi {
     this.kiosk = new NatpfKiosk(engine, this);
     // registro dello stand (B30): righe di gioco continue e leggere, sempre acceso di base; dopo menu, allenamento,
     // minigiochi, stesso schermo e chiosco, perché ne avvolge le funzioni. Se non parte il gioco va avanti uguale
-    try { this.registro = new NatpfRegistro(engine, this); } catch (e){ this.registro = null; console.warn('[natpf-registro] non avviato', e?.message || e); }
+    // (B79: nel gioco generico il registro dello stand non parte: niente righe scritte né inviate)
+    try { this.registro = standAcceso() ? new NatpfRegistro(engine, this) : null; } catch (e){ this.registro = null; console.warn('[natpf-registro] non avviato', e?.message || e); }
     // telecomando dello staff (B27): telefono dello staff abbinato una volta, frecce, OK, Pausa, Menu… (natpf_remote.js)
     this.remote = new NatpfRemote(engine, this);
     // B41 prima parte: modalità fiera (telefoni dello stand abbinati una volta e sempre in ascolto, natpf_fiera.js) e
@@ -657,7 +659,7 @@ export class NatpfUi {
     // condividi (telefono, alcuni computer): il testo dice di aprirlo sul computer, il telefono servirà come racchetta
     box.querySelector('[data-share]')?.addEventListener('click', ev => {
       ev.stopPropagation();
-      navigator.share({ title: 'NATPF Simulator · Sfida un amico', text: `Sfida a tennis: apri il link sul computer (codice ${room.roomId}). Il telefono ti servirà come racchetta.`, url }).catch(() => {});
+      navigator.share({ title: `${edizione().nome} · Sfida un amico`, text: `Sfida a tennis: apri il link sul computer (codice ${room.roomId}). Il telefono ti servirà come racchetta.`, url }).catch(() => {});
     });
     this.versus?.paintLobby();
     this.lobby?.paint();

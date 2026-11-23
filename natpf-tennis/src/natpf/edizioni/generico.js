@@ -1,0 +1,26 @@
+// B79 · Edizione di base: il gioco generico «Tennis Simulator» (docs/b79/piano-separazione.md). Nessun evento, nessun
+// marchio di terzi, personaggi Classici, niente funzioni dello stand. È anche la forma di un pacchetto: ogni pacchetto
+// evento (edizioni/<evento>.js) dichiara le stesse voci. Solo dati: niente codice, niente import.
+export default Object.freeze({
+  id: 'generico',
+  nome: 'Tennis Simulator',                                         // titolo della pagina, intro, condivisione
+  titolo: Object.freeze({ forte: 'Tennis', leggero: 'Simulator' }), // le due metà del titolo grande
+  descrizione: 'Tennis Simulator: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona.',
+  evento: null,                                                     // nome dell'evento (null: nessuno)
+  // riga dei partner nell'intro e nel menu: elenco di { testo } e { logo, alt } nell'ordine in cui si leggono (null: niente riga)
+  partner: null,
+  personaggi: Object.freeze({
+    scelta: false,          // riga «Personaggi: Classici · Lob & Drop» e ?personaggi=
+    mascotte: false,        // mascotte nella card di fine partita (GIF e 3D che ballano)
+  }),
+  arena: Object.freeze({ grafiche: false }),   // cartelloni, scritte e loghi dell'evento nell'arena 3D
+  intro: Object.freeze({ trailer: false }),    // trailer dell'evento prima del titolo (false: il video senza marchi)
+  stand: false,             // pannello dello stand, modalità fiera, chiosco, salvaschermo, registro, telecomando, classifica di fine partita
+  testi: Object.freeze({
+    arena: 'Arena in 3D',
+    telefono: 'Smartphone come racchetta',
+    racchetta: 'Racchetta · smartphone',
+    certificato: 'certificato',
+    tesseraTelefono: 'Racchetta',
+  }),
+});

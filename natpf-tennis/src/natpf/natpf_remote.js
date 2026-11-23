@@ -10,6 +10,7 @@
 // (natpf_remote_map.navPlan), i tasti mandati alla pagina sono solo quelli del menu e delle finestre. Non apre finestre
 // di Windows (conferme, salvataggi) né link: quei controlli li salta (NO_REMOTE).
 import { createRemoteLink } from '@natpf/tennis/remote-link.js';
+import { standAcceso } from './natpf_edition.js';
 import { showCode } from '@natpf/tennis/remote-pairing.js';
 import { remoteScreen, remoteCommands, navPlan, confirmText, scoreLine, nextCpu, cpuName } from './natpf_remote_map.js';
 import { nearestTile } from './natpf_lobby.js';
@@ -50,7 +51,9 @@ export class NatpfRemote {
     this.link.on('cmd', c => this._onCmd(c));
     lanOrigin().then(o => { this.lanOrigin = o; this.paint(); }).catch(() => {});
     // già abbinato: in ascolto subito (il telefono si ricollega da solo dopo il riavvio del gioco o del PC)
-    if (this.link.paired) this._libs().then(() => this.link.start());
+    // (B79: nel gioco generico il telecomando dello staff non c'è: non si ascolta nessuno e il foglio non si apre)
+    this.stand = standAcceso();
+    if (this.stand && this.link.paired) this._libs().then(() => this.link.start());
     this.el?.addEventListener('pointerdown', e => e.stopPropagation());
     this.el?.addEventListener('click', e => {
       const b = e.target.closest('[data-remote]'); if (!b) return;
@@ -83,7 +86,7 @@ export class NatpfRemote {
   // B43: con il foglio aperto la partita resta ferma (natpf_ui._syncPause conta anche l'apertura in corso, mentre si
   // caricano le librerie: tra il pannello dello stand chiuso e questo foglio la partita non riparte)
   async open(){
-    if (!this.el) return;
+    if (!this.el || !this.stand) return;
     this.opening = true;
     this.ui.kiosk?.close();
     try { await this._libs(); } finally { this.opening = false; }

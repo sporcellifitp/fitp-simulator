@@ -18,6 +18,7 @@
 // (riferimento del suolo): il piede a terra non scivola. Salti di gioia e trascinata camminano davvero di lato; due
 // movimenti nuovi: «Quattro passi di festa» (avanti, destra, indietro, sinistra) e «Passi indietro, a testa bassa».
 import { CHEER_PERIOD } from '../player_body_animation.js';
+import { mascotteAccese } from './natpf_edition.js';   // B79
 import { DANCE_MOVES } from './natpf_card_balli.js';
 import { PLANTED, PLAN_FESTA, PLAN_SALTI, PLAN_TRASCINA, PLAN_INDIETRO, stepsMotion, stepsLegs } from './natpf_card_passi.js';
 
@@ -138,7 +139,8 @@ export const cardMove = id => [...CARD_MOVES.win, ...CARD_MOVES.lose].find(m => 
 // della fiera»): acceso di base solo nel programma Windows (window.natpfDesktop) e nel server di sviluppo (prove nel
 // browser), come la classifica di fine partita (natpf_classifica_fine.dayBoardOn); nel web spento salvo ?mascotte3d=1
 export function cardMovesOn({ search = globalThis.location?.search || '', storage = globalThis.localStorage,
-  desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV } = {}){
+  desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, evento = mascotteAccese() } = {}){
+  if (!evento) return false;   // B79: le mascotte sono del pacchetto dell'evento (nemmeno ?mascotte3d=1 le accende)
   try { const v = new URLSearchParams(search).get('mascotte3d'); if (v === '1' || v === '0') return v === '1'; } catch {}
   if (!desktop && !dev) return false;
   try { return storage?.getItem(CARD_MOVES_KEY) !== '0'; } catch { return true; }

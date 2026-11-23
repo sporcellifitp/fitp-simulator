@@ -4,6 +4,9 @@ import { readFileSync, existsSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 const here = fileURLToPath(new URL('.', import.meta.url));
+// B79: le prove nel browser di sempre girano con il pacchetto della fiera (il server vite che ogni prova avvia eredita
+// la variabile: natpf-tennis/scripts/edizione-plugin.mjs); la prova del generico (natpf-generico.mjs) la mette lei
+process.env.NATPF_EDIZIONE ||= 'torino-2026';
 export const SP = process.env.OUT || tmpdir() + '/tennis-e2e';           // schermate e file di prova
 mkdirSync(SP, { recursive: true });
 export const BASE = process.env.BASE || 'http://127.0.0.1:8765';

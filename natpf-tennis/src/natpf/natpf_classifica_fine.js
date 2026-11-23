@@ -13,6 +13,7 @@
 // Dove: programma Windows (fiera) e server di sviluppo; mai nella sfida tra due computer e nel doppio (che non vanno in
 // classifica). Spenta a mano con localStorage natpf-tennis.classificaFine = '0' (le prove nel browser la spengono:
 // tools/e2e/th.mjs). Solo questo computer (la classifica è sul PC: natpf_events), niente registro dello stand.
+import { standAcceso } from './natpf_edition.js';
 import { matchList } from './natpf_events.js';
 import { LEVEL_NAME } from './natpf_who.js';
 
@@ -20,7 +21,8 @@ export const CLASSIFICA_FINE = Object.freeze({ key: 'natpf-tennis.classificaFine
   kicker: 'Classifica di oggi', title: 'Partite del giorno' });
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-export function dayBoardOn({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, storage = globalThis.localStorage } = {}){
+export function dayBoardOn({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, storage = globalThis.localStorage, stand = standAcceso() } = {}){
+  if (!stand) return false;   // B79: è una funzione dello stand, nel generico non c'è
   let off = false; try { off = storage?.getItem(CLASSIFICA_FINE.key) === '0'; } catch {}
   return !off && (!!desktop || !!dev);
 }
