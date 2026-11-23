@@ -335,3 +335,11 @@ necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut
 - 23/11 · Utente: «continua a non scaricarli da mobile». Causa probabile: sul telefono il salvataggio fatto partire dalla
   pagina dopo l'attesa non è più un tocco dell'utente e il browser lo blocca. Worker: a scarico finito resta il pulsante
   «Tocca qui per salvare …». Non provato su un telefono vero né su Cloudflare; Worker da ricaricare (file riconsegnato).
+- 23/11 · Registri del **21/11** (276 partite) e del **22/11** (228 partite) ricevuti dall'utente (nello scratchpad
+  `registri-fine/`, mai nel repository). Tutti e due con la versione **20.2**, «corretti · nuova» (la 22.1 con il B77 è
+  uscita la sera del 22: allo stand non è mai stata usata). Numeri:
+  - pallonetti letti 617 (7,5% dei colpi) e 491 (6,8%); con forza oltre 0,70 il **56% e il 59%**: il difetto del
+    «pallonetto da gesto forte» è confermato sui dati veri (misura approssimata: il formato 5 ha la forza `f`, non la forma);
+  - «Nuova» (B36.1): rimbalzo oltre 2,5 m dal centro 16,5% e 18,5% contro 53,5% e 48,7% dei colpi «Classica» degli stessi
+    giorni; palla fuori 2,7% e 2,6% contro 16,5% e 10,7%: campo chiuso confermato. L'effetto della B36.3 sulle persone
+    resta da misurare.
