@@ -39,6 +39,7 @@
 //    abituale, si leggevano tagliati); ora contano anche tagliati, pallonetti e palle corte (TRIAL_SHOTS dice quali
 //    insegnano forza, salita e mira) e la salita abituale si impara anche dai tagliati, come in partita.
 //    In fiera il segno cambia solo con prova forte e concorde (TRIAL_SIGN.fiera voti, signNeed).
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 /* ---------- opzione dello stand ---------- */
 export const CAL_MODE_KEY = 'natpf-tennis.calibrazione';
@@ -55,12 +56,12 @@ let saved = null;
 // la scelta salvata (pannello dello stand), senza l'indirizzo
 export function readSavedCalMode(){
   if (saved) return saved;
-  let v = null; try { v = localStorage.getItem(CAL_MODE_KEY); } catch {}
+  let v = null; try { v = memoriaStand(localStorage).getItem(CAL_MODE_KEY); } catch {}
   return (saved = calModeOf(v));
 }
 // la scelta che vale adesso: l'indirizzo, se c'è, altrimenti quella salvata
 export const readCalMode = search => calModeFromUrl(search) || readSavedCalMode();
-export function writeCalMode(mode){ const v = calModeOf(mode); saved = v; try { localStorage.setItem(CAL_MODE_KEY, v); } catch {} return v; }
+export function writeCalMode(mode){ const v = calModeOf(mode); saved = v; try { memoriaStand(localStorage).setItem(CAL_MODE_KEY, v); } catch {} return v; }
 export const nextCalMode = (mode = readSavedCalMode()) => CAL_MODES[(CAL_MODES.indexOf(calModeOf(mode)) + 1) % CAL_MODES.length];
 // per i test: dimentica la scelta letta
 export const forgetCalMode = () => { saved = null; };

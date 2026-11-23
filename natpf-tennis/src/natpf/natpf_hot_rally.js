@@ -24,6 +24,7 @@
 // «Scambio che si scalda»: Sì · No; resta salvata (localStorage, chiave natpf-tennis.scambioCaldo: '0' spenta,
 // '1' accesa; senza chiave accesa). Chi l'aveva già scelta resta con la sua scelta. Vale dalla partita dopo.
 // Funzioni pure (le provano i test); le usano game_engine.js, natpf_skill.js, natpf_legend.js e l'etichetta qui sotto.
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 export const HOT_KEY = 'natpf-tennis.scambioCaldo';
 export const HOT_RALLY = Object.freeze({
@@ -58,10 +59,10 @@ const H = () => (Object.keys(hotTuning).length ? { ...HOT_RALLY, ...hotTuning } 
 
 // accesa di base (B42); spenta solo se lo staff l'ha spenta ('0')
 export function readHotRally({ storage = globalThis.localStorage } = {}){
-  try { return storage?.getItem(HOT_KEY) !== '0'; } catch { return true; }
+  try { return memoriaStand(storage)?.getItem(HOT_KEY) !== '0'; } catch { return true; }
 }
 export function writeHotRally(on, { storage = globalThis.localStorage } = {}){
-  try { storage?.setItem(HOT_KEY, on ? '1' : '0'); } catch {}
+  try { memoriaStand(storage)?.setItem(HOT_KEY, on ? '1' : '0'); } catch {}
   return !!on;
 }
 

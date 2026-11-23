@@ -1,6 +1,7 @@
 // Doppio contro la CPU: il compagno copre le volée raggiungibili dalla sua posizione d'attesa.
 import { predictBall } from './natpf_impact.js';
 import { cpuErrorChance, cpuErrorKind } from './natpf_skill.js';
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -32,11 +33,11 @@ export function partnerModeFromUrl(search = globalThis.location?.search ?? ''){
 export function readPartnerMode({ search, storage } = {}){
   const forced = partnerModeFromUrl(search);
   if (forced) return forced;
-  try { return partnerModeOf((storage ?? globalThis.localStorage)?.getItem(PARTNER_KEY)); } catch { return PARTNER_DEFAULT; }
+  try { return partnerModeOf(memoriaStand(storage ?? globalThis.localStorage)?.getItem(PARTNER_KEY)); } catch { return PARTNER_DEFAULT; }
 }
 export function writePartnerMode(mode, storage){
   const value = partnerModeOf(mode);
-  try { (storage ?? globalThis.localStorage)?.setItem(PARTNER_KEY, value); } catch {}
+  try { memoriaStand(storage ?? globalThis.localStorage)?.setItem(PARTNER_KEY, value); } catch {}
   return value;
 }
 export const partnerButton = (mode, forced = false) => PARTNER_LABEL[partnerModeOf(mode)] + (forced ? ' (indirizzo)' : '');

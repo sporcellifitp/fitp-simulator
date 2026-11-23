@@ -12,6 +12,7 @@
 // Funzioni pure (test/natpf-battuta.test.mjs): le usano game_engine.startNewMatch e _awardPoint (con nextServe di
 // natpf_fair_format.js), il pannello dello stand (natpf_kiosk.js) e il banco delle simulazioni
 // (scripts/audit/headless-engine.mjs usa «Alternata», per restare confrontabile con i numeri di prima).
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 export const SERVE_RULE_KEY = 'natpf-tennis.battuta';
 export const SERVE_RULES = Object.freeze(['fissa', 'alternata']);
@@ -29,11 +30,11 @@ export function serveRuleFromUrl(search = ''){
 export function readServeRule({ search = globalThis.location?.search || '', storage = globalThis.localStorage } = {}){
   const forced = serveRuleFromUrl(search);
   if (forced) return forced;
-  try { return serveRuleOf(storage?.getItem?.(SERVE_RULE_KEY)); } catch { return SERVE_RULE_DEFAULT; }
+  try { return serveRuleOf(memoriaStand(storage)?.getItem?.(SERVE_RULE_KEY)); } catch { return SERVE_RULE_DEFAULT; }
 }
 export function writeServeRule(rule, { storage = globalThis.localStorage } = {}){
   const r = serveRuleOf(rule);
-  try { storage?.setItem?.(SERVE_RULE_KEY, r); } catch {}
+  try { memoriaStand(storage)?.setItem?.(SERVE_RULE_KEY, r); } catch {}
   return r;
 }
 export const serveRuleForcedByUrl = (search = globalThis.location?.search || '') => serveRuleFromUrl(search) !== null;

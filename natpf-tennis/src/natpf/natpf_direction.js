@@ -47,6 +47,7 @@
 // riscaldamento e allenamento, scambi di prova (non con «Ricalibra» a partita in corso: la partita tiene la sua regola);
 // nella sfida tra due computer la manda al P2 con lo snapshot (campo dir), che la usa per la previsione locale del proprio
 // colpo. engine.natpfDirRule a mano (test e banchi) comanda.
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 export const DIR_MODELS = Object.freeze(['classica', 'nuova']);
 export const DIR_DEFAULT = 'classica';
 export const dirModelOf = engine => (DIR_MODELS.includes(engine?.natpfDirModel) ? engine.natpfDirModel : DIR_DEFAULT);
@@ -76,11 +77,11 @@ export const credOf = intent => (credRules.off ? 1 : Number.isFinite(intent?.fac
 export const DIR_KEY = 'natpf-tennis.direzione';
 export const dirModelFrom = v => (DIR_MODELS.includes(v) ? v : DIR_DEFAULT);
 export function readDirModel({ storage = globalThis.localStorage } = {}){
-  try { return dirModelFrom(storage?.getItem(DIR_KEY)); } catch { return DIR_DEFAULT; }
+  try { return dirModelFrom(memoriaStand(storage)?.getItem(DIR_KEY)); } catch { return DIR_DEFAULT; }
 }
 export function writeDirModel(model, { storage = globalThis.localStorage } = {}){
   const v = dirModelFrom(model);
-  try { storage?.setItem(DIR_KEY, v); } catch {}
+  try { memoriaStand(storage)?.setItem(DIR_KEY, v); } catch {}
   return v;
 }
 export const nextDirModel = model => (dirModelFrom(model) === 'nuova' ? 'classica' : 'nuova');

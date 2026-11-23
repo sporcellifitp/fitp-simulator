@@ -50,6 +50,13 @@ export const sceltaPersonaggi = () => edizione().personaggi?.scelta === true;
 export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
 export const graficheArena = () => edizione().arena?.grafiche === true;
 export const trailerEvento = () => edizione().intro?.trailer === true;
+// B79.9 · Regolazioni dello staff (pannello dello stand: formato, chi batte, scambio caldo, lancio, campo aperto, compagno,
+// calibrazione, tastiera, direzione, assi, mira, blocco del tocco). Decisione dell'utente del 23/11: nel generico sono
+// VALORI FISSI, e i valori di base valgono anche se nel browser o sul PC sono rimaste le tarature salvate dalla fiera.
+// Chi legge una regolazione dello staff passa la sua memoria di qui: con lo stand acceso è quella vera, senza è vuota
+// (non legge e non scrive: le tarature della fiera restano dove sono, per quando si riaccende il pacchetto).
+export const MEMORIA_VUOTA = Object.freeze({ getItem: () => null, setItem(){}, removeItem(){} });
+export const memoriaStand = (storage, stand = standAcceso()) => (stand ? storage : MEMORIA_VUOTA);
 // testo del pacchetto per chiave con i punti («titolo.forte», «testi.arena»); '' se manca
 export function testoEdizione(chiave, ed = edizione()){
   let v = ed; for (const k of String(chiave || '').split('.')) v = v?.[k];

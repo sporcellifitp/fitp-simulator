@@ -6,15 +6,16 @@
 // registra con ogni colpo (racchetta.miraPiena), a ogni partita (partita.miraPiena) e nella sessione (gioco.miraPiena).
 // Come si misura e quando cambiarla: docs/GUIDA_MISURA_MIRA.md
 import { aimLevelOf, aimFullOf, AIM_LEVELS } from './natpf_stroke_intent.js';
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 export const AIM_LEVEL_KEY = 'natpf-tennis.mira';
 let now = null;
 export function readAimLevel(){
   if (now) return now;
-  let v = null; try { v = localStorage.getItem(AIM_LEVEL_KEY); } catch {}
+  let v = null; try { v = memoriaStand(localStorage).getItem(AIM_LEVEL_KEY); } catch {}
   return (now = aimLevelOf(v));
 }
-export function writeAimLevel(level){ const v = aimLevelOf(level); now = v; try { localStorage.setItem(AIM_LEVEL_KEY, v); } catch {} return v; }
+export function writeAimLevel(level){ const v = aimLevelOf(level); now = v; try { memoriaStand(localStorage).setItem(AIM_LEVEL_KEY, v); } catch {} return v; }
 export const aimFullNow = () => aimFullOf(readAimLevel());
 // testo per gli avvisi e la diagnostica: «alta (17°)»
 export const aimLevelLabel = (level = readAimLevel()) => `${aimLevelOf(level)} (${aimFullOf(level)}°)`;

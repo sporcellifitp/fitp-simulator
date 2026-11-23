@@ -6,12 +6,14 @@
 import * as THREE from 'three';
 import { buildArena } from '@natpf/tennis/arena.js';
 import { scoreText } from './natpf_i18n.js';
-import { graficheArena } from './natpf_edition.js';
+import { graficheArena, edizione } from './natpf_edition.js';
+import { vestiArenaGenerica } from './natpf_arena_generica.js';
 
 // B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
-// Nel gioco generico non si vedono: le scritte e i loghi con il fondo trasparente (campo, rete, muro, stendardi) si
-// nascondono; gli schermi pieni (pannelli LED, cubo, anello, maxischermi) restano accesi di un blu senza grafica, così
-// l'arena non ha buchi. Gli oggetti restano nella scena: il pacchetto dell'evento li disegna così come sono.
+// Nel gioco generico non si vedono: al loro posto cartelloni e schermi con il NOME DEL GIOCO disegnati nel codice
+// (B79.8, natpf_arena_generica.js: vestiArenaGenerica). hideEventArt è la via di riserva se la tela non si può fare:
+// scritte e loghi con il fondo trasparente nascosti, schermi pieni accesi di un blu senza grafica (così era fino alla
+// 2026-11-23.1). Gli oggetti restano nella scena: il pacchetto dell'evento li disegna così come sono.
 export const ARENA_EVENT_LOGOS = Object.freeze(['torino.png', 'rete-logo.png', 'nitto-atp-finals.png', 'logo-impilato.png', 'esports.png', 'esports-piccolo.png', 'stendardo.png']);
 export const ARENA_EVENT_SCREENS = Object.freeze(['pannello-led.png', 'fascia-led.png', 'maxischermo.png']);
 export const ARENA_BLANK_SCREEN = 0x16329c;
@@ -62,7 +64,10 @@ export function installNatpfArena(engine, { quality = 1 } = {}){
   if (fill){ fill.color.setHex(NATPF_LIGHTS.fill.color); fill.intensity = NATPF_LIGHTS.fill.intensity; fill.position.set(...NATPF_LIGHTS.fill.position); }
 
   const arena = buildArena(scene, { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8 });
-  if (!graficheArena()) hideEventArt(arena.group);
+  if (!graficheArena()){
+    try { vestiArenaGenerica(arena.group, { nome: edizione().nome }); }
+    catch (e){ console.warn('[natpf-arena] grafiche generiche non disegnate', e?.message || e); hideEventArt(arena.group); }
+  }
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
   const look = L => {
