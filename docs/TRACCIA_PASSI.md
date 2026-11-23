@@ -343,3 +343,16 @@ necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut
   - «Nuova» (B36.1): rimbalzo oltre 2,5 m dal centro 16,5% e 18,5% contro 53,5% e 48,7% dei colpi «Classica» degli stessi
     giorni; palla fuori 2,7% e 2,6% contro 16,5% e 10,7%: campo chiuso confermato. L'effetto della B36.3 sulle persone
     resta da misurare.
+
+## 23/11 · Dopo la fiera: pulizia del vecchio sito (B78) e separazione FIERA / Tennis Simulator (B79)
+
+Richiesta dell'utente: «Partiamo con la separazione modalità fiera e gioco generico Tennis Simulator. Ripulisci la
+repository di cose vecchie inerenti Foro Italico, lascia una sola repository». Decisioni (domande a scelta, 23/11):
+- vecchio sito 3D «Foro Italico World»: **toglierlo** (resta nella storia di git); la pagina del telefono-racchetta resta;
+- rami vecchi su GitHub: **solo elenco**, li cancella l'utente (e cambia lui il ramo predefinito);
+- separazione: **un codice, due modalità**: di base il gioco generico «Tennis Simulator» (Classici, nessun marchio di
+  evento); la fiera è un pacchetto che si accende (marchio, Lob e Drop, funzioni dello stand);
+- funzioni dello stand nel gioco generico: **nascoste, riattivabili** con il pacchetto fiera.
+- [~] **B78** pulizia (ramo `b78-pulizia`, agente in worktree) e **B79** separazione (ramo `b79-separazione`, agente in
+      worktree: prima il piano in `docs/b79/piano-separazione.md`, poi il codice). Ripresa: `git worktree list`,
+      `git branch --list 'b7[89]-*'`.
