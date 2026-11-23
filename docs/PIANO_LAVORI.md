@@ -405,7 +405,8 @@ sha256, dicendolo):
    senza: «Versione AAAA-MM-GG.n.»); commit, push. Il push fa partire il workflow `natpf-windows.yml` (installer e
    aggiornamento su R2, vedi 4). **Solo una versione nuova si pubblica**: rifare il workflow o cambiare il programma
    senza cambiare versione costruisce l'Artifact ma non tocca il bucket (un installer pubblicato non si riscrive).
-2. `cd natpf-tennis && npm run build`.
+2. `cd natpf-tennis && NATPF_EDIZIONE=torino-2026 npm run build` (B79: senza la variabile esce il generico; lo script
+   dello zip e `prepara.mjs` si fermano se l'edizione non è quella attesa).
 3. **Cloudflare** (come dal B8): `node scripts/pacchetto-cloudflare.mjs --out=<cartella nuova>
    --zip=<altra cartella>/natpf-simulator-cloudflare-<versione>.zip --turn-url=https://natpf-turn.s-porcelli.workers.dev/`;
    lo script si ferma a 25.000.000 byte e avvisa sopra 24.000.000. Prova sullo zip estratto (server statico), sha256.

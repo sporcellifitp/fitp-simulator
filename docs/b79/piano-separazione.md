@@ -97,7 +97,7 @@ generico passano l'edizione in modo esplicito.
 che si aprono già dai menu pubblici), tarature dei colpi.
 
 **Pacchetti pubblicati (decisione presa qui, da confermare):** il programma Windows installato allo stand si aggiorna
-da `windows/latest.json`. **Non cambia niente**: i tre workflow costruiscono con `NATPF_EDIZIONE: torino-2026`, quindi
+da `windows/latest.json`. **Non cambia niente**: i due workflow che costruiscono il gioco lo fanno con `NATPF_EDIZIONE: torino-2026`, quindi
 l'installer della CI e lo zip Cloudflare della CI **restano quelli della fiera**, e `natpf-desktop/scripts/prepara.mjs`
 si rifiuta di impacchettare una build che non sia l'edizione attesa (di base `torino-2026`): un installer generico non
 può finire per sbaglio nel canale degli aggiornamenti della fiera. L'installer generico («Tennis Simulator», altro

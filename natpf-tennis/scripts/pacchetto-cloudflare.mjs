@@ -113,10 +113,19 @@ const copyDir = (from, to) => {
   for (const name of fs.readdirSync(from)) fs.cpSync(path.join(from, name), path.join(to, name), { recursive: true, errorOnExist: true, force: false });
 };
 
-export function makePackage({ out, turnUrl = null, registroUrl = null, dist = path.join(ROOT, 'dist'), headers = path.resolve(ROOT, '../site/_headers'), media = mediaOrigin() } = {}){
+// B79: i pacchetti di oggi sono quelli della fiera (decisione dell'utente del 23/11)
+export const EDIZIONE_ATTESA = 'torino-2026';
+export function makePackage({ out, turnUrl = null, registroUrl = null, edizione = EDIZIONE_ATTESA, dist = path.join(ROOT, 'dist'), headers = path.resolve(ROOT, '../site/_headers'), media = mediaOrigin() } = {}){
   if (!out) throw new Error('manca --out=cartella');
   const dest = path.resolve(out);
   if (!fs.existsSync(path.join(dist, 'index.html'))) throw new Error(`build mancante: ${dist}/index.html (prima npm run build)`);
+  // B79: senza NATPF_EDIZIONE la build è il generico. Lo zip della fiera non deve uscire generico per sbaglio:
+  // dist/edizione.json (scritto dalla build) deve dire l'edizione attesa; per l'altra: --edizione=generico
+  const edFile = path.join(dist, 'edizione.json');
+  if (fs.existsSync(edFile)){
+    const ed = JSON.parse(fs.readFileSync(edFile, 'utf8')).edizione;
+    if (ed !== edizione) throw new Error(`la build è l'edizione «${ed}», attesa «${edizione}»: rifare la build con NATPF_EDIZIONE=${edizione} (o passare --edizione=${ed})`);
+  }
   const rel = path.relative(dist, dest);
   if (!rel || (!rel.startsWith('..') && !path.isAbsolute(rel))) throw new Error('la cartella di destinazione non può stare dentro dist');
   if (fs.existsSync(dest) && fs.readdirSync(dest).length) throw new Error(`la cartella ${dest} non è vuota`);
@@ -185,7 +194,7 @@ export const largestTable = largest => largest.map(e => `  ${String(e.compressed
 
 // Argomenti: solo --out=…, --zip=…, --turn-url=…, --registro-url=…, ognuno una volta e con un valore. Tutto il resto è un errore:
 // «--zip file» (con lo spazio) o «--zip» da solo non devono saltare lo zip e il controllo dei 25 MB terminando bene.
-export const CLI_OPTIONS = ['out', 'zip', 'turn-url', 'registro-url'];
+export const CLI_OPTIONS = ['out', 'zip', 'turn-url', 'registro-url', 'edizione'];
 export function parseArgs(argv){
   const opts = {};
   for (const a of argv){
@@ -209,7 +218,7 @@ export function main(argv, { dist, headers, maxBytes = ZIP_LIMIT, warnBytes = ZI
     if (zip) checkZipTarget({ dir: opts.out, zip });   // prima di copiare 36 MB
     // con --zip e senza --out: cartella temporanea, cancellata alla fine
     if (zip && !opts.out) tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-cloudflare-'));
-    const r = makePackage({ out: opts.out ?? tmp, turnUrl: opts['turn-url'] ?? null, registroUrl: opts['registro-url'] ?? null, ...(dist ? { dist } : {}), ...(headers ? { headers } : {}) });
+    const r = makePackage({ out: opts.out ?? tmp, turnUrl: opts['turn-url'] ?? null, registroUrl: opts['registro-url'] ?? null, ...(opts.edizione ? { edizione: opts.edizione } : {}), ...(dist ? { dist } : {}), ...(headers ? { headers } : {}) });
     log(`Pacchetto in ${r.dest}: ${r.files.length} file.`);
     log(r.turnUrl ? `TURN nostro: /${TURN_JSON} → ${r.turnUrl}` : `Senza --turn-url: nessun /${TURN_JSON}, strade di rete come prima.`);
     log(r.registroUrl ? `Registro dello stand: /${REGISTRO_JSON} → ${r.registroUrl}` : `Senza --registro-url: nessun /${REGISTRO_JSON}, il registro dello stand resta in coda sul computer.`);

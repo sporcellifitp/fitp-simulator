@@ -227,3 +227,21 @@ test('pacchetto Cloudflare: niente media/mascotte (solo fiera), il resto di medi
     assert.ok(fs.existsSync(path.join(dist, 'media/mascotte/lob-win-01.webp')), 'la build resta com\'è (serve al programma Windows)');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
+
+// B79 (23/11): una build senza NATPF_EDIZIONE è il generico; lo zip della fiera non deve uscire generico per sbaglio
+test('pacchetto Cloudflare: una build dell\'edizione sbagliata si ferma, con --edizione giusta passa', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-pacchetto-'));
+  try {
+    const dist = path.join(tmp, 'dist'), headers = path.join(tmp, '_headers');
+    fs.mkdirSync(dist, { recursive: true });
+    fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html>');
+    fs.writeFileSync(headers, '/*\n  X-Content-Type-Options: nosniff\n');
+    fs.writeFileSync(path.join(dist, 'edizione.json'), '{"edizione":"generico","nome":"Tennis Simulator"}');
+    assert.throws(() => makePackage({ out: path.join(tmp, 'a'), dist, headers }), /edizione «generico», attesa «torino-2026».*NATPF_EDIZIONE=torino-2026/);
+    assert.ok(makePackage({ out: path.join(tmp, 'b'), dist, headers, edizione: 'generico' }).files.includes('edizione.json'));
+    assert.equal(main([`--out=${path.join(tmp, 'c')}`], { dist, headers, log(){}, warn(){}, error(){} }), 1);
+    assert.equal(main([`--out=${path.join(tmp, 'd')}`, '--edizione=generico'], { dist, headers, log(){}, warn(){}, error(){} }), 0);
+    fs.writeFileSync(path.join(dist, 'edizione.json'), '{"edizione":"torino-2026","nome":"NATPF Simulator"}');
+    assert.ok(makePackage({ out: path.join(tmp, 'e'), dist, headers }).files.includes('edizione.json'));
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});

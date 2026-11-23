@@ -373,7 +373,17 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       in fiera (`test/register.mjs`, `tools/e2e/th.mjs`). Prove sul codice unito: gioco 2028/2028, sito 344/344, LAN 13/13,
       desktop 56/56, build fiera ok; nel browser (agente) menu 75/75, fiera-telefoni 66/66, stesso-schermo-b20 52/52,
       fine-partita 68/68, lob-drop 137/137, nuovo `natpf-generico` 34/34; schermate in `docs/b79/img/`.
-- [~] Versione **2026-11-23.1** (fiera, stesso gioco per chi gioca): push, zip, installer.
+- [x] Versione **2026-11-23.1** (fiera, stesso gioco per chi gioca): push `9afef54`; installer verificato (131.438.805 B,
+      sha256 `990cfb3e3d82bff85f2ad430594125f028b8ac17a0bddded67394668d4d2ba69`, link fisso = latest.json); zip Cloudflare
+      24.037.714 B, sha256 `b29dc7c8dea2209a7ad66e890ed328a77d02bbda54eaae17e6930ff289d35d3d`, provato estratto, consegnato.
+- [x] **Revisione indipendente del B79.1–B79.5**: nessun difetto importante; build fiera uguale a prima del B79 (file e
+      `index.html` confrontati, pannello, loghi, `?stand=fiera` provati nel browser). Corretto dopo la revisione (pacchetti
+      invariati, stessa versione): lo script dello zip si ferma se `dist/edizione.json` non è l'edizione attesa
+      (`--edizione=generico` per l'altra); `lan/prepare.mjs` costruisce in fiera; il workflow dello zip controlla
+      l'edizione; §6 del PIANO con `NATPF_EDIZIONE=torino-2026`. Prove: gioco 2029/2029, sito 344/344, LAN 13/13.
+      Elenco di ciò che nel generico resta della fiera (telefono, diagnostica, titoli dei brani, file dei loghi nello
+      zip): nella risposta del revisore, da trattare in B79.7–B79.10.
+- [~] Agente al lavoro sul ramo locale `b79-generico` (B79.6, B79.8, B79.9, parte di B79.7): da unire dopo le prove.
 - **Decisioni dell'utente (23/11, domande a scelta) per il resto del B79**: il programma installato allo stand **resta
   fiera** (canale di oggi invariato); il generico esce come **installer nuovo «Tennis Simulator»** (dati e canale suoi,
   convive con la fiera); arena del generico **con il nome del gioco** sui cartelloni e sugli schermi (niente loghi di

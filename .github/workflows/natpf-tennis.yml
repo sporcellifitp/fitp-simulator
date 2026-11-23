@@ -61,6 +61,7 @@ jobs:
         run: npm run build
       - name: Check bundled NATPF files
         run: |
+          grep -q '"edizione":"torino-2026"' dist/edizione.json
           test -f dist/natpf/tennis/racchetta.html
           test -f dist/natpf/js/tennis/racchetta.js
           test -f dist/natpf/js/vendor/peerjs.min.js

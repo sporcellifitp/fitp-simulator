@@ -47,6 +47,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   }
   if (process.argv.includes('--build') || buildIsStale()){
     console.log('Build del gioco (dist/)…');
+    // B79: la LAN dai sorgenti è uno strumento dello stand: edizione fiera, se non è stata chiesta un'altra
+    process.env.NATPF_EDIZIONE ||= 'torino-2026';
     if (!run(process.execPath, ['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'warn'], ROOT)) fail('Build non riuscita: vedi i messaggi sopra.');
   } else console.log('Build già aggiornata.');
 }

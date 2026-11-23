@@ -522,3 +522,8 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: gioco 2020/2020, sito 350/350, LAN 13/13, desktop 56/56, build ok; prove nel browser nella traccia.
 - Non verificato: telefono vero, app vera, Windows, ledwall, registri veri del formato 6.
 
+
+## 23/11/2026 · Dopo la revisione del B79: guardie dell'edizione (pacchetti invariati, 2026-11-23.1)
+- File: `natpf-tennis/scripts/pacchetto-cloudflare.mjs` (+ prova), `natpf-tennis/lan/prepare.mjs`, `.github/workflows/natpf-tennis.yml`, `docs/PIANO_LAVORI.md` §6, `docs/b79/piano-separazione.md`.
+- Intervento: lo zip non può più uscire generico per sbaglio; LAN dai sorgenti in fiera; la CI dello zip controlla `edizione.json`.
+- Verifiche: gioco 2029/2029, sito 344/344, LAN 13/13. Non verificato: workflow su GitHub, `avvia-lan.cmd` su Windows.
