@@ -397,11 +397,10 @@ async function scarica(env, url, L){
   if (!GIORNO_RE.test(giorno)) return reply(400, { ok: false, error: 'giorno non valido (AAAA-MM-GG)' });
   const bucket = env.REGISTRO, prefix = `registro/${giorno}/`, da = url.searchParams.get('da') || undefined;
   const r = await bucket.list({ prefix, limit: L.pagina, cursor: da }), parts = []; let blocchi = 0;
-  for (const o of r.objects || []){
-    if (!BLOCCO_RE.test(o.key)) continue;
-    const obj = await bucket.get(o.key); if (!obj) continue;
-    parts.push(await obj.arrayBuffer()); blocchi++;
-  }
+  // 23/11/2026 (utente: «clicco su scarica e ci mette un botto di tempo»): i blocchi del pezzo si leggono insieme, non
+  // uno dopo l'altro (stesso numero di operazioni, stesso ordine nel file); la pagina scrive quanti blocchi ha già
+  const letti = await Promise.all((r.objects || []).filter(o => BLOCCO_RE.test(o.key)).map(async o => { const obj = await bucket.get(o.key); return obj ? obj.arrayBuffer() : null; }));
+  for (const b of letti) if (b){ parts.push(b); blocchi++; }
   const continua = r.truncated && r.cursor ? String(r.cursor) : '';
   if (continua && !url.searchParams.get('a-pezzi')) parts.push(await comprimi(JSON.stringify({ k: 'nota', t: 0, continua }) + '\n'));
   return new Response(new Blob(parts), { status: 200, headers: { 'Content-Type': 'application/gzip', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff',
@@ -472,7 +471,7 @@ const $=id=>document.getElementById(id),msg=t=>{$('msg').textContent=t};
 const peso=b=>b==null?'—':b>=1048576?(b/1048576).toFixed(1)+' MB':Math.max(1,Math.round(b/1024))+' kB';
 const attesa=ms=>new Promise(r=>setTimeout(r,ms));
 const chiedi=async(p,method)=>{for(let i=0;;i++){const r=await fetch(p,{method:method||'GET',headers:{Authorization:'Bearer '+$('k').value.trim()},cache:'no-store'});if(r.ok)return r;if((r.status===503||r.status===502||r.status===500)&&i<4&&(method||'GET')==='GET'){await attesa(1500*(i+1));continue}let e='errore '+r.status;try{e=(await r.json()).error||e}catch{}throw new Error(e)}};
-async function pezzi(giorno,parts){let da='';do{const r=await chiedi('/scarica?a-pezzi=1&giorno='+giorno+(da?'&da='+encodeURIComponent(da):''));parts.push(await r.blob());da=r.headers.get('X-Registro-Continua')||''}while(da)}
+async function pezzi(giorno,parts){let da='',n=0;const tot=(giorni.find(g=>g.giorno===giorno)||{}).blocchi;do{const r=await chiedi('/scarica?a-pezzi=1&giorno='+giorno+(da?'&da='+encodeURIComponent(da):''));parts.push(await r.blob());n+=+r.headers.get('X-Registro-Blocchi')||0;msg('Scarico '+giorno+'… '+n+(tot?' di '+tot:'')+' blocchi (non chiudere la pagina)');da=r.headers.get('X-Registro-Continua')||''}while(da)}
 function salva(parts,nome){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/gzip'}));a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
 let giorni=[];
 function mostra(j){giorni=j.giorni||[];const tb=$('t').querySelector('tbody');tb.textContent='';

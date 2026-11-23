@@ -327,3 +327,8 @@ necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut
 - La 2026-11-22.1 resta l'ultima versione della FIERA. Prossimo lavoro possibile: il punto 3 dei «Prossimi passi»
   (separazione FIERA / ONLINE, Classici di base, white label), che aspetta le risposte dell'utente alle domande di
   `docs/PRODOTTI_FIERA_E_ONLINE.md` §4.
+- 23/11 · Utente: «clicco su Scarica e non succede nulla, ci mette un botto di tempo». Causa: la pagina del Worker scarica
+  15 blocchi per richiesta, letti uno dopo l'altro, e non diceva a che punto era (un giorno di fiera = centinaia di
+  blocchi, decine di richieste). Corretto nel Worker (`natpf-tennis/cloudflare/registro-worker.js`): i blocchi del pezzo
+  letti insieme e scritta «Scarico … N di M blocchi». Prove: gioco 2020/2020, sito 350/350. Il Worker non è nei pacchetti
+  (stessa versione 2026-11-22.1): **va ricaricato dall'utente** (file riconsegnato). Non provato su Cloudflare.
