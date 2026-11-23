@@ -82,3 +82,4 @@
 2026-11-20.2: Per lo staff: nel pannello dello stand la voce «Assi del giroscopio» (di base «Come oggi»; «Corretti · prova» legge il giroscopio dei telefoni Android nell'ordine giusto: da provare su un telefono prima di accenderla per tutti). Il pannello dello stand non scorre più a 1280×720 quando c'è la riga delle cadute.
 2026-11-22.1: I colpi dei telefoni Android si leggono meglio (giroscopio nell'ordine giusto, di base). Un colpo forte verso l'alto è un top spin, non un pallonetto. Con la direzione «Nuova», se il telefono non si legge bene decide il momento del colpo, come sempre. I sensori dell'app NATPF Racchetta tornano da soli dopo un'interruzione.
 2026-11-23.1: Dopo la fiera: il programma resta quello della fiera (NATPF Simulator, Lob e Drop, pannello dello stand). Nessuna novità per chi gioca.
+2026-11-23.2: Nessuna novità per chi gioca. Preparazione della versione senza marchi dell'evento.

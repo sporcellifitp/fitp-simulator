@@ -1850,3 +1850,4 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
 - I pacchetti pubblicati dalla CI sono fiera; il generico sarà un installer a parte («Tennis Simulator», decisione dell'utente).
 - Prima di fare uno zip a mano: costruire con `NATPF_EDIZIONE=torino-2026` (una build senza variabile è il generico).
 
+- Due prodotti Windows dallo stesso `natpf-desktop` (`src/prodotto.mjs`, `NATPF_PRODOTTO`): `fiera` di base (NATPF Simulator, canale `windows/`) e `generico` (Tennis Simulator, canale `tennis-simulator/`). Ogni versione nuova pubblica tutti e due. Stesse porte: non si aprono insieme.

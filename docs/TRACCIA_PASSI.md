@@ -383,7 +383,18 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       l'edizione; §6 del PIANO con `NATPF_EDIZIONE=torino-2026`. Prove: gioco 2029/2029, sito 344/344, LAN 13/13.
       Elenco di ciò che nel generico resta della fiera (telefono, diagnostica, titoli dei brani, file dei loghi nello
       zip): nella risposta del revisore, da trattare in B79.7–B79.10.
-- [~] Agente al lavoro sul ramo locale `b79-generico` (B79.6, B79.8, B79.9, parte di B79.7): da unire dopo le prove.
+- [x] **B79.6–B79.9 fatte e unite** (`e969445`, dettagli in `docs/b79/piano-separazione.md` §10): programma Windows
+      **«Tennis Simulator»** (`NATPF_PRODOTTO=generico`, `natpf-desktop/src/prodotto.mjs`: appId, cartella dati
+      `%LOCALAPPDATA%\TennisSimulator`, canale R2 `tennis-simulator/`, workflow `tennis-simulator-windows.yml`); la fiera è
+      il prodotto di base, invariata. Arena generica con «TENNIS SIMULATOR» fatta nel codice
+      (`natpf_arena_generica.js`); regolazioni dello staff a valori fissi nel generico (`memoriaStand()`); pagina del
+      telefono senza «NATPF» con `ed=generico`. Prove sul codice unito: gioco 2037/2037, sito 347/347, LAN 15/15,
+      desktop 64/64, build fiera ok.
+- **Decisione dell'utente (23/11, a scelta)**: «Pubblica ora» l'installer generico nel suo canale.
+- [~] Versione **2026-11-23.2**: push, due installer (fiera e Tennis Simulator), zip fiera.
+- Limiti noti del generico: i due programmi non si aprono insieme (stesse porte 8443/8081); immagini dell'evento ancora
+  nella build generica (non visibili); parametri d'indirizzo dello stand ancora validi; titoli dei brani con «Torino»;
+  niente zip web generico né app Android generica (B79.10). Mai provato: Windows vero, telefono vero.
 - **Decisioni dell'utente (23/11, domande a scelta) per il resto del B79**: il programma installato allo stand **resta
   fiera** (canale di oggi invariato); il generico esce come **installer nuovo «Tennis Simulator»** (dati e canale suoi,
   convive con la fiera); arena del generico **con il nome del gioco** sui cartelloni e sugli schermi (niente loghi di
@@ -393,3 +404,5 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       telefono e telecomando senza «NATPF» nel generico; titoli dei brani e file dell'evento fuori dal pacchetto generico;
       zip web generico; app Android (da decidere). Aperti: prova `natpf-training-flow.mjs` 17/21 (già prima del B78).
 
+- [ ] **B80** (richiesta dell'utente del 23/11): campo del generico diverso e più bello: all'aperto, vivace, in uno spazio
+      generico, turchese. Solo nel generico; la fiera resta l'arena di Torino. Niente file pesanti né loghi di altri.

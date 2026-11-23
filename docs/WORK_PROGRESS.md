@@ -527,3 +527,8 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - File: `natpf-tennis/scripts/pacchetto-cloudflare.mjs` (+ prova), `natpf-tennis/lan/prepare.mjs`, `.github/workflows/natpf-tennis.yml`, `docs/PIANO_LAVORI.md` §6, `docs/b79/piano-separazione.md`.
 - Intervento: lo zip non può più uscire generico per sbaglio; LAN dai sorgenti in fiera; la CI dello zip controlla `edizione.json`.
 - Verifiche: gioco 2029/2029, sito 344/344, LAN 13/13. Non verificato: workflow su GitHub, `avvia-lan.cmd` su Windows.
+
+## 23/11/2026 · B79.6–B79.9: «Tennis Simulator» (versione 2026-11-23.2)
+- File: `natpf-desktop/` (prodotto.mjs, prepara, installer), `.github/workflows/tennis-simulator-windows.yml`, `natpf_arena_generica.js`, `natpf_edition.js`, `site/js/tennis/edizione-telefono.js`, prove nuove.
+- Verifiche: gioco 2037/2037, sito 347/347, LAN 15/15, desktop 64/64, build fiera; agente: natpf-generico 40/40, natpf-menu 75/75, fiera-telefoni 66/66, Electron su Linux fiera 101/101 e generico 98/98.
+- Non verificato: Windows vero, telefono vero, canale R2 nuovo prima del primo caricamento.
