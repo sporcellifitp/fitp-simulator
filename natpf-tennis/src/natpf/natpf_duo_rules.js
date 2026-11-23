@@ -16,14 +16,15 @@
 // «Stesso schermo: campo aperto»; restano salvate (localStorage). Le fasce: pagina dei telefoni dello stesso schermo,
 // sulla scheda di ciascun giocatore. Tutto vale dalla partita dopo.
 // Funzioni pure (le provano i test); le usano game_engine.js, natpf_impact.js, natpf_skill.js e l'interfaccia.
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 
 /* ---------- opzioni dello staff ---------- */
 export const AUTO_TOSS_KEY = 'natpf-tennis.lancioAuto';
 export const OPEN_COURT_KEY = 'natpf-tennis.campoAperto';
-const readFlag = (key, storage) => { try { return storage?.getItem(key) === '1'; } catch { return false; } };
-const writeFlag = (key, on, storage) => { try { storage?.setItem(key, on ? '1' : '0'); } catch {} return !!on; };
+const readFlag = (key, storage) => { try { return memoriaStand(storage)?.getItem(key) === '1'; } catch { return false; } };
+const writeFlag = (key, on, storage) => { try { memoriaStand(storage)?.setItem(key, on ? '1' : '0'); } catch {} return !!on; };
 export const readAutoToss = ({ storage = globalThis.localStorage } = {}) => readFlag(AUTO_TOSS_KEY, storage);
 export const writeAutoToss = (on, { storage = globalThis.localStorage } = {}) => writeFlag(AUTO_TOSS_KEY, on, storage);
 export const readOpenCourt = ({ storage = globalThis.localStorage } = {}) => readFlag(OPEN_COURT_KEY, storage);

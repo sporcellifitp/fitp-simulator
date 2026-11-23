@@ -103,7 +103,7 @@ export class NatpfKiosk {
     // B79: nel gioco generico (natpf_edition.js) lo stand è nascosto: niente pannello (nessun tasto, pressione lunga o
     // comando lo apre), niente chiosco anche se era rimasto salvato acceso
     this.stand = standAcceso();
-    this.enabled = this.stand && !!saved.enabled; this.touchLockEnabled = saved.touchLockEnabled !== false; this.limit = IDLE_STEPS.includes(saved.limit) ? saved.limit : 45;
+    this.enabled = this.stand && !!saved.enabled; this.touchLockEnabled = !this.stand || saved.touchLockEnabled !== false; this.limit = IDLE_STEPS.includes(saved.limit) ? saved.limit : 45;
     this.last = performance.now();
     // B45.1: niente da azzerare (nessuno dall'avvio o dall'ultimo azzeramento): al menu il chiosco non riparte di continuo
     this.clean = true;

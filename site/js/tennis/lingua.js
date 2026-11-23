@@ -166,6 +166,7 @@ export const PHONE_EXACT = [
   ['Sensori negati', 'Sensors denied'], ['Serve https', 'https needed'], ['Sensori non disponibili', 'Sensors not available'],
   ['Su iPhone ricarica la pagina e tocca «Consenti»; su Android tocca il lucchetto accanto all\'indirizzo e consenti i sensori. Oppure «Gioca con i tocchi».', 'On iPhone reload the page and tap “Allow”; on Android tap the lock next to the address and allow the sensors. Or “Play with taps”.'],
   ['I sensori vogliono una pagina https. In LAN serve il certificato NATPF sul telefono.', 'The sensors need an https page. On the LAN the phone needs the NATPF certificate.'],
+  ['I sensori vogliono una pagina https. In LAN serve il certificato del gioco sul telefono.', 'The sensors need an https page. On the LAN the phone needs the game certificate.'],
   ['Questo browser non dà i sensori. Usa Chrome (Android) o Safari (iPhone) e inquadra di nuovo il QR.', 'This browser does not provide the sensors. Use Chrome (Android) or Safari (iPhone) and scan the QR code again.'],
   // avvisi
   ['I sensori non sono ripartiti', 'The sensors did not restart'], ['Ricarica la pagina: collegamento e calibrazione restano.', 'Reload the page: connection and calibration are kept.'],

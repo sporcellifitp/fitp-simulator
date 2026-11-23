@@ -21,6 +21,8 @@ import { NATPF_BUILD } from '@natpf/tennis/version.js';
 import * as THREE from 'three';
 import { createPhoneLink, testSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
+import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
+import { edizione } from './natpf_edition.js';
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
 import { lanOrigin } from './natpf_lan.js';
@@ -95,6 +97,10 @@ export function phonePageUrl(location = window.location, origin = null){
   const fromEnv = import.meta.env?.VITE_NATPF_PHONE_PAGE;
   return fromQuery || fromEnv || new URL(`${NATPF_BASE}tennis/racchetta.html`, origin || location.origin).href;
 }
+
+// B79.7 · parte «?…» dell'indirizzo del QR: quella di sempre (LAN, prove), più «ed=generico» quando il gioco è il
+// generico, così la pagina del telefono non dice «NATPF» (site/js/tennis/edizione-telefono.js). In fiera non cambia.
+export const phoneSearch = (search = testSearch(), ed = edizione()) => searchConEdizione(search, ed.id === 'generico');
 
 // Swing NATPF → swing motore base. dir NATPF: +1 da destra a sinistra (dritto per un destro), -1 da sinistra a destra.
 // aim NATPF: -1 sinistra … +1 destra, nel riferimento del giocatore, come dirX del motore base (per P2 motore base specchia già).
@@ -709,9 +715,9 @@ export class NatpfPhoneRacket {
     if (this.connected && this.recalPending){ this.recalPending = false; this.recalibrate(); }
   }
   // (posto dello stand: nessun QR pubblico, B41.2)
-  get pairingUrl(){ return this.link && !this.standSlot ? pairingUrl(phonePageUrl(window.location, this.lanOrigin), testSearch(), this.link.session, this.link.token) : null; }
+  get pairingUrl(){ return this.link && !this.standSlot ? pairingUrl(phonePageUrl(window.location, this.lanOrigin), phoneSearch(), this.link.session, this.link.token) : null; }
   // QR dell'abbinamento del posto dello stand, solo a foglio aperto (B41.1: lo mostra il foglio «Telefoni dello stand»)
-  get standPairingUrl(){ const i = this.standSlot ? this.link?.standInfo?.() : null; return i ? standPairingUrl(phonePageUrl(window.location, this.lanOrigin), testSearch(), i.pairId, i.token) : null; }
+  get standPairingUrl(){ const i = this.standSlot ? this.link?.standInfo?.() : null; return i ? standPairingUrl(phonePageUrl(window.location, this.lanOrigin), phoneSearch(), i.pairId, i.token) : null; }
   // B41.2 · modalità fiera: questo telefono diventa (slot) o smette di essere (null) il telefono dello stand di un posto.
   // Il collegamento cambia: il posto dello stand si ascolta all'indirizzo fisso con la prova della chiave (link.js,
   // stand), la racchetta normale con il QR. Promise del collegamento avviato

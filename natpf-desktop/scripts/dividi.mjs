@@ -41,7 +41,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
   const args = Object.fromEntries(process.argv.slice(2).map(v => { const i = v.indexOf('='); return i < 0 ? [v.replace(/^--/, ''), true] : [v.slice(2, i), v.slice(i + 1)]; }));
   const mb = Number(args.mb || PART_MB), out = path.resolve(args.out || path.join(HERE, 'dist/consegna'));
-  const exes = fs.readdirSync(path.join(HERE, 'dist')).filter(f => /^NATPF-Simulator-.*\.exe$/.test(f)).sort();
+  const exes = fs.readdirSync(path.join(HERE, 'dist')).filter(f => /^(NATPF|Tennis)-Simulator-.*\.exe$/.test(f)).sort();
   if (!exes.length){ console.error('Nessun eseguibile in dist/: prima «npm run costruisci».'); process.exit(1); }
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const files = exes.map(f => splitFile(path.join(HERE, 'dist', f), out, mb*1e6));

@@ -127,10 +127,10 @@ Il generico si costruisce già oggi per il web: `npm run build` senza variabili,
 | B79.3 | Personaggi: generico = Classici | `natpf_personaggi.js`, `natpf_mascotte.js`, `natpf_card_moves.js`, `natpf-ui.css` | prove pure + browser | fatta |
 | B79.4 | Testi e titoli; partner; arena senza grafiche dell'evento; intro senza trailer | `index.html` (segnaposto `data-ed`), `natpf_edition.js` (applica), `natpf_arena.js`, `natpf_intro.js`, `natpf_tiles.js`, `natpf_ui.js`, `site/js/tennis/arena.js` (una riga: nome sulle grafiche) | prove pure sull'HTML delle due edizioni; schermate a 1280×720 e 1920×1080 guardate | fatta |
 | B79.5 | Costruzione: workflow con `NATPF_EDIZIONE`, guardia in `prepara.mjs`, `dist/edizione.json` | `.github/workflows/natpf-*.yml`, `natpf-desktop/scripts/prepara.mjs` | prove del programma Windows 56/56; build delle due edizioni | fatta (workflow non eseguiti: si vedono solo su GitHub) |
-| B79.6 | Installer Windows generico: nome, `appId`, cartella dei dati, canale degli aggiornamenti, icona; ponte `natpfDesktop.edizione` (file `edizione.json` accanto a `registro.json`) per accendere un pacchetto senza ricostruire | `natpf-desktop/*` | aspetta le domande 1 e 2 | da fare |
-| B79.7 | Pagina del telefono e telecomando: titolo e scritta `NATPF` dall'edizione (il gioco la passa nel QR), testi inglesi | `site/tennis/racchetta.html`, `site/js/tennis/racchetta.js`, `lingua.js` | dopo il B78 (stessa cartella); prove del sito | da fare |
-| B79.8 | Arena generica vera: grafiche neutre al posto dei vuoti (cartelloni «Tennis Simulator», scritta sul campo), titoli dei brani, trailer generico | `site/assets/arena/` (file nuovi), `scripts/brand/` | aspetta la domanda 3 | da fare |
-| B79.9 | Opzioni dello staff nel generico: quali diventano Opzioni di chi gioca, quali restano al valore di base; chiavi salvate `natpf-tennis.*` → nome neutro (con migrazione) | vari | aspetta la domanda 4 | da fare |
+| B79.6 | Installer Windows generico: nome, `appId`, cartella dei dati, canale degli aggiornamenti, icona; ponte `natpfDesktop.edizione` (file `edizione.json` accanto a `registro.json`) per accendere un pacchetto senza ricostruire | `natpf-desktop/*` | prove del programma 64/64, installer costruito su Linux, `prova-linux` 98/98 | fatta il 23/11 (§10; senza il ponte `natpfDesktop.edizione`: non chiesto) |
+| B79.7 | Pagina del telefono e telecomando: titolo e scritta `NATPF` dall'edizione (il gioco la passa nel QR), testi inglesi | `site/tennis/racchetta.html`, `site/js/tennis/racchetta.js`, `lingua.js` | prove del sito e del gioco | fatta il 23/11 per la pagina del telefono (§10); il telecomando è dello stand e resta com'è |
+| B79.8 | Arena generica vera: grafiche neutre al posto dei vuoti (cartelloni «Tennis Simulator», scritta sul campo), titoli dei brani, trailer generico | `site/assets/arena/` (file nuovi), `scripts/brand/` | prove pure e nel browser, schermate guardate | fatta il 23/11 per l'arena (§10); titoli dei brani e trailer generico no |
+| B79.9 | Opzioni dello staff nel generico: quali diventano Opzioni di chi gioca, quali restano al valore di base; chiavi salvate `natpf-tennis.*` → nome neutro (con migrazione) | vari | prove pure e nel browser | fatta il 23/11: valori fissi (§10); le chiavi `natpf-tennis.*` non sono state rinominate |
 | B79.10 | App Android generica (nome, `applicationId`, chiave) | `natpf-android/` | solo se serve fuori dalla fiera | da decidere |
 
 ## 5. Rischi
@@ -240,3 +240,143 @@ Tappe B79.1–B79.5 fatte sul ramo `b79-separazione` (5 commit dopo `23e7660`). 
 
 **Non verificato**: programma Windows vero e installer (solo `prepara.mjs` e le 56 prove su Linux); i workflow su
 GitHub (modificati, mai eseguiti); telefono vero; pubblicazione su Cloudflare; app Android (non toccata); ledwall.
+
+## 10. Tappe B79.6–B79.9 (23/11/2026, ramo `b79-generico` da `natpf-simulator` @ `9afef54`)
+
+Risposte dell'utente alle domande del §7 (23/11): **1a** il programma dello stand resta fiera; **2a** installer nuovo
+«Tennis Simulator» con il suo canale; **3a** arena con il nome del gioco fatta nel codice; **4a** regolazioni dello
+staff a valori fissi, anche con le tarature della fiera salvate. Più, se c'era tempo, la pagina del telefono (B79.7).
+Non pubblicato, versione non cambiata, documenti vivi non toccati (le righe da aggiungere sono in fondo).
+
+### 10.1 Che cosa è stato fatto
+
+**B79.6 · due programmi Windows dallo stesso codice** (`natpf-desktop/src/prodotto.mjs`, tabella in
+`natpf-desktop/LEGGIMI.md`).
+
+- `fiera` (di base, quando non si dice niente): NATPF Simulator, `it.natpf.simulator`, dati in `%LOCALAPPDATA%\NATPF`,
+  regola del firewall «NATPF Simulator», `NATPF-Simulator-Setup-<versione>.exe`, canale `windows/`. **Sono i valori di
+  sempre**: il programma installato allo stand continua ad aggiornarsi dal suo canale e tiene i suoi dati.
+- `generico`: Tennis Simulator, `app.tennissimulator.desktop`, dati in `%LOCALAPPDATA%\TennisSimulator`, file salvati
+  in `Download\Tennis Simulator`, regola del firewall e chiave di disinstallazione «Tennis Simulator»,
+  `Tennis-Simulator-Setup-<versione>.exe`, canale `tennis-simulator/` sullo stesso bucket (`latest.json`,
+  `versioni.json`, copia con il nome fisso `Tennis-Simulator-Setup.exe`). Niente voci dello stand nei menu, niente
+  trailer dell'evento, niente indirizzo del registro. Accetta dal suo canale solo `Tennis-Simulator-Setup-….exe`.
+- Si sceglie con `NATPF_PRODOTTO=generico` in `scripts/prepara.mjs`, che scrive `natpfProdotto` in `app/package.json`;
+  di lì leggono `main.mjs` (nome, cartella dei dati, firewall, file salvati, aggiornamenti, testi delle finestre),
+  `costruisci.mjs` (`appId`, nome dell'eseguibile e dell'installer, grafica) e `build/installatore.nsi` (i nomi sono voci
+  `-D`; senza, quelli della fiera).
+- **`prepara.mjs` controlla l'edizione per ciascun prodotto**: fiera solo `torino-2026`, generico solo `generico`; con
+  l'edizione sbagliata si ferma, in tutti e due i versi. `NATPF_EDIZIONE` non cambia più l'edizione di un prodotto
+  (prima `NATPF_EDIZIONE=generico` avrebbe fatto un «NATPF Simulator» generico): se dice altro, ci si ferma.
+- Server dei telefoni (`tools/lan`): per il generico i certificati stanno nella sua cartella (`NATPF_DATA_DIR`, che
+  `storage.mjs` leggeva già) e la pagina del certificato dice «Tennis Simulator» (`NATPF_NOME_PROGRAMMA`). Per la
+  fiera le due variabili non si mettono: tutto come prima.
+- Workflow nuovo `.github/workflows/tennis-simulator-windows.yml`: gioco costruito **senza** `NATPF_EDIZIONE`,
+  programma con `NATPF_PRODOTTO=generico`, pubblicazione solo in `tennis-simulator/`. Stessi segreti
+  (`R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_ACCOUNT_ID`, `R2_BUCKET`) e stessa variabile
+  (`NATPF_AGGIORNAMENTI_URL`) del workflow della fiera: **niente di nuovo da impostare**. `natpf-windows.yml` non è
+  stato toccato. Le note di versione del generico sono «Versione <n>.» (`novita.txt` parla dello stand: non si usa).
+- Grafica dell'installer generico in `build/generico/` (2 bmp, 180 KB in tutto, fatti da
+  `scripts/grafica-generico.py`); l'icona è la stessa (una palla, nessun marchio).
+
+**B79.7 · pagina del telefono.** Il gioco generico aggiunge `ed=generico` all'indirizzo del QR (`phoneSearch` in
+`natpf_phone_racket.js`); con quello la pagina (`site/js/tennis/edizione-telefono.js`) cambia il titolo («Tennis
+Simulator · controller smartphone»), la scritta iniziale dell'anello («TENNIS») e il testo del certificato (con la
+traduzione inglese). Senza il parametro, cioè con tutti i QR della fiera e con l'app Android, la pagina è quella di
+sempre e gli indirizzi non cambiano di un carattere. Il telecomando è dello stand: nel generico non si raggiunge e non è
+stato toccato. Tolto il vecchio nome dal commento di `natpf-site-plugin.mjs`.
+
+**B79.8 · arena con il nome del gioco** (`natpf_arena_generica.js`). Ogni superficie che porta una grafica dell'evento
+(10 immagini, 46 oggetti: scritta sul campo, rete, muro, pannelli LED, anello LED, cubo, maxischermi, stendardi) viene
+rivestita con una tela disegnata nel codice: «TENNIS SIMULATOR», una palla da tennis, righe di campo. Stesse
+proporzioni del file sostituito, stesso materiale, stesso scorrimento delle fasce LED. Tele da 512×133 a 1024×290:
+nessun file nuovo, nessun logo di terzi. Se la tela non si può fare resta la via di prima (scritte nascoste, schermi
+blu). Schermate guardate: `img/generico-arena-fondo-1280x720.webp`, `-lato-`, `-cubo-`, `generico-campo-1280x720.webp`.
+
+**B79.9 · regolazioni dello staff = valori fissi.** `memoriaStand()` in `natpf_edition.js`: con lo stand spento chi
+legge una regolazione dello staff riceve una memoria vuota. Coperte: formato in fiera, chi batte, scambio caldo, lancio
+automatico, campo aperto, compagno, calibrazione, tastiera a schermo, direzione, assi del giroscopio, mira, blocco del
+tocco. Nel generico valgono i valori di base anche con le tarature della fiera salvate nel browser; le tarature **non
+si cancellano e non si sovrascrivono** (servono se sulla stessa copia si riaccende il pacchetto con `?edizione=`).
+Nel programma Windows generico il profilo del browser è comunque un altro (`TennisSimulator\programma`).
+
+### 10.2 Prove (numeri)
+
+| Prova | Esito |
+|---|---|
+| Gioco, `npm test` (in fiera per costruzione) | **2036/2036** (2028 + 8 nuove: `natpf-generico-b79.test.mjs` 7, `natpf-telefono-b79.test.mjs` 1) |
+| Sito e pagina del telefono, `node --test tools/test/*.test.mjs` | **347/347** (344 + 3: `b79-telefono.test.mjs`) |
+| Server LAN | **15/15** (13 + 2: `nome-programma.test.mjs`) |
+| Programma Windows, `npm test` | **64/64** (56 + 8: `prodotto.test.mjs`) |
+| Build fiera `NATPF_EDIZIONE=torino-2026 npm run build` | riuscita, `dist/edizione.json` = `{"edizione":"torino-2026","nome":"NATPF Simulator"}` |
+| Build generica `npm run build` | riuscita, `dist/edizione.json` = `{"edizione":"generico","nome":"Tennis Simulator"}` |
+| `prepara.mjs` | fiera con la build fiera: pronta; generico con la build generica: pronta (senza trailer, registro vuoto); i due incroci e `NATPF_EDIZIONE=generico`: si ferma con il motivo |
+| Installer costruiti davvero su Linux (`costruisci.mjs`: electron-builder + makensis) | `Tennis-Simulator-Setup-2026-11-23.1.exe` 129,2 MB (dentro: «Tennis Simulator.exe», gioco generico, nessun «NATPF» nelle risorse); `NATPF-Simulator-Setup-2026-11-23.1.exe` 131,4 MB (come sempre) |
+| Programma vero con Electron per Linux (`scripts/prova-linux.mjs`, 8 scenari) | fiera **101/101**; generico **98/98** (dati in `TennisSimulator`, aggiornamento finto dal canale `tennis-simulator/`, menu senza pannello, file salvati in `Download/Tennis Simulator`) |
+| Browser, `natpf-generico.mjs` | **40/40** (37 di prima con la D riscritta, più G e H) |
+| Browser in fiera: `natpf-menu.mjs`, `natpf-fiera-telefoni.mjs` | 75/75, 66/66 |
+
+Prove esistenti toccate (e perché):
+
+- `natpf-desktop/test/desktop-core.test.mjs`, tre righe che leggono il testo dei sorgenti: il nome dell'installer in
+  `costruisci.mjs` ora è `nomeInstaller(P, build)` e due messaggi dell'installer dicono `${NOME}` invece di «NATPF
+  Simulator» scritto fisso. Il valore per la fiera è lo stesso (lo controlla `prodotto.test.mjs`).
+- `tools/e2e/natpf-generico.mjs`, verifica D: prima voleva scritte nascoste e schermi senza grafica, ora (decisione 3)
+  vuole ogni superficie rivestita con la tela del gioco.
+- `natpf-desktop/scripts/prova-linux.mjs`: prova il prodotto che trova in `app/` (prima aveva i nomi della fiera
+  scritti fissi); corretto anche un controllo rimasto indietro dal B55 (`updates.rollback` non era nell'elenco atteso:
+  falliva già prima di questo lavoro, 100/101).
+
+### 10.3 Limiti (cose vere da sapere)
+
+- **I due programmi non si aprono insieme**: usano le stesse porte (8443 e 8081). Si installano tutti e due; il secondo
+  che si apre dice in italiano che la porta è occupata. Dare al generico porte sue è possibile ma tocca il QR e il
+  certificato: non fatto.
+- **Il primo push con queste modifiche fa partire il workflow nuovo**, che pubblica subito «Tennis Simulator» nel
+  canale `tennis-simulator/` del bucket pubblico (il canale è vuoto, quindi la versione corrente è «più nuova»). Se non
+  si vuole ancora pubblicare, prima dell'unione va tolto il blocco `push:` da `tennis-simulator-windows.yml` (resta
+  l'avvio a mano). L'avvio a mano di un workflow compare su GitHub solo se il file è anche nel ramo predefinito.
+- Lo stesso push fa partire anche `natpf-windows.yml` (cambia `natpf-desktop/**`): come sempre pubblica solo se la
+  versione è più nuova di quella sul bucket.
+- Pagina del telefono: per un istante, prima che il modulo parta, l'anello mostra ancora «NATPF» (il testo è scritto
+  nella pagina, che è una sola per tutte le copie). Evitarlo vuol dire cambiare `racchetta.html` anche per la fiera:
+  non fatto. Restano della fiera: telecomando, app Android, nome del file del certificato (`natpf-ca.crt`), file
+  `classifica-natpf-<giorno>.csv`.
+- Arena: le immagini dell'evento si scaricano ancora (arena.js le carica comunque) anche se non si vedono; la build
+  generica le porta ancora, con i loghi dei partner e le mascotte. Toglierle è il filtro già segnato al §9.
+- Regolazioni dello staff: i parametri dell'indirizzo (`?formato=`, `?cal=`, `?compagno=`…) valgono ancora nel
+  generico, per quella pagina: sono una scelta di chi scrive l'indirizzo, non una taratura salvata. Non coperti da
+  `memoriaStand` perché non sono voci del pannello: segnale del tempo, scia della palla, video del dritto, puntatore.
+- Non fatti: ponte `natpfDesktop.edizione` per accendere un pacchetto senza ricostruire (B79.6, non chiesto), titoli
+  dei due brani con «Torino», trailer generico, rinomina delle chiavi `natpf-tennis.*`, app Android generica (B79.10),
+  zip Cloudflare generico nella CI (lo zip della CI resta fiera; il generico per il web si fa a mano come al §2).
+
+### 10.4 NON verificato
+
+- **Windows vero**: installazione di «Tennis Simulator» accanto a «NATPF Simulator», collegamenti, regola del firewall,
+  UAC, SmartScreen, disinstallazione, aggiornamento con `/S /AGGIORNA` dal canale nuovo. Gli installer sono stati
+  costruiti e letti (risorse, nomi, contenuto), mai eseguiti: qui non c'è Windows.
+- **GitHub Actions**: `tennis-simulator-windows.yml` è stato solo letto come YAML e confrontato con quello della fiera
+  (prova `prodotto.test.mjs`); mai eseguito.
+- **Cloudflare R2**: nessun caricamento nel canale `tennis-simulator/`, nessun controllo dall'indirizzo pubblico.
+- Telefono vero con la pagina generica (solo Chromium a 390×844); programma generico con i telefoni in LAN; ledwall.
+- Lo zip Cloudflare non è stato rifatto (i pacchetti e la versione li rifà chi unisce il ramo).
+
+### 10.5 Che cosa deve fare a mano l'utente
+
+- Su R2: **niente** (la cartella `tennis-simulator/` nasce al primo caricamento; stesso bucket, stesso token).
+- Su GitHub: **niente da impostare** (stessi segreti e stessa variabile). Decidere solo se il workflow nuovo deve
+  pubblicare già al primo push (vedi §10.3).
+- Su un PC Windows: collaudo del nuovo installer accanto a quello della fiera (vedi §10.4).
+
+### 10.6 Righe proposte per i documenti vivi
+
+- `docs/TRACCIA_PASSI.md`: «[x] B79.6–B79.9 sul ramo `b79-generico`: programma Windows «Tennis Simulator» accanto a
+  NATPF Simulator (`NATPF_PRODOTTO=generico`, canale `tennis-simulator/`, workflow a parte), arena generica con il nome
+  del gioco, regolazioni dello staff a valori fissi, pagina del telefono senza NATPF. Da fare: collaudo su Windows,
+  prima esecuzione del workflow.»
+- `CLAUDE.md` (Comandi): `(cd natpf-desktop && NATPF_PRODOTTO=generico npm run costruisci)`; numeri delle prove: gioco
+  ~2036, sito ~347, LAN 15, programma Windows 64.
+- `docs/PROJECT_MEMORY.md`, sezione «Edizioni»: i due prodotti di `natpf-desktop/src/prodotto.mjs`; regola «il
+  prodotto fiera non cambia mai nome, cartella e canale»; `memoriaStand` per ogni regolazione nuova dello staff.
+- `docs/GUIDA_AGGIORNAMENTI_R2.md`: il secondo canale `tennis-simulator/` sullo stesso bucket.

@@ -88,7 +88,8 @@ test('installazione coerente con il programma: nome della regola, porte; un solo
   // portatile tolto (richiesta del 07/11/2026): un solo eseguibile
   assert.ok(!fs.existsSync(new URL('../build/portatile.nsi', import.meta.url)), 'build/portatile.nsi tolto');
   assert.ok(!/PORTABLE_EXECUTABLE_DIR|portatile\.nsi|Portatile-/.test(main + costruisci), 'niente portatile nel programma e nella costruzione');
-  assert.match(costruisci, /\[\['installatore\.nsi', `NATPF-Simulator-Setup-\$\{build\}\.exe`\]\]/);
+  // B79.6: il nome dell'installer viene dal prodotto (src/prodotto.mjs); per la fiera è quello di sempre (test/prodotto.test.mjs)
+  assert.match(costruisci, /\[\['installatore\.nsi', nomeInstaller\(P, build\)\]\]/);
 });
 
 test('installer: aggiorna sopra senza chiedere, /S /AGGIORNA dal gioco aspetta la chiusura e riapre il gioco', () => {
@@ -101,12 +102,12 @@ test('installer: aggiorna sopra senza chiedere, /S /AGGIORNA dal gioco aspetta l
   assert.match(setup, /Function SaltaCartella\s+\$\{If\} \$PRECEDENTE != ""\s+Abort/);
   // il programma si chiude da solo: attesa (30 × 500 ms) prima di chiuderlo, poi la chiusura di sempre (/SD IDOK)
   assert.match(setup, /\$\{AndIf\} \$AGGIORNA == 1[\s\S]*\$\{Do\}[\s\S]*Sleep 500[\s\S]*\$\{OrIf\} \$2 >= 30[\s\S]*\$\{Loop\}[\s\S]*taskkill/);
-  assert.match(setup, /MessageBox MB_OKCANCEL\|MB_ICONEXCLAMATION "NATPF Simulator è aperto[^\n]*\/SD IDOK/);
+  assert.match(setup, /MessageBox MB_OKCANCEL\|MB_ICONEXCLAMATION "\$\{NOME\} è aperto[^\n]*\/SD IDOK/);   // B79.6: il nome è del prodotto (di base «NATPF Simulator»)
   // alla fine riapre il gioco senza i permessi dell'installer (Esplora risorse), solo nell'aggiornamento dal gioco
   assert.match(setup, /Function \.onInstSuccess\s+\$\{If\} \$AGGIORNA == 1\s+Call Avvia/);
   assert.match(setup, /Function Avvia\s+Exec '"\$WINDIR\\explorer\.exe" "\$INSTDIR\\\$\{EXE\}"'/);
   // aggiornamento silenzioso non riuscito: messaggio visibile anche con /S (senza /SD) e gioco riaperto se c'è ancora
-  assert.match(setup, /Function \.onInstFailed\s+\$\{If\} \$AGGIORNA == 1\s+MessageBox MB_ICONSTOP "Aggiornamento di NATPF Simulator non riuscito[^\n]*\$EXEPATH"\s+\$\{If\} \$\{FileExists\} "\$INSTDIR\\\$\{EXE\}"\s+Call Avvia/);
+  assert.match(setup, /Function \.onInstFailed\s+\$\{If\} \$AGGIORNA == 1\s+MessageBox MB_ICONSTOP "Aggiornamento di \$\{NOME\} non riuscito[^\n]*\$EXEPATH"\s+\$\{If\} \$\{FileExists\} "\$INSTDIR\\\$\{EXE\}"\s+Call Avvia/);
   assert.ok(!/Function \.onInstFailed[^]*?MessageBox[^\n]*\/SD[^]*?FunctionEnd/.test(setup.slice(setup.indexOf('Function .onInstFailed'))), 'messaggio senza /SD');
   // file non scritti (con /S si salterebbero in silenzio): installazione fermata
   assert.match(setup, /ClearErrors\s+File \/r "\$\{SRC\}\/\*"\s+WriteUninstaller[^\n]*\s+\$\{If\} \$\{Errors\}\s+\$\{OrIfNot\} \$\{FileExists\} "\$INSTDIR\\\$\{EXE\}"\s+Abort/);

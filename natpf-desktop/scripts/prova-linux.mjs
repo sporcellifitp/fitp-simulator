@@ -35,6 +35,10 @@
 //   node scripts/prova-linux.mjs [--display=:91] [--dati=cartella] [--senza-xvfb] [--tieni-dati]
 //                                [--scenari=predefinito,ledwall-spento,finestra,gioco,domanda-monitor,aggiornamenti,solo-mouse,porta-occupata]
 //                                [--schermate=cartella]
+// B79.6: prova il prodotto che c'è in app/ (app/package.json, natpfProdotto): «NATPF Simulator» (fiera) o il generico
+// «Tennis Simulator» (NATPF_PRODOTTO=generico node scripts/prepara.mjs). Cartella dei dati, canale degli aggiornamenti,
+// nome dell'installer, cartella dei file salvati e testi sono quelli del prodotto; nel generico il pannello dello stand
+// non c'è: si controlla che il menu non lo offra, e i passi del pannello si saltano.
 // Usa le porte del programma (8443, 8081; dal B39 la pagina dell'avvio guidato ha una porta scelta dal sistema): devono essere libere. Dati (certificati, impostazioni, registro) in
 // --dati (predefinita: una cartella temporanea nuova), mai in quelli veri.
 import fs from 'node:fs';
@@ -47,6 +51,7 @@ import { spawn, execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { DESKTOP } from '../src/desktop-core.mjs';
+import { prodottoDaPacchetto, nomeInstaller } from '../src/prodotto.mjs';
 
 const HERE = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const REPO = path.resolve(HERE, '..');
@@ -81,7 +86,9 @@ for (const port of PORTS) if (!(await portFree(port))) fail(`La porta ${port} è
 const ownData = !args.dati;
 const DATI = path.resolve(args.dati || fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-prova-linux-')));
 fs.mkdirSync(DATI, { recursive: true });
-const NATPF = path.join(DATI, 'NATPF');
+const P = prodottoDaPacchetto((() => { try { return JSON.parse(fs.readFileSync(path.join(APP, 'package.json'), 'utf8')); } catch { return {}; } })());
+console.log(`prodotto in app/: ${P.id} («${P.nome}», dati ${P.dati}, canale ${P.canale}/)`);
+const NATPF = path.join(DATI, P.dati);
 const SETTINGS = path.join(NATPF, DESKTOP.settingsFile);
 const LOGFILE = path.join(NATPF, 'log/programma.log');
 const results = [];
@@ -248,7 +255,7 @@ async function predefinito(){
   // (versione 3 dal B27: anche displays, il monitor del gioco)
   // (versione 6 dal B39: anche commands e notices, il menu del tasto destro)
   check('window.natpfDesktop presente come da contratto', api && api.shell === 'electron' && api.version === 6 && ['isFullScreen', 'onFullScreenChange', 'setFullScreen', 'toggleFullScreen', 'updates', 'displays', 'registro', 'staffPanel', 'commands', 'notices'].every(k => api.keys.includes(k))
-    && JSON.stringify(api.updates) === JSON.stringify(['check', 'download', 'install', 'onChange', 'state']), api);
+    && JSON.stringify(api.updates) === JSON.stringify(['check', 'download', 'install', 'onChange', 'rollback', 'state']), api);   // (rollback: B55, «Torna alla versione di prima»)
   // aggiornamenti spenti: programma non installato (Linux) e nessun indirizzo
   const upd = await page('Promise.all([window.natpfDesktop.updates.state(), window.natpfDesktop.updates.check(), window.natpfDesktop.updates.install()])');
   check('aggiornamenti: stato off fuori dall\'installazione, senza indirizzo', upd?.[0]?.status === 'off' && upd[1].status === 'off' && upd[1].current && upd[2].ok === false, upd);
@@ -399,8 +406,13 @@ async function gioco(){
   check('displays.next() con un solo monitor: resta dov\'è', /^Monitor 1/.test(nx || ''), nx);
   const bad = await page(`window.natpfDesktop.displays.choose(999).then(() => 'accettato', e => 'rifiutato: ' + e.message)`);
   check('displays.choose() di un monitor che non c\'è: rifiutato', /^rifiutato/.test(bad), bad);
+  if (P.stand){
   const staff = await page(`(async () => { const ui = window.__natpfTennis.natpfUi; ui.kiosk.open(); await new Promise(r => setTimeout(r, 1500)); ui.kiosk.paint(); const b = document.querySelector('[data-staff="display"]'); const out = { shown: !b.classList.contains('hidden'), text: b.textContent.trim() }; ui.kiosk.close(); return out; })()`);
   check('pannello dello stand: «Schermo del gioco» con il monitor attuale', staff?.shown && /Schermo del gioco\s*Monitor 1 · 1920×1080/.test(staff.text), staff);
+  } else {
+    const st = await page(`(async () => { const ui = window.__natpfTennis.natpfUi; ui.kiosk.open(); await new Promise(r => setTimeout(r, 400)); return { aperto: !!ui.kiosk.isOpen, titolo: document.title }; })()`);
+    check('generico: il pannello dello stand non si apre e il gioco è «Tennis Simulator»', st && st.aperto === false && st.titolo === P.nome, st);
+  }
 }
 
 // --- domanda-monitor: due monitor finti per la domanda all'avvio (B27) ----------------------------------------------
@@ -433,15 +445,15 @@ async function domandaMonitor(){
 // Come il bucket R2: windows/latest.json e l'installer (Range). Il programma su Linux non è «installato»: con
 // NATPF_AGGIORNAMENTI_PROVA=1 gli aggiornamenti si attivano e install() registra soltanto (non avvia niente, non chiude).
 async function aggiornamenti(){
-  const NEW = '2099-01-01.1', FILE = `NATPF-Simulator-Setup-${NEW}.exe`;
+  const NEW = '2099-01-01.1', FILE = nomeInstaller(P, NEW);
   const body = crypto.randomBytes(2*1024*1024);
   const manifest = { build: NEW, version: '2099.101.1', file: FILE, size: body.length, sha256: crypto.createHash('sha256').update(body).digest('hex'), notes: 'Versione di prova', published: new Date().toISOString() };
   const seen = [];
   const srv = http.createServer((req, res) => {
     const p = new URL(req.url, 'http://x').pathname;
     seen.push({ path: p, range: req.headers.range || null, at: Date.now() });
-    if (p === '/windows/latest.json'){ res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(manifest)); return; }
-    if (p !== `/windows/${FILE}`){ res.writeHead(404); res.end(); return; }
+    if (p === `/${P.canale}/latest.json`){ res.writeHead(200, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(manifest)); return; }
+    if (p !== `/${P.canale}/${FILE}`){ res.writeHead(404); res.end(); return; }
     const m = /^bytes=(\d+)-$/.exec(req.headers.range || ''), from = m ? Number(m[1]) : 0;
     res.writeHead(m ? 206 : 200, { 'Content-Length': body.length - from, ...(m ? { 'Content-Range': `bytes ${from}-${body.length - 1}/${body.length}` } : {}) });
     // a pezzi da 64 KB ogni 25 ms (~0,8 s): l'avanzamento si vede
@@ -461,8 +473,8 @@ async function aggiornamenti(){
     check('aggiornamenti attivi con l\'indirizzo (stato idle o già controllato)', ['idle', 'checking', 'available'].includes(first?.status) && /^\d{4}-\d{2}-\d{2}\.\d+$/.test(first.current), first);
     await page('window.__agg = []; window.__aggOff = window.natpfDesktop.updates.onChange(s => window.__agg.push(s)); true');
     // controllo all'avvio (dopo qualche secondo) da solo, senza scaricare
-    const auto = await until(() => seen.some(x => x.path === '/windows/latest.json'), 20000, 250);
-    check('controllo automatico qualche secondo dopo l\'avvio', auto, { secondi: auto ? ((seen.find(x => x.path === '/windows/latest.json').at - started)/1000).toFixed(1) : null });
+    const auto = await until(() => seen.some(x => x.path === `/${P.canale}/latest.json`), 20000, 250);
+    check('controllo automatico qualche secondo dopo l\'avvio', auto, { secondi: auto ? ((seen.find(x => x.path === `/${P.canale}/latest.json`).at - started)/1000).toFixed(1) : null });
     const c = await page('window.natpfDesktop.updates.check()');
     check('check(): versione nuova disponibile, con note e dimensione', c?.status === 'available' && c.latest === NEW && c.size === body.length && c.notes === 'Versione di prova' && c.checkedAt > 0, c);
     await sleep(1500);
@@ -474,7 +486,7 @@ async function aggiornamenti(){
     check('onChange: available → downloading con l\'avanzamento → ready', events.includes('available') && prog.length >= 3 && prog.every((p, i) => !i || p >= prog[i - 1]) && events.at(-1).startsWith('ready'), events);
     const file = path.join(NATPF, 'aggiornamenti', FILE);
     const ok = fs.existsSync(file) && crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex') === manifest.sha256;
-    check('installer scaricato in NATPF/aggiornamenti con lo sha256 giusto', ok, file);
+    check(`installer scaricato in ${P.dati}/aggiornamenti con lo sha256 giusto`, ok, file);
     const inst = await page('window.natpfDesktop.updates.install()');
     const after = await page('window.natpfDesktop.updates.state()');
     const log = newLog();
@@ -563,14 +575,15 @@ async function soloMouse(){
   if (shotMenu0) console.log(`       schermata: ${shotMenu0}`);
   const items = await menuItems(main);
   const top = (items || []).map(i => (i.type === 'separator' ? '—' : i.label));
-  check('voci del menu del tasto destro', JSON.stringify(top) === JSON.stringify(['Pannello dello stand', 'Diagnostica', '—', 'Calibra lo schermo…', 'Azzera la calibrazione dello schermo', '—', 'Schermo intero', 'Schermo del gioco', '—', 'Ricarica il gioco', 'Rete per i telefoni', 'Programma', '—', 'Riavvia il programma', 'Esci']), top);
+  check('voci del menu del tasto destro', JSON.stringify(top) === JSON.stringify([...(P.stand ? ['Pannello dello stand'] : []), 'Diagnostica', '—', 'Calibra lo schermo…', 'Azzera la calibrazione dello schermo', '—', 'Schermo intero', 'Schermo del gioco', '—', 'Ricarica il gioco', 'Rete per i telefoni', 'Programma', '—', 'Riavvia il programma', 'Esci']), top);
   const sub = l => (items || []).find(i => i.label === l)?.sub?.map(i => i.label) || [];
-  check('sottomenu: schermo, rete, programma, conferme di riavvia ed esci', /^Monitor 1 · 1920×1080/.test(sub('Schermo del gioco')[0] || '') && sub('Rete per i telefoni').length === 2 && sub('Programma').includes('Cartella dei file salvati (Download › NATPF)')
-    && JSON.stringify(sub('Esci')) === '["Sì, chiudi NATPF Simulator"]' && JSON.stringify(sub('Riavvia il programma')) === '["Sì, riavvia adesso"]', { schermo: sub('Schermo del gioco'), programma: sub('Programma'), esci: sub('Esci') });
+  check('sottomenu: schermo, rete, programma, conferme di riavvia ed esci', /^Monitor 1 · 1920×1080/.test(sub('Schermo del gioco')[0] || '') && sub('Rete per i telefoni').length === 2 && sub('Programma').includes(`Cartella dei file salvati (Download › ${P.scaricati})`)
+    && JSON.stringify(sub('Esci')) === JSON.stringify([`Sì, chiudi ${P.nome}`]) && JSON.stringify(sub('Riavvia il programma')) === '["Sì, riavvia adesso"]', { schermo: sub('Schermo del gioco'), programma: sub('Programma'), esci: sub('Esci') });
   check('«Schermo intero» spuntato', (items || []).find(i => i.label === 'Schermo intero')?.checked === true);
   // (ogni tasto destro dopo deve aprire un menu nuovo: rc() lo conta)
   let rcFail = 0; const rc = async () => { const m = await rightClick(main); if (m !== 'tasto destro vero') rcFail++; return m; };
-  // 3. Pannello dello stand
+  // 3. Pannello dello stand (solo nel programma della fiera: nel generico la voce non c'è)
+  if (P.stand){
   await menuClick(main, 'Pannello dello stand');
   check('«Pannello dello stand» apre il pannello', await until(() => page('__natpfTennis.natpfUi.kiosk.isOpen'), 4000));
   // 4. Diagnostica con il pannello aperto: il pannello si chiude, alla chiusura della diagnostica torna
@@ -580,6 +593,7 @@ async function soloMouse(){
   const back = await page('(() => { const u = __natpfTennis.natpfUi; u.diag.close(); return u.kiosk.isOpen; })()');
   check('chiusa la diagnostica, si torna al pannello dello stand', back === true, back);
   await page('__natpfTennis.natpfUi.kiosk.close(); true');
+  }
   // 5. Calibra lo schermo… e Azzera la calibrazione
   await page(`localStorage.setItem('natpf-tennis.screen.cal', JSON.stringify({ v: 1, preset: '2x2', margins: { t: 0, r: 20, b: 0, l: 0 } })); __natpfTennis.natpfUi.screen.save({ preset: '2x2', margins: { t: 0, r: 20, b: 0, l: 0 } }); true`);
   await rc(); await menuClick(main, 'Calibra lo schermo…');
@@ -612,13 +626,13 @@ async function soloMouse(){
   const DL = path.join(DATI, 'Scaricati');
   await main(({ app }, d) => { app.setPath('downloads', d); return true; }, DL);
   await page('__natpfTennis.natpfUi.events.exportCsv(); true');
-  const first = await until(() => { try { const f = fs.readdirSync(path.join(DL, 'NATPF')).filter(n => n.endsWith('.csv')); return f.length >= 1 && f; } catch { return null; } }, 8000);
+  const first = await until(() => { try { const f = fs.readdirSync(path.join(DL, P.scaricati)).filter(n => n.endsWith('.csv')); return f.length >= 1 && f; } catch { return null; } }, 8000);
   await sleep(500);
   await page('__natpfTennis.natpfUi.events.exportCsv(); true');
-  const both = await until(() => { try { const f = fs.readdirSync(path.join(DL, 'NATPF')).filter(n => n.endsWith('.csv')).sort(); return f.length >= 2 && f; } catch { return null; } }, 8000);
-  const csv = first ? fs.readFileSync(path.join(DL, 'NATPF', first[0]), 'utf8') : '';
-  check('«Scarica CSV»: file salvato in Download/NATPF senza finestra, poi «(2)» senza sovrascrivere', !!both && /^classifica-natpf-\d{4}-\d{2}-\d{2}\.csv$/.test(first[0]) && both.some(n => / \(2\)\.csv$/.test(n)) && csv.length > 10, { file: both, inizio: csv.slice(0, 60) });
-  const toastDl = await until(() => page(`(() => { const t = document.getElementById('natpf-toast'); return !t.classList.contains('hidden') && /Salvato in Download › NATPF: classifica-natpf/.test(t.textContent) && t.textContent; })()`), 4000);
+  const both = await until(() => { try { const f = fs.readdirSync(path.join(DL, P.scaricati)).filter(n => n.endsWith('.csv')).sort(); return f.length >= 2 && f; } catch { return null; } }, 8000);
+  const csv = first ? fs.readFileSync(path.join(DL, P.scaricati, first[0]), 'utf8') : '';
+  check(`«Scarica CSV»: file salvato in Download/${P.scaricati} senza finestra, poi «(2)» senza sovrascrivere`, !!both && /^classifica-natpf-\d{4}-\d{2}-\d{2}\.csv$/.test(first[0]) && both.some(n => / \(2\)\.csv$/.test(n)) && csv.length > 10, { file: both, inizio: csv.slice(0, 60) });
+  const toastDl = await until(() => page(`(() => { const t = document.getElementById('natpf-toast'); return !t.classList.contains('hidden') && /Salvato in Download › ${P.scaricati}: classifica-natpf/.test(t.textContent) && t.textContent; })()`), 4000);
   check('… e l\'avviso nel gioco dice dove', !!toastDl, toastDl);
   // 9. gioco bloccato (B39 n. 8; evento della finestra simulato): finestra «Il gioco non risponde», chiusa da sola quando
   // il gioco torna a rispondere; senza risposta il gioco si ricarica da solo
@@ -656,9 +670,9 @@ async function soloMouse(){
   check('ogni tasto destro dopo il primo ha aperto un menu vero', rcFail === 0, { mancati: rcFail });
   await rc();
   const pid = app.process().pid;
-  await menuClick(main, 'Esci', 'Sì, chiudi NATPF Simulator');
+  await menuClick(main, 'Esci', `Sì, chiudi ${P.nome}`);
   const gone = await until(() => { try { process.kill(pid, 0); return false; } catch { return true; } }, 10000, 200);
-  check('«Esci» → «Sì, chiudi NATPF Simulator»: il programma si chiude, schermo intero ancora salvato', gone && readSaved().fullscreen === true && /uscita \(comando\)/.test(readLog()), { chiuso: gone, salvato: readSaved().fullscreen });
+  check(`«Esci» → «Sì, chiudi ${P.nome}»: il programma si chiude, schermo intero ancora salvato`, gone && readSaved().fullscreen === true && /uscita \(comando\)/.test(readLog()), { chiuso: gone, salvato: readSaved().fullscreen });
 }
 
 // --- porta-occupata (B39 n. 5): 8443 tenuta da un altro programma --------------------------------------------------
@@ -669,7 +683,7 @@ async function portaOccupata(){
   const free = () => new Promise(r => { if (!open) return r(); open = false; blocker.close(() => r()); });
   // dati nuovi: il certificato si crea da capo (qualche secondo), così la finestra si registra prima che compaia
   const local = fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-porta-'));
-  const logFile = path.join(local, 'NATPF/log/programma.log'), readLocal = () => { try { return fs.readFileSync(logFile, 'utf8'); } catch { return ''; } };
+  const logFile = path.join(local, P.dati, 'log/programma.log'), readLocal = () => { try { return fs.readFileSync(logFile, 'utf8'); } catch { return ''; } };
   try {
     app = await electron.launch({ executablePath: ELECTRON, args: ['--no-sandbox', APP], timeout: 60000,
       env: { ...process.env, DISPLAY, LOCALAPPDATA: local, ELECTRON_ENABLE_LOGGING: '', NATPF_AGGIORNAMENTI_BASE: '', NATPF_AGGIORNAMENTI_PROVA: '' } });

@@ -29,6 +29,7 @@
 // Misure: dall'area del gioco (viewport() di natpf_screen.js, che può essere un'area di ledwall) in px; nel foglio di stile
 // i valori di riserva in cqh/cqw.
 import { viewport } from './natpf_screen.js';
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 export const OSK = Object.freeze({
   key: 'natpf-tennis.tastiera',
@@ -51,8 +52,8 @@ export function oskToast(m){
     : 'Tastiera a schermo: Automatica. Compare cliccando un campo con il mouse, sparisce se si usa una tastiera vera';
   return `${t}; resta salvata`;
 }
-export function readOskMode(storage = globalThis.localStorage){ try { return oskMode(storage?.getItem?.(OSK.key)); } catch { return 'auto'; } }
-export function writeOskMode(m, storage = globalThis.localStorage){ const v = oskMode(m); try { storage?.setItem?.(OSK.key, v); } catch {} return v; }
+export function readOskMode(storage = globalThis.localStorage){ try { return oskMode(memoriaStand(storage)?.getItem?.(OSK.key)); } catch { return 'auto'; } }
+export function writeOskMode(m, storage = globalThis.localStorage){ const v = oskMode(m); try { memoriaStand(storage)?.setItem?.(OSK.key, v); } catch {} return v; }
 
 // Si apre? mode: opzione dello stand; via: 'pointer' (mouse, tocco, penna sul campo) | 'focus' (fuoco dato in altro modo:
 // Tab, codice, telecomando); physicalAt/now: ms dell'ultimo tasto vero e di adesso (Automatica: chi ha appena usato una

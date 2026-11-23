@@ -12,6 +12,7 @@
 // al Player 2 con ogni snapshot; il computer del P2 non assegna punti (game_engine._awardPoint) e quindi non può
 // desincronizzarsi, qualunque cosa abbia salvato lui.
 // Funzioni pure (le provano i test): le usa game_engine.js (_awardPoint, startNewMatch, _setupPointServe).
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 export const FAIR_KEY = 'natpf-tennis.formatoFiera';
 // valori dell'indirizzo (?formato=…) che accendono o spengono l'opzione per quella pagina
@@ -32,11 +33,11 @@ export const nextFairMode = m => FAIR_MODES[(Math.max(0, FAIR_MODES.indexOf(m)) 
 export function readFairMode({ search = globalThis.location?.search || '', storage = globalThis.localStorage } = {}){
   const forced = fairFromUrl(search);
   if (forced !== null) return forced ? 'si' : 'no';
-  try { return fairModeOf(storage?.getItem(FAIR_KEY)); } catch { return FAIR_DEFAULT; }
+  try { return fairModeOf(memoriaStand(storage)?.getItem(FAIR_KEY)); } catch { return FAIR_DEFAULT; }
 }
 export function writeFairMode(mode, { storage = globalThis.localStorage } = {}){
   const m = FAIR_MODES.includes(mode) ? mode : FAIR_DEFAULT;
-  try { storage?.setItem(FAIR_KEY, m === 'si' ? '1' : m); } catch {}
+  try { memoriaStand(storage)?.setItem(FAIR_KEY, m === 'si' ? '1' : m); } catch {}
   return m;
 }
 

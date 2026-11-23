@@ -118,6 +118,38 @@ Bucket degli aggiornamenti (Cloudflare R2), passi per l'utente: `docs/GUIDA_AGGI
   dello stesso utente potrebbe sostituire il file nella cartella dell'utente (rimedio: installer o manifesto firmati).
   http/https di Node non usano proxy e certificati di Windows (reti che ispezionano HTTPS: controllo in errore).
 
+## Due programmi dallo stesso codice (B79.6, 23/11/2026)
+
+`src/prodotto.mjs` descrive i due prodotti; `scripts/prepara.mjs` sceglie con `NATPF_PRODOTTO` (di base `fiera`) e
+scrive la scelta in `app/package.json` (`natpfProdotto`), da cui la leggono il programma e `costruisci.mjs`.
+
+| | `fiera` (di base) | `generico` |
+|---|---|---|
+| Nome ed eseguibile | NATPF Simulator | Tennis Simulator |
+| Edizione del gioco che deve esserci in `natpf-tennis/dist` | `torino-2026` | `generico` |
+| `appId` | `it.natpf.simulator` | `app.tennissimulator.desktop` |
+| Dati (`%LOCALAPPDATA%\…`) | `NATPF` | `TennisSimulator` |
+| File salvati (`Download\…`) | `NATPF` | `Tennis Simulator` |
+| Regola del firewall, chiave di disinstallazione, cartella in Programmi | `NATPF Simulator` | `Tennis Simulator` |
+| Installer | `NATPF-Simulator-Setup-<versione>.exe` | `Tennis-Simulator-Setup-<versione>.exe` |
+| Canale degli aggiornamenti sul bucket | `windows/` | `tennis-simulator/` |
+| Voci dello stand nei menu, trailer dell'evento, registro dello stand | sì | no |
+| Workflow | `natpf-windows.yml` | `tennis-simulator-windows.yml` |
+
+Il programma della fiera è quello di sempre: niente di suo è cambiato. I due si installano sullo stesso PC senza
+toccarsi (cartelle, dati, firewall e aggiornamenti separati); usano le stesse porte (8443 e 8081), quindi **non si
+aprono insieme**: il secondo dice che la porta è occupata. `prepara.mjs` si ferma se la build del gioco non è
+l'edizione del prodotto. Il generico accetta dal suo canale solo `Tennis-Simulator-Setup-….exe`.
+
+```sh
+# generico
+(cd natpf-tennis && npm run build)                                  # senza NATPF_EDIZIONE
+(cd natpf-desktop && NATPF_PRODOTTO=generico npm run costruisci)    # dist/Tennis-Simulator-Setup-<versione>.exe
+(cd natpf-desktop && node scripts/prova-linux.mjs)                  # prova il prodotto che c'è in app/
+```
+
+Grafica dell'installer generico: `build/generico/*.bmp` (rifatta da `scripts/grafica-generico.py`); l'icona è la stessa.
+
 ## Costruire (da Linux o da Windows; non serve wine)
 
 ```sh

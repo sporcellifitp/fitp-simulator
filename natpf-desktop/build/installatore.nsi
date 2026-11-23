@@ -22,11 +22,19 @@ SetCompressorDictSize 64
 !include "WinVer.nsh"
 !include "${ELENCO}"
 
+; B79.6: due prodotti dallo stesso file (natpf-desktop/src/prodotto.mjs). costruisci.mjs passa NOME, EXE, DISINST, REGOLA,
+; DATI (cartella in %LOCALAPPDATA%) e, per il programma senza stand, SENZA_STAND. Senza queste voci valgono i nomi di
+; sempre, quelli di «NATPF Simulator» (la fiera): chiave di disinstallazione, regola del firewall e cartella non cambiano.
+; Il generico «Tennis Simulator» ha i suoi: i due programmi si installano sullo stesso PC senza toccarsi.
+; (le cinque voci si passano insieme: se manca NOME valgono tutte quelle della fiera)
+!ifndef NOME
 !define NOME "NATPF Simulator"
 !define EXE "NATPF Simulator.exe"
 !define DISINST "Disinstalla NATPF Simulator.exe"
-!define CHIAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\NATPF Simulator"
 !define REGOLA "NATPF Simulator"
+!define DATI "NATPF"
+!endif
+!define CHIAVE "Software\Microsoft\Windows\CurrentVersion\Uninstall\${NOME}"
 
 Name "${NOME}"
 Caption "Installazione di ${NOME} ${BUILD}"
@@ -47,16 +55,21 @@ BrandingText "${NOME} ${BUILD}"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
-!define MUI_WELCOMEPAGE_TEXT "Versione ${BUILD}.$\r$\n$\r$\nSe NATPF Simulator è già installato viene aggiornato: impostazioni e certificati restano.$\r$\n$\r$\nVerranno creati i collegamenti nel menu Start e sul desktop e una regola del firewall di Windows che apre il gioco ai telefoni della rete locale (solo dispositivi della stessa rete).$\r$\n$\r$\nSe NATPF Simulator è aperto, verrà chiuso.$\r$\n$\r$\nFai clic su Avanti per continuare."
+!define MUI_WELCOMEPAGE_TEXT "Versione ${BUILD}.$\r$\n$\r$\nSe ${NOME} è già installato viene aggiornato: impostazioni e certificati restano.$\r$\n$\r$\nVerranno creati i collegamenti nel menu Start e sul desktop e una regola del firewall di Windows che apre il gioco ai telefoni della rete locale (solo dispositivi della stessa rete).$\r$\n$\r$\nSe ${NOME} è aperto, verrà chiuso.$\r$\n$\r$\nFai clic su Avanti per continuare."
 !insertmacro MUI_PAGE_WELCOME
 ; aggiornamento: la cartella è quella dell'installazione precedente, non si chiede
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SaltaCartella
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "${NOME} è installato"
-!define MUI_FINISHPAGE_TEXT "Avvialo dal collegamento sul desktop o dal menu Start.$\r$\n$\r$\nIl gioco si apre a schermo intero sul monitor più grande (il ledwall, se collegato come monitor esteso). Con il solo mouse: tasto destro sul gioco per i comandi del programma (pannello dello stand, schermo, rete, ricarica, esci). Con una tastiera: F9 pannello, F11 schermo intero, Ctrl+Maiusc+M monitor successivo.$\r$\n$\r$\nCertificati e impostazioni: %LOCALAPPDATA%\NATPF (restano anche se disinstalli)."
+!ifdef SENZA_STAND
+!define FINE_COMANDI "Il gioco si apre a schermo intero sul monitor più grande. Tasto destro sul gioco per i comandi del programma (schermo, rete per i telefoni, ricarica, esci). Con una tastiera: F11 schermo intero, Ctrl+Maiusc+M monitor successivo."
+!else
+!define FINE_COMANDI "Il gioco si apre a schermo intero sul monitor più grande (il ledwall, se collegato come monitor esteso). Con il solo mouse: tasto destro sul gioco per i comandi del programma (pannello dello stand, schermo, rete, ricarica, esci). Con una tastiera: F9 pannello, F11 schermo intero, Ctrl+Maiusc+M monitor successivo."
+!endif
+!define MUI_FINISHPAGE_TEXT "Avvialo dal collegamento sul desktop o dal menu Start.$\r$\n$\r$\n${FINE_COMANDI}$\r$\n$\r$\nCertificati e impostazioni: %LOCALAPPDATA%\${DATI} (restano anche se disinstalli)."
 !define MUI_FINISHPAGE_RUN
-!define MUI_FINISHPAGE_RUN_TEXT "Avvia NATPF Simulator"
+!define MUI_FINISHPAGE_RUN_TEXT "Avvia ${NOME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION Avvia
 !insertmacro MUI_PAGE_FINISH
 
@@ -78,7 +91,7 @@ VIAddVersionKey /LANG=${LANG_ITALIAN} "LegalCopyright" "${NOME}"
 Var AGGIORNA
 Var PRECEDENTE
 
-; NATPF Simulator aperto (i file sarebbero bloccati): si chiude, chiedendo prima. Nell'aggiornamento dal gioco il
+; Programma aperto (i file sarebbero bloccati): si chiude, chiedendo prima. Nell'aggiornamento dal gioco il
 ; programma si sta chiudendo da solo: si aspetta fino a 15 secondi prima di chiuderlo
 !macro ChiudiProgramma
   nsExec::ExecToStack 'cmd.exe /c tasklist /FI "IMAGENAME eq ${EXE}" /NH | find /I "${EXE}"'
@@ -86,7 +99,7 @@ Var PRECEDENTE
   Pop $1
   ${If} $0 == 0
   ${AndIf} $AGGIORNA == 1
-    DetailPrint "Attesa della chiusura di NATPF Simulator"
+    DetailPrint "Attesa della chiusura di ${NOME}"
     StrCpy $2 0
     ${Do}
       Sleep 500
@@ -101,9 +114,9 @@ Var PRECEDENTE
     ${Loop}
   ${EndIf}
   ${If} $0 == 0
-    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "NATPF Simulator è aperto: per continuare verrà chiuso." /SD IDOK IDOK +2
-    Abort "Annullato: NATPF Simulator è ancora aperto."
-    DetailPrint "Chiusura di NATPF Simulator"
+    MessageBox MB_OKCANCEL|MB_ICONEXCLAMATION "${NOME} è aperto: per continuare verrà chiuso." /SD IDOK IDOK +2
+    Abort "Annullato: ${NOME} è ancora aperto."
+    DetailPrint "Chiusura di ${NOME}"
     nsExec::Exec 'taskkill /F /T /IM "${EXE}"'
     Pop $0
     Sleep 2000
@@ -112,11 +125,11 @@ Var PRECEDENTE
 
 Function .onInit
   ${IfNot} ${RunningX64}
-    MessageBox MB_ICONSTOP "NATPF Simulator richiede Windows 10 o 11 a 64 bit." /SD IDOK
+    MessageBox MB_ICONSTOP "${NOME} richiede Windows 10 o 11 a 64 bit." /SD IDOK
     Abort
   ${EndIf}
   ${IfNot} ${AtLeastBuild} 10240
-    MessageBox MB_ICONSTOP "NATPF Simulator richiede Windows 10 o 11 a 64 bit." /SD IDOK
+    MessageBox MB_ICONSTOP "${NOME} richiede Windows 10 o 11 a 64 bit." /SD IDOK
     Abort
   ${EndIf}
   ; /AGGIORNA: aggiornamento avviato dal gioco (con /S), alla fine si riapre il gioco
@@ -156,7 +169,7 @@ FunctionEnd
 ; (errore prima di toglierlo) si riapre
 Function .onInstFailed
   ${If} $AGGIORNA == 1
-    MessageBox MB_ICONSTOP "Aggiornamento di NATPF Simulator non riuscito (spazio sul disco o file bloccati?).$\r$\n$\r$\nImpostazioni e certificati sono conservati. Per riprovare apri a mano l'installer scaricato:$\r$\n$EXEPATH"
+    MessageBox MB_ICONSTOP "Aggiornamento di ${NOME} non riuscito (spazio sul disco o file bloccati?).$\r$\n$\r$\nImpostazioni e certificati sono conservati. Per riprovare apri a mano l'installer scaricato:$\r$\n$EXEPATH"
     ${If} ${FileExists} "$INSTDIR\${EXE}"
       Call Avvia
     ${EndIf}
@@ -168,7 +181,7 @@ Function Avvia
   Exec '"$WINDIR\explorer.exe" "$INSTDIR\${EXE}"'
 FunctionEnd
 
-Section "NATPF Simulator"
+Section "${NOME}"
   SectionIn RO
   SetRegView 64
   SetShellVarContext all

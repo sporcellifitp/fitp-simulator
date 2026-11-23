@@ -18,16 +18,17 @@
 // toccano (è dello stand). Vale subito: i telefoni collegati la ricevono (natpf_phone_racket.update) e quelli che cambiano
 // ordine rifanno la calibrazione; nel registro la riga «partita» la scrive sempre (stand.assi, tel.assi:
 // registro_registratore.js, formato 6).
+import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 export const AXES_MODES = Object.freeze(['oggi', 'corretti']);
 export const AXES_DEFAULT = 'corretti';
 export const AXES_KEY = 'natpf-tennis.assiGiroscopio';
 export const axesModeFrom = v => (AXES_MODES.includes(v) ? v : AXES_DEFAULT);
 export function readAxesMode({ storage = globalThis.localStorage } = {}){
-  try { return axesModeFrom(storage?.getItem(AXES_KEY)); } catch { return AXES_DEFAULT; }
+  try { return axesModeFrom(memoriaStand(storage)?.getItem(AXES_KEY)); } catch { return AXES_DEFAULT; }
 }
 export function writeAxesMode(mode, { storage = globalThis.localStorage } = {}){
   const v = axesModeFrom(mode);
-  try { storage?.setItem(AXES_KEY, v); } catch {}
+  try { memoriaStand(storage)?.setItem(AXES_KEY, v); } catch {}
   return v;
 }
 export const nextAxesMode = mode => (axesModeFrom(mode) === 'corretti' ? 'oggi' : 'corretti');
