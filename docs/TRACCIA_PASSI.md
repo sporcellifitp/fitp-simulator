@@ -332,3 +332,6 @@ necessariamente pulire i dati dell'app, quindi vorrei semplicemente una shortcut
   blocchi, decine di richieste). Corretto nel Worker (`natpf-tennis/cloudflare/registro-worker.js`): i blocchi del pezzo
   letti insieme e scritta «Scarico … N di M blocchi». Prove: gioco 2020/2020, sito 350/350. Il Worker non è nei pacchetti
   (stessa versione 2026-11-22.1): **va ricaricato dall'utente** (file riconsegnato). Non provato su Cloudflare.
+- 23/11 · Utente: «continua a non scaricarli da mobile». Causa probabile: sul telefono il salvataggio fatto partire dalla
+  pagina dopo l'attesa non è più un tocco dell'utente e il browser lo blocca. Worker: a scarico finito resta il pulsante
+  «Tocca qui per salvare …». Non provato su un telefono vero né su Cloudflare; Worker da ricaricare (file riconsegnato).
