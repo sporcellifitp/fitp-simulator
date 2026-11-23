@@ -23,6 +23,7 @@ import { createSampleStats, createLockStats, createAppReader } from './phone-sta
 import { nativeBridge, createNativeMotion, NATIVI } from './sensori-nativi.js';
 import { parseStandPairing, createStandStore, standHello, standWelcome, standAnswer, standDenyText, newStandNonce, slotLabel } from './stand-pairing.js';
 // B72: lingua della pagina scelta qui (IT | EN), mandata al gioco e rimandata dal gioco (lingua.js)
+import { applicaEdizioneTelefono, testiTelefono } from './edizione-telefono.js';
 import { readLang, writeLang, phoneText, translateDom, langTap, langOnCfg, langMsg, isLang, LANG_CONFIRM } from './lingua.js';
 
 const $ = s => document.querySelector(s);
@@ -45,6 +46,8 @@ const L = s => phoneText(s, lang);
 const standStore = createStandStore((() => { try { return localStorage; } catch (e){ return null; } })());
 let stand = standStore.load();
 const standQr = parseStandPairing(location.hash);
+// B79.7: nel gioco generico (ed=generico nell'indirizzo del QR) titolo e scritta dell'anello senza il nome dell'evento
+applicaEdizioneTelefono();
 // i dati del QR: si leggono e si tolgono subito dalla barra degli indirizzi (restano solo in questa scheda)
 let pair = parsePairing(location.hash);
 if (standQr){ pair = { session: standQr.pair, token: standQr.token, standPair: true }; ss.del('pair'); ss.del('resume'); ss.del('gate'); history.replaceState(null, '', location.pathname + location.search); }
@@ -749,7 +752,7 @@ function noMotion(why){
   sensor = why; sendState(); paint();
   ui({ denied: 'Sensori negati', insecure: 'Serve https', nomotion: 'Sensori non disponibili' }[why], {
     denied: 'Su iPhone ricarica la pagina e tocca «Consenti»; su Android tocca il lucchetto accanto all\'indirizzo e consenti i sensori. Oppure «Gioca con i tocchi».',
-    insecure: 'I sensori vogliono una pagina https. In LAN serve il certificato NATPF sul telefono.',
+    insecure: testiTelefono(location.search).certificato,   // B79.7: «certificato NATPF» nella fiera, «del gioco» nel generico
     nomotion: 'Questo browser non dà i sensori. Usa Chrome (Android) o Safari (iPhone) e inquadra di nuovo il QR.',
   }[why], 'miss');
 }
