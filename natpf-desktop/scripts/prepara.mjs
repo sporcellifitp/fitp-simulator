@@ -20,6 +20,13 @@ const fail = m => { console.error(m); process.exit(1); };
 const build = readBuild(fs.readFileSync(path.join(REPO, 'site/js/tennis/version.js'), 'utf8'));
 if (!build) fail('Versione non trovata in site/js/tennis/version.js');
 if (!fs.existsSync(path.join(REPO, 'natpf-tennis/dist/index.html'))) fail('Manca natpf-tennis/dist: esegui «npm run build» in natpf-tennis.');
+// B79: edizione della build del gioco (natpf-tennis/dist/edizione.json, scritto da scripts/edizione-plugin.mjs). Questo
+// programma è «NATPF Simulator», quello della fiera, e si aggiorna da solo dal suo canale: si impacchetta solo la build
+// con il pacchetto atteso (di base torino-2026; NATPF_EDIZIONE lo cambia, a ragion veduta). Una build generica («npm run
+// build» senza variabili) qui si ferma: l'installer generico sarà un prodotto a parte (docs/b79/piano-separazione.md)
+const EDIZIONE = process.env.NATPF_EDIZIONE || 'torino-2026';
+const costruita = (() => { try { return JSON.parse(fs.readFileSync(path.join(REPO, 'natpf-tennis/dist/edizione.json'), 'utf8')).edizione; } catch { return null; } })();
+if (costruita !== EDIZIONE) fail(`natpf-tennis/dist è l'edizione «${costruita || 'sconosciuta'}», serve «${EDIZIONE}»: in natpf-tennis esegui «NATPF_EDIZIONE=${EDIZIONE} npm run build».`);
 if (!fs.existsSync(path.join(REPO, 'tools/lan/node_modules/ws'))) fail('Mancano le dipendenze di tools/lan: «npm ci» in tools/lan.');
 
 // pacchetto LAN in una cartella temporanea, poi solo gioco, pagine del telefono e server
