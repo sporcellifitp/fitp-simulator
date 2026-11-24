@@ -417,9 +417,10 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
       fermi.scatola(.16, .07, 2*G.mezzoZ + .24, C.cima, s*(G.x - .06), G.y0 + .385, 0);
       fermi.scatola(.1, 1.05, 2*G.mezzoZ + .2, TR.ringhiera, s*(fondo + .05), alta + .52, 0);
       fermi.scatola(.14, .07, 2*G.mezzoZ + .24, C.cima, s*(fondo + .05), alta + 1.08, 0);
-      // dietro la tribuna: cartelloni con il nome (si vedono dal fondo opposto, sopra le teste)
+      // dietro la tribuna: cartelloni con il nome (si vedono dal fondo opposto, sopra le teste; un tema con la tettoia
+      // sulla tribuna li toglie: cartelliDietro false)
       const pan = GRAFICHE_GENERICHE['pannello-led.png'];
-      for (const zz of [-12.5, 0, 12.5]){ const w = 5.2, h = w*pan.h/pan.w; cartelli.pannello(w, h, s*(fondo + 1.2), alta + 2.6, zz, s > 0 ? -Math.PI/2 : Math.PI/2); fermi.scatola(.1, h + .16, w + .16, C.cima, s*(fondo + 1.27), alta + 2.6, zz); for (const e of [-1, 1]) fermi.palo(.07, alta + 2.6, C.cima, s*(fondo + 1.36), 0, zz + e*2); }
+      if (TR.cartelliDietro !== false) for (const zz of [-12.5, 0, 12.5]){ const w = 5.2, h = w*pan.h/pan.w; cartelli.pannello(w, h, s*(fondo + 1.2), alta + 2.6, zz, s > 0 ? -Math.PI/2 : Math.PI/2); fermi.scatola(.1, h + .16, w + .16, C.cima, s*(fondo + 1.27), alta + 2.6, zz); for (const e of [-1, 1]) fermi.palo(.07, alta + 2.6, C.cima, s*(fondo + 1.36), 0, zz + e*2); }
     }
   }
   const dummy = new THREE.Object3D(), tinta = new THREE.Color();

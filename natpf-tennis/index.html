@@ -817,6 +817,12 @@
               ><button type="button" class="seg-btn" data-match-cast="lobdrop" role="radio">Lob &amp; Drop</button>
             </div>
           </div>
+          <!-- B81: campo di questa partita (natpf_campi.js; schede con l'anteprima disegnata, le fa natpf_lobby._buildCourts):
+               solo nel gioco con più campi (Tennis Simulator). Nella fiera la riga resta nascosta. Si ricorda l'ultima scelta -->
+          <div class="lobby-row match-court-row hidden" id="match-court-row">
+            <span class="lobby-label">Campo</span>
+            <div class="court-cards" role="radiogroup" aria-label="Campo di questa partita"></div>
+          </div>
           <button type="button" class="match-more-btn" id="match-more-btn" data-match-more aria-expanded="false" aria-controls="match-more"><b>Altre impostazioni</b><small id="match-more-sum"></small><i aria-hidden="true">›</i></button>
           <div id="match-more" class="match-more hidden">
             <!-- B18.2 gruppo 3: i livelli che «Chi gioca» non ha. B64 (decisione dell'utente del 17/11, ridondanze): prima qui

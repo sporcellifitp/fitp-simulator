@@ -44,6 +44,7 @@ import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, le
 import { eventoRestart } from './natpf_skill.js';
 import { readCue, writeCue, cueToast } from './natpf_timing_cue.js';
 import { getCast, setCast, castToast } from './natpf_personaggi.js';
+import { campiDaScegliere, salvaCampo, CAMPI, disegnaAnteprima, ANTEPRIMA } from './natpf_campi.js';   // B81: campi di Tennis Simulator
 import { trialOutro } from './natpf_trial.js';
 import { readServeRule } from './natpf_battuta.js'; // B64: «Batte per primo» solo quando conta
 const $ = id => document.getElementById(id);
@@ -168,6 +169,8 @@ export class NatpfLobby {
       const ca = e.target.closest('[data-natpf-cast]'); if (ca){ e.stopPropagation(); this.setCast(ca.dataset.natpfCast); return; }
       // stessa scelta dalla pagina «Pronto per la partita» (richiesta dell'utente del 12/11: decidere i personaggi a ogni partita)
       const mc = e.target.closest('[data-match-cast]'); if (mc){ e.stopPropagation(); this.setCast(mc.dataset.matchCast); return; }
+      // B81: campo di questa partita (solo con più campi: Tennis Simulator)
+      const cc = e.target.closest('[data-campo]'); if (cc){ e.stopPropagation(); this.setCampo(cc.dataset.campo); return; }
       const sc = e.target.closest('[data-natpf-screen]'); if (sc){ e.stopPropagation(); this.ui.screen?.set(sc.dataset.natpfScreen); this.paint(); return; }
       // schermo intero all'avvio (Opzioni → Schermo): «Schermo intero» (al primo tasto) o «Finestra»
       const fp = e.target.closest('[data-natpf-fs]'); if (fp){ e.stopPropagation(); if (this.ui.screen?.fullscreen) this.ui.screen.fullscreen.pref = fp.dataset.natpfFs; this.paint(); return; }
@@ -228,6 +231,7 @@ export class NatpfLobby {
     $('btn-start-match')?.addEventListener('click', () => this.engine.setMatchFormat?.(this.mode === 'split' ? 'singles' : this.format), true);
     // partite brevi: in fiera si gioca un game
     document.querySelector('#match-length-group [data-games="1"]')?.click();
+    this._buildCourts();
     this.go(this.step);
     setInterval(() => this.visible && this.paint(), 300);   // stato di telefono e webcam
   }
@@ -486,6 +490,32 @@ export class NatpfLobby {
     this.ui.onScore?.(this.engine.score, this.engine.matchConfig?.gamesToWin);   // linguette del tabellone del colore dei personaggi
     this.ui.toast?.(castToast(cast)); this.paint();
   }
+  // B81 · campi (natpf_campi.js): una scheda per campo con l'anteprima disegnata e il nome, nella pagina «Pronto per la
+  // partita». Solo se l'edizione ha più campi (Tennis Simulator); nella fiera la riga resta nascosta e non si costruisce.
+  _buildCourts(){
+    const row = $('match-court-row'), box = row?.querySelector?.('.court-cards'), campi = campiDaScegliere();
+    this.courts = campi.length > 1;
+    if (!row || !box || !this.courts) return;
+    box.innerHTML = campi.map(id => `<button type="button" class="court-card" data-campo="${esc(id)}" role="radio" aria-checked="false"><canvas class="court-prev" width="${ANTEPRIMA.w}" height="${ANTEPRIMA.h}" aria-hidden="true"></canvas><span class="court-name">${esc(CAMPI[id]?.nome || id)}</span><span class="court-where">${esc(CAMPI[id]?.luogo || '')}</span></button>`).join('');
+    for (const c of box.querySelectorAll('[data-campo]') || []){
+      const tela = c.querySelector?.('canvas'), x = tela?.getContext?.('2d');
+      if (x) try { disegnaAnteprima(x, ANTEPRIMA.w, ANTEPRIMA.h, c.dataset.campo); } catch (err) { console.warn('[natpf-campi] anteprima', err); }
+    }
+    show(row, true);
+  }
+  // scelta di un campo: si ricorda (solo il generico scrive la sua chiave) e si vede subito dietro il menu; l'ambiente di
+  // prima esce dalla scena con la sua memoria (natpf_arena.cambiaAmbiente). Niente del gioco cambia: solo l'aspetto.
+  setCampo(id){
+    if (!this.courts) return;
+    const campo = salvaCampo(id);
+    if (this.engine.natpfArena?.cambiaAmbiente?.(campo)){ this.engine.natpfBackdropDirty = true; this.ui.toast?.(`Campo: ${CAMPI[campo]?.nome || campo}`); }
+    this.paint();
+  }
+  _paintCourts(){
+    if (!this.courts) return;
+    const now = this.engine.natpfArena?.ambiente;
+    for (const b of this.el.querySelectorAll('[data-campo]') || []){ const on = b.dataset.campo === now; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
+  }
   _paintOptions(){
     const audio = this.engine.audioEngine;
     const cast = getCast();
@@ -623,6 +653,7 @@ export class NatpfLobby {
     if (match) this._paintMatchMore(split);
     // personaggi di questa partita: la riga della pagina «Pronto per la partita» mostra la scelta in uso (natpf_personaggi.js)
     if (match){ const cast = getCast(); for (const b of this.el.querySelectorAll('[data-match-cast]') || []){ const on = b.dataset.matchCast === cast; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); } }
+    if (match) this._paintCourts();
     // aggiornamento del programma Windows: avviso sotto la pagina (solo nel menu principale) e Opzioni
     this.ui.updates?.paint();
     this.ui.paintWebcamSetup?.();
@@ -741,7 +772,7 @@ export class NatpfLobby {
   _tiles(){
     const page = `[data-page="${this.step}"]`;
     // più i pulsanti dell'avviso di aggiornamento (natpf_updates.js), in fondo: frecce e Invio arrivano anche lì
-    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null);
+    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null);
   }
   _key(e){
     if (this.ui.intro?.active) return;
@@ -792,6 +823,8 @@ export class NatpfLobby {
       else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-match-more]')) tiles[i].click();
       // (B41.5, pagina della fiera: Invio su 1 o 2 giocatori, fasce e mani le sceglie, non fa partire la partita)
       else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-fiera-mode], [data-fiera-band], [data-fiera-hand], [data-natpf-hand]')) tiles[i].click();
+      // (B81: Invio su una scheda del campo la sceglie; le frecce ci passano sopra senza cambiare campo)
+      else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-campo]')) tiles[i].click();
       else this.next();
     }
     // Esc tenuto premuto (per uscire dallo schermo intero del browser) ripete il tasto: indietro di una pagina sola

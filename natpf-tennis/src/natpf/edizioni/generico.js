@@ -14,8 +14,10 @@ export default Object.freeze({
     mascotte: false,        // mascotte nella card di fine partita (GIF e 3D che ballano)
   }),
   // grafiche: cartelloni, scritte e loghi dell'evento nell'arena 3D. ambiente: dove si gioca (natpf_arena.js, AMBIENTI):
-  // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso
-  arena: Object.freeze({ grafiche: false, ambiente: 'aperto' }),
+  // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso.
+  // ambienti (B81): i campi che chi gioca sceglie dal menu prima della partita (natpf_campi.js), nell'ordine delle schede;
+  // ambiente è quello di base (chi non ha mai scelto, o un valore salvato che non si conosce)
+  arena: Object.freeze({ grafiche: false, ambiente: 'aperto', ambienti: Object.freeze(['aperto', 'erba', 'terra', 'cemento']) }),
   intro: Object.freeze({ trailer: false }),    // trailer dell'evento prima del titolo (false: il video senza marchi)
   stand: false,             // pannello dello stand, modalità fiera, chiosco, salvaschermo, registro, telecomando, classifica di fine partita
   testi: Object.freeze({
