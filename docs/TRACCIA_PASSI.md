@@ -437,3 +437,9 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       palla solo sull'erba** (agente B81 ripreso per farlo). Poi: unire b81-campi e b82-spin, prove.sh, versione nuova,
       push, zip fiera, due installer, «come si attiva».
 - [ ] **B82.2** rimbalzo realistico spegnibile: dopo il B81 e il B82.1.
+- [ ] **B83** personaggi nuovi (richiesta dell'utente del 24/11: «nuovi personaggi, non Lob e Drop ma inventati, quasi una
+      ventina, dove puoi personalizzare l'abbigliamento (in futuro) insieme a manici, racchetta»). Scelte (a scelta): **solo
+      Tennis Simulator** (la fiera resta; la prossima fiera sarà un altro evento gaming/live e seguirà gli aggiornamenti,
+      ma non tutti); **nel codice, stile toy di oggi** (`natpf_character.js`); **base pronta, editor dopo**
+      (abbigliamento, racchetta, manico separati nei dati); scelta **prima della partita** accanto ai campi, si ricorda.
+      Si parte dopo la pubblicazione di B81 + B82.1.

@@ -79,6 +79,7 @@ Registro delle richieste in §3.
 | 24/11 | Più campi e ambientazioni per Tennis Simulator: erba, terra rossa, cemento, turchese; solo aspetto; scelta dal menu (B81) | ONLINE/generico (la fiera non cambia) | in corso |
 | 24/11 | Analisi di un sito di tecnica del tennis per realismo, movimenti e fisica della palla (B82) | ENTRAMBE (solo analisi) | fatto (`docs/b82/analisi-tennis-lab.md`) |
 | 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | ENTRAMBE (codice comune; rimbalzo spento di base) | in corso |
+| 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | da fare dopo B81/B82.1 |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 
