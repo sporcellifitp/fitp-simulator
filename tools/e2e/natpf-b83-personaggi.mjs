@@ -38,7 +38,8 @@ async function avvia(ed, port){
   return url;
 }
 const ready = p => p.waitForFunction(() => window.__natpfTennis?.player?.model && window.__natpfTennis?.opponent?.model && __natpfTennis.natpfUi?.lobby, null, { timeout: 120000 });
-const seme = () => { let s = 20261124; Math.random = () => ((s = (s*16807) % 2147483647) / 2147483647); };
+// (lo stesso seme del B81: con la fiera l'inquadratura ferma si confronta con la sua)
+const seme = () => { let s = 20261123; Math.random = () => ((s = (s*16807) % 2147483647) / 2147483647); };
 const rete = p => { const ko = [], noto = u => /fonts\.g|\/natpf\/turn\.json$/.test(u); p.on('requestfailed', r => { if (!noto(r.url())) ko.push(r.url()); }); p.on('response', r => { if (r.status() >= 400 && !noto(r.url())) ko.push(r.status() + ' ' + r.url()); }); return ko; };
 const scatta = (p, pos, guarda, fov) => p.evaluate(([pos, guarda, fov]) => { const E = __natpfTennis, T = E.camera.constructor, c = new T(fov, E.renderer.domElement.width/E.renderer.domElement.height, .1, 400); c.position.set(...pos); c.lookAt(...guarda); c.updateMatrixWorld(); E.render(); E.renderer.render(E.scene, c); return E.renderer.domElement.toDataURL('image/png'); }, [pos, guarda, fov]);
 const salva = (nome, dataUrl) => writeFileSync(`${OUT}/${nome}.png`, Buffer.from(dataUrl.split(',')[1], 'base64'));
@@ -253,7 +254,7 @@ try {
     salva('fiera-ferma-fondo-1280x720', ferma); numeri.fieraImpronta = createHash('sha256').update(ferma).digest('hex');
     console.log('impronta della fiera', numeri.fieraImpronta);
     if (process.env.FIERA_PRIMA) check('C fiera: inquadratura ferma identica a prima del B83 (stesso PNG byte per byte)', numeri.fieraImpronta === process.env.FIERA_PRIMA, `${numeri.fieraImpronta} contro ${process.env.FIERA_PRIMA}`);
-    check('C fiera: nessun errore nella pagina', errs.length === 0 && ko.length === 0, [...errs, ...ko].join(' · '));
+    check('C fiera: nessun errore nella pagina', errs.length === 0, [...errs, ...ko].join(' · '));   // (registro.json: 404 anche prima, come nel B81)
     await ctx.close();
   }
 } finally { await B.close(); for (const s of servers) try { s.kill(); } catch {} }

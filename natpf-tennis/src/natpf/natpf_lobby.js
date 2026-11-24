@@ -53,6 +53,14 @@ import { readServeRule } from './natpf_battuta.js'; // B64: «Batte per primo» 
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// B83: porta una scheda tutta in vista nel nastro dei personaggi (al centro se centra), senza scorrere la pagina
+function inVista(box, card, centra = false){
+  const b = box.getBoundingClientRect?.(), c = card.getBoundingClientRect?.();
+  if (!b || !c) return;
+  const fuori = c.left < b.left + 2 || c.right > b.right - 2;
+  if (!fuori) return;
+  box.scrollLeft += centra ? (c.left + c.width/2) - (b.left + b.width/2) : c.left < b.left + 2 ? c.left - b.left - 4 : c.right - b.right + 4;
+}
 export const LOBBY_STEPS = ['menu', 'mode', 'options', 'challenges', 'ranking', 'result', 'controller', 'connect', 'warmup', 'match'];
 export const MODES = ['cpu', 'friend', 'training', 'challenge', 'split'];
 // tappe mostrate nella barra di avanzamento, per modalità (e racchetta: la calibrazione c'è solo con il telefono)
@@ -535,6 +543,8 @@ export class NatpfLobby {
     }
     // la rotella del mouse scorre il nastro di lato
     box.addEventListener?.('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    // la scheda con il fuoco (frecce, Tab) sempre tutta in vista nel nastro
+    box.addEventListener?.('focusin', e => { const c = e.target?.closest?.('.char-card'); if (c) inVista(box, c); });
     $('match-picks')?.classList.add('con-personaggi');
     show(row, true);
   }
@@ -563,13 +573,7 @@ export class NatpfLobby {
     const guest = E.playerRole === 'p2' && !!E.isMultiplayer, testi = [nomePersonaggio(guest ? l.opponent : l.player), nomePersonaggio(guest ? l.player : l.opponent)];
     (this.el.querySelectorAll('.char-vs-name') || []).forEach((n, i) => { if (n.textContent !== testi[i]) n.textContent = testi[i] || ''; });
     // la scheda scelta in vista nel nastro (una volta per scelta: poi si scorre liberamente)
-    if (sel && this._charShown !== now){
-      const box = sel.parentElement, a = sel.offsetLeft, b = a + sel.offsetWidth;
-      if (box?.clientWidth){
-        if (a < box.scrollLeft || b > box.scrollLeft + box.clientWidth) box.scrollLeft = Math.max(0, a - (box.clientWidth - sel.offsetWidth)/2);
-        this._charShown = now;
-      }
-    }
+    if (sel && this._charShown !== now && sel.parentElement?.clientWidth){ inVista(sel.parentElement, sel, true); this._charShown = now; }
   }
   _paintCourts(){
     if (!this.courts) return;
