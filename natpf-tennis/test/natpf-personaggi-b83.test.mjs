@@ -23,6 +23,7 @@ import {
   looksGenerici, personaggiAccesi, personaggioGenerico, coloreLinguetta,
 } from '../src/natpf/natpf_personaggi_generici.js';
 import { castLooks } from '../src/natpf/natpf_personaggi.js';
+import { fuoriNastro } from '../src/natpf/natpf_lobby.js';
 import { createNatpfCharacter, createNatpfRacket, finishNatpfActor, updateNatpfActorLimbs, updateNatpfCharacters, applyNatpfLook, CHARACTER_LOOKS } from '../src/natpf/natpf_character.js';
 import { geometriaCapelli, geometrieGeneriche, lookGenerico } from '../src/natpf/natpf_personaggi_modello.js';
 import { natpfPortraitSVG, setPortraitLooks, portraitLookFor, getPlayerPortraitLook, getOpponentPortraitLook } from '../src/natpf/natpf_portrait.js';
@@ -311,6 +312,29 @@ test('B83: tornando a un Classico tutto torna com\'era; niente oggetti né mater
     assert.equal(v, false, 'cappellino nascosto in prima persona');
     setFirstPersonBody(engine.player, false);
   });
+});
+
+test('B83 (revisione): da un personaggio a Lob o Drop i pezzi del tennista restano nascosti, come passando da un Classico', () => {
+  con('generico', () => {
+    const vista = a => { const out = []; for (const r of [a.model, a.natpfLimbs.container]) r.traverse(o => { if (o.isMesh) out.push(`${o.name}|${o.visible ? 1 : 0}|${o.scale.toArray().map(v => v.toFixed(3)).join(',')}`); }); return out.filter(x => !x.startsWith('|')).sort().join('\n'); };
+    for (const m of ['drop', 'lob']){
+      const diretto = mountActor('p1').actor; applyNatpfLook(diretto, 'p1'); applyNatpfLook(diretto, m);
+      const dopo = mountActor('p1').actor; applyNatpfLook(dopo, 'giada'); applyNatpfLook(dopo, m);
+      const attesi = vista(diretto).split('\n').filter(r => /^Natpf(Capelli|Fascia|Abbottonatura|Bottoni)\|/.test(r));
+      assert.ok(attesi.length >= 2, attesi.join());
+      for (const r of attesi) assert.ok(vista(dopo).includes(r), `${m}: ${r}`);
+      assert.ok(!dopo.natpfPersonaggio);
+    }
+  });
+});
+
+test('B83 (revisione): le schede scorse fuori dal nastro non si raggiungono con le frecce', () => {
+  const box = { getBoundingClientRect: () => ({ left: 500, right: 900, width: 400 }) };
+  const scheda = left => ({ classList: { contains: c => c === 'char-card' }, closest: () => box, getBoundingClientRect: () => ({ left, width: 70 }) });
+  assert.equal(fuoriNastro(scheda(520)), false, 'dentro');
+  assert.equal(fuoriNastro(scheda(400)), true, 'scorsa a sinistra');
+  assert.equal(fuoriNastro(scheda(880)), true, 'oltre il bordo destro');
+  assert.equal(fuoriNastro({ classList: { contains: () => false } }), false, 'le altre voci non si toccano');
 });
 
 test('B83: la fiera non crea pezzi nuovi: stessi oggetti di sempre e Classici in campo', () => {

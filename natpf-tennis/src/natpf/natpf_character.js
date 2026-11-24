@@ -362,10 +362,11 @@ export function applyNatpfLook(actor, lookKey){
   if (actor) actor.natpfLook = key;
   // B24: pezzi di Lob o di Drop al posto di quelli del tennista (o il contrario); con il tennista rimette il viso
   // com'era, poi restyleFace lo rifà come sempre. Un attore mai stato mascotte non viene toccato.
+  // B83: un personaggio del generico mette i suoi pezzi (dopo le slot dei colori); tornando a un Classico o a una mascotte
+  // si tolgono PRIMA della mascotte (revisione: dopo rimettevano in vista capelli, fascia e maniche che Lob e Drop nascondono)
+  if (!look.generico) togliPersonaggio(actor);
   const mascot = applyMascot(actor, key, plushMaterial);
-  // B83: un personaggio del generico mette i suoi pezzi (dopo le slot dei colori); tornando a un Classico si tolgono
   if (look.generico) applicaPersonaggio(actor, key, { toyMaterial });
-  else togliPersonaggio(actor);
   if (!mascot) restyleFace(actor, look);
 }
 

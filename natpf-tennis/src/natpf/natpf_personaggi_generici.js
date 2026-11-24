@@ -301,13 +301,15 @@ export function resetPersonaggio(){ attuale = null; }
 // computer) chi gioca lì sta dalla parte dell'avversario: il SUO personaggio va su quel lato.
 const cache = new Map();
 export function looksGenerici(scelto = getPersonaggio(), multiplayer = false, guest = false){
-  const id = personaggioNoto(scelto) ? scelto : PERSONAGGIO_BASE, k = `${id}|${multiplayer ? 1 : 0}|${guest && multiplayer ? 1 : 0}`;
-  let v = cache.get(k);
+  const id = personaggioNoto(scelto) ? scelto : PERSONAGGIO_BASE, k = multiplayer ? (guest ? 2 : 1) : 0;
+  let righe = cache.get(id);
+  if (!righe) cache.set(id, righe = []);
+  let v = righe[k];
   if (!v){
     const mio = id, altro = rivaleDi(id);
     const [player, opponent] = guest && multiplayer ? [altro, mio] : [mio, altro];
     v = Object.freeze({ player, opponent, playerPartner: compagnoDi(player), opponentPartner: compagnoDi(opponent) });
-    cache.set(k, v);
+    righe[k] = v;
   }
   return v;
 }

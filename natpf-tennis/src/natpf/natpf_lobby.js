@@ -127,6 +127,15 @@ export function autoAdvance(step, { controller, phoneLinked, handSeen, mode = nu
 }
 // Ogni visitatore riparte dal menu principale (dopo l'intro)
 export const initialStep = () => 'menu';
+// B83 (revisione): una scheda del nastro dei personaggi scorsa fuori dal nastro non si raggiunge con le frecce (le sue
+// coordinate cadrebbero sotto il riquadro «Tu VS Avversario» o la riga Campo e ruberebbero il fuoco ai campi)
+export function fuoriNastro(t){
+  if (!t.classList?.contains('char-card')) return false;
+  const box = t.closest?.('.char-cards');
+  if (!box?.getBoundingClientRect || !t.getBoundingClientRect) return false;
+  const b = box.getBoundingClientRect(), r = t.getBoundingClientRect(), cx = r.left + r.width/2;
+  return b.width > 0 && (cx < b.left || cx > b.right);
+}
 // Voce più vicina nella direzione della freccia (rettangoli come getBoundingClientRect), null se non ce n'è una.
 // Su/giù: prima la distanza in verticale, poi lo scarto di lato; destra/sinistra: solo nella stessa riga.
 export function nearestTile(tiles, from, code, rect = el => el.getBoundingClientRect()){
@@ -542,7 +551,13 @@ export class NatpfLobby {
       for (const side of vs.querySelectorAll('.versus-side')){ const n = document.createElement('b'); n.className = 'char-vs-name'; side.appendChild(n); }
     }
     // la rotella del mouse scorre il nastro di lato
-    box.addEventListener?.('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ box.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+    // (solo finché il nastro può scorrere da quella parte: a nastro finito la rotella torna a scorrere la pagina)
+    box.addEventListener?.('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = box.scrollWidth - box.clientWidth;
+      if (e.deltaY < 0 ? box.scrollLeft <= 0 : box.scrollLeft >= max - 1) return;
+      box.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
     // la scheda con il fuoco (frecce, Tab) sempre tutta in vista nel nastro
     box.addEventListener?.('focusin', e => { const c = e.target?.closest?.('.char-card'); if (c) inVista(box, c); });
     $('match-picks')?.classList.add('con-personaggi');
@@ -837,7 +852,7 @@ export class NatpfLobby {
   _tiles(){
     const page = `[data-page="${this.step}"]`;
     // più i pulsanti dell'avviso di aggiornamento (natpf_updates.js), in fondo: frecce e Invio arrivano anche lì
-    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} .char-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null);
+    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} .char-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null && !fuoriNastro(t));
   }
   _key(e){
     if (this.ui.intro?.active) return;
