@@ -440,7 +440,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       131.454.334 B, sha256 `a678355c7cf860a3e138437ba46a3b084aea5152758a68077a4f52f3c760ec0b`; Tennis Simulator
       129.182.948 B, sha256 `c197f9a0754b3f034485166dbfd1fbd6a3753cc4a5109d2337c907ba2edd504e`; zip Cloudflare fiera
       24.063.192 B, sha256 `2fc77470033b378d9f4931796b414f377a92cd93e88037ea4f02318de583bac9`. Mai provati su Windows vero.
-- [ ] **B82.2** rimbalzo realistico spegnibile: dopo il B81 e il B82.1.
+- [ ] **B82.2** rimbalzo realistico spegnibile: avviato il 24/11 su richiesta dell'utente («intanto parti con il rimbalzo realistico spegnibile»), agente sul ramo locale `b82-rimbalzo`, in parallelo al B83 (interruttore nelle impostazioni, non nella pagina Pronto).
 - [ ] **B83** personaggi nuovi (richiesta dell'utente del 24/11: «nuovi personaggi, non Lob e Drop ma inventati, quasi una
       ventina, dove puoi personalizzare l'abbigliamento (in futuro) insieme a manici, racchetta»). Scelte (a scelta): **solo
       Tennis Simulator** (la fiera resta; la prossima fiera sarà un altro evento gaming/live e seguirà gli aggiornamenti,
