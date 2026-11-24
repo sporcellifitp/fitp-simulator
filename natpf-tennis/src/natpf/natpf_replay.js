@@ -6,6 +6,8 @@
 // interpolate, colpi fatti ripartire nello stesso istante, palla con la sua scia, telecamera di lato che segue la palla;
 // palla, corpi e racchette rallentano tutti dello stesso fattore (speed). Finita, si torna al servizio.
 // Funzioni pure (frame, interpolazione, telecamera) e la classe che il motore chiama (game_engine.js, «NATPF moviola»).
+import { spinRates } from './natpf_ball_spin.js';
+
 export const REPLAY = Object.freeze({
   hz: 30,          // fotogrammi registrati al secondo
   tail: .9,        // s registrati dopo la fine del punto (la palla che rimbalza fuori, la reazione)
@@ -17,10 +19,12 @@ export const REPLAY = Object.freeze({
 const ACTORS = ['player', 'opponent', 'playerPartner', 'opponentPartner'];
 const r3 = v => Math.round(v*1000)/1000;
 
-// fotogramma: palla [x, y, z, in gioco], per ogni giocatore [x, z, direzione, vx, vz, colpo]; colpo: il racchetta in
+// fotogramma: palla [x, y, z, in gioco, giri/s del top, giri/s laterali] (B82.1: lo spin disegnato, natpf_ball_spin.js;
+// 0 quando la palla non è in gioco), per ogni giocatore [x, z, direzione, vx, vz, colpo]; colpo: il racchetta in
 // corso { n (numero del colpo dell'attore), shot, side, serve, speed } o null
 export function frameOf(engine, t, count = {}){
-  const b = engine.ball, f = { t: r3(t), b: [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z), b.inPlay ? 1 : 0], a: {} };
+  const b = engine.ball, live = engine.phase === 'RALLY' && b.inPlay, sr = live && b.spin ? spinRates(b.spin.x, b.spin.y, b.shotType) : null;
+  const f = { t: r3(t), b: [r3(b.pos.x), r3(b.pos.y), r3(b.pos.z), b.inPlay ? 1 : 0, sr ? r3(sr.top) : 0, sr ? r3(sr.side) : 0], a: {} };
   for (const k of ACTORS){
     const a = engine[k]; if (!a?.pos || (k.endsWith('Partner') && !engine.isDoubles)) continue;
     const rk = a.racketKinematics;
@@ -41,7 +45,7 @@ export function sampleAt(frames, t){
   let i = 0; while (i < frames.length - 1 && frames[i + 1].t <= t) i++;
   const A = frames[i], B = frames[Math.min(frames.length - 1, i + 1)], u = B.t > A.t ? Math.min(1, (t - A.t)/(B.t - A.t)) : 0;
   const L = (x, y) => x + (y - x)*u;
-  const out = { t, i, u, b: [L(A.b[0], B.b[0]), L(A.b[1], B.b[1]), L(A.b[2], B.b[2]), A.b[3]], a: {} };
+  const out = { t, i, u, b: [L(A.b[0], B.b[0]), L(A.b[1], B.b[1]), L(A.b[2], B.b[2]), A.b[3], A.b[4] || 0, A.b[5] || 0], a: {} };
   for (const k of Object.keys(A.a)){
     const p = A.a[k], q = B.a[k] || p;
     // direzione: interpolata sul percorso più corto
@@ -60,6 +64,9 @@ export function replayCamera(ball){
 export class NatpfReplay {
   constructor(engine){
     this.e = engine; this.cur = null; this.last = null; this.play = null; this.acc = 0;
+    // B82.1: spin della palla rivista (giri/s registrati) e la sua velocità in orizzontale (dallo spostamento): il motore
+    // la fa girare come nello scambio (game_engine._natpfBallSpinFrame)
+    this.ballSpin = { top: 0, side: 0, vx: 0, vz: 0 };
   }
   get playing(){ return !!this.play; }
   get speed(){ return REPLAY.speed; }
@@ -91,6 +98,7 @@ export class NatpfReplay {
     const E = this.e; if (!this.available) return false;
     this.cur = null;
     this.play = { t: this.last.start, done: null, seen: {} };
+    Object.assign(this.ballSpin, { top: 0, side: 0, vx: 0, vz: 0 });
     E.phase = 'REPLAY'; E.phaseTimer = 0; E.cameraMode = 'REPLAY_CAM';
     E.ball.inPlay = false; E.ballTrail?.clear?.();
     E.pendingUserSwing = E.pendingP2Swing = E.pendingServeSwing = null;
@@ -104,8 +112,11 @@ export class NatpfReplay {
     const E = this.e, P = this.play; if (!P) return false;
     if (E.phase !== 'REPLAY'){ this.stop(); return false; }
     P.t += dt;
-    const s = sampleAt(this.last.frames, Math.min(P.t, this.last.end));
+    const s = sampleAt(this.last.frames, Math.min(P.t, this.last.end)), bp = E.ball.pos, x0 = bp.x, z0 = bp.z;
     this._apply(s);
+    const W = this.ballSpin, live = !!s && !!s.b[3] && P.t < this.last.end;
+    W.top = live ? s.b[4] : 0; W.side = live ? s.b[5] : 0;
+    W.vx = dt > 0 ? (bp.x - x0)/dt : 0; W.vz = dt > 0 ? (bp.z - z0)/dt : 0;
     if (P.t >= this.last.end){
       P.done ??= P.t;
       if (P.t - P.done >= REPLAY.hold*REPLAY.speed){ this.stop(); E._setupPointServe?.({ showBanner: false }); }

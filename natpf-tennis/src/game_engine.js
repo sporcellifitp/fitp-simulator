@@ -39,6 +39,7 @@ import * as NH from "./natpf/natpf_hot_rally.js";
 import * as NDIR from "./natpf/natpf_direction.js";
 import * as ND from "./natpf/natpf_duo_rules.js";
 import { NatpfBallGlow } from "./natpf/natpf_ball_glow.js";
+import * as BSPIN from "./natpf/natpf_ball_spin.js"; // B82.1: la palla gira secondo lo spin (solo disegno)
 import { NatpfUi } from "./natpf/natpf_ui.js";
 // NATPF: personaggio, racchetta e pallina procedurali (niente GLB esterni)
 import { createNatpfCast, finishNatpfActor, updateNatpfCharacters } from "./natpf/natpf_character.js";
@@ -3066,6 +3067,7 @@ export class NatpfTennisEngine {
     // NATPF: tutto il tempo del fotogramma in passi uguali ≤ FIXED_DT (natpf_skill.physicsSteps), niente resto accumulato
     for (let k = 0, s = NS.physicsSteps(t * i, L.FIXED_DT); k < s.n; k++) this._stepPhysics(s.h);
     this.natpfReplay && this.natpfReplay.record(t * i); // NATPF moviola: il punto in corso
+    this._natpfBallSpinFrame(t * i); // B82.1: la palla gira secondo lo spin, con il tempo della fisica (fermo, rallentatore)
     this._natpfGuestFrame(e, t * i); // NATPF 1v1: sul P2 palla disegnata e attori recuperano lo scarto dall'host
     if (
       // NATPF 1v1: a partita in corso lo snapshot; con l'host in lobby solo lo stato della lobby (prima andavano al P2
@@ -3333,9 +3335,7 @@ export class NatpfTennisEngine {
         (this.ball.vel.y -= (L.GRAVITY + this.ball.spin.x * 0.14) * e),
         (this.ball.vel.x += this.ball.spin.y * 0.12 * e),
         this.ball.pos.addScaledVector(this.ball.vel, e),
-        this.ball.mesh &&
-          ((this.ball.mesh.rotation.x += this.ball.vel.z * e * 1.8),
-          (this.ball.mesh.rotation.z -= this.ball.vel.x * e * 1.8)),
+        // B82.1: la rotazione disegnata della palla non è più qui (rotolava sempre come un top): _natpfBallSpinFrame
         this.ballTrail.pushPoint(this._natpfBallDrawPos()), // NATPF 1v1: la scia segue la palla disegnata (sul P2 con lo scarto)
         // NATPF B18 (revisione R4): niente scintille in volo dietro al servizio della CPU (il sorteggio resta, così la
         // sequenza casuale non cambia)
@@ -4225,6 +4225,26 @@ export class NatpfTennisEngine {
       const s = GV.actorStep(a.natpfNetFix, ms);
       (a.pos.x += s.step.x), (a.pos.z += s.step.z), (a.natpfNetFix = s.fix);
     }
+  }
+  // B82.1 · spin visibile (natpf_ball_spin.js): una rotazione per fotogramma attorno all'asse dello spin del colpo (top in
+  // avanti, tagliato all'indietro, piatto lento), solo con la palla in gioco; nella moviola lo spin registrato e la
+  // direzione della palla rivista. dt: tempo della fisica del fotogramma (0 nel fermo del colpo e in pausa). Niente
+  // oggetti nuovi a ogni fotogramma (asse e risultato si riusano; rotateOnWorldAxis usa un quaternione di three.js).
+  _natpfBallSpinFrame(dt) {
+    const m = this.ball.mesh;
+    if (!m || !(dt > 0)) return;
+    const V = this._natpfSpinVis || (this._natpfSpinVis = { x: 1, y: 0, z: 0, omega: 0 }),
+      A = this._natpfSpinAxis || (this._natpfSpinAxis = new o.Vector3()),
+      R = this.natpfReplay;
+    if (R && R.playing) {
+      const r = R.ballSpin;
+      if (!r) return;
+      BSPIN.spinAxis(r, r.vx, r.vz, V);
+    } else if (this.phase === "RALLY" && this.ball.inPlay && !(this.autoPlayMode && !this.userHasInteracted))
+      BSPIN.ballSpinVisual(this.ball.spin.x, this.ball.spin.y, this.ball.shotType, this.ball.vel.x, this.ball.vel.z, V);
+    else return;
+    const a = BSPIN.spinStep(V.omega, dt);
+    a > 0 && m.rotateOnWorldAxis(A.set(V.x, V.y, V.z), a);
   }
   _updateEffects(e) {
     // NATPF 1v1: palla e ombra dove si disegna la palla (sul P2 la fisica dell'host più lo scarto che decade)
