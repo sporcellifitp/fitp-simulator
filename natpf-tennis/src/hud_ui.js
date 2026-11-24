@@ -370,7 +370,7 @@ export class HudUI {
     // ciascuna card, mai una della partita prima; solo dove le mascotte si vedono (programma Windows); poi si prenotano e
     // si caricano le prossime due. NATPF B69: con Lob e Drop in campo la card mostra le mascotte 3D che ballano
     // (natpf_ritratti, natpf_card_moves.cardsUse3d) e niente GIF; le GIF restano per i Classici
-    const cv0 = S && this.endCards !== false ? cardModel(w.stats, w, { looks: castLooks(getCast(), w.stats.mode !== "cpu"), bands: w.stats.bands }) : null,
+    const cv0 = S && this.endCards !== false ? cardModel(w.stats, w, { looks: castLooks(getCast(), w.stats.mode !== "cpu", this.playerRole === "p2"), bands: w.stats.bands }) : null,
       rot = cv0 && !cardsUse3d(cv0) ? mascotRotation() : null, plan = rot ? mascotPlan(cv0) : [], cv = plan.length ? withMascots(cv0, plan, rot.takeFor(plan)) : cv0,
       ch = cv ? cardsHtml(cv) : "", cd = el("victory-cards");
     cd && ((cd.innerHTML = ch), cd.classList.toggle("hidden", !ch), (cd.dataset.n = String(cv?.cards.length || 0)), plan.length && mountMascots(cd));

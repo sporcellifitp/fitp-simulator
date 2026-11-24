@@ -819,9 +819,25 @@
           </div>
           <!-- B81: campo di questa partita (natpf_campi.js; schede con l'anteprima disegnata, le fa natpf_lobby._buildCourts):
                solo nel gioco con più campi (Tennis Simulator). Nella fiera la riga resta nascosta. Si ricorda l'ultima scelta -->
+          <!-- B83: campo e personaggio fianco a fianco (solo nel generico; nella fiera il contenitore non fa scatola:
+               display: contents, e le due righe restano nascoste) -->
+          <div class="match-picks" id="match-picks">
           <div class="lobby-row match-court-row hidden" id="match-court-row">
             <span class="lobby-label">Campo</span>
             <div class="court-cards" role="radiogroup" aria-label="Campo di questa partita"></div>
+          </div>
+          <!-- B83: personaggio di questa partita (natpf_personaggi_generici.js; schede con il ritratto, le fa
+               natpf_lobby._buildCharacters, con dentro «Tu VS Avversario»): solo in Tennis Simulator. Si ricorda l'ultimo -->
+          <div class="lobby-row match-char-row hidden" id="match-char-row">
+            <span class="lobby-label">Personaggio</span>
+            <div class="char-pick">
+              <div class="char-scroll">
+                <button type="button" class="char-arrow" data-char-scroll="-1" tabindex="-1" aria-hidden="true">‹</button>
+                <div class="char-cards" role="radiogroup" aria-label="Personaggio di questa partita"></div>
+                <button type="button" class="char-arrow" data-char-scroll="1" tabindex="-1" aria-hidden="true">›</button>
+              </div>
+            </div>
+          </div>
           </div>
           <button type="button" class="match-more-btn" id="match-more-btn" data-match-more aria-expanded="false" aria-controls="match-more"><b>Altre impostazioni</b><small id="match-more-sum"></small><i aria-hidden="true">›</i></button>
           <div id="match-more" class="match-more hidden">

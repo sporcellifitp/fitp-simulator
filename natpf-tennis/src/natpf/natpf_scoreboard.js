@@ -19,6 +19,7 @@
 // volta). Formato intero e scritta del momento restano nel testo per chi legge con lo screen reader (role="status").
 import { viewScore, rivalOf } from './natpf_point_call.js';
 import { OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js';
+import { coloreLinguetta } from './natpf_personaggi_generici.js';   // B83: linguetta del colore del personaggio
 
 const POINTS = ['0', '15', '30', '40'];
 
@@ -139,6 +140,8 @@ export function scoreboardView(score = {}, { gamesToWin = 1, viewer = 'player', 
   const short = shortNames(names.me, names.them);
   const rows = [{ side: 'me', name: names.me, short: short.me, ...side(mine) }, { side: 'them', name: names.them, short: short.them, ...side(theirs) }];
   if (looks){ const mascot = l => (l === 'drop' || l === 'lob' ? l : ''); if (mascot(looks[mine])) rows[0].look = looks[mine]; if (mascot(looks[theirs])) rows[1].look = looks[theirs]; }
+  // B83: con i personaggi di Tennis Simulator la linguetta prende il colore della maglia del personaggio della riga
+  if (looks) [mine, theirs].forEach((s, i) => { const tab = coloreLinguetta(looks[s]); if (tab){ rows[i].look = looks[s]; rows[i].tab = tab; } });
   let label = '';
   // B18: formato in fiera (score.fair, natpf_fair_format.js): sul 40-40 chi vince il punto vince il game, niente vantaggi
   if (pts.deuce && score.fair) label = 'Punto decisivo';
@@ -164,7 +167,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 // screen reader (.sb-sr, data-sb-format e data-sb-label: prima erano il sottotitolo .sb-foot sotto il riquadro)
 // (B72: serving = la nota per lo screen reader nella lingua del tabellone, natpf_lang.servingNote)
 export function scoreboardHtml(v, { serving = ' (al servizio)' } = {}){
-  const row = r => `<div class="sb-row sb-${r.side}${r.serving ? ' serving' : ''}${r.adv ? ' adv' : ''}" data-sb-row="${r.side}"${r.look ? ` data-sb-look="${esc(r.look)}"` : ''} title="${esc(r.name)}">`
+  const row = r => `<div class="sb-row sb-${r.side}${r.serving ? ' serving' : ''}${r.adv ? ' adv' : ''}" data-sb-row="${r.side}"${r.look ? ` data-sb-look="${esc(r.look)}"` : ''}${r.tab ? ` data-sb-tab style="--sb-tab:${esc(r.tab)}"` : ''} title="${esc(r.name)}">`
     + `<i class="sb-tab" aria-hidden="true"></i><i class="sb-serve" aria-hidden="true"></i>`
     + `<b class="sb-name" data-sb-name="${esc(r.name)}" aria-hidden="true">${esc(r.short || r.name)}</b>`
     + `<span class="sb-sr">${esc(r.name)}${r.serving ? serving : ''}</span>`

@@ -330,7 +330,7 @@ export class NatpfUi {
     const E = this.engine, rs = E.roomStatus || {};
     const v = scoreboardView(score, { gamesToWin, viewer: E.playerRole === 'p2' ? 'opponent' : 'player', multiplayer: !!E.isMultiplayer,
       split: !!E.natpfSplit?.active, splitNames: E.natpfSplitNames, doubles: !!E.isDoubles, hostName: rs.hostName, guestName: rs.guestName,
-      looks: castLooks(getCast(), !!E.isMultiplayer),   // B24: linguette del colore di Drop e di Lob
+      looks: castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2'),   // B24: linguette del colore di Drop e di Lob (B83: e dei personaggi del generico)
       myName: this.events?.nickname || '' });            // B54: contro la CPU il nome di chi gioca al posto di «Tu»
     // B72: nella lingua di chi guarda quel tabellone (a una vista chi gioca qui; nello stesso schermo ogni copia nella lingua
     // della sua metà: è il tabellone di quel giocatore)

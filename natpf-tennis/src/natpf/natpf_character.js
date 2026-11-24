@@ -15,6 +15,9 @@ import { keepRacketClear } from './natpf_racket_clear.js';
 import { getMascotMode, setMascotMode, loadMascotModel, mascotModelStatus, mascotModelInstance } from './natpf_mascot_models.js';
 import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard } from './natpf_mascot_rig.js';
 import { ensureSadFace } from './natpf_mascot_face.js';
+// B83: personaggi inventati di Tennis Simulator (dati in natpf_personaggi_generici.js, pezzi in natpf_personaggi_modello.js)
+import { personaggioNoto } from './natpf_personaggi_generici.js';
+import { lookGenerico, applicaPersonaggio, togliPersonaggio } from './natpf_personaggi_modello.js';
 
 // Varianti: P1 come l'immagine di riferimento, CPU con la polo blu NATPF, P2 con dettagli rosa.
 export const CHARACTER_LOOKS = Object.freeze({
@@ -34,7 +37,10 @@ function plushLook(body, extra = {}){
   for (const slot of ['skin', 'hair', 'brow', 'polo', 'collar', 'placket', 'button', 'shorts', 'band', 'wristR', 'wristL', 'socks', 'shoe', 'sole']) look[slot] = body;
   return Object.freeze(Object.assign(look, extra));
 }
-export const resolveLookKey = key => (CHARACTER_LOOKS[key] ? key : 'p1');
+// B83: anche l'id di un personaggio del generico (natpf_personaggi_generici.js) è una variante valida
+export const resolveLookKey = key => (CHARACTER_LOOKS[key] || personaggioNoto(key) ? key : 'p1');
+// colori delle slot di una variante: Classici, Lob & Drop, o un personaggio del generico
+const lookOf = key => CHARACTER_LOOKS[key] || lookGenerico(key) || CHARACTER_LOOKS.p1;
 
 // Posizioni di riposo delle parti, nel sistema del modello (prima della scala 1.16 del motore): sono quelle che il
 // rig del corpo si aspetta per calcolare gli scostamenti dai suoi perni.
@@ -185,7 +191,7 @@ function addAnchor(parent, name, pos){
 
 // Modello del personaggio con le sei parti. Il motore lo scala, lo mette nell'attore e ci costruisce il rig.
 export function createNatpfCharacter(lookKey = 'p1'){
-  const key = resolveLookKey(lookKey), look = CHARACTER_LOOKS[key], G = geometries();
+  const key = resolveLookKey(lookKey), look = lookOf(key), G = geometries();
   const model = new THREE.Group();
   model.name = 'NatpfCharacter';
   model.userData.natpfCharacter = { look: key };
@@ -264,7 +270,7 @@ export function finishNatpfActor(actor){
   const model = actor?.model, info = model?.userData?.natpfCharacter;
   if (!info || !actor.root) return null;
   if (actor.natpfLimbs) return actor.natpfLimbs;
-  const look = CHARACTER_LOOKS[info.look], G = geometries();
+  const look = lookOf(info.look), G = geometries();
   const container = new THREE.Group();
   container.name = 'NatpfArti';
   container.scale.setScalar(actor.rig?.baseModelScale?.x || model.scale.x || 1.16);
@@ -305,6 +311,8 @@ export function finishNatpfActor(actor){
   actor.natpfFirstPersonHidden = [...limbs.arms.map(a => a.upper.group), ...limbs.legs.flatMap(l => [l.thigh.group, l.shin.group])];
   restyleFace(actor, look);
   applyMascot(actor, info.look, plushMaterial);   // B24: solo se il modello è nato come Lob o Drop
+  // B83: nato come personaggio del generico: capelli, copricapo, vestiti, forma, racchetta
+  if (look.generico) applicaPersonaggio(actor, info.look, { toyMaterial });
   updateNatpfActorLimbs(actor);
   return limbs;
 }
@@ -346,7 +354,7 @@ export function updateNatpfActorLimbs(actor){
 
 // Cambia la variante di colore di un attore già montato (per esempio quando l'avversario passa da CPU a P2).
 export function applyNatpfLook(actor, lookKey){
-  const key = resolveLookKey(lookKey), look = CHARACTER_LOOKS[key];
+  const key = resolveLookKey(lookKey), look = lookOf(key);
   const swap = o => { if (o.isMesh && o.userData.natpfSlot) o.material = slotMaterial(look, o.userData.natpfSlot); };
   actor?.model?.traverse(swap);
   actor?.natpfLimbs?.container.traverse(swap);
@@ -355,6 +363,9 @@ export function applyNatpfLook(actor, lookKey){
   // B24: pezzi di Lob o di Drop al posto di quelli del tennista (o il contrario); con il tennista rimette il viso
   // com'era, poi restyleFace lo rifà come sempre. Un attore mai stato mascotte non viene toccato.
   const mascot = applyMascot(actor, key, plushMaterial);
+  // B83: un personaggio del generico mette i suoi pezzi (dopo le slot dei colori); tornando a un Classico si tolgono
+  if (look.generico) applicaPersonaggio(actor, key, { toyMaterial });
+  else togliPersonaggio(actor);
   if (!mascot) restyleFace(actor, look);
 }
 
@@ -373,7 +384,8 @@ function restyleFace(actor, look){
   for (const brow of [rig.leftBrow, rig.rightBrow]){
     const m = brow?.children[0];
     // sopracciglia spesse e un po' aggrottate (estremità interne più basse): sguardo concentrato
-    if (m){ m.scale.set(1.12, 1.6, 1.1); m.rotation.z = brow === rig.leftBrow ? -0.2 : 0.2; m.material?.color?.setHex(look.brow); }
+    // (B83: i personaggi del generico hanno sopracciglia sottili, normali o folte: look.browScale)
+    if (m){ const k = look.browScale; if (k) m.scale.set(k[0], k[1], k[2]); else m.scale.set(1.12, 1.6, 1.1); m.rotation.z = brow === rig.leftBrow ? -0.2 : 0.2; m.material?.color?.setHex(look.brow); }
   }
   const mouth = rig.neutralMouth;
   if (mouth?.children.length > 1){ mouth.children[0].scale.set(0.58, 0.42, 1); mouth.children[1].visible = false; }
@@ -413,8 +425,12 @@ function mascotModelFor(actor, engine){
 // Ogni fotogramma, prima del render: varianti (l'avversario è P2 in 1v1 tra persone, altrimenti la CPU) e arti.
 // B24: con «Personaggi in campo: Lob & Drop» (natpf_personaggi.js) chi sta dalla parte del Player 1 è Drop, l'altro Lob.
 const ACTOR_KEYS = ['player', 'playerPartner', 'opponent', 'opponentPartner'];
+// B83: nel generico i compagni del doppio hanno un personaggio loro (looks.playerPartner, looks.opponentPartner); nella
+// fiera non ci sono e il compagno veste come il suo lato, come prima. guest: chi è stato invitato nella sfida tra due
+// computer gioca dalla parte dell'avversario (natpf_personaggi.castLooks)
+const PARTNER_KEY = { playerPartner: 'playerPartner', opponentPartner: 'opponentPartner' };
 export function updateNatpfCharacters(engine){
-  const looks = castLooks(getCast(), !!engine?.isMultiplayer);
+  const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2');
   // per le prove nel browser: cambiare a gioco aperto tra modelli 3D e mascotte costruite nel codice (come ?mascotte=)
   if (engine && engine.natpfMascotMode !== setMascotMode) engine.natpfMascotMode = setMascotMode;
   // tempo di gioco dall'ultimo disegno (per lo scostamento morbido della racchetta: natpf_racket_clear.js)
@@ -423,7 +439,7 @@ export function updateNatpfCharacters(engine){
   for (const k of ACTOR_KEYS){
     const actor = engine?.[k];
     if (!actor?.natpfLimbs) continue;
-    const want = actor.sideSign > 0 ? looks.player : looks.opponent;
+    const want = (PARTNER_KEY[k] && looks[PARTNER_KEY[k]]) || (actor.sideSign > 0 ? looks.player : looks.opponent);
     if (actor.natpfLook !== want) applyNatpfLook(actor, want);
     // testa grande (mascotte): la racchetta si scosta dalla testa quanto serve, la mano la segue; con il tennista
     // (natpfHeadShape assente) non si tocca niente. Unico punto in cui si chiama: vedi natpf_racket_clear.js
@@ -448,7 +464,7 @@ export function updateNatpfCharacters(engine){
     updateNatpfActorLimbs(actor);
     if (actor.natpfMascot) updateMascotLabels(actor);
   }
-  setPortraitLooks(looks.player, looks.opponent);
+  setPortraitLooks(looks.player, looks.opponent, looks.playerPartner, looks.opponentPartner);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

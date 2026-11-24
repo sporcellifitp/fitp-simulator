@@ -12,6 +12,8 @@ export default Object.freeze({
   personaggi: Object.freeze({
     scelta: false,          // riga «Personaggi: Classici · Lob & Drop» e ?personaggi=
     mascotte: false,        // mascotte nella card di fine partita (GIF e 3D che ballano)
+    generici: true,         // B83: i personaggi inventati di Tennis Simulator (natpf_personaggi_generici.js), scelti nella
+                            // pagina «Pronto per la partita» e ricordati (chiave tennis-simulator.personaggio)
   }),
   // grafiche: cartelloni, scritte e loghi dell'evento nell'arena 3D. ambiente: dove si gioca (natpf_arena.js, AMBIENTI):
   // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso.
