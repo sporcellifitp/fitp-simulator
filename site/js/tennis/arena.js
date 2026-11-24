@@ -99,6 +99,8 @@ function limb(a, b, r0, r1, seg, { capsule = false, ext = 0 } = {}){
 }
 
 /* ---------- pubblico: figura seduta, una geometria per tutti (InstancedMesh) ---------- */
+// (crowdGeometry, crowdMaterial, seatGeometry e standingGeometry sono esportate: le usa anche il campo all'aperto del
+// gioco generico, natpf-tennis/src/natpf/natpf_campo_aperto.js, B80)
 // Misure in metri, origine sul gradino sotto la persona, +z verso il campo. Parti (aTag.x): 0 maglia, 1 pelle,
 // 2 capelli, 3 pantaloni, 4 avambraccio (manica lunga o pelle), 5 telefono, 6-8 bandierina verde/bianco/rosso, 9 asta.
 // Arti (aTag.y): 1-2 braccio e avambraccio sinistri, 3-4 destri (la mano e gli oggetti seguono l'avambraccio destro).
@@ -107,7 +109,7 @@ const CROWD_ARM = { sx: .215, sy: 1.0, sz: 0, ex: .24, ey: .69, ez: -.02 }, CROW
 // livelli di dettaglio: 'fine' (anello basso), 'medio' e 'leggero' (anello alto, secondo la qualità), 'oggetti' (solo
 // telefono e bandierina, nella mesh a parte di chi li tiene alzati)
 const CROWD_LOD = { fine: { rs: 7, hy: 5, hh: 3, as: 5, hands: true, neck: 5 }, medio: { rs: 6, hy: 4, hh: 2, as: 4, hands: true, neck: 4 }, leggero: { rs: 5, hy: 4, hh: 2, as: 3, hands: false, neck: 0 } };
-function crowdGeometry(level){
+export function crowdGeometry(level){
   const K = kit(), A = CROWD_ARM, H0 = CROWD_HAND;
   if (level === 'oggetti'){
     // nella mano destra, a braccio a riposo (l'avambraccio va verso +z: alzato, l'asse z diventa la verticale)
@@ -140,7 +142,7 @@ function crowdGeometry(level){
   return K.build({ tags: true });
 }
 // materiale del pubblico: colori dei pezzi, braccia alzate e salti, tutto nello shader (nessun costo sulla CPU)
-function crowdMaterial(U){
+export function crowdMaterial(U){
   const m = new THREE.MeshLambertMaterial(), A = CROWD_ARM, f = v => v.toFixed(3);
   m.onBeforeCompile = sh => {
     Object.assign(sh.uniforms, U);
@@ -188,13 +190,13 @@ vec3 armPose(vec3 p, float r, float side, bool fore, bool dir){
   return m;
 }
 // seggiolino: seduta e schienale (sotto la persona, o vuoto dove manca qualcuno)
-function seatGeometry(){
+export function seatGeometry(){
   return kit().add(new THREE.BoxGeometry(.44, .06, .4).translate(0, .39, -.01)).add(new THREE.BoxGeometry(.44, .42, .05).rotateX(-.1).translate(0, .62, -.24)).build();
 }
 
 /* ---------- persona in piedi (o seduta, per l'arbitro): un'unica mesh con i colori nei vertici ---------- */
 // pose: 'dietro' (raccattapalle, mani dietro la schiena), 'camera' (operatori, mani alle maniglie), 'seduto' (arbitro)
-function standingGeometry({ shirt, pants, hair, shoes, skin = 0xd9a98a, pose = 'dietro', sleeves = false }){
+export function standingGeometry({ shirt, pants, hair, shoes, skin = 0xd9a98a, pose = 'dietro', sleeves = false }){
   const K = kit(), seated = pose === 'seduto', dy = seated ? -.8 : 0;     // seduto: il bacino scende sul piano della sedia
   for (const e of [-1, 1]){
     if (seated){

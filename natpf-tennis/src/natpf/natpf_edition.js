@@ -13,7 +13,7 @@
 //   3. altrimenti il generico.
 // Un nome sconosciuto vale come se non ci fosse (mai un errore a schermo per un indirizzo scritto male).
 // Chi legge: edizione() dà il pacchetto; standAcceso(), sceltaPersonaggi(), mascotteAccese(), graficheArena(),
-// trailerEvento() le domande di tutti i giorni. Qui niente three.js né DOM all'import: lo usano anche le funzioni pure.
+// ambienteArena(), trailerEvento() le domande di tutti i giorni. Qui niente three.js né DOM all'import: lo usano anche le funzioni pure.
 import GENERICO from './edizioni/generico.js';
 import TORINO_2026 from './edizioni/torino-2026.js';
 
@@ -49,6 +49,9 @@ export const standAcceso = () => edizione().stand === true;
 export const sceltaPersonaggi = () => edizione().personaggi?.scelta === true;
 export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
 export const graficheArena = () => edizione().arena?.grafiche === true;
+// B80 · dove si gioca: il nome dell'ambiente scritto nel pacchetto (natpf_arena.js, AMBIENTI: 'palazzetto' al chiuso,
+// 'aperto' il campo turchese di giorno); un pacchetto che non lo dice gioca nel palazzetto
+export const ambienteArena = () => (typeof edizione().arena?.ambiente === 'string' ? edizione().arena.ambiente : 'palazzetto');
 export const trailerEvento = () => edizione().intro?.trailer === true;
 // B79.9 · Regolazioni dello staff (pannello dello stand: formato, chi batte, scambio caldo, lancio, campo aperto, compagno,
 // calibrazione, tastiera, direzione, assi, mira, blocco del tocco). Decisione dell'utente del 23/11: nel generico sono

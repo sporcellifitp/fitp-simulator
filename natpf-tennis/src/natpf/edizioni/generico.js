@@ -13,7 +13,9 @@ export default Object.freeze({
     scelta: false,          // riga «Personaggi: Classici · Lob & Drop» e ?personaggi=
     mascotte: false,        // mascotte nella card di fine partita (GIF e 3D che ballano)
   }),
-  arena: Object.freeze({ grafiche: false }),   // cartelloni, scritte e loghi dell'evento nell'arena 3D
+  // grafiche: cartelloni, scritte e loghi dell'evento nell'arena 3D. ambiente: dove si gioca (natpf_arena.js, AMBIENTI):
+  // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso
+  arena: Object.freeze({ grafiche: false, ambiente: 'aperto' }),
   intro: Object.freeze({ trailer: false }),    // trailer dell'evento prima del titolo (false: il video senza marchi)
   stand: false,             // pannello dello stand, modalità fiera, chiosco, salvaschermo, registro, telecomando, classifica di fine partita
   testi: Object.freeze({

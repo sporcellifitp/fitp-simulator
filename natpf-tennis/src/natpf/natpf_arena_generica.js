@@ -12,6 +12,9 @@ import * as THREE from 'three';
 
 const FONT = '"Arial Black", "Segoe UI Black", "Helvetica Neue", Arial, system-ui, sans-serif';
 const BLU = '#16329c', BLU_SCURO = '#081440', BLU_CHIARO = '#2f6dff', BIANCO = '#f4f7ff', PALLA = '#d9f23c';
+// B80 · colori di una grafica: fondo in tre toni (alto, mezzo, basso), testo, palla, filetti. Di base il blu del
+// palazzetto; il campo all'aperto (natpf_campo_aperto.js) passa i suoi a disegnaGrafica
+export const COLORI_GRAFICA = Object.freeze({ alto: BLU_CHIARO, mezzo: BLU, basso: BLU_SCURO, testo: BIANCO, palla: PALLA, filo: BLU_CHIARO });
 export const GENERICA_PREFISSO = 'generico:';   // nome delle texture disegnate qui: «generico:<file sostituito>»
 
 // file dell'evento → tela che lo sostituisce (lato in pixel con le proporzioni del file; tipo di disegno)
@@ -36,8 +39,9 @@ export function righeDelNome(nome = ''){
 }
 
 /* ---------- disegni (funzioni pure sul contesto 2D) ---------- */
+let K = COLORI_GRAFICA;   // colori del disegno in corso (disegnaGrafica li mette e li toglie)
 // testo centrato in (cx, cy) che sta in maxW × maxH: il corpo scende finché la riga entra
-function scritta(x, testo, cx, cy, maxW, maxH, { colore = BIANCO, corsivo = true } = {}){
+function scritta(x, testo, cx, cy, maxW, maxH, { colore = K.testo, corsivo = true } = {}){
   let px = Math.max(8, Math.floor(maxH));
   const font = () => `${corsivo ? 'italic ' : ''}900 ${px}px ${FONT}`;
   x.font = font();
@@ -48,8 +52,8 @@ function scritta(x, testo, cx, cy, maxW, maxH, { colore = BIANCO, corsivo = true
   return px;
 }
 function palla(x, cx, cy, r){
-  x.fillStyle = PALLA; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fill();
-  x.strokeStyle = BIANCO; x.lineWidth = Math.max(2, r*.13); x.lineCap = 'round';
+  x.fillStyle = K.palla; x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.fill();
+  x.strokeStyle = K.testo; x.lineWidth = Math.max(2, r*.13); x.lineCap = 'round';
   x.save(); x.beginPath(); x.arc(cx, cy, r, 0, Math.PI*2); x.clip();
   x.beginPath(); x.arc(cx - r*1.15, cy, r*.95, -Math.PI/2.4, Math.PI/2.4); x.stroke();
   x.beginPath(); x.arc(cx + r*1.15, cy, r*.95, Math.PI - Math.PI/2.4, Math.PI + Math.PI/2.4); x.stroke();
@@ -57,7 +61,7 @@ function palla(x, cx, cy, r){
 }
 function fondo(x, W, H, { verticale = true } = {}){
   const g = x.createLinearGradient(0, 0, verticale ? 0 : W, verticale ? H : 0);
-  g.addColorStop(0, BLU_CHIARO); g.addColorStop(.55, BLU); g.addColorStop(1, BLU_SCURO);
+  g.addColorStop(0, K.alto); g.addColorStop(.55, K.mezzo); g.addColorStop(1, K.basso);
   x.fillStyle = g; x.fillRect(0, 0, W, H);
 }
 const DISEGNI = {
@@ -86,8 +90,8 @@ const DISEGNI = {
   },
   // fascia LED che scorre: il nome ripetuto a passo costante (la tela si ripete senza salti)
   fascia(x, W, H, nome){
-    x.fillStyle = BLU_SCURO; x.fillRect(0, 0, W, H);
-    x.fillStyle = BLU_CHIARO; x.fillRect(0, 0, W, H*.06); x.fillRect(0, H*.94, W, H*.06);
+    x.fillStyle = K.basso; x.fillRect(0, 0, W, H);
+    x.fillStyle = K.filo; x.fillRect(0, 0, W, H*.06); x.fillRect(0, H*.94, W, H*.06);
     const testo = righeDelNome(nome).join(' '), n = 2, passo = W/n;
     for (let i = 0; i < n; i++){ palla(x, i*passo + H*.5, H/2, H*.26); scritta(x, testo, i*passo + passo/2 + H*.25, H/2, passo - H*1.4, H*.6); }
   },
@@ -105,7 +109,7 @@ const DISEGNI = {
   // stendardo verticale: palla in alto, le due righe sotto
   stendardo(x, W, H, nome){
     fondo(x, W, H);
-    x.fillStyle = BLU_CHIARO; x.fillRect(0, 0, W, H*.02); x.fillRect(0, H*.98, W, H*.02);
+    x.fillStyle = K.filo; x.fillRect(0, 0, W, H*.02); x.fillRect(0, H*.98, W, H*.02);
     palla(x, W/2, H*.27, W*.26);
     const r = righeDelNome(nome);
     scritta(x, r[0], W/2, H*.58, W*.86, H*.14);
@@ -113,10 +117,12 @@ const DISEGNI = {
   },
 };
 // disegna sul contesto la grafica che sostituisce «file»; false se il file non è tra quelli dell'evento
-export function disegnaGrafica(x, file, nome){
+// (colori: di base quelli blu del palazzetto, COLORI_GRAFICA; B80: il campo all'aperto passa i suoi)
+export function disegnaGrafica(x, file, nome, colori = COLORI_GRAFICA){
   const v = GRAFICHE_GENERICHE[file]; if (!v || !x) return false;
   x.clearRect(0, 0, v.w, v.h);
-  DISEGNI[v.tipo](x, v.w, v.h, nome, v);
+  K = { ...COLORI_GRAFICA, ...colori };
+  try { DISEGNI[v.tipo](x, v.w, v.h, nome, v); } finally { K = COLORI_GRAFICA; }
   return true;
 }
 
