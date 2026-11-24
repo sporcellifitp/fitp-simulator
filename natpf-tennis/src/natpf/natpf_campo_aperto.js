@@ -75,7 +75,7 @@ export function disegnaCielo(x, W, H){
 }
 export const NUVOLE_APERTO = Object.freeze([[.03, 19, 1.15], [.09, 33, .8], [.14, 14, .7], [.41, 25, 1], [.47, 13, .75], [.53, 17, .95], [.6, 36, .8], [.93, 28, 1.05], [.97, 12, .7], [.36, 47, .7], [.86, 44, .85],
   [.64, 15, .7], [.25, 61, .8], [.75, 66, .75], [.56, 52, .6], [.02, 55, .65]]);
-function nuvola(x, cx, cy, r, larga = 1){
+export function nuvola(x, cx, cy, r, larga = 1){
   // batuffoli bianchi con la pancia piatta e un'ombra azzurra sotto
   const pezzi = [[-1.5, .12, .8], [-.7, -.35, 1.05], [.25, -.6, 1.25], [1.1, -.25, 1], [1.75, .15, .7], [0, .1, 1.3]];
   for (const [colore, giu] of [['#cfe6fa', .22], ['#ffffff', 0]]){
@@ -83,7 +83,7 @@ function nuvola(x, cx, cy, r, larga = 1){
     for (const [dx, dy, k] of pezzi){ x.beginPath(); x.ellipse(cx + dx*r*larga, cy + (dy + giu)*r, k*r*larga, k*r*.82, 0, 0, Math.PI*2); x.fill(); }
   }
 }
-function disegnaSole(x, W){
+export function disegnaSole(x, W){
   const g = x.createRadialGradient(W/2, W/2, 0, W/2, W/2, W/2);
   g.addColorStop(0, 'rgba(255,255,244,1)'); g.addColorStop(.16, 'rgba(255,250,214,1)'); g.addColorStop(.24, 'rgba(255,238,170,.55)'); g.addColorStop(.6, 'rgba(255,236,170,.14)'); g.addColorStop(1, 'rgba(255,236,170,0)');
   x.fillStyle = g; x.fillRect(0, 0, W, W);
@@ -122,7 +122,7 @@ export function disegnaTabellone(x, W, H, punti, velocita){
 /* ---------- geometrie fuse ---------- */
 // Mucchio di pezzi già messi al loro posto, fusi in UNA geometria (una chiamata di disegno): posizione, normale, colore
 // nei vertici e, se serve, le coordinate della tela.
-function mucchio(){
+export function mucchio(){
   const pezzi = [];
   const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), P = new THREE.Vector3(), S = new THREE.Vector3(1, 1, 1);
   const m = {
@@ -165,7 +165,7 @@ function mucchio(){
   return m;
 }
 // ombrellone a spicchi di due colori (asta, telo a cono, pomello), piede in (x, 0, z)
-function ombrellone(m, x, z, { raggio = 1.4, alto = 2.6, a = C.corallo, b = C.bianco, y = 0 } = {}){
+export function ombrellone(m, x, z, { raggio = 1.4, alto = 2.6, a = C.corallo, b = C.bianco, y = 0 } = {}){
   m.palo(.035, alto + .1, C.bianco, x, y, z);
   const n = 10, g = new THREE.ConeGeometry(raggio, raggio*.42, n, 1, true).toNonIndexed(), cnt = g.attributes.position.count, col = new Float32Array(cnt*3), ca = new THREE.Color(a), cb = new THREE.Color(b);
   // ogni spicchio (sei vertici: due triangoli, di cui uno schiacciato sulla punta) di un colore
@@ -175,14 +175,14 @@ function ombrellone(m, x, z, { raggio = 1.4, alto = 2.6, a = C.corallo, b = C.bi
   m.metti(new THREE.SphereGeometry(.06, 6, 4), a, x, y + alto + raggio*.21 + .04, z);
 }
 // albero a chioma tonda: tronco e tre batuffoli (origine a terra, alto circa 5 m)
-function alberoGeometria(){
+export function alberoGeometria(){
   const m = mucchio();
   m.metti(new THREE.CylinderGeometry(.16, .24, 2.6, 6), C.tronco, 0, 1.3, 0);
   for (const [x, y, z, r, c] of [[0, 3.6, 0, 1.75, C.foglia], [-.95, 3.0, .35, 1.2, C.fogliaScura], [.9, 3.15, -.4, 1.3, 0x52bf55], [.1, 4.55, .1, 1.1, 0x62c85c]]) m.metti(new THREE.IcosahedronGeometry(r, 1), c, x, y, z);
   return m.fondi();
 }
 // palma: tronco che piega appena, otto foglie ad arco, tre noci (origine a terra, alta circa 7 m)
-function palmaGeometria(){
+export function palmaGeometria(){
   const m = mucchio(), H = 6.2, seg = 5;
   const asse = t => [.55*t*t, H*t, .2*t*t];
   for (let i = 0; i < seg; i++){
@@ -204,9 +204,55 @@ function palmaGeometria(){
 
 /* ---------- l'ambiente ---------- */
 const telaDelBrowser = (w, h) => { const c = globalThis.document.createElement('canvas'); c.width = w; c.height = h; return c; };
+
+// ombre finte a terra (fuori dal riquadro delle ombre vere): macchie scure sotto le piante, spostate dalla parte opposta
+// al sole di quanto è alta la chioma; tutte in una mesh sola
+export function ombreFinte(sole){
+  const macchie = mucchio(), [sx, sy, sz] = sole, o = Math.hypot(sx, sz), lungo = o/sy, ax = -sx/o, az = -sz/o, gira = Math.atan2(ax, az);
+  return {
+    metti(p, alta, r){ macchie.metti(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), null, p.x + ax*alta*lungo, .012, p.z + az*alta*lungo, { ry: gira, scala: [r, 1, r*1.5] }); },
+    get pezzi(){ return macchie.pezzi; },
+    fondi: () => macchie.fondi({ colori: false }),
+  };
+}
+
+// B81 · TEMA di un campo all'aperto: tutto quello che cambia da un campo all'altro (colori, cielo, orizzonte, prato,
+// superficie, tribune, ombrelloni, che cosa c'è intorno). Il resto (misure, campo, righe, rete, muro, telo di fondo,
+// tabellone, sedia dell'arbitro, panchine, raccattapalle, tribune con il pubblico) lo costruisce costruisciAllAperto, uno
+// per tutti i campi. Il turchese (B80) è il primo tema: con questo il campo è lo stesso di prima, pezzo per pezzo e nello
+// stesso ordine (anche le estrazioni del caso). I temi dei campi nuovi (erba, terra rossa, cemento) stanno in
+// natpf_campi_aperti.js. SOLO ASPETTO: un tema non tocca misure, fisica, telecamere né gioco.
+const CA = COLORI_APERTO;
+export const TEMA_TURCHESE = Object.freeze({
+  id: 'aperto',
+  colori: CA,
+  cielo: Object.freeze({ disegna: disegnaCielo, w: 1024, h: 512 }),
+  sole: Object.freeze({ disegna: disegnaSole, w: 128, posizione: SOLE_APERTO, distanza: 170, scala: 58 }),
+  orizzonte: Object.freeze({ disegna: disegnaOrizzonte, w: 1024, h: 128, ripeti: 4, raggio: 140, alto: 15, y: 6.2 }),
+  prato: Object.freeze({ disegna: disegnaPrato, w: 64, ripeti: 36 }),
+  superficie: null,                                  // null: campo e fuori campo a tinta unita (colori.campo, colori.fuori)
+  scritteCampo: .92,                                 // opacità del nome sul fuori campo (0: niente scritta)
+  tele: Object.freeze({ chiaro: TELE_APERTO.chiaro, cartelli: TELE_APERTO.corallo, stendardi: TELE_APERTO.turchese }),
+  ombrelloni: Object.freeze({ arbitro: Object.freeze([CA.turchese, CA.bianco]), panchine: Object.freeze([Object.freeze([CA.corallo, CA.bianco]), Object.freeze([CA.giallo, CA.bianco])]) }),
+  borse: Object.freeze([CA.corallo, CA.giallo]),
+  raccattapalle: Object.freeze({ shirt: CA.corallo, pants: 0xfffdf6 }),
+  tribuna: Object.freeze({
+    misure: MISURE_APERTO.tribuna,
+    tinte: Object.freeze([CA.corallo, CA.giallo, CA.turchese, CA.bianco]),
+    gradino: CA.gradino, passatoia: CA.passatoia, parapetto: CA.corallo, ringhiera: CA.turchese,
+    maglie: Object.freeze([CA.corallo, CA.corallo, CA.giallo, CA.giallo, CA.bianco, CA.bianco, CA.bianco, CA.turchese, CA.turchese, CA.rosa, CA.arancio, CA.lime, 0x4aa3f2, 0x7a5ad6, 0xf2f2f2, 0x2c4a6e]),
+    cappellini: Object.freeze([CA.bianco, CA.corallo, CA.giallo]),
+    bandierine: Object.freeze([CA.corallo, CA.bianco, CA.giallo]),
+  }),
+  decoro: decoroTurchese,
+});
+
 // caso: di base Math.random (pubblico e piante diversi a ogni avvio, come nel palazzetto); nelle prove un caso fissato
-export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'Tennis Simulator', tela = telaDelBrowser, caso = Math.random } = {}){
-  const group = new THREE.Group(); group.name = 'NatpfCampoAperto'; scene.add(group);
+export function buildCampoAperto(scene, opzioni = {}){ return costruisciAllAperto(scene, TEMA_TURCHESE, opzioni); }
+
+export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, nome = 'Tennis Simulator', tela = telaDelBrowser, caso = Math.random } = {}){
+  const C = tema.colori, TL = tema.tele;
+  const group = new THREE.Group(); group.name = 'NatpfCampoAperto'; group.userData.campo = tema.id; scene.add(group);
   const ANISO = Math.max(1, Math.min(16, anisotropy || 8)), updaters = [];
   const tex = (w, h, disegna, { ripeti = false, nome: n = '' } = {}) => {
     const c = tela(w, h); disegna(c.getContext('2d'), w, h);
@@ -218,25 +264,36 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
   const grafica = (file, colori) => { const v = GRAFICHE_GENERICHE[file]; return tex(v.w, v.h, x => disegnaGrafica(x, file, nome, colori), { nome: 'aperto:' + file }); };
   const mesh = (geo, mat, { ombra = false, riceve = false, ordine = 0 } = {}) => { const o = new THREE.Mesh(geo, mat); o.castShadow = ombra; o.receiveShadow = riceve; o.renderOrder = ordine; group.add(o); return o; };
   const scegli = lista => lista[Math.floor(caso()*lista.length) % lista.length];
-  const W = MISURE_APERTO.muro, T = MISURE_APERTO.telo, G = MISURE_APERTO.tribuna;
+  const W = MISURE_APERTO.muro, T = MISURE_APERTO.telo, G = tema.tribuna.misure;
   const fermi = mucchio(), ombra = mucchio(), teli = mucchio();   // a terra e lontano · quello che fa ombra · facce a due lati (ombrelloni)
 
   /* cielo, sole, filare lontano, prato */
   {
-    const cielo = mesh(new THREE.SphereGeometry(185, 32, 16), new THREE.MeshBasicMaterial({ map: tex(1024, 512, disegnaCielo, { nome: 'aperto:cielo' }), side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }), { ordine: -10 });   // (colori del cielo come sono scritti, senza la resa dei toni)
+    const S = tema.cielo, O = tema.orizzonte;
+    const cielo = mesh(new THREE.SphereGeometry(185, 32, 16), new THREE.MeshBasicMaterial({ map: tex(S.w, S.h, S.disegna, { nome: 'aperto:cielo' }), side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }), { ordine: -10 });   // (colori del cielo come sono scritti, senza la resa dei toni)
     cielo.name = 'NatpfCielo';
-    const sole = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(128, 128, disegnaSole, { nome: 'aperto:sole' }), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
-    sole.name = 'NatpfSole'; sole.position.set(...SOLE_APERTO).setLength(170); sole.scale.setScalar(58); sole.renderOrder = -9; group.add(sole);
-    const orizzonte = tex(1024, 128, disegnaOrizzonte, { ripeti: true, nome: 'aperto:orizzonte' }); orizzonte.repeat.set(4, 1); orizzonte.wrapT = THREE.ClampToEdgeWrapping;
-    mesh(new THREE.CylinderGeometry(140, 140, 15, 48, 1, true), new THREE.MeshBasicMaterial({ map: orizzonte, side: THREE.BackSide, transparent: true, depthWrite: false }), { ordine: -8 }).position.y = 6.2;
-    const prato = tex(64, 64, disegnaPrato, { ripeti: true, nome: 'aperto:prato' }); prato.repeat.set(36, 36);
+    if (tema.sole){
+      const L = tema.sole, sole = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(L.w, L.w, L.disegna, { nome: 'aperto:sole' }), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
+      sole.name = 'NatpfSole'; sole.position.set(...L.posizione).setLength(L.distanza); sole.scale.setScalar(L.scala); sole.renderOrder = -9; group.add(sole);
+    }
+    const orizzonte = tex(O.w, O.h, O.disegna, { ripeti: true, nome: 'aperto:orizzonte' }); orizzonte.repeat.set(O.ripeti, 1); orizzonte.wrapT = THREE.ClampToEdgeWrapping;
+    const oriz = mesh(new THREE.CylinderGeometry(O.raggio, O.raggio, O.alto, 48, 1, true), new THREE.MeshBasicMaterial({ map: orizzonte, side: THREE.BackSide, transparent: true, depthWrite: false, ...(O.luce ? { fog: false, toneMapped: false } : {}) }), { ordine: -8 });
+    oriz.position.y = O.y; oriz.name = 'NatpfOrizzonte';
+    const prato = tex(tema.prato.w, tema.prato.w, tema.prato.disegna, { ripeti: true, nome: 'aperto:prato' }); prato.repeat.set(tema.prato.ripeti, tema.prato.ripeti);
     const p = mesh(new THREE.CircleGeometry(200, 40).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ map: prato })); p.position.y = -.03;
   }
 
   /* piazza, fuori campo, campo, righe */
   fermi.piano(48, 72, C.piazza, 0, 0, 0);
-  fermi.piano(2*W.x + .2, 2*W.z + .2, C.fuori, 0, .004, 0);
-  fermi.piano(2*DW, 2*HL, C.campo, 0, .008, 0);
+  if (tema.superficie){
+    // superficie disegnata (erba a strisce, terra rossa): una tela sola su campo e fuori campo, sotto le righe
+    const S = tema.superficie, t = tex(S.w, S.h, S.disegna, { nome: 'aperto:superficie' });
+    const sup = mesh(new THREE.PlaneGeometry(2*W.x + .2, 2*W.z + .2).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ map: t }), { riceve: true });
+    sup.position.y = .006; sup.name = 'NatpfSuperficie';
+  } else {
+    fermi.piano(2*W.x + .2, 2*W.z + .2, C.fuori, 0, .004, 0);
+    fermi.piano(2*DW, 2*HL, C.campo, 0, .008, 0);
+  }
   {
     const L = .06, riga = (x0, z0, x1, z1) => fermi.piano(Math.abs(x1 - x0) + L, Math.abs(z1 - z0) + L, C.righe, (x0 + x1)/2, .012, (z0 + z1)/2);
     for (const s of [-1, 1]){ riga(-DW, s*HL, DW, s*HL); riga(s*DW, -HL, s*DW, HL); riga(s*HW, -HL, s*HW, HL); riga(-HW, s*SZ, HW, s*SZ); riga(0, s*HL, 0, s*(HL - .1)); }
@@ -244,10 +301,13 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
   }
   // il nome del gioco sul fuori campo, poco dietro le due righe di fondo, dritto per chi gioca: le due scritte sono una
   // mesh sola, girarla di mezzo giro attorno al centro del campo le gira tutte e due (setViewer)
-  const scritte = mucchio();
-  for (const s of [-1, 1]) scritte.metti(new THREE.PlaneGeometry(COURT_WORD.width, COURT_WORD.width*GRAFICHE_GENERICHE['torino.png'].h/GRAFICHE_GENERICHE['torino.png'].w).rotateX(-Math.PI/2), null, 0, .014, s*(HL + COURT_WORD.back));
-  const scritteCampo = mesh(scritte.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('torino.png', TELE_APERTO.chiaro), transparent: true, depthWrite: false, opacity: .92 }), { ordine: 1 });
-  const setViewer = side => { scritteCampo.rotation.y = side < 0 ? Math.PI : 0; };
+  let scritteCampo = null;
+  if (tema.scritteCampo > 0){
+    const scritte = mucchio();
+    for (const s of [-1, 1]) scritte.metti(new THREE.PlaneGeometry(COURT_WORD.width, COURT_WORD.width*GRAFICHE_GENERICHE['torino.png'].h/GRAFICHE_GENERICHE['torino.png'].w).rotateX(-Math.PI/2), null, 0, .014, s*(HL + COURT_WORD.back));
+    scritteCampo = mesh(scritte.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('torino.png', TL.chiaro), transparent: true, depthWrite: false, opacity: tema.scritteCampo }), { ordine: 1 });
+  }
+  const setViewer = side => { if (scritteCampo) scritteCampo.rotation.y = side < 0 ? Math.PI : 0; };
 
   /* rete: profilo vero (più alta ai pali), maglia scura, nastro e fascia centrale bianchi, pali bianchi */
   {
@@ -256,10 +316,10 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
     mesh(g, new THREE.MeshLambertMaterial({ map: tex(512, 64, disegnaRete, { nome: 'aperto:rete' }), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
     ombra.metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: seg + 1 }, (_, i) => { const x = -X + i*2*X/seg; return new THREE.Vector3(x, alta(x) - .03, 0); })), 48, .035, 6), C.bianco);
     ombra.scatola(.05, .9, .02, C.bianco, 0, .45, 0);
-    for (const s of [-1, 1]){ ombra.scatola(.12, 1.07, .12, C.bianco, s*X, .535, 0); ombra.metti(new THREE.SphereGeometry(.085, 8, 6), C.corallo, s*X, 1.1, 0); }
+    for (const s of [-1, 1]){ ombra.scatola(.12, 1.07, .12, C.bianco, s*X, .535, 0); ombra.metti(new THREE.SphereGeometry(.085, 8, 6), C.pomello ?? C.corallo, s*X, 1.1, 0); }
     const loghi = mucchio(), v = GRAFICHE_GENERICHE['rete-logo.png'];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) loghi.pannello(.8, .8*v.h/v.w, sx*(X - .85), .5, sz*.016, sz > 0 ? 0 : Math.PI);
-    mesh(loghi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('rete-logo.png', TELE_APERTO.chiaro), transparent: true, depthWrite: false }), { ordine: 2 });
+    mesh(loghi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('rete-logo.png', TL.chiaro), transparent: true, depthWrite: false }), { ordine: 2 });
   }
 
   /* muro basso attorno al fuori campo, con il nome del gioco; cartelloni negli angoli */
@@ -276,7 +336,7 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
       // fondo: le scritte stanno ai lati, il tratto dietro il singolare resta liscio (sfondo della palla)
       for (const e of [-1, 1]) strisce.pannello(4.6, 4.6*k, e*7.6, W.h/2, s*(W.z - .012), ry);
       for (const zz of [-15, -5, 5, 15]) strisce.pannello(5.6, 5.6*k, s*(W.x - .012), W.h/2, zz, ry2);
-      // cartelloni corallo in piedi negli angoli, appena davanti al muro
+      // cartelloni in piedi negli angoli, appena davanti al muro
       for (const e of [-1, 1]){
         const cx = s*(W.x - .16), cz = e*(W.z - 1.6), w = 2.3, h = w*pan.h/pan.w;
         cartelli.pannello(w, h, cx - s*.045, h/2 + .08, cz, ry2); ombra.scatola(.08, h + .1, w + .1, C.cima, cx, h/2 + .08, cz);
@@ -299,7 +359,7 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
       tabelloni.pannello(bw, bh, bx, 2.05, s*(T.z - .2), ry);
       fermi.scatola(bw + .16, bh + .16, .1, C.cima, bx, 2.05, s*(T.z - .13));
       // fioriere lungo il passaggio tra il muro e il telo
-      for (const x of [-13, -7.8, -2.6, 2.6, 7.8, 13]) fermi.scatola(2.4, .5, .7, C.cima, x, .25, s*(T.z - .75));
+      for (const x of [-13, -7.8, -2.6, 2.6, 7.8, 13]) fermi.scatola(2.4, .5, .7, C.fioriera ?? C.cima, x, .25, s*(T.z - .75));
     }
   }
   // tabelloni: una tela sola per tutti e due, ridisegnata quando cambia il punteggio o la velocità
@@ -311,53 +371,53 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
   const setScore = txt => { txt = String(txt); if (txt !== punti){ punti = txt; ridisegna(); } };
   const setSpeed = kmh => { const t = Number.isFinite(kmh) ? String(Math.round(kmh)).padStart(3, '0') : '---'; if (t !== velocita){ velocita = t; ridisegna(); } };
 
-  /* sedia dell'arbitro e panchine sotto gli ombrelloni (stesso posto del palazzetto: UMPIRE), raccattapalle */
+  /* sedia dell'arbitro e panchine (sotto gli ombrelloni, se il tema li ha; stesso posto del palazzetto: UMPIRE), raccattapalle */
   const persone = mucchio();
   const persona = (x, z, ry, look, k = 1, y = 0) => persone.metti(standingGeometry({ hair: 0x2e2018, shoes: 0xf2f2f2, ...look }), null, x, y, z, { ry, scala: [k, k, k] });
   {
-    const X = UMPIRE.x, top = 1.95;
+    const X = UMPIRE.x, top = 1.95, U = tema.ombrelloni;
     for (const ex of [-1, 1]) for (const ez of [-1, 1]) ombra.scatola(.07, top, .07, C.bianco, X + ex*.36, top/2, ez*.36, { rz: -ex*.09, rx: ez*.09 });
     ombra.scatola(.92, .08, .92, C.bianco, X, top, 0); ombra.scatola(.08, .62, .8, C.bianco, X + .42, top + .35, 0);
     for (let i = 1; i <= 5; i++) ombra.scatola(.06, .04, .6, C.bianco, X - .42 - (5 - i)*.03, i*top/6, 0);
     // (ombrelloni piccoli e verso il muro: la camera della moviola guarda il campo da questo lato, da sopra la tribuna)
-    ombrellone(teli, X + .9, 0, { raggio: 1.05, alto: 3.6, a: C.turchese, b: C.bianco });
+    if (U) ombrellone(teli, X + .9, 0, { raggio: 1.05, alto: 3.6, a: U.arbitro[0], b: U.arbitro[1] });
     persona(X + .02, 0, -Math.PI/2, { shirt: 0xfffdf6, pants: 0x1b2f4a, pose: 'seduto', sleeves: true, hair: 0x3a2a20 }, .95, top + .06);
     UMPIRE.benchZ.forEach((z, i) => {
       ombra.scatola(.6, .08, 2.1, C.bianco, X + .95, .46, z); ombra.scatola(.08, .5, 2.1, C.bianco, X + 1.24, .75, z);
       for (const e of [-1, 1]) ombra.scatola(.5, .44, .08, C.bianco, X + .95, .22, z + e*.95);
-      ombra.scatola(.5, .36, .5, i ? C.giallo : C.corallo, X + .9, .18, z + (i ? 1.5 : -1.5));          // borsa frigo
-      ombrellone(teli, X + 1.1, z, { raggio: 1.3, alto: 2.45, a: i ? C.giallo : C.corallo, b: C.bianco });
+      ombra.scatola(.5, .36, .5, tema.borse[i ? 1 : 0], X + .9, .18, z + (i ? 1.5 : -1.5));          // borsa frigo
+      if (U) ombrellone(teli, X + 1.1, z, { raggio: 1.3, alto: 2.45, a: U.panchine[i][0], b: U.panchine[i][1] });
     });
     // raccattapalle: quattro in fondo davanti al muro, due all'altezza della rete dal lato opposto all'arbitro
-    const capelli = [0x2e2018, 0xa9844f, 0x1a1412, 0x5a3a24, 0x6e4e33, 0x2e2018];
+    const capelli = [0x2e2018, 0xa9844f, 0x1a1412, 0x5a3a24, 0x6e4e33, 0x2e2018], R = tema.raccattapalle;
     let n = 0;
-    for (const s of [-1, 1]) for (const e of [-1, 1]) persona(e*6.2, s*(W.z - .6), s > 0 ? Math.PI : 0, { shirt: C.corallo, pants: 0xfffdf6, hair: capelli[n++] }, .82);
-    for (const e of [-1, 1]) persona(-(W.x - .7), e*1.3, Math.PI/2, { shirt: C.corallo, pants: 0xfffdf6, hair: capelli[n++] }, .82);
+    for (const s of [-1, 1]) for (const e of [-1, 1]) persona(e*6.2, s*(W.z - .6), s > 0 ? Math.PI : 0, { shirt: R.shirt, pants: R.pants, hair: capelli[n++] }, .82);
+    for (const e of [-1, 1]) persona(-(W.x - .7), e*1.3, Math.PI/2, { shirt: R.shirt, pants: R.pants, hair: capelli[n++] }, .82);
   }
 
   /* tribune basse scoperte sui due lati lunghi: gradoni, scale, parapetto, sedili colorati, pubblico */
-  const posti = [], gente = [];
+  const posti = [], gente = [], TR = tema.tribuna;
   {
-    const fondo = G.x + G.file*G.passo, alta = G.y0 + (G.file - 1)*G.alzata, tinte = [C.corallo, C.giallo, C.turchese, C.bianco];
+    const fondo = G.x + G.file*G.passo, alta = G.y0 + (G.file - 1)*G.alzata, tinte = TR.tinte;
     const settore = z => G.scale.filter(a => z > a).length;
     for (const s of [-1, 1]){
       for (let r = 0; r < G.file; r++){
         const x0 = G.x + r*G.passo, y = G.y0 + r*G.alzata;
-        fermi.scatola(G.passo, y, 2*G.mezzoZ, C.gradino, s*(x0 + G.passo/2), y/2, 0);
-        // scale: passatoia turchese e un mezzo gradino
-        for (const a of G.scale){ fermi.scatola(G.passo, .02, G.largaScala, C.passatoia, s*(x0 + G.passo/2), y + .01, a); if (r) fermi.scatola(G.passo/2, G.alzata/2, G.largaScala, C.passatoia, s*(x0 - G.passo/4), y - G.alzata*.75, a); }
+        fermi.scatola(G.passo, y, 2*G.mezzoZ, TR.gradino, s*(x0 + G.passo/2), y/2, 0);
+        // scale: passatoia e un mezzo gradino
+        for (const a of G.scale){ fermi.scatola(G.passo, .02, G.largaScala, TR.passatoia, s*(x0 + G.passo/2), y + .01, a); if (r) fermi.scatola(G.passo/2, G.alzata/2, G.largaScala, TR.passatoia, s*(x0 - G.passo/4), y - G.alzata*.75, a); }
         for (let z = -G.mezzoZ + .45; z <= G.mezzoZ - .45; z += G.posto){
           if (G.scale.some(a => Math.abs(z - a) < G.largaScala/2 + .2)) continue;
           const p = { x: s*(x0 + G.passo*.5), y, z, ry: -s*Math.PI/2, tinta: tinte[(settore(z) + (s > 0 ? 0 : 2)) % tinte.length] };
           posti.push(p); if (caso() < .93) gente.push({ ...p });
         }
       }
-      // parapetto corallo verso il campo con il corrimano bianco, ringhiera in cima, fianchi chiusi
-      fermi.scatola(.12, G.y0 + .35, 2*G.mezzoZ + .2, C.corallo, s*(G.x - .06), (G.y0 + .35)/2, 0);
+      // parapetto verso il campo con il corrimano, ringhiera in cima, fianchi chiusi
+      fermi.scatola(.12, G.y0 + .35, 2*G.mezzoZ + .2, TR.parapetto, s*(G.x - .06), (G.y0 + .35)/2, 0);
       fermi.scatola(.16, .07, 2*G.mezzoZ + .24, C.cima, s*(G.x - .06), G.y0 + .385, 0);
-      fermi.scatola(.1, 1.05, 2*G.mezzoZ + .2, C.turchese, s*(fondo + .05), alta + .52, 0);
+      fermi.scatola(.1, 1.05, 2*G.mezzoZ + .2, TR.ringhiera, s*(fondo + .05), alta + .52, 0);
       fermi.scatola(.14, .07, 2*G.mezzoZ + .24, C.cima, s*(fondo + .05), alta + 1.08, 0);
-      // dietro la tribuna: cartelloni turchesi con il nome (si vedono dal fondo opposto, sopra le teste)
+      // dietro la tribuna: cartelloni con il nome (si vedono dal fondo opposto, sopra le teste)
       const pan = GRAFICHE_GENERICHE['pannello-led.png'];
       for (const zz of [-12.5, 0, 12.5]){ const w = 5.2, h = w*pan.h/pan.w; cartelli.pannello(w, h, s*(fondo + 1.2), alta + 2.6, zz, s > 0 ? -Math.PI/2 : Math.PI/2); fermi.scatola(.1, h + .16, w + .16, C.cima, s*(fondo + 1.27), alta + 2.6, zz); for (const e of [-1, 1]) fermi.palo(.07, alta + 2.6, C.cima, s*(fondo + 1.36), 0, zz + e*2); }
     }
@@ -373,11 +433,12 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
   let crowd = null;
   {
     for (let i = gente.length - 1; i > 0; i--){ const j = Math.floor(caso()*(i + 1)); [gente[i], gente[j]] = [gente[j], gente[i]]; }
+    const [fG, fW, fR] = TR.bandierine;
     const U = { uTime: { value: 0 }, uCheer: { value: 0 }, uPantsA: { value: new THREE.Color(0x26415f) }, uPantsB: { value: new THREE.Color(0xe9dcc3) },
-      uPhone: { value: new THREE.Color(0xf2f6ff) }, uFlagG: { value: new THREE.Color(C.corallo) }, uFlagW: { value: new THREE.Color(C.bianco) }, uFlagR: { value: new THREE.Color(C.giallo) } };
+      uPhone: { value: new THREE.Color(0xf2f6ff) }, uFlagG: { value: new THREE.Color(fG) }, uFlagW: { value: new THREE.Color(fW) }, uFlagR: { value: new THREE.Color(fR) } };
     const mat = crowdMaterial(U);
-    const maglie = [C.corallo, C.corallo, C.giallo, C.giallo, C.bianco, C.bianco, C.bianco, C.turchese, C.turchese, C.rosa, C.arancio, C.lime, 0x4aa3f2, 0x7a5ad6, 0xf2f2f2, 0x2c4a6e];
-    const capelli = [0x1a1412, 0x2e2018, 0x2e2018, 0x4a3222, 0x6e4e33, 0xa9844f, 0xd2b47a, 0x7a3a22, 0x8a8a8a, 0xc9c9c9, 0xfffdf6, C.corallo, C.giallo];   // gli ultimi tre: cappellini
+    const maglie = TR.maglie;
+    const capelli = [0x1a1412, 0x2e2018, 0x2e2018, 0x4a3222, 0x6e4e33, 0xa9844f, 0xd2b47a, 0x7a3a22, 0x8a8a8a, 0xc9c9c9, ...TR.cappellini];   // gli ultimi tre: cappellini
     const pelli = [0xf1c9a8, 0xf1c9a8, 0xe0ac88, 0xe0ac88, 0xc68863, 0x9a6444, 0x6b4430];
     const tenuti = [];
     const riempi = (im, lista, propri) => {
@@ -408,10 +469,46 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
     updaters.push((t, cheer) => { U.uTime.value = t; U.uCheer.value = cheer; });
   }
 
+  /* intorno: quello che è solo di questo campo (piante, tavolini, bandierine, palazzi…), dal tema */
+  const stendardi = mucchio();
+  const V = new THREE.Vector3(), Q = new THREE.Quaternion(), Sc = new THREE.Vector3(), M4 = new THREE.Matrix4();
+  tema.decoro({
+    C, G, W, T, group, tema, caso, scegli, tex, grafica, mesh, fermi, ombra, teli, persone, strisce, cartelli, stendardi, updaters, tinta,
+    fondoTrib: G.x + G.file*G.passo,
+    // tante copie di una geometria (piante, siepi): posa(p) mette V (posizione), Q (rotazione), Sc (scala) e tinta
+    istanze(geo, mat, lista, nome, posa){
+      const im = new THREE.InstancedMesh(geo, mat, lista.length); im.name = nome;
+      lista.forEach((p, i) => { posa(p, V, Q, Sc); im.setMatrixAt(i, M4.compose(V, Q, Sc)); im.setColorAt(i, tinta); });
+      group.add(im); return im;
+    },
+  });
+
+  /* le mesh fuse */
+  const lambert = o => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
+  mesh(fermi.fondi(), lambert(), { riceve: true }).name = 'NatpfApertoFermi';
+  mesh(ombra.fondi(), lambert(), { ombra: true, riceve: true }).name = 'NatpfApertoOmbra';
+  if (teli.pezzi) mesh(teli.fondi(), lambert({ side: THREE.DoubleSide }), { ombra: true }).name = 'NatpfOmbrelloni';
+  mesh(persone.fondi(), lambert(), { ombra: true }).name = 'NatpfPersone';
+  mesh(strisce.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('nitto-atp-finals.png', TL.chiaro), transparent: true, depthWrite: false }), { ordine: 1 }).name = 'NatpfScritteMuro';
+  mesh(cartelli.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('pannello-led.png', TL.cartelli) })).name = 'NatpfCartelloni';
+  if (stendardi.pezzi) mesh(stendardi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('stendardo.png', TL.stendardi) })).name = 'NatpfStendardi';
+
+  return {
+    group, setScore, setSpeed, setViewer, campo: tema.id,
+    get persone(){ return crowd.persone; },
+    setDensity(k){ crowd.density(Math.max(.1, Math.min(1, k))); },
+    // tribune vuote (campo d'allenamento)
+    setCrowd(visible){ crowd.visible = !!visible; },
+    update(t, cheer = 0){ for (const f of updaters) f(t, cheer); },
+  };
+}
+
+// Intorno al campo turchese (B80): siepi, cipressi, alberi, palme, tavolini con gli ombrelloni, bandierine e stendardi
+// (lo stesso codice di prima, nello stesso ordine)
+function decoroTurchese({ C, G, T, caso, scegli, mesh, fermi, teli, stendardi, updaters, istanze, tinta, fondoTrib }){
   /* verde: siepi e fiori (batuffoli), cipressi dietro i teli, alberi e palme attorno */
   {
     const batuffoli = [], alberi = [], palme = [];
-    const fondoTrib = G.x + G.file*G.passo;
     const verdi = [C.siepe, 0x389f4a, 0x2b8a40, 0x44ab52], fiori = [C.corallo, C.giallo, C.rosa, C.bianco, C.arancio];
     // siepe dietro le tribune e ai lati del telo
     for (const s of [-1, 1]){
@@ -430,26 +527,19 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
       for (const e of [-1, 1]) palme.push({ x: e*(T.mezzo + 3.4), z: s*(T.z + 1.2) }, { x: e*(T.mezzo + 8), z: s*(T.z + 6) });
     }
     for (let i = 0; i < 46; i++){ const a = caso()*Math.PI*2, r = 44 + caso()*60, x = Math.cos(a)*r, z = Math.sin(a)*r; if (!occupato(x, z)) (caso() < .3 ? palme : alberi).push({ x, z }); }
-    const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), M = new THREE.Matrix4(), SU = new THREE.Vector3(0, 1, 0);
-    const istanze = (geo, mat, lista, nome, posa) => {
-      const im = new THREE.InstancedMesh(geo, mat, lista.length); im.name = nome;
-      lista.forEach((p, i) => { posa(p); im.setMatrixAt(i, M.compose(V, Q, S)); im.setColorAt(i, tinta); });
-      group.add(im); return im;
-    };
-    // ombre finte sotto alberi e palme (fuori dal riquadro delle ombre vere): macchie scure a terra, spostate dalla parte
-    // opposta al sole di quanto è alta la chioma; una mesh sola
+    const SU = new THREE.Vector3(0, 1, 0);
+    // ombre finte sotto alberi e palme
     {
-      const macchie = mucchio(), [sx, sy, sz] = SOLE_APERTO, o = Math.hypot(sx, sz), lungo = o/sy, ax = -sx/o, az = -sz/o, gira = Math.atan2(ax, az);
-      const macchia = (p, alta, r) => macchie.metti(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), null, p.x + ax*alta*lungo, .012, p.z + az*alta*lungo, { ry: gira, scala: [r, 1, r*1.5] });
-      for (const p of alberi){ p.k = .9 + caso()*.75; macchia(p, 3.4*p.k, 1.9*p.k); }
-      for (const p of palme){ p.k = .85 + caso()*.45; macchia(p, 5.6*p.k, 1.7*p.k); }
-      mesh(macchie.fondi({ colori: false }), new THREE.MeshBasicMaterial({ color: 0x123524, transparent: true, opacity: .26, depthWrite: false }), { ordine: 1 }).name = 'NatpfOmbreAlberi';
+      const macchie = ombreFinte(SOLE_APERTO);
+      for (const p of alberi){ p.k = .9 + caso()*.75; macchie.metti(p, 3.4*p.k, 1.9*p.k); }
+      for (const p of palme){ p.k = .85 + caso()*.45; macchie.metti(p, 5.6*p.k, 1.7*p.k); }
+      mesh(macchie.fondi(), new THREE.MeshBasicMaterial({ color: 0x123524, transparent: true, opacity: .26, depthWrite: false }), { ordine: 1 }).name = 'NatpfOmbreAlberi';
     }
-    istanze(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), batuffoli, 'NatpfSiepi', p => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
+    istanze(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
     // (chiaro o scuro di poco: i colori veri stanno nei vertici)
     const sfuma = () => tinta.setScalar(.84 + caso()*.16);
-    istanze(alberoGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true }), alberi, 'NatpfAlberi', p => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.25), k); sfuma(); });
-    istanze(palmaGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), palme, 'NatpfPalme', p => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k, k); sfuma(); });
+    istanze(alberoGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true }), alberi, 'NatpfAlberi', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.25), k); sfuma(); });
+    istanze(palmaGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), palme, 'NatpfPalme', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k, k); sfuma(); });
   }
 
   /* tavolini con gli ombrelloni nei quattro angoli della piazza */
@@ -465,57 +555,44 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
   }
 
   /* bandierine a festone tra i pali, tutt'attorno; stendardi con il nome sui pali più alti */
-  const stendardi = mucchio();
   {
-    const fondoTrib = G.x + G.file*G.passo + .9, H = MISURE_APERTO.pali, zt = T.z + .7;
-    const giro = [[fondoTrib, -G.mezzoZ - 1], [fondoTrib, 0], [fondoTrib, G.mezzoZ + 1], [T.mezzo + .6, zt], [-T.mezzo - .6, zt], [-fondoTrib, G.mezzoZ + 1], [-fondoTrib, 0], [-fondoTrib, -G.mezzoZ - 1], [-T.mezzo - .6, -zt], [T.mezzo + .6, -zt]];
-    const colori = [C.corallo, C.giallo, C.bianco, C.turchese, C.rosa, C.arancio].map(c => new THREE.Color(c));
-    const pos = [], col = [], punta = [];
-    let k = 0;
-    giro.forEach(([x0, z0], i) => {
-      fermi.palo(.08, H, C.cima, x0, 0, z0); fermi.metti(new THREE.SphereGeometry(.14, 6, 4), C.giallo, x0, H + .1, z0);
-      const [x1, z1] = giro[(i + 1) % giro.length], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(L/.62)), cala = Math.min(1.3, L*.05);
-      const filo = t => [x0 + (x1 - x0)*t, H - .1 - cala*4*t*(1 - t), z0 + (z1 - z0)*t];
-      for (let j = 0; j < n; j++){
-        const a = filo((j + .12)/n), b = filo((j + .88)/n), m = filo((j + .5)/n), c = colori[k++ % colori.length];
-        pos.push(...a, ...b, m[0], m[1] - .52, m[2]); punta.push(0, 0, 1);
-        for (let v = 0; v < 3; v++) col.push(c.r, c.g, c.b);
-      }
-      // stendardo con il nome appeso accanto al palo di mezzo delle tribune (verso il campo) e ai pali dei teli
-      const lato = Math.abs(z0) < 1, fondo = Math.abs(z0) > 20;
-      if (lato) stendardi.pannello(1.25, 1.25*512/300, x0, H - 1.4, z0 + .78, x0 > 0 ? -Math.PI/2 : Math.PI/2, { doppio: true });
-      else if (fondo) stendardi.pannello(1.25, 1.25*512/300, x0 + Math.sign(x0)*.78, H - 1.4, z0, z0 > 0 ? Math.PI : 0, { doppio: true });
-    });
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aPunta', new THREE.Float32BufferAttribute(punta, 1));
-    const tempo = { value: 0 }, mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
-    // le punte si muovono appena, come con un filo di vento (tutto nello shader)
-    mat.onBeforeCompile = sh => {
-      sh.uniforms.uTempo = tempo;
-      sh.vertexShader = 'uniform float uTempo; attribute float aPunta;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+    const fondoTrib2 = G.x + G.file*G.passo + .9, H = MISURE_APERTO.pali, zt = T.z + .7;
+    const giro = [[fondoTrib2, -G.mezzoZ - 1], [fondoTrib2, 0], [fondoTrib2, G.mezzoZ + 1], [T.mezzo + .6, zt], [-T.mezzo - .6, zt], [-fondoTrib2, G.mezzoZ + 1], [-fondoTrib2, 0], [-fondoTrib2, -G.mezzoZ - 1], [-T.mezzo - .6, -zt], [T.mezzo + .6, -zt]];
+    bandierine({ giro, H, colori: [C.corallo, C.giallo, C.bianco, C.turchese, C.rosa, C.arancio], pomello: C.giallo, cima: C.cima, fermi, stendardi, mesh, updaters,
+      stendardo: (x0, z0) => Math.abs(z0) < 1 ? 'lato' : Math.abs(z0) > 20 ? 'fondo' : null });
+  }
+}
+
+// bandierine a festone tra i pali del giro (una mesh, le punte si muovono nello shader); stendardo(x0, z0) dice se accanto
+// a quel palo va uno stendardo con il nome ('lato': verso il campo dalle tribune, 'fondo': ai pali dei teli)
+export function bandierine({ giro, H, colori, pomello, cima, fermi, stendardi, mesh, updaters, stendardo = () => null }){
+  const cols = colori.map(c => new THREE.Color(c));
+  const pos = [], col = [], punta = [];
+  let k = 0;
+  giro.forEach(([x0, z0], i) => {
+    fermi.palo(.08, H, cima, x0, 0, z0); fermi.metti(new THREE.SphereGeometry(.14, 6, 4), pomello, x0, H + .1, z0);
+    const [x1, z1] = giro[(i + 1) % giro.length], L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(2, Math.round(L/.62)), cala = Math.min(1.3, L*.05);
+    const filo = t => [x0 + (x1 - x0)*t, H - .1 - cala*4*t*(1 - t), z0 + (z1 - z0)*t];
+    for (let j = 0; j < n; j++){
+      const a = filo((j + .12)/n), b = filo((j + .88)/n), m = filo((j + .5)/n), c = cols[k++ % cols.length];
+      pos.push(...a, ...b, m[0], m[1] - .52, m[2]); punta.push(0, 0, 1);
+      for (let v = 0; v < 3; v++) col.push(c.r, c.g, c.b);
+    }
+    const dove = stendardo(x0, z0);
+    if (dove === 'lato') stendardi.pannello(1.25, 1.25*512/300, x0, H - 1.4, z0 + .78, x0 > 0 ? -Math.PI/2 : Math.PI/2, { doppio: true });
+    else if (dove === 'fondo') stendardi.pannello(1.25, 1.25*512/300, x0 + Math.sign(x0)*.78, H - 1.4, z0, z0 > 0 ? Math.PI : 0, { doppio: true });
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('aPunta', new THREE.Float32BufferAttribute(punta, 1));
+  const tempo = { value: 0 }, mat = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.DoubleSide });
+  // le punte si muovono appena, come con un filo di vento (tutto nello shader)
+  mat.onBeforeCompile = sh => {
+    sh.uniforms.uTempo = tempo;
+    sh.vertexShader = 'uniform float uTempo; attribute float aPunta;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
  float onda = sin(uTempo*2.6 + position.x*.9 + position.z*.7);
  transformed.x += aPunta*onda*.09; transformed.z += aPunta*cos(uTempo*2.1 + position.x*.6 - position.z*.8)*.09; transformed.y += aPunta*abs(onda)*.05;`);
-    };
-    const bandierine = mesh(g, mat); bandierine.name = 'NatpfBandierine'; bandierine.frustumCulled = false;
-    updaters.push(t => { tempo.value = t; });
-  }
-
-  /* le mesh fuse */
-  const lambert = o => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
-  mesh(fermi.fondi(), lambert(), { riceve: true }).name = 'NatpfApertoFermi';
-  mesh(ombra.fondi(), lambert(), { ombra: true, riceve: true }).name = 'NatpfApertoOmbra';
-  mesh(teli.fondi(), lambert({ side: THREE.DoubleSide }), { ombra: true }).name = 'NatpfOmbrelloni';
-  mesh(persone.fondi(), lambert(), { ombra: true }).name = 'NatpfPersone';
-  mesh(strisce.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('nitto-atp-finals.png', TELE_APERTO.chiaro), transparent: true, depthWrite: false }), { ordine: 1 }).name = 'NatpfScritteMuro';
-  mesh(cartelli.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('pannello-led.png', TELE_APERTO.corallo) })).name = 'NatpfCartelloni';
-  mesh(stendardi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('stendardo.png', TELE_APERTO.turchese) })).name = 'NatpfStendardi';
-
-  return {
-    group, setScore, setSpeed, setViewer,
-    get persone(){ return crowd.persone; },
-    setDensity(k){ crowd.density(Math.max(.1, Math.min(1, k))); },
-    // tribune vuote (campo d'allenamento)
-    setCrowd(visible){ crowd.visible = !!visible; },
-    update(t, cheer = 0){ for (const f of updaters) f(t, cheer); },
   };
+  const b = mesh(g, mat); b.name = 'NatpfBandierine'; b.frustumCulled = false;
+  updaters.push(t => { tempo.value = t; });
+  return b;
 }
