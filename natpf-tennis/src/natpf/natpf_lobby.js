@@ -43,13 +43,24 @@ import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVid
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
 import { readCue, writeCue, cueToast } from './natpf_timing_cue.js';
-import { getCast, setCast, castToast } from './natpf_personaggi.js';
+import { getCast, setCast, castToast, castLooks } from './natpf_personaggi.js';
+// B83: personaggi di Tennis Simulator (scelta nella pagina «Pronto per la partita», solo nel generico)
+import { personaggiAccesi, PERSONAGGI_GENERICI, getPersonaggio, setPersonaggio as scegliPersonaggio, nomePersonaggio } from './natpf_personaggi_generici.js';
+import { natpfPortraitSVG, setPortraitLooks } from './natpf_portrait.js';
 import { campiDaScegliere, salvaCampo, CAMPI, disegnaAnteprima, ANTEPRIMA } from './natpf_campi.js';   // B81: campi di Tennis Simulator
 import { trialOutro } from './natpf_trial.js';
 import { readServeRule } from './natpf_battuta.js'; // B64: «Batte per primo» solo quando conta
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+// B83: porta una scheda tutta in vista nel nastro dei personaggi (al centro se centra), senza scorrere la pagina
+function inVista(box, card, centra = false){
+  const b = box.getBoundingClientRect?.(), c = card.getBoundingClientRect?.();
+  if (!b || !c) return;
+  const fuori = c.left < b.left + 2 || c.right > b.right - 2;
+  if (!fuori) return;
+  box.scrollLeft += centra ? (c.left + c.width/2) - (b.left + b.width/2) : c.left < b.left + 2 ? c.left - b.left - 4 : c.right - b.right + 4;
+}
 export const LOBBY_STEPS = ['menu', 'mode', 'options', 'challenges', 'ranking', 'result', 'controller', 'connect', 'warmup', 'match'];
 export const MODES = ['cpu', 'friend', 'training', 'challenge', 'split'];
 // tappe mostrate nella barra di avanzamento, per modalità (e racchetta: la calibrazione c'è solo con il telefono)
@@ -116,6 +127,15 @@ export function autoAdvance(step, { controller, phoneLinked, handSeen, mode = nu
 }
 // Ogni visitatore riparte dal menu principale (dopo l'intro)
 export const initialStep = () => 'menu';
+// B83 (revisione): una scheda del nastro dei personaggi scorsa fuori dal nastro non si raggiunge con le frecce (le sue
+// coordinate cadrebbero sotto il riquadro «Tu VS Avversario» o la riga Campo e ruberebbero il fuoco ai campi)
+export function fuoriNastro(t){
+  if (!t.classList?.contains('char-card')) return false;
+  const box = t.closest?.('.char-cards');
+  if (!box?.getBoundingClientRect || !t.getBoundingClientRect) return false;
+  const b = box.getBoundingClientRect(), r = t.getBoundingClientRect(), cx = r.left + r.width/2;
+  return b.width > 0 && (cx < b.left || cx > b.right);
+}
 // Voce più vicina nella direzione della freccia (rettangoli come getBoundingClientRect), null se non ce n'è una.
 // Su/giù: prima la distanza in verticale, poi lo scarto di lato; destra/sinistra: solo nella stessa riga.
 export function nearestTile(tiles, from, code, rect = el => el.getBoundingClientRect()){
@@ -171,6 +191,9 @@ export class NatpfLobby {
       const mc = e.target.closest('[data-match-cast]'); if (mc){ e.stopPropagation(); this.setCast(mc.dataset.matchCast); return; }
       // B81: campo di questa partita (solo con più campi: Tennis Simulator)
       const cc = e.target.closest('[data-campo]'); if (cc){ e.stopPropagation(); this.setCampo(cc.dataset.campo); return; }
+      // B83: personaggio di questa partita (solo Tennis Simulator); le frecce ai lati scorrono le schede
+      const pc = e.target.closest('[data-personaggio]'); if (pc){ e.stopPropagation(); this.setPersonaggio(pc.dataset.personaggio); return; }
+      const ps = e.target.closest('[data-char-scroll]'); if (ps){ e.stopPropagation(); this._scrollChars(+ps.dataset.charScroll); return; }
       const sc = e.target.closest('[data-natpf-screen]'); if (sc){ e.stopPropagation(); this.ui.screen?.set(sc.dataset.natpfScreen); this.paint(); return; }
       // schermo intero all'avvio (Opzioni → Schermo): «Schermo intero» (al primo tasto) o «Finestra»
       const fp = e.target.closest('[data-natpf-fs]'); if (fp){ e.stopPropagation(); if (this.ui.screen?.fullscreen) this.ui.screen.fullscreen.pref = fp.dataset.natpfFs; this.paint(); return; }
@@ -232,6 +255,7 @@ export class NatpfLobby {
     // partite brevi: in fiera si gioca un game
     document.querySelector('#match-length-group [data-games="1"]')?.click();
     this._buildCourts();
+    this._buildCharacters();
     this.go(this.step);
     setInterval(() => this.visible && this.paint(), 300);   // stato di telefono e webcam
   }
@@ -511,6 +535,61 @@ export class NatpfLobby {
     if (this.engine.natpfArena?.cambiaAmbiente?.(campo)){ this.engine.natpfBackdropDirty = true; this.ui.toast?.(`Campo: ${CAMPI[campo]?.nome || campo}`); }
     this.paint();
   }
+  // B83 · personaggi (natpf_personaggi_generici.js): una scheda per personaggio con il ritratto e il nome, in un nastro che
+  // scorre di lato, e accanto «Tu VS Avversario» (lo stesso riquadro della pagina, spostato qui dentro). Solo nel
+  // generico; nella fiera la riga resta nascosta, non si costruisce e la memoria del personaggio non si legge.
+  _buildCharacters(){
+    const row = $('match-char-row'), box = row?.querySelector?.('.char-cards');
+    this.chars = personaggiAccesi();
+    if (!row || !box || !this.chars) return;
+    box.innerHTML = PERSONAGGI_GENERICI.map(p => `<button type="button" class="char-card" data-personaggio="${esc(p.id)}" role="radio" aria-checked="false" aria-label="${esc(`${p.nome}: ${p.chi}`)}" title="${esc(`${p.nome} · ${p.chi}`)}">`
+      + `${natpfPortraitSVG(p.id, { uid: `char-${p.id}`, className: 'char-svg' })}<span class="char-name">${esc(p.nome)}</span></button>`).join('');
+    // «Tu VS Avversario» dentro la riga, con il nome del personaggio sotto ogni ritratto
+    const pick = row.querySelector('.char-pick'), vs = this.el.querySelector?.('[data-page="match"] .lobby-versus');
+    if (pick && vs && vs.parentElement !== pick){
+      pick.prepend(vs);
+      for (const side of vs.querySelectorAll('.versus-side')){ const n = document.createElement('b'); n.className = 'char-vs-name'; side.appendChild(n); }
+    }
+    // la rotella del mouse scorre il nastro di lato
+    // (solo finché il nastro può scorrere da quella parte: a nastro finito la rotella torna a scorrere la pagina)
+    box.addEventListener?.('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = box.scrollWidth - box.clientWidth;
+      if (e.deltaY < 0 ? box.scrollLeft <= 0 : box.scrollLeft >= max - 1) return;
+      box.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    // la scheda con il fuoco (frecce, Tab) sempre tutta in vista nel nastro
+    box.addEventListener?.('focusin', e => { const c = e.target?.closest?.('.char-card'); if (c) inVista(box, c); });
+    $('match-picks')?.classList.add('con-personaggi');
+    show(row, true);
+  }
+  // scelta del personaggio: si ricorda (solo il generico scrive la sua chiave), si vede subito dietro il menu e nei
+  // ritratti; l'avversario è un altro personaggio (natpf_personaggi_generici.rivaleDi). Solo l'aspetto.
+  setPersonaggio(id){
+    if (!this.chars) return;
+    const p = scegliPersonaggio(id);
+    const E = this.engine, l = castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2');
+    setPortraitLooks(l.player, l.opponent, l.playerPartner, l.opponentPartner);
+    E.natpfBackdropDirty = true;
+    this.ui.onScore?.(E.score, E.matchConfig?.gamesToWin);
+    this.ui.toast?.(`Personaggio: ${nomePersonaggio(p)}`);
+    this.paint();
+  }
+  _scrollChars(dir){
+    const box = $('match-char-row')?.querySelector?.('.char-cards');
+    if (box) box.scrollBy?.({ left: dir*box.clientWidth*0.8, behavior: 'smooth' });
+  }
+  _paintChars(){
+    if (!this.chars) return;
+    const now = getPersonaggio(), E = this.engine, l = castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2');
+    let sel = null;
+    for (const b of this.el.querySelectorAll('[data-personaggio]') || []){ const on = b.dataset.personaggio === now; if (on) sel = b; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
+    // sotto i ritratti: il mio personaggio e quello dell'altro (chi è stato invitato sta dalla parte dell'avversario)
+    const guest = E.playerRole === 'p2' && !!E.isMultiplayer, testi = [nomePersonaggio(guest ? l.opponent : l.player), nomePersonaggio(guest ? l.player : l.opponent)];
+    (this.el.querySelectorAll('.char-vs-name') || []).forEach((n, i) => { if (n.textContent !== testi[i]) n.textContent = testi[i] || ''; });
+    // la scheda scelta in vista nel nastro (una volta per scelta: poi si scorre liberamente)
+    if (sel && this._charShown !== now && sel.parentElement?.clientWidth){ inVista(sel.parentElement, sel, true); this._charShown = now; }
+  }
   _paintCourts(){
     if (!this.courts) return;
     const now = this.engine.natpfArena?.ambiente;
@@ -654,6 +733,7 @@ export class NatpfLobby {
     // personaggi di questa partita: la riga della pagina «Pronto per la partita» mostra la scelta in uso (natpf_personaggi.js)
     if (match){ const cast = getCast(); for (const b of this.el.querySelectorAll('[data-match-cast]') || []){ const on = b.dataset.matchCast === cast; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); } }
     if (match) this._paintCourts();
+    if (match) this._paintChars();   // B83
     // aggiornamento del programma Windows: avviso sotto la pagina (solo nel menu principale) e Opzioni
     this.ui.updates?.paint();
     this.ui.paintWebcamSetup?.();
@@ -772,7 +852,7 @@ export class NatpfLobby {
   _tiles(){
     const page = `[data-page="${this.step}"]`;
     // più i pulsanti dell'avviso di aggiornamento (natpf_updates.js), in fondo: frecce e Invio arrivano anche lì
-    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null);
+    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} .char-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null && !fuoriNastro(t));
   }
   _key(e){
     if (this.ui.intro?.active) return;
@@ -825,6 +905,8 @@ export class NatpfLobby {
       else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-fiera-mode], [data-fiera-band], [data-fiera-hand], [data-natpf-hand]')) tiles[i].click();
       // (B81: Invio su una scheda del campo la sceglie; le frecce ci passano sopra senza cambiare campo)
       else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-campo]')) tiles[i].click();
+      // (B83: lo stesso per le schede dei personaggi)
+      else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-personaggio]')) tiles[i].click();
       else this.next();
     }
     // Esc tenuto premuto (per uscire dallo schermo intero del browser) ripete il tasto: indietro di una pagina sola

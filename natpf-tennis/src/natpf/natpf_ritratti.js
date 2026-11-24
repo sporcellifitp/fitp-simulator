@@ -142,7 +142,7 @@ export class NatpfRitratti {
     const E = this.engine, gl = E.renderer.getContext?.();
     if (gl?.isContextLost?.()){ this.state = 'svg'; this.last = { m, state: 'svg' }; return; }
     const winner = m.winner || 'player', view = E._natpfMatchEndView?.(winner);
-    const model = view?.stats ? cardModel(view.stats, view, { looks: castLooks(getCast(), view.stats.mode !== 'cpu'), bands: view.stats.bands }) : null;
+    const model = view?.stats ? cardModel(view.stats, view, { looks: castLooks(getCast(), view.stats.mode !== 'cpu', E.playerRole === 'p2'), bands: view.stats.bands }) : null;
     if (!model?.cards?.length){ this.last = { m, state: 'idle' }; return; }
     const db = E.renderer.getDrawingBufferSize(new THREE.Vector2()), size = frameSize({ canvasW: db.x, canvasH: db.y });
     // B63: con i movimenti nuovi un movimento per card (dal suo esito), un giro più lungo e più fotogrammi

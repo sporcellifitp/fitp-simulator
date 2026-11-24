@@ -435,6 +435,10 @@
 .natpf-scoreboard .sb-row[data-sb-look="lob"] .sb-tab {
   background: #ffdd1f;
 }
+/* B83 · personaggi di Tennis Simulator: la linguetta ha il colore della maglia del personaggio della riga */
+.natpf-scoreboard .sb-row[data-sb-tab] .sb-tab {
+  background: var(--sb-tab);
+}
 .natpf-scoreboard .sb-serve {
   justify-self: center;
   width: 0.42em;

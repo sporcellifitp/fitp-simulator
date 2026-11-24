@@ -17,7 +17,7 @@ export default Object.freeze({
     Object.freeze({ testo: 'per le' }),
     Object.freeze({ logo: './natpf/assets/brand/nitto-atp-finals-white.png', alt: 'Nitto ATP Finals' }),
   ]),
-  personaggi: Object.freeze({ scelta: true, mascotte: true }),
+  personaggi: Object.freeze({ scelta: true, mascotte: true, generici: false }),   // B83: niente personaggi del generico
   arena: Object.freeze({ grafiche: true, ambiente: 'palazzetto', ambienti: Object.freeze(['palazzetto']) }),   // B81: un campo solo, niente scelta nel menu
   intro: Object.freeze({ trailer: true }),
   stand: true,

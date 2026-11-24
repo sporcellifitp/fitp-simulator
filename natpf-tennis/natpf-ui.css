@@ -2491,3 +2491,41 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
 }
 @container natpf (max-height: 640px) { #title-modal .court-card .court-where { display: none; } #title-modal .court-card .court-prev { max-height: 8.5cqh; } #title-modal .match-court-row { padding-top: 4px; padding-bottom: 6px; } }
 @container natpf (max-width: 640px) { #title-modal .court-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* B83 · personaggi di Tennis Simulator (src/natpf/natpf_personaggi_generici.js): nella pagina «Pronto per la partita» il
+   campo e il personaggio stanno fianco a fianco (#match-picks.con-personaggi, solo nel generico; nella fiera il contenitore
+   non fa scatola). Il personaggio: «Tu VS Avversario» con i nomi, e un nastro di schede (ritratto e nome) che scorre di
+   lato (frecce della tastiera, rotella, le due frecce ai lati). Misure legate all'area del gioco (cqw/cqh) */
+#title-modal .match-picks { display: contents; }
+#title-modal .match-picks.con-personaggi { display: grid; grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); gap: clamp(8px, 1cqw, 16px); align-items: stretch; }
+#title-modal .match-picks.con-personaggi > .lobby-row { margin: 0; min-width: 0; }
+#title-modal .match-picks.con-personaggi .court-card .court-prev { max-height: 10.5cqh; }
+#title-modal .match-picks.con-personaggi .court-card .court-where { display: none; }
+#title-modal .match-picks.con-personaggi .court-card .court-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: clamp(12px, min(1.25cqw, 2.4cqh), 19px); }
+#title-modal .match-char-row { flex-direction: column; align-items: stretch; gap: clamp(4px, 0.8cqh, 10px); padding: clamp(6px, 1cqh, 12px) clamp(8px, 1cqw, 14px); }
+#title-modal .char-pick { display: flex; align-items: center; gap: clamp(6px, 0.9cqw, 14px); width: 100%; min-width: 0; flex: 1; }
+#title-modal .char-pick .lobby-versus { flex: none; margin: 0; gap: clamp(4px, 0.6cqw, 10px); align-items: flex-start; }
+#title-modal .char-pick .versus-side { gap: 3px; }
+#title-modal .char-pick .versus-side canvas, #title-modal .char-pick .versus-side .nt-pl-svg { width: clamp(38px, min(4.4cqw, 8cqh), 62px); height: clamp(38px, min(4.4cqw, 8cqh), 62px); }
+#title-modal .char-pick .versus-vs { align-self: center; font-size: clamp(16px, min(1.8cqw, 3.2cqh), 26px); }
+#title-modal .char-pick .slot-tag { padding: 2px 7px; font-size: clamp(10px, min(0.85cqw, 1.6cqh), 12px); }
+#title-modal .char-vs-name { font: 800 italic clamp(11px, min(1cqw, 1.9cqh), 15px)/1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; }
+#title-modal .char-scroll { position: relative; flex: 1; min-width: 0; display: flex; align-items: center; gap: 2px; }
+#title-modal .char-cards { flex: 1; min-width: 0; display: flex; gap: clamp(4px, 0.5cqw, 8px); overflow-x: auto; overflow-y: hidden; scroll-snap-type: x proximity; scrollbar-width: none; padding: 3px 2px; }
+#title-modal .char-cards::-webkit-scrollbar { display: none; }
+#title-modal .char-card {
+  position: relative; flex: none; display: grid; justify-items: center; gap: 2px; width: clamp(54px, min(5.4cqw, 10.5cqh), 80px);
+  padding: 4px 3px; border-radius: calc(var(--r-m) - 4px); border: 1px solid var(--line); background: rgba(13, 24, 56, 0.82);
+  color: var(--text); cursor: pointer; scroll-snap-align: start;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
+}
+#title-modal .char-card .char-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+#title-modal .char-card .char-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 italic clamp(11px, min(1cqw, 1.9cqh), 15px)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
+#title-modal .char-card:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(24, 42, 95, 0.9); }
+#title-modal .char-card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ball); }
+#title-modal .char-card.selected { border-color: var(--ball); background: rgba(24, 42, 95, 0.95); box-shadow: inset 0 0 0 1px var(--ball); }
+#title-modal .char-card.selected .char-name { color: var(--ball); }
+#title-modal .char-arrow { flex: none; width: clamp(18px, 1.6cqw, 26px); align-self: stretch; padding: 0; border: 0; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--text-2); font: 800 clamp(16px, 1.6cqw, 22px)/1 var(--font-display); cursor: pointer; }
+#title-modal .char-arrow:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); }
+@container natpf (max-height: 640px) { #title-modal .match-char-row { padding-top: 4px; padding-bottom: 6px; } #title-modal .match-picks.con-personaggi .court-card .court-prev { max-height: 8.5cqh; } }
+@container natpf (max-width: 900px) { #title-modal .match-picks.con-personaggi { grid-template-columns: minmax(0, 1fr); } }

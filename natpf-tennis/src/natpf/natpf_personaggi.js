@@ -14,6 +14,8 @@
 // Qui niente three.js: il modulo serve anche al menu e ai ritratti. I modelli sono in natpf_lob_drop.js.
 
 import { sceltaPersonaggi } from './natpf_edition.js';   // B79: senza il pacchetto di un evento in campo ci sono i Classici e basta
+// B83: nel generico (Tennis Simulator) al posto dei Classici i personaggi inventati, scelti nella pagina della partita
+import { personaggiAccesi, looksGenerici } from './natpf_personaggi_generici.js';
 
 export const CAST_KEY = 'natpf-tennis.personaggi';
 export const CAST_PARAM = 'personaggi';
@@ -58,7 +60,11 @@ const LOOKS = Object.freeze({
 });
 // multiplayer: partita tra due persone (due computer o stesso schermo). Restituisce sempre lo stesso oggetto (niente
 // allocazioni: si chiama a ogni fotogramma).
-export function castLooks(cast = getCast(), multiplayer = false){
+// B83: con i personaggi del generico accesi (pacchetto: personaggi.generici) i quattro attori prendono quelli di
+// natpf_personaggi_generici.looksGenerici (chi gioca, l'avversario e i due compagni del doppio). guest: sul computer di chi
+// è stato invitato (sfida tra due computer) il suo personaggio va dalla parte dell'avversario. La fiera non passa di qui.
+export function castLooks(cast = getCast(), multiplayer = false, guest = false){
+  if (personaggiAccesi()) return looksGenerici(undefined, multiplayer, guest);
   return (LOOKS[cast] || LOOKS.sempre)[multiplayer ? 'versus' : 'cpu'];
 }
 export const castToast = cast => (cast === 'lobdrop' ? 'In campo: Lob & Drop' : 'In campo: i personaggi classici');
