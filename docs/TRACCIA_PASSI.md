@@ -430,5 +430,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       la palla tiene l'86% della velocità, da loro il 68%.
 - **Scelte dell'utente (24/11, a scelta)**: fare **spin visibile sulla palla** (solo grafica) e **rimbalzo più realistico
       come opzione spegnibile** (spenta di base, misure prima/dopo). Non fare: split-step visibile, Magnus vero.
-- [ ] **B82.1** spin visibile sulla palla (in corso in parallelo al B81, file diversi).
+- [ ] **B82.1** spin visibile sulla palla: FATTO sul ramo locale `b82-spin` (worktree agent-ac0d394cdb871b171, commit
+      8d4db4a, bd24707, 4e4b5d5); 10 banchi identici, 2052/2053 test, foglio `docs/b82/img/spin-fotogrammi.webp` mandato.
+- [ ] **B81** stato (24/11): FATTO sul ramo locale `b81-campi` (worktree agent-a460d015b0b34e4a6, ultimo 1a2033f);
+      schermate mandate; l'utente ha scelto **«Va bene, pubblica»** (campi + spin insieme) e **bordo scuro sottile della
+      palla solo sull'erba** (agente B81 ripreso per farlo). Poi: unire b81-campi e b82-spin, prove.sh, versione nuova,
+      push, zip fiera, due installer, «come si attiva».
 - [ ] **B82.2** rimbalzo realistico spegnibile: dopo il B81 e il B82.1.
