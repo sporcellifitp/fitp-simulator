@@ -7,8 +7,9 @@
 //      accende la modalità fiera; chiosco, salvaschermo e registro spenti anche con i valori della fiera rimasti salvati
 //      e con il ponte del programma Windows;
 //   C. personaggi: solo Classici (la riga «Personaggi» non si vede; ?personaggi=lobdrop e il valore salvato non valgono);
-//   D. arena senza le grafiche dell'evento: al loro posto cartelloni e schermi con il nome del gioco disegnati nel
-//      codice (B79.8); intro senza il trailer dell'evento;
+//   D. ambiente: il campo all'aperto del generico (B80), scelto dal pacchetto dell'edizione, senza le grafiche né i file
+//      dell'arena dell'evento, con cartelloni e scritte «Tennis Simulator» disegnati nel codice; intro senza il trailer
+//      dell'evento;
 //   G. regolazioni dello staff ai valori di base anche con le tarature della fiera salvate nel browser (B79.9);
 //   E. una partita contro l'avversario parte e finisce (giocatore simulato, come natpf-fine-partita.mjs): card con il
 //      ritratto del tennista, nessuna mascotte;
@@ -109,17 +110,22 @@ try {
     await p.waitForTimeout(400); prove.push(['kiosk.open, toggle, run, remote.open, fieraSheet.open dal codice', await fogli(p)]);
     const dopo = await p.evaluate(() => { const ui = __natpfTennis.natpfUi; return { fiera: !!ui.fiera?.on, kiosk: !!ui.kiosk?.enabled, staffOpen: ui.staffOpen(), saved: localStorage.getItem('natpf-tennis.fiera') }; });
     check('B: nessun tasto, pressione lunga o comando apre un foglio dello stand', prove.every(([, f]) => f.length === 0) && !dopo.staffOpen && !dopo.fiera && !dopo.kiosk, JSON.stringify({ prove: prove.filter(([, f]) => f.length), dopo }));
-    // D. arena: nessuna grafica dell'evento disegnata; al loro posto le grafiche con il nome del gioco (B79.8: fino alla
-    // 2026-11-23.1 qui le scritte erano nascoste e gli schermi senza grafica; ora ogni superficie è rivestita)
-    const arena = await p.evaluate(async () => { const A = await import('/src/natpf/natpf_arena.js'); const names = [...A.ARENA_EVENT_LOGOS, ...A.ARENA_EVENT_SCREENS]; let evento = 0, vestiti = 0, nascosti = 0; const tele = new Set();
-      __natpfTennis.natpfArena.arena.group.traverse(o => { const n = o.material?.map?.name; if (n && names.includes(n)) evento++; if (o.userData?.eventMaterial){ if (/^generico:/.test(n || '') && o.visible) vestiti++; else nascosti++; tele.add(n); } }); return { evento, vestiti, nascosti, tele: [...tele].sort() }; });
-    check('D: arena senza le grafiche dell\'evento, con cartelloni e schermi «Tennis Simulator» disegnati nel codice', arena.evento === 0 && arena.vestiti >= 30 && arena.nascosti === 0 && arena.tele.length === 10, JSON.stringify(arena));
-    // le tele portano il nome del gioco: un pixel chiaro (la scritta) su ognuna, e sono piccole
-    const tele = await p.evaluate(() => { const out = {}; __natpfTennis.natpfArena.arena.group.traverse(o => { const m = o.material?.map; if (!/^generico:/.test(m?.name || '') || out[m.name]) return; const c = m.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let chiari = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 200 && d[i + 1] > 200) chiari++; out[m.name] = { w: c.width, h: c.height, chiari }; }); return out; });
-    check('D: ogni tela è disegnata (scritta o palla) e piccola (al massimo 1024 × 512)', Object.keys(tele).length === 10 && Object.values(tele).every(t => t.chiari > 200 && t.w*t.h <= 1024*512), JSON.stringify(tele));
-    // schermate dell'arena da tre punti (camera a parte, disegno diretto: la partita non c'entra)
-    for (const [nome, pos, guarda, fov] of [['arena-fondo', [0, 5.2, 13.5], [0, 2.2, -24], 55], ['arena-lato', [-3, 3.2, 9], [14, .8, -9], 60], ['arena-cubo', [0, 7, 19], [0, 17, 0], 58]]){
-      const png = await p.evaluate(([pos, guarda, fov]) => { const E = __natpfTennis, T = E.camera.constructor, c = new T(fov, E.renderer.domElement.width/E.renderer.domElement.height, .1, 260); c.position.set(...pos); c.lookAt(...guarda); c.updateMatrixWorld(); E.renderer.render(E.scene, c); return E.renderer.domElement.toDataURL('image/png'); }, [pos, guarda, fov]);
+    // D. ambiente (B80: fino alla 2026-11-23.2 il generico giocava nel palazzetto della fiera rivestito con il nome del
+    // gioco, e qui si contavano le superfici rivestite; ora gioca nel campo all'aperto, scelto dal pacchetto
+    // dell'edizione): nessuna grafica dell'evento nella scena, nessuna richiesta di rete per i file dell'arena dell'evento,
+    // tele disegnate nel codice con il nome del gioco, cielo di giorno
+    const arena = await p.evaluate(async () => { const A = await import('/src/natpf/natpf_arena.js'); const names = [...A.ARENA_EVENT_LOGOS, ...A.ARENA_EVENT_SCREENS]; let evento = 0, mesh = 0; const tele = new Set(), E = __natpfTennis;
+      E.natpfArena.arena.group.traverse(o => { if (o.isMesh || o.isSprite) mesh++; const n = o.material?.map?.name; if (n && names.includes(n)) evento++; if (/^aperto:/.test(n || '')) tele.add(n); });
+      const c = E.scene.background; return { ambiente: E.natpfArena.ambiente, evento, mesh, tele: [...tele].sort(), sfondo: [c.r, c.g, c.b].map(v => +v.toFixed(2)), cielo: !!E.natpfArena.arena.group.getObjectByName('NatpfCielo'), pubblico: E.natpfArena.arena.group.getObjectByName('NatpfPubblico')?.count || 0 }; });
+    check('D: il generico gioca nel campo all\'aperto (ambiente del pacchetto), senza grafiche dell\'evento, con poche mesh', arena.ambiente === 'aperto' && arena.evento === 0 && arena.cielo && arena.mesh > 10 && arena.mesh <= 26 && arena.pubblico > 400 && arena.sfondo[2] > .6, JSON.stringify(arena));
+    const fileArena = await p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name).filter(u => /assets\/arena\//.test(u)));
+    check('D: nessun file dell\'arena dell\'evento richiesto alla rete', fileArena.length === 0, fileArena.slice(0, 3).join(' '));
+    // le tele con il nome del gioco: un pixel chiaro (la scritta) su ognuna, e sono piccole
+    const tele = await p.evaluate(() => { const out = {}; __natpfTennis.natpfArena.arena.group.traverse(o => { const m = o.material?.map; if (!/^aperto:.*\.png$/.test(m?.name || '') || out[m.name]) return; const c = m.image, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let chiari = 0; for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200 && d[i] > 200 && d[i + 1] > 200) chiari++; out[m.name] = { w: c.width, h: c.height, chiari }; }); return out; });
+    check('D: cartelloni, scritte e stendardi «Tennis Simulator» disegnati nel codice, su tele piccole (al massimo 1024 × 512)', Object.keys(tele).length >= 5 && Object.values(tele).every(t => t.chiari > 200 && t.w*t.h <= 1024*512), JSON.stringify(tele));
+    // schermate dell'ambiente da tre punti (camera a parte, disegno diretto: la partita non c'entra)
+    for (const [nome, pos, guarda, fov] of [['arena-fondo', [0, 5.2, 13.5], [0, 2.2, -24], 55], ['arena-lato', [-11, 3, 11], [6, 1, -8], 60], ['arena-panoramica', [17, 12, 30], [-1, 1, -4], 50]]){
+      const png = await p.evaluate(([pos, guarda, fov]) => { const E = __natpfTennis, T = E.camera.constructor, c = new T(fov, E.renderer.domElement.width/E.renderer.domElement.height, .1, 400); c.position.set(...pos); c.lookAt(...guarda); c.updateMatrixWorld(); E.renderer.render(E.scene, c); return E.renderer.domElement.toDataURL('image/png'); }, [pos, guarda, fov]);
       writeFileSync(`${OUT}/${nome}-1280x720.png`, Buffer.from(png.split(',')[1], 'base64'));
     }
     /* ---------- G. regolazioni dello staff: valori fissi ---------- */
