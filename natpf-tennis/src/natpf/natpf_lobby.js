@@ -40,7 +40,8 @@ import { screenSummary } from './natpf_screen.js';
 import { waitingText } from './natpf_ready.js';
 import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js';
 import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVideoToast } from './natpf_forehand_video.js';   // B23 (prova)
-import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»
+import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';
+import { sceltaRimbalzo } from './natpf_edition.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
 import { readCue, writeCue, cueToast } from './natpf_timing_cue.js';
@@ -487,6 +488,7 @@ export class NatpfLobby {
   }
   // B82.2 (prova): rimbalzo realistico (natpf_rimbalzo.js); vale dal prossimo rimbalzo e resta salvato
   setRealBounce(on){
+    if (!sceltaRimbalzo()) return;   // fiera: niente scelta, il rimbalzo di sempre
     this.engine.natpfRealBounce = writeRealBounce(on);
     this.ui.toast?.(realBounceToast(on)); this.paint();
   }
@@ -528,7 +530,8 @@ export class NatpfLobby {
     const cast = getCast();
     for (const b of this.el.querySelectorAll('[data-natpf-cast]')){ const on = b.dataset.natpfCast === cast; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     for (const b of this.el.querySelectorAll('[data-natpf-dritto]')){ const on = (b.dataset.natpfDritto === '1') === forehandVideoEnabled(); b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
-    const rbOn = this.engine.natpfRealBounce === true;   // B82.2
+    const rbOn = this.engine.natpfRealBounce === true;   // B82.2 (la riga c'è solo nel generico)
+    $('natpf-rimbalzo-row')?.classList.toggle('hidden', !sceltaRimbalzo());
     for (const b of this.el.querySelectorAll('[data-natpf-rimbalzo]')){ const on = (b.dataset.natpfRimbalzo === '1') === rbOn; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     const trail = this.engine.natpfBallGlow ? !!this.engine.natpfBallGlow.enabled : readBallTrail();
     for (const b of this.el.querySelectorAll('[data-natpf-trail]')){ const on = (b.dataset.natpfTrail === '1') === trail; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }

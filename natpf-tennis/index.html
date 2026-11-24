@@ -576,8 +576,9 @@
             </div>
           </div>
           <!-- B82.2, PROVA (natpf_rimbalzo.js): rimbalzo più realistico, la palla frena dopo il rimbalzo; di base No = il rimbalzo
-               di sempre. Nella sfida tra due computer vale quello di chi ospita -->
-          <div class="lobby-row">
+               di sempre. Nella sfida tra due computer vale quello di chi ospita. Solo Tennis Simulator: nella fiera la riga
+               resta nascosta (natpf_lobby.js, sceltaRimbalzo dell'edizione) -->
+          <div class="lobby-row hidden" id="natpf-rimbalzo-row">
             <span class="lobby-label">Rimbalzo realistico</span>
             <div class="lobby-seg" role="radiogroup" aria-label="Rimbalzo realistico">
               <button type="button" class="seg-btn" data-natpf-rimbalzo="1" role="radio" title="La palla frena dopo il rimbalzo: il top salta avanti e alto, il tagliato resta basso. Nella sfida tra due computer vale quello di chi ospita">Sì</button

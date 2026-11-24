@@ -1,6 +1,6 @@
 // B82.2 · Rimbalzo realistico (opzione spenta di base). Scelta dell'utente del 24/11 dall'analisi di docs/b82/
-// analisi-tennis-lab.md (proposta 3, «Rimbalzo più realistico, spegnibile»). Prodotto: FIERA e ONLINE insieme (codice
-// comune); di base spento in tutti e due. Numeri, taratura e limiti: docs/b82/rimbalzo.md.
+// analisi-tennis-lab.md (proposta 3, «Rimbalzo più realistico, spegnibile»). Prodotto: solo Tennis Simulator (scelta
+// dell'utente del 24/11): nella fiera la riga non c'è e il rimbalzo è sempre quello di sempre (edizione: fisica.sceltaRimbalzo). Numeri, taratura e limiti: docs/b82/rimbalzo.md.
 //
 // Che cosa cambia: SOLO il rimbalzo a terra. Il volo (gravità, aria, top spin come gravità in più, laterale) non si tocca
 // e non c'è un effetto Magnus vero (escluso dall'utente).
@@ -22,6 +22,7 @@
 //     il P2 usa il rimbalzo di sempre (quello dell'host di prima).
 // Banchi e prove senza browser (scripts/audit/headless-engine.mjs): spento, oppure acceso con NATPF_RIMBALZO=1.
 import { bounceSpin } from './natpf_skill.js';
+import { edizione, sceltaRimbalzo } from './natpf_edition.js';
 
 export const REAL_BOUNCE_KEY = 'natpf-tennis.rimbalzoRealistico';
 export const REAL_BOUNCE_DEFAULT = false;
@@ -68,12 +69,16 @@ export function applyBounce(v, spinX, real){
 // Regola della partita su questo motore: sul computer del P2 della sfida tra due computer quella dell'host
 export const realBounceOf = engine => (engine?.playerRole === 'p2' && engine?.isMultiplayer ? engine.natpfHostRealBounce === true : engine?.natpfRealBounce === true);
 
-// Scelta salvata
-export function readRealBounce({ storage = globalThis.localStorage } = {}){
-  try { const v = storage?.getItem(REAL_BOUNCE_KEY); return v === '1' ? true : v === '0' ? false : REAL_BOUNCE_DEFAULT; } catch { return REAL_BOUNCE_DEFAULT; }
+// Scelta salvata. Solo nelle edizioni che mostrano la riga (sceltaRimbalzo: il generico); nella fiera la chiave non si
+// legge né si scrive e il rimbalzo è sempre quello di sempre (scelta dell'utente del 24/11)
+const memoria = storage => (storage === undefined ? globalThis.localStorage : storage);
+export function readRealBounce({ storage, ed = edizione() } = {}){
+  if (!sceltaRimbalzo(ed)) return false;
+  try { const v = memoria(storage)?.getItem(REAL_BOUNCE_KEY); return v === '1' ? true : v === '0' ? false : REAL_BOUNCE_DEFAULT; } catch { return REAL_BOUNCE_DEFAULT; }
 }
-export function writeRealBounce(on, { storage = globalThis.localStorage } = {}){
-  try { storage?.setItem(REAL_BOUNCE_KEY, on ? '1' : '0'); } catch {}
+export function writeRealBounce(on, { storage, ed = edizione() } = {}){
+  if (!sceltaRimbalzo(ed)) return false;
+  try { memoria(storage)?.setItem(REAL_BOUNCE_KEY, on ? '1' : '0'); } catch {}
   return !!on;
 }
 export const realBounceToast = on => (on ? 'Rimbalzo realistico acceso: la palla frena dopo il rimbalzo' : 'Rimbalzo realistico spento: il rimbalzo di sempre');

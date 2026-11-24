@@ -49,6 +49,8 @@ export const standAcceso = () => edizione().stand === true;
 export const sceltaPersonaggi = () => edizione().personaggi?.scelta === true;
 export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
 export const graficheArena = () => edizione().arena?.grafiche === true;
+// B82.2 · riga «Rimbalzo realistico» nelle Opzioni: solo dove il pacchetto la accende (il generico); la fiera no
+export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo === true;
 // B80 · dove si gioca: il nome dell'ambiente scritto nel pacchetto (natpf_arena.js, AMBIENTI: 'palazzetto' al chiuso,
 // 'aperto' il campo turchese di giorno); un pacchetto che non lo dice gioca nel palazzetto
 export const ambienteArena = (ed = edizione()) => (typeof ed.arena?.ambiente === 'string' ? ed.arena.ambiente : 'palazzetto');

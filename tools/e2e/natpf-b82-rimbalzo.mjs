@@ -68,6 +68,13 @@ async function options(edizione){
       sel: b.filter(x => x.classList.contains('selected')).map(x => x.dataset.natpfRimbalzo), visible: !!r && r.width > 0 && r.height > 0,
       engine: __natpfTennis.natpfRealBounce, saved: localStorage.getItem(key), ready: !!document.querySelector('[data-page="match"] [data-natpf-rimbalzo]') };
   }, KEY);
+  // fiera (scelta dell'utente del 24/11): la riga non si vede e non si può accendere
+  if (edizione !== 'generico'){
+    check(`${tag} Opzioni: la riga «Rimbalzo realistico» non si vede nella fiera`, !row.visible && row.engine === false && row.saved === null, JSON.stringify(row));
+    check(`${tag} Opzioni: nessun errore`, !g.errs.length, g.errs.join(' | ').slice(0, 300));
+    await g.ctx.close();
+    return;
+  }
   check(`${tag} Opzioni: voce «Rimbalzo realistico» con Sì · No, su «No» di base`, row.n === 2 && row.page === 'options' && row.label === 'Rimbalzo realistico' && row.texts.join('|') === 'Sì|No' && row.sel.join() === '0' && row.engine === false && row.saved === null, JSON.stringify(row));
   check(`${tag} la voce non è nella pagina «Pronto per la partita»`, !row.ready);
   // un clic vero (si scorre fino alla voce se serve)
@@ -88,8 +95,10 @@ async function options(edizione){
 /* ---------- 2) partita vera contro la CPU ---------- */
 async function match(edizione, on){
   const g = await game(edizione, on ? '1' : '0'), p = g.p, tag = `[${edizione} · ${on ? 'acceso' : 'spento'}]`;
+  const salvato = on;
+  on = on && edizione === 'generico';   // nella fiera la scelta salvata non conta: il rimbalzo di sempre
   const start = await p.evaluate(() => ({ engine: __natpfTennis.natpfRealBounce }));
-  check(`${tag} all'avvio il gioco legge la scelta salvata`, start.engine === on, JSON.stringify(start));
+  check(`${tag} all'avvio il gioco legge la scelta salvata${salvato && !on ? ' (fiera: la ignora)' : ''}`, start.engine === on, JSON.stringify(start));
   await p.evaluate(() => {
     const E = __natpfTennis, U = E.natpfUi;
     U.onboarding?.close?.(); if (!U.testInput) U.toggleTestInput(); U.selectController('mouse', { open: false });
@@ -170,15 +179,16 @@ async function match(edizione, on){
   if (S.missed.length) console.log(`${tag} palle di chi gioca non prese dalla CPU: ${JSON.stringify(S.missed)}`);
   check(`${tag} nessun errore nella pagina`, !g.errs.length, g.errs.join(' | ').slice(0, 300));
   await g.ctx.close();
-  return { edizione, on, sum, hits: S.hits, points: S.points, rallyAvg: +avgRally.toFixed(2), ends: S.ends };
+  return { edizione, on: salvato, sum, hits: S.hits, points: S.points, rallyAvg: +avgRally.toFixed(2), ends: S.ends };
 }
 
 const out = [];
 try {
   if (process.env.SOLO){ const [ed, on] = process.env.SOLO.split(':'); out.push(await match(ed, on === '1')); }
-  else for (const ed of ['torino-2026', 'generico']){
-    await options(ed);
-    for (const on of [false, true]) out.push(await match(ed, on));
+  else {
+    // fiera: la riga non c'è e anche con «1» salvato si gioca con il rimbalzo di sempre
+    await options('torino-2026'); out.push(await match('torino-2026', true));
+    await options('generico'); for (const on of [false, true]) out.push(await match('generico', on));
   }
 } finally {
   await B.close();
@@ -186,7 +196,7 @@ try {
 if (process.env.JSON) writeFileSync(process.env.JSON, JSON.stringify(out, null, 1));
 // confronto spento / acceso nella stessa edizione: con l'opzione accesa la palla frena di più per ogni tipo di colpo
 // (almeno 3 punti percentuali: il top carico, di proposito, frena poco più di prima: 0,86 contro 0,91)
-for (const ed of process.env.SOLO ? [] : ['torino-2026', 'generico']){
+for (const ed of process.env.SOLO ? [] : ['generico']){
   const a = out.find(r => r.edizione === ed && !r.on)?.sum, b = out.find(r => r.edizione === ed && r.on)?.sum;
   check(`[${ed}] acceso contro spento: la palla frena di più dopo il rimbalzo (top, tagliato, piatto)`, !!a && !!b && ['top', 'slice', 'flat'].every(k => a[k] && b[k] && b[k].tiene < a[k].tiene - .03),
     JSON.stringify(Object.fromEntries(['top', 'slice', 'flat'].map(k => [k, [a?.[k]?.tiene, b?.[k]?.tiene]]))));

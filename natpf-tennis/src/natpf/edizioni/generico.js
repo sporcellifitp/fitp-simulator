@@ -18,6 +18,9 @@ export default Object.freeze({
   // ambienti (B81): i campi che chi gioca sceglie dal menu prima della partita (natpf_campi.js), nell'ordine delle schede;
   // ambiente è quello di base (chi non ha mai scelto, o un valore salvato che non si conosce)
   arena: Object.freeze({ grafiche: false, ambiente: 'aperto', ambienti: Object.freeze(['aperto', 'erba', 'terra', 'cemento']) }),
+  // B82.2: chi gioca può accendere il rimbalzo realistico (Opzioni → «Rimbalzo realistico»); un pacchetto che non lo
+  // dice (la fiera) non mostra la riga e gioca sempre con il rimbalzo di sempre (scelta dell'utente del 24/11)
+  fisica: Object.freeze({ sceltaRimbalzo: true }),
   intro: Object.freeze({ trailer: false }),    // trailer dell'evento prima del titolo (false: il video senza marchi)
   stand: false,             // pannello dello stand, modalità fiera, chiosco, salvaschermo, registro, telecomando, classifica di fine partita
   testi: Object.freeze({

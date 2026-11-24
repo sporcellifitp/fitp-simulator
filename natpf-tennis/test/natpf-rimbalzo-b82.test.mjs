@@ -15,6 +15,9 @@ import { makeWorld, fetches, $ } from './ui-world.mjs';
 import { REAL_BOUNCE, REAL_BOUNCE_KEY, CLASSIC_BOUNCE, applyBounce, realBounceFactors, realBounceOf, readRealBounce, writeRealBounce } from '../src/natpf/natpf_rimbalzo.js';
 import { PHYS, predictBall } from '../src/natpf/natpf_impact.js';
 import { bounceSpin } from '../src/natpf/natpf_skill.js';
+import { impostaEdizione } from '../src/natpf/natpf_edition.js';
+// la scelta c'è solo in Tennis Simulator (le prove girano in fiera, test/register.mjs): le prove dell'opzione la forzano
+const nelGenerico = t => { impostaEdizione('generico'); t.after(() => impostaEdizione(null)); };
 import { createHeadlessEngine, mulberry32 } from '../scripts/audit/headless-engine.mjs';
 import { SHOTS, fly } from '../scripts/audit/b82-rimbalzo.mjs';
 
@@ -124,7 +127,8 @@ test('B82.2 acceso nel motore: velocità dopo il rimbalzo nei limiti, top più a
 });
 
 /* ---------- opzione ---------- */
-test('B82.2 Opzioni → «Rimbalzo realistico»: spento di base; Sì lo accende subito e lo salva, No lo spegne', async () => {
+test('B82.2 Opzioni → «Rimbalzo realistico»: spento di base; Sì lo accende subito e lo salva, No lo spegne', async t => {
+  nelGenerico(t);
   const w = await makeWorld({ controller: 'mouse' }), L = w.lobby, E = w.E;
   assert.equal(localStorage.getItem(REAL_BOUNCE_KEY), null);
   assert.equal(readRealBounce(), false); assert.equal(realBounceOf(E), false);
@@ -156,10 +160,30 @@ test('B82.2: la voce è nella pagina Opzioni (non in «Pronto per la partita»),
   assert.equal(html.split('data-natpf-rimbalzo="1"').length, 2, 'una voce sola');
 });
 
+test('B82.2 nella fiera: nessuna riga, la chiave non si legge né si scrive, il rimbalzo è sempre quello di sempre', async () => {
+  localStorage.setItem(REAL_BOUNCE_KEY, '1');                     // anche se qualcuno l'avesse salvata
+  const w = await makeWorld({ controller: 'mouse' }), L = w.lobby, E = w.E;
+  assert.equal(readRealBounce(), false); assert.equal(E.natpfRealBounce, false); assert.equal(realBounceOf(E), false);
+  L._paintOptions();
+  assert.ok($('natpf-rimbalzo-row').classList.contains('hidden'), 'la riga resta nascosta');
+  localStorage.removeItem(REAL_BOUNCE_KEY);
+  L.setRealBounce(true);
+  assert.equal(localStorage.getItem(REAL_BOUNCE_KEY), null, 'niente scritto'); assert.equal(E.natpfRealBounce, false);
+  assert.equal(writeRealBounce(true), false);
+  E.step(1/120); assert.equal(E.ball.realBounce, false);
+});
+
+test('B82.2 in Tennis Simulator: la riga si vede', async t => {
+  nelGenerico(t);
+  const w = await makeWorld({ controller: 'mouse' }); w.lobby._paintOptions();
+  assert.equal($('natpf-rimbalzo-row').classList.contains('hidden'), false);
+});
+
 /* ---------- sfida tra due computer ---------- */
 const snapshots = since => fetches.slice(since).filter(f => String(f.url).includes('/api/match/sync')).map(f => JSON.parse(f.body).snapshot);
 
-test('B82.2, sfida tra due computer: l’host manda il suo rimbalzo nello snapshot (partita e lobby)', async () => {
+test('B82.2, sfida tra due computer: l’host manda il suo rimbalzo nello snapshot (partita e lobby)', async t => {
+  nelGenerico(t);
   for (const on of [false, true]){
     const w = await makeWorld({ controller: 'mouse' }); w.advance(300);
     const { E, lobby, hud } = w;
@@ -178,7 +202,8 @@ test('B82.2, sfida tra due computer: l’host manda il suo rimbalzo nello snapsh
   }
 });
 
-test('B82.2, computer del P2: vale il rimbalzo dell’host, non la scelta salvata qui; un host di prima = il rimbalzo di sempre', async () => {
+test('B82.2, computer del P2: vale il rimbalzo dell’host, non la scelta salvata qui; un host di prima = il rimbalzo di sempre', async t => {
+  nelGenerico(t);
   const w = await makeWorld({ controller: 'mouse', role: 'p2' }); w.advance(300);
   const { E } = w;
   w.lobby.setRealBounce(true);                                    // sul computer del P2 era acceso
