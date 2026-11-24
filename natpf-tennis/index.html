@@ -575,6 +575,15 @@
               ><button type="button" class="seg-btn" data-natpf-dritto="0" role="radio">No</button>
             </div>
           </div>
+          <!-- B82.2, PROVA (natpf_rimbalzo.js): rimbalzo più realistico, la palla frena dopo il rimbalzo; di base No = il rimbalzo
+               di sempre. Nella sfida tra due computer vale quello di chi ospita -->
+          <div class="lobby-row">
+            <span class="lobby-label">Rimbalzo realistico</span>
+            <div class="lobby-seg" role="radiogroup" aria-label="Rimbalzo realistico">
+              <button type="button" class="seg-btn" data-natpf-rimbalzo="1" role="radio" title="La palla frena dopo il rimbalzo: il top salta avanti e alto, il tagliato resta basso. Nella sfida tra due computer vale quello di chi ospita">Sì</button
+              ><button type="button" class="seg-btn" data-natpf-rimbalzo="0" role="radio" title="Il rimbalzo di sempre">No</button>
+            </div>
+          </div>
           <!-- personaggi in campo (B24, natpf_personaggi.js): di base «Classici»; «Lob & Drop» = le due mascotte -->
           <!-- B64 (decisione dell'utente del 17/11, ridondanze): i personaggi si scelgono in «Pronto per la partita»; qui era un doppione -->
           <div class="lobby-row hidden" data-b64="doppione">

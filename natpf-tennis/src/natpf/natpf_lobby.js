@@ -40,6 +40,7 @@ import { screenSummary } from './natpf_screen.js';
 import { waitingText } from './natpf_ready.js';
 import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js';
 import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVideoToast } from './natpf_forehand_video.js';   // B23 (prova)
+import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
 import { readCue, writeCue, cueToast } from './natpf_timing_cue.js';
@@ -166,6 +167,7 @@ export class NatpfLobby {
       const o = e.target.closest('[data-option]'); if (o){ e.stopPropagation(); this.option(o.dataset.option); return; }
       const tr = e.target.closest('[data-natpf-trail]'); if (tr){ e.stopPropagation(); this.setBallTrail(tr.dataset.natpfTrail === '1'); return; }
       const dv = e.target.closest('[data-natpf-dritto]'); if (dv){ e.stopPropagation(); this.setForehandVideo(dv.dataset.natpfDritto === '1'); return; }
+      const rb = e.target.closest('[data-natpf-rimbalzo]'); if (rb){ e.stopPropagation(); this.setRealBounce(rb.dataset.natpfRimbalzo === '1'); return; }   // B82.2
       const ca = e.target.closest('[data-natpf-cast]'); if (ca){ e.stopPropagation(); this.setCast(ca.dataset.natpfCast); return; }
       // stessa scelta dalla pagina «Pronto per la partita» (richiesta dell'utente del 12/11: decidere i personaggi a ogni partita)
       const mc = e.target.closest('[data-match-cast]'); if (mc){ e.stopPropagation(); this.setCast(mc.dataset.matchCast); return; }
@@ -483,6 +485,11 @@ export class NatpfLobby {
     writeForehandVideo(on); setForehandVideo(on);
     this.ui.toast?.(forehandVideoToast(on)); this.paint();
   }
+  // B82.2 (prova): rimbalzo realistico (natpf_rimbalzo.js); vale dal prossimo rimbalzo e resta salvato
+  setRealBounce(on){
+    this.engine.natpfRealBounce = writeRealBounce(on);
+    this.ui.toast?.(realBounceToast(on)); this.paint();
+  }
   // personaggi in campo (natpf_personaggi.js, B24): «Classici» o «Lob & Drop»; vale subito e resta salvata
   setCast(value){
     const cast = setCast(value);
@@ -521,6 +528,8 @@ export class NatpfLobby {
     const cast = getCast();
     for (const b of this.el.querySelectorAll('[data-natpf-cast]')){ const on = b.dataset.natpfCast === cast; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     for (const b of this.el.querySelectorAll('[data-natpf-dritto]')){ const on = (b.dataset.natpfDritto === '1') === forehandVideoEnabled(); b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
+    const rbOn = this.engine.natpfRealBounce === true;   // B82.2
+    for (const b of this.el.querySelectorAll('[data-natpf-rimbalzo]')){ const on = (b.dataset.natpfRimbalzo === '1') === rbOn; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     const trail = this.engine.natpfBallGlow ? !!this.engine.natpfBallGlow.enabled : readBallTrail();
     for (const b of this.el.querySelectorAll('[data-natpf-trail]')){ const on = (b.dataset.natpfTrail === '1') === trail; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     const cue = this.ui.cue ? this.ui.cue.pref : readCue();

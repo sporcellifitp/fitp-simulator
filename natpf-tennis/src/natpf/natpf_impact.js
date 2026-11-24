@@ -16,6 +16,7 @@
 //     chiede (corta, o al volo quando aspettare il rimbalzo costerebbe troppa strada). Prima chi colpiva da dentro il
 //     campo andava e restava a rete (56–89% dei colpi nelle partite simulate), anche senza che la palla lo chiedesse.
 import { bounceSpin, eventLatency, holdSwingPrep, COURT, moveFactor } from './natpf_skill.js';
+import { realBounceFactors } from './natpf_rimbalzo.js';   // B82.2: rimbalzo realistico (opzione, spenta di base)
 import { IMPACT, impactWindow, lateSpanOf, directionSpan, slowFactor, OUTCOME } from './natpf_stroke_outcome.js';
 import { skillLevel } from './natpf_skill.js';
 import { helpOf, helpLevel, openRun } from './natpf_duo_rules.js';
@@ -75,15 +76,22 @@ export const PLAN = Object.freeze({
 // B32: margine sul tempo dopo lo split-step (prima PLAN.react, 0,12 s, conteneva sia la reazione sia il margine)
 export const RUN_MARGIN = .04;
 
-export function predictBall(b, { maxT = 2.8, dt = PHYS.DT, stopZ = 14.5 } = {}){
+// B82.2: real, rimbalzo realistico (natpf_rimbalzo.js); di base la regola della palla (ball.realBounce, rinfrescata dal
+// motore a ogni passo con realBounceOf), così la previsione rimbalza come il motore. Spento: le operazioni di prima
+export function predictBall(b, { maxT = 2.8, dt = PHYS.DT, stopZ = 14.5, real = b?.realBounce === true } = {}){
   let x = finite(b.pos.x), y = finite(b.pos.y), z = finite(b.pos.z), vx = finite(b.vel.x), vy = finite(b.vel.y), vz = finite(b.vel.z);
-  const sx = finite(b.spin?.x), sy = finite(b.spin?.y), bs = bounceSpin(sx), out = [];
+  const sx = finite(b.spin?.x), sy = finite(b.spin?.y), bs = bounceSpin(sx), rf = real ? realBounceFactors(sx) : null, out = [];
   let bounces = 0;
   for (let t = dt; t <= maxT; t += dt){
     const d = Math.max(0, 1 - PHYS.AIR_DRAG*Math.hypot(vx, vy, vz)*dt);
     vx *= d; vy *= d; vz *= d; vy -= (PHYS.GRAVITY + sx*.14)*dt; vx += sy*.12*dt;
     x += vx*dt; y += vy*dt; z += vz*dt;
-    if (y <= .075 && vy < 0){ y = .075; vy = -vy*PHYS.BOUNCE*bs.up; vx *= PHYS.FRICTION; vz *= PHYS.FRICTION*bs.along; bounces++; }
+    if (y <= .075 && vy < 0){
+      y = .075;
+      if (rf){ vy = -vy*rf.up; vx *= rf.along; vz *= rf.along; }   // stesse operazioni di natpf_rimbalzo.applyBounce
+      else { vy = -vy*PHYS.BOUNCE*bs.up; vx *= PHYS.FRICTION; vz *= PHYS.FRICTION*bs.along; }
+      bounces++;
+    }
     out.push({ t, x, y, z, vy, bounces });
     if ((vz >= 0 ? z : -z) > stopZ || bounces > 1) break;
   }
