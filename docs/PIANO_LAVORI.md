@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (24/11):** versione **2026-11-24.1**: «Tennis Simulator» con il campo all'aperto turchese (B80), «NATPF Simulator» invariato. Da fare: collaudo dell'utente su Windows del generico accanto alla fiera; poi B79.10 (app Android) e i limiti elencati in `docs/TRACCIA_PASSI.md` (ultima sezione), `docs/b79/piano-separazione.md` §10 e `docs/b80/campo-aperto.md`.
+**Prossima azione esatta (24/11):** versione **2026-11-24.2**: B81 (campi erba, terra rossa, cemento oltre al turchese, solo in «Tennis Simulator», bordo della palla sull'erba) e B82.1 (spin visibile, tutti e due i prodotti). Dopo la pubblicazione: **B83 personaggi nuovi** per Tennis Simulator (scelte in `docs/TRACCIA_PASSI.md`), poi B82.2 rimbalzo spegnibile. Restano: collaudo dell'utente su Windows, B79.10 app Android e i limiti in `docs/b79/piano-separazione.md` §10, `docs/b80/campo-aperto.md`, `docs/b81/campi.md`.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

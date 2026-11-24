@@ -321,3 +321,31 @@ test('B81: bordo scuro della palla solo sull\'erba: si aggancia alla palla, gira
   assert.ok(m.uniforms.uMin.value > 0 && m.uniforms.uMax.value <= .5);
   assert.match(m.vertexShader, /projectionMatrix\[1\]\[1\]\*uAltezza/);
 });
+
+/* ---------- revisione B81: memoria bloccata e costruzione che fallisce ---------- */
+test('B81 revisione: con la memoria locale bloccata (toccarla lancia) campo di base e arena costruita, fiera e generico', () => {
+  const d = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, get(){ throw new Error('SecurityError'); } });
+  try {
+    assert.equal(con('generico', () => leggiCampo()), 'aperto');
+    assert.equal(con('generico', () => salvaCampo('erba')), 'erba', 'la scelta vale anche se non si salva');
+    assert.equal(con('torino-2026', () => leggiCampo()), 'palazzetto');
+    const C = veri(), costruttori = { ...C, palazzetto: C.aperto };
+    for (const ed of ['generico', 'torino-2026']) assert.ok(con(ed, () => installNatpfArena(motore(), { costruttori })).arena, ed);
+  } finally {
+    if (d) Object.defineProperty(globalThis, 'localStorage', d); else delete globalThis.localStorage;
+  }
+});
+
+test('B81 revisione: se il campo nuovo non si costruisce resta quello di prima, intero e con le sue luci', () => {
+  const E = motore(), C = veri(), avvisi = [], warn = console.warn;
+  const A = con('generico', () => installNatpfArena(E, { ambiente: 'aperto', costruttori: { ...C, erba: () => { throw new Error('tela 2D'); } } }));
+  const prima = A.arena.group, fondo = E.scene.background.getHex(), sole = E.sunLight.position.toArray();
+  console.warn = (...a) => avvisi.push(a.join(' '));
+  try { assert.equal(con('generico', () => A.cambiaAmbiente('erba')), null); } finally { console.warn = warn; }
+  assert.equal(A.ambiente, 'aperto'); assert.equal(A.arena.group, prima); assert.equal(prima.parent, E.scene);
+  assert.equal(E.scene.background.getHex(), fondo); assert.deepEqual(E.sunLight.position.toArray(), sole);
+  assert.equal(avvisi.length, 1);
+  assert.equal(con('generico', () => A.cambiaAmbiente('cemento')) !== null, true, 'il cambio dopo funziona');
+  assert.equal(A.ambiente, 'cemento'); assert.equal(prima.parent, null);
+});

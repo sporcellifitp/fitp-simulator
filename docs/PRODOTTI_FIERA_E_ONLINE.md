@@ -76,9 +76,9 @@ Registro delle richieste in §3.
 | 20/11 | Ordine degli assi del giroscopio su Android: verifica sui dati veri e correzione dietro un interruttore dello staff spento (B74, scelta «Verifica e correzione spenta») | FIERA (codice comune) | fatto, 20.2: confermato su Android; voce «Assi del giroscopio» spenta di base (`docs/b74/assi-giroscopio.md`); da provare sul telefono vero, poi ritaratura |
 | 23/11 | Separazione: gioco generico «Tennis Simulator» di base, fiera come pacchetto (B79); installer nuovo con canale suo, arena con il nome del gioco, valori fissi, programma dello stand che resta fiera | ENTRAMBE (ONLINE/generico nuovo; FIERA invariata) | fatto, 23.2 (`docs/b79/piano-separazione.md`); da collaudare su Windows |
 | 23/11 | «Tennis Simulator deve avere un campo diverso, più bello, magari all'aperto e vivace, in spazi generici, magari turchese» (B80) | ONLINE/generico (la fiera non cambia) | fatto, 24.1 (`docs/b80/campo-aperto.md`); l'utente ha approvato le schermate |
-| 24/11 | Più campi e ambientazioni per Tennis Simulator: erba, terra rossa, cemento, turchese; solo aspetto; scelta dal menu (B81) | ONLINE/generico (la fiera non cambia) | in corso |
+| 24/11 | Più campi e ambientazioni per Tennis Simulator: erba, terra rossa, cemento, turchese; solo aspetto; scelta dal menu (B81) | ONLINE/generico (la fiera non cambia) | fatto (2026-11-24.2) |
 | 24/11 | Analisi di un sito di tecnica del tennis per realismo, movimenti e fisica della palla (B82) | ENTRAMBE (solo analisi) | fatto (`docs/b82/analisi-tennis-lab.md`) |
-| 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | ENTRAMBE (codice comune; rimbalzo spento di base) | in corso |
+| 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | ENTRAMBE (codice comune; rimbalzo spento di base) | B82.1 fatto (2026-11-24.2); B82.2 da fare |
 | 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | da fare dopo B81/B82.1 |
 
 ## 4. Domande per l'utente (prima di separare il codice)

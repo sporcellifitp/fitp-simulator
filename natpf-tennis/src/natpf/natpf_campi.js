@@ -25,17 +25,20 @@ export const campiDaScegliere = (ed = edizione()) => ambientiArena(ed);
 export const campoBase = (ed = edizione()) => ambienteArena(ed);
 // Campo all'avvio: l'ultimo scelto se è uno di quelli dell'edizione, altrimenti quello di base. Con un campo solo (la
 // fiera) non si legge niente: il palazzetto e basta.
-export function leggiCampo({ storage = globalThis.localStorage, ed = edizione() } = {}){
+// La memoria locale si legge dentro il try: con i cookie bloccati anche solo toccare globalThis.localStorage lancia
+// un errore (revisione B81), e il gioco deve partire lo stesso con il campo di base.
+const memoria = storage => (storage === undefined ? globalThis.localStorage : storage);
+export function leggiCampo({ storage, ed = edizione() } = {}){
   const lista = campiDaScegliere(ed), base = campoBase(ed);
   if (lista.length < 2) return base;
-  try { const v = storage?.getItem(CAMPO_KEY); return lista.includes(v) ? v : base; } catch { return base; }
+  try { const v = memoria(storage)?.getItem(CAMPO_KEY); return lista.includes(v) ? v : base; } catch { return base; }
 }
 // Scelta dal menu: vale se è uno dei campi dell'edizione (altrimenti quello di base) e resta salvata
-export function salvaCampo(id, { storage = globalThis.localStorage, ed = edizione() } = {}){
+export function salvaCampo(id, { storage, ed = edizione() } = {}){
   const lista = campiDaScegliere(ed), base = campoBase(ed);
   if (lista.length < 2) return base;
   const v = lista.includes(id) ? id : base;
-  try { storage?.setItem(CAMPO_KEY, v); } catch {}
+  try { memoria(storage)?.setItem(CAMPO_KEY, v); } catch {}
   return v;
 }
 

@@ -204,6 +204,10 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
     cambiaAmbiente(nome){
       const lista = ambientiArena(), B = sceltaAmbiente(lista.includes(nome) ? nome : ambienteArena());
       if (B === A) return null;
+      // prima si costruisce il campo nuovo, poi si libera il vecchio: se la costruzione fallisce (tela 2D, memoria) resta
+      // il campo di prima, intero e con le sue luci (revisione B81)
+      let nuova;
+      try { nuova = costruttori[B.nome](scene, opzioni); } catch (err){ console.warn('[arena] campo non costruito:', B.nome, err); return null; }
       const liberato = liberaAmbiente(arena.group);
       A = B; LUCI = A.luci.partita; RINFORZO = A.rinforzo;
       if (engine.sunLight){
@@ -212,7 +216,7 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
       }
       if (fill) fill.position.set(...LUCI.fill.position);
       look(practice ? A.luci.prova : LUCI);
-      arena = costruttori[A.nome](scene, opzioni);
+      arena = nuova;
       arena.setSpeed?.(lastSpeed); arena.setScore?.(practice ? 'PROVA' : lastScore || '0-0'); arena.setViewer?.(viewer); arena.setCrowd?.(!practice);
       aggiornaBordo();
       return liberato;
