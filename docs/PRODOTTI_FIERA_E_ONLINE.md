@@ -78,8 +78,8 @@ Registro delle richieste in §3.
 | 23/11 | «Tennis Simulator deve avere un campo diverso, più bello, magari all'aperto e vivace, in spazi generici, magari turchese» (B80) | ONLINE/generico (la fiera non cambia) | fatto, 24.1 (`docs/b80/campo-aperto.md`); l'utente ha approvato le schermate |
 | 24/11 | Più campi e ambientazioni per Tennis Simulator: erba, terra rossa, cemento, turchese; solo aspetto; scelta dal menu (B81) | ONLINE/generico (la fiera non cambia) | fatto (2026-11-24.2) |
 | 24/11 | Analisi di un sito di tecnica del tennis per realismo, movimenti e fisica della palla (B82) | ENTRAMBE (solo analisi) | fatto (`docs/b82/analisi-tennis-lab.md`) |
-| 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | ENTRAMBE (codice comune; rimbalzo spento di base) | B82.1 fatto (2026-11-24.2); B82.2 da fare |
-| 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | da fare dopo B81/B82.1 |
+| 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | B82.1 ENTRAMBE; B82.2 ONLINE/generico (scelta dell'utente del 24/11: riga solo in Tennis Simulator, spento di base) | B82.1 fatto (2026-11-24.2); B82.2 fatto (2026-11-24.3) |
+| 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | fatto (2026-11-24.3) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

@@ -29,7 +29,7 @@ export class El {
   querySelector(sel){ if (!this._q.has(sel)){ const el = new El(sel); el.parentElement = new El(); this._q.set(sel, el); } return this._q.get(sel); }
   querySelectorAll(){ return []; }
   closest(){ return null; }
-  focus(){} blur(){} setAttribute(){} getAttribute(){ return null; } insertAdjacentHTML(){} appendChild(){} insertBefore(){} remove(){} scrollBy(){}
+  focus(){} blur(){} setAttribute(){} getAttribute(){ return null; } insertAdjacentHTML(){} appendChild(){} prepend(){} insertBefore(){} remove(){} scrollBy(){}
   getBoundingClientRect(){ return { left: 0, top: 0, width: 0, height: 0 }; } play(){ return Promise.resolve(); } getContext(){ return null; }
 }
 export function mkEvent(type, target, extra = {}){ return { type, target, code: '', key: '', _stopImm: false, defaultPrevented: false, stopPropagation(){}, stopImmediatePropagation(){ this._stopImm = true; }, preventDefault(){ this.defaultPrevented = true; }, ...extra }; }

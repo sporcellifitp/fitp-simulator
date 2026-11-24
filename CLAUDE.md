@@ -54,7 +54,7 @@ storico prima del 28/10/2026 `docs/archivio/MEMORY.md`, `docs/archivio/SESSION_H
 ```sh
 cd natpf-tennis
 npm ci              # dipendenze
-npm test            # suite node:test del gioco (~1844 test al 18/11)
+npm test            # suite node:test del gioco (~2097 test al 24/11)
 npm run build       # build di produzione in natpf-tennis/dist
 npm run dev         # server di sviluppo su :3000
 node scripts/ui-shots.mjs   # screenshot del percorso UI con Chromium (vedi docs/PROJECT_MEMORY.md)

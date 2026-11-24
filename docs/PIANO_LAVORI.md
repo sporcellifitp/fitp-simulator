@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (24/11):** versione **2026-11-24.2** pubblicata e verificata (due installer, zip fiera; numeri in `docs/TRACCIA_PASSI.md`): B81 (campi erba, terra rossa, cemento oltre al turchese, solo in «Tennis Simulator», bordo della palla sull'erba) e B82.1 (spin visibile, tutti e due i prodotti). In corso: **B83 personaggi nuovi** per Tennis Simulator (agente, ramo locale `b83-personaggi`) (scelte in `docs/TRACCIA_PASSI.md`), poi B82.2 rimbalzo spegnibile. Restano: collaudo dell'utente su Windows, B79.10 app Android e i limiti in `docs/b79/piano-separazione.md` §10, `docs/b80/campo-aperto.md`, `docs/b81/campi.md`.
+**Prossima azione esatta (24/11, sera):** versione **2026-11-24.3** (B83 personaggi di Tennis Simulator + B82.2 rimbalzo realistico spento di base, solo nel generico; numeri in `docs/TRACCIA_PASSI.md`): se la TRACCIA dice ancora «[~]», finire commit, push, zip fiera, verifica dei due installer e «come si attiva». Poi: l'utente decide se accendere il rimbalzo realistico (`docs/b82/rimbalzo.md`), prova B81 parte B da rendere indipendente dal momento, collaudo su Windows, B79.10 app Android e i limiti in `docs/b79/piano-separazione.md` §10, `docs/b83/personaggi.md` §7.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

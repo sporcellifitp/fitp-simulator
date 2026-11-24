@@ -440,10 +440,18 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       131.454.334 B, sha256 `a678355c7cf860a3e138437ba46a3b084aea5152758a68077a4f52f3c760ec0b`; Tennis Simulator
       129.182.948 B, sha256 `c197f9a0754b3f034485166dbfd1fbd6a3753cc4a5109d2337c907ba2edd504e`; zip Cloudflare fiera
       24.063.192 B, sha256 `2fc77470033b378d9f4931796b414f377a92cd93e88037ea4f02318de583bac9`. Mai provati su Windows vero.
-- [ ] **B82.2** rimbalzo realistico spegnibile: avviato il 24/11 su richiesta dell'utente («intanto parti con il rimbalzo realistico spegnibile»), agente sul ramo locale `b82-rimbalzo`, in parallelo al B83 (interruttore nelle impostazioni, non nella pagina Pronto).
-- [ ] **B83** personaggi nuovi (richiesta dell'utente del 24/11: «nuovi personaggi, non Lob e Drop ma inventati, quasi una
+- [x] **B82.2** rimbalzo realistico spegnibile (richiesta del 24/11): fatto (ramo `b82-rimbalzo`, `eca8867` + `78c32b9`),
+      unito. Spento = identico (10 banchi uguali); acceso: Pro contro «medio» 82,4% dei game (oggi 73,1%), Leggenda ok.
+      Scelta dell'utente: **«Spento, solo Tennis Sim.»**: riga nelle Opzioni solo nel generico, la fiera non la vede né la
+      legge. Grafico mandato. Nota `docs/b82/rimbalzo.md`. L'utente deciderà se accenderlo.
+- [x] **B83** personaggi nuovi (richiesta dell'utente del 24/11: «nuovi personaggi, non Lob e Drop ma inventati, quasi una
       ventina, dove puoi personalizzare l'abbigliamento (in futuro) insieme a manici, racchetta»). Scelte (a scelta): **solo
       Tennis Simulator** (la fiera resta; la prossima fiera sarà un altro evento gaming/live e seguirà gli aggiornamenti,
       ma non tutti); **nel codice, stile toy di oggi** (`natpf_character.js`); **base pronta, editor dopo**
       (abbigliamento, racchetta, manico separati nei dati); scelta **prima della partita** accanto ai campi, si ricorda.
-      In corso (agente, ramo locale `b83-personaggi`), partito dopo la pubblicazione di 2026-11-24.2.
+      Fatto (ramo `b83-personaggi`, 4 commit): 20 personaggi, nastro nella pagina Pronto, rivale fisso. Schermate mandate;
+      l'utente: **«Sì, pubblica»**. Revisione indipendente: corretti frecce sul nastro scorso, Lob/Drop dopo un personaggio,
+      rotella (`1f0b82b`). Nota `docs/b83/personaggi.md`.
+- [~] Versione **2026-11-24.3** (B83 + B82.2): unione fatta (`7bb7bb8`, `e9ffa0a`), versione nei quattro file; prove dopo l'unione:
+      gioco 2097/2097, sito 347/347, LAN 15/15, desktop 64/64, build ok (corretti: voce `fisica` nel pacchetto della fiera,
+      `prepend` nel finto DOM delle prove). Poi: commit, push, zip fiera in `scratchpad/b83/pk-*`, attesa dei due installer, «come si attiva».

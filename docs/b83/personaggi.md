@@ -187,6 +187,13 @@ alta e meno cose in vista: 169 chiamate, e gli altri campi (207–217) superano 
 
 ## 7. Limiti e cosa NON è verificato
 
+Revisione indipendente prima dell'unione (24/11), corretti nel commit `1f0b82b`: frecce dalla riga Campo che finivano su
+schede del nastro scorse fuori (ora `fuoriNastro` le esclude; provato a 1024×600 con Zoe), pezzi del tennista che
+tornavano in vista passando da un personaggio a Lob o Drop (solo cambiando edizione a gioco aperto), rotella che bloccava
+la pagina a nastro finito, una stringa per fotogramma in `looksGenerici`. Non corretti (minori): le sopracciglia disegnate
+dal viso restano castane con tutti i capelli (`player_facial_fx.js`); il nastro ha venti fermate di Tab come le schede dei
+campi del B81.
+
 - Niente editor (come chiesto): l'aspetto è pronto per uno, ma la pagina per cambiare vestiti, racchetta e manico non c'è.
 - L'avversario non si sceglie: è il rivale fisso del personaggio scelto.
 - Sfida tra due computer: ognuno vede il **suo** personaggio su di sé e il rivale sull'altro (niente passa in rete); i due

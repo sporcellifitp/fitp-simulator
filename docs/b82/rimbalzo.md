@@ -1,7 +1,9 @@
 # B82.2 · Rimbalzo realistico (opzione spenta di base)
 
 Scelta dell'utente del 24/11 dall'analisi `analisi-tennis-lab.md` (proposta 3, «Rimbalzo più realistico, spegnibile»).
-Prodotto: **FIERA e ONLINE insieme** (codice comune), **spento di base in tutti e due**. L'utente decide poi se accenderlo.
+Prodotto: **solo Tennis Simulator** (scelta dell'utente del 24/11, «Spento, solo Tennis Sim.»): spento di base. Nella fiera
+la riga delle Opzioni non c'è, la chiave non si legge né si scrive e il rimbalzo è sempre quello di sempre (pacchetto
+`fisica.sceltaRimbalzo`, commit `78c32b9`). Pubblicato nella 2026-11-24.3. L'utente decide poi se accenderlo.
 
 Ramo locale `b82-rimbalzo`, da `natpf-simulator` @ `c9f947c`. Non pubblicato, versione non cambiata, documenti vivi non
 toccati.
@@ -111,11 +113,8 @@ Chi decide il rimbalzo:
   - Un host di prima non manda il campo: il P2 usa il rimbalzo di sempre, che è quello dell'host di prima.
   - Il relay passa lo snapshot com'è.
 
-**Cosa vede lo staff in fiera:**
-
-- la stessa pagina Opzioni di prima, con una riga in più («Rimbalzo realistico», su No). La pagina si apre dal menu
-  principale, come oggi, quindi la vedono anche i visitatori che ci entrano;
-- nient'altro di nuovo: nessuna scritta in campo, niente nel pannello dello staff, niente nella pagina «Pronto».
+**Cosa vede lo staff in fiera:** niente di nuovo (dopo la scelta dell'utente del 24/11 la riga resta nascosta anche nelle
+Opzioni; prova nel browser: con «1» salvato a mano la fiera gioca 23590 passi con il rimbalzo di sempre).
 
 ## Misure prima e dopo
 
@@ -344,10 +343,10 @@ node --import ./test/register.mjs scripts/audit/b82-rimbalzo.mjs
 cd ../tools/e2e && CHROMIUM_PATH=/opt/pw-browsers/chromium node natpf-b82-rimbalzo.mjs
 ```
 
-## Da aggiungere ai documenti vivi (non fatto: lo fa chi unisce)
+## Da aggiungere ai documenti vivi (fatto all'unione, 2026-11-24.3)
 
 - **`docs/PROJECT_MEMORY.md`**, sezione fisica: il rimbalzo è in `natpf_rimbalzo.js`. Motore e `predictBall` leggono la
   stessa regola (`ball.realBounce`, da `realBounceOf`). Ogni cambio del rimbalzo si fa lì, con le prove di
   `natpf-rimbalzo-b82.test.mjs`.
-- **`docs/PRODOTTI_FIERA_E_ONLINE.md`**, registro: «B82.2 rimbalzo realistico, opzione spenta di base, FIERA e ONLINE».
+- **`docs/PRODOTTI_FIERA_E_ONLINE.md`**, registro: «B82.2 rimbalzo realistico, opzione spenta di base, solo ONLINE/generico».
 - **`CLAUDE.md`**: numero delle prove del gioco ~2080.
