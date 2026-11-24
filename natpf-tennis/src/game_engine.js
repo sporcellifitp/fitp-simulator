@@ -40,6 +40,7 @@ import * as NDIR from "./natpf/natpf_direction.js";
 import * as ND from "./natpf/natpf_duo_rules.js";
 import { NatpfBallGlow } from "./natpf/natpf_ball_glow.js";
 import * as BSPIN from "./natpf/natpf_ball_spin.js"; // B82.1: la palla gira secondo lo spin (solo disegno)
+import * as NRB from "./natpf/natpf_rimbalzo.js"; // B82.2: rimbalzo realistico (opzione, spenta di base)
 import { NatpfUi } from "./natpf/natpf_ui.js";
 // NATPF: personaggio, racchetta e pallina procedurali (niente GLB esterni)
 import { createNatpfCast, finishNatpfActor, updateNatpfCharacters } from "./natpf/natpf_character.js";
@@ -377,6 +378,8 @@ export class NatpfTennisEngine {
       (this.ballTrail = new te(this.scene, 45)),
       // NATPF B22: scia luminosa della palla (Opzioni → «Scia della palla»; spenta il disegno è quello di prima)
       (this.natpfBallGlow = this.ballTrail.glow = new NatpfBallGlow(this.scene)),
+      // B82.2: Opzioni → «Rimbalzo realistico» (natpf_rimbalzo.js), spento di base; sul P2 della sfida vale quello dell'host
+      (this.natpfRealBounce = NRB.readRealBounce()),
       (this.bounceRings = []),
       (this.starParticles = []),
       (this.racketKinematics = new Z()),
@@ -3144,6 +3147,9 @@ export class NatpfTennisEngine {
     this._updateEffects(e), this._updateCameraRig(e), this._updateProjectedHUD();
   }
   _stepPhysics(e) {
+    // B82.2: regola del rimbalzo di questo passo (scelta salvata, o quella dell'host sul computer del P2), letta anche dalla
+    // previsione (natpf_impact.predictBall) attraverso la palla
+    this.ball.realBounce = NRB.realBounceOf(this);
     // NATPF B18 (D6): fuori dallo scambio (pausa tra i punti, servizio, moviola) chi gioca recupera la stanchezza
     (this.phase === "RALLY" && this.ball.inPlay) || NS.fatigueRest(this, e);
     if (this.natpfReplay && this.natpfReplay.step(e)) return (this.phaseTimer += e), void 0; // NATPF moviola dell'ultimo punto
@@ -3353,9 +3359,12 @@ export class NatpfTennisEngine {
       if (this.ball.pos.y <= 0.075 && this.ball.vel.y < 0) {
         const s = Math.abs(this.ball.vel.y);
         (this.ball.pos.y = 0.075),
-          (this.ball.vel.y = -this.ball.vel.y * L.BOUNCE_RESTITUTION * NS.bounceSpin(this.ball.spin.x).up), // NATPF varietà: il top spin salta, il tagliato resta basso
-          (this.ball.vel.x *= L.SURFACE_FRICTION),
-          (this.ball.vel.z *= L.SURFACE_FRICTION * NS.bounceSpin(this.ball.spin.x).along),
+          // B82.2: rimbalzo realistico (opzione, spenta di base: natpf_rimbalzo.js), stessi fattori della previsione
+          this.ball.realBounce
+            ? NRB.applyBounce(this.ball.vel, this.ball.spin.x, !0)
+            : ((this.ball.vel.y = -this.ball.vel.y * L.BOUNCE_RESTITUTION * NS.bounceSpin(this.ball.spin.x).up), // NATPF varietà: il top spin salta, il tagliato resta basso
+              (this.ball.vel.x *= L.SURFACE_FRICTION),
+              (this.ball.vel.z *= L.SURFACE_FRICTION * NS.bounceSpin(this.ball.spin.x).along)),
           this._spawnBounceRing(this.ball.pos.x, this.ball.pos.z),
           this.swingVfx && this.swingVfx.spawnTurfBounce(this.ball.pos.x, this.ball.pos.z, this.ball, s),
           this.audioEngine && this.audioEngine.playBallBounce(Math.min(1.2, s / 5));
@@ -3770,7 +3779,7 @@ export class NatpfTennisEngine {
     if (!this._versusInMatch()) {
       // NATPF 1v1 (B9): con la racchetta dell'host (pronta o no), per la scheda del Player 1 sul computer del P2
       // NATPF B15: e la mano dell'host (p1Hand), perché il P2 lo veda mancino già dalla lobby (un P2 di prima la ignora)
-      sendAndForget("/api/match/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room: this.roomId, snapshot: { lobby: !0, fmt: this.matchFormat.id, gamesToWin: this.matchConfig.gamesToWin, host: this.natpfUi?.versus?.hostInfo?.() || null, p1Hand: this._natpfHostHand() } }) });
+      sendAndForget("/api/match/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ room: this.roomId, snapshot: { lobby: !0, fmt: this.matchFormat.id, gamesToWin: this.matchConfig.gamesToWin, host: this.natpfUi?.versus?.hostInfo?.() || null, p1Hand: this._natpfHostHand(), rb: NRB.realBounceOf(this) } }) }); // B82.2: anche il rimbalzo dell'host
       return;
     }
     const e = (i) => ({
@@ -3814,6 +3823,7 @@ export class NatpfTennisEngine {
         p1Hand: this._natpfHostHand(), // NATPF B15: mano dell'host, per il suo personaggio sul computer del P2
         hot: !!this.natpfHot, // B42: scambio caldo deciso dall'host (la scritta «Scambio caldo» sul computer del P2)
         dir: NDIR.dirModelOf(this), // B36.1: direzione dei colpi dell'host (il P2 la usa per la previsione locale del suo colpo)
+        rb: NRB.realBounceOf(this), // B82.2: rimbalzo realistico dell'host (il P2 rimbalza la palla come lui)
       };
     // NATPF B73: la risposta si legge (sendAndForget, natpf_fetch.js). Prima fetch(...).catch(): 22 risposte al secondo mai
     // lette restavano aperte e dopo circa 8 s ogni richiesta della pagina falliva (net::ERR_INSUFFICIENT_RESOURCES)
@@ -3897,6 +3907,7 @@ export class NatpfTennisEngine {
       n.gamesToWin && (this.matchConfig.gamesToWin = n.gamesToWin);
       typeof n.hot === "boolean" && (this.natpfHot = n.hot); // B42: lo scambio caldo lo decide l'host (host di prima: nessun campo)
       NDIR.DIR_MODELS.includes(n.dir) && (this.natpfDirModel = n.dir); // B36.1: direzione dei colpi dell'host (host di prima: nessun campo, resta «Classica»)
+      this.natpfHostRealBounce = n.rb === !0; // B82.2: rimbalzo realistico dell'host (host di prima: nessun campo, il rimbalzo di sempre)
       // l'host ha chiuso la stanza o è in lobby: niente partita da mostrare
       // (B15: anche la mano dell'host non vale più: il suo personaggio torna destro)
       if (n.closed) { G.closed = !0; G.lobby = !0; this.natpfUi?.hand?.mirrorRemote?.(this.player, "right"); return; }
