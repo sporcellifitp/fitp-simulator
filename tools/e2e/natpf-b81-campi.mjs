@@ -25,6 +25,8 @@ const here = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(h
 const OUT = path.join(SP, 'b81'); mkdirSync(OUT, { recursive: true });
 const PARTI = process.env.B81_PARTI || 'ABC';
 const KEY = 'tennis-simulator.campo', CAMPI = ['aperto', 'erba', 'terra', 'cemento'];
+// B81_CAMPI=erba,terra: solo quei campi nella parte B (il turchese serve per il confronto delle chiamate)
+const CAMPI_B = (process.env.B81_CAMPI || CAMPI.join(',')).split(',').filter(c => CAMPI.includes(c));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const servers = [];
 process.on('exit', () => { for (const s of servers) try { s.kill(); } catch {} });
@@ -111,7 +113,7 @@ try {
   /* ---------- B. ogni campo nel gioco ---------- */
   if (PARTI.includes('B')){
     const URL0 = await avvia('generico', 3443);
-    for (const campo of CAMPI){
+    for (const campo of CAMPI_B){
       const ctx = await B.newContext({ viewport: { width: 1280, height: 720 } });
       await ctx.addInitScript(([k, v]) => { try { localStorage.setItem(k, v); } catch {} }, [KEY, campo]);
       const { p, errs } = await page(B, `${URL0}?intro=0`, { context: ctx, init: seme }); const ko = rete(p);
@@ -163,9 +165,9 @@ try {
         const leggi = (x, y) => { gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
         const scia = [E.ballTrail?.mesh, E.ballTrail?.line, E.natpfBallGlow?.mesh, E.natpfBallGlow?.group].filter(Boolean), sciaVis = scia.map(o => o.visible); for (const o of scia) o.visible = false;
         const punti = [];
-        for (const x of [-4.6, -2.3, -.8, 1.2, 3, 4.6]) for (const z of [-11.2, -9, -6.9, -4.6, -2.3, 1.5, 3.4, 5.3, 8.1, 10.4]) punti.push(['campo', x, .07, z]);
-        for (const x of [-9.5, -7.2, 7.2, 9.5]) for (const z of [-17, -13, -6, 0, 6]) punti.push(['fuori', x, .07, z]);
-        for (const x of [-3.2, 0, 3.2]) for (const z of [-13, -8, -3, 2]) for (const y of [1, 2.5, 5, 8]) punti.push(['aria', x, y, z]);
+        for (const x of [-4.3, -1.6, 1.1, 3.8]) for (const z of [-10.8, -7.4, -4.1, 2.4, 5.6, 9.2]) punti.push(['campo', x, .07, z]);
+        for (const x of [-8.4, 8.4]) for (const z of [-15, -7, 0, 7]) punti.push(['fuori', x, .07, z]);
+        for (const x of [-2.5, 2.5]) for (const z of [-12, -4]) for (const y of [1.5, 4, 8]) punti.push(['aria', x, y, z]);
         const out = [];
         for (const [dove, x, y, z] of punti){
           m.position.set(x, y, z); m.updateMatrixWorld(true);
@@ -204,7 +206,7 @@ try {
       await ctx.close();
     }
     const base = numeri.campi.aperto?.disegno?.chiamate;
-    for (const c of CAMPI.slice(1)){ const n = numeri.campi[c]?.disegno?.chiamate; check(`B ${c}: chiamate di disegno entro +20% del turchese`, base && n <= base*1.2, `${n} contro ${base}`); }
+    for (const c of CAMPI_B.filter(c => c !== "aperto")){ const n = numeri.campi[c]?.disegno?.chiamate; if (base) check(`B ${c}: chiamate di disegno entro +20% del turchese`, n <= base*1.2, `${n} contro ${base}`); }
   }
 
   /* ---------- C. fiera ---------- */
@@ -228,6 +230,6 @@ try {
     await ctx.close();
   }
 } finally { await B.close(); for (const s of servers) try { s.kill(); } catch {} }
-writeFileSync(`${OUT}/numeri.json`, JSON.stringify(numeri, null, 1));
+writeFileSync(`${OUT}/numeri-${PARTI}-${CAMPI_B.join('-')}.json`, JSON.stringify(numeri, null, 1));
 console.log('schermate e numeri in', OUT);
 summary();

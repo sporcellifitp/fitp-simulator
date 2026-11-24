@@ -401,19 +401,19 @@ function decoroCemento(o){
     const xa = fondoTrib + .6, xb = fondoTrib + 9, za = T.z + 2.2, zb = T.z + 10.5;
     for (const s of [-1, 1]){
       tiro(s, 'x', xa, xb, alta + 1.6, alta + 10.5, 24, 1);
-      tiro(s, 'z', za, zb, 5, 10.4, 24, 1);   // (più bassi: sopra si vedono il cielo di sera e la città)
+      tiro(s, 'z', za, zb, 5, 8.6, 24, 1);   // (bassi: dalla camera della partita sopra si vedono il cielo di sera e la città)
       // parapetto con la fascia LED davanti a ogni anello
       fermi.scatola(.3, 1.6, 48, C.scuro, s*(xa - .1), alta + .8, 0);
       fermi.scatola(48, 5.2, .3, C.scuro, 0, 2.6, s*(za - .1));
       fasce.pannello(46, 1.15, s*(xa - .27), alta + .8, 0, s > 0 ? -Math.PI/2 : Math.PI/2);
       fasce.pannello(46, 1.15, 0, 4.4, s*(za - .27), s > 0 ? Math.PI : 0);
       // tetto: una trave scura con la striscia luminosa
-      fermi.scatola(2, .6, 50, C.acciaio, s*(xb + .4), alta + 11, 0); fermi.scatola(50, .6, 2, C.acciaio, 0, 10.9, s*(zb + .4));
+      fermi.scatola(2, .6, 50, C.acciaio, s*(xb + .4), alta + 11, 0); fermi.scatola(50, .6, 2, C.acciaio, 0, 9.1, s*(zb + .4));
     }
     // angoli chiusi da torri scure
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) fermi.scatola(10, 15, 10, C.scuro, sx*(xb - 1), 7.5, sz*(zb - 1));
     const tSp = tex(512, 256, disegnaSpalti, { nome: 'aperto:spalti', ripeti: true });
-    mesh(spalti.fondi({ uv: true, colori: false }), new THREE.MeshLambertMaterial({ map: tSp, side: THREE.DoubleSide })).name = 'NatpfSpalti';
+    mesh(spalti.fondi({ uv: true, colori: false }), new THREE.MeshLambertMaterial({ map: tSp, color: 0x9aa0b8, side: THREE.DoubleSide })).name = 'NatpfSpalti';   // (un po' in ombra: di sera i fari guardano il campo)
     const tF = grafica('fascia-led.png', TELE_NEON); tF.wrapS = THREE.RepeatWrapping;
     const fm = mesh(fasce.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: tF, toneMapped: false })); fm.name = 'NatpfFasceLed';
     tF.repeat.set(4, 1);

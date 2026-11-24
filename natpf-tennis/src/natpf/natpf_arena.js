@@ -75,8 +75,8 @@ const TERRA_LIGHTS = {
 };
 const CEMENTO_LIGHTS = {
   background: 0x0b1430, fog: [0x0b1230, 80, 260],
-  hemi: { sky: 0x7d90e0, ground: 0x1a2140, intensity: 1 },
-  key: { color: 0xf4f6ff, intensity: 2.6, position: [...LUCE_CEMENTO] },
+  hemi: { sky: 0x6f82d0, ground: 0x141a36, intensity: .72 },
+  key: { color: 0xf4f6ff, intensity: 2.75, position: [...LUCE_CEMENTO] },
   fill: { color: 0x8fa4ff, intensity: .7, position: [-15, 18, -12] },
 };
 
