@@ -457,6 +457,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       129.156.548 B, sha256 `ec01622c774287df1f2747dacc1bde705a39477003a427367d2ca9854f7f7c76`; zip fiera 24.075.971 B,
       sha256 `3d596c52589e7dba4552ea80e1024c596573d943cc2518536b593244e4791607`. Nel browser sul codice unito:
       natpf-generico 41/41, natpf-b83-personaggi 37/39 → la correzione delle frecce bloccava il nastro prima di Lina.
-- [~] Versione **2026-11-24.4**: frecce dentro il nastro di nuovo fino a Lina (le schede fuori vista si saltano solo
-      arrivando da fuori). natpf-b83-personaggi 39/39, frecce dalla riga Campo giuste (1024×600, Zoe); gioco 2097/2097,
-      sito 347/347, LAN 15/15, desktop 64/64, build. Poi: push, zip fiera in `scratchpad/b83/pk-*`, due installer.
+- [x] Versione **2026-11-24.4** pubblicata (`102427d`): frecce dentro il nastro di nuovo fino a Lina (le schede fuori
+      vista si saltano solo arrivando da fuori). natpf-b83-personaggi 39/39, frecce dalla riga Campo giuste (1024×600, Zoe);
+      gioco 2097/2097, sito 347/347, LAN 15/15, desktop 64/64, build. Link fisso = latest.json per tutti e due: NATPF
+      Simulator 131.457.761 B, sha256 `d36d218577ba9ce6f5658194aa5a6a59f108c287ade5e8bedaca9cd1ffa28159`; Tennis Simulator
+      129.177.601 B, sha256 `7c5a7a425ea6ce0d8de267874fa38c023c74dc0778e57b754f0e794404b53208`; zip fiera 24.075.983 B,
+      sha256 `636d6304111a86d9f60225724c6167c7398b6d61aa1a60ca223c8570fb8552a0` (estratto: 2026-11-24.4, torino-2026).
+      Mai provati su Windows vero né con il telefono.
