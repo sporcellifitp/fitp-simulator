@@ -62,7 +62,7 @@ const APERTO_LIGHTS = {
 // il cielo velato; terra rossa: sole basso e caldo del tardo pomeriggio, di lato; cemento: sera, luce bianca dei fari
 // dall'alto (con un rinforzo per i personaggi, come nel palazzetto). L'allenamento è lo stesso campo senza pubblico.
 const ERBA_LIGHTS = {
-  background: 0xe2eef9, fog: [0xe2eef9, 70, 230],
+  background: 0xe9f3fb, fog: [0xe9f3fb, 70, 230],
   hemi: { sky: 0xcfe3ff, ground: 0x5a8a4a, intensity: 1.25 },
   key: { color: 0xfff8ee, intensity: 2.35, position: [...LUCE_ERBA] },
   fill: { color: 0xdde9ff, intensity: .75, position: [-15, 16, -12] },

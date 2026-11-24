@@ -48,7 +48,7 @@ export const PALETTE_CAMPI = Object.freeze({
     cielo: Object.freeze([[90, '#0f50c4'], [40, '#1766d6'], [14, '#2a82e4'], [5, '#86caf5'], [0, '#bfe6fb']]) }),
   // erba a strisce (due verdi pieni: la palla gialla deve restare più chiara), usura chiara sulla riga di fondo
   erba: Object.freeze({ campo: '#2f7a30', strisce: '#276b29', fuori: '#2f7a30', usura: '#8d8a4e', righe: '#f6f7ef', telo: '#163a24', terra: '#4f9443',
-    cielo: Object.freeze([[90, '#2f6ec8'], [40, '#4787d8'], [20, '#73a8e4'], [8, '#bcd8f2'], [0, '#e2eef9']]) }),
+    cielo: Object.freeze([[90, '#2a62bf'], [40, '#3a78d0'], [18, '#4a86d6'], [8, '#a9cdef'], [3, '#d9eaf8'], [0, '#e9f3fb']]) }),
   // terra rossa: arancio cotto (scuro abbastanza per la palla), righe bianche appena sporche
   terra: Object.freeze({ campo: '#b5532a', fuori: '#ae4f27', segni: '#94401d', polvere: '#c56a3f', righe: '#f3ede2', telo: '#1b4632', terra: '#8c9d55',
     cielo: Object.freeze([[90, '#283c82'], [45, '#45569c'], [24, '#7a68a4'], [12, '#cf8572'], [5, '#f0a465'], [0, '#ffcc85']]) }),

@@ -178,8 +178,8 @@ test('B81: la palla gialla stacca da ogni superficie almeno come sul turchese; r
     const C = T.colori;
     assert.ok(contrasto(C.righe, C.campo) >= 3.5, `${campo}: righe ${contrasto(C.righe, C.campo).toFixed(2)}`);
     assert.ok(contrasto(P, C.telo) >= 8 && contrasto(P, C.muro) >= 7, `${campo}: telo ${contrasto(P, C.telo).toFixed(1)}, muro ${contrasto(P, C.muro).toFixed(1)}`);
-    // cielo alto (dove passa la palla molto alta vista in prima persona): da 40° in su almeno 2,5
-    for (const [gradi, colore] of PALETTE_CAMPI[campo].cielo) if (gradi >= 40) assert.ok(contrasto(P, colore) >= 2.5, `${campo}: cielo a ${gradi}° ${contrasto(P, colore).toFixed(2)}`);
+    // cielo sopra le piante (dove passa la palla alta vista in prima persona): da 18° in su almeno 2,5 (come il turchese)
+    for (const [gradi, colore] of PALETTE_CAMPI[campo].cielo) if (gradi >= 18) assert.ok(contrasto(P, colore) >= 2.5, `${campo}: cielo a ${gradi}° ${contrasto(P, colore).toFixed(2)}`);
   }
   // giorno, tardo pomeriggio, sera
   assert.ok(luminanza(PALETTE_CAMPI.erba.cielo.at(-1)[1]) > .7, 'erba: cielo chiaro sull\'orizzonte');
