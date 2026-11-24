@@ -86,3 +86,4 @@
 2026-11-24.1: Tennis Simulator ha un campo nuovo, all'aperto e turchese. Nessuna novità nella versione della fiera.
 2026-11-24.2: La palla gira come il colpo: in avanti col top spin, all'indietro col tagliato. Tennis Simulator ha tre campi nuovi da scegliere prima della partita: erba, terra rossa e cemento.
 2026-11-24.3: Tennis Simulator ha venti personaggi nuovi da scegliere prima della partita, ognuno con il suo avversario. Nelle opzioni c'è il rimbalzo realistico, spento di base. Nessuna novità nella versione della fiera.
+2026-11-24.4: In Tennis Simulator le frecce della tastiera scorrono tutti i personaggi, fino all'ultimo. Nessuna novità nella versione della fiera.

@@ -452,6 +452,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       Fatto (ramo `b83-personaggi`, 4 commit): 20 personaggi, nastro nella pagina Pronto, rivale fisso. Schermate mandate;
       l'utente: **«Sì, pubblica»**. Revisione indipendente: corretti frecce sul nastro scorso, Lob/Drop dopo un personaggio,
       rotella (`1f0b82b`). Nota `docs/b83/personaggi.md`.
-- [~] Versione **2026-11-24.3** (B83 + B82.2): unione fatta (`7bb7bb8`, `e9ffa0a`), versione nei quattro file; prove dopo l'unione:
-      gioco 2097/2097, sito 347/347, LAN 15/15, desktop 64/64, build ok (corretti: voce `fisica` nel pacchetto della fiera,
-      `prepend` nel finto DOM delle prove). Poi: commit, push, zip fiera in `scratchpad/b83/pk-*`, attesa dei due installer, «come si attiva».
+- [x] Versione **2026-11-24.3** (B83 + B82.2) pubblicata (`1b4138b`), link fisso = latest.json per tutti e due: NATPF
+      Simulator 131.465.723 B, sha256 `a2ca96036b5a2c9757e21673343d7ee7e696dad66de0da245d4d2337391424b9`; Tennis Simulator
+      129.156.548 B, sha256 `ec01622c774287df1f2747dacc1bde705a39477003a427367d2ca9854f7f7c76`; zip fiera 24.075.971 B,
+      sha256 `3d596c52589e7dba4552ea80e1024c596573d943cc2518536b593244e4791607`. Nel browser sul codice unito:
+      natpf-generico 41/41, natpf-b83-personaggi 37/39 → la correzione delle frecce bloccava il nastro prima di Lina.
+- [~] Versione **2026-11-24.4**: frecce dentro il nastro di nuovo fino a Lina (le schede fuori vista si saltano solo
+      arrivando da fuori). natpf-b83-personaggi 39/39, frecce dalla riga Campo giuste (1024×600, Zoe); gioco 2097/2097,
+      sito 347/347, LAN 15/15, desktop 64/64, build. Poi: push, zip fiera in `scratchpad/b83/pk-*`, due installer.

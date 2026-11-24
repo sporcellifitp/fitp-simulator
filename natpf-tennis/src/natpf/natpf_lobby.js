@@ -129,7 +129,7 @@ export function autoAdvance(step, { controller, phoneLinked, handSeen, mode = nu
 }
 // Ogni visitatore riparte dal menu principale (dopo l'intro)
 export const initialStep = () => 'menu';
-// B83 (revisione): una scheda del nastro dei personaggi scorsa fuori dal nastro non si raggiunge con le frecce (le sue
+// B83 (revisione): una scheda del nastro dei personaggi scorsa fuori dal nastro non si raggiunge con le frecce da fuori (le sue
 // coordinate cadrebbero sotto il riquadro «Tu VS Avversario» o la riga Campo e ruberebbero il fuoco ai campi)
 export function fuoriNastro(t){
   if (!t.classList?.contains('char-card')) return false;
@@ -863,8 +863,11 @@ export class NatpfLobby {
   }
   _tiles(){
     const page = `[data-page="${this.step}"]`;
+    // B83: le schede scorse fuori dal nastro si saltano solo arrivando da fuori (riga Campo, «Gioca»); dentro il nastro le
+    // frecce passano alla scheda accanto, che poi scorre in vista (si arriva fino a Lina)
+    const dalNastro = !!globalThis.document?.activeElement?.classList?.contains?.('char-card');
     // più i pulsanti dell'avviso di aggiornamento (natpf_updates.js), in fondo: frecce e Invio arrivano anche lì
-    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} .char-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null && !fuoriNastro(t));
+    return [...this.el.querySelectorAll(`${page} .lobby-tile, ${page} .menu-item, ${page} [data-match-more], ${page} .seg-btn, ${page} .court-card, ${page} .char-card, ${page} [data-result]`), ...(this.ui.updates?.noticeButtons?.() || [])].filter(t => !t.classList.contains('hidden') && t.offsetParent !== null && (dalNastro || !fuoriNastro(t)));
   }
   _key(e){
     if (this.ui.intro?.active) return;
