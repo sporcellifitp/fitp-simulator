@@ -51,7 +51,16 @@ export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
 export const graficheArena = () => edizione().arena?.grafiche === true;
 // B80 · dove si gioca: il nome dell'ambiente scritto nel pacchetto (natpf_arena.js, AMBIENTI: 'palazzetto' al chiuso,
 // 'aperto' il campo turchese di giorno); un pacchetto che non lo dice gioca nel palazzetto
-export const ambienteArena = () => (typeof edizione().arena?.ambiente === 'string' ? edizione().arena.ambiente : 'palazzetto');
+export const ambienteArena = (ed = edizione()) => (typeof ed.arena?.ambiente === 'string' ? ed.arena.ambiente : 'palazzetto');
+// B81 · campi tra cui chi gioca può scegliere (pacchetto: arena.ambienti; il generico ha il turchese, l'erba, la terra
+// rossa e il cemento). Un pacchetto senza elenco ha solo il suo ambiente (la fiera: il palazzetto) e niente scelta nel menu.
+// L'ambiente di base è sempre nell'elenco (il primo, se il pacchetto non lo mette).
+export function ambientiArena(ed = edizione()){
+  const base = ambienteArena(ed), l = ed.arena?.ambienti;
+  if (!Array.isArray(l)) return [base];
+  return [...new Set([base, ...l.filter(x => typeof x === 'string')])].sort((a, b) => l.indexOf(a) - l.indexOf(b));
+}
+export const sceltaCampo = (ed = edizione()) => ambientiArena(ed).length > 1;
 export const trailerEvento = () => edizione().intro?.trailer === true;
 // B79.9 · Regolazioni dello staff (pannello dello stand: formato, chi batte, scambio caldo, lancio, campo aperto, compagno,
 // calibrazione, tastiera, direzione, assi, mira, blocco del tocco). Decisione dell'utente del 23/11: nel generico sono

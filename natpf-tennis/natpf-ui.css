@@ -2466,3 +2466,28 @@ html:not([data-ed-stand]) #natpf-staff,
 html:not([data-ed-stand]) #natpf-remote,
 html:not([data-ed-stand]) #natpf-fiera,
 html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
+
+/* B81 · campi di Tennis Simulator (src/natpf/natpf_campi.js): una scheda per campo, con l'anteprima disegnata nel codice e
+   il nome, nella pagina «Pronto per la partita». Solo nel gioco con più campi (la riga parte nascosta: la mostra la lobby).
+   Misure legate all'area del gioco (cqw/cqh, @container natpf): il gioco può stare in un'area del ledwall */
+#title-modal .match-court-row { flex-direction: column; align-items: stretch; gap: clamp(4px, 0.8cqh, 10px); padding: clamp(6px, 1cqh, 12px) clamp(8px, 1cqw, 14px); }
+#title-modal .court-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 0.8cqw, 14px); }
+#title-modal .court-card {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; gap: clamp(2px, 0.4cqh, 6px);
+  padding: clamp(4px, 0.45cqw, 8px); border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(13, 24, 56, 0.82);
+  color: var(--text); text-align: left; cursor: pointer; min-width: 0;
+  transition: transform var(--t-fast) var(--ease), border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
+}
+#title-modal .court-card .court-prev { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 15cqh; object-fit: cover; border-radius: calc(var(--r-m) - 4px); }
+#title-modal .court-card .court-name { font: 800 italic clamp(14px, min(1.5cqw, 2.6cqh), 22px)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; padding: 0 2px; }
+#title-modal .court-card .court-where { font: 500 clamp(11px, min(1cqw, 1.8cqh), 15px)/1.2 var(--font-text); color: var(--text-2); padding: 0 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#title-modal .court-card:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(24, 42, 95, 0.9); }
+#title-modal .court-card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ball); }
+#title-modal .court-card.selected { border-color: var(--ball); background: rgba(24, 42, 95, 0.95); box-shadow: inset 0 0 0 1px var(--ball); }
+#title-modal .court-card.selected::after {
+  content: "✓"; position: absolute; top: clamp(6px, 0.8cqw, 12px); right: clamp(6px, 0.8cqw, 12px);
+  width: clamp(18px, 1.8cqw, 26px); height: clamp(18px, 1.8cqw, 26px); display: grid; place-items: center; border-radius: 50%;
+  background: var(--ball); color: var(--ball-ink); font: 800 clamp(11px, 1cqw, 15px)/1 var(--font-display);
+}
+@container natpf (max-height: 640px) { #title-modal .court-card .court-where { display: none; } #title-modal .court-card .court-prev { max-height: 8.5cqh; } #title-modal .match-court-row { padding-top: 4px; padding-bottom: 6px; } }
+@container natpf (max-width: 640px) { #title-modal .court-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

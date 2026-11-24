@@ -7,9 +7,11 @@
 import * as THREE from 'three';
 import { buildArena } from '@natpf/tennis/arena.js';
 import { scoreText } from './natpf_i18n.js';
-import { graficheArena, ambienteArena, edizione } from './natpf_edition.js';
+import { graficheArena, ambienteArena, ambientiArena, edizione } from './natpf_edition.js';
 import { vestiArenaGenerica } from './natpf_arena_generica.js';
-import { buildCampoAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
+import { buildCampoAperto, costruisciAllAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
+import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO, BORDO_PALLA_ERBA, creaBordoPalla } from './natpf_campi_aperti.js';
+import { leggiCampo } from './natpf_campi.js';
 
 // B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
 // Nel gioco generico non si vedono: al loro posto cartelloni e schermi con il NOME DEL GIOCO disegnati nel codice
@@ -56,6 +58,28 @@ const APERTO_LIGHTS = {
   fill: { color: 0xcbe6ff, intensity: .72, position: [-15, 16, -12] },
 };
 
+// B81 · I tre campi nuovi del generico (natpf_campi_aperti.js), scelti dal menu (natpf_campi.js). Erba: giorno luminoso con
+// il cielo velato; terra rossa: sole basso e caldo del tardo pomeriggio, di lato; cemento: sera, luce bianca dei fari
+// dall'alto (con un rinforzo per i personaggi, come nel palazzetto). L'allenamento è lo stesso campo senza pubblico.
+const ERBA_LIGHTS = {
+  background: 0xe9f3fb, fog: [0xe9f3fb, 70, 230],
+  hemi: { sky: 0xcfe3ff, ground: 0x5a8a4a, intensity: 1.25 },
+  key: { color: 0xfff8ee, intensity: 2.35, position: [...LUCE_ERBA] },
+  fill: { color: 0xdde9ff, intensity: .75, position: [-15, 16, -12] },
+};
+const TERRA_LIGHTS = {
+  background: 0xffcc85, fog: [0xf0b88a, 70, 230],
+  hemi: { sky: 0xffd8b0, ground: 0x7a5238, intensity: 1.12 },
+  key: { color: 0xffcf98, intensity: 2.5, position: [...LUCE_TERRA] },
+  fill: { color: 0xa8b4ff, intensity: .6, position: [18, 14, 10] },
+};
+const CEMENTO_LIGHTS = {
+  background: 0x0b1430, fog: [0x0b1230, 80, 260],
+  hemi: { sky: 0x6f82d0, ground: 0x141a36, intensity: .72 },
+  key: { color: 0xf4f6ff, intensity: 2.75, position: [...LUCE_CEMENTO] },
+  fill: { color: 0x8fa4ff, intensity: .7, position: [-15, 18, -12] },
+};
+
 // B80 · AMBIENTI: dove si gioca. Lo sceglie il pacchetto dell'edizione (edizioni/*.js, arena.ambiente; natpf_edition.js,
 // ambienteArena()): la fiera gioca nel «palazzetto» (l'arena al chiuso di sempre, identica), il generico nell'«aperto».
 // Ogni ambiente dice le sue luci (partita e allenamento), il rinforzo per i personaggi, il riquadro delle ombre del
@@ -71,8 +95,27 @@ export const AMBIENTI = Object.freeze({
     ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
   }),
 });
+// B81 · i tre campi nuovi del generico, con la stessa forma delle voci di AMBIENTI (luci, rinforzo, ombre). Stanno in una
+// tabella a parte solo perché le prove del B80 contano le voci di AMBIENTI: per tutto il resto sono ambienti come gli
+// altri (sceltaAmbiente li cerca in tutte e due, installNatpfArena e cambiaAmbiente li costruiscono allo stesso modo).
+export const AMBIENTI_CAMPI = Object.freeze({
+  erba: Object.freeze({
+    nome: 'erba', luci: Object.freeze({ partita: ERBA_LIGHTS, prova: ERBA_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
+    ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
+    bordoPalla: BORDO_PALLA_ERBA,   // contorno scuro sottile della palla (solo qui: cielo chiaro e nuvole)
+  }),
+  terra: Object.freeze({
+    nome: 'terra', luci: Object.freeze({ partita: TERRA_LIGHTS, prova: TERRA_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
+    ombre: Object.freeze({ left: -30, right: 30, top: 28, bottom: -28, near: 2, far: 90 }),
+  }),
+  cemento: Object.freeze({
+    nome: 'cemento', luci: Object.freeze({ partita: CEMENTO_LIGHTS, prova: CEMENTO_LIGHTS }), rinforzo: Object.freeze({ hemi: 1.2, key: 1.08 }),
+    ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
+  }),
+});
+const TUTTI_GLI_AMBIENTI = Object.freeze({ ...AMBIENTI, ...AMBIENTI_CAMPI });
 // ambiente per nome; un nome sconosciuto o mancante vale il palazzetto
-export const sceltaAmbiente = nome => (typeof nome === 'string' && Object.prototype.hasOwnProperty.call(AMBIENTI, nome) ? AMBIENTI[nome] : AMBIENTI.palazzetto);
+export const sceltaAmbiente = nome => (typeof nome === 'string' && Object.prototype.hasOwnProperty.call(TUTTI_GLI_AMBIENTI, nome) ? TUTTI_GLI_AMBIENTI[nome] : AMBIENTI.palazzetto);
 // chi costruisce ciascun ambiente (sostituibile nelle prove)
 const COSTRUTTORI = Object.freeze({
   // l'arena di sempre; senza il pacchetto di un evento le sue grafiche sono rivestite con il nome del gioco (B79.8)
@@ -85,10 +128,34 @@ const COSTRUTTORI = Object.freeze({
     return arena;
   },
   aperto: (scene, o) => buildCampoAperto(scene, o),
+  erba: (scene, o) => costruisciAllAperto(scene, TEMA_ERBA, o),
+  terra: (scene, o) => costruisciAllAperto(scene, TEMA_TERRA, o),
+  cemento: (scene, o) => costruisciAllAperto(scene, TEMA_CEMENTO, o),
 });
+// B81 · Libera la memoria di un ambiente tolto dalla scena (cambio di campo tra una partita e l'altra): geometrie,
+// materiali e texture di ogni oggetto del gruppo (le texture le fa ogni ambiente per sé: nessuna è condivisa). La
+// geometria degli sprite è una sola per tutto three.js: quella non si tocca.
+export function liberaAmbiente(group){
+  let geometrie = 0, materiali = 0, texture = 0;
+  const viste = new Set();
+  group?.traverse?.(o => {
+    if (o.geometry && !o.isSprite && !viste.has(o.geometry)){ viste.add(o.geometry); o.geometry.dispose(); geometrie++; }
+    for (const m of [].concat(o.material || [])){
+      if (viste.has(m)) continue; viste.add(m);
+      for (const v of Object.values(m)) if (v?.isTexture && !viste.has(v)){ viste.add(v); v.dispose(); texture++; }
+      m.dispose(); materiali++;
+    }
+    if (o.isInstancedMesh) o.dispose?.();
+  });
+  group?.parent?.remove(group);
+  return { geometrie, materiali, texture };
+}
 
-export function installNatpfArena(engine, { quality = 1, ambiente = ambienteArena(), costruttori = COSTRUTTORI } = {}){
-  const scene = engine.scene, A = sceltaAmbiente(ambiente), LUCI = A.luci.partita, RINFORZO = A.rinforzo;
+// ambiente: di base il campo scelto (natpf_campi.js, leggiCampo: nella fiera sempre il palazzetto, nel generico l'ultimo
+// scelto dal menu o il turchese)
+export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo(), costruttori = COSTRUTTORI } = {}){
+  const scene = engine.scene;
+  let A = sceltaAmbiente(ambiente), LUCI = A.luci.partita, RINFORZO = A.rinforzo;
   // cielo, nuvole e orizzonte del motore base fuori dalla scena: il palazzetto è al chiuso, l'aperto ha il suo cielo
   for (const key of ['skyDome', 'cloudRing1', 'cloudRing2', 'horizonRing']) if (engine[key]) scene.remove(engine[key]);
   scene.background = new THREE.Color(LUCI.background);
@@ -105,9 +172,22 @@ export function installNatpfArena(engine, { quality = 1, ambiente = ambienteAren
   const fill = lights.find(l => l.isDirectionalLight && l !== engine.sunLight);
   if (fill){ fill.color.setHex(LUCI.fill.color); fill.intensity = LUCI.fill.intensity; fill.position.set(...LUCI.fill.position); }
 
-  const arena = costruttori[A.nome](scene, { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8, nome: edizione().nome });
+  const opzioni = { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8, nome: edizione().nome };
+  let arena = costruttori[A.nome](scene, opzioni);
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
+  // B81 · bordo scuro della palla, solo negli ambienti che lo chiedono (bordoPalla: l'erba). La palla del motore nasce
+  // dopo l'arena: si aggancia appena c'è (update); cambiando campo si stacca e si libera. Mai un oggetto per fotogramma.
+  let bordo = null;
+  const aggiornaBordo = () => {
+    const palla = engine.ball?.mesh;
+    if (A.bordoPalla && palla){
+      if (!bordo) bordo = creaBordoPalla(A.bordoPalla, palla.getObjectByName?.('NatpfFeltro')?.geometry?.parameters?.radius || .065);
+      if (bordo.parent !== palla) palla.add(bordo);
+    } else if (!A.bordoPalla && bordo){
+      bordo.parent?.remove(bordo); bordo.geometry.dispose(); bordo.material.dispose(); bordo = null;
+    }
+  };
   const look = L => {
     scene.background = new THREE.Color(L.background); scene.fog = new THREE.Fog(...L.fog);
     if (hemi){ hemi.color.setHex(L.hemi.sky); hemi.groundColor.setHex(L.hemi.ground); hemi.intensity = L.hemi.intensity*RINFORZO.hemi; }
@@ -115,8 +195,28 @@ export function installNatpfArena(engine, { quality = 1, ambiente = ambienteAren
     if (fill){ fill.color.setHex(L.fill.color); fill.intensity = L.fill.intensity; }
   };
   return {
-    arena,
-    ambiente: A.nome,   // B80: 'palazzetto' | 'aperto'
+    get arena(){ return arena; },
+    get bordoPalla(){ return bordo; },   // B81: il contorno scuro della palla (solo sull'erba), null altrove
+    get ambiente(){ return A.nome; },   // B80: 'palazzetto' | 'aperto'; B81: anche 'erba', 'terra', 'cemento'
+    // B81 · cambio di campo (dal menu, tra una partita e l'altra): toglie l'ambiente di prima liberandone la memoria,
+    // costruisce quello nuovo e mette le sue luci; punteggio, velocità, verso delle scritte e allenamento restano. Solo i
+    // campi dell'edizione (un nome che non c'è vale quello di base: mai il palazzetto nel generico). Niente del gioco cambia.
+    cambiaAmbiente(nome){
+      const lista = ambientiArena(), B = sceltaAmbiente(lista.includes(nome) ? nome : ambienteArena());
+      if (B === A) return null;
+      const liberato = liberaAmbiente(arena.group);
+      A = B; LUCI = A.luci.partita; RINFORZO = A.rinforzo;
+      if (engine.sunLight){
+        const s = engine.sunLight; s.position.set(...LUCI.key.position);
+        Object.assign(s.shadow.camera, A.ombre); s.shadow.camera.updateProjectionMatrix();
+      }
+      if (fill) fill.position.set(...LUCI.fill.position);
+      look(practice ? A.luci.prova : LUCI);
+      arena = costruttori[A.nome](scene, opzioni);
+      arena.setSpeed?.(lastSpeed); arena.setScore?.(practice ? 'PROVA' : lastScore || '0-0'); arena.setViewer?.(viewer); arena.setCrowd?.(!practice);
+      aggiornaBordo();
+      return liberato;
+    },
     get practice(){ return practice; },
     // campo d'allenamento (riscaldamento) ↔ arena della partita
     setPractice(on){
@@ -131,6 +231,7 @@ export function installNatpfArena(engine, { quality = 1, ambiente = ambienteAren
       // scritte sul campo dritte per chi gioca su questo computer (P2: dall'altra metà)
       const side = engine.playerRole === 'p2' ? -1 : 1;
       if (side !== viewer){ viewer = side; arena.setViewer?.(side); }
+      if (A.bordoPalla ? bordo?.parent !== engine.ball?.mesh : bordo) aggiornaBordo();
       arena.update(time, practice ? 0 : Math.max(0, Math.min(1, (cheerEnergy - .22)/.78)));
     },
     // Stesso schermo (collaudo dell'utente del 17/11 sulla 17.1: «su stesso schermo dovrei vedere sempre TORINO dritto»):
