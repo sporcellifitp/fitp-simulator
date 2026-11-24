@@ -29,9 +29,9 @@ export const COLORI_APERTO = Object.freeze({
   corallo: 0xff6b57, giallo: 0xffd23f, bianco: 0xfffdf6, turchese: 0x19c3c9, rosa: 0xff8fb3, arancio: 0xff9f43, lime: 0xa4de4a,
   legno: 0x9b6a45, tronco: 0xb98d5e, foglia: 0x3fae4a, fogliaScura: 0x1f7a3f, siepe: 0x2f9443, cipresso: 0x17603a,
 });
-// cielo dallo zenit all'orizzonte: [altezza sull'orizzonte in gradi, colore]. Sopra le piante (≥ 10°) è un azzurro pieno:
+// cielo dallo zenit all'orizzonte: [altezza sull'orizzonte in gradi, colore]. Sopra le piante (≥ 14°) è un azzurro pieno:
 // la palla gialla ci stacca; la fascia chiara sta solo sull'orizzonte, dietro gli alberi
-export const CIELO_APERTO = Object.freeze([[90, '#1258cc'], [40, '#1f78e2'], [10, '#3590ea'], [3, '#8fd0f6'], [0, '#bfe6fb']]);
+export const CIELO_APERTO = Object.freeze([[90, '#0f50c4'], [40, '#1766d6'], [14, '#2a82e4'], [5, '#86caf5'], [0, '#bfe6fb']]);
 export const SOLE_APERTO = Object.freeze([18, 26, 10]);   // da dove viene la luce: la stessa direzione per ombre e disco del sole
 // misure del campo: le stesse di site/js/tennis/arena.js (mezzo singolare, mezzo doppio, metà lunghezza, riga del servizio)
 const HW = 4.115, DW = 5.485, HL = 11.885, SZ = 6.4;
@@ -417,8 +417,9 @@ export function buildCampoAperto(scene, { quality = 1, anisotropy = 8, nome = 'T
     for (const s of [-1, 1]){
       for (let z = -25; z <= 25; z += 1.5) batuffoli.push({ x: s*(fondoTrib + 2.6 + caso()*.3), y: .75, z, sx: 1.15, sy: .95 + caso()*.25, c: scegli(verdi) });
       for (const e of [-1, 1]) for (let x = T.mezzo + .9; x <= fondoTrib + 2; x += 1.5) batuffoli.push({ x: e*x, y: .75, z: s*(T.z + .2), sx: 1.15, sy: .95 + caso()*.25, c: scegli(verdi) });
-      // cipressi fitti dietro il telo: una parete verde scura alta 9–11 m, dietro la palla alta
-      for (let x = -T.mezzo - 4; x <= T.mezzo + 4; x += 2.1){ const h = 4.6 + caso()*1.1; batuffoli.push({ x: x + (caso() - .5)*.5, y: h*.96, z: s*(T.z + 3 + caso()*1.2), sx: 1.25 + caso()*.25, sy: h, c: scegli([C.cipresso, 0x1b6b40, 0x145535]) }); }
+      // cipressi fitti dietro il telo: una parete verde scura alta 11–14 m, dietro la palla alta (dalla prima persona
+      // copre fino a 15° sopra l'orizzonte; più su c'è il cielo pieno)
+      for (let x = -T.mezzo - 4; x <= T.mezzo + 4; x += 2.1){ const h = 5.8 + caso()*1.2; batuffoli.push({ x: x + (caso() - .5)*.5, y: h*.96, z: s*(T.z + 3 + caso()*1.2), sx: 1.35 + caso()*.25, sy: h, c: scegli([C.cipresso, 0x1b6b40, 0x145535]) }); }
       // fiori nelle fioriere
       for (const x of [-13, -7.8, -2.6, 2.6, 7.8, 13]) for (let i = 0; i < 5; i++) batuffoli.push({ x: x - .9 + i*.45, y: .62 + caso()*.08, z: s*(T.z - .75) + (caso() - .5)*.2, sx: .27, sy: .24, c: scegli(fiori) });
     }

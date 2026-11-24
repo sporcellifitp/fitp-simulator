@@ -105,8 +105,8 @@ test('B80: la palla gialla stacca dal turchese, dal fuori campo, dal telo e dal 
     assert.ok(distanzaColore(P, colore) >= 230, `palla su ${nome}: tinte lontane (${distanzaColore(P, colore).toFixed(0)})`);
   }
   assert.ok(contrasto(C.righe, C.campo) >= 3.5 && contrasto(C.righe, C.fuori) >= 7, 'righe bianche leggibili');
-  // cielo: sopra le piante (da 10° in su) è un azzurro pieno; la fascia chiara sta solo sull'orizzonte
-  for (const [gradi, colore] of CIELO_APERTO) if (gradi >= 10) assert.ok(contrasto(P, colore) >= 2.3 && distanzaColore(P, colore) >= 230, `palla contro il cielo a ${gradi}°: ${contrasto(P, colore).toFixed(2)}`);
+  // cielo: sopra le piante (da 14° in su) è un azzurro pieno; la fascia chiara sta solo sull'orizzonte
+  for (const [gradi, colore] of CIELO_APERTO) if (gradi >= 10) assert.ok(contrasto(P, colore) >= 3 && distanzaColore(P, colore) >= 230, `palla contro il cielo a ${gradi}°: ${contrasto(P, colore).toFixed(2)}`);
   assert.equal(CIELO_APERTO[0][0], 90); assert.equal(CIELO_APERTO.at(-1)[0], 0);
   assert.ok(luminanza(CIELO_APERTO.at(-1)[1]) > luminanza(CIELO_APERTO[0][1]), 'cielo più chiaro all\'orizzonte');
   // nuvole (bianche: la palla ci stacca poco): mai basse dietro le due righe di fondo, dove passa la palla alta
