@@ -282,3 +282,42 @@ test('B81: la lobby mostra la riga dei campi solo con più campi (fiera: nascost
 test('B81: ambiente di base del pacchetto invariato (turchese nel generico, palazzetto in fiera)', () => {
   assert.equal(ambienteArena(EDIZIONI.generico), 'aperto'); assert.equal(ambienteArena(EDIZIONI['torino-2026']), 'palazzetto');
 });
+
+/* ---------- bordo scuro della palla, solo sull'erba ---------- */
+test('B81: bordo scuro della palla solo sull\'erba: si aggancia alla palla, gira con lei, sparisce (liberato) cambiando campo; mai in fiera', async () => {
+  const { createNatpfBall } = await import('../src/natpf/natpf_character.js');
+  const { BORDO_PALLA_ERBA, creaBordoPalla } = await import('../src/natpf/natpf_campi_aperti.js');
+  const conPalla = () => { const E = motore(); E.ball = { mesh: null }; return E; };
+  const bordi = palla => palla.children.filter(o => o.name === 'NatpfBordoPalla');
+  // generico: si parte dall'erba prima che la palla esista (come nel gioco: la palla nasce dopo l'arena)
+  const E = conPalla(), A = con('generico', () => installNatpfArena(E, { ambiente: 'erba', costruttori: veri() }));
+  assert.equal(A.bordoPalla, null, 'senza palla niente bordo');
+  E.ball.mesh = createNatpfBall(); E.ball.mesh.scale.setScalar(1.65);
+  con('generico', () => A.update(0, 0));
+  const b = A.bordoPalla;
+  assert.ok(b && b.parent === E.ball.mesh, 'agganciato alla palla (figlio: segue posizione, rotazione e scala)');
+  assert.equal(b.material.side, THREE.BackSide); assert.equal(b.castShadow, false);
+  assert.ok(new THREE.Color(BORDO_PALLA_ERBA.colore).getHSL({}).l < .12, 'scuro');
+  assert.equal(b.geometry.parameters.radius, E.ball.mesh.getObjectByName('NatpfFeltro').geometry.parameters.radius);
+  // la palla gira (B82): il bordo resta suo figlio; nessun oggetto nuovo a ogni fotogramma
+  for (let i = 0; i < 200; i++){ E.ball.mesh.rotation.x += .3; con('generico', () => A.update(i/60, 0)); }
+  assert.equal(A.bordoPalla, b); assert.equal(bordi(E.ball.mesh).length, 1);
+  // cambio di campo: via e liberato; di nuovo sull'erba: un bordo nuovo, uno solo
+  let liberati = 0; b.geometry.addEventListener('dispose', () => liberati++); b.material.addEventListener('dispose', () => liberati++);
+  for (const c of ['terra', 'cemento', 'aperto']){ con('generico', () => { A.cambiaAmbiente(c); A.update(1, 0); }); assert.equal(bordi(E.ball.mesh).length, 0, c); assert.equal(A.bordoPalla, null); }
+  assert.equal(liberati, 2, 'geometria e materiale del bordo liberati');
+  con('generico', () => { A.cambiaAmbiente('erba'); A.update(2, 0); });
+  assert.equal(bordi(E.ball.mesh).length, 1); assert.notEqual(A.bordoPalla, b);
+  // gli altri campi e la fiera non hanno il bordo
+  for (const id of ['aperto', 'terra', 'cemento', 'palazzetto']) assert.equal(AMBIENTI[id].bordoPalla, undefined, id);
+  const F = conPalla(); F.ball.mesh = createNatpfBall();
+  const finto = scene => { const group = new THREE.Group(); scene.add(group); return { group, setScore(){}, setSpeed(){}, setViewer(){}, setCrowd(){}, update(){} }; };
+  const AF = con('torino-2026', () => installNatpfArena(F, { costruttori: { palazzetto: finto } }));
+  for (let i = 0; i < 5; i++) con('torino-2026', () => { AF.cambiaAmbiente('erba'); AF.update(i, 0); });
+  assert.equal(bordi(F.ball.mesh).length, 0, 'fiera: niente bordo'); assert.equal(F.ball.mesh.children.length, 2);
+  // spessore in pixel (lo shader allarga la sfera in base alla distanza), con un minimo e un massimo
+  const m = creaBordoPalla(BORDO_PALLA_ERBA, .065).material;
+  assert.ok(m.uniforms.uPixel.value >= 1 && m.uniforms.uPixel.value <= 2, 'un filo sottile');
+  assert.ok(m.uniforms.uMin.value > 0 && m.uniforms.uMax.value <= .5);
+  assert.match(m.vertexShader, /projectionMatrix\[1\]\[1\]\*uAltezza/);
+});

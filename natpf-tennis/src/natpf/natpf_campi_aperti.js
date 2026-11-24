@@ -483,3 +483,33 @@ export const TEMA_CEMENTO = Object.freeze({
 });
 
 export const TEMI_CAMPI = Object.freeze({ erba: TEMA_ERBA, terra: TEMA_TERRA, cemento: TEMA_CEMENTO });
+
+/* ---------- bordo scuro della palla (solo sull'erba) ---------- */
+// Sull'erba la palla alta vista in prima persona passa davanti al cielo chiaro e alle nuvole e stacca meno che sul turchese
+// (docs/b81/campi.md, §3): un contorno scuro sottile la fa leggere. Decisione dell'utente del 24/11: SOLO sull'erba, solo
+// disegno. È una sfera rovesciata (si vedono le facce di dietro) figlia della palla: segue posizione, rotazione (la palla
+// che gira, B82) e scala senza fare niente a ogni fotogramma. Lo spessore è in pixel (lo shader allarga la sfera in base
+// alla distanza): da lontano resta un filo visibile, da vicino non supera una frazione del raggio.
+//   raggio: raggio della palla (m) · pixel: spessore a schermo · minimo: spessore minimo in frazione del raggio
+export const BORDO_PALLA_ERBA = Object.freeze({ colore: 0x0e2416, pixel: 1.3, minimo: .1, massimo: .45 });
+export function creaBordoPalla({ colore, pixel, minimo, massimo } = BORDO_PALLA_ERBA, raggio = .065){
+  const altezza = { value: 720 }, vista = new THREE.Vector4();
+  const mat = new THREE.ShaderMaterial({
+    uniforms: { uColore: { value: new THREE.Color(colore) }, uPixel: { value: pixel }, uAltezza: altezza, uRaggio: { value: raggio }, uMin: { value: minimo }, uMax: { value: massimo } },
+    vertexShader: `uniform float uPixel, uAltezza, uRaggio, uMin, uMax;
+      void main(){
+        // distanza del centro della palla dalla camera e grandezza di un pixel a quella distanza
+        vec4 centro = modelViewMatrix*vec4(0.0, 0.0, 0.0, 1.0);
+        float px = 2.0*max(0.01, -centro.z)/(projectionMatrix[1][1]*uAltezza);
+        float giro = clamp(uPixel*px/(uRaggio*length(modelViewMatrix[0].xyz)), uMin, uMax);   // (la palla è scalata dal motore)
+        gl_Position = projectionMatrix*modelViewMatrix*vec4(position*(1.0 + giro), 1.0);
+      }`,
+    fragmentShader: 'uniform vec3 uColore; void main(){ gl_FragColor = vec4(uColore, 1.0); }',
+    side: THREE.BackSide,
+  });
+  const bordo = new THREE.Mesh(new THREE.SphereGeometry(raggio, 20, 14), mat);
+  bordo.name = 'NatpfBordoPalla'; bordo.castShadow = false; bordo.receiveShadow = false;
+  // altezza della vista in uso (anche nello schermo diviso): letta prima di ogni disegno, nessun oggetto nuovo
+  bordo.onBeforeRender = renderer => { renderer.getCurrentViewport(vista); if (vista.w > 0) altezza.value = vista.w; };
+  return bordo;
+}

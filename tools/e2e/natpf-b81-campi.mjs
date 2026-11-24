@@ -78,13 +78,13 @@ try {
     const freccia = await p.evaluate(() => ({ fuoco: document.activeElement?.dataset?.campo, ambiente: __natpfTennis.natpfArena.ambiente }));
     check('A: con la freccia il fuoco passa all\'erba senza cambiare campo', freccia.fuoco === 'erba' && freccia.ambiente === 'aperto', JSON.stringify(freccia));
     await p.keyboard.press('Enter'); await p.waitForTimeout(900);
-    const invio = await p.evaluate(k => ({ ambiente: __natpfTennis.natpfArena.ambiente, salvato: localStorage.getItem(k), scelto: document.querySelector('.court-card.selected')?.dataset.campo, pagina: __natpfTennis.natpfUi.lobby.step, visibile: __natpfTennis.natpfUi.lobby.visible }), KEY);
-    check('A: Invio sceglie l\'erba (dietro il menu, salvata), si resta nella pagina', invio.ambiente === 'erba' && invio.salvato === 'erba' && invio.scelto === 'erba' && invio.pagina === 'match' && invio.visibile, JSON.stringify(invio));
+    const invio = await p.evaluate(k => ({ ambiente: __natpfTennis.natpfArena.ambiente, salvato: localStorage.getItem(k), scelto: document.querySelector('.court-card.selected')?.dataset.campo, pagina: __natpfTennis.natpfUi.lobby.step, visibile: __natpfTennis.natpfUi.lobby.visible, bordo: __natpfTennis.natpfArena.bordoPalla?.parent === __natpfTennis.ball.mesh }), KEY);
+    check('A: Invio sceglie l\'erba (dietro il menu, salvata, palla con il bordo scuro), si resta nella pagina', invio.ambiente === 'erba' && invio.salvato === 'erba' && invio.scelto === 'erba' && invio.pagina === 'match' && invio.visibile && invio.bordo, JSON.stringify(invio));
     await p.screenshot({ path: `${OUT}/scelta-campi-erba-1280x720.png` });
     // mouse
     await p.click('[data-campo="terra"]'); await p.waitForTimeout(900);
-    const clic = await p.evaluate(k => ({ ambiente: __natpfTennis.natpfArena.ambiente, salvato: localStorage.getItem(k) }), KEY);
-    check('A: un clic sceglie la terra rossa', clic.ambiente === 'terra' && clic.salvato === 'terra', JSON.stringify(clic));
+    const clic = await p.evaluate(k => ({ ambiente: __natpfTennis.natpfArena.ambiente, salvato: localStorage.getItem(k), bordi: __natpfTennis.ball.mesh.children.filter(o => o.name === 'NatpfBordoPalla').length }), KEY);
+    check('A: un clic sceglie la terra rossa (il bordo della palla sparisce)', clic.ambiente === 'terra' && clic.salvato === 'terra' && clic.bordi === 0, JSON.stringify(clic));
     // memoria del disegno: cemento, poi cinque cambi che tornano al cemento
     await p.click('[data-campo="cemento"]'); await p.waitForTimeout(700);
     const m0 = await memoria(p), giro = [];
@@ -157,12 +157,16 @@ try {
         let oggetti = 0; E.scene.traverse(o => { if (o.isMesh || o.isSprite) oggetti++; });
         return { chiamate: R.info.render.calls, triangoli: R.info.render.triangles, msMediana: +t[7].toFixed(1), msMin: +t[0].toFixed(1), geometrie: R.info.memory.geometries, texture: R.info.memory.textures, oggetti }; });
       // contrasto della palla: punti a terra sul campo e sul fuori campo, e in aria; pixel con e senza la palla
-      const contrasto = () => p.evaluate(() => {
+      // senzaBordo: il contorno scuro della palla (solo sull'erba) nascosto durante la misura, per il confronto prima/dopo
+      const contrasto = (senzaBordo = false) => p.evaluate(senzaBordo => {
         const E = __natpfTennis, R = E.renderer, gl = R.getContext(), m = E.ball.mesh, W = R.domElement.width, H = R.domElement.height;
         const prima = m.position.clone(), vis = m.visible, px = new Uint8Array(4);
         const lin = v => { v /= 255; return v <= .04045 ? v/12.92 : ((v + .055)/1.055)**2.4; }, lum = c => .2126*lin(c[0]) + .7152*lin(c[1]) + .0722*lin(c[2]);
         const cr = (a, b) => { const la = lum(a), lb = lum(b); return (Math.max(la, lb) + .05)/(Math.min(la, lb) + .05); };
         const leggi = (x, y) => { gl.readPixels(x, y, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); return [px[0], px[1], px[2]]; };
+        // contorno: il pixel che stacca di più in un riquadro 9 × 9 attorno al centro della palla (bordo compreso)
+        const blocco = (x, y) => { const b = new Uint8Array(81*4); gl.readPixels(x - 4, y - 4, 9, 9, gl.RGBA, gl.UNSIGNED_BYTE, b); return b; };
+        const bordo = E.natpfArena.bordoPalla, bordoVis = bordo?.visible; if (bordo && senzaBordo) bordo.visible = false;
         const scia = [E.ballTrail?.mesh, E.ballTrail?.line, E.natpfBallGlow?.mesh, E.natpfBallGlow?.group].filter(Boolean), sciaVis = scia.map(o => o.visible); for (const o of scia) o.visible = false;
         const punti = [];
         for (const x of [-4.3, -1.6, 1.1, 3.8]) for (const z of [-10.8, -7.4, -4.1, 2.4, 5.6, 9.2]) punti.push(['campo', x, .07, z]);
@@ -173,22 +177,28 @@ try {
           m.position.set(x, y, z); m.updateMatrixWorld(true);
           const v = m.position.clone().project(E.camera); if (Math.abs(v.x) > .96 || Math.abs(v.y) > .96 || v.z > 1 || v.z < -1) continue;
           const sx = Math.round((v.x + 1)/2*W), sy = Math.round((v.y + 1)/2*H);
-          m.visible = true; E.render(); const palla = leggi(sx, sy);
-          m.visible = false; E.render(); const fondo = leggi(sx, sy);
-          out.push({ dove, p: [x, y, z], palla, fondo, cr: +cr(palla, fondo).toFixed(2), d: Math.round(Math.hypot(palla[0] - fondo[0], palla[1] - fondo[1], palla[2] - fondo[2])), chiaro: lum(fondo) > .5 });
+          m.visible = true; E.render(); const palla = leggi(sx, sy), bp = blocco(sx, sy);
+          m.visible = false; E.render(); const fondo = leggi(sx, sy), bf = blocco(sx, sy);
+          let cont = 1; for (let i = 0; i < 81*4; i += 4){ const a = [bp[i], bp[i + 1], bp[i + 2]], f = [bf[i], bf[i + 1], bf[i + 2]]; if (Math.hypot(a[0] - f[0], a[1] - f[1], a[2] - f[2]) >= 12) cont = Math.max(cont, cr(a, f)); }
+          out.push({ dove, p: [x, y, z], palla, fondo, cr: +cr(palla, fondo).toFixed(2), cont: +cont.toFixed(2), d: Math.round(Math.hypot(palla[0] - fondo[0], palla[1] - fondo[1], palla[2] - fondo[2])), chiaro: lum(fondo) > .5 });
         }
+        if (bordo) bordo.visible = bordoVis;
         m.position.copy(prima); m.visible = vis; scia.forEach((o, i) => { o.visible = sciaVis[i]; }); m.updateMatrixWorld(true); E.render();
         const visti = out.filter(o => o.d >= 12);
         const riassunto = l => { const v = l.map(o => o.cr).sort((a, b) => a - b); return v.length ? { punti: v.length, min: v[0], p10: v[Math.floor(v.length*.1)], mediana: v[v.length >> 1] } : null; };
         const per = {};
         for (const k of ['campo', 'fuori', 'aria']) per[k] = riassunto(visti.filter(o => o.dove === k && !o.chiaro));
         per.righe = riassunto(visti.filter(o => o.chiaro));
+        // contorno (il pixel più staccato attorno alla palla): in aria e sul campo
+        const riassuntoC = l => { const v = l.map(o => o.cont).sort((a, b) => a - b); return v.length ? { punti: v.length, min: v[0], p10: v[Math.floor(v.length*.1)], mediana: v[v.length >> 1] } : null; };
+        per.contornoAria = riassuntoC(visti.filter(o => o.dove === 'aria')); per.contornoCampo = riassuntoC(visti.filter(o => o.dove === 'campo' && !o.chiaro));
+        per.bordo = !!bordo && !senzaBordo;
         const campo = visti.filter(o => o.dove === 'campo' && !o.chiaro), fondo = campo.map(o => o.fondo);
         per.coloreCampo = fondo.length ? fondo.reduce((a, c) => a.map((v, i) => v + c[i]/fondo.length), [0, 0, 0]).map(Math.round) : null;
         per.palla = campo.length ? campo.reduce((a, o) => a.map((v, i) => v + o.palla[i]/campo.length), [0, 0, 0]).map(Math.round) : null;
         per.peggiori = [...visti].filter(o => !o.chiaro).sort((a, b) => a.cr - b.cr).slice(0, 4).map(o => ({ dove: o.dove, p: o.p, cr: o.cr, fondo: o.fondo }));
         return per;
-      });
+      }, senzaBordo);
       N.contrastoTerza = await contrasto();
       salva(`${campo}-panoramica-1280x720`, await scatta(p, [17, 12, 30], [-1, 1, -4], 50));
       salva(`${campo}-panoramica-2-1280x720`, await scatta(p, [-30, 16, 26], [4, 2, -6], 55));
@@ -196,6 +206,21 @@ try {
       await p.evaluate(() => { const E = __natpfTennis; E.setViewMode('first'); for (let i = 0; i < 2; i++) E.__upd(1/60); E._snapCameraImmediate?.(); });
       await p.waitForTimeout(900); await p.screenshot({ path: `${OUT}/${campo}-gioco-prima-1280x720.png` });
       N.contrastoPrima = await contrasto();
+      // B81: bordo scuro della palla solo sull'erba; sull'erba la stessa misura senza il bordo (com'era prima)
+      N.bordo = await p.evaluate(() => { const b = __natpfTennis.natpfArena.bordoPalla; return b ? { presente: true, figlio: b.parent === __natpfTennis.ball.mesh, nome: b.name } : { presente: false }; });
+      check(`B ${campo}: bordo scuro della palla ${campo === 'erba' ? 'presente (figlio della palla)' : 'assente'}`, campo === 'erba' ? N.bordo.presente && N.bordo.figlio : !N.bordo.presente, JSON.stringify(N.bordo));
+      if (campo === 'erba'){
+        N.contrastoPrimaSenzaBordo = await contrasto(true);
+        console.log('erba, prima persona, palla in aria: contorno senza bordo', JSON.stringify(N.contrastoPrimaSenzaBordo.contornoAria), 'con il bordo', JSON.stringify(N.contrastoPrima.contornoAria), '· centro', JSON.stringify(N.contrastoPrima.aria));
+        // schermate: palla alta contro il cielo in prima persona, con e senza il bordo
+        // (la palla messa a mano in alto davanti al cielo, a gioco fermo: avanzare la partita a cercarla può finire il game)
+        await p.evaluate(() => { const E = __natpfTennis, m = E.ball.mesh; E.ball.pos.set(.9, 7.6, -6.5); m.position.copy(E.ball.pos); m.updateMatrixWorld(true); E.natpfBackdropDirty = true; });
+        await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/erba-prima-palla-alta-1280x720.png` });
+        await p.evaluate(() => { __natpfTennis.natpfArena.bordoPalla.visible = false; __natpfTennis.natpfBackdropDirty = true; });
+        await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/erba-prima-palla-alta-senza-bordo-1280x720.png` });
+        await p.evaluate(() => { __natpfTennis.natpfArena.bordoPalla.visible = true; });
+        await p.evaluate(() => { const E = __natpfTennis; E.setViewMode('first'); });
+      }
       // per le schermate: la palla in volo verso chi gioca, a metà del suo campo (si vede bene contro la superficie)
       await p.evaluate(() => { const E = __natpfTennis; E.setViewMode('third'); const b = E.ball; for (let k = 0; k < 20000; k++){ E.__upd(1/60); if (E.phase === 'RALLY' && b.inPlay && b.rallyStrokeCount >= 2 && b.vel.z > 2 && b.pos.z > 2.5 && b.pos.z < 6 && b.pos.y > .7 && b.pos.y < 2.2) break; } E._snapCameraImmediate?.(); });
       await p.waitForTimeout(800); await p.screenshot({ path: `${OUT}/${campo}-gioco-palla-1280x720.png` });

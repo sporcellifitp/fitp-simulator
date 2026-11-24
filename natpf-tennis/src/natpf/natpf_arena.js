@@ -10,7 +10,7 @@ import { scoreText } from './natpf_i18n.js';
 import { graficheArena, ambienteArena, ambientiArena, edizione } from './natpf_edition.js';
 import { vestiArenaGenerica } from './natpf_arena_generica.js';
 import { buildCampoAperto, costruisciAllAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
-import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO } from './natpf_campi_aperti.js';
+import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO, BORDO_PALLA_ERBA, creaBordoPalla } from './natpf_campi_aperti.js';
 import { leggiCampo } from './natpf_campi.js';
 
 // B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
@@ -102,6 +102,7 @@ export const AMBIENTI_CAMPI = Object.freeze({
   erba: Object.freeze({
     nome: 'erba', luci: Object.freeze({ partita: ERBA_LIGHTS, prova: ERBA_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
     ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
+    bordoPalla: BORDO_PALLA_ERBA,   // contorno scuro sottile della palla (solo qui: cielo chiaro e nuvole)
   }),
   terra: Object.freeze({
     nome: 'terra', luci: Object.freeze({ partita: TERRA_LIGHTS, prova: TERRA_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
@@ -175,6 +176,18 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
   let arena = costruttori[A.nome](scene, opzioni);
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
+  // B81 · bordo scuro della palla, solo negli ambienti che lo chiedono (bordoPalla: l'erba). La palla del motore nasce
+  // dopo l'arena: si aggancia appena c'è (update); cambiando campo si stacca e si libera. Mai un oggetto per fotogramma.
+  let bordo = null;
+  const aggiornaBordo = () => {
+    const palla = engine.ball?.mesh;
+    if (A.bordoPalla && palla){
+      if (!bordo) bordo = creaBordoPalla(A.bordoPalla, palla.getObjectByName?.('NatpfFeltro')?.geometry?.parameters?.radius || .065);
+      if (bordo.parent !== palla) palla.add(bordo);
+    } else if (!A.bordoPalla && bordo){
+      bordo.parent?.remove(bordo); bordo.geometry.dispose(); bordo.material.dispose(); bordo = null;
+    }
+  };
   const look = L => {
     scene.background = new THREE.Color(L.background); scene.fog = new THREE.Fog(...L.fog);
     if (hemi){ hemi.color.setHex(L.hemi.sky); hemi.groundColor.setHex(L.hemi.ground); hemi.intensity = L.hemi.intensity*RINFORZO.hemi; }
@@ -183,6 +196,7 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
   };
   return {
     get arena(){ return arena; },
+    get bordoPalla(){ return bordo; },   // B81: il contorno scuro della palla (solo sull'erba), null altrove
     get ambiente(){ return A.nome; },   // B80: 'palazzetto' | 'aperto'; B81: anche 'erba', 'terra', 'cemento'
     // B81 · cambio di campo (dal menu, tra una partita e l'altra): toglie l'ambiente di prima liberandone la memoria,
     // costruisce quello nuovo e mette le sue luci; punteggio, velocità, verso delle scritte e allenamento restano. Solo i
@@ -200,6 +214,7 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
       look(practice ? A.luci.prova : LUCI);
       arena = costruttori[A.nome](scene, opzioni);
       arena.setSpeed?.(lastSpeed); arena.setScore?.(practice ? 'PROVA' : lastScore || '0-0'); arena.setViewer?.(viewer); arena.setCrowd?.(!practice);
+      aggiornaBordo();
       return liberato;
     },
     get practice(){ return practice; },
@@ -216,6 +231,7 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
       // scritte sul campo dritte per chi gioca su questo computer (P2: dall'altra metà)
       const side = engine.playerRole === 'p2' ? -1 : 1;
       if (side !== viewer){ viewer = side; arena.setViewer?.(side); }
+      if (A.bordoPalla ? bordo?.parent !== engine.ball?.mesh : bordo) aggiornaBordo();
       arena.update(time, practice ? 0 : Math.max(0, Math.min(1, (cheerEnergy - .22)/.78)));
     },
     // Stesso schermo (collaudo dell'utente del 17/11 sulla 17.1: «su stesso schermo dovrei vedere sempre TORINO dritto»):

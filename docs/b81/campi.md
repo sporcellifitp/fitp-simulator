@@ -48,6 +48,36 @@ misure del campo (le stesse costanti del palazzetto), fisica, rimbalzi, velocit�
 Prova: lo stesso scambio con lo stesso caso ha **la stessa traiettoria e lo stesso esito** su ogni campo, senza campo e
 cambiando campo a ogni punto (§4).
 
+### 1 bis. Bordo scuro della palla, solo sull'erba
+
+Decisione dell'utente (24/11, dopo le prime schermate): sull'erba la palla alta in prima persona, contro il cielo chiaro
+e le nuvole, si leggeva meno che sul turchese; si aggiunge **un contorno scuro sottile (verde quasi nero, `#0e2416`)
+solo quando il campo è l'erba**. Solo disegno: niente cambia nel gioco.
+
+- È una sfera rovesciata (si vedono le facce di dietro, `creaBordoPalla` in `natpf_campi_aperti.js`) **figlia della
+  palla**: segue posizione, rotazione (la palla che gira del B82) e scala da sola, senza niente da fare a ogni fotogramma.
+- Lo spessore è **in pixel** (1,3 px): lo shader allarga la sfera in base alla distanza e alla grandezza della vista
+  (anche nello schermo diviso), con un minimo del 10 % e un massimo del 45 % del raggio: da lontano resta un filo che si
+  vede, da vicino è sottile.
+- Lo chiede l'ambiente (`AMBIENTI_CAMPI.erba.bordoPalla`), lo aggancia `installNatpfArena` appena la palla esiste (la palla
+  nasce dopo l'arena) e lo **toglie liberandolo** (geometria e materiale) cambiando campo. Un oggetto solo per campo: nessun
+  oggetto nuovo a ogni fotogramma (provato con 200 aggiornamenti e la palla che gira).
+- Turchese, terra, cemento e fiera **senza bordo**: le inquadrature ferme del turchese (`46cb4b7a…`) e della fiera
+  (`fb29cfd3…`) sono **di nuovo identiche** byte per byte a prima del B81.
+
+Contrasto sull'erba in prima persona, palla in aria (12 punti, stessa partita e stesso momento, misurato con il bordo e
+poi nascondendolo):
+
+| Misura | Senza bordo | Con il bordo |
+|---|---|---|
+| contorno (il pixel che stacca di più nei 9 × 9 pixel attorno alla palla): 10° percentile | 2,43 | **5,37** |
+| contorno: minimo | 2,40 | **5,36** |
+| contorno: mediana | 13,4 | 13,4 |
+| centro della palla: 10° percentile (il bordo non lo tocca) | 2,09 | 2,09 |
+
+Schermate: `erba-prima-palla-alta-1280x720.webp` (con il bordo), `erba-prima-palla-alta-senza-bordo-1280x720.webp` e
+`erba-bordo-palla-ingrandito-prima-dopo.webp` (la palla ingrandita 5 volte: a sinistra senza, a destra con).
+
 ### I campi
 
 | Campo | Superficie | Intorno | Luce |
@@ -74,6 +104,7 @@ partita non c'è niente più alto di 5,8 m (provato per ogni campo).
 | `terra-gioco-palla-…`, `terra-gioco-prima-…`, `terra-panoramica-…` | terra rossa |
 | `cemento-gioco-palla-…`, `cemento-gioco-prima-…`, `cemento-panoramica-…` | cemento |
 | `turchese-gioco-palla-1280x720.webp` | il turchese nello stesso momento dello scambio (confronto) |
+| `erba-prima-palla-alta-1280x720.webp`, `…-senza-bordo-…`, `erba-bordo-palla-ingrandito-prima-dopo.webp` | erba in prima persona con la palla alta contro il cielo, con e senza il bordo scuro (§1 bis) |
 | `fiera-prima-1280x720.webp`, `fiera-dopo-1280x720.webp` | fiera prima (`ecce6da`) e dopo: **lo stesso file PNG byte per byte** (sha256 `fb29cfd3…`) |
 | `fiera-partita-senza-scelta-1280x720.webp` | fiera, pagina della partita: nessuna riga «Campo» |
 
@@ -126,8 +157,8 @@ chiazza di usura (2,2), sul cemento il riflesso chiaro vicino a una riga (2,0); 
 1,05–1,3) sono punti dove davanti c'è la racchetta scura, su tutti i campi turchese compreso.
 **In aria in prima persona** (palla alta contro lo sfondo): mediana 7–13 su tutti i campi; il 10° percentile è 2,5 sul
 turchese, 2,2 sulla terra, 4,5–8 sul cemento, **1,8 sull'erba** (cielo chiaro e nuvole bianche, voluti dall'utente:
-scurito l'azzurro sopra le piante fino a 2,9 sui colori, i punti peggiori restano le nuvole). Accorgimento proposto se
-servisse: un bordo scuro sottile alla palla solo sull'erba (non fatto: cambia l'aspetto della palla).
+scurito l'azzurro sopra le piante fino a 2,9 sui colori, i punti peggiori restano le nuvole). Per questo, su decisione
+dell'utente, **sull'erba la palla ha un bordo scuro sottile** (§1 bis).
 Sui colori scritti nel codice (prova): palla contro campo erba 4,2 e 5,2 (strisce), terra 3,9, cemento 5,4 e viola 9,2;
 turchese 3,85; righe bianche ≥ 3,5 su ogni campo; teli ≥ 8; cielo da 18° in su ≥ 2,5.
 
@@ -135,17 +166,19 @@ turchese 3,85; righe bianche ≥ 3,5 su ogni campo; teli ≥ 8; cielo da 18° in
 
 | Prova | Esito |
 |---|---|
-| Gioco, `npm test` | **2059 test: 2058 passati, 1 saltato** (quello già saltato prima), 0 falliti (2045 + 14 nuove in `natpf-campi-b81.test.mjs`) |
+| Gioco, `npm test` | **2060 test: 2058 passati, 1 saltato** (quello già saltato prima) e 1 fallito per tempo (`natpf-registro.test.mjs`, «pulire un testo di 1 MB costa pochi millisecondi», con la macchina carica di altre prove): rilanciato da solo **36/36**. 2045 + 15 nuove in `natpf-campi-b81.test.mjs` |
 | Sito e pagina del telefono, `node --test tools/test/*.test.mjs` | **347/347** |
-| Build fiera `NATPF_EDIZIONE=torino-2026 npm run build` | riuscita, `{"edizione":"torino-2026","nome":"NATPF Simulator"}`, 42.179.977 B |
-| Build generica `npm run build` | riuscita, `{"edizione":"generico","nome":"Tennis Simulator"}`, 42.179.472 B |
-| Browser, `natpf-b81-campi.mjs` (nuova) | A (scelta e memoria) **11/11**; B (i quattro campi) **12/12** (si costruisce, scambio con la palla in volo, nessun errore né richiesta fallita, chiamate entro +20 %), rifatta poi per cemento ed erba dopo le ultime rifiniture: 3/3 e 3/3; C (fiera) **2/2**; più l'avvio dei due server |
+| Build fiera `NATPF_EDIZIONE=torino-2026 npm run build` | riuscita, `{"edizione":"torino-2026","nome":"NATPF Simulator"}`, 42.181.471 B |
+| Build generica `npm run build` | riuscita, `{"edizione":"generico","nome":"Tennis Simulator"}`, 42.180.966 B |
+| Browser, `natpf-b81-campi.mjs` (nuova) | con il bordo: B, i quattro campi, **16/16** (si costruisce, scambio con la palla in volo, bordo solo sull'erba, nessun errore né richiesta fallita, chiamate entro +20 %); A+B(erba)+C **19/19** (A scelta e memoria 11/11, con il bordo che c'è sull'erba e sparisce sulla terra; C fiera 2/2 con l'impronta `fb29cfd3…`) |
 | Browser, `natpf-generico.mjs` | **41/41** (non toccata: il generico parte sul turchese, ambiente «aperto», ≤ 26 mesh) |
 | Browser, `natpf-b80-campo.mjs` (generico) | **3/3**; inquadratura ferma **identica** a prima del B81 (sha256 `46cb4b7a…`), 206 chiamate, 222.428 triangoli come nel B80 |
 | Browser, `natpf-b80-campo.mjs` (fiera) | **3/3**; inquadratura ferma identica a `ecce6da` (sha256 `fb29cfd3…`, stessa prova lanciata su una copia di `ecce6da`), 304 chiamate, 1.456.156 triangoli |
 | Browser in fiera, `natpf-menu.mjs` | **75/75** |
 
-Le prove nuove con Node (`natpf-campi-b81.test.mjs`, 14): campi per edizione (generico quattro, fiera solo il
+Le prove nuove con Node (`natpf-campi-b81.test.mjs`, 15; la 15ª è il bordo della palla: c'è solo sull'erba, è figlio della
+palla, resta uno solo con la palla che gira per 200 aggiornamenti, sparisce ed è liberato su terra, cemento e turchese,
+torna sull'erba, mai in fiera): campi per edizione (generico quattro, fiera solo il
 palazzetto); memoria (ultimo campo, sconosciuto/bloccato → turchese, la fiera non legge né scrive la chiave); la fiera
 costruisce il palazzetto anche con «erba» salvata e non cambia campo; cambio di campo con tutto liberato e le luci del
 campo nuovo; `liberaAmbiente` non tocca la geometria comune degli sprite; **SOLO L'ASPETTO**: `scripts/audit/b81-scambio.mjs`
@@ -168,7 +201,9 @@ pacchetti.
 
 ## 5. Limiti
 
-- Sull'**erba** la palla alta contro il cielo chiaro e le nuvole, in prima persona, stacca meno che sul turchese (§3).
+- Sull'**erba** la palla alta contro il cielo chiaro e le nuvole stacca meno che sul turchese al centro; il bordo scuro
+  (§1 bis) la fa leggere dal contorno. Il bordo non è stato guardato su un telefono o una GPU vera (lo spessore in pixel
+  dipende dalla risoluzione della vista).
 - Sul **cemento** in prima persona le torri dei fari stanno in alto ai lati del fondo: una palla molto alta può passare
   davanti ai proiettori bianchi (zona piccola).
 - In **sfida tra due computer** ognuno vede il campo scelto sul suo computer (niente passa in rete, come i personaggi).
@@ -186,6 +221,8 @@ pacchetti.
 - **Schermo diviso** (due giocatori sullo stesso schermo) e **sfida 1v1 in rete** sui campi nuovi: non guardati (usano
   le stesse chiamate dell'arena: `viewFrom`, `setViewer`, punteggio).
 - Allenamento e minigiochi sui campi nuovi, formati diversi dal 16:9.
+- Il bordo della palla insieme alla palla che gira del ramo `b82-spin` (non unito qui): il bordo è figlio della palla e
+  una sfera, quindi la rotazione non lo cambia, ma i due rami insieme non sono stati provati.
 - Il telecomando dello stand (che nel generico non c'è) e la navigazione con il telefono: provate solo frecce e Invio
   della tastiera, che sono gli stessi tasti che mandano.
 
