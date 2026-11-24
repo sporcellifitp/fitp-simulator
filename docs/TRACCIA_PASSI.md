@@ -424,3 +424,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       **solo l'aspetto** (fisica, rimbalzi e CPU invariati); scelta **dal menu prima della partita** (schede con anteprima,
       si ricorda l'ultima); campi: **erba** (club all'inglese), **terra rossa** (circolo mediterraneo), **cemento** (stadio
       in città, sera), **turchese all'aperto** (quello di oggi). Solo nel generico; la fiera resta il palazzetto.
+- [x] **B82 analisi** (richiesta dell'utente del 24/11: analizzare Tennis Lab, sito di tecnica, per realismo, movimenti e
+      fisica della palla): `docs/b82/analisi-tennis-lab.md`. Nessun repository pubblico e termini d'uso che vietano di
+      copiare codice e modelli: **solo idee**. Volo della palla già vicino al nostro (10–20 cm); dopo il rimbalzo da noi
+      la palla tiene l'86% della velocità, da loro il 68%.
+- **Scelte dell'utente (24/11, a scelta)**: fare **spin visibile sulla palla** (solo grafica) e **rimbalzo più realistico
+      come opzione spegnibile** (spenta di base, misure prima/dopo). Non fare: split-step visibile, Magnus vero.
+- [ ] **B82.1** spin visibile sulla palla (in corso in parallelo al B81, file diversi).
+- [ ] **B82.2** rimbalzo realistico spegnibile: dopo il B81 e il B82.1.
