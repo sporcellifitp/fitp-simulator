@@ -419,3 +419,8 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       131.471.950 B, sha256 `b2a542a48219c28726b1344e1f3eab1576e59c1efb00b3e598658c084e3e16e7`; Tennis Simulator
       129.146.595 B, sha256 `0ec045fc967102f2b50e0615ddda8d17ef11e0b76fad07afa961a886660fcb91`; zip Cloudflare fiera
       24.049.062 B, sha256 `ae5b14e455fd872a2921c7cfc83dbf1c613dc9ef902363b1d57bead21d607f52`. Mai provati su Windows vero.
+- [ ] **B81** (richiesta dell'utente del 24/11: «più campi di gioco per Tennis Simulator, più ambientazioni, come quelli
+      del tennis reale: erba, cemento, terra rossa, e i loro ambienti circostanti»). Scelte dell'utente (a scelta):
+      **solo l'aspetto** (fisica, rimbalzi e CPU invariati); scelta **dal menu prima della partita** (schede con anteprima,
+      si ricorda l'ultima); campi: **erba** (club all'inglese), **terra rossa** (circolo mediterraneo), **cemento** (stadio
+      in città, sera), **turchese all'aperto** (quello di oggi). Solo nel generico; la fiera resta il palazzetto.
