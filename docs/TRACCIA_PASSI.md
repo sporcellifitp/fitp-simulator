@@ -408,5 +408,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       telefono e telecomando senza «NATPF» nel generico; titoli dei brani e file dell'evento fuori dal pacchetto generico;
       zip web generico; app Android (da decidere). Aperti: prova `natpf-training-flow.mjs` 17/21 (già prima del B78).
 
-- [ ] **B80** (richiesta dell'utente del 23/11): campo del generico diverso e più bello: all'aperto, vivace, in uno spazio
-      generico, turchese. Solo nel generico; la fiera resta l'arena di Torino. Niente file pesanti né loghi di altri.
+- [x] **B80** (richiesta dell'utente del 23/11: campo all'aperto, vivace, generico, turchese) fatto e unito; l'utente ha
+      visto le schermate e ha scelto «Va bene, pubblica» (24/11). Ambiente scelto dal pacchetto (`arena.ambiente`:
+      `aperto` nel generico, `palazzetto` in fiera; tabella `AMBIENTI` in `natpf_arena.js`, modulo
+      `natpf_campo_aperto.js`, tutto nel codice). Fiera identica (stessa immagine byte per byte, stesse chiamate di
+      disegno). Generico: 310→206 chiamate, 1,46 M→0,22 M triangoli. Palla sul turchese: contrasto 2,5–2,8 (meno del
+      palazzetto, si riconosce dal colore). Nota e schermate: `docs/b80/`. Prove sul codice unito: gioco 2045/2045, sito
+      347/347, LAN 15/15, desktop 64/64, build fiera ok. Non verificato: GPU vera, Android, Windows, schermo diviso, 1v1 in rete.
+- [~] Versione **2026-11-24.1**: push, due installer, zip fiera.

@@ -83,3 +83,4 @@
 2026-11-22.1: I colpi dei telefoni Android si leggono meglio (giroscopio nell'ordine giusto, di base). Un colpo forte verso l'alto è un top spin, non un pallonetto. Con la direzione «Nuova», se il telefono non si legge bene decide il momento del colpo, come sempre. I sensori dell'app NATPF Racchetta tornano da soli dopo un'interruzione.
 2026-11-23.1: Dopo la fiera: il programma resta quello della fiera (NATPF Simulator, Lob e Drop, pannello dello stand). Nessuna novità per chi gioca.
 2026-11-23.2: Nessuna novità per chi gioca. Preparazione della versione senza marchi dell'evento.
+2026-11-24.1: Tennis Simulator ha un campo nuovo, all'aperto e turchese. Nessuna novità nella versione della fiera.

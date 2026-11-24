@@ -532,3 +532,8 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - File: `natpf-desktop/` (prodotto.mjs, prepara, installer), `.github/workflows/tennis-simulator-windows.yml`, `natpf_arena_generica.js`, `natpf_edition.js`, `site/js/tennis/edizione-telefono.js`, prove nuove.
 - Verifiche: gioco 2037/2037, sito 347/347, LAN 15/15, desktop 64/64, build fiera; agente: natpf-generico 40/40, natpf-menu 75/75, fiera-telefoni 66/66, Electron su Linux fiera 101/101 e generico 98/98.
 - Non verificato: Windows vero, telefono vero, canale R2 nuovo prima del primo caricamento.
+
+## 24/11/2026 · B80: campo all'aperto turchese nel generico (versione 2026-11-24.1)
+- File: `natpf-tennis/src/natpf/natpf_campo_aperto.js` (nuovo), `natpf_arena.js` (tabella AMBIENTI), `edizioni/*.js` (`arena.ambiente`), `natpf_arena_generica.js` (colori), `site/js/tennis/arena.js` (export), prove `natpf-campo-aperto-b80.test.mjs`, `tools/e2e/natpf-b80-campo.mjs`, `natpf-generico.mjs` (verifica D cambiata: ora vuole l'aperto).
+- Verifiche: gioco 2045/2045, sito 347/347, LAN 15/15, desktop 64/64, build fiera; agente: natpf-generico 41/41, natpf-menu 75/75; fiera identica byte per byte nell'inquadratura ferma.
+- Non verificato: GPU vera, Android, Windows, schermo diviso, 1v1 in rete, formati non 16:9.

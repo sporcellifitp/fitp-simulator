@@ -75,7 +75,7 @@ Registro delle richieste in §3.
 | 20/11 | Prove nel browser rotte da prima e misura della saturazione dell'accelerazione (B73, «tecnico») | ENTRAMBE (prove e analisi) | fatto, 20.1 (`docs/b73/prove-rotte.md`, `prove-rotte-2.md`): in più corrette le risposte di rete mai lette (richieste bloccate dopo ~180 colpi); saturazione: pesa poco |
 | 20/11 | Ordine degli assi del giroscopio su Android: verifica sui dati veri e correzione dietro un interruttore dello staff spento (B74, scelta «Verifica e correzione spenta») | FIERA (codice comune) | fatto, 20.2: confermato su Android; voce «Assi del giroscopio» spenta di base (`docs/b74/assi-giroscopio.md`); da provare sul telefono vero, poi ritaratura |
 | 23/11 | Separazione: gioco generico «Tennis Simulator» di base, fiera come pacchetto (B79); installer nuovo con canale suo, arena con il nome del gioco, valori fissi, programma dello stand che resta fiera | ENTRAMBE (ONLINE/generico nuovo; FIERA invariata) | fatto, 23.2 (`docs/b79/piano-separazione.md`); da collaudare su Windows |
-| 23/11 | «Tennis Simulator deve avere un campo diverso, più bello, magari all'aperto e vivace, in spazi generici, magari turchese» (B80) | ONLINE/generico (la fiera non cambia) | da fare |
+| 23/11 | «Tennis Simulator deve avere un campo diverso, più bello, magari all'aperto e vivace, in spazi generici, magari turchese» (B80) | ONLINE/generico (la fiera non cambia) | fatto, 24.1 (`docs/b80/campo-aperto.md`); l'utente ha approvato le schermate |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

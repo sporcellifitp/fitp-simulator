@@ -1851,3 +1851,4 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
 - Prima di fare uno zip a mano: costruire con `NATPF_EDIZIONE=torino-2026` (una build senza variabile è il generico).
 
 - Due prodotti Windows dallo stesso `natpf-desktop` (`src/prodotto.mjs`, `NATPF_PRODOTTO`): `fiera` di base (NATPF Simulator, canale `windows/`) e `generico` (Tennis Simulator, canale `tennis-simulator/`). Ogni versione nuova pubblica tutti e due. Stesse porte: non si aprono insieme.
+- B80: l'ambiente dell'arena viene dal pacchetto dell'edizione (`arena.ambiente`, tabella `AMBIENTI` in `natpf_arena.js`): `palazzetto` (fiera) o `aperto` (generico, `natpf_campo_aperto.js`). Il turchese del campo è scuro apposta (`#067d8e`): quello chiaro dava contrasto 1,9 con la palla.
