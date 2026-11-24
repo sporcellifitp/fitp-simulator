@@ -415,4 +415,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       disegno). Generico: 310→206 chiamate, 1,46 M→0,22 M triangoli. Palla sul turchese: contrasto 2,5–2,8 (meno del
       palazzetto, si riconosce dal colore). Nota e schermate: `docs/b80/`. Prove sul codice unito: gioco 2045/2045, sito
       347/347, LAN 15/15, desktop 64/64, build fiera ok. Non verificato: GPU vera, Android, Windows, schermo diviso, 1v1 in rete.
-- [~] Versione **2026-11-24.1**: push, due installer, zip fiera.
+- [x] Versione **2026-11-24.1** pubblicata (`391606a`), link fisso = latest.json per tutti e due: NATPF Simulator
+      131.471.950 B, sha256 `b2a542a48219c28726b1344e1f3eab1576e59c1efb00b3e598658c084e3e16e7`; Tennis Simulator
+      129.146.595 B, sha256 `0ec045fc967102f2b50e0615ddda8d17ef11e0b76fad07afa961a886660fcb91`; zip Cloudflare fiera
+      24.049.062 B, sha256 `ae5b14e455fd872a2921c7cfc83dbf1c613dc9ef902363b1d57bead21d607f52`. Mai provati su Windows vero.
