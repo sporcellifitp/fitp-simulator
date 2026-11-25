@@ -1,0 +1,24 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Telefono · in partita</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+  body { background: var(--inchiostro); font-size: 18px; color: var(--carta); }
+  .tel { position: fixed; inset: 0; display: flex; flex-direction: column; padding: 18px 16px 22px; gap: 16px; }
+  .riga { display: flex; justify-content: space-between; align-items: center; font-size: 17px; font-weight: 600; }
+  .pt { display: flex; gap: 8px; align-items: center; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .pt i { background: var(--carta); color: var(--inchiostro); padding: 2px 10px; font-style: normal; }
+  .colpo { flex: 1; background: var(--carta); color: var(--inchiostro); border: 5px solid var(--carta); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; padding: 16px; }
+  .colpo .t-onoma { font-size: 120px; color: var(--oro); -webkit-text-stroke: 7px var(--inchiostro); transform: rotate(-6deg); }
+  .colpo b { font-size: 26px; } .colpo p { font-size: 18px; font-weight: 600; }
+  .presa { display: flex; gap: 12px; align-items: center; font-size: 17px; font-weight: 600; }
+  .presa svg { width: 26px; height: 26px; flex: none; }
+  .pausa { height: 72px; border: 4px solid var(--carta); border-radius: 14px; box-shadow: 0 7px 0 #000; background: var(--inchiostro); color: var(--carta); display: flex; align-items: center; justify-content: center; gap: 12px; font-size: 24px; font-weight: 700; }
+  .pausa svg { width: 28px; height: 28px; }
+</style></head><body>
+<div class="tel">
+  <div class="riga"><span>Leo contro Ada</span><span class="pt">2–3 <i>15–30</i></span></div>
+  <div class="colpo"><span class="t-onoma">TOC!</span><b>In tempo · 71 km/h</b><p>Il dritto è entrato. Così!</p></div>
+  <p class="presa"><svg><use href="#tel"/></svg>Lo schermo resta acceso: tieni il telefono come una racchetta.</p>
+  <div class="pausa"><svg><use href="#pausa"/></svg>Pausa</div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>d2 · come si fa in three.js</title><link rel="stylesheet" href="tavola.css">
+<style>.due { grid-template-columns: 1fr 1fr; } .tre { grid-template-columns: 1.25fr 1fr 1fr; } td:first-child { width: 230px; } td:nth-child(3) { width: 210px; } td:nth-child(4) { width: 250px; }</style></head><body>
+<header class="testa"><div class="sx"><h1>d2 · Come si fa in three.js</h1><p>Prototipo vero, non un disegno: <b>proto/personaggio-d2.js</b> (forme semplici di three.js 0.160, nessun file, solo la rampa di 3 texel). Le foto in campo sono il gioco vero con il prototipo iniettato a runtime: il codice del gioco non è stato toccato.</p></div><div class="filo"><i></i><i></i><i></i></div></header>
+<section class="sez"><h2>Il prototipo <small>quattro personaggi, stesso scheletro di oggi (le sei parti di PART_BASE non si spostano)</small></h2>
+  <div class="griglia tre">
+    <figure><img src="p-tavola.jpg"><figcaption><b>Adulta davanti, tre quarti e dietro; ragazzo, adulto, bambina.</b> Testa piccola e di forma diversa (ovale, pera, mattone, fagiolo), occhi con la sclera, nasi da caricatura, contorno d'inchiostro, retino nelle ombre.</figcaption></figure>
+    <figure><img src="p-esulta.jpg"><figcaption><b>Esultanza</b>: stessa IK a due ossa del motore, mani spostate (racchetta in alto, pugno). Nel gioco: 3 pose a passo 2, non un'animazione nuova.</figcaption></figure>
+    <figure><img src="sagome-64px-x3.png" style="background:#fff"><figcaption><b>Prova della sagoma a 64 px</b> (ingrandita 3×). Oggi la testa è larga quanto il busto; i quattro nuovi hanno la testa più stretta delle spalle e sagome diverse tra loro (codini, cresta, coda, mascella). <b>Passa.</b></figcaption></figure>
+  </div>
+</section>
+<section class="sez"><h2>Nel gioco vero <small>scena del gioco, vite sulla porta 3962, prototipo iniettato in memoria</small></h2>
+  <div class="griglia due">
+    <figure><img src="partita-oggi.jpg"><figcaption><b>Oggi</b> · 153 chiamate di disegno, 219.384 triangoli (misurati, WebGL in software).</figcaption></figure>
+    <figure><img src="partita-d2.jpg"><figcaption><b>d2 iniettato</b> · 210 chiamate, 326.067 triangoli: prototipo NON ottimizzato (contorno su ogni pezzo, nessuna fusione, pubblico con tutte le varianti in una mesh). Stima ottimizzata sotto.</figcaption></figure>
+  </div>
+</section>
+<section class="sez"><h2>Tratto per tratto <small>tecnica · costo · peso · che cosa ho provato</small></h2>
+<table>
+<tr><th>Tratto</th><th>Tecnica in three.js</th><th>Costo</th><th>Peso e prestazioni</th></tr>
+<tr><td><b>T1 testa</b> (non più sfera larga quanto il busto)</td><td>Sfera deformata nel codice: esponente da «superellisse» (più squadrata), rastremazione (mento stretto o mascella larga), mento in avanti. Una funzione, quattro forme: ovale (Ada), pera (Leo), mattone (Bruno), fagiolo (Nina). La testa scende da 0,49 a 0,31 dell'unità del modello. <b>Provato.</b></td><td>Basso (ore)</td><td>0 KB. 768 triangoli per testa.</td></tr>
+<tr><td><b>T2 proporzioni</b> (da 3,3 a 4,6-5 teste)</td><td>Busto a profilo di rivoluzione con spalle larghe e vita stretta; anca alzata (LEG.hipY, non PART_BASE) per gambe più lunghe; arti rastremati con il muscolo; mani a muffola con il pollice; scarpe grandi. <b>Provato</b> nel prototipo; da rifare le prove B83 (mano sul manico, IK, racchetta) se cambia LEG.</td><td>Basso / medio (LEG)</td><td>0 KB.</td></tr>
+<tr><td><b>T3 occhi</b> (sclera e pupilla)</td><td>Sclera grande (ellissoide), pupilla con un riflesso, sopracciglio a trattino inclinato per carattere; posizione trovata con un raggio sulla testa, così funziona con qualunque forma. <b>Provato.</b></td><td>Basso per la posa ferma; <b>medio</b> per le 7 espressioni del motore (player_facial_fx.js va rimesso a posto)</td><td>0 KB.</td></tr>
+<tr><td><b>T4 viso</b></td><td>Niente guance a dischetto; nasi da caricatura (dritto, a punta, a patata, a bottone), bocca a lineetta curva o aperta con i denti, baffi. <b>Provato.</b></td><td>Basso</td><td>0 KB.</td></tr>
+<tr><td><b>T5 materiale</b> (via la plastica liscia)</td><td>MeshToonMaterial con rampa di 3 texel (NearestFilter) e <b>retino nelle ombre</b> calcolato con gl_FragCoord in onBeforeCompile (nessuna passata in più). toneMapped false: la resa ACES del gioco spegnerebbe i colori piatti. <b>Contorno d'inchiostro</b>: mesh rovesciata spinta lungo la normale in pixel (spessore costante a ogni distanza, 1,6 px nel gioco). <b>Provato</b> sulla scena vera.</td><td>Basso</td><td>Contorno = 1 chiamata per pezzo contornato. Prototipo: contorno su tutto (≈ 45-55 chiamate per attore). Nel gioco: solo 8-10 pezzi grandi e pezzi fusi per parte → ≈ +10 per attore, <b>≈ +20 per scena (+13 %)</b> [dedotto].</td></tr>
+<tr><td><b>T6 vestiti</b></td><td>Niente bianco da club, niente fascia né visiera: tuta, canotta, polo colorate, calze alte a righe, numero grande sulla schiena come pezzo (non texture). Dati in natpf_personaggi_generici.js. <b>Provato</b> (4 su 4).</td><td>Basso (dati)</td><td>0 KB.</td></tr>
+<tr><td><b>T7 pubblico</b></td><td>Sagome di cartone piatte (ShapeGeometry) con il bordo d'inchiostro dietro, occhi con la sclera, braccia alzate; testa diversa per persona (scala nello shader da aSeed), sei tagli e cappelli. <b>Provato</b> nella stessa InstancedMesh di oggi (645 persone), solo per il generico.</td><td>Basso / medio</td><td>Prova: 275 triangoli a persona (tutte le varianti in una mesh). Ottimizzato: una InstancedMesh per variante, ≈ 120 a persona → ≈ 77 mila contro 98 mila di oggi, +7 chiamate [dedotto]. site/js/tennis/arena.js (fiera) non si tocca.</td></tr>
+<tr><td><b>T8 campo blu</b></td><td>COLORI_APERTO: fuori campo terracotta #B4553C, muro bruno #7D3320, telo scuro caldo #5A2618 (la palla in prima persona resta su fondo scuro). Il turchese resta. <b>Provato</b> (3 costanti).</td><td>Basso</td><td>0 KB.</td></tr>
+<tr><td><b>T9 ritratti</b></td><td>Ritratti fotografati dal 3D (come la card di oggi), su carta, in una vignetta quadrata con il bordo d'inchiostro: niente più cerchio con la fascia. <b>Provato</b> (4 ritratti).</td><td>Medio (natpf_portrait.js da sostituire)</td><td>4 PNG da 41-55 KB per la prova; nel gioco si generano al volo.</td></tr>
+<tr><td><b>Esultanza a passo 2</b></td><td>Tre pose chiave (salto, pugno, scivolata in ginocchio) tenute 2 fotogrammi ciascuna: solo nelle esultanze e nella fine partita, mai nel colpo.</td><td>Medio</td><td>0 KB. [non provato in movimento]</td></tr>
+</table>
+<p class="nota" style="margin-top:12px">Non provato: nessun Android vero (contorno e retino vanno misurati lì prima di scegliere); millisecondi non misurati (WebGL in software, valgono solo come confronto); le 7 espressioni del motore sulle teste nuove; animazioni in movimento. Il prototipo è in personaggio-d2.js (≈ 300 righe) e la pagina personaggio.html; l'iniezione nel gioco in script/inietta.js.</p>
+</section>
+<section class="sez basso"><h2>Pubblico <small>oggi bambolotti uguali; d2 sagome di cartone tutte diverse</small></h2>
+  <div class="griglia due"><figure><img src="tribuna.jpg"><figcaption><b>Nel gioco</b>: 645 sagome nella stessa InstancedMesh, colori delle maglie e della pelle di oggi.</figcaption></figure><figure><img src="p-pubblico.jpg"><figcaption><b>Prova a parte</b>: venti sagome, cinque forme di testa, sei capelli o cappelli, braccia alzate.</figcaption></figure></div>
+</section>
+<script>document.fonts.ready.then(() => window.__pronto = true); window.__pronto = false;</script>
+</body></html>

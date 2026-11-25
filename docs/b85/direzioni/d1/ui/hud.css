@@ -1,0 +1,23 @@
+/* tabellone di carta (HUD) e adesivo del punto */
+.tabellone { position: absolute; left: 2.4cqw; top: 3.4cqh; padding: 1.2cqh 1.4cqh; background: var(--viola); border: var(--bordo) solid var(--ink); border-radius: var(--r-card);
+  box-shadow: .7cqh .7cqh 0 0 var(--ink); color: var(--carta); display: grid; gap: .9cqh; transform: rotate(-1deg); }
+.tabellone .fila { display: flex; align-items: center; gap: 1.2cqh; }
+.tabellone .mini { width: 6.4cqh; height: 6.4cqh; border-radius: var(--r-tessera); border: .4cqh solid var(--bianco); background: var(--carta-2); overflow: hidden; position: relative; flex: none; }
+.tabellone .mini img { position: absolute; left: 50%; top: -2%; width: 150%; transform: translateX(-50%); }
+.tabellone .chi { width: 15cqh; font: 700 3.6cqh/1 'Barlow'; letter-spacing: .02em; }
+.tabellone .servizio { width: 2.8cqh; height: 2.8cqh; border-radius: 50%; background: var(--palla); border: .3cqh solid var(--ink); flex: none; }
+.tabellone .vuoto { width: 2.8cqh; flex: none; }
+.tessera { min-width: 6.4cqh; height: 6.4cqh; padding: 0 .8cqh; border-radius: var(--r-tessera); background: var(--carta); color: var(--ink); border: .3cqh solid var(--ink);
+  font: 400 4.2cqh/5.8cqh 'Bowlby One'; text-align: center; font-variant-numeric: tabular-nums; }
+.tessera.giochi { background: var(--viola); color: var(--carta); border-color: var(--carta); min-width: 5cqh; }
+.tessera.cambia { background: var(--bianco); box-shadow: 0 0 0 .45cqh var(--carta); }
+.pausa { position: absolute; right: 2.4cqw; top: 3.4cqh; }
+.punto { position: absolute; background: var(--carta); border: var(--bordo) solid var(--ink); border-radius: var(--r-card); box-shadow: 0 0 0 .8cqh var(--bianco), .8cqh 1.1cqh 0 .8cqh var(--ink);
+  padding: 1.6cqh 2.6cqh 2cqh; transform: rotate(-2.5deg); }
+.punto .coda { position: absolute; width: 4cqh; height: 4cqh; background: var(--carta); border-left: var(--bordo) solid var(--ink); border-bottom: var(--bordo) solid var(--ink); transform: rotate(45deg); }
+.punto .chi { font: 700 3cqh/1 'Barlow'; color: var(--nota); }
+.punto .perche { font: 400 11cqh/.95 'Bowlby One'; margin: .6cqh 0 .8cqh; letter-spacing: .01em; }
+.tempo { display: flex; align-items: center; gap: 1.2cqh; margin: .4cqh 0 1.2cqh; }
+.tempo .barra { position: relative; width: 30cqh; height: 3cqh; border: .3cqh solid var(--ink); border-radius: 1.5cqh; background: var(--bianco); }
+.tempo .giusto { position: absolute; left: 55%; width: 24%; top: 0; bottom: 0; background: #2BAF5B; }
+.tempo .segno { position: absolute; top: -1.4cqh; width: .8cqh; height: 5.2cqh; background: var(--ink); border-radius: .4cqh; }

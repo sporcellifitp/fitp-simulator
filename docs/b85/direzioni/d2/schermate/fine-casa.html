@@ -1,0 +1,35 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Fine partita · casa</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .titolo { position: absolute; left: 3.6cqh; top: 4cqh; font-size: 19cqh; color: var(--oro); transform: rotate(-4deg); transform-origin: left bottom; }
+  .ris { position: absolute; left: 4.4cqh; top: 26.5cqh; display: flex; align-items: stretch; }
+  .ris .num { background: var(--inchiostro); color: var(--carta); font-size: 7.2cqh; font-weight: 700; padding: .6cqh 2.6cqh; display: flex; align-items: center; }
+  .ris .con { background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 0 2.4cqh; display: flex; align-items: center; }
+  .pagina { position: absolute; left: 3.6cqh; top: 41cqh; bottom: 3.2cqh; width: 108cqh; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr auto; gap: 2.2cqh; }
+  .momento { background-image: url(img/v-avversaria.jpg); background-position: 50% 8%; }
+  .momento .zac { position: absolute; right: 2cqh; bottom: 2.2cqh; font-size: 7.4cqh; color: var(--oro); transform: rotate(-8deg); }
+  .momento .sotto { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: var(--bordo) solid var(--inchiostro); padding: .9cqh 1.6cqh; }
+  .perche { display: flex; flex-direction: column; justify-content: center; gap: .6cqh; }
+  .perche .t-forte { font-size: 5cqh; }
+  .azioni { grid-column: 1 / -1; display: flex; gap: 2.4cqh; align-items: center; padding-bottom: 1cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../sfondi/1280-esulta.jpg)"></div>
+  <h1 class="t-onoma titolo">Vince Luca!</h1>
+  <div class="ris"><span class="num">6–4</span><span class="con t-forte">la rivincita contro Ada</span></div>
+  <section class="pagina">
+    <div class="vig momento retino"><span class="didascalia">Il punto del 5–4</span><span class="t-onoma zac">ZAC!</span><p class="sotto t-testo">Lungolinea a 87 km/h: Ada non ci arriva</p></div>
+    <div class="perche">
+      <p class="t-forte">Il consiglio per domani</p>
+      <p class="t-testo">6 colpi su 31 erano in anticipo. Aspetta un attimo di più dopo il rimbalzo.</p>
+    </div>
+    <div class="azioni">
+      <span class="tasto pieno fuoco"><svg class="ico"><use href="#rivedi"/></svg>Rivincita</span>
+      <span class="tasto">Campo base</span>
+      <span class="daltel" style="background:var(--carta);border:var(--bordo) solid var(--inchiostro);padding:1cqh 1.6cqh"><svg class="ico"><use href="#tel"/></svg>o dal telefono</span>
+    </div>
+  </section>
+</div>
+<script src="pagina.js"></script>
+</body></html>

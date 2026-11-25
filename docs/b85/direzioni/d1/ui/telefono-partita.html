@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Telefono · in partita</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .natpf { background: var(--viola); color: var(--carta); display: flex; flex-direction: column; padding: 5cqw 5cqw 6cqw; gap: 4cqw; }
+  .barra { display: flex; align-items: center; justify-content: space-between; }
+  .barra b { font: 400 5.2cqw/1 'Bowlby One'; }
+  .barra span { font: 700 4.2cqw/1 'Barlow'; }
+  .score { background: var(--carta); color: var(--ink); border: 1cqw solid var(--ink); border-radius: 4cqw; box-shadow: 2cqw 2.4cqw 0 0 var(--ink); padding: 4cqw 5cqw; transform: rotate(-1.5deg); }
+  .score .fila { display: flex; align-items: center; gap: 3cqw; padding: 2cqw 0; }
+  .score .fila + .fila { border-top: .6cqw solid var(--carta-2); }
+  .score .mini { width: 15cqw; height: 15cqw; border-radius: 2.4cqw; border: .7cqw solid var(--ink); background: var(--carta-2); overflow: hidden; position: relative; flex: none; }
+  .score .mini img { position: absolute; left: 50%; top: -2%; width: 150%; transform: translateX(-50%); }
+  .score .chi { flex: 1; font: 700 6.4cqw/1 'Barlow'; }
+  .score .p { font: 400 12cqw/1 'Bowlby One'; font-variant-numeric: tabular-nums; min-width: 18cqw; text-align: right; }
+  .score .serv { width: 5cqw; height: 5cqw; border-radius: 50%; background: var(--palla); border: .7cqw solid var(--ink); }
+  .ultimo { font: 600 4.8cqw/1.3 'Barlow'; padding: 4cqw 5cqw 5cqw; background: var(--carta); color: var(--ink); border: 1cqw solid var(--ink); border-radius: 4cqw; box-shadow: 0 0 0 2cqw var(--bianco), 2cqw 2.4cqw 0 2cqw var(--ink); transform: rotate(1.5deg); margin: 3cqw 2cqw 0; }
+  .tempo2 { display: flex; align-items: center; gap: 2.4cqw; margin: 2cqw 0 3cqw; font: 700 4.2cqw/1 'Barlow'; }
+  .tempo2 .barra { position: relative; flex: 1; height: 6cqw; border: .8cqw solid var(--ink); border-radius: 3cqw; background: var(--bianco); overflow: visible; }
+  .tempo2 .giusto { position: absolute; left: 55%; width: 24%; top: 0; bottom: 0; background: #2BAF5B; }
+  .tempo2 .segno { position: absolute; left: 28%; top: -2.6cqw; width: 1.8cqw; height: 10cqw; background: var(--ink); border-radius: 1cqw; }
+  .ultimo b { font: 400 11cqw/1 'Bowlby One'; display: block; }
+  .natpf .tasto { margin-top: auto; height: 24cqw; font-size: 8cqw; border-width: 1cqw; border-radius: 4cqw; box-shadow: 0 2.4cqw 0 0 var(--ink); }
+  .natpf .tasto svg { width: 8cqw; height: 8cqw; }
+  .nota2 { text-align: center; font: 600 4.2cqw/1.3 'Barlow'; color: var(--carta); }
+</style></head>
+<body><div class="natpf">
+  <div class="barra"><b>In partita</b><span>Ada contro Bruno</span></div>
+  <div class="score">
+    <div class="fila"><span class="mini"><img src="ritratto-ada.png" alt=""></span><span class="chi">Ada</span><span class="p">30</span><span style="width:5cqw"></span></div>
+    <div class="fila"><span class="mini"><img src="ritratto-bruno.png" alt=""></span><span class="chi">Bruno</span><span class="p">15</span><span class="serv"></span></div>
+  </div>
+  <div class="ultimo"><b>Presto!</b>
+    <div class="tempo2"><span>tu</span><span class="barra"><i class="giusto"></i><i class="segno"></i></span><span>giusto</span></div>
+    L'ultimo colpo è partito prima della palla. Aspetta il cerchio verde.</div>
+  <span class="tasto"><svg class="ico"><use href="icone.svg#pausa"/></svg>Pausa</span>
+  <div class="nota2">Il telefono resta la tua racchetta: puoi giocare anche con lo schermo acceso.</div>
+</div></body></html>

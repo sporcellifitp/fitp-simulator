@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Ledwall · entra in campo</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .nome-grande { left: 4cqw; top: 14cqh; padding: 2.4cqh 4cqh 3cqh; transform: rotate(-3deg); box-shadow: 0 0 0 1cqh var(--bianco), 1.2cqh 1.4cqh 0 1cqh var(--ink); }
+  .nome-grande .num { font: 400 4cqh/1 'Bowlby One'; color: var(--nota); }
+  .nome-grande h1 { font: 400 17cqh/.9 'Bowlby One'; margin: .6cqh 0 .8cqh; letter-spacing: .01em; }
+  .nome-grande .entra { font: 400 5cqh/1 'Bowlby One'; color: var(--magenta); animation: none; }
+  .nome-grande .tricolore { right: -2cqh; top: -1.6cqh; width: 12cqh; height: 3.4cqh; }
+  .nome-grande .palla-info { margin-top: 1.6cqh; font: 700 3.4cqh/1 'Barlow'; display: flex; gap: 1cqh; align-items: center; }
+  .record { right: 3cqw; bottom: 3cqh; z-index: 2; padding: 1.8cqh 2.8cqh 2.2cqh; transform: rotate(3deg); text-align: center; box-shadow: 0 0 0 .8cqh var(--bianco), .9cqh 1cqh 0 .8cqh var(--ink); }
+  .record .t-numero { display: block; font-size: 8.5cqh; }
+  .record .t-testo { font-weight: 700; }
+  .fila { position: absolute; left: 0; right: 0; bottom: 0; height: 24cqh; background: var(--viola); border-top: .5cqh solid var(--ink); display: flex; align-items: center; gap: 3cqh; padding: 0 4cqw; color: var(--carta); }
+  .fila .dopo { font: 400 5cqh/1.05 'Bowlby One'; width: 30cqh; }
+  .fila .figurina { --w: 14.5cqh; border-width: .6cqh; }
+  .fila .figurina img { bottom: 19%; }
+  .fila .figurina .nome { font-size: 2.8cqh; height: 20%; }
+  .fila .figurina:first-of-type { transform: rotate(-3deg) translateY(-1.4cqh); }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" src="../sfondi/entrata-1920x1080.png" alt="">
+  <section class="foglio nome-grande">
+    <i class="tricolore"></i>
+    <div class="num">Figurina n. 37 di oggi</div>
+    <h1>MARTA</h1>
+    <div class="entra">entra in campo!</div>
+  </section>
+  <aside class="foglio record festa">
+    <div class="t-testo">Colpo più forte di oggi</div>
+    <span class="t-numero">118 km/h</span>
+    <div class="t-testo">Pietro</div>
+  </aside>
+  <div class="fila">
+    <span class="dopo">Dopo tocca a</span>
+    <div class="figurina busto" style="--fondo:#00A3C4"><img src="ritratto-sofia.png" alt=""><span class="nome">SOFIA</span></div>
+    <div class="figurina busto"><img src="ritratto-pietro.png" alt=""><span class="nome">PIETRO</span></div>
+    <div class="figurina busto"><img src="ritratto-giulia.png" alt=""><span class="nome">GIULIA</span></div>
+    <div class="figurina busto"><img src="ritratto-luca.png" alt=""><span class="nome">LUCA</span></div>
+  </div>
+</div></body></html>

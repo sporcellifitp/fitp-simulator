@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Telefono · Sono pronto</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .natpf { background: var(--carta-2); display: flex; flex-direction: column; padding: 5cqw 5cqw 6cqw; gap: 4cqw; }
+  .natpf::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(35,18,63,.08) 28%, transparent 31%); background-size: 3cqw 3cqw; pointer-events: none; }
+  .barra { display: flex; align-items: center; justify-content: space-between; position: relative; }
+  .barra b { font: 400 5.2cqw/1 'Bowlby One'; }
+  .stato { display: inline-flex; align-items: center; gap: 1.6cqw; font: 700 4.2cqw/1 'Barlow'; padding: 2cqw 3cqw; border: .8cqw solid var(--ink); border-radius: 6cqw; background: var(--bianco); }
+  .stato svg { width: 5cqw; height: 5cqw; }
+  .fig { align-self: center; position: relative; }
+  .fig .figurina { --w: 80cqw; border-width: 2cqw; border-radius: 4cqw; box-shadow: 0 0 0 1cqw var(--ink), 2cqw 2.4cqw 0 1cqw var(--ink); transform: rotate(-2.5deg); }
+  .fig .figurina .num { width: 11cqw; height: 11cqw; font-size: 6cqw; line-height: 10cqw; border-width: .7cqw; border-radius: 6cqw; top: 2cqw; left: 2cqw; }
+  .fig .figurina .nome { font-size: 8cqw; }
+  .fig .figurina img { bottom: 17%; }
+  .presa { display: flex; gap: 3cqw; align-items: center; font: 600 4.4cqw/1.25 'Barlow'; position: relative; }
+  .presa svg { width: 13cqw; height: 13cqw; flex: none; }
+  .natpf .tasto.azione { margin-top: 1cqw; height: 26cqw; font-size: 9cqw; border-width: 1cqw; border-radius: 4cqw; box-shadow: 0 2.4cqw 0 0 var(--ink); position: relative; }
+  .natpf .tasto.azione svg { width: 9cqw; height: 9cqw; }
+  .scelte { display: flex; gap: 2.4cqw; justify-content: center; position: relative; margin-top: auto; }
+  .scelte .bollino { height: 11cqw; padding: 0 3.4cqw; font-size: 4.2cqw; border-width: .8cqw; border-radius: 2.6cqw; box-shadow: 0 1.2cqw 0 0 var(--ink); }
+  .scelte .bollino svg { width: 4.6cqw; height: 4.6cqw; }
+  .cambia { text-align: center; font: 700 4.2cqw/1 'Barlow'; text-decoration: underline; text-underline-offset: 1cqw; position: relative; margin-top: 2cqw; }
+</style></head>
+<body><div class="natpf">
+  <div class="barra"><b>Tennis Simulator</b><span class="stato"><svg class="ico"><use href="icone.svg#schermo"/></svg>Collegato alla TV</span></div>
+  <div class="fig"><div class="figurina busto scelta"><span class="num">1</span><img src="ritratto-ada.png" alt=""><span class="nome">ADA</span></div></div>
+  <div class="presa"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="22" y="4" width="20" height="38" rx="4" fill="#FFFAF0" stroke="#23123F" stroke-width="3"/><rect x="26" y="9" width="12" height="24" rx="1.5" fill="#00A3C4"/><path d="M17 40c0-6 4-8 8-8h14c4 0 8 2 8 8v6c0 8-6 14-15 14s-15-6-15-14z" fill="#F6CFAE" stroke="#23123F" stroke-width="3"/></svg>
+    <span>Impugna il telefono come una racchetta. Poi premi qui sotto.</span></div>
+  <div class="scelte"><span class="bollino scelto"><svg class="ico"><use href="icone.svg#ok"/></svg>Contro il computer</span><span class="bollino scelto"><svg class="ico"><use href="icone.svg#ok"/></svg>Palla media</span></div>
+  <span class="tasto azione"><svg class="ico"><use href="icone.svg#gioca"/></svg>Sono pronto</span>
+  <div class="cambia">Non sei Ada? Cambia figurina</div>
+</div></body></html>

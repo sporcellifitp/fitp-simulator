@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (25/11, B85.2):** l'utente ha risposto alle domande della diagnosi (`docs/PRODOTTI_FIERA_E_ONLINE.md` §4.2, `docs/PROJECT_MEMORY.md` §B85): struttura «campo base» con comandi dal telefono e memoria di chi torna, solo nel generico. In corso il lavoro a più agenti sul ramo locale `b85-prototipo` (worktree `.claude/worktrees/b85-prototipo`): progetto in `docs/b85/progetto.md`, blocchi con revisore, prove complete, critica e controlli TasteSkill, storyboard. Si unisce a `natpf-simulator` solo dopo il sì dell'utente; poi versione nuova e pacchetti. Ultima versione pubblicata: **2026-11-24.4**. Idea futura dell'utente: carte dei personaggi da sbustare (§5, CARTE).
+**Prossima azione esatta (25/11 sera, B85.2 interrotto):** ripartire da **`docs/b85/RIPRESA.md`** (passaggio di consegne completo: richieste e decisioni dell'utente, cosa è fatto, i passi in ordine: finire la direzione 3, critica e revisione del progetto, giuria delle tre direzioni, rifinitura, pagina di confronto e scelta dell'utente, poi costruzione a blocchi con revisore). Nel gioco non è cambiato niente; ultima versione pubblicata **2026-11-24.4**. Regola: il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

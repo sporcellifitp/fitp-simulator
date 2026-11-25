@@ -1,0 +1,56 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Campo base · prima volta</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .foglio { position: absolute; left: 3.2cqh; top: 13.4cqh; bottom: 3.2cqh; width: min(104cqh, 60cqw); background: var(--carta); border: var(--bordo) solid var(--inchiostro);
+    display: grid; grid-template-rows: 1fr auto; }
+  .alto { display: grid; grid-template-columns: 1fr 33cqh; gap: 3cqh; padding: 3cqh 3.4cqh; border-bottom: var(--bordo) solid var(--inchiostro); }
+  .alto .t-titolo { margin-bottom: 2.4cqh; }
+  .passi { gap: 2cqh !important; }
+  .passi { list-style: none; display: grid; gap: 1.3cqh; }
+  .passi li { display: grid; grid-template-columns: 5.2cqh 1fr; align-items: center; gap: 1.4cqh; }
+  .passi .n { width: 5.2cqh; height: 5.2cqh; display: grid; place-items: center; border: .5cqh solid var(--inchiostro); font-family: 'Bangers'; font-size: 3.6cqh; background: var(--carta-2); }
+  .passi li.ora .n { background: var(--oro); }
+  .qr { align-self: start; }
+  .qr .t-nota { text-align: center; margin-top: .8cqh; color: var(--inchiostro); }
+  .striscia { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqh; padding: 2cqh 3.4cqh 2.6cqh; background: var(--carta-2); }
+  .striscia .vig { height: 19cqh; }
+  .striscia .sotto { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: var(--bordo) solid var(--inchiostro); padding: .7cqh 1.4cqh; }
+  .v-ada { background: #f7d9a8 url(img/r-ada.png) 78% 8%/74% auto no-repeat; }
+  .v-campo { background-image: url(img/campo.jpg); }
+  .v-durata { display: grid; place-items: center; }
+  .v-durata .t-onoma { font-size: 8cqh; color: var(--oro); margin-top: -2cqh; }
+  .titolo-striscia { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; }
+  .bug { left: 3.2cqh; top: 3.2cqh; }
+  .sottopancia { right: 4cqh; bottom: 6cqh; }
+  .sottopancia .nome { font-size: 4.4cqh; font-weight: 700; }
+  .sottopancia .det { font-size: 3.1cqh; }
+  .mouse { position: absolute; right: 4cqh; top: 3.2cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../sfondi/1280-ritratto.jpg)"></div>
+  <div class="bug"><div class="logo"><svg><use href="#logo"/></svg></div><div class="nome"><b>Tennis Simulator</b><span>il campo di casa</span><div class="filo"><i></i><i></i><i></i></div></div></div>
+  <span class="tasto mouse"><svg class="ico"><use href="#mouse"/></svg>Gioca con il mouse</span>
+  <section class="foglio">
+    <div class="alto">
+      <div>
+        <h1 class="t-titolo">Il tuo telefono è la racchetta</h1>
+        <ol class="passi t-testo">
+          <li class="ora"><span class="n">1</span>Inquadra il codice con la fotocamera</li>
+          <li><span class="n">2</span>Sul telefono premi «Sono pronto»</li>
+          <li><span class="n">3</span>In campo: prima tre colpi di prova, poi si gioca</li>
+        </ol>
+      </div>
+      <div class="qr" data-url="http://192.168.1.20:5173/tennis/racchetta.html?s=7KQ2"><p class="t-nota">Stessa rete Wi-Fi</p></div>
+    </div>
+    <div class="striscia">
+      <p class="titolo-striscia t-testo">Si parte così <span class="t-nota">le scelte si cambiano dal telefono</span></p>
+      <div class="vig v-ada"><span class="didascalia">Contro</span><div class="sotto t-forte">Ada · Facile</div></div>
+      <div class="vig v-campo"><span class="didascalia">Dove</span><div class="sotto t-forte">Giardino</div></div>
+      <div class="vig v-durata"><span class="didascalia">Quanto</span><span class="t-onoma">3 game</span><div class="sotto t-testo">partita corta</div></div>
+    </div>
+  </section>
+  <div class="sottopancia"><div class="nome">Leo</div><div class="det">sarai tu · si cambia dal telefono</div></div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

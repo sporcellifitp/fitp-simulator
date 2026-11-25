@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Prototipo personaggio d2</title>
+<style>html,body{margin:0;background:#fff3dd;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js" } }</script>
+</head><body>
+<script type="module">
+// ?vista=tavola | esulta | pubblico | sagoma | ritratto&tipo=adulta | dietro&tipo=ragazzo   ?retino=0 · ?contorno=0
+import * as THREE from 'three';
+import { creaKit, creaPersonaggio, creaSpettatore } from './personaggio-d2.js';
+window.__pronto = false;
+const Q = new URLSearchParams(location.search), vista = Q.get('vista') || 'tavola', W = innerWidth, H = innerHeight;
+const trasparente = Q.get('sfondo') === '0';
+const R = new THREE.WebGLRenderer({ antialias: true, alpha: trasparente, preserveDrawingBuffer: true });
+R.setSize(W, H); R.setPixelRatio(1); R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = vista !== 'sagoma';
+R.shadowMap.type = THREE.BasicShadowMap;
+document.body.appendChild(R.domElement);
+const S = new THREE.Scene(); if (!trasparente) S.background = new THREE.Color(0xfff3dd);
+const K = creaKit(THREE, { px: +(Q.get('px') || 2.2), retino: Q.get('retino') !== '0', larghezza: W, altezza: H });
+// luce: sole caldo da sinistra-alto, cielo che riempie (le ombre a gradini vengono dalla rampa)
+const sole = new THREE.DirectionalLight(0xfff1dc, 2.4); sole.position.set(-2.5, 4, 3); sole.castShadow = true;
+sole.shadow.mapSize.set(1024, 1024); Object.assign(sole.shadow.camera, { left: -4, right: 4, top: 3, bottom: -1 }); S.add(sole);
+S.add(new THREE.HemisphereLight(0xfff6e8, 0xc98a5e, 1.15));
+const terra = new THREE.Mesh(new THREE.CircleGeometry(1, 40), new THREE.ShadowMaterial({ opacity: .18, color: 0x2b1b14 }));
+terra.rotation.x = -Math.PI/2; terra.receiveShadow = true;
+let cam;
+const persp = (fov, pos, look) => { cam = new THREE.PerspectiveCamera(fov, W/H, .05, 60); cam.position.set(...pos); cam.lookAt(...look); };
+const metti = (o, x, ry = 0, z = 0) => { o.position.x = x; o.position.z = z; o.rotation.y = ry; S.add(o); return o; };
+if (vista === 'tavola'){
+  // adulta davanti, tre quarti, dietro; poi ragazzo, adulto, bambina
+  metti(creaPersonaggio(K, 'adulta'), -2.05, 0); metti(creaPersonaggio(K, 'adulta'), -1.35, -.75); metti(creaPersonaggio(K, 'adulta'), -.65, Math.PI);
+  metti(creaPersonaggio(K, 'ragazzo'), .25, .12); metti(creaPersonaggio(K, 'adulto'), 1.05, -.12); metti(creaPersonaggio(K, 'bambina'), 1.8, .1);
+  terra.scale.set(2.6, 1.4, 1); S.add(terra);
+  persp(26, [0, 1.0, 7.4], [0, .72, 0]);
+} else if (vista === 'esulta'){
+  metti(creaPersonaggio(K, 'adulta', 'esulta'), -.45, .35); metti(creaPersonaggio(K, 'bambina', 'esulta'), .45, -.3);
+  terra.scale.set(1.2, 1, 1); S.add(terra); persp(26, [0, 1.0, 3.6], [0, .82, 0]);
+} else if (vista === 'ritratto' || vista === 'dietro'){
+  const t = Q.get('tipo') || 'adulta', p = creaPersonaggio(K, t, Q.get('posa') || 'pronto');
+  metti(p, 0, vista === 'dietro' ? Math.PI + .25 : +(Q.get('ry') || -.25)); S.add(terra);
+  const sc = p.scale.y, yv = vista === 'ritratto' ? 1.16*sc : .78*sc;
+  if (vista === 'ritratto') persp(20, [0, 1.25*sc, 1.6*sc + .3], [0, yv, 0]); else persp(28, [0, 1.7, 3.4], [0, .7, 0]);
+} else if (vista === 'pubblico'){
+  // due file di dieci sagome su gradini di terracotta
+  for (let f = 0; f < 2; f++) for (let i = 0; i < 10; i++){
+    const sp = creaSpettatore(K, i + f*10); sp.position.set(-2.7 + i*.6 + f*.3, f*.45, -f*.7); S.add(sp);
+  }
+  for (let f = 0; f < 2; f++){ const g = new THREE.Mesh(new THREE.BoxGeometry(7, .45, .7), K.toon(0xc8553d)); g.position.set(0, f*.45 - .225, -f*.7 + .1); S.add(g); }
+  persp(30, [0, 1.3, 6.4], [0, .55, 0]);
+} else if (vista === 'sagoma'){
+  // prova della sagoma: tutto nero pieno (oggi a sinistra è una foto ritagliata nella tavola, qui solo il nuovo)
+  const nero = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  const tipi = Q.get('tipo') ? [Q.get('tipo')] : ['bambina', 'ragazzo', 'adulta', 'adulto'];
+  tipi.forEach((t, i) => metti(creaPersonaggio(K, t), tipi.length > 1 ? -1.2 + i*.8 : 0, 0));
+  S.traverse(o => { if (o.isLineSegments) o.visible = false; });
+  S.traverse(o => { if (o.isMesh){ if (o.name === 'inchiostro') o.visible = false; else o.material = nero; } });
+  S.background = new THREE.Color(0xffffff);
+  persp(22, [0, .8, 6.4], [0, .78, 0]);
+}
+R.render(S, cam);
+window.__stat = { calls: R.info.render.calls, triangoli: R.info.render.triangles, mesh: (() => { let n = 0; S.traverse(o => { if (o.isMesh) n++; }); return n; })() };
+window.__pronto = true;
+</script>
+</body></html>

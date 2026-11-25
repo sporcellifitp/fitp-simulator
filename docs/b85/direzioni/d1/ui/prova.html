@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>In campo · prova</title>
+<link rel="stylesheet" href="figurine.css"><link rel="stylesheet" href="hud.css">
+<style>
+  .passi { position: absolute; left: 50%; top: 3.4cqh; transform: translateX(-50%); display: flex; gap: 1.6cqh; }
+  .passo { height: 7.6cqh; padding: 0 2.2cqh; display: flex; align-items: center; gap: 1.1cqh; background: var(--carta); border: var(--bordo) solid var(--ink); border-radius: var(--r-tasto);
+    box-shadow: .5cqh .6cqh 0 0 var(--ink); font: 700 3.2cqh/1 'Barlow'; }
+  .passo:nth-child(1) { transform: rotate(-2deg); } .passo:nth-child(3) { transform: rotate(1.5deg); }
+  .passo i { font: 400 2.8cqh/4.4cqh 'Bowlby One'; font-style: normal; width: 4.6cqh; height: 4.6cqh; border-radius: 50%; border: .3cqh solid var(--ink); background: var(--bianco); text-align: center; }
+  .passo.fatto { color: var(--nota); } .passo.fatto i { background: var(--ink); color: var(--bianco); display: grid; place-items: center; }
+  .passo.fatto i svg { width: 3cqh; height: 3cqh; stroke: var(--bianco); }
+  .passo.ora { background: var(--ciano); height: 8.6cqh; font-size: 3.6cqh; }
+  .consiglio { left: 56cqw; top: 58cqh; width: 72cqh; padding: 2cqh 2.6cqh 2.2cqh; }
+  .consiglio .coda { left: 2cqh; bottom: -2.3cqh; top: auto; transform: rotate(-45deg); }
+  .palle { display: flex; gap: 1.2cqh; margin-top: 1.6cqh; align-items: center; }
+  .palle i { width: 4.4cqh; height: 4.4cqh; border-radius: 50%; border: .35cqh solid var(--ink); background: var(--bianco); }
+  .palle i.si { background: var(--palla); }
+  .salta { position: absolute; left: 2.4cqw; bottom: 4cqh; }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" src="../sfondi/prova-1280x720.png" alt="">
+  <div class="passi">
+    <span class="passo fatto"><i><svg class="ico"><use href="icone.svg#ok"/></svg></i>Impugna</span>
+    <span class="passo ora"><i>2</i>Prova tre colpi</span>
+    <span class="passo"><i>3</i>Partita</span>
+  </div>
+  <div class="punto consiglio" style="transform:rotate(1.5deg)">
+    <i class="coda"></i>
+    <div class="t-sotto">Colpisci quando il cerchio diventa verde</div>
+    <div class="palle"><i class="si"></i><i></i><i></i><span class="t-nota forte" style="margin-left:.6cqh">1 di 3</span></div>
+  </div>
+  <span class="tasto piccolo salta">Salta la prova</span>
+</div></body></html>

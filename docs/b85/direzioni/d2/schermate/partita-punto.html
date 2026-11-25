@@ -1,0 +1,41 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Partita · il perché del punto</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .striscia { position: absolute; left: 3.2cqh; right: 3.2cqh; bottom: 3.2cqh; height: 36cqh; display: grid; grid-template-columns: 1fr 1.05fr 1.35fr; gap: 1.6cqh; }
+  .striscia .vig { height: 100%; }
+  .v1 { background-image: url(img/v-spalla.jpg); }
+  .v2 { background-image: url(img/v-riga.jpg); background-position: 50% 60%; }
+  .tag { position: absolute; left: 3.2cqh; bottom: 40.6cqh; background: var(--inchiostro); color: var(--carta); padding: .7cqh 1.8cqh; display: flex; gap: 1.1cqh; align-items: center; }
+  .tag .ico { width: 3.4cqh; height: 3.4cqh; }
+  .tag b { font-family: 'Bangers'; font-weight: 400; font-size: 4cqh; letter-spacing: .04em; line-height: 1; }
+  .v2 .cerchio { position: absolute; left: 54%; top: 49%; width: 7.5cqh; height: 7.5cqh; margin: -3.75cqh 0 0 -3.75cqh; border: .6cqh solid var(--rosso); border-radius: 50%; }
+  .v2 .misura { position: absolute; left: 8%; top: 68%; background: var(--carta); border: .45cqh solid var(--inchiostro); padding: .3cqh 1.2cqh; font-size: 3.4cqh; font-weight: 700; white-space: nowrap; }
+  .perche { display: flex; flex-direction: column; justify-content: center; }
+  .perche .t-forte { font-size: 5.2cqh; }
+  .onoma.grande { left: 37%; top: 11cqh; font-size: 17cqh; }
+  .anello { position: absolute; left: 47.6%; top: 33.2cqh; width: 7cqh; height: 4cqh; border: .55cqh solid var(--inchiostro); border-radius: 50%; }
+  .t1 { position: absolute; right: 1.6cqh; bottom: 1.8cqh; font-size: 7cqh; transform: rotate(-8deg); color: var(--carta); }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../sfondi/1280-partita.jpg)"></div>
+  <div class="tab">
+    <div class="riga"><i></i><span class="chi">Leo</span><span class="gm">2</span><span class="pt">15</span></div>
+    <div class="riga"><i class="serve"></i><span class="chi">Ada</span><span class="gm">3</span><span class="pt cambia" style="background:var(--carta);color:var(--inchiostro)">30</span></div>
+    <div class="filo"><i></i><i></i><i></i></div>
+  </div>
+  <span class="onoma male t-onoma grande">FUORI!</span>
+  <span class="anello"></span>
+  <div class="tag"><svg class="ico"><use href="#rivedi"/></svg><b>Rivediamolo</b></div>
+  <div class="striscia">
+    <div class="vig v1 retino"><span class="didascalia">Il tuo colpo</span><span class="t-onoma t1">TOC!</span></div>
+    <div class="vig v2 retino"><span class="didascalia">La palla</span><span class="cerchio"></span><span class="misura">40 cm oltre la riga</span></div>
+    <div class="perche">
+      <p class="t-forte">Lunga di 40 cm</p>
+      <p class="t-testo">Hai colpito presto: la palla saliva ancora. Aspetta che scenda dopo il rimbalzo, poi colpisci.</p>
+      <p class="voce t-nota"><svg class="ico"><use href="#voce"/></svg>Si riparte tra 2 secondi · pausa dal telefono</p>
+    </div>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

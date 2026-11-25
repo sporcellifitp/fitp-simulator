@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Campo base · prima volta</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .marchio { left: 3.4cqw; top: 3.6cqh; padding: 1.2cqh 2.4cqh 1.4cqh; transform: rotate(-2deg); }
+  .marchio b { font: 400 4.4cqh/1 'Bowlby One'; letter-spacing: .02em; display: block; }
+  .marchio span { font: 700 2.8cqh/1.2 'Barlow'; color: var(--nota); }
+  .marchio .tricolore { right: -3cqh; top: -1.4cqh; }
+  .album { left: 3.4cqw; top: 18cqh; width: 56cqw; height: 70cqh; padding: 3.4cqh 3.6cqh; transform: rotate(-.6deg); }
+  .album h1 { margin-bottom: 1cqh; }
+  .album .giro { display: flex; gap: 3.2cqh; margin: 3.4cqh 0 0 .6cqh; }
+  .riga { display: flex; align-items: center; gap: 2cqh; margin-top: 3.4cqh; }
+  .riga .etichetta { width: 14cqh; font: 700 3.4cqh/1 'Barlow'; }
+  .telefono { right: 3cqw; top: 5cqh; width: 35cqw; height: 90cqh; padding: 3.4cqh 3.2cqh; transform: rotate(1deg); display: flex; flex-direction: column; }
+  .telefono .nastro { left: 40%; top: -2cqh; }
+  .telefono h2 { margin: 0 0 2.2cqh; }
+  .qrzona { display: flex; gap: 3cqh; align-items: center; margin-bottom: 2.6cqh; }
+  .qr { width: 26cqh; height: 26cqh; flex: none; background: #fff; border: .35cqh solid var(--ink); border-radius: var(--r-tessera); padding: .6cqh; }
+  .qr img { width: 100%; height: 100%; display: block; }
+  .passi { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.6cqh; }
+  .passi li { display: flex; gap: 1.2cqh; align-items: flex-start; font: 600 3.2cqh/1.15 'Barlow'; }
+  .passi i { font: 400 2.8cqh/4.2cqh 'Bowlby One'; font-style: normal; width: 4.4cqh; height: 4.4cqh; border-radius: 50%; background: var(--carta); border: .3cqh solid var(--ink); text-align: center; flex: none; }
+  .passi li.ora i { background: var(--ciano); }
+  .cell { position: relative; width: 15cqh; height: 26cqh; border: .5cqh solid var(--ink); border-radius: 2.4cqh; background: var(--ciano); overflow: hidden; flex: none; transform: rotate(4deg); box-shadow: .7cqh .8cqh 0 0 var(--ink); }
+  .cell::after { content: ''; position: absolute; left: 50%; top: 1cqh; width: 4cqh; height: .8cqh; border-radius: .4cqh; background: var(--ink); transform: translateX(-50%); }
+  .cell img { position: absolute; left: 50%; bottom: 4cqh; width: 135%; transform: translateX(-50%); }
+  .cell span { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: .3cqh solid var(--ink); font: 400 2.6cqh/4.4cqh 'Bowlby One'; text-align: center; }
+  .fondo { margin-top: auto; display: grid; gap: 1.4cqh; }
+  .fondo .tasto { width: 100%; height: 10cqh; font-size: 4.4cqh; }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" src="../sfondi/base-1280x720.png" alt="">
+
+  <div class="foglio marchio"><b>Tennis Simulator</b><span>il telefono è la racchetta</span><i class="tricolore"></i></div>
+
+  <section class="foglio album">
+    <h1 class="t-titolo">Chi gioca?</h1>
+    <div class="t-testo nota">Scegli la tua figurina: la prossima volta te la ritroviamo qui.</div>
+    <div class="giro">
+      <div class="figurina busto scelta" style="--w:19cqh"><span class="num">1</span><span class="tu">TU</span><img src="ritratto-ada.png" alt=""><span class="nome">ADA</span></div>
+      <div class="figurina busto fuoco" style="--w:19cqh"><span class="num">2</span><img src="ritratto-leo.png" alt=""><span class="nome">LEO</span></div>
+      <div class="figurina busto" style="--w:19cqh"><span class="num">3</span><img src="ritratto-marta.png" alt=""><span class="nome">MARTA</span></div>
+      <div class="figurina busto" style="--w:19cqh"><span class="num">4</span><img src="ritratto-bruno.png" alt=""><span class="nome">BRUNO</span></div>
+    </div>
+    <div class="riga"><span class="etichetta">Contro</span>
+      <div class="bollini"><span class="bollino scelto"><svg class="ico"><use href="icone.svg#ok"/></svg>Il computer</span><span class="bollino">Un amico</span></div></div>
+    <div class="riga"><span class="etichetta">Palla</span>
+      <div class="bollini"><span class="bollino">Lenta</span><span class="bollino scelto"><svg class="ico"><use href="icone.svg#ok"/></svg>Media</span><span class="bollino">Veloce</span></div></div>
+  </section>
+
+  <aside class="foglio bianco telefono">
+    <i class="nastro"></i>
+    <h2 class="t-sotto">Il telefono è la racchetta</h2>
+    <div class="qrzona">
+      <div class="qr"><img src="qr.svg" alt="Codice da inquadrare con il telefono"></div>
+      <div class="cell"><img src="ritratto-ada.png" alt=""><span>ADA</span></div>
+    </div>
+    <ol class="passi">
+      <li class="ora"><i>1</i>Inquadra il codice con il telefono</li>
+      <li><i>2</i>Impugnalo come una racchetta</li>
+      <li><i>3</i>Premi «Sono pronto»</li>
+    </ol>
+    <div class="fondo">
+      <span class="tasto azione"><svg class="ico"><use href="icone.svg#tel"/></svg>Sono pronto</span>
+      <span class="t-nota nota" style="text-align:center">Si preme sul telefono. Qui funziona anche con il mouse.</span>
+    </div>
+  </aside>
+</div></body></html>

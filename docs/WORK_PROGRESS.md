@@ -569,3 +569,9 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: 0 agenti in errore; 27 problemi di gravità alta e media verificati (2 confermati, 25 contesi e corretti nella diagnosi finale), 5 problemi tolti; percorsi misurati nel gioco vero (prima volta 9 azioni e 33-40 s; chi torna 11 azioni e 42 s; «Gioca ancora» 2 clic e 24 s).
 - Trovato da correggere in ogni caso: immagini della guida e sfondo del tutorial con i loghi di un circuito professionistico reale anche nel generico (D8).
 - Non verificato: telefono vero, Windows, ledwall, persone vere online (il registro è spento nel generico).
+
+## 25/11/2026 · B85.2 progetto e direzioni grafiche (interrotto dall'utente, pacchetti invariati)
+- File: `docs/b85/RIPRESA.md` (passaggio di consegne), `docs/b85/progetto-bozza.md`, `docs/b85/direzioni/` (brief, d1 «Figurine», d2 «Telecronaca a fumetti», d3 «Pittogrammi» a metà: tavole, schermate HTML, prototipi three.js dei personaggi, immagini ridotte). Nessun file del gioco toccato.
+- Intervento: risposte dell'utente alla diagnosi registrate; lavoro a più agenti avviato (progetto, brief, tre direzioni, giuria, rifinitura) e fermato su richiesta dopo brief, progetto in bozza, d1 e d2; immagini Higgsfield (16, circa 12 crediti) generate in un progetto apposta, scaricate, progetto cancellato.
+- Verifiche: test del sito verdi prima del commit; le schermate HTML delle direzioni puntano a sfondi dello scratchpad e nel repository non si aprono così come sono (si rifanno dal gioco, vedi `RIPRESA.md` §3).
+- Non verificato: nessuna giuria sulle direzioni; progetto non criticato; prestazioni dei prototipi dei personaggi solo stimate.

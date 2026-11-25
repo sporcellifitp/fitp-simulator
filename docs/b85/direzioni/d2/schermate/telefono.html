@@ -1,0 +1,47 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Telefono · casa</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+  /* pagina del telefono (site/tennis/racchetta.html): px, minimo 16 px, bersagli ≥ 48 px */
+  body { background: var(--carta); font-size: 18px; }
+  .tel { position: fixed; inset: 0; display: flex; flex-direction: column; }
+  .su { background: var(--inchiostro); color: var(--carta); display: flex; align-items: center; gap: 12px; padding: 12px 16px; position: relative; }
+  .su .logo { width: 44px; height: 44px; background: var(--carta); display: grid; place-items: center; } .su .logo svg { width: 36px; height: 36px; }
+  .su b { font-size: 19px; display: block; } .su span { font-size: 16px; display: flex; align-items: center; gap: 6px; }
+  .su span svg { width: 18px; height: 18px; }
+  .su .filo { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; }
+  .corpo { flex: 1; padding: 18px 16px 20px; display: flex; flex-direction: column; gap: 16px; }
+  .chi { display: grid; grid-template-columns: 128px 1fr; gap: 16px; align-items: center; }
+  .chi .vig { height: 128px; border: 4px solid var(--inchiostro); background: #f7d9a8 url(img/r-leo.png) 50% 14%/150% auto no-repeat; }
+  .chi h1 { font-size: 32px; font-weight: 700; line-height: 1.05; } .chi p { font-size: 18px; font-weight: 600; }
+  .pronto { height: 168px; border: 5px solid var(--inchiostro); border-radius: 14px; box-shadow: 0 9px 0 var(--inchiostro); background: var(--azzurro); color: var(--carta);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; margin-bottom: 8px; }
+  .pronto b { font-size: 44px; font-weight: 700; line-height: 1; } .pronto span { font-size: 17px; font-weight: 600; margin-top: 6px; }
+  .scelte { border: 4px solid var(--inchiostro); background: #fff8ec; }
+  .scelte p.t { font-size: 17px; font-weight: 600; color: var(--nota); padding: 10px 14px 4px; }
+  .scelte a { display: grid; grid-template-columns: 82px 1fr 24px; align-items: center; min-height: 64px; padding: 0 14px; border-top: 3px solid var(--inchiostro); color: var(--inchiostro); text-decoration: none; }
+  .scelte a span { font-size: 17px; font-weight: 600; color: var(--nota); } .scelte a b { font-size: 21px; } .scelte a svg { width: 22px; height: 22px; }
+  .basso { display: flex; gap: 12px; margin-top: auto; }
+  .famiglia .t { font-size: 17px; font-weight: 600; color: var(--nota); margin-bottom: 8px; }
+  .facce { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .facce span { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 16px; font-weight: 700; }
+  .facce i { width: 100%; aspect-ratio: 1; border: 3px solid var(--inchiostro); background: #f7d9a8 50% 14%/150% auto no-repeat; display: grid; place-items: center; font-style: normal; font-size: 34px; }
+  .facce span.si i { border-width: 6px; }
+  .facce i.piu { background: var(--carta); }
+  .basso .t2 { flex: 1; height: 56px; border: 4px solid var(--inchiostro); border-radius: 12px; box-shadow: 0 6px 0 var(--inchiostro); background: var(--carta); display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 700; text-align: center; line-height: 1.1; padding: 0 8px; }
+</style></head><body>
+<div class="tel">
+  <div class="su"><span class="logo"><svg><use href="#logo"/></svg></span><div><b>Tennis Simulator</b><span><svg><use href="#ok"/></svg>collegato al televisore</span></div><div class="filo"><i></i><i></i><i></i></div></div>
+  <div class="corpo">
+    <div class="chi"><div class="vig"></div><div><h1>Ciao Luca</h1><p>giochi con Leo</p></div></div>
+    <div class="pronto"><b>Sono pronto</b><span>si va in campo, prova compresa</span></div>
+    <div class="scelte"><p class="t">Le scelte di ieri, toccale per cambiarle</p>
+      <a><span>Contro</span><b>Ada · Sfida</b><svg><use href="#freccia"/></svg></a>
+      <a><span>Dove</span><b>Giardino</b><svg><use href="#freccia"/></svg></a>
+      <a><span>Quanto</span><b>1 set</b><svg><use href="#freccia"/></svg></a>
+    </div>
+    <div class="famiglia"><p class="t">Chi gioca adesso? Passa il telefono</p>
+      <div class="facce"><span class="si"><i style="background-image:url(img/r-leo.png)"></i>Luca</span><span><i style="background-image:url(img/r-nina.png)"></i>Sara</span><span><i style="background-image:url(img/r-bruno.png)"></i>Papà</span><span><i class="piu">+</i>Nuovo</span></div></div>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

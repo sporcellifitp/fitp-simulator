@@ -1,0 +1,5 @@
+d1	3bb08655-ac0d-4954-8f7b-c5a5d8122739	tavola dei 4 personaggi Figurine (bambina, ragazzo, adulta, adulto)
+d1	015b4248-32b3-4371-ba18-ae27ab7d47b2	pubblico Figurine: dieci spettatori a cartoncino in tribuna
+d1	fd1a4987-3479-421a-bfb6-3574edf9d6f3	giro del personaggio adulta: davanti, tre quarti, fianco, dietro
+d1	6fb86262-a025-46d4-87cd-08035eabc9b2	scena di gioco Figurine in terza persona con punteggio di carta e adesivo PRESTO
+d1	a76d54a2-52db-4811-a710-2216bb6bd1a8	foglio delle espressioni della bambina Figurine (sei espressioni)

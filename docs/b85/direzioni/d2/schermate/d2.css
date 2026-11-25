@@ -1,0 +1,116 @@
+/* B85 · direzione d2 «In onda» (Telecronaca a fumetti) · sistema grafico delle schermate di prova.
+   Regole: misure in cqh/cqw dentro @container natpf (niente vw/vh/@media), pannelli opachi (niente backdrop-filter),
+   due famiglie (Bangers per l'emozione, Barlow per leggere), un colore per un compito. */
+@font-face { font-family: 'Bangers'; src: url(../fonts/bangers-latin-400-normal.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: block; }
+
+:root {
+  /* un colore, un compito */
+  --inchiostro: #24160F;   /* linee, testo su carta, cornici delle vignette, labbro dei tasti */
+  --carta: #FFF4E0;        /* pannelli, didascalie, tabellone */
+  --carta-2: #F3E2C2;      /* la seconda carta: righe alterne, vignette in attesa */
+  --nota: #6B5A4E;         /* solo le note (6:1 sulla carta) */
+  --azzurro: #1A5BCF;      /* L'AZIONE: un tasto pieno per vista */
+  --oro: #FFC531;          /* LA FESTA: punto vinto, vittoria, record */
+  --rosso: #C2311E;        /* L'ESITO NEGATIVO: fuori, rete, errore vero */
+  --verde-it: #009246; --bianco-it: #FFFFFF; --rosso-it: #CE2B37;   /* tricolore: solo il filo */
+  --turchese: #0E94A8;     /* il campo (scena): mai nell'interfaccia */
+  --terracotta: #B4553C;   /* il fuori campo (scena) */
+  --bordo: .62cqh;         /* spessore dell'inchiostro */
+  --labbro: .95cqh;        /* il tasto sembra un tasto */
+  --r-tasto: 1.3cqh;       /* raggi: 0 (vignette e pannelli), r-tasto, tondo (pallini) */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: 'Barlow', sans-serif; font-weight: 600; color: var(--inchiostro); }
+.natpf { position: fixed; inset: 0; container-type: size; container-name: natpf; overflow: hidden; background: #3a2a20 center/cover no-repeat; }
+.tab-num, .num { font-variant-numeric: tabular-nums; }
+/* fuori dal contenitore: valgono anche nella pagina del telefono */
+.filo { display: flex; } .filo i { flex: 1; } .filo i:nth-child(1){ background: var(--verde-it); } .filo i:nth-child(2){ background: var(--bianco-it); } .filo i:nth-child(3){ background: var(--rosso-it); }
+.t-onoma { font-family: 'Bangers', sans-serif; font-weight: 400; letter-spacing: .02em; line-height: .9; paint-order: stroke fill; }
+
+@container natpf (min-width: 0px) {
+  /* ---------- la scena: lo sfondo è una schermata vera del gioco (scena 3D con la direzione d2 iniettata) ---------- */
+  .scena { position: absolute; inset: 0; background: center/cover no-repeat; }
+  /* retino: punti d'inchiostro a 45°, solo sulle vignette ferme (replay), mai sulla scena viva */
+  .retino::after { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Ccircle cx='2' cy='2' r='1.15' fill='%2324160F'/%3E%3Ccircle cx='6' cy='6' r='1.15' fill='%2324160F'/%3E%3C/svg%3E");
+    background-size: 1.1cqh 1.1cqh; }
+
+  /* ---------- tipografia: 6 taglie al massimo per schermata ---------- */
+  .t-nota { font-size: 2.8cqh; font-weight: 500; color: var(--nota); line-height: 1.25; }
+  .t-testo { font-size: 3.5cqh; font-weight: 600; line-height: 1.25; }
+  .t-forte { font-size: 4.4cqh; font-weight: 700; line-height: 1.12; }
+  .t-titolo { font-size: 7.2cqh; font-weight: 700; line-height: 1.02; letter-spacing: -.01em; }
+  .t-onoma { font-family: 'Bangers', sans-serif; font-weight: 400; letter-spacing: .02em; line-height: .9;
+    -webkit-text-stroke: var(--bordo) var(--inchiostro); paint-order: stroke fill; }
+
+  /* ---------- il marchio del canale: il telefono-racchetta è il logo ---------- */
+  .bug { position: absolute; display: flex; align-items: stretch; height: 7.4cqh; background: var(--inchiostro); color: var(--carta); }
+  .bug .logo { width: 7.4cqh; display: grid; place-items: center; background: var(--carta); border: var(--bordo) solid var(--inchiostro); }
+  .bug .logo svg { width: 70%; height: 70%; }
+  .bug .nome { display: flex; flex-direction: column; justify-content: center; padding: 0 2cqh 0 1.6cqh; position: relative; }
+  .bug .nome b { font-size: 3.1cqh; font-weight: 700; line-height: 1; }
+  .bug .nome span { font-size: 2.8cqh; font-weight: 500; line-height: 1.1; opacity: .92; }
+  .filo { display: flex; height: .55cqh; }
+  .filo i { flex: 1; } .filo i:nth-child(1){ background: var(--verde-it); } .filo i:nth-child(2){ background: var(--bianco-it); } .filo i:nth-child(3){ background: var(--rosso-it); }
+  .bug .filo { position: absolute; left: 0; right: 0; bottom: 0; }
+
+  /* ---------- tabellone della diretta (in alto a sinistra) ---------- */
+  .tab { position: absolute; left: 2.6cqh; top: 2.6cqh; background: var(--carta); border: var(--bordo) solid var(--inchiostro); min-width: 34cqh; }
+  .tab .riga { display: grid; grid-template-columns: 3.2cqh 1fr 4.6cqh 6.8cqh; align-items: center; height: 6.4cqh; }
+  .tab .riga + .riga { border-top: .35cqh solid var(--inchiostro); }
+  .tab .serve { width: 1.7cqh; height: 1.7cqh; border-radius: 50%; background: var(--oro); border: .3cqh solid var(--inchiostro); justify-self: center; }
+  .tab .chi { font-size: 3.9cqh; font-weight: 700; padding-left: .4cqh; white-space: nowrap; }
+  .tab .gm { font-size: 3.9cqh; font-weight: 700; text-align: center; color: var(--nota); font-variant-numeric: tabular-nums; }
+  .tab .pt { height: 100%; display: grid; place-items: center; background: var(--inchiostro); color: var(--carta); font-size: 4.4cqh; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tab .pt.cambia { background: var(--oro); color: var(--inchiostro); }
+  .tab .filo { height: .5cqh; }
+  .tab .sotto { font-size: 2.8cqh; font-weight: 600; padding: .5cqh 1.2cqh; background: var(--carta-2); border-top: .35cqh solid var(--inchiostro); }
+
+  /* ---------- la vignetta (replay, scelte, campo base) ---------- */
+  .vig { position: relative; border: var(--bordo) solid var(--inchiostro); background: var(--carta) center/cover no-repeat; overflow: hidden; }
+  .vig .didascalia { position: absolute; left: -0.1cqh; top: -0.1cqh; background: var(--carta); border: 0 solid var(--inchiostro);
+    border-right-width: var(--bordo); border-bottom-width: var(--bordo); padding: .9cqh 1.6cqh; font-size: 3.1cqh; font-weight: 700; max-width: 92%; }
+  .vig .didascalia.n { min-width: 4.6cqh; text-align: center; font-family: 'Bangers'; font-weight: 400; font-size: 3.8cqh; }
+
+  /* didascalia grande: il PERCHÉ del punto, la voce del telecronista scritta in italiano */
+  .perche { background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 1.8cqh 2.6cqh 2cqh; }
+  .perche .t-forte + .t-testo { margin-top: .9cqh; }
+  .perche .voce { display: flex; gap: 1.1cqh; align-items: center; margin-top: 1.4cqh; }
+  .ico { width: 3.2cqh; height: 3.2cqh; flex: none; }
+
+  /* ---------- tasti: un sistema, una forma, il labbro ---------- */
+  .tasto { display: inline-flex; align-items: center; justify-content: center; gap: 1.4cqh; height: 8.6cqh; padding: 0 3.2cqh;
+    border: var(--bordo) solid var(--inchiostro); border-radius: var(--r-tasto); box-shadow: 0 var(--labbro) 0 var(--inchiostro);
+    font-size: 4.2cqh; font-weight: 700; white-space: nowrap; background: var(--carta); color: var(--inchiostro); }
+  .tasto.pieno { background: var(--azzurro); color: var(--carta); }
+  .tasto.testo { border-color: transparent; box-shadow: none; background: none; text-decoration: underline; text-decoration-thickness: .35cqh; text-underline-offset: .7cqh; padding: 0 1.2cqh; }
+  .tasto .ico { width: 4cqh; height: 4cqh; }
+  .fuoco { outline: .6cqh solid var(--inchiostro); outline-offset: .9cqh; }
+  /* «dal telefono»: dove si preme davvero */
+  .daltel { display: inline-flex; align-items: center; gap: 1.1cqh; font-size: 3.1cqh; font-weight: 600; }
+  .daltel .ico { width: 3.6cqh; height: 3.6cqh; }
+
+  /* ---------- onomatopee e numeri da festa ---------- */
+  .onoma { position: absolute; transform: rotate(-6deg); }
+  .onoma.festa { color: var(--oro); } .onoma.male { color: var(--rosso); } .onoma.azione { color: var(--carta); }
+
+  /* ---------- sottopancia (chi è in campo) ---------- */
+  .sottopancia { position: absolute; display: flex; align-items: stretch; }
+  .sottopancia .nome { background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 1cqh 2.4cqh; }
+  .sottopancia .det { background: var(--inchiostro); color: var(--carta); padding: 1cqh 2.4cqh; display: flex; align-items: center; }
+
+  /* ---------- QR: sempre su fondo bianco ---------- */
+  .qr { background: #fff; border: var(--bordo) solid var(--inchiostro); padding: 1.4cqh; }
+  .qr canvas, .qr img { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+
+  /* ---------- etichetta «SCELTO» e pallini ---------- */
+  .timbro { position: absolute; right: 1.2cqh; top: 1.2cqh; background: var(--azzurro); color: var(--carta); border: .4cqh solid var(--inchiostro);
+    font-size: 2.8cqh; font-weight: 700; padding: .3cqh 1.1cqh; transform: rotate(3deg); }
+  .pallini { display: flex; gap: 1.2cqh; }
+  .pallini i { width: 3.4cqh; height: 3.4cqh; border-radius: 50%; border: .45cqh solid var(--inchiostro); background: var(--carta); }
+  .pallini i.si { background: var(--oro); } .pallini i.no { background: var(--carta-2); }
+}

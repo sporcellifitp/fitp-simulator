@@ -475,19 +475,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       29 problemi verificati (5 tolti dalla verifica), percorsi misurati nel gioco vero, tre direzioni strutturali
       (A campo base, B il telefono conduce, C gioca subito); tutto in `docs/b85/` (indice `docs/b85/LEGGIMI.md`). Pagina
       della diagnosi mostrata all'utente; consiglio A con parti di B e la memoria di C. Nessuna modifica al gioco.
-- [~] **B85.2** risposte dell'utente del 25/11 (tutte le consigliate: casa ed eventi decisi dal pacchetto; a casa niente
-      regole dello stand; conduce il telefono; scelte prima del campo, in una pagina). In corso: progetto
-      (`docs/b85/progetto.md` sul ramo locale `b85-prototipo`, worktree `.claude/worktrees/b85-prototipo`) e prototipo
-      a blocchi nel generico dietro voci del pacchetto dell'edizione, ogni blocco con revisore; poi prove complete,
-      critica e controlli TasteSkill, storyboard per l'utente. Non si unisce a `natpf-simulator` prima del sì
-      dell'utente. Richiesta in più dell'utente (25/11): il look è ancora troppo vicino al gioco di riferimento; deve
-      essere cartoon, con personaggi che non gli assomiglino in nessun modo; piacciono Arcade pop e Azzurro, ma serve
-      qualcosa di dirompente che ripensi le interfacce per l'evento in fiera e per il gioco a casa. In corso il lavoro
-      `wf_2518355f-53a` (progetto della struttura in `docs/b85/progetto.md` del ramo `b85-prototipo`; tre direzioni
-      grafiche con personaggi nuovi e giuria in `scratchpad/b85/direzioni/`). Poi l'utente sceglie la direzione, poi si
-      costruisce a blocchi. Immagini di prova con Higgsfield (scelta dell'utente del 25/11): tutte nel progetto
-      Higgsfield «B85 direzioni grafiche (da cancellare)» (`c1acfe1d-c011-4aff-b3ad-caca97b2cbb0`), scaricate subito; a
-      fine lavoro si cancella il progetto e si dà all'utente l'elenco degli id (`scratchpad/b85/direzioni/*/higgsfield-jobs.txt`,
-      più l'immagine di prova `0e952857…`) da togliere a mano dallo storico, perché lo strumento non cancella le singole
-      generazioni. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
+- [~] **B85.2** INTERROTTO su richiesta dell'utente (25/11 sera). **Ripartire da `docs/b85/RIPRESA.md`.** Fatti: progetto
+      della struttura in bozza (`docs/b85/progetto-bozza.md`, non ancora criticato), brief e direzioni grafiche d1
+      «Figurine» e d2 «Telecronaca a fumetti» complete, d3 «Pittogrammi» a metà (`docs/b85/direzioni/`). Mancano: fine
+      di d3, critica e revisione del progetto, giuria, rifinitura, pagina di confronto e scelta dell'utente, costruzione.
+      Higgsfield: progetto cancellato; 16 id da togliere a mano dallo storico elencati in `RIPRESA.md` §6. Il ramo locale
+      `b85-prototipo` era vuoto e resta solo nel contenitore di questa sessione. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
 

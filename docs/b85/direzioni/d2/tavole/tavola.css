@@ -1,0 +1,41 @@
+@font-face { font-family: 'Bangers'; src: url(../fonts/bangers-latin-400-normal.woff2) format('woff2'); }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+:root { --ink: #24160F; --carta: #FFF4E0; --carta2: #F3E2C2; --nota: #6B5A4E; --azzurro: #1A5BCF; --oro: #FFC531; --rosso: #C2311E; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; background: var(--carta2); color: var(--ink); font-family: 'Barlow', sans-serif; font-weight: 600; font-size: 22px; line-height: 1.3; }
+.testa { background: var(--ink); color: var(--carta); padding: 30px 48px 34px; position: relative; display: flex; align-items: flex-end; gap: 32px; }
+.testa h1 { font-family: 'Bangers'; font-weight: 400; font-size: 92px; line-height: .9; letter-spacing: .02em; color: var(--oro); -webkit-text-stroke: 0; }
+.testa p { font-size: 26px; font-weight: 600; max-width: 900px; }
+.testa .sx { display: flex; flex-direction: column; gap: 8px; }
+.testa .k { font-size: 22px; font-weight: 500; opacity: .9; }
+.filo { position: absolute; left: 0; right: 0; bottom: 0; height: 8px; display: flex; } .filo i { flex: 1; } .filo i:nth-child(1){ background: #009246; } .filo i:nth-child(2){ background: #fff; } .filo i:nth-child(3){ background: #CE2B37; }
+.sez { padding: 30px 48px 0; }
+.sez > h2 { font-family: 'Bangers'; font-weight: 400; font-size: 46px; letter-spacing: .03em; margin-bottom: 14px; line-height: 1; }
+.sez > h2 small { font-family: 'Barlow'; font-weight: 600; font-size: 22px; letter-spacing: 0; margin-left: 14px; color: var(--nota); }
+.riquadro { background: var(--carta); border: 5px solid var(--ink); padding: 20px 24px; }
+.griglia { display: grid; gap: 18px; }
+figure { background: var(--carta); border: 5px solid var(--ink); }
+figure img { display: block; width: 100%; height: auto; }
+figcaption { border-top: 4px solid var(--ink); padding: 8px 14px 10px; font-size: 20px; font-weight: 600; line-height: 1.25; }
+figcaption b { font-weight: 700; }
+.manifesto ol { list-style: none; counter-reset: m; display: grid; gap: 10px; }
+.manifesto li { counter-increment: m; display: grid; grid-template-columns: 44px 1fr; gap: 10px; font-size: 23px; }
+.manifesto li::before { content: counter(m); font-family: 'Bangers'; font-size: 34px; line-height: 1; color: var(--ink); background: var(--oro); border: 3px solid var(--ink); width: 40px; height: 40px; display: grid; place-items: center; }
+.palette { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.sw { display: grid; grid-template-columns: 74px 1fr; gap: 12px; align-items: center; font-size: 19px; line-height: 1.2; }
+.sw i { height: 58px; border: 4px solid var(--ink); }
+.sw b { font-size: 21px; display: block; }
+.tipi .b { font-family: 'Bangers'; font-size: 84px; line-height: .9; color: var(--rosso); -webkit-text-stroke: 4px var(--ink); paint-order: stroke fill; transform: rotate(-4deg); display: inline-block; }
+.tipi .b2 { font-family: 'Bangers'; font-size: 60px; line-height: .9; color: var(--oro); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; display: inline-block; }
+.tasto { display: inline-flex; align-items: center; height: 62px; padding: 0 24px; border: 4px solid var(--ink); border-radius: 9px; box-shadow: 0 7px 0 var(--ink); font-weight: 700; font-size: 26px; background: var(--carta); }
+.tasto.pieno { background: var(--azzurro); color: var(--carta); }
+table { border-collapse: collapse; width: 100%; background: var(--carta); border: 5px solid var(--ink); font-size: 19px; line-height: 1.28; }
+th, td { border: 2px solid var(--ink); padding: 8px 10px; text-align: left; vertical-align: top; }
+th { background: var(--ink); color: var(--carta); font-weight: 700; font-size: 20px; }
+td b { font-weight: 700; }
+.basso { padding: 30px 48px 40px; }
+.nota { color: var(--nota); font-weight: 500; font-size: 19px; }
+.tag { display: inline-block; font-weight: 700; font-size: 17px; border: 3px solid var(--ink); padding: 0 7px; margin-right: 6px; }
+.tag.casa { background: var(--oro); } .tag.evento { background: var(--ink); color: var(--carta); }

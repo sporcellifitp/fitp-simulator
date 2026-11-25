@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Partita · il perché del punto</title>
+<link rel="stylesheet" href="figurine.css"><link rel="stylesheet" href="hud.css">
+<style>
+  .punto { left: 51cqw; top: 30cqh; width: 60cqh; }
+  .punto .perche { font-size: 10cqh; }
+  .punto .coda { left: -2.3cqh; top: 6cqh; transform: rotate(45deg); }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" id="scena" src="../sfondi/partita-1280x720.png" alt="">
+  <div class="tabellone">
+    <div class="fila"><span class="mini"><img src="ritratto-ada.png" alt=""></span><span class="chi">ADA</span><span class="tessera giochi">1</span><span class="tessera">30</span><span class="vuoto"></span></div>
+    <div class="fila"><span class="mini"><img src="ritratto-bruno.png" alt=""></span><span class="chi">BRUNO</span><span class="tessera giochi">0</span><span class="tessera cambia">15</span><span class="servizio" title="al servizio"></span></div>
+  </div>
+  <span class="tasto piccolo pausa"><svg class="ico"><use href="icone.svg#pausa"/></svg>Pausa</span>
+  <div class="punto">
+    <i class="coda"></i>
+    <div class="chi">Punto di Bruno</div>
+    <div class="perche">PRESTO!</div>
+    <div class="tempo"><span class="t-nota forte">tu</span><span class="barra"><i class="giusto"></i><i class="segno" style="left:28%"></i></span><span class="t-nota forte">giusto</span></div>
+    <div class="t-testo">Hai colpito prima che la palla arrivasse. Aspetta il cerchio verde.</div>
+  </div>
+</div>
+<script>const q = new URLSearchParams(location.search); if (q.get('sfondo')) document.getElementById('scena').src = q.get('sfondo');</script>
+</body></html>

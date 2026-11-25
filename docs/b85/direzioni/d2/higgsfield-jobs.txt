@@ -1,0 +1,5 @@
+d2	f21306ee-afb1-474c-9978-ce7b7a210084	personaggi davanti: bambina, ragazzo, adulta, adulto (Telecronaca a fumetti)
+d2	5cc99294-e8a0-4852-a302-ed505af42a95	pubblico: tribuna di sagome di cartone a fumetto (Telecronaca a fumetti)
+d2	b10b3363-35d6-4e98-a6b5-0c15024ea23c	giro in 3D a gradini: davanti, tre quarti, dietro dei quattro personaggi
+d2	5ae88f9b-64c8-430d-ab68-18eccc7cc589	espressioni ed esultanze a passo 2 dei quattro personaggi
+d2	1d4c0f61-ffc6-4dde-aaa3-1c578cdd5e67	scena di gioco: campo turchese, fuori campo terracotta, pubblico di cartone

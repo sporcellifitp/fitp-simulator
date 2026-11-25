@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Figurine · tavola riassuntiva</title>
+<style>
+  @font-face { font-family: 'Bowlby One'; src: url(bowlby-one-latin-400.woff2) format('woff2'); }
+  @font-face { font-family: 'Barlow'; src: url(barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Barlow'; src: url(barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+  * { box-sizing: border-box; }
+  body { margin: 0; width: 1920px; background: #FFF4DE; color: #23123F; font: 500 20px/1.32 'Barlow'; }
+  body::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(35,18,63,.06) 28%, transparent 31%); background-size: 12px 12px; z-index: -1; }
+  .testa { background: #4A2368; color: #FFF4DE; padding: 40px 56px 44px; display: grid; grid-template-columns: 760px 1fr; gap: 48px; border-bottom: 6px solid #23123F; position: relative; }
+  .testa h1 { margin: 0; font: 400 120px/.9 'Bowlby One'; color: #C8F23A; text-shadow: 8px 8px 0 #D8106F; -webkit-text-stroke: 4px #23123F; paint-order: stroke fill; transform: rotate(-2deg); }
+  .testa .sotto { font: 700 26px/1.25 'Barlow'; margin-top: 18px; }
+  .tri { display: inline-block; width: 90px; height: 22px; background: linear-gradient(90deg,#009246 0 33.3%,#fff 33.3% 66.6%,#CE2B37 66.6%); border: 3px solid #23123F; transform: rotate(4deg); margin-left: 10px; vertical-align: middle; }
+  .manifesto { font: 500 23px/1.4 'Barlow'; margin: 0; padding: 0; list-style: none; }
+  .manifesto li { padding-left: 34px; position: relative; margin-bottom: 6px; }
+  .manifesto li::before { content: ''; position: absolute; left: 0; top: 9px; width: 16px; height: 16px; border-radius: 50%; background: #C8F23A; border: 3px solid #23123F; }
+  .pal { display: grid; grid-template-columns: repeat(8, 1fr); gap: 12px; margin-top: 22px; }
+  .pal div { color: #23123F; border: 3px solid #23123F; border-radius: 10px; height: 116px; padding: 8px 10px; font: 700 16px/1.2 'Barlow'; display: flex; flex-direction: column; justify-content: flex-end; box-shadow: 4px 4px 0 #23123F; }
+  .pal b { font: 400 18px/1 'Bowlby One'; display: block; margin-bottom: 2px; }
+  .font { display: flex; gap: 28px; margin-top: 18px; align-items: baseline; }
+  .font span:first-child { font: 400 44px/1 'Bowlby One'; color: #FFF4DE; }
+  .sez { padding: 34px 56px 0; }
+  .sez h2 { font: 400 40px/1 'Bowlby One'; margin: 0 0 6px; display: flex; align-items: center; gap: 16px; }
+  .sez h2 .eti { font: 700 20px/1 'Barlow'; padding: 6px 12px; border: 3px solid #23123F; border-radius: 8px; background: #00A3C4; }
+  .sez .intro { font-size: 22px; margin-bottom: 18px; max-width: 1700px; }
+  .g { display: grid; gap: 22px; align-items: start; }
+  figure { margin: 0; }
+  figure img { display: block; width: 100%; border: 4px solid #23123F; border-radius: 10px; box-shadow: 6px 6px 0 #23123F; background: #fff; }
+  figcaption { font: 500 18px/1.3 'Barlow'; margin-top: 10px; }
+  figcaption b { font-weight: 700; }
+  .nota { color: #5E4F72; }
+  .box { border: 4px solid #23123F; border-radius: 12px; background: #fff; padding: 16px 20px; box-shadow: 6px 6px 0 #23123F; }
+  .box h3 { margin: 0 0 8px; font: 400 24px/1.1 'Bowlby One'; }
+  .box ul { margin: 0; padding-left: 22px; } .box li { margin-bottom: 4px; }
+  .piede { padding: 34px 56px 50px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+</style></head><body>
+<header class="testa">
+  <div>
+    <h1>FIGURINE</h1>
+    <div class="sotto">Direzione 1 · B85 · Tennis Simulator<span class="tri"></span><br>Il campo è un album: ogni giocatore è una figurina.</div>
+    <div class="font"><span>Bowlby One</span><span style="font:700 22px/1.3 'Barlow'">titoli, nomi, numeri · OFL, 21,5 KB, locale<br><span style="font-weight:500">Barlow per leggere (già nel gioco)</span></span></div>
+  </div>
+  <div>
+    <ul class="manifesto">
+      <li>Tutto è carta stampata: figurine, adesivi, nastro, retino a due colori. Niente vetro, niente pillole.</li>
+      <li>Ogni giocatore è una figurina: entra in campo staccandosi dall'album e la partita finita diventa una figurina nuova.</li>
+      <li>L'interfaccia si attacca alla scena vicino a ciò di cui parla: il perché del punto sta accanto alla palla.</li>
+      <li>Un colore per un compito: magenta l'azione, ciano lo scelto, lime la festa, inchiostro il testo. Il fuoco è la linea «ritaglia qui».</li>
+      <li>Il telefono è la racchetta e la tua figurina vive lì. A casa conduce il telefono; all'evento lo schermo è per chi guarda.</li>
+      <li>Personaggi nuovi da capo a piedi: 4,5 teste, testa a uovo, occhi con la sclera, contorno d'inchiostro, ombra a due toni.</li>
+    </ul>
+    <div class="pal">
+      <div style="background:#FFF4DE"><b>Carta</b>superfici</div>
+      <div style="background:#23123F;color:#FFF4DE"><b>Inchiostro</b>#23123F · testo 15,6:1</div>
+      <div style="background:#D8106F;color:#FFFAF0"><b>Magenta</b>#D8106F · azione 4,8:1</div>
+      <div style="background:#00A3C4"><b>Ciano</b>scelto 5,7:1</div>
+      <div style="background:#C8F23A"><b>Lime</b>festa 13,2:1</div>
+      <div style="background:#4A2368;color:#FFF4DE"><b>Viola</b>tabellone 11,1:1</div>
+      <div style="background:#C54C2A;color:#FFF4DE"><b>Terracotta</b>fuori campo</div>
+      <div style="background:#0090A7;color:#FFF4DE"><b>Turchese</b>campo (resta, 23/11)</div>
+    </div>
+  </div>
+</header>
+
+<section class="sez">
+  <h2>Casa <span class="eti">conduce il telefono</span></h2>
+  <div class="intro">Campo base una volta sola, poi in campo: la prima volta tutorial e prova, poi partita di fila. Chi torna trova la sua figurina e il suo telefono e riparte con un tasto. Sullo schermo e sul telefono c'è lo stesso tasto: «Sono pronto».</div>
+  <div class="g" style="grid-template-columns: 1fr 1fr 1fr">
+    <figure><img src="../schermate/campo-base-prima-1280x720.png" alt=""><figcaption><b>Campo base, prima volta.</b> Chi gioca, contro chi, che palla; a destra il telefono con il codice su fondo bianco e la tua figurina dentro.</figcaption></figure>
+    <figure><img src="../schermate/campo-base-torna-1280x720.png" alt=""><figcaption><b>Chi torna.</b> «Continua come Ada»: ultime scelte segnate, telefono già collegato, niente prova. In famiglia si passa il telefono e si tocca la propria figurina.</figcaption></figure>
+    <figure><img src="../schermate/prova-1280x720.png" alt=""><figcaption><b>In campo, la prova.</b> Tre passi come biglietti in alto; il consiglio è un adesivo vicino al personaggio, con tre palline da riempire.</figcaption></figure>
+    <figure><img src="../schermate/partita-1280x720.png" alt=""><figcaption><b>Il perché del punto.</b> Chi ha vinto il punto e perché, grande e vicino alla palla, con la barra del tempo «tu / giusto». Tabellone di carta con le facce.</figcaption></figure>
+    <figure><img src="../schermate/fine-casa-1280x720.png" alt=""><figcaption><b>Fine partita.</b> «VINCE ADA!» in doppia stampa; la partita diventa la figurina n. 7; il consiglio vero; «Rivincita» anche dal telefono, battuta sorteggiata.</figcaption></figure>
+    <div class="g" style="grid-template-columns: 1fr 1fr; gap: 16px">
+      <figure><img src="../schermate/telefono-pronto-390x844.png" alt=""><figcaption><b>Telefono, 390 × 844.</b> La tua figurina in mano, «Sono pronto».</figcaption></figure>
+      <figure><img src="../schermate/telefono-partita-390x844.png" alt=""><figcaption><b>In partita.</b> Punteggio, il perché, «Pausa».</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="sez">
+  <h2>Evento <span class="eti">conduce l'operatore</span></h2>
+  <div class="intro">Lo schermo grande è per chi guarda: chi entra in campo, chi viene dopo, il colpo più forte di oggi. Nessuna impostazione sul ledwall. L'operatore ha la sua pagina; il bambino sceglie il colore della sua figurina e la ritrova nella fila.</div>
+  <div class="g" style="grid-template-columns: 1.2fr 1fr">
+    <figure><img src="../schermate/ledwall-entrata-1920x1080.png" alt=""><figcaption><b>Ledwall 1920 × 1080: entra in campo.</b> Ogni partita è una persona nuova, presentata come una figurina rara (la voce, in inglese, legge il nome). In basso la fila di figurine, in lime il record di oggi.</figcaption></figure>
+    <div class="g" style="gap: 22px">
+      <figure><img src="../schermate/operatore-1280x720.png" alt=""><figcaption><b>Pagina dell'operatore.</b> In campo, la fila (con l'azione unica «Chiama Sofia»), aggiungi alla fila; anteprima di ciò che va sul ledwall; codice del telefono dello stand su fondo bianco.</figcaption></figure>
+      <div class="g" style="grid-template-columns: 1fr 1fr; gap: 16px">
+        <figure><img src="../schermate/partita-1024x600.png" alt=""><figcaption><b>1024 × 600.</b> Stesse proporzioni: si legge tutto.</figcaption></figure>
+        <figure><img src="../sfondi/quarto.png" alt=""><figcaption><b>A un quarto (4 m).</b> Resta: nomi, punti, «PRESTO!».</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sez">
+  <h2>Personaggi e pubblico <span class="eti">T1 T3 T5 T7 e anche T2 T4 T6 T8 T9</span></h2>
+  <div class="intro">A sinistra il bersaglio disegnato (immagini generate, solo riferimento di stile); a destra il prototipo vero in three.js, nel gioco vero. Testa a uovo più stretta delle spalle, occhi con sclera e palpebra, capelli a blocchi, scarpe grandi, contorno d'inchiostro, ombra a due toni con retino. Il pubblico è fatto di cartoncini.</div>
+  <div class="g" style="grid-template-columns: 1fr 1fr">
+    <figure><img src="../img/hf-01-personaggi.jpg" alt=""><figcaption><b>Bersaglio di stile</b> (bambina, ragazzo, adulta, adulto). Immagine generata: non si usa nel gioco.</figcaption></figure>
+    <figure><img src="../proto/p-tutti.png" alt=""><figcaption><b>Prototipo three.js</b> degli stessi quattro: 29 pezzi + 18 contorni ciascuno, nessuna texture.</figcaption></figure>
+    <figure><img src="../img/hf-02-pubblico.jpg" alt=""><figcaption><b>Pubblico, bersaglio:</b> figurine di cartone in tribuna, sagome tutte diverse.</figcaption></figure>
+    <div class="g" style="gap:16px">
+      <figure><img src="../sfondi/pubblico-in-scena.png" alt="" style="height:240px;object-fit:cover"><figcaption><b>Pubblico nel gioco:</b> 645 cartoncini in una sola chiamata, 2 triangoli l'uno.</figcaption></figure>
+      <figure><img src="../sfondi/sagoma-personaggi-crop.png" alt="" style="height:200px;object-fit:contain"><figcaption><b>Prova della sagoma:</b> a sinistra oggi, a destra le figurine.</figcaption></figure>
+    </div>
+  </div>
+  <div class="g" style="grid-template-columns: 1fr 1fr 1fr; margin-top: 22px">
+    <figure><img src="../img/hf-03-giro-adulta.jpg" alt=""><figcaption><b>Giro del personaggio</b> (bersaglio): davanti, tre quarti, fianco, dietro, con il numero sulla schiena.</figcaption></figure>
+    <figure><img src="../img/hf-05-espressioni.jpg" alt=""><figcaption><b>Espressioni</b> (bersaglio): palpebra e sopracciglia cambiano forma; servono per rifare le 7 espressioni del viso.</figcaption></figure>
+    <figure><img src="../img/hf-04-scena.jpg" alt=""><figcaption><b>Atmosfera</b> (bersaglio): fuori campo terracotta, muri chiari, pubblico di cartone, punteggio su tessere di carta.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sez">
+  <h2>Prima e dopo, stessa inquadratura</h2>
+  <div class="g" style="grid-template-columns: 1fr 1fr">
+    <figure><img src="../sfondi/oggi-partita.png" alt=""><figcaption><b>Oggi.</b> Bambolotti con la testa a sfera, tribuna di avatar, campo dentro un mare di blu.</figcaption></figure>
+    <figure><img src="../sfondi/partita-1280x720.png" alt=""><figcaption><b>Figurine.</b> Scena vera del gioco con tre costanti nuove, il pubblico a cartoncino e i personaggi del prototipo. 145 → 137 chiamate, 217 → 119 mila triangoli (SwiftShader).</figcaption></figure>
+  </div>
+</section>
+
+<footer class="piede">
+  <div class="box"><h3>Costo</h3><ul>
+    <li><b>Basso:</b> colori della scena, pubblico a cartoncino (file nuovo solo per il generico), materiale a due toni, occhi, vestiti, carattere (21,5 KB).</li>
+    <li><b>Medio:</b> forma del corpo e braccia più lunghe (riprovare IK, racchetta, colpi), 7 espressioni sulla testa nuova, ritratti, entrate a passo 2.</li>
+    <li><b>Non serve:</b> modelli scolpiti, ossa, passate a schermo intero.</li></ul></div>
+  <div class="box"><h3>Prove TasteSkill</h3><ul>
+    <li><b>Copri il marchio:</b> restano la figurina e il telefono con la figurina dentro: nessun altro gioco sportivo ha questo.</li>
+    <li><b>Volto:</b> il telefono-racchetta è nella prima schermata (campo base, a destra) e sul telefono vive il personaggio.</li>
+    <li><b>4 m:</b> a un quarto restano nomi, punti e il perché del punto. Due giri di critica, poi un terzo sui ritocchi.</li></ul></div>
+  <div class="box"><h3>Non provato</h3><ul>
+    <li>Nessun telefono Android: contorno e retino vanno misurati lì.</li>
+    <li>Schermate statiche: il movimento (si stacca, si gira, si attacca) è solo descritto.</li>
+    <li>Le immagini generate sono un riferimento, non asset del gioco. Il prototipo non è nel codice del gioco.</li></ul></div>
+</footer>
+</body></html>

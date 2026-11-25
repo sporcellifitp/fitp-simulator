@@ -1,0 +1,95 @@
+/* B85 · direzione «Figurine» · sistema dell'interfaccia (prototipo statico, non è codice del gioco)
+   Misure legate allo schermo con cqh/cqw dentro il contenitore «natpf» (niente vw/vh/@media).
+   Caratteri locali: Bowlby One (OFL, 21,5 KB, titoli, nomi, numeri) e Barlow (già nel gioco, testo). */
+@font-face { font-family: 'Bowlby One'; src: url(bowlby-one-latin-400.woff2) format('woff2'); font-weight: 400; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(barlow-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: block; }
+
+:root {
+  /* un colore per un compito */
+  --carta: #FFF4DE;      /* superfici: la carta dell'album */
+  --carta-2: #F1E2C2;    /* carta in ombra, righe alterne */
+  --bianco: #FFFAF0;     /* bordo «da adesivo» delle figurine */
+  --ink: #23123F;        /* inchiostro: testo, contorni, labbro dei tasti (15,6:1 su carta) */
+  --nota: #5E4F72;       /* testo secondario (6,8:1 su carta) */
+  --magenta: #D8106F;    /* L'AZIONE, una per vista (bianco sopra: 4,8:1) */
+  --ciano: #00A3C4;      /* SCELTO e passo corrente (inchiostro sopra: 5,7:1) */
+  --lime: #C8F23A;       /* LA FESTA: punti vinti, record, figurina nuova (inchiostro sopra: 13,2:1) */
+  --viola: #4A2368;      /* superficie scura: tabellone, fascia del ledwall (carta sopra: 11,1:1; lime sopra: 9,4:1) */
+  --palla: #E9F23B;      /* solo la palla (oggetto del gioco) */
+  --verde: #009246; --rosso: #CE2B37;  /* il tricolore: solo il filo del nastro */
+  --r-card: 1.4cqh; --r-tasto: 1cqh; --r-tessera: .7cqh;   /* tre raggi */
+  --bordo: .35cqh;       /* linea d'inchiostro */
+  --labbro: .9cqh;       /* ombra piena sotto i tasti e i fogli */
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #23123F; }
+.natpf { position: fixed; inset: 0; container: natpf / size; overflow: hidden; font-family: 'Barlow', sans-serif; font-weight: 500; color: var(--ink); }
+.scena { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+/* taglie (5): nota 2.8 · testo 3.4 · sottotitolo 4.4 · titolo 7 · numero 12 (festa 18) */
+.t-nota { font-size: 2.8cqh; line-height: 1.25; }
+.t-testo { font-size: 3.4cqh; line-height: 1.25; }
+.t-sotto { font-family: 'Bowlby One'; font-size: 4.4cqh; line-height: 1.05; letter-spacing: .02em; }
+.t-titolo { font-family: 'Bowlby One'; font-size: 7cqh; line-height: .98; letter-spacing: .01em; margin: 0; }
+.t-numero { font-family: 'Bowlby One'; font-size: 12cqh; line-height: .9; font-variant-numeric: tabular-nums; }
+.forte { font-weight: 700; }
+.nota { color: var(--nota); }
+
+/* il foglio dell'album: carta opaca, linea d'inchiostro, ombra piena stampata (niente vetro, niente sfocatura) */
+.foglio { position: absolute; background: var(--carta); border: var(--bordo) solid var(--ink); border-radius: var(--r-card);
+  box-shadow: var(--labbro) var(--labbro) 0 0 var(--ink); }
+.foglio.bianco { background: #FFFFFF; }
+
+/* nastro adesivo e firma tricolore */
+.nastro { position: absolute; width: 11cqh; height: 3.4cqh; background: #F7E7B4; border: .2cqh solid rgba(35,18,63,.25); transform: rotate(-8deg); }
+.tricolore { position: absolute; width: 9cqh; height: 2.6cqh; transform: rotate(6deg);
+  background: linear-gradient(90deg, var(--verde) 0 33.3%, #FFFFFF 33.3% 66.6%, var(--rosso) 66.6%); border: .2cqh solid var(--ink); }
+
+/* retino a punti (stampa a due colori) */
+.retino { background-image: radial-gradient(rgba(35,18,63,.22) 28%, transparent 31%); background-size: 1.1cqh 1.1cqh; }
+
+/* la figurina: bordo bianco da adesivo, contorno d'inchiostro, numero in alto, nome sotto */
+.figurina { position: relative; width: var(--w, 16cqh); aspect-ratio: 3 / 4; border-radius: var(--r-card); background: var(--fondo, var(--carta-2));
+  border: .7cqh solid var(--bianco); box-shadow: 0 0 0 var(--bordo) var(--ink), .7cqh .8cqh 0 var(--bordo) var(--ink); overflow: hidden; flex: none; }
+.figurina::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,250,240,.28) 26%, transparent 30%); background-size: 1.2cqh 1.2cqh; }
+.figurina img { position: absolute; left: 50%; bottom: 14%; height: 96%; transform: translateX(-50%); }
+.figurina.busto img { height: auto; width: 104%; bottom: 16%; left: 50%; }
+.figurina .num { position: absolute; top: .6cqh; left: .6cqh; min-width: 4.4cqh; height: 4.4cqh; padding: 0 .6cqh; border-radius: 2.2cqh; background: var(--bianco); border: .25cqh solid var(--ink);
+  font: 400 2.6cqh/3.9cqh 'Bowlby One'; text-align: center; z-index: 2; }
+.figurina .nome { position: absolute; left: 0; right: 0; bottom: 0; height: 17%; background: var(--carta); border-top: var(--bordo) solid var(--ink);
+  font: 400 3cqh/1 'Bowlby One'; color: var(--ink); display: flex; align-items: center; justify-content: center; letter-spacing: .03em; z-index: 2; }
+.figurina.scelta { --fondo: var(--ciano); }
+.figurina.scelta .nome { background: var(--ciano); }
+.figurina .tu { position: absolute; top: .6cqh; right: .6cqh; height: 4.4cqh; padding: 0 1.2cqh; border-radius: 2.2cqh; background: var(--ink); color: var(--bianco); font: 400 2.6cqh/4.4cqh 'Bowlby One'; z-index: 2; }
+.figurina.fuoco { outline: .5cqh dashed var(--ink); outline-offset: 1.4cqh; }   /* il fuoco è la linea «ritaglia qui» */
+
+/* tasti: un oggetto vero, con il labbro d'inchiostro sotto */
+.tasto { display: inline-flex; align-items: center; justify-content: center; gap: 1.4cqh; height: 9cqh; padding: 0 3.6cqh; border-radius: var(--r-tasto);
+  border: var(--bordo) solid var(--ink); background: var(--carta); color: var(--ink); box-shadow: 0 var(--labbro) 0 0 var(--ink);
+  font: 400 3.8cqh/1 'Bowlby One'; letter-spacing: .02em; white-space: nowrap; }
+.tasto.azione { background: var(--magenta); color: var(--bianco); }
+.tasto.piccolo { height: 6.4cqh; padding: 0 2.4cqh; font: 700 3cqh/1 'Barlow'; box-shadow: 0 .6cqh 0 0 var(--ink); }
+.tasto svg { width: 4cqh; height: 4cqh; flex: none; }
+.tasto.premuto { transform: translateY(var(--labbro)); box-shadow: none; }
+
+/* scelte a bollino */
+.bollini { display: flex; gap: 1.4cqh; }
+.bollino { height: 7cqh; padding: 0 2.6cqh; display: inline-flex; align-items: center; gap: 1cqh; border-radius: var(--r-tasto); border: var(--bordo) solid var(--ink);
+  background: var(--bianco); font: 700 3.2cqh/1 'Barlow'; box-shadow: 0 .55cqh 0 0 var(--ink); }
+.bollino.scelto { background: var(--ciano); }
+.bollino svg { width: 3cqh; height: 3cqh; }
+.fuoco { outline: .45cqh dashed var(--ink); outline-offset: .7cqh; }
+
+/* adesivo della festa e adesivo del punto */
+.festa { background: var(--lime); color: var(--ink); }
+.doppia { color: var(--lime); text-shadow: .45cqh .45cqh 0 var(--magenta); -webkit-text-stroke: .25cqh var(--ink); paint-order: stroke fill; }
+
+/* icone a tratto (un solo set) */
+.ico { width: 3.4cqh; height: 3.4cqh; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* movimento (descritto, nelle schermate è fermo): si stacca, si gira, si attacca a passo 2 (12 fotogrammi al secondo) */
+@keyframes attacca { 0% { transform: translateY(-1.2cqh) rotate(-6deg) scale(1.06); box-shadow: 1.6cqh 2cqh 0 0 rgba(35,18,63,.35); } 50% { transform: rotate(-2deg) scale(1.02); } 100% { transform: rotate(-1deg); } }
+.entra { animation: attacca .25s steps(3, end) both; }
+@container natpf (max-height: 640px) { .riduci { display: none; } }

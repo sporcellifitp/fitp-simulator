@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Stand · pannello dell'operatore</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .natpf { background: var(--carta-2); }
+  .natpf::before { content: ''; position: absolute; inset: 0; background-image: radial-gradient(rgba(35,18,63,.07) 28%, transparent 31%); background-size: 1.4cqh 1.4cqh; }
+  header { position: absolute; left: 2.4cqw; right: 2.4cqw; top: 2.4cqh; height: 7cqh; display: flex; align-items: center; gap: 2cqh; }
+  header b { font: 400 4.4cqh/1 'Bowlby One'; }
+  header .nota { margin-left: auto; display: flex; align-items: center; gap: .8cqh; }
+  .col { top: 12cqh; bottom: 3.4cqh; padding: 2.4cqh 2.4cqh; display: flex; flex-direction: column; gap: 1.6cqh; box-shadow: .6cqh .6cqh 0 0 var(--ink); }
+  .col h2 { margin: 0; font: 400 3.8cqh/1 'Bowlby One'; }
+  .campo { left: 2.4cqw; width: 28cqw; }
+  .lista { left: 32.4cqw; width: 36cqw; }
+  .nuovo { left: 70.4cqw; width: 27.2cqw; }
+  .adesso { display: flex; gap: 2cqh; align-items: center; }
+  .punti { font: 400 7cqh/1 'Bowlby One'; font-variant-numeric: tabular-nums; }
+  .riga { display: flex; align-items: center; gap: 1.4cqh; padding: 1cqh 1.2cqh; border: .3cqh solid var(--ink); border-radius: var(--r-tessera); background: var(--bianco); }
+  .riga .mini { width: 7cqh; height: 7cqh; border-radius: var(--r-tessera); border: .3cqh solid var(--ink); background: var(--carta-2); overflow: hidden; position: relative; flex: none; }
+  .riga .mini img { position: absolute; left: 50%; top: -2%; width: 150%; transform: translateX(-50%); }
+  .riga .chi { flex: 1; }
+  .riga .chi b { display: block; font: 700 3.4cqh/1.1 'Barlow'; }
+  .riga .sposta { display: flex; gap: .6cqh; }
+  .riga .sposta span { width: 6cqh; height: 6cqh; border: .3cqh solid var(--ink); border-radius: var(--r-tessera); display: grid; place-items: center; background: var(--carta); }
+  .riga.prossima { background: var(--ciano); }
+  .campo-testo { display: grid; gap: .6cqh; }
+  label { font: 700 3cqh/1 'Barlow'; display: block; margin-bottom: .8cqh; }
+  .campo-nome { height: 7cqh; border: .35cqh solid var(--ink); border-radius: var(--r-tessera); background: #fff; font: 600 3.4cqh/6.3cqh 'Barlow'; padding: 0 1.6cqh; }
+  .colori { display: flex; gap: 1cqh; }
+  .colori i { width: 6.4cqh; height: 6.4cqh; border-radius: 50%; border: .35cqh solid var(--ink); }
+  .colori i.scelto { box-shadow: 0 0 0 .5cqh var(--carta), 0 0 0 .9cqh var(--ink); }
+  .stand { margin-top: auto; display: flex; gap: 1.6cqh; align-items: center; padding: 1.2cqh; background: #fff; border: .3cqh solid var(--ink); border-radius: var(--r-tessera); }
+  .stand img { width: 14cqh; height: 14cqh; display: block; }
+  .bollino { height: 6.4cqh; font-size: 3cqh; }
+  .vista { margin-top: auto; }
+  .anteprima { position: relative; border: .3cqh solid var(--ink); border-radius: var(--r-tessera); overflow: hidden; aspect-ratio: 16/9; }
+  .anteprima img { width: 100%; display: block; }
+</style></head>
+<body><div class="natpf">
+  <header><b>Pannello dello stand</b><span class="t-testo">· questa pagina non va sul ledwall</span>
+    <span class="nota t-nota forte"><svg class="ico"><use href="icone.svg#tel"/></svg>Telefono dello stand collegato · batteria 64 %</span></header>
+
+  <section class="foglio col campo">
+    <h2>In campo</h2>
+    <div class="adesso">
+      <div class="figurina busto scelta" style="--w:15cqh"><img src="ritratto-marta.png" alt=""><span class="nome">MARTA</span></div>
+      <div><div class="t-nota nota forte">contro il computer · palla media</div><div class="punti">15-30</div><div class="t-testo">primo game</div></div>
+    </div>
+    <div style="display:flex;gap:1.4cqh;flex-wrap:wrap">
+      <span class="tasto piccolo"><svg class="ico"><use href="icone.svg#pausa"/></svg>Pausa</span>
+      <span class="tasto piccolo"><svg class="ico"><use href="icone.svg#x"/></svg>Chiudi partita</span>
+    </div>
+    <div class="vista">
+      <label>Sul ledwall adesso</label>
+      <div class="anteprima"><img src="../schermate/ledwall-entrata-1920x1080.png" alt=""></div>
+    </div>
+  </section>
+
+  <section class="foglio col lista">
+    <h2>La fila · 4 persone</h2>
+    <div class="riga prossima"><span class="mini"><img src="ritratto-sofia.png" alt=""></span><span class="chi"><b>Sofia</b><span class="t-nota">palla lenta · prossima</span></span><span class="sposta"><span><svg class="ico"><use href="icone.svg#su"/></svg></span><span><svg class="ico"><use href="icone.svg#giu"/></svg></span><span><svg class="ico"><use href="icone.svg#x"/></svg></span></span></div>
+    <div class="riga"><span class="mini"><img src="ritratto-pietro.png" alt=""></span><span class="chi"><b>Pietro</b><span class="t-nota nota">palla veloce</span></span><span class="sposta"><span><svg class="ico"><use href="icone.svg#su"/></svg></span><span><svg class="ico"><use href="icone.svg#giu"/></svg></span><span><svg class="ico"><use href="icone.svg#x"/></svg></span></span></div>
+    <div class="riga"><span class="mini"><img src="ritratto-giulia.png" alt=""></span><span class="chi"><b>Giulia</b><span class="t-nota nota">palla media</span></span><span class="sposta"><span><svg class="ico"><use href="icone.svg#su"/></svg></span><span><svg class="ico"><use href="icone.svg#giu"/></svg></span><span><svg class="ico"><use href="icone.svg#x"/></svg></span></span></div>
+    <div class="riga"><span class="mini"><img src="ritratto-luca.png" alt=""></span><span class="chi"><b>Luca</b><span class="t-nota nota">palla media</span></span><span class="sposta"><span><svg class="ico"><use href="icone.svg#su"/></svg></span><span><svg class="ico"><use href="icone.svg#giu"/></svg></span><span><svg class="ico"><use href="icone.svg#x"/></svg></span></span></div>
+    <span class="tasto azione" style="margin-top:auto;height:9.5cqh;font-size:4cqh"><svg class="ico"><use href="icone.svg#gioca"/></svg>Chiama Sofia</span>
+  </section>
+
+  <section class="foglio col nuovo">
+    <h2>Aggiungi alla fila</h2>
+    <div><label>Nome</label><div class="campo-nome">Tommaso</div></div>
+    <div><label>Palla</label><div class="bollini"><span class="bollino">Lenta</span><span class="bollino scelto">Media</span><span class="bollino">Veloce</span></div></div>
+    <div><label>Colore della maglia (lo sceglie chi gioca)</label><div class="colori"><i style="background:#D8106F"></i><i class="scelto" style="background:#00A3C4"></i><i style="background:#C8F23A"></i><i style="background:#FF8A1F"></i><i style="background:#5B2A86"></i></div></div>
+    <span class="tasto piccolo"><svg class="ico"><use href="icone.svg#piu"/></svg>Aggiungi Tommaso</span>
+    <div class="stand"><img src="qr.svg" alt="Codice del telefono dello stand"><span class="t-nota">Se il telefono dello stand si scollega, inquadra di nuovo questo codice.</span></div>
+  </section>
+</div></body></html>

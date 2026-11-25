@@ -1,0 +1,70 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Evento · regia dell'operatore</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+.natpf { background: var(--carta-2) !important; }
+@container natpf (min-width: 0px) {
+  .testa { position: absolute; left: 0; right: 0; top: 0; height: 9.4cqh; background: var(--inchiostro); color: var(--carta); display: flex; align-items: center; gap: 2cqh; padding: 0 3cqh; }
+  .testa .logo { width: 6.4cqh; height: 6.4cqh; background: var(--carta); display: grid; place-items: center; }
+  .testa .logo svg { width: 80%; height: 80%; }
+  .testa h1 { font-size: 4.4cqh; font-weight: 700; }
+  .testa .stato { margin-left: auto; display: flex; align-items: center; gap: 1cqh; font-size: 3.1cqh; }
+  .testa .stato .ico { width: 3.6cqh; height: 3.6cqh; }
+  .testa .filo { position: absolute; left: 0; right: 0; bottom: 0; }
+  .griglia { position: absolute; left: 3cqh; right: 3cqh; top: 12.4cqh; bottom: 3cqh; display: grid; grid-template-columns: 52cqh 1fr 50cqh; gap: 2.4cqh; }
+  .col { background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 2.2cqh; display: flex; flex-direction: column; gap: 1.6cqh; }
+  .col h2 { font-size: 4.4cqh; font-weight: 700; }
+  .anteprima { aspect-ratio: 16/9; border: var(--bordo) solid var(--inchiostro); background: url(../sfondi/1920-partita.jpg) center/cover; position: relative; }
+  .anteprima span { position: absolute; left: 0; top: 0; background: var(--inchiostro); color: var(--carta); font-size: 2.8cqh; font-weight: 700; padding: .3cqh 1cqh; }
+  .riga2 { display: flex; gap: 1.6cqh; margin-top: auto; }
+  .riga2 .tasto { flex: 1; font-size: 3.6cqh; height: 7.4cqh; padding: 0 1.6cqh; }
+  .coda { list-style: none; display: grid; gap: 0; }
+  .coda li { display: grid; grid-template-columns: 5cqh 1fr auto; align-items: center; gap: 1.4cqh; padding: 1.2cqh 0; border-bottom: .35cqh solid var(--inchiostro); }
+  .coda li .n { font-family: 'Bangers'; font-size: 4.4cqh; }
+  .coda li.dopo { background: #FFE7A3; margin: 0 -2.2cqh; padding-left: 2.2cqh; padding-right: 2.2cqh; }
+  .coda .liv { font-size: 3.1cqh; font-weight: 700; border: .4cqh solid var(--inchiostro); padding: .3cqh 1.1cqh; }
+  .aggiungi { display: flex; align-items: center; gap: 1cqh; font-size: 3.5cqh; font-weight: 700; text-decoration: underline; text-decoration-thickness: .3cqh; text-underline-offset: .6cqh; }
+  .aggiungi .ico { width: 3.6cqh; height: 3.6cqh; }
+  .scelta { display: grid; gap: .8cqh; }
+  .segmenti { display: grid; grid-template-columns: repeat(3, 1fr); border: .5cqh solid var(--inchiostro); }
+  .segmenti span { text-align: center; font-size: 3.4cqh; font-weight: 700; padding: 1.2cqh 0; }
+  .segmenti span + span { border-left: .5cqh solid var(--inchiostro); }
+  .segmenti span.si { background: var(--inchiostro); color: var(--carta); }
+  .col .pieno { margin-top: auto; height: 11cqh; font-size: 4.2cqh; white-space: normal; text-align: center; line-height: 1.05; width: 100%; padding: 0 1.6cqh; }
+  .cast { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1cqh; }
+  .cast span { aspect-ratio: 1; border: .45cqh solid var(--inchiostro); background: #f7d9a8 50% 12%/150% auto no-repeat; position: relative; }
+  .cast span.si { border-width: .9cqh; }
+  .cast span.si::after { content: ''; position: absolute; inset: auto 0 0 0; height: 1.4cqh; background: var(--inchiostro); }
+}
+</style></head><body>
+<div class="natpf">
+  <header class="testa"><span class="logo"><svg><use href="#logo"/></svg></span><h1>Regia dello stand</h1><span class="t-nota" style="color:var(--carta)">questa pagina non va sul ledwall</span>
+    <span class="stato"><svg class="ico"><use href="#tel"/></svg>Racchetta dello stand collegata · <svg class="ico"><use href="#batteria"/></svg>78 %</span><div class="filo"><i></i><i></i><i></i></div></header>
+  <div class="griglia">
+    <section class="col">
+      <h2>In onda</h2>
+      <div class="anteprima"><span>ledwall</span></div>
+      <p class="t-forte">Nina contro Ada</p>
+      <p class="t-testo">2–1 nel set · 3 game · livello Facile</p>
+      <div class="riga2"><span class="tasto"><svg class="ico"><use href="#pausa"/></svg>Pausa</span><span class="tasto">Chiudi</span></div>
+    </section>
+    <section class="col">
+      <h2>Chi gioca dopo</h2>
+      <ol class="coda">
+        <li class="dopo"><span class="n">1</span><span><b class="t-forte">Tommaso</b><br><span class="t-nota">11 anni · personaggio Leo</span></span><span class="liv">Medio</span></li>
+        <li><span class="n">2</span><span><b class="t-forte">Marta</b><br><span class="t-nota">adulta · personaggio Ada</span></span><span class="liv">Sfida</span></li>
+        <li><span class="n">3</span><span><b class="t-forte">Gianni</b><br><span class="t-nota">9 anni · personaggio Bruno</span></span><span class="liv">Facile</span></li>
+        <li><span class="n">4</span><span><b class="t-forte">Sara</b><br><span class="t-nota">7 anni · personaggio Nina</span></span><span class="liv">Facile</span></li>
+      </ol>
+      <span class="aggiungi"><svg class="ico"><use href="#piu"/></svg>Aggiungi una persona</span>
+    </section>
+    <section class="col">
+      <h2>Tommaso</h2>
+      <div class="scelta"><p class="t-testo">Personaggio</p><div class="cast"><span class="si" style="background-image:url(img/r-leo.png)"></span><span style="background-image:url(img/r-ada.png)"></span><span style="background-image:url(img/r-nina.png)"></span><span style="background-image:url(img/r-bruno.png)"></span></div></div>
+      <div class="scelta"><p class="t-testo">Livello</p><div class="segmenti"><span>Facile</span><span class="si">Medio</span><span>Sfida</span></div></div>
+      <div class="scelta"><p class="t-testo">Prova prima di giocare</p><div class="segmenti" style="grid-template-columns:1fr 1fr"><span class="si">Sì, 3 colpi</span><span>No</span></div></div>
+      <span class="tasto pieno fuoco">Manda in campo Tommaso</span>
+    </section>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

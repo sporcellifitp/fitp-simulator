@@ -1,0 +1,38 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>In campo · prova</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .riscaldo { position: absolute; left: 3.2cqh; top: 3.2cqh; background: var(--carta); border: var(--bordo) solid var(--inchiostro); width: 58cqh; }
+  .riscaldo .testa { background: var(--inchiostro); color: var(--carta); padding: 1cqh 2cqh; display: flex; justify-content: space-between; align-items: center; }
+  .riscaldo .testa b { font-family: 'Bangers'; font-weight: 400; font-size: 4.4cqh; letter-spacing: .03em; }
+  .riscaldo .corpo { padding: 1.8cqh 2cqh 2cqh; display: grid; gap: 1.4cqh; }
+  .riscaldo .pallini i { width: 5cqh; height: 5cqh; display: grid; place-items: center; }
+  .riscaldo .pallini i svg { width: 3.4cqh; height: 3.4cqh; }
+  .come { position: absolute; right: 3.2cqh; bottom: 3.2cqh; width: 44cqh; height: 50cqh; background: #f7d9a8 url(../proto/p-dietro-ragazzo.png) 50% 30%/125% auto no-repeat; }
+  .come .sotto { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: var(--bordo) solid var(--inchiostro); padding: 1.2cqh 1.8cqh; }
+  .come svg.arco { position: absolute; left: 6%; top: 18%; width: 88%; height: 50%; }
+  .onoma.toc { left: 51%; top: 44cqh; font-size: 12cqh; }
+  .bravo { position: absolute; left: 22%; top: 63cqh; background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 1cqh 2cqh; }
+  .daltel.giu { position: absolute; left: 3.2cqh; bottom: 3.2cqh; background: var(--carta); border: var(--bordo) solid var(--inchiostro); padding: 1cqh 1.8cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../sfondi/1280-partita.jpg)"></div>
+  <section class="riscaldo">
+    <div class="testa"><b>Riscaldamento</b><span class="t-testo">1 di 3</span></div>
+    <div class="corpo">
+      <p class="t-forte">Tre colpi buoni e si parte</p>
+      <div class="pallini"><i class="si"><svg><use href="#ok"/></svg></i><i></i><i></i></div>
+      <p class="t-testo">Colpisci quando la palla scende, dopo il rimbalzo.</p>
+    </div>
+  </section>
+  <span class="onoma azione t-onoma toc">TOC!</span>
+  <p class="bravo t-forte">In tempo · 64 km/h</p>
+  <div class="vig come">
+    <span class="didascalia">Il dritto</span>
+    <svg class="arco" viewBox="0 0 100 60"><path d="M88 46 C70 58 30 58 14 22" fill="none" stroke="#24160F" stroke-width="5" stroke-linecap="round"/><path d="M88 46 C70 58 30 58 14 22" fill="none" stroke="#FFC531" stroke-width="2.6" stroke-linecap="round"/><path d="M8 30 L13 18 L24 25" fill="none" stroke="#24160F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <p class="sotto t-testo">Il telefono va da dietro in avanti, come una racchetta.</p>
+  </div>
+  <p class="daltel giu"><svg class="ico"><use href="#tel"/></svg>Pausa: dal telefono o con Esc</p>
+</div>
+<script src="pagina.js"></script>
+</body></html>

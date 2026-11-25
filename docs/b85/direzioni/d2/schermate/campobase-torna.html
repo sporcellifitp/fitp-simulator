@@ -1,0 +1,49 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Campo base · chi torna</title>
+<link rel="stylesheet" href="d2.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .foglio { position: absolute; left: 3.2cqh; top: 13.4cqh; bottom: 3.2cqh; width: min(104cqh, 60cqw); background: var(--carta); border: var(--bordo) solid var(--inchiostro);
+    display: grid; grid-template-rows: auto 1fr auto; }
+  .saluto { padding: 3cqh 3.4cqh 2.4cqh; border-bottom: var(--bordo) solid var(--inchiostro); }
+  .saluto .t-titolo { margin-bottom: 1.2cqh; }
+  .riga-ok { display: flex; align-items: center; gap: 1.2cqh; margin-top: .8cqh; }
+  .riga-ok .ico { width: 3.6cqh; height: 3.6cqh; color: var(--carta); background: var(--inchiostro); border-radius: 50%; padding: .5cqh; }
+  .striscia { display: grid; grid-template-columns: 1.05fr 1fr .95fr; gap: 1.6cqh; padding: 2.2cqh 3.4cqh; background: var(--carta-2); border-bottom: var(--bordo) solid var(--inchiostro); }
+  .striscia .vig { height: 100%; min-height: 22cqh; }
+  .striscia .sotto { position: absolute; left: 0; right: 0; bottom: 0; background: var(--carta); border-top: var(--bordo) solid var(--inchiostro); padding: .8cqh 1.4cqh; }
+  .v-ada { background: #f7d9a8 url(img/r-ada.png) 78% 6%/78% auto no-repeat; }
+  .v-campo { background-image: url(img/campo.jpg); }
+  .v-durata { display: grid; place-items: center; background: var(--carta); }
+  .v-durata .t-onoma { font-size: 9.4cqh; color: var(--oro); margin-top: 2.4cqh; }
+  .azioni { display: flex; align-items: center; gap: 2.4cqh; padding: 2.4cqh 3.4cqh 2.6cqh; flex-wrap: wrap; }
+  .azioni .daltel { flex-basis: 100%; margin-top: 1cqh; }
+  .bug { left: 3.2cqh; top: 3.2cqh; }
+  .sottopancia { right: 4cqh; bottom: 6cqh; }
+  .sottopancia .nome { font-size: 4.4cqh; font-weight: 700; }
+  .sottopancia .det { font-size: 3.1cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../sfondi/1280-ritratto.jpg)" id="sc"></div>
+  <div class="bug"><div class="logo"><svg><use href="#logo"/></svg></div><div class="nome"><b>Tennis Simulator</b><span>il campo di casa</span><div class="filo"><i></i><i></i><i></i></div></div></div>
+  <section class="foglio">
+    <div class="saluto">
+      <h1 class="t-titolo">Bentornato, Luca!</h1>
+      <p class="t-testo">Ieri hai perso 4–6 contro Ada. Si rigioca come allora?</p>
+      <p class="t-testo riga-ok"><svg class="ico"><use href="#ok"/></svg>Il tuo telefono è già collegato</p>
+    </div>
+    <div class="striscia">
+      <div class="vig v-ada"><span class="didascalia">Contro</span><div class="sotto t-forte">Ada · Sfida</div></div>
+      <div class="vig v-campo"><span class="didascalia">Dove</span><div class="sotto t-forte">Giardino</div></div>
+      <div class="vig v-durata"><span class="didascalia">Quanto</span><span class="t-onoma">1 set</span><div class="sotto t-testo">battuta a sorte</div></div>
+    </div>
+    <div class="azioni">
+      <span class="tasto pieno fuoco">Continua come Luca <svg class="ico"><use href="#freccia"/></svg></span>
+      <span class="tasto">Un'altra persona</span>
+      <span class="daltel"><svg class="ico"><use href="#tel"/></svg>Oppure premi «Sono pronto» sul telefono</span>
+    </div>
+  </section>
+  <div class="sottopancia"><div class="nome">Leo</div><div class="det">il personaggio di Luca</div></div>
+</div>
+<script src="pagina.js"></script>
+<script>const q = new URLSearchParams(location.search).get('sfondo'); if (q) document.getElementById('sc').style.backgroundImage = `url(../sfondi/${q})`;</script>
+</body></html>

@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Figurine · prototipo del personaggio</title>
+<style>html,body{margin:0;background:#fff4de;overflow:hidden}canvas{display:block}#info{position:fixed;left:8px;bottom:6px;font:12px monospace;color:#23123f}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script>
+</head><body><div id="info"></div>
+<script type="module">
+import * as THREE from 'three';
+import { creaFigurina, PALETTE, PELLI } from './figurina.js';
+const q = new URLSearchParams(location.search);
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, alpha: q.has('trasparente'), preserveDrawingBuffer: true });
+r.setSize(W, H); r.setPixelRatio(1); document.body.appendChild(r.domElement);
+if (q.has('trasparente')) { r.setClearColor(0x000000, 0); document.body.style.background = 'transparent'; document.documentElement.style.background = 'transparent'; }
+const scena = new THREE.Scene(); if (!q.has('trasparente')) scena.background = new THREE.Color(0xfff4de);
+const CAST = {
+  bambina: { pelle: PELLI.chiara, capelli: 0xe8641e, taglio: 'codini', maglia: PALETTE.magenta, fascia: PALETTE.lime, pantaloncini: PALETTE.viola, scarpe: PALETTE.ciano, suola: PALETTE.bianco, occhi: 0x2f9a4a, lentiggini: true, racchetta: PALETTE.magenta },
+  ragazzo: { pelle: PELLI.media, capelli: 0x4a2470, taglio: 'ciuffo', maglia: PALETTE.ciano, fascia: PALETTE.lime, pantaloncini: PALETTE.viola, scarpe: PALETTE.lime, suola: PALETTE.viola, occhi: 0x7a4a22, racchetta: PALETTE.ciano },
+  adulta: { pelle: PELLI.ambra, capelli: 0x2b1640, taglio: 'caschetto', maglia: PALETTE.mandarino, fascia: PALETTE.magenta, pantaloncini: PALETTE.viola, scarpe: PALETTE.magenta, suola: PALETTE.bianco, occhi: 0x5b2a86, racchetta: PALETTE.lime, numero: 7 },
+  adulto: { pelle: PELLI.chiara, capelli: 0x4a4048, taglio: 'spazzola', barba: true, maglia: PALETTE.viola, fascia: PALETTE.ciano, pantaloncini: PALETTE.ciano, scarpe: PALETTE.mandarino, suola: PALETTE.bianco, occhi: 0x2a7bb0, racchetta: PALETTE.mandarino },
+};
+const vista = q.get('vista') || 'tutti';
+if (q.get('opz')) { const [base, extra] = [q.get('chi').split(',')[0], JSON.parse(q.get('opz'))]; CAST[base] = { ...CAST[base], ...extra }; }
+const chi = (q.get('chi') || 'bambina,ragazzo,adulta,adulto').split(',');
+const ang = { fronte: 0, tre: -0.6, fianco: -Math.PI/2, dietro: Math.PI }[q.get('ang') || 'fronte'];
+const px = +(q.get('px') || 2.6);
+const figure = [];
+const sagoma = q.has('sagoma');
+if (vista === 'giro'){
+  // un personaggio in quattro viste
+  [0, -0.65, -Math.PI/2, Math.PI].forEach((a, i) => { const f = creaFigurina(THREE, { ...CAST[chi[0]], px, altezza: H, posa: q.get('posa') || 'pronto' }); f.rotation.y = a; f.position.x = (i - 1.5)*0.95; scena.add(f); figure.push(f); });
+} else {
+  chi.forEach((k, i) => { const f = creaFigurina(THREE, { ...CAST[k], px, altezza: H, posa: q.get('posa') || 'pronto' }); f.rotation.y = ang; f.position.x = (i - (chi.length - 1)/2)*0.9; if (k === 'bambina') f.scale.setScalar(0.78); if (k === 'ragazzo') f.scale.setScalar(0.93); scena.add(f); figure.push(f); });
+}
+if (sagoma){ scena.traverse(o => { if (o.isMesh) o.material = new THREE.MeshBasicMaterial({ color: 0x111111, side: o.material.side }); }); scena.background = new THREE.Color(0xffffff); }
+const box = new THREE.Box3().setFromObject(scena);
+const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+let cam;
+if (q.has('ritratto')){ cam = new THREE.PerspectiveCamera(18, W/H, 0.1, 100); const top = box.max.y, alto = s.y*0.5; const cy = top - alto*0.5; const d = (alto*1.05)/(2*Math.tan(9*Math.PI/180)); cam.position.set(c.x, cy + 0.02, d); cam.lookAt(c.x, cy, 0); }
+else if (q.has('orto') || sagoma){ const h = s.y*1.08, w = h*W/H; cam = new THREE.OrthographicCamera(-w/2, w/2, h/2, -h/2, 0.1, 50); cam.position.set(c.x, c.y, 10); }
+else { cam = new THREE.PerspectiveCamera(+(q.get('fov') || 24), W/H, 0.1, 100); const d = Math.max(s.y*1.12/(2*Math.tan(cam.fov*Math.PI/360)), s.x*1.08/(2*Math.tan(cam.fov*Math.PI/360))/(W/H)); cam.position.set(c.x, c.y + s.y*0.08, d + 0.4); cam.lookAt(c.x, c.y, 0); }
+if (cam.isOrthographicCamera && !q.has('ritratto')) cam.lookAt(c.x, c.y, 0);
+// ombra a terra stampata (un'ellisse piatta)
+if (!sagoma && !q.has('trasparente')) for (const f of figure){ const e = new THREE.Mesh(new THREE.CircleGeometry(0.26, 24), new THREE.MeshBasicMaterial({ color: 0xe9d6b4 })); e.rotation.x = -Math.PI/2; e.position.set(f.position.x, 0.001, 0.04); e.scale.set(1, 0.55, 1); scena.add(e); }
+r.render(scena, cam);
+const info = r.info.render;
+const stat = { chiamate: info.calls, triangoli: info.triangles, figure: figure.length, perFigura: figure.map(f => f.userData.figurina) };
+window.__stat = stat;
+if (!q.has('pulito')) document.getElementById('info').textContent = JSON.stringify(stat);
+window.__pronto = true;
+</script></body></html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>d3 · pittogramma vivo</title>
+<style>html,body{margin:0;background:#f4f1ea;overflow:hidden} canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { creaKit, creaPersonaggio, TIPI } from './pittogramma.js';
+const q = new URLSearchParams(location.search), vista = q.get('vista') || 'tutti';
+const W = innerWidth, H = innerHeight;
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(q.get('fondo') || '#f4f1ea');
+const K = creaKit(THREE, { px: +(q.get('px') || 2.2), larghezza: W, altezza: H });
+scene.add(new THREE.HemisphereLight(0xffffff, 0xbfb8a8, 1.6));
+const sole = new THREE.DirectionalLight(0xffffff, 2.2); sole.position.set(3, 6, 5); sole.castShadow = true;
+sole.shadow.mapSize.set(1024, 1024); sole.shadow.bias = -0.0015; sole.shadow.normalBias = 0.02; Object.assign(sole.shadow.camera, { left: -4, right: 4, top: 3, bottom: -1 }); scene.add(sole);
+const terra = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.ShadowMaterial({ opacity: .18 })); terra.rotation.x = -Math.PI/2; terra.receiveShadow = true; scene.add(terra);
+const cam = new THREE.PerspectiveCamera(+(q.get('fov') || 22), W/H, .1, 100);
+const nero = q.has('sagoma');
+const metti = (tipo, posa, x, ry = 0) => { const p = creaPersonaggio(K, tipo, posa); p.position.x = x; p.rotation.y = ry; scene.add(p); return p; };
+if (vista === 'tutti'){
+  const posa = q.get('posa') || 'pronto';
+  ['bambina', 'ragazzo', 'adulta', 'adulto'].forEach((t, i) => metti(t, posa, (i - 1.5)*0.95, -0.25 + i*0.0));
+  cam.position.set(0, 1.05, 7.4); cam.lookAt(0, .78, 0);
+} else if (vista === 'giro'){
+  const tipo = q.get('tipo') || 'adulta';
+  [0, -Math.PI/4, -Math.PI/2, Math.PI].forEach((ry, i) => metti(tipo, 'riposo', (i - 1.5)*0.9, ry));
+  cam.position.set(0, 1.0, 7.2); cam.lookAt(0, .8, 0);
+} else if (vista === 'uno'){
+  metti(q.get('tipo') || 'adulta', q.get('posa') || 'pronto', 0, +(q.get('ry') || -0.3));
+  cam.position.set(0, 1.1, 4.6); cam.lookAt(0, .85, 0);
+} else if (vista === 'testa'){
+  ['bambina', 'ragazzo', 'adulta', 'adulto'].forEach((t, i) => metti(t, 'riposo', (i - 1.5)*0.5, 0));
+  cam.fov = 12; cam.position.set(0, 1.42, 6.4); cam.lookAt(0, 1.38, 0);
+}
+cam.aspect = W/H; cam.updateProjectionMatrix();
+if (nero){
+  scene.background = new THREE.Color('#ffffff'); terra.visible = false;
+  const m = new THREE.MeshBasicMaterial({ color: 0x111111 });
+  scene.traverse(o => { if (o.isMesh && o !== terra){ o.material = m; } });
+}
+r.render(scene, cam);
+window.__stat = { chiamate: r.info.render.calls, triangoli: r.info.render.triangles, ...K.stat, personaggi: scene.children.filter(c => c.name === 'D3Personaggio').length };
+window.__pronto = true;
+</script></body></html>

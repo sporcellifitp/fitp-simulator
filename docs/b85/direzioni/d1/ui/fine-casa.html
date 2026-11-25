@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Fine partita · casa</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .vince { position: absolute; left: 4cqw; top: 4cqh; font: 400 12cqh/.9 'Bowlby One'; transform: rotate(-3deg); margin: 0; }
+  .carta { left: 4cqw; top: 20cqh; width: 54cqw; height: 47cqh; padding: 2.6cqh 3.2cqh; transform: rotate(-1deg); display: grid; grid-template-columns: 20cqh 1fr; gap: 1.4cqh 3cqh; }
+  .carta .nuova { position: absolute; right: -2.6cqh; top: -3cqh; padding: 1.2cqh 2.4cqh; border: var(--bordo) solid var(--ink); border-radius: var(--r-tasto); transform: rotate(6deg);
+    box-shadow: 0 0 0 .7cqh var(--bianco), .5cqh .7cqh 0 .7cqh var(--ink); font: 400 3.6cqh/1 'Bowlby One'; }
+  .carta .figurina { grid-row: span 3; align-self: start; }
+  .risultato { font: 400 12cqh/.9 'Bowlby One'; font-variant-numeric: tabular-nums; }
+  .righe { display: grid; gap: .9cqh; }
+  .righe div { display: grid; grid-template-columns: 23cqh 1fr; align-items: baseline; gap: 1.2cqh; border-bottom: .25cqh solid var(--carta-2); padding-bottom: .7cqh; }
+  .righe b { white-space: nowrap; font: 400 4.4cqh/1 'Bowlby One'; font-variant-numeric: tabular-nums; }
+  .consiglio { left: 4cqw; top: 72cqh; width: 54cqw; padding: 1.4cqh 2.6cqh; display: flex; gap: 1.6cqh; align-items: center; transform: rotate(.6deg); }
+  .consiglio b { font: 400 3.2cqh/1 'Bowlby One'; white-space: nowrap; }
+  .azioni { position: absolute; right: 4cqw; bottom: 6cqh; display: flex; gap: 2.4cqh; align-items: center; }
+  .azioni .tasto.azione { height: 10.5cqh; font-size: 4.6cqh; }
+  .sotto { position: absolute; right: 4cqw; bottom: 1.4cqh; padding: .6cqh 1.6cqh; background: var(--carta); border-radius: var(--r-tessera); }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" src="../sfondi/fine-1280x720.png" alt="">
+  <h1 class="vince doppia">VINCE ADA!</h1>
+  <section class="foglio carta">
+    <span class="nuova festa">Figurina nuova!</span>
+    <div class="figurina busto scelta" style="--w:20cqh"><span class="num">7</span><img src="ritratto-ada.png" alt=""><span class="nome">25 NOV</span></div>
+    <div><div class="t-nota nota forte">Ada contro Bruno</div><div class="risultato">6-4</div></div>
+    <div class="righe">
+      <div><b>96 km/h</b><span class="t-testo">il colpo più forte</span></div>
+      <div><b>14 colpi</b><span class="t-testo">lo scambio più lungo</span></div>
+      <div><b>31 / 48</b><span class="t-testo">colpi al momento giusto</span></div>
+    </div>
+  </section>
+  <section class="foglio consiglio"><b>La prossima volta</b><span class="t-testo">aspetta la palla: 12 colpi sono partiti presto.</span></section>
+  <div class="azioni">
+    <span class="tasto piccolo" style="height:8cqh;font-size:3.2cqh"><svg class="ico"><use href="icone.svg#casa"/></svg>Campo base</span>
+    <span class="tasto azione"><svg class="ico"><use href="icone.svg#rivincita"/></svg>Rivincita</span>
+  </div>
+  <span class="sotto t-nota forte">Rivincita anche dal telefono · la battuta si sorteggia</span>
+</div></body></html>

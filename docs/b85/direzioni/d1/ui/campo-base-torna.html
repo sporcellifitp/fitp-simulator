@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>Campo base · chi torna</title>
+<link rel="stylesheet" href="figurine.css">
+<style>
+  .grande { position: absolute; left: 5cqw; top: 9cqh; transform: rotate(-3deg); }
+  .grande .nome { font-size: 5cqh; }
+  .grande .num { font-size: 3.2cqh; min-width: 5.4cqh; height: 5.4cqh; line-height: 4.8cqh; }
+  .grande .tricolore { position: absolute; right: -2.4cqh; top: -2cqh; z-index: 3; }
+  .pagina { left: 41cqw; top: 8cqh; width: 55cqw; height: 64cqh; padding: 3.6cqh 3.8cqh; transform: rotate(.5deg); display: flex; flex-direction: column; }
+  .pagina .nastro { right: 6cqh; top: -2cqh; transform: rotate(7deg); }
+  .fatti { display: flex; gap: 2.4cqh; margin: 2.6cqh 0 0; }
+  .fatto { flex: 1; padding: 1.6cqh 2cqh; border: .3cqh solid var(--ink); border-radius: var(--r-tessera); background: var(--bianco); }
+  .fatto b { display: block; font: 400 6cqh/1 'Bowlby One'; font-variant-numeric: tabular-nums; }
+  .fatto b small { font-size: 3cqh; }
+  .ricordo { display: flex; align-items: center; gap: 1.4cqh; margin-top: 2.6cqh; flex-wrap: wrap; }
+  .ricordo .stato { display: inline-flex; align-items: center; gap: .8cqh; font: 700 3.2cqh/1 'Barlow'; }
+  .azioni { margin-top: auto; display: flex; align-items: center; gap: 2.4cqh; }
+  .azioni .tasto.azione { height: 10.5cqh; font-size: 4.6cqh; padding: 0 4cqh; }
+  .famiglia { left: 41cqw; top: 77cqh; width: 55cqw; height: 18cqh; padding: 1.6cqh 2.6cqh; display: flex; align-items: center; gap: 2.2cqh; background: var(--viola); color: var(--carta); transform: rotate(-.4deg); }
+  .famiglia .t-testo { width: 30cqh; font-weight: 700; line-height: 1.15; }
+  .famiglia .figurina { --w: 11cqh; border-width: .5cqh; }
+  .famiglia .figurina img { bottom: 24%; }
+  .famiglia .figurina .nome { font-size: 2.2cqh; height: 25%; }
+  .nuova { width: 11cqh; aspect-ratio: 3/4; border: .4cqh dashed var(--carta); border-radius: var(--r-card); display: grid; place-items: center; text-align: center; font: 700 2.8cqh/1.1 'Barlow'; color: var(--carta); }
+  .nuova svg { width: 4cqh; height: 4cqh; display: block; margin: 0 auto .4cqh; }
+</style></head>
+<body><div class="natpf">
+  <img class="scena" src="../sfondi/base-1280x720.png" alt="">
+
+  <div class="grande">
+    <div class="figurina busto scelta" style="--w:42cqh"><span class="num">1</span><img src="ritratto-ada.png" alt=""><span class="nome">ADA</span></div>
+    <i class="tricolore"></i>
+  </div>
+
+  <section class="foglio pagina">
+    <i class="nastro"></i>
+    <h1 class="t-titolo">Bentornata, Ada!</h1>
+    <div class="fatti">
+      <div class="fatto"><span class="t-nota nota">Ultima partita</span><b>6-4</b><span class="t-nota">vinta contro Bruno</span></div>
+      <div class="fatto"><span class="t-nota nota">Colpo più forte</span><b>92 <small>km/h</small></b><span class="t-nota">martedì</span></div>
+    </div>
+    <div class="ricordo">
+      <span class="stato"><svg class="ico"><use href="icone.svg#tel"/></svg>Il telefono di Ada è collegato</span>
+      <span class="bollino scelto" style="height:6cqh"><svg class="ico"><use href="icone.svg#ok"/></svg>Contro il computer · Palla media</span>
+    </div>
+    <div class="azioni">
+      <span class="tasto azione"><svg class="ico"><use href="icone.svg#gioca"/></svg>Continua come Ada</span>
+      <span class="tasto piccolo">Cambia</span>
+    </div>
+    <div class="t-nota nota" style="margin-top:2.2cqh">O premi «Sono pronto» sul telefono: niente prova, si gioca subito.</div>
+  </section>
+
+  <section class="foglio famiglia">
+    <span class="t-testo">Non sei Ada? Prendi il telefono e tocca la tua figurina</span>
+    <div class="figurina busto" style="--fondo:#F1E2C2"><img src="ritratto-leo.png" alt=""><span class="nome">LEO</span></div>
+    <div class="figurina busto" style="--fondo:#F1E2C2"><img src="ritratto-marta.png" alt=""><span class="nome">MARTA</span></div>
+    <div class="figurina busto" style="--fondo:#F1E2C2"><img src="ritratto-bruno.png" alt=""><span class="nome">BRUNO</span></div>
+    <div class="nuova"><span><svg class="ico"><use href="icone.svg#piu"/></svg>Nuova</span></div>
+  </section>
+</div></body></html>

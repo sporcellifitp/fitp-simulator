@@ -6,6 +6,9 @@ TasteSkill nel processo; un'evoluzione sostanziale, non un restyling. **Nessuna 
 
 | File | Cosa è |
 |---|---|
+| `RIPRESA.md` | **passaggio di consegne: da dove ripartire e come** (stato al 25/11 sera) |
+| `progetto-bozza.md` | progetto della nuova struttura «campo base» (casa ed evento, blocchi P1-P8): bozza non ancora criticata |
+| `direzioni/` | brief e tre direzioni grafiche dirompenti con personaggi nuovi (d1 Figurine, d2 Telecronaca a fumetti, d3 Pittogrammi a metà) |
 | `diagnosi-breve.md` | i 10 problemi più importanti, una pagina |
 | `diagnosi.md` | diagnosi unica: 29 problemi (D1-D29) con prove e cause, mappa di oggi, percorsi in numeri, principi, vincoli (decisioni dell'utente con la data), domande Q1-Q6, tre direzioni strutturali, problemi smentiti dalla verifica |
 | `analisi/flussi.md` | architettura delle informazioni e flussi, percorsi per otto tipi di giocatore |

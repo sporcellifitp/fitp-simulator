@@ -1,0 +1,5 @@
+d3	b7fb3cbc-69b0-4001-adb8-55ace4c4d9c3	tavola dei 4 personaggi Pittogrammi (bambina, ragazzo, adulta, adulto) davanti
+d3	4c8f5333-a05c-43e1-b091-5d46e2bd1a7e	pubblico Pittogrammi: dieci spettatori con i cartoncini a mosaico
+d3	96789b8a-f457-40b7-9e61-5e2f04bc9ef4	giro della adulta: davanti, tre quarti, fianco, dietro (3D a gradini)
+d3	66632b1e-4c14-4ab0-b093-cb0ccd205a90	scena di gioco: campo turchese, fuori campo sabbia, segnali nel campo, tabellone sul muro
+d3	c71645c0-cf7e-4174-a0c1-62f6a7bf2ea7	espressioni della bambina (viso geometrico, sei espressioni)
