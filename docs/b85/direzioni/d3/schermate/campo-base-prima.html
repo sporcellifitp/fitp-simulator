@@ -1,0 +1,35 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Campo base · prima volta (casa)</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .col { left: 0; top: 0; bottom: 0; width: 47cqw; padding: 4cqh 4cqh 3.4cqh; display: flex; flex-direction: column; gap: 2.6cqh; clip-path: none; }
+  .domanda { margin-top: .4cqh; }
+  .qrbox { display: flex; gap: 2.4cqh; align-items: center; }
+  .alt { display: flex; gap: 1.2cqh; }
+  .alt .tasto { min-height: 6.4cqh; font-size: 2.8cqh; padding: 0 2cqh; }
+  .fondo { margin-top: auto; display: flex; gap: 2cqh; align-items: center; }
+  .fondo .tasto.pieno { flex: 1; opacity: .55; }
+  .cartello-terra { left: 52cqw; top: 84cqh; padding: 1.2cqh 2.4cqh 1.2cqh 1.6cqh; display: flex; gap: 1.4cqh; align-items: center; }
+  .cartello-terra .segno { font-size: 6cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="left:47cqw;background-image:url(../img/sfondi-1280-ritratto.jpg);background-position:12% 50%"></div>
+  <div class="cartello col">
+    <div class="marchio" style="position:static"><svg class="ico"><use href="#logo"/></svg>Tennis Simulator</div>
+    <p class="t-titolo domanda">Prendi il telefono:<br>è la tua racchetta</p>
+    <div class="passo"><span class="num">1</span>
+      <div class="colonna">
+        <div class="qrbox"><span class="qr" data-url="https://tennis.example/r#prova"></span>
+          <div class="colonna"><p class="t-forte">Inquadra il QR con la fotocamera</p><p class="t-nota">Si apre la racchetta nel browser. Nessuna app da installare.</p>
+            <p class="stato attesa"><i></i>Aspetto il telefono…</p></div></div>
+        <div class="alt"><span class="tasto"><svg class="ico"><use href="#webcam"/></svg>Webcam</span><span class="tasto"><svg class="ico"><use href="#mouse"/></svg>Mouse</span></div>
+      </div></div>
+    <div class="passo"><span class="num">2</span>
+      <div class="colonna"><p class="t-forte">Chi sei in campo</p>
+        <div class="tessere"><span class="tessera scelta"><span class="segno s-tri" data-s="tri"></span>Sofia</span><span class="tessera"><span class="segno s-cer" data-s="cer"></span>Leo</span><span class="tessera"><span class="segno s-rom" data-s="rom"></span>Ada</span><span class="tessera"><span class="segno s-qua" data-s="qua"></span>Bruno</span></div></div></div>
+    <div class="fondo"><span class="tasto pieno"><svg class="ico"><use href="#tel"/></svg>Premi «Pronto» sul telefono</span></div>
+  </div>
+  <div class="cartello scuro cartello-terra"><span class="segno s-tri" data-s="tri"></span><span class="t-titolo">Tu</span></div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

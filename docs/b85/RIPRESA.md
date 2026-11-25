@@ -63,7 +63,7 @@ riferimento». In chat con l'utente vale lo stesso, per prudenza.
 | Brief della direzione grafica (tratti da evitare, cosa tenere di Arcade pop e Azzurro, tre angoli) | `docs/b85/direzioni/brief.md`, immagini in `brief-img/` | **fatto** |
 | Direzione 1 «Figurine» (carta stampata, album, figurine e adesivi) | `docs/b85/direzioni/d1/`: `tavola.jpg` (riassunto), `tavola-tecnica.jpg`, schermate HTML in `ui/`, prototipo three.js in `proto/`, immagini in `img/` | **fatta** (non giudicata) |
 | Direzione 2 «In onda · telecronaca a fumetti» (diretta TV disegnata, replay in vignette) | `docs/b85/direzioni/d2/`: `tavola.jpg`, schermate HTML in `schermate/` e `tavole/`, prototipo in `proto/`, immagini in `img/` | **fatta** (non giudicata) |
-| Direzione 3 «Pittogrammi» (segnali sportivi nel campo, personaggi geometrici) | `docs/b85/direzioni/d3/`: immagini dei personaggi, prototipo three.js (`proto/pittogramma.js`), sfondi del gioco | **a metà**: mancano le schermate dell'interfaccia e la tavola |
+| Direzione 3 «Pittogrammi» (segnali sportivi nel campo, personaggi geometrici) | `docs/b85/direzioni/d3/`: `tavola.jpg`, schermate HTML in `schermate/` (si aprono dal repository), prototipo three.js in `proto/`, immagini in `img/`, `foto.mjs`, `LEGGIMI.md` | **fatta** (non giudicata; completata il 25/11 sera, passo 1) |
 | Proposte di colore B84 (superate) | `docs/b84/` | materiale; Arcade pop e Azzurro piacciono all'utente |
 
 Le pagine HTML delle schermate e dei prototipi puntano a sfondi e caratteri che stavano nello scratchpad della sessione
@@ -114,7 +114,7 @@ in una cartella di lavoro fuori dal repository (leggi lo script per i percorsi d
 `docs/b85/diagnosi-breve.md`, `docs/b85/progetto-bozza.md` §0, `docs/b85/direzioni/brief.md` e guarda
 `docs/b85/direzioni/d1/tavola.jpg` e `d2/tavola.jpg`.
 
-**Passo 1 · Finire la direzione 3 «Pittogrammi».** Il brief §6.C dice cosa è; le immagini e il prototipo sono in
+**Passo 1 · Finire la direzione 3 «Pittogrammi».** **FATTO** (25/11 sera, `d3/LEGGIMI.md`). Testo originale del passo: Il brief §6.C dice cosa è; le immagini e il prototipo sono in
 `docs/b85/direzioni/d3/`. Mancano, come per d1 e d2: le schermate della nuova struttura in HTML/CSS sopra schermate vere
 della scena (campo base prima volta e chi torna con «Continua come …», prova in campo, partita con il perché del punto e
 l'HUD, fine partita casa, pagina dell'operatore all'evento, ledwall 1920×1080, telefono 390×844; più 1024×600), fotografate

@@ -575,3 +575,11 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Intervento: risposte dell'utente alla diagnosi registrate; lavoro a più agenti avviato (progetto, brief, tre direzioni, giuria, rifinitura) e fermato su richiesta dopo brief, progetto in bozza, d1 e d2; immagini Higgsfield (16, circa 12 crediti) generate in un progetto apposta, scaricate, progetto cancellato.
 - Verifiche: test del sito verdi prima del commit; le schermate HTML delle direzioni puntano a sfondi dello scratchpad e nel repository non si aprono così come sono (si rifanno dal gioco, vedi `RIPRESA.md` §3).
 - Non verificato: nessuna giuria sulle direzioni; progetto non criticato; prestazioni dei prototipi dei personaggi solo stimate.
+
+## B85.2 passo 1 · Direzione 3 «Pittogrammi» completata (25/11/2026, sera) · [x] (solo documenti, pacchetti invariati)
+- File: `docs/b85/direzioni/d3/schermate/` (d3.css, pagina.js, qrcode.js, 9 pagine), `d3/tavola.html` → `tavola.jpg`,
+  `d3/fonts/` (Barlow 500/700 e Barlow Condensed 600, OFL, copie di `natpf-tennis/fonts`), `d3/img/schermate-*.jpg`,
+  `proto-p-sagoma.jpg`, `prova-quarto-*.jpg`, `d3/foto.mjs`, `d3/LEGGIMI.md`; `docs/b85/RIPRESA.md` (passo 1 fatto).
+- Verifiche: 11 foto senza errori di pagina; schermate guardate (sistemati: personaggio coperto nel campo base, titolo
+  a capo nella partita, contenitore del telefono); prototipo 246 chiamate, 23.292 triangoli, 4 personaggi [misurato].
+- Non verificato: telefono vero, ledwall, GPU vera, Android, animazioni, lettura dal vivo a 4 m; nessuna giuria ancora.

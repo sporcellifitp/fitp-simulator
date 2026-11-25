@@ -1,0 +1,24 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Partita · il perché del punto</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .esito { right: 3.2cqh; bottom: 17cqh; width: 58cqh; padding: 2.2cqh 2.6cqh; display: grid; grid-template-columns: 12cqh 1fr; gap: 2cqh; align-items: center; }
+  .esito .picto { width: 12cqh; height: 12cqh; }
+  .chi { display: flex; align-items: center; gap: 1.2cqh; margin-bottom: .6cqh; } .chi .segno { font-size: 3.6cqh; }
+  .filo { position: absolute; right: 22cqh; bottom: 14.6cqh; width: .5cqh; height: 2.6cqh; background: var(--inchiostro); }
+  .pausa { right: 3.2cqh; top: 3.2cqh; width: 9cqh; height: 9cqh; display: grid; place-items: center; clip-path: none; }
+  .pausa svg { width: 4.4cqh; height: 4.4cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../img/sfondi-1280-punto.jpg)"></div>
+  <div class="cartello scuro pausa"><svg><use href="#pausa"/></svg></div>
+  
+  <div class="cartello esito">
+    <span class="picto errore"><svg><use href="#fuori"/></svg></span>
+    <div><p class="chi t-forte"><span class="segno s-cer" data-s="cer"></span>Punto a Leo</p>
+      <p class="t-titolo" style="font-size:5.4cqh">Lunga di 40 cm</p>
+      <p class="t-testo">Hai colpito presto: aspetta che la palla scenda.</p></div>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

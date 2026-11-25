@@ -1,0 +1,43 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Evento · pagina dell'operatore</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .natpf { background: #E8E4DA; }
+  .barra { left: 0; right: 0; top: 0; height: 10cqh; padding: 0 3cqh; display: flex; align-items: center; gap: 3cqh; clip-path: none; }
+  .barra .marchio { position: static; }
+  .barra .stato { margin-left: auto; }
+  .griglia { position: absolute; left: 3cqh; right: 3cqh; top: 13cqh; bottom: 3cqh; display: grid; grid-template-columns: 1.15fr 1fr 1fr; gap: 2.4cqh; }
+  .box { position: relative; background: var(--carta); padding: 2.2cqh; display: flex; flex-direction: column; gap: 1.6cqh; clip-path: polygon(0 0, calc(100% - var(--taglio)) 0, 100% var(--taglio), 100% 100%, 0 100%); }
+  .anteprima { aspect-ratio: 16/9; background: url(../img/sfondi-1280-partita.jpg) center/cover; }
+  .fila { display: flex; flex-direction: column; gap: 1cqh; }
+  .fila div { display: grid; grid-template-columns: 3.4cqh 5cqh 1fr auto; gap: 1.2cqh; align-items: center; padding: 1cqh 1.2cqh; background: #fff; font-weight: 700; font-size: 2.8cqh; }
+  .fila div:first-child { outline: .55cqh solid var(--inchiostro); }
+  .fila .segno { font-size: 4.4cqh; }
+  .fila .num { font-size: 3.4cqh; color: var(--nota); }
+  .tasto { min-height: 7cqh; font-size: 3cqh; }
+  .grande { min-height: 10cqh !important; font-size: 3.8cqh !important; margin-top: auto; }
+}
+</style></head><body>
+<div class="natpf">
+  <div class="cartello scuro barra"><div class="marchio"><svg class="ico"><use href="#logo"/></svg>Regia dello stand</div><span class="t-nota">Questa pagina non va sul ledwall</span><span class="stato ok" style="color:var(--carta)"><i></i>2 telefoni pronti</span></div>
+  <div class="griglia">
+    <div class="box"><p class="t-forte">In campo</p><div class="anteprima"></div>
+      <p class="t-testo"><span class="segno s-tri" data-s="tri"></span> Sofia contro <span class="segno s-cer" data-s="cer"></span> Avversario · 30-15</p>
+      <div class="riga"><span class="tasto" style="flex:1"><svg class="ico"><use href="#pausa"/></svg>Pausa</span><span class="tasto" style="flex:1"><svg class="ico"><use href="#fuori"/></svg>Chiudi</span></div></div>
+    <div class="box"><p class="t-forte">Chi gioca dopo</p>
+      <div class="fila">
+        <div><span class="num">1</span><span class="segno s-qua" data-s="qua"></span>Tommaso · 11 anni<span class="barre"><i class="on"></i><i></i><i></i></span></div>
+        <div><span class="num">2</span><span class="segno s-rom" data-s="rom"></span>Marta · adulta<span class="barre"><i class="on"></i><i class="on"></i><i></i></span></div>
+        <div><span class="num">3</span><span class="segno s-cer" data-s="cer"></span>Gianni · 9 anni<span class="barre"><i class="on"></i><i></i><i></i></span></div>
+      </div>
+      <span class="tasto"><svg class="ico"><use href="#piu"/></svg>Aggiungi in fila</span></div>
+    <div class="box"><p class="t-forte">Tommaso <span class="segno s-qua" data-s="qua"></span></p>
+      <p class="t-nota">Livello per velocità</p>
+      <div class="tessere"><span class="tessera scelta"><span class="barre"><i class="on"></i><i></i><i></i></span>Facile</span><span class="tessera"><span class="barre"><i class="on"></i><i class="on"></i><i></i></span>Medio</span><span class="tessera"><span class="barre"><i class="on"></i><i class="on"></i><i class="on"></i></span>Sfida</span></div>
+      <p class="t-nota">Prova della racchetta</p>
+      <div class="tessere"><span class="tessera scelta">Sì · 3 colpi</span><span class="tessera">No</span></div>
+      <span class="tasto pieno grande"><svg class="ico"><use href="#freccia"/></svg>Manda in campo Tommaso</span></div>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

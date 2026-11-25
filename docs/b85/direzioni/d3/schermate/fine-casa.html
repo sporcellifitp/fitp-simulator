@@ -1,0 +1,33 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Fine partita (casa)</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .vince { right: 3.2cqh; top: 3.2cqh; width: 66cqh; padding: 2.6cqh 3cqh; }
+  .vince .t-gigante { color: var(--festa); display: flex; gap: 2cqh; align-items: center; }
+  .vince .t-gigante .segno { font-size: 9cqh; }
+  .set { display: flex; gap: 2.4cqh; align-items: baseline; margin-top: 1cqh; } .set .num { font-size: 9cqh; }
+  .numeri { right: 3.2cqh; top: 36cqh; width: 66cqh; padding: 2cqh 2.4cqh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.6cqh; }
+  .numeri > div { display: grid; grid-template-columns: 7cqh 1fr; gap: 1.2cqh; align-items: center; }
+  .numeri .picto { width: 7cqh; height: 7cqh; }
+  .numeri .num { font-size: 5.6cqh; }
+  .tasti { right: 3.2cqh; bottom: 3.2cqh; width: 66cqh; display: flex; flex-direction: column; gap: 1.4cqh; position: absolute; }
+  .tasti .tasto.pieno { min-height: 10cqh; font-size: 4cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../img/sfondi-1280-festa.jpg);background-position:20% 50%"></div>
+  <div class="cartello scuro vince">
+    <p class="t-gigante"><span class="segno s-tri" data-s="tri"></span>Vince Sofia</p>
+    <div class="set"><span class="num" style="color:var(--festa)">6</span><span class="num">4</span><span class="t-testo">contro Leo <span class="segno s-cer" data-s="cer"></span> · medio</span></div>
+  </div>
+  <div class="cartello numeri">
+    <div><span class="picto"><svg><use href="#velocita"/></svg></span><div><p class="num">112</p><p class="t-nota">km/h, il più forte</p></div></div>
+    <div><span class="picto festa"><svg><use href="#mira"/></svg></span><div><p class="num">9</p><p class="t-nota">colpi in tempo</p></div></div>
+    <div><span class="picto"><svg><use href="#scambio"/></svg></span><div><p class="num">14</p><p class="t-nota">scambio più lungo</p></div></div>
+  </div>
+  <div class="tasti">
+    <span class="tasto pieno fuoco"><svg class="ico"><use href="#rivincita"/></svg>Rivincita</span>
+    <div class="riga"><span class="tasto" style="flex:1"><svg class="ico"><use href="#campo"/></svg>Campo base</span><span class="tasto" style="flex:1"><svg class="ico"><use href="#tel"/></svg>Dal telefono</span></div>
+  </div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

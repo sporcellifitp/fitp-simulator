@@ -481,4 +481,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       di d3, critica e revisione del progetto, giuria, rifinitura, pagina di confronto e scelta dell'utente, costruzione.
       Higgsfield: progetto cancellato; 16 id da togliere a mano dallo storico elencati in `RIPRESA.md` §6. Il ramo locale
       `b85-prototipo` era vuoto e resta solo nel contenitore di questa sessione. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
-
+- [x] **B85.2 passo 1** (ripresa del 25/11 sera da `docs/b85/RIPRESA.md`): direzione 3 «Pittogrammi» completata. Schermate
+      HTML/CSS sopra gli sfondi veri (campo base prima volta e chi torna, prova, partita con il perché del punto, fine casa,
+      operatore, ledwall 1920, telefono 390 pronto e in partita, 1024 × 600 per campo base e partita), foto con Playwright
+      in `d3/img/schermate-*.jpg`, prova della sagoma e prove a un quarto, tavola `d3/tavola.jpg` (1920 × 7259); pagine
+      che si aprono dal repository (sfondi, caratteri Barlow già del gioco, QR); `d3/foto.mjs` per rifarle; `d3/LEGGIMI.md`.
+      Prototipo misurato: 4 personaggi, 246 chiamate, 23.292 triangoli (SwiftShader). **Prossimo: passo 2** (critiche del
+      progetto), poi giuria (passo 3).
