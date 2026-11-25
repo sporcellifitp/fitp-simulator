@@ -507,3 +507,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       di Lob e Drop, quindi giocano con il rig del gioco. Prova nella scena vera: 153 chiamate come oggi, +25.000 triangoli,
       0,73–0,89 MB l'uno. Tavola e note in `docs/b85/personaggi-3d/LEGGIMI.md`. Gioco invariato. **Prossimo: scelta
       dell'utente** (quali personaggi, poi ginocchia, materiale, peso e come entrano nel gioco).
+- [x] **B85.4 personaggi Gen Z nel gioco** (25/11 sera): l'utente vuole cartoon tondeggianti per ragazzini e Gen Z (cultura
+      pop, aura; niente anziani; i realistici troppo seri). 11 personaggi 3D nel gioco dietro la voce spenta
+      `?personaggi3d=` (solo programma Windows, `FIERA_ONLY`), rig con profilo «persona» e ginocchia, test nuovi; prove
+      nel browser singolo e doppio. Tavola `docs/b85/personaggi-3d/genz/tavola.jpg`. Pacchetti non ancora rifatti.

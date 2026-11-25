@@ -120,6 +120,19 @@ export const ARM_MAX_STRETCH = 3.5;
 // Il braccio comincia ad allungarsi un po' prima di essere teso: resta sempre un poco piegato (un braccio a due ossa
 // quasi teso cambia angolo di colpo a ogni piccolo spostamento della mano)
 export const ARM_REACH = 0.93;
+// B85 · Profili del rig. «mascotte»: Lob e Drop (pupazzo alto 1, testa grande, gamba e piede di un pezzo che scorre).
+// «persona»: i personaggi 3D (natpf_personaggi3d.js), usciti dallo stesso generatore con lo stesso scheletro ma alti
+// 1,5–1,9 nel loro sistema (metri) e con le ginocchia. Le misure della persona sono quelle di una persona alta 1,8
+// (si scalano con l'altezza del modello): braccio che non si allunga, mano libera all'altezza della coscia, passi
+// della misura del motore, testa che gira quasi quanto quella del tennista, ginocchia a due ossa (legKnee). In campo
+// ogni persona è alta `height` metri, come il tennista (le pose del motore sono fatte per lui: le mani ci arrivano).
+export const RIG_PROFILES = Object.freeze({
+  mascotte: Object.freeze({ id: 'mascotte', knees: false, armMaxStretch: ARM_MAX_STRETCH, headTurn: 0.6, footGain: 1.8, footLiftGain: 2.4,
+    footLiftMax: 0.11, freeHandRest: Object.freeze([0.3, 0.41, 0.1]), height: null, headShape: null }),
+  persona: Object.freeze({ id: 'persona', knees: true, armMaxStretch: 1.04, headTurn: 0.9, footGain: 1.1, footLiftGain: 1.2,
+    footLiftMax: 0.22, freeHandRest: Object.freeze([0.24, 0.84, 0.06]), height: 1.86,
+    headShape: Object.freeze({ rx: 0.1, ry: 0.12, rz: 0.12, cx: 0, cy: 0.13, cz: 0.01 }) }),
+});
 
 const _m = new THREE.Matrix4(), _inv = new THREE.Matrix4();
 const _p = new THREE.Vector3(), _s = new THREE.Vector3(), _v = new THREE.Vector3(), _u = new THREE.Vector3(), _w = new THREE.Vector3();
@@ -206,7 +219,8 @@ export function soleSupport(model, inv, legName, sole){
 
 // Prepara il rig di un modello (la scena del GLB o una sua copia, con le ossa a riposo). Restituisce null se manca
 // un osso. `group` è il contenitore da mettere nella radice dell'attore.
-export function createMascotRig(model, key, scale = MASCOT_SCALE){
+const scaleShape = (H, u) => Object.freeze({ rx: H.rx*u, ry: H.ry*u, rz: H.rz*u, cx: H.cx*u, cy: H.cy*u, cz: (H.cz || 0)*u });
+export function createMascotRig(model, key, scale = MASCOT_SCALE, profile = RIG_PROFILES.mascotte){
   const bones = {};
   model.traverse(o => { if (o.isBone && MASCOT_BONES.includes(o.name) && !bones[o.name]) bones[o.name] = o; });
   for (const n of MASCOT_BONES) if (!bones[n]) return null;
@@ -223,8 +237,12 @@ export function createMascotRig(model, key, scale = MASCOT_SCALE){
     const info = B[n] = boneInfo(bones[n]);
     _m.multiplyMatrices(_inv, bones[n].matrixWorld).decompose(info.wp, info.wq, _s);
   }
+  // B85: misure del profilo nel sistema del modello (u: altezza del modello rispetto alla persona di 1,8 delle misure)
+  const P = profile || RIG_PROFILES.mascotte, u = P.knees ? Math.max(0.5, B.head_end.wp.y)/1.8 : 1;
+  if (P.height){ scale = P.height/(1.8*u); group.scale.setScalar(scale); }
   const side = name => {
     const sx = name === 'Left' ? 1 : -1, arm = B[`${name}Arm`], fore = B[`${name}ForeArm`], hand = B[`${name}Hand`], leg = B[`${name}Leg`];
+    const upleg = B[`${name}UpLeg`], ankle = B[`${name}Foot`];
     // punto del palmo nel sistema dell'avambraccio (a riposo) e sua distanza dal gomito
     const grip = new THREE.Vector3().fromArray(GRIP_LOCAL).applyQuaternion(hand.q).add(hand.t);
     const gripDir = grip.clone().normalize();                                      // dal gomito al palmo, nel sistema dell'avambraccio
@@ -244,16 +262,21 @@ export function createMascotRig(model, key, scale = MASCOT_SCALE){
       bw: hand.t.length(),
       foreFromW: new THREE.Quaternion().setFromRotationMatrix(basis(new THREE.Matrix4(), hand.wp.clone().sub(fore.wp), normal0)).invert().multiply(fore.wq),
       wrist: new THREE.Vector3(), handQ: new THREE.Quaternion(), gsin: 0.5,
-      legLen: leg.wp.y, sole: new THREE.Vector3(leg.wp.x, 0, leg.wp.z),
-      support: soleSupport(model, _inv, `${name}Leg`, new THREE.Vector3(leg.wp.x, 0, leg.wp.z)),
+      legLen: leg.wp.y, sole: P.knees ? new THREE.Vector3(ankle.wp.x, 0, ankle.wp.z) : new THREE.Vector3(leg.wp.x, 0, leg.wp.z),
+      support: P.knees ? null : soleSupport(model, _inv, `${name}Leg`, new THREE.Vector3(leg.wp.x, 0, leg.wp.z)),
+      // B85 (persona): caviglia, coscia e stinco a riposo; versi dell'osso nel suo sistema (anca→ginocchio, ginocchio→caviglia)
+      ankle, ankleH: ankle.wp.y, thighLen: leg.wp.distanceTo(upleg.wp), shinLen: ankle.wp.distanceTo(leg.wp),
+      thighLocal: leg.wp.clone().sub(upleg.wp).normalize().applyQuaternion(upleg.wq.clone().invert()),
+      shinLocal: ankle.wp.clone().sub(leg.wp).normalize().applyQuaternion(leg.wq.clone().invert()),
       elbow: new THREE.Vector3(), palm: new THREE.Vector3(), foot: new THREE.Vector3(), stretch: 1, bend: new THREE.Vector3(), bendSet: false, free: new THREE.Vector3(), freeSet: false, footSet: false,
     };
   };
   const rig = {
-    key, scale, group, model, bones, B,
+    key, scale, group, model, bones, B, profile: P, u,
+    freeHandRest: P.freeHandRest.map(v => v*u), footLiftMax: P.footLiftMax*u,
     hips: B.Hips, spine02: B.Spine02, spine01: B.Spine01, spine: B.Spine, neck: B.neck, head: B.Head,
     left: side('Left'), right: side('Right'),
-    headShape: (s => (Array.isArray(s) ? s[0] : s))(MASCOT_HEAD_SHAPE[key] || MASCOT_HEAD_SHAPE.drop),
+    headShape: P.headShape ? scaleShape(P.headShape, u) : (s => (Array.isArray(s) ? s[0] : s))(MASCOT_HEAD_SHAPE[key] || MASCOT_HEAD_SHAPE.drop),
     mirrored: false,
     // stato del fotogramma (sistema del modello)
     hipsP: new THREE.Vector3(), hipsQ: new THREE.Quaternion(), spineP: new THREE.Vector3(), spineQ: new THREE.Quaternion(), torsoQ: new THREE.Quaternion(),
@@ -308,7 +331,7 @@ export function poseMascotBody(rig, actor, dt){
   _q.multiply(rig.neck.q);                                                          // neck
   // testa → Head: la rotazione della parte, portata sul riposo dell'osso
   // (smorzata: una testa così grande che si gira o si piega quanto quella del tennista sembra cadere)
-  _q2.identity().slerp(_hq, HEAD_TURN).multiply(rig.head.wq);
+  _q2.identity().slerp(_hq, rig.profile.headTurn).multiply(rig.head.wq);
   rig.head.bone.quaternion.copy(_qi.copy(_q).invert()).multiply(_q2);
   // piedi → gambe. Lato della racchetta nel motore: x < 0 (parte Foot_L); nel modello è il destro, o il sinistro
   // per il mancino
@@ -323,17 +346,17 @@ function poseLeg(rig, side, foot, rest, k, dt){
   readPart(rig, foot, _F, null);
   // spostamento del piede dal suo riposo (nel sistema del modello la x del riposo segue il lato)
   const rx = rig.mirrored ? -rest[0] : rest[0];
-  const lift = Math.max(0, _F.y - rest[1] - FOOT_LIFT_DEAD)*FOOT_LIFT_GAIN*k;
-  _F.set((_F.x - rx)*FOOT_GAIN*k, FOOT_LIFT_MAX*Math.tanh(lift/FOOT_LIFT_MAX), (_F.z - rest[2])*FOOT_GAIN*k).add(side.sole);
+  const Pr = rig.profile, M = rig.footLiftMax, lift = Math.max(0, _F.y - rest[1] - FOOT_LIFT_DEAD)*Pr.footLiftGain*k;
+  _F.set((_F.x - rx)*Pr.footGain*k, M*Math.tanh(lift/M), (_F.z - rest[2])*Pr.footGain*k).add(side.sole);
   // il piede insegue il suo bersaglio a velocità limitata: quando il tennista cambia passo di colpo (cambio di
   // direzione, punto nuovo) la gamba della mascotte non scatta, e il passo normale non si accorcia. Senza tempo
   // (scene ferme, prove) ci va subito.
   if (side.footSet && dt > 0 && dt <= 0.25){
     _d.subVectors(_F, side.foot);
-    const l = _d.length(), m = FOOT_SPEED*dt;
+    const l = _d.length(), m = FOOT_SPEED*rig.u*dt;
     if (l > m) side.foot.addScaledVector(_d, m/l); else side.foot.copy(_F);
   } else { side.foot.copy(_F); side.footSet = true; }
-  legTo(rig, side);
+  if (rig.profile.knees) legKnee(rig, side); else legTo(rig, side);
 }
 // B73 · Di quanto alzare il piede inclinato (unità del modello): come prima FOOT_EDGE per unità di inclinazione (il passo
 // non cambia), e di più quando non basta perché il punto più basso del piede non scenda sotto quello a riposo (il campo,
@@ -372,6 +395,41 @@ function legTo(rig, side){
   side.leg.bone.quaternion.copy(_qi).multiply(_q);
   side.leg.bone.position.copy(_K.sub(_pUp).applyQuaternion(_qi));
 }
+// B85 · Gamba della persona verso la pianta side.foot: coscia (UpLeg) e stinco (Leg) come il braccio, a due ossa, con il
+// ginocchio che va avanti (dove guarda il bacino); la caviglia sta ankleH sopra la pianta. Il piede (Foot) resta piatto
+// e gira solo con il bacino intorno alla verticale. Se la pianta è troppo lontana la gamba resta quasi tesa e il piede
+// si ferma un filo prima (non si allunga mai). Niente allocazioni.
+const _H = new THREE.Vector3(), _A = new THREE.Vector3(), _fw = new THREE.Vector3(), _dk = new THREE.Vector3();
+const _q0 = new THREE.Quaternion(), _q1 = new THREE.Quaternion(), _qT = new THREE.Quaternion(), _qS = new THREE.Quaternion(), _qy = new THREE.Quaternion();
+function legKnee(rig, side){
+  _q0.multiplyQuaternions(rig.hipsQ, side.upleg.q);                                   // coscia a riposo sul bacino di adesso
+  _H.copy(side.upleg.t).applyQuaternion(rig.hipsQ).add(rig.hipsP);                    // anca
+  _A.copy(side.foot); _A.y += side.ankleH;                                            // caviglia
+  _ax.subVectors(_A, _H);
+  let d = _ax.length();
+  if (d < 1e-6){ _ax.copy(DOWN); d = 1e-6; } else _ax.multiplyScalar(1/d);
+  const a = side.thighLen, b = side.shinLen;
+  d = Math.min(Math.max(d, Math.abs(a - b) + 1e-4), (a + b)*0.9995);
+  const x = (a*a - b*b + d*d)/(2*d), h = Math.sqrt(Math.max(0, a*a - x*x));
+  _fw.set(0, 0, 1).applyQuaternion(rig.torsoQ); _fw.addScaledVector(_ax, -_fw.dot(_ax));
+  if (_fw.lengthSq() < 1e-8) _fw.set(0, 0, 1).addScaledVector(_ax, -_ax.z);
+  _fw.normalize();
+  _E.copy(_H).addScaledVector(_ax, x).addScaledVector(_fw, h);                         // ginocchio
+  // coscia: dal suo verso di adesso (a riposo sul bacino) a quello anca→ginocchio
+  _dk.subVectors(_E, _H).normalize();
+  _qT.setFromUnitVectors(_v.copy(side.thighLocal).applyQuaternion(_q0), _dk).multiply(_q0);
+  side.upleg.bone.quaternion.copy(_qi.copy(rig.hipsQ).invert()).multiply(_qT);
+  // stinco: dal suo verso (a riposo sulla coscia nuova) a quello ginocchio→caviglia
+  _q1.multiplyQuaternions(_qT, side.leg.q);
+  _dk.subVectors(_A, _E).normalize();
+  _qS.setFromUnitVectors(_v.copy(side.shinLocal).applyQuaternion(_q1), _dk).multiply(_q1);
+  side.leg.bone.quaternion.copy(_qi.copy(_qT).invert()).multiply(_qS);
+  side.leg.bone.position.copy(side.leg.t);
+  // piede piatto, girato come il bacino intorno alla verticale
+  _fw.set(0, 0, 1).applyQuaternion(rig.torsoQ);
+  _qy.setFromAxisAngle(UP, Math.atan2(_fw.x, _fw.z)).multiply(side.ankle.wq);
+  side.ankle.bone.quaternion.copy(_qi.copy(_qS).invert()).multiply(_qy);
+}
 
 const _S = new THREE.Vector3(), _T = new THREE.Vector3(), _E = new THREE.Vector3(), _ax = new THREE.Vector3(), _bend = new THREE.Vector3(), _pole = new THREE.Vector3();
 const _qSh = new THREE.Quaternion(), _qArm = new THREE.Quaternion(), _qFore = new THREE.Quaternion();
@@ -398,7 +456,8 @@ function poseArm(rig, side, hand, free, dt, clap = false){
     // mano libera: bassa a riposo, alla posizione vera quando la mano del tennista si allontana dal suo riposo
     const R = ENGINE_REST.handFree, dx = _T.x - R[0]*side.sx, dy = _T.y - R[1], dz = _T.z - R[2], high = _T.y;
     const far = Math.sqrt(dx*dx + dy*dy + dz*dz), t = clap ? 1 : Math.min(1, Math.max(0, (far - FREE_HAND_BLEND[0])/(FREE_HAND_BLEND[1] - FREE_HAND_BLEND[0]))), w = t*t*(3 - 2*t);
-    _w.set(FREE_HAND_REST[0]*side.sx + dx*k, FREE_HAND_REST[1] + dy*k, FREE_HAND_REST[2] + dz*k);
+    const FR = rig.freeHandRest;
+    _w.set(FR[0]*side.sx + dx*k, FR[1] + dy*k, FR[2] + dz*k);
     _T.multiplyScalar(k).lerp(_w, 1 - w);
     // davanti alla faccia: il tennista porta la mano libera avanti all'altezza della spalla (dritto, rovescio), che
     // nella mascotte è l'altezza degli occhi. Lì il palmo scende sotto il mento, davanti al petto; se il tennista
@@ -443,7 +502,7 @@ function poseArm(rig, side, hand, free, dt, clap = false){
   // lontano: si allunga (mai del tutto teso: resta un filo di piega); troppo vicino alla spalla: si accorcia, così le
   // due ossa formano sempre un triangolo e il palmo arriva dove deve
   const near = 1.3*Math.abs(a0 - b0);
-  const stretch = d > full*ARM_REACH ? Math.min(ARM_MAX_STRETCH, d/(full*ARM_REACH)) : d < near ? Math.max(0.2, d/near) : 1;
+  const stretch = d > full*ARM_REACH ? Math.min(rig.profile.armMaxStretch, d/(full*ARM_REACH)) : d < near ? Math.max(0.2, d/near) : 1;
   side.stretch = stretch;
   const A = a0*stretch, Bl = b0*stretch, dd = Math.min(Math.max(d, Math.abs(A - Bl) + 1e-4), A + Bl);
   const x = (A*A - Bl*Bl + dd*dd)/(2*dd), h = Math.sqrt(Math.max(0, A*A - x*x));
@@ -602,7 +661,7 @@ function cardLeg(rig, side, off, m, actor = null){
     if (off){ side.foot.x += m*(off[0] || 0); side.foot.y += Math.max(0, off[1] || 0); side.foot.z += off[2] || 0; }
   }
   side.footSet = true;
-  legTo(rig, side);
+  if (rig.profile.knees) legKnee(rig, side); else legTo(rig, side);
 }
 // Una mano della posa: spalla, centro della mano, orientamento (pugno sul manico o mano aperta), braccio a due ossa
 // fino al polso. Senza descrizione il braccio resta giù lungo il fianco.
@@ -678,7 +737,7 @@ function solveCardArm(rig, side, s, m, S, T){
   let d = _ax.length();
   if (d < 1e-6){ _ax.set(side.sx, 0, 0); d = 1e-6; } else _ax.multiplyScalar(1/d);
   const a0 = side.a, b0 = side.bw, full = a0 + b0, near = 1.3*Math.abs(a0 - b0);
-  const stretch = d > full*ARM_REACH ? Math.min(ARM_MAX_STRETCH, d/(full*ARM_REACH)) : d < near ? Math.max(0.2, d/near) : 1;
+  const stretch = d > full*ARM_REACH ? Math.min(rig.profile.armMaxStretch, d/(full*ARM_REACH)) : d < near ? Math.max(0.2, d/near) : 1;
   side.stretch = stretch;
   const A = a0*stretch, Bl = b0*stretch, dd = Math.min(Math.max(d, Math.abs(A - Bl) + 1e-4), A + Bl);
   const x = (A*A - Bl*Bl + dd*dd)/(2*dd), h = Math.sqrt(Math.max(0, A*A - x*x));

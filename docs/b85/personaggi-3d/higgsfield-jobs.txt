@@ -16,3 +16,37 @@ d75136f8-8a65-4514-8e8a-b56ed0ff329f  3D del disegno 2 (veterano)
 348cfaf5-d7d8-4ac8-b3fd-237cb83e7f36  3D del disegno 4 (taglio alto)
 98603bcd-1e33-49b6-9495-d37e9ad1cf58  3D del disegno 5 (caschetto)
 # progetto cancellato il 25/11 (delete_project: deleted true). Saldo dopo: 2992,73 crediti (spesi ~268,5).
+
+# SERIE 2 (25/11 sera): cartoon tondeggiante, diverso dal gioco di riferimento
+progetto: 4807a7a2-de70-4c11-8946-94a43903290a  «B85 personaggi 3D serie 2 (da cancellare)»
+5dc907e4-3299-41c6-8ca2-0f09f905f392  cartoon 1 · omone con baffi a manubrio, rosso e bianco
+29fbd670-b609-4518-bc71-427b70c6c9f5  cartoon 2 · ragazzina con due codini ricci, lime e viola
+f3ffa9e3-d5e8-4797-b59f-8f99cef01818  cartoon 3 · nonna campionessa, occhiali, crema e blu
+67019177-9a3e-4f51-9242-8344b9bc44e0  cartoon 4 · spilungone con capelli lunghi dietro, verde acqua e arancio
+89c551c8-8a4b-40e1-a292-c5fb604104f0  cartoon 5 · lei, capelli rasati blu, tatuaggio, nero e giallo
+97ecf8ce-1e32-4ccd-a63c-8f28832d2b11  cartoon 6 · lui, treccine e berretto al contrario, arancio
+# modelli 3D della serie 2 (meshy_v7_image_to_3d, posa A, scheletro, 8 000 triangoli)
+f0df47c7-5f7c-458d-a2d3-464ddb3f6b10  3D cartoon 1
+3534ec7b-3676-4de4-9c45-c4d320bf8813  3D cartoon 2
+6a3945c7-9562-4cf5-8d9c-e0526ab13817  3D cartoon 3
+b54f4a1b-4afe-4c9e-94e0-6da789d20666  3D cartoon 4
+d2855fde-5b67-48df-a9ae-d0107ad3cfcc  3D cartoon 5
+925c430b-92db-40af-858d-ca564f74fc13  3D cartoon 6
+# SERIE 3 (25/11 sera, richiesta dell'utente: ragazzini e Gen Z, cultura pop, aura da battaglia; niente anziani)
+74d40b62-eb84-4c54-b050-da9947090068  genz 1 · ragazzo, capelli a punta blu-bianco, fulmine
+fe5172c8-5b7e-44a2-8b36-e80185afd105  genz 2 · ragazza, chignon lavanda, giacca olografica
+6e048f44-ec3b-4e55-a8ac-1ea8dd41d81c  genz 3 · bambino 11 anni, ricci, giallo e rosso
+d3b5fab1-0ff0-46dd-94e4-44ddcb320ee7  genz 4 · ragazza gamer, capelli nero e cremisi
+4fe9b806-69c1-42b9-9dc7-63414844bf8d  genz 5 · skater, capelli lunghi dietro biondi, menta
+df7b645c-cc2d-40fe-b221-65c040a402ce  genz 6 · ragazza aura, coda di fuoco, viola e arancio
+42de3cd9-a714-4ad2-b3f9-02f0aa573bfb  genz 7 · ragazzo, capelli bianco e nero, azzurro pastello
+c3fe52fa-1d63-42f0-a741-5211994db0dc  genz 8 · ragazzina 12 anni, treccine e perline, turchese
+# modelli 3D della serie 3 (8 000 triangoli)
+66f3a3c2-a6ae-4c5d-b284-d303f3d2539f  3D genz 1 (fulmine)
+11318404-af21-4de0-beb2-132915b2d57e  3D genz 2 (lavanda)
+2b7c8e0f-ad7b-44e5-838c-23547637db92  3D genz 3 (bambino ricci)
+5d859c64-a447-4287-adae-03893cf65356  3D genz 4 (gamer)
+998c2402-7105-4fa0-80b9-5861d299eb51  3D genz 5 (skater)
+e0247dbc-1fa4-412b-bcfa-7eff06c741c7  3D genz 6 (aura)
+fc6455ba-b1a5-4a2c-af22-e9ac94ec9a78  3D genz 8 (treccine e perline)
+d68d93c3-ae02-478e-b557-301a37eb2cf6  3D genz 7 (bianco e nero, azzurro)

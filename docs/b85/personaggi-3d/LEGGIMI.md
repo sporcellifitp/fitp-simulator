@@ -55,3 +55,47 @@ personaggi si caricano a parte (come le mascotte: solo quando servono).
 
 Id in `higgsfield-jobs.txt` (da togliere a mano dalla cronologia, regola dell'utente del 25/11). Spesa: 6 immagini
 (~4,5 crediti) + 6 modelli (264 crediti): 268,5 crediti in tutto. Progetto Higgsfield cancellato il 25/11.
+
+---
+
+# B85.4 · Serie Gen Z nel gioco (25/11/2026, sera)
+
+**Risposte dell'utente alla prima tavola:** «Vanno, rifiniscili, e prevedi anche dei personaggi cartoon come i primi, ma
+diversi dal gioco di riferimento. Tieni lo stile tondeggiante». Poi: «evita personaggi anziani tipo una nonna, punta su
+ragazzini, Gen Z, pop culture, aura battle… Gli altri non mi convincono, se troppo seri. Ricordati che il target è una
+Gen Z, se non anche gente più piccola». Quindi i sei tennisti qui sopra restano **solo nei documenti** (`modelli/`); nel
+gioco ci sono gli **11 personaggi cartoon Gen Z**.
+
+![tavola Gen Z](genz/tavola.jpg)
+
+## Cosa c'è nel gioco (voce spenta)
+
+- `natpf-tennis/src/natpf/natpf_personaggi3d.js`: elenco degli 11 personaggi (Fulmine, Lavanda, Ricciolo, Gamer, Skater,
+  Aura, Bicolore, Perline, Codini, Blu, Treccine) e scelta **solo dall'indirizzo**: `?personaggi3d=fulmine,aura` (lato del
+  Player 1, altro lato, poi i compagni del doppio). Senza il parametro non cambia niente e non si scarica niente; con Lob &
+  Drop vincono le mascotte; finché un modello non arriva resta il tennista di sempre.
+- `public/media/personaggi/personaggio-*.glb`: 8.300 triangoli, texture 1024 WebP, 0,43–0,59 MB l'uno (5,5 MB in tutto),
+  **solo nel programma Windows** (`FIERA_ONLY` di `scripts/pacchetto-cloudflare.mjs`): nel pacchetto web non ci sono.
+- `natpf_mascot_rig.js`: profilo **«persona»** (`RIG_PROFILES`): **ginocchia a due ossa** (coscia e stinco tengono la
+  lunghezza, ginocchio in avanti, piede piatto che gira con il bacino), braccio che non si allunga (1,04 al più), mano
+  libera all'altezza della coscia, testa che gira come quella del tennista, passi della misura del motore; ogni personaggio
+  alto 1,86 m in campo (le pose del motore sono fatte per il tennista). Lob e Drop restano identici (profilo «mascotte»).
+- `natpf_mascot_models.js`: carica anche i personaggi, con un materiale da persona (luce propria 0,14 invece di 0,22–0,26).
+- `scripts/mascotte-modelli.py --persona NOME`: come per le mascotte ma tiene i pesi delle gambe (ginocchia).
+- Test: `test/natpf-b85-personaggi3d.test.mjs` (file, indirizzo, materiale, altezza, ginocchia su 240 fotogrammi con dritto,
+  rovescio e servizio, mascotte che vincono, niente senza parametro).
+
+## Misure (scena fiera 1280×720, SwiftShader)
+
+| in campo | chiamate di disegno | triangoli |
+|---|---|---|
+| tennisti di oggi (singolo) | 314 | 1.463.678 |
+| Lob e Drop | 153 | 1.444.362 |
+| due personaggi 3D (singolo) | 178–182 | ~1.445.000 |
+| quattro personaggi 3D (doppio) | 292 | 1.483.929 |
+
+## Non verificato
+
+GPU vera, Android, ledwall, programma Windows (i file vanno nell'installer solo alla prossima versione), card di fine
+partita con i personaggi (lì restano le pose dei tennisti), viso dinamico (i visi sono fermi, disegnati nella texture),
+tempi di caricamento su una rete vera, effetti «aura» (non ancora fatti: si possono aggiungere come effetti del gioco).

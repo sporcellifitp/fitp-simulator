@@ -64,7 +64,7 @@ export const PAGES = ['/', '/index.html', '/natpf/tennis/racchetta.html', '/natp
 export const GAME_PAGES = ['/', '/index.html'];
 export const TRAILER_FILE = /(^|\/)trailer-[0-9a-f]{12}\.mp4$/;
 // B58: cartelle della build che vanno solo nel programma Windows (versione per la fiera), non nel pacchetto web
-export const FIERA_ONLY = Object.freeze(['media/mascotte']);
+export const FIERA_ONLY = Object.freeze(['media/mascotte', 'media/personaggi']);   // B85: personaggi 3D, solo Windows
 // origine del bucket pubblico dei video (null se il file non c'è o non ha un indirizzo)
 export function mediaOrigin(file = path.resolve(ROOT, '../natpf-desktop/aggiornamenti.json')){
   try { return new URL(JSON.parse(fs.readFileSync(file, 'utf8')).base).origin; } catch { return null; }

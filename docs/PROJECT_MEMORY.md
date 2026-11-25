@@ -1888,3 +1888,8 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   scala in campo ~1,06, `ARM_MAX_STRETCH` ~1 (niente braccio che si allunga), riposo della mano libera all'altezza della
   coscia, forma della testa piccola, ginocchia che si piegano (lo strumento delle mascotte fa gamba e piede rigidi).
 - Costo misurato: stesse chiamate di disegno delle mascotte; 20.000 triangoli ≈ 0,8 MB a personaggio.
+- B85.4: profilo «persona» del rig (`RIG_PROFILES.persona`): ginocchia a due ossa (`legKnee`), altezza in campo 1,86 m per
+  tutti, braccio max 1,04, mano libera a riposo [0,24; 0,84; 0,06] per una persona di 1,8 (si scala con il modello).
+  Personaggi 3D solo con `?personaggi3d=` e solo nel programma Windows (`FIERA_ONLY`). Pubblico dei personaggi: Gen Z e
+  ragazzini (decisione dell'utente del 25/11), niente anziani, niente realistici seri. Con due personaggi 3D la scena fa
+  ~180 chiamate di disegno contro le 314 dei tennisti di oggi.

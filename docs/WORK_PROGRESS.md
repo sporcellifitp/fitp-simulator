@@ -612,3 +612,15 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   (corretto il braccio libero che si allungava fino a terra). Higgsfield: 268,5 crediti, progetto cancellato.
 - Non verificato: GPU vera, Android, ledwall, card di fine partita, doppio con quattro modelli, ginocchia (gambe rigide
   dello strumento delle mascotte), viso dinamico, tempi di caricamento.
+
+## B85.4 · Personaggi Gen Z in 3D nel gioco, voce spenta (25/11/2026, sera) · [x] (pacchetti non rifatti)
+- Richieste: «Vanno, rifiniscili» + serie cartoon tondeggiante diversa dal gioco di riferimento; poi «ragazzini, Gen Z,
+  pop culture, aura battle; niente anziani; gli altri troppo seri».
+- File: `natpf-tennis/src/natpf/natpf_personaggi3d.js` (nuovo), `natpf_mascot_rig.js` (RIG_PROFILES, legKnee),
+  `natpf_mascot_models.js` (personaggi, PERSONA_LOOK), `natpf_character.js` (natpfPersona3d), `public/media/personaggi/`
+  (11 GLB, 5,5 MB), `scripts/mascotte-modelli.py` (--persona), `scripts/pacchetto-cloudflare.mjs` (FIERA_ONLY),
+  `test/natpf-b85-personaggi3d.test.mjs` (nuovo), `test/natpf-b58-mascotte.test.mjs`; documenti in `docs/b85/personaggi-3d/`.
+- Verifiche: test delle mascotte invariati (66/66), test nuovi 6/6; prove nel browser (scena fiera, SwiftShader): 11
+  personaggi in singolo e 4 in doppio, nessun errore di pagina, 178–182 chiamate (tennisti di oggi 314), doppio 292.
+- Non verificato: GPU vera, Android, ledwall, programma Windows, card di fine partita, viso dinamico, effetti «aura».
+- Higgsfield serie 2 e 3: id in `docs/b85/personaggi-3d/higgsfield-jobs.txt`.

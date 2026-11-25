@@ -19,6 +19,11 @@
 #   · SOLO per Drop: nella texture il marchio sul petto era scritto «Nittto», con tre t. Qui si corregge in «Nitto»
 #     (vedi correggi_nitto). Con --fogli si salva il foglio con il prima e il dopo (nitto-prima-dopo.webp).
 # Niente Draco né meshopt: chiederebbero un decodificatore nel gioco.
+#
+# B85 · Personaggi (persone, non pupazzi): con --persona NOME il --sorgente è il GLB di un solo personaggio uscito dal
+# generatore (stesso scheletro di 24 ossa); si scrive personaggio-NOME.glb con le stesse regole, ma i pesi delle gambe
+# restano quelli del generatore (coscia e gamba piegano al ginocchio, natpf_mascot_rig.js con il profilo «persona»).
+# Per scendere a ~8.000 triangoli prima della conversione si usa uno strumento esterno (docs/b85/personaggi-3d/LEGGIMI.md).
 import argparse, io, json, os, struct, sys
 import numpy as np
 from PIL import Image
@@ -223,7 +228,7 @@ def arrotonda(v, cifre=6):
     return [0.0 if abs(x) < 10**-cifre else round(float(x), cifre) for x in v]
 
 
-def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None):
+def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None, persona=False):
     j, dati = leggi_glb(sorgente)
     prim = j['meshes'][0]['primitives'][0]; A = prim['attributes']
     pos = accessore(j, dati, A['POSITION']).astype(np.float64); nor = accessore(j, dati, A['NORMAL']).astype(np.float64)
@@ -267,7 +272,8 @@ def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None):
         for c in n.get('children', []): visita(c, mondo[i])
     visita(radice, np.eye(4))
     dove = {n: mondo[skin['joints'][k]][:3, 3] for k, n in enumerate(nomi_ossa)}
-    ossa, pesi = ritocca_gambe(pos, ossa, pesi, nomi_ossa, dove)
+    # B85: i personaggi (persone) tengono i pesi del generatore: coscia e gamba piegano al ginocchio
+    if not persona: ossa, pesi = ritocca_gambe(pos, ossa, pesi, nomi_ossa, dove)
     # forma della testa nel sistema dell'osso Head (per natpf_mascot_rig.js: la racchetta non la deve attraversare)
     kt = nomi_ossa.index('Head'); della_testa = ((ossa == kt)*pesi).sum(axis=1) > 0.9
     loc = (np.linalg.inv(mondo[skin['joints'][kt]]) @ np.concatenate([pos[della_testa], np.ones((della_testa.sum(), 1))], axis=1).T).T[:, :3]
@@ -371,8 +377,15 @@ def main():
     ap.add_argument('--qualita', type=int, default=80)
     ap.add_argument('--fogli', help='cartella dove salvare il foglio con il prima e il dopo del marchio di Drop')
     ap.add_argument('--solo', choices=NOMI)
+    ap.add_argument('--persona', metavar='NOME', help='B85: --sorgente è il GLB di un personaggio (una persona); scrive personaggio-NOME.glb con le ginocchia')
     a = ap.parse_args()
     os.makedirs(a.uscita, exist_ok=True)
+    if a.persona:
+        glb, info = alleggerisci(a.persona, a.sorgente, a.lato, a.formato, a.qualita, persona=True)
+        dove = os.path.join(a.uscita, f'personaggio-{a.persona}.glb')
+        open(dove, 'wb').write(glb)
+        print(json.dumps(info), '→', os.path.normpath(dove))
+        return
     for nome in NOMI:
         if a.solo and a.solo != nome: continue
         glb, info = alleggerisci(nome, os.path.join(a.sorgente, f'{nome}.glb'), a.lato, a.formato, a.qualita, a.fogli)

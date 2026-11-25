@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { PERSONAGGI_3D, isPersonaggio3d, personaggio3dFile } from './natpf_personaggi3d.js';
 
 export const MASCOT_MODE_PARAM = 'mascotte';
 export const MASCOT_MODES = Object.freeze(['3d', 'codice']);
@@ -32,8 +33,13 @@ export const MASCOT_LOOK = Object.freeze({
   drop: Object.freeze({ glow: 0.22, rim: 0.2, rimColor: Object.freeze([0.75, 0.9, 1.0]) }),
   lob: Object.freeze({ glow: 0.26, rim: 0.1, rimColor: Object.freeze([1.0, 0.98, 0.9]) }),
 });
+// B85 · personaggi 3D (persone): poca luce propria (con quella dei peluche il bianco bruciava) e un bordo leggero
+export const PERSONA_LOOK = Object.freeze({ glow: 0.14, rim: 0.07, rimColor: Object.freeze([0.85, 0.92, 1.0]) });
+const lookOf = key => MASCOT_LOOK[key] || (isPersonaggio3d(key) ? PERSONA_LOOK : MASCOT_LOOK.drop);
+const nameOf = key => NAMES[key] || PERSONAGGI_3D[key]?.nome || key;
+const fileOf = key => MASCOT_MODEL_FILES[key] || personaggio3dFile(key);
 export function mascotMaterial(key, map = null){
-  const L = MASCOT_LOOK[key] || MASCOT_LOOK.drop;
+  const L = lookOf(key);
   const m = new THREE.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map, emissiveIntensity: L.glow });
   m.name = `natpf-mascotte-${key}`;
   m.userData.natpfMaterial = true;
@@ -52,9 +58,11 @@ export function mascotMaterial(key, map = null){
 }
 
 // Stato del caricamento, per mascotte: 'idle' (mai chiesto), 'loading', 'ready', 'failed'
+// (B85: anche i personaggi 3D di natpf_personaggi3d.js; la loro voce si crea la prima volta che servono)
 const STATE = { drop: { status: 'idle', scene: null, promise: null, error: null }, lob: { status: 'idle', scene: null, promise: null, error: null } };
-export const mascotModelStatus = key => STATE[key]?.status || 'failed';
-export const mascotModelError = key => STATE[key]?.error || null;
+const stateOf = key => STATE[key] || (isPersonaggio3d(key) ? (STATE[key] = { status: 'idle', scene: null, promise: null, error: null }) : null);
+export const mascotModelStatus = key => stateOf(key)?.status || 'failed';
+export const mascotModelError = key => stateOf(key)?.error || null;
 
 // Prepara la scena di un modello appena letto: materiale del gioco, ombre, niente scarto per inquadratura (la sfera
 // di ingombro di una mesh con pelle andrebbe ricalcolata a ogni posa)
@@ -69,7 +77,7 @@ function prepare(key, scene){
     o.material = material;
     o.castShadow = true; o.receiveShadow = false; o.frustumCulled = false;
     o.userData.natpfMaterial = true; o.userData.natpfMascot3d = key;
-    o.name = `NatpfMascotte3d${NAMES[key]}`;
+    o.name = `NatpfMascotte3d${nameOf(key)}`;
   });
   if (!skinned) throw new Error('nel file non c\'è una mesh con lo scheletro');
   return scene;
@@ -78,19 +86,19 @@ function prepare(key, scene){
 // Chiede un modello (una volta sola: le chiamate dopo restituiscono la stessa promessa). Non lancia mai errori:
 // la promessa dà true se il modello è pronto, false se non è arrivato. opts.loader e opts.url servono alle prove.
 export function loadMascotModel(key, opts = {}){
-  const st = STATE[key];
+  const st = stateOf(key);
   if (!st) return Promise.resolve(false);
   if (st.promise) return st.promise;
   st.status = 'loading';
   const fail = err => {
     st.status = 'failed'; st.scene = null; st.error = String(err?.message || err || 'errore');
-    console.warn(`[natpf-mascotte] modello 3D di ${NAMES[key]} non caricato (${st.error}): in campo resta la mascotte costruita nel codice`);
+    console.warn(`[natpf-mascotte] modello 3D di ${nameOf(key)} non caricato (${st.error}): in campo resta ${NAMES[key] ? 'la mascotte costruita nel codice' : 'il tennista di sempre'}`);
     return false;
   };
   st.promise = new Promise(resolve => {
     try {
       const loader = opts.loader || new GLTFLoader();
-      loader.load(opts.url || MASCOT_MODEL_FILES[key], gltf => {
+      loader.load(opts.url || fileOf(key), gltf => {
         try { st.scene = prepare(key, gltf.scene || gltf.scenes?.[0]); st.status = 'ready'; resolve(true); } catch (err) { resolve(fail(err)); }
       }, undefined, err => resolve(fail(err)));
     } catch (err) { resolve(fail(err)); }
@@ -99,7 +107,7 @@ export function loadMascotModel(key, opts = {}){
 }
 // Per le prove senza browser: adotta una scena già costruita come se fosse stata caricata
 export function adoptMascotModel(key, scene){
-  const st = STATE[key];
+  const st = stateOf(key);
   st.scene = prepare(key, scene); st.status = 'ready'; st.error = null; st.promise = Promise.resolve(true);
   return st.scene;
 }
@@ -109,7 +117,7 @@ export function resetMascotModels(){
 }
 // Una copia del modello per un attore: scheletro suo, geometria, materiale e texture condivisi. null se non è pronto.
 export function mascotModelInstance(key){
-  const st = STATE[key];
+  const st = stateOf(key);
   if (!st || st.status !== 'ready' || !st.scene) return null;
   return cloneSkinned(st.scene);
 }
