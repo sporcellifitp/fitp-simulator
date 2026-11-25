@@ -139,6 +139,10 @@ ledwall; peso; regole del progetto).
 
 **Passo 4 · Rifinitura** di ogni direzione con le note fondate della giuria (schermate e tavole rifatte).
 
+> **25/11 sera, dopo la giuria:** l'utente ha bocciato tutte e tre le direzioni («Perché non hai lavorato con modelli
+> 3D?»). Scelto lo stile «Cartoon 3D curato» con facce non troppo cartoon e personaggi tosti. Fatta la prova dei
+> personaggi 3D veri: **`docs/b85/personaggi-3d/LEGGIMI.md`**. Il passo 4 riparte da lì, dalla scelta dell'utente.
+
 **Passo 5 · Pagina di confronto per l'utente** (tavole, schermate prima/dopo nel gioco vero, personaggi, voti, pro e
 contro, un consiglio) e **domanda a scelta** su quale direzione costruire (si può anche mescolare: per esempio la
 struttura di una con i personaggi di un'altra). Aggiorna `TRACCIA_PASSI`, il Checkpoint di `PIANO_LAVORI` e

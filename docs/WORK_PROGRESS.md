@@ -599,3 +599,16 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: misure nella scena vera del gioco (SwiftShader) con il prototipo di ogni direzione al posto degli attori;
   schermate ridotte a un quarto; pagine HTML misurate con Playwright.
 - Non verificato: Android, GPU vera, ledwall, animazioni, persone vere.
+
+## B85.3 · Personaggi 3D veri, prova nella scena del gioco (25/11/2026, sera) · [x] (solo documenti, pacchetti invariati)
+- Richiesta: l'utente boccia le tre direzioni e chiede modelli 3D («Cartoon 3D curato», facce non troppo cartoon, tosti).
+- File: `docs/b85/personaggi-3d/` (LEGGIMI con tavola e misure, `img/` sei disegni e schermate della scena, `modelli/`
+  sei GLB alleggeriti 0,73–0,89 MB, `strumenti/scena3d.mjs`, `higgsfield-jobs.txt`).
+- Intervento: 6 disegni (`gpt_image_2_6`) → 6 modelli (`meshy_v7_image_to_3d`, posa A, 20.000 triangoli, scheletro):
+  stesso scheletro di 24 ossa di Lob e Drop; alleggeriti con `scripts/mascotte-modelli.py --solo lob`; provati al posto
+  delle mascotte (instradamento di Playwright) con tre misure da persona nel rig solo dentro la prova.
+- Verifiche: scena fiera 1280×720 SwiftShader: 153 chiamate (come oggi con Lob e Drop), 1.468.032–1.469.400 triangoli
+  (oggi 1.444.362); nessun errore di pagina; gioco automatico in tempo reale con servizio e scambi; schermate guardate
+  (corretto il braccio libero che si allungava fino a terra). Higgsfield: 268,5 crediti, progetto cancellato.
+- Non verificato: GPU vera, Android, ledwall, card di fine partita, doppio con quattro modelli, ginocchia (gambe rigide
+  dello strumento delle mascotte), viso dinamico, tempi di caricamento.

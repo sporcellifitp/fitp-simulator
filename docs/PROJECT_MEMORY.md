@@ -1880,3 +1880,11 @@ niente MVP né classifica; pausa e impostazioni del B64 com'è e la mano dov'è;
 Veloce, di base Media; per età all'evento e in fiera); webcam come oggi; in singolo il messaggio del punto vicino al
 proprio personaggio, nel doppio e nello stesso schermo fuori dal campo; battuta sorteggiata al primo game, poi alternata;
 in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini della guida).
+
+## B85.3 · Personaggi 3D veri (25/11/2026; `docs/b85/personaggi-3d/`)
+- Il convertitore immagine→3D di Higgsfield (`meshy_v7_image_to_3d` con `enable_rigging`) dà lo **stesso scheletro di 24
+  ossa** delle mascotte (nomi di `MASCOT_BONES`): un personaggio nuovo entra nel rig del gioco (`natpf_mascot_rig.js`)
+  senza animazioni nuove. Il modello esce in metri (alto 1,7–1,8), le mascotte sono alte 1: per una persona servono
+  scala in campo ~1,06, `ARM_MAX_STRETCH` ~1 (niente braccio che si allunga), riposo della mano libera all'altezza della
+  coscia, forma della testa piccola, ginocchia che si piegano (lo strumento delle mascotte fa gamba e piede rigidi).
+- Costo misurato: stesse chiamate di disegno delle mascotte; 20.000 triangoli ≈ 0,8 MB a personaggio.

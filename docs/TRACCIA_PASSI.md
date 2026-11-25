@@ -501,3 +501,9 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       6 · 7 · 8 (7,0). Consiglio comune: mescolare (personaggi e calore di d1, segni e campo che parla e scheletro tecnico di
       d3, da d2 il replay solo per i punti importanti e il ledwall come canale). Prossimo: decisione dell'utente su come
       fare il passo 4 (rifinitura).
+- [x] **B85.3 personaggi 3D veri** (25/11 sera): l'utente ha bocciato le tre direzioni («Perché non hai lavorato con modelli
+      3D?»), stile «Cartoon 3D curato», facce non troppo cartoon, personaggi tosti. Sei disegni e sei modelli 3D (Higgsfield,
+      268,5 crediti, progetto cancellato, id in `docs/b85/personaggi-3d/higgsfield-jobs.txt`): stesso scheletro di 24 ossa
+      di Lob e Drop, quindi giocano con il rig del gioco. Prova nella scena vera: 153 chiamate come oggi, +25.000 triangoli,
+      0,73–0,89 MB l'uno. Tavola e note in `docs/b85/personaggi-3d/LEGGIMI.md`. Gioco invariato. **Prossimo: scelta
+      dell'utente** (quali personaggi, poi ginocchia, materiale, peso e come entrano nel gioco).
