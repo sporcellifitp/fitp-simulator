@@ -32,6 +32,7 @@ export function buildMascotScene(file){
     if (n.translation) o.position.fromArray(n.translation);
     if (n.rotation) o.quaternion.fromArray(n.rotation);
     if (n.scale) o.scale.fromArray(n.scale);
+    if (n.extras) o.userData = { ...n.extras };   // come GLTFLoader (B85: centro del pugno nelle ossa delle mani)
     return o;
   });
   const prim = json.meshes[0].primitives[0], geo = new THREE.BufferGeometry();

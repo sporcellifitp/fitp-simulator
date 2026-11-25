@@ -127,3 +127,28 @@ test('con Lob & Drop vincono le mascotte; senza il parametro non cambia niente e
   assert.equal(E.player.model.visible, true);
   for (const id of Object.keys(PERSONAGGI_3D)) assert.equal(mascotModelStatus(id), 'idle', `${id} non chiesto`);
 });
+
+test('impugnatura: il manico sta nel pugno in tutti i fotogrammi (dritto, rovescio, servizio); rovescio a due mani', () => {
+  const E = campo(['fulmine', 'aura']);
+  const a = E.player, grip = new THREE.Vector3(), fist = new THREE.Vector3(), throat = new THREE.Vector3(), free = new THREE.Vector3();
+  let worst = 0, twoHands = 0, backFrames = 0;
+  for (let f = 0; f < 200; f++){
+    if (f === 10) swing(E, 'player', 'forehand');
+    if (f === 70) swing(E, 'player', 'backhand');
+    if (f === 130) swing(E, 'player', 'serve');
+    E.step(1/60);
+    const rig = a.natpfMascot3d, side = rig.mirrored ? rig.left : rig.right, other = rig.mirrored ? rig.right : rig.left;
+    a.root.updateMatrixWorld(true);
+    grip.set(0, 0.1, 0).applyMatrix4(a.racketMesh.matrixWorld);
+    fist.copy(side.fist).applyMatrix4(side.hand.bone.matrixWorld);
+    worst = Math.max(worst, grip.distanceTo(fist));
+    if (f > 70 && f < 92){   // il rovescio: il motore lo fa a una mano, braccio teso; la mano libera ci arriva per circa metà del colpo
+      backFrames++;
+      throat.set(0, 0.27, 0).applyMatrix4(a.racketMesh.matrixWorld);
+      free.copy(other.fist).applyMatrix4(other.hand.bone.matrixWorld);
+      if (free.distanceTo(throat) < 0.12) twoHands++;
+    }
+  }
+  assert.ok(worst < 0.03, `manico a ${worst.toFixed(3)} m dal centro del pugno`);
+  assert.ok(twoHands >= 0.5*backFrames, `rovescio a due mani in ${twoHands} fotogrammi su ${backFrames}`);
+});

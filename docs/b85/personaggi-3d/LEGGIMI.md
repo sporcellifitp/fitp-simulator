@@ -99,3 +99,23 @@ gioco ci sono gli **11 personaggi cartoon Gen Z**.
 GPU vera, Android, ledwall, programma Windows (i file vanno nell'installer solo alla prossima versione), card di fine
 partita con i personaggi (lì restano le pose dei tennisti), viso dinamico (i visi sono fermi, disegnati nella texture),
 tempi di caricamento su una rete vera, effetti «aura» (non ancora fatti: si possono aggiungere come effetti del gioco).
+
+## B85.5 · Impugnatura, busto e mano libera (25/11, sera)
+
+Richiesta dell'utente: «Dobbiamo decisamente migliorare il modo in cui impugnano la racchetta, così come la direzione e i
+movimenti». Guardati da vicino, fotogramma per fotogramma (`strumenti/colpi.mjs`), servizio, dritto e rovescio:
+
+- **Mani aperte** (lo scheletro del generatore non ha le dita) e **mano orientata come l'avambraccio**: il manico non
+  stava nel pugno. Ora `scripts/mascotte-modelli.py --persona` chiude le dita a pugno (piegatura ad arco verso il palmo)
+  e scrive nell'osso della mano il centro del pugno; nel rig (`poseGripArm`) la mano prende l'orientamento della racchetta
+  e il polso va dove serve perché il manico passi nel pugno; se il braccio non ci arriva la racchetta si sposta di quel
+  poco (solo il disegno). Test: il manico resta entro 3 cm dal centro del pugno in dritto, rovescio e servizio.
+- **Busto che girava poco**: per le persone la rotazione del busto intorno alla verticale è 1,45 volte quella del
+  tennista (`torsoTwist`): si vede il caricamento.
+- **Mano libera aperta di lato**: ora sta sul cuore della racchetta in attesa e nel **rovescio a due mani** (circa metà
+  del colpo: il motore lo fa a una mano, a braccio teso), libera nel lancio del servizio, nella corsa e nell'applauso.
+
+![colpi](genz/colpi-dopo.jpg)
+
+Non ancora: dita vere (servirebbe uno scheletro con le dita), sguardo verso la palla, pose del motore pensate per
+persone (oggi sono quelle del tennista a testa grande, riportate sulle ossa).

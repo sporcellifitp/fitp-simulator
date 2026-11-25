@@ -511,3 +511,6 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       pop, aura; niente anziani; i realistici troppo seri). 11 personaggi 3D nel gioco dietro la voce spenta
       `?personaggi3d=` (solo programma Windows, `FIERA_ONLY`), rig con profilo «persona» e ginocchia, test nuovi; prove
       nel browser singolo e doppio. Tavola `docs/b85/personaggi-3d/genz/tavola.jpg`. Pacchetti non ancora rifatti.
+- [x] **B85.5 impugnatura e movimenti** (25/11 sera, richiesta dell'utente): pugno chiuso sul manico, mano orientata come
+      la racchetta, busto che gira di più, mano libera sulla racchetta in attesa e rovescio a due mani. Prove: gioco
+      2104/2104, sito 347/347, build ok. Foglio `docs/b85/personaggi-3d/genz/colpi-dopo.jpg`.

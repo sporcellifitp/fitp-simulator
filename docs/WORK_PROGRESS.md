@@ -624,3 +624,11 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   personaggi in singolo e 4 in doppio, nessun errore di pagina, 178–182 chiamate (tennisti di oggi 314), doppio 292.
 - Non verificato: GPU vera, Android, ledwall, programma Windows, card di fine partita, viso dinamico, effetti «aura».
 - Higgsfield serie 2 e 3: id in `docs/b85/personaggi-3d/higgsfield-jobs.txt`.
+
+## B85.5 · Impugnatura, busto e mano libera dei personaggi 3D (25/11/2026, sera) · [x] (pacchetti non rifatti)
+- Richiesta: «migliorare il modo in cui impugnano la racchetta, così come la direzione e i movimenti».
+- File: `natpf-tennis/scripts/mascotte-modelli.py` (chiudi_pugno, extras natpfPugno), `src/natpf/natpf_mascot_rig.js`
+  (poseGripArm, freeGrip, torsoTwist), 11 GLB rifatti, `test/natpf-b85-personaggi3d.test.mjs` (+1), `test/mascotte-glb.mjs`
+  (extras come GLTFLoader), `docs/b85/personaggi-3d/` (LEGGIMI §B85.5, genz/colpi-dopo.jpg, strumenti/colpi.mjs).
+- Verifiche: gioco 2104/2104, sito 347/347, build ok; fotogrammi di servizio, dritto e rovescio guardati da vicino.
+- Non verificato: GPU vera, Windows, telefono vero in partita (pose del motore con i gesti veri).
