@@ -664,3 +664,9 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   link fisso 134.712.173 B, sha256 `688d10c5c27b68f5a34967a5ffb5ec8de0f9b987f667d0110e9bbe29fa902c98` (scaricato e
   ricontrollato: 11 GLB e 11 ritratti in `media/personaggi`, nessuna chiave).
 - Non verificato: installazione e partita su un PC Windows vero, GPU vera, telefono vero con i personaggi 3D.
+
+## B85.11 · Menu nuovo «Campo base», prototipo nel gioco (25/11/2026, sera) · [x] (dietro ?menu=nuovo, nessuna versione)
+- File: `natpf-tennis/src/natpf/natpf_campo_base.js`, `natpf-tennis/natpf-campo-base.css` (nuovi), `natpf_ui.js` (import
+  solo con il parametro), `natpf_aura_campo.js` (aura ferma per il menu), `docs/b85/menu-nuovo/`.
+- Verifiche: gioco 2108/2108, build ok; 8 foto (A/B × fiera/casa × 1280×720 e 1024×600) senza errori né scorrimento.
+- Non collegati nel prototipo: telefono, Altre scelte, Altro, comandi in alto; «Gioca» porta alla pagina di oggi.

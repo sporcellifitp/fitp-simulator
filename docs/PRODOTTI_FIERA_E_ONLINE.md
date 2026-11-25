@@ -86,6 +86,7 @@ Registro delle richieste in §3.
 | 25/11 | Personaggi con modelli 3D veri, stile «Cartoon 3D curato», facce non troppo cartoon, personaggi tosti e accattivanti, vari (B85.3) | ENTRAMBI (di base FIERA) | prova fatta (`docs/b85/personaggi-3d/`), in attesa della scelta |
 | 25/11 | Personaggi cartoon per un pubblico Gen Z e più piccolo: ragazzini, cultura pop, «aura battle»; niente anziani; i tennisti realistici sono troppo seri (B85.4) | ENTRAMBI (di base FIERA) | 11 personaggi nel gioco dietro `?personaggi3d=` (B85.4), in attesa della scelta |
 | 25/11 | Scelta del personaggio 3D in fiera (con il mouse) ed effetti «aura» nei colpi forti (B85.8–B85.9) | FIERA | fatto, versione 2026-11-25.1 pubblicata |
+| 25/11 | Redesign del menu del gioco (B85.11): prototipo del «Campo base» nel gioco, due stili | ENTRAMBI | prototipo fatto (`docs/b85/menu-nuovo/`), in attesa della scelta |
 | 25/11 | Progetto futuro: carte legate ai personaggi, da sbustare per ottenere racchette o oggetti nel gioco | da decidere quando si inizia | in roadmap (`PIANO_LAVORI` §5, CARTE) |
 
 ## 4. Domande per l'utente (prima di separare il codice)

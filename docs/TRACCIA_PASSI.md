@@ -529,3 +529,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - [x] **B85.8–B85.10** (25/11 sera, scelta dell'utente «Scelta in fiera + aura»): voce «Personaggi 3D» con il nastro dei
       ritratti in «Pronto per la partita» (solo programma Windows della fiera), aura nei colpi forti, **versione
       2026-11-25.1 pubblicata** (numeri in STATO ATTUALE). Prossimo: collaudo allo stand e osservazioni dell'utente.
+- [x] **B85.11 menu nuovo «Campo base», prototipo nel gioco** (25/11 sera, l'utente: «Ma non ti avevo chiesto redesign del
+      menu?» → «Prototipo nel gioco»): `?menu=nuovo` / `nuovo-b`, struttura approvata del progetto §3.1, personaggi 3D veri
+      nell'arena, due stili (Arena neon, Sticker pop), fiera e casa. Tavola `docs/b85/menu-nuovo/tavola.jpg`. Prove: gioco
+      2108/2108, build ok, 8 foto senza errori. **Aspetta la scelta dello stile.**

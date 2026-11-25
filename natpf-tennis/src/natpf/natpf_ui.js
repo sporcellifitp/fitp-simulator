@@ -154,6 +154,11 @@ export class NatpfUi {
     this._bindStart();
     this.onboarding = new NatpfOnboarding({ getController: () => this.controller, onPractice: () => this.lobby.startPractice(), onOpen: () => this._syncPause(), onClose: () => this._syncPause() });
     this.lobby = this.flow = new NatpfLobby(engine, this, this.onboarding);
+    // B85.11 · PROTOTIPO del menu nuovo («Campo base», natpf_campo_base.js): solo con ?menu=nuovo, nuovo-a o nuovo-b
+    if (/[?&]menu=nuovo/i.test(globalThis.location?.search || '')) import('./natpf_campo_base.js').then(m => {
+      const stile = m.campoBaseDaIndirizzo(globalThis.location.search);
+      if (stile) setTimeout(() => m.avviaCampoBase(engine, { stile }), 400);
+    }).catch(err => console.warn('[natpf-campo-base]', err));
     this.pause = new NatpfPause(engine, this);
     // volumi separati di musica, effetti e voci (Opzioni e Pausa)
     this.syncVolumes = bindAudioSliders(engine.audioEngine);

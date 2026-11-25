@@ -45,6 +45,8 @@ export function updateAuraCampo(engine, dt){
     if (who && auraForte(sup || ball.natpfSuper, kmh) && engine[who]?.natpfMascot3dOn && engine[who]?.natpfPersona3d) S.t[who] = 0;
   }
   for (const k of ATTORI){
+    // (B85.11: S.ferma[k] tiene l'aura accesa e ferma a quel tempo: menu nuovo, sfondo fermo)
+    if (S.ferma?.[k] != null) S.t[k] = S.ferma[k];
     const t = S.t[k];
     if (t == null) continue;
     const a = engine[k], w = auraPeso(t);
