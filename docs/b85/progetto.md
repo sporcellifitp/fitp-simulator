@@ -71,6 +71,15 @@ che cosa c'è dentro e con che priorità. Vale per qualunque direzione grafica, 
 
 ### 0.2 Da confermare con l'utente
 
+> **Risposte dell'utente (25/11/2026, sera, domande a scelta): tutte e otto la risposta consigliata (la prima).**
+> 1 ramo `natpf-simulator` con le voci nuove spente anche nel generico (anteprima `?esperienza=casa`) · 2 campo base al posto
+> del menu, marchio più piccolo nel generico, fiera invariata · 3 fine partita a casa con «Rivincita» unico pulsante pieno,
+> «Gioca un altro», record personali e una frase di consiglio, niente MVP né classifica · 4 pausa e impostazioni del B64
+> com'è, la mano resta dov'è · 5 livello a casa per velocità (Lenta · Media · Veloce, di base Media), per età all'evento e
+> in fiera · 6 webcam come oggi (niente lezione, stessa icona del servizio) · 7 in singolo il messaggio del punto vicino
+> al proprio personaggio, nel doppio e nello stesso schermo fuori dal campo, battuta sorteggiata al primo game poi
+> alternata · 8 in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini della guida).
+
 Il progetto cambia alcune decisioni passate. Ognuna è una voce del pacchetto: si spegne senza toccare il resto. **Finché
 l'utente non risponde, il progetto si costruisce con la risposta consigliata** (la prima), e dove la consigliata è «come
 oggi» non cambia niente. Otto domande a scelta, da fare come scelte cliccabili.

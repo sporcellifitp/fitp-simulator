@@ -494,3 +494,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       prova; percorso della famiglia; pausa sicura dal palmo). **Otto domande all'utente** nel §0.2 (ramo di costruzione,
       campo base e marchio, fine partita a casa, pausa e B64, livello per velocità, webcam, messaggi in partita, correzioni
       anche in fiera). Prossimo: risposte dell'utente, poi passo 3 (giuria delle tre direzioni).
+- [x] **Risposte dell'utente alle otto domande del §0.2 di `progetto.md`** (25/11 sera): tutte le consigliate (registrate
+      in `progetto.md` §0.2 e PROJECT_MEMORY). In particolare: si costruisce su `natpf-simulator` con le voci nuove spente.
+- [~] **B85.2 passo 3** (giuria delle tre direzioni d1, d2, d3): in corso. Se si ferma: rilanciare i tre giudici del §5
+      passo 3 di `docs/b85/RIPRESA.md` sulle tavole e schermate di `docs/b85/direzioni/d*/`.

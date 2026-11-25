@@ -1870,3 +1870,13 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
   schermata, da dove, con che cosa in mano; una domanda per schermata; il compito più frequente a un gesto), prove «copri
   il marchio» e «volto», critica in tre giri, controlli nel browser come cancello prima di ogni unione
   (`docs/b85/taste/`). Non si installa la skill intera nel repository.
+
+## B85 · Decisioni dell'utente sulla nuova struttura (25/11/2026, sera; `docs/b85/progetto.md` §0.2)
+
+Tutte le risposte consigliate: costruzione su `natpf-simulator` con le voci nuove dell'esperienza spente anche nel generico
+(anteprima `?esperienza=casa`); campo base al posto del menu con il marchio più piccolo nel generico (fiera invariata);
+fine partita a casa con «Rivincita» unico pulsante pieno, «Gioca un altro», record personali e una frase di consiglio,
+niente MVP né classifica; pausa e impostazioni del B64 com'è e la mano dov'è; livello a casa per velocità (Lenta · Media ·
+Veloce, di base Media; per età all'evento e in fiera); webcam come oggi; in singolo il messaggio del punto vicino al
+proprio personaggio, nel doppio e nello stesso schermo fuori dal campo; battuta sorteggiata al primo game, poi alternata;
+in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini della guida).
