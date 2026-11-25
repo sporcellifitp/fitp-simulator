@@ -1856,3 +1856,17 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
 - B83: personaggi solo nel generico (`personaggi.generici` del pacchetto). Dati in `natpf_personaggi_generici.js` (corpo, abbigliamento, racchetta, manico separati, `validaAspetto` non lancia mai); pezzi 3D in `natpf_personaggi_modello.js`, geometrie condivise, al massimo 4 mesh in più per attore, applicati solo quando cambia l'aspetto. Avversario deterministico (`rivaleDi`, metà elenco): niente in rete. Con un Classico o una mascotte si chiama `togliPersonaggio` PRIMA di `applyMascot`. Solo aspetto: prova dello stesso scambio.
 - B82.2: il rimbalzo vive in `natpf_rimbalzo.js`; motore (`_stepPhysics`) e `predictBall` leggono la stessa regola (`ball.realBounce`, da `realBounceOf`) e gli stessi fattori. Spento = operazioni di prima, identiche bit per bit. Scelta solo dove il pacchetto ha `fisica.sceltaRimbalzo` (il generico); nella sfida tra due computer vale l'host (`rb` negli snapshot). Ogni cambio al rimbalzo si fa lì, con `natpf-rimbalzo-b82.test.mjs`.
 - B82.1: la rotazione disegnata della palla viene da `ball.spin` e `ball.shotType` (`natpf_ball_spin.js`), una volta per fotogramma in `update()`, solo in RALLY con palla in gioco; massimo 7,5 giri/s e 50° per fotogramma. Il passo della fisica non la tocca (banchi identici).
+
+## B85 · Decisioni dell'utente sulla nuova esperienza di Tennis Simulator (25/11/2026; `docs/b85/`)
+
+- Struttura scelta: «campo base» (direzione A della diagnosi) con i comandi dal telefono (parti di B) e la memoria di chi
+  torna (parte di C). Risposte dell'utente: generico per casa ed eventi, ogni pacchetto decide; a casa niente regole
+  dello stand (prova una volta, rivincita subito, battuta sorteggiata, persona e telefono ricordati); a casa conduce il
+  telefono («Sono pronto», pausa, ripresa, rivincita), il mouse resta un'alternativa, telefono non bloccato in partita;
+  scelte prima del campo in una pagina con le ultime scelte segnate, poi in campo una volta sola.
+- Regola di costruzione: ogni comportamento nuovo è una voce del pacchetto dell'edizione (`edizioni/*.js`), accesa nel
+  generico e spenta in `torino-2026`; la fiera resta identica finché l'utente non decide.
+- TasteSkill (Leonxlnx/taste-skill, MIT) entra nel processo: metodo delle schermate della 2.1.5 (inventario di chi apre la
+  schermata, da dove, con che cosa in mano; una domanda per schermata; il compito più frequente a un gesto), prove «copri
+  il marchio» e «volto», critica in tre giri, controlli nel browser come cancello prima di ogni unione
+  (`docs/b85/taste/`). Non si installa la skill intera nel repository.

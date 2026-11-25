@@ -475,7 +475,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       29 problemi verificati (5 tolti dalla verifica), percorsi misurati nel gioco vero, tre direzioni strutturali
       (A campo base, B il telefono conduce, C gioca subito); tutto in `docs/b85/` (indice `docs/b85/LEGGIMI.md`). Pagina
       della diagnosi mostrata all'utente; consiglio A con parti di B e la memoria di C. Nessuna modifica al gioco.
-- [ ] **B85.2** in attesa delle risposte dell'utente (per chi è il generico, regole dello stand a casa, chi comanda dal
-      telefono, scelte prima o dopo il campo: `docs/b85/diagnosi.md` §5.4); poi progetto della struttura scelta come
-      prototipo nel generico, dietro voci nuove del pacchetto dell'edizione, con TasteSkill come cancello.
+- [~] **B85.2** risposte dell'utente del 25/11 (tutte le consigliate: casa ed eventi decisi dal pacchetto; a casa niente
+      regole dello stand; conduce il telefono; scelte prima del campo, in una pagina). In corso: progetto
+      (`docs/b85/progetto.md` sul ramo locale `b85-prototipo`, worktree `.claude/worktrees/b85-prototipo`) e prototipo
+      a blocchi nel generico dietro voci del pacchetto dell'edizione, ogni blocco con revisore; poi prove complete,
+      critica e controlli TasteSkill, storyboard per l'utente. Non si unisce a `natpf-simulator` prima del sì
+      dell'utente. Se si interrompe: si riprende il lavoro dal runId scritto qui appena parte, o dai commit del ramo.
 

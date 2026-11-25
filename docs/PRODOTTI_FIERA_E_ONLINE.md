@@ -82,6 +82,7 @@ Registro delle richieste in §3.
 | 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | fatto (2026-11-24.3) |
 | 24/11 | Proposte di un design rimodernato, ottimizzato e nuovo dell'interfaccia, anche con colori nuovi (B84) | ONLINE/generico (le proposte valgono per Tennis Simulator; la fiera resta com'è finché l'utente non decide) | proposte fatte (`docs/b84/`), in attesa della scelta dell'utente |
 | 25/11 | Ripensare la UI/UX (architettura delle informazioni, flussi, gerarchia, priorità, layout), non solo i colori; integrare TasteSkill nel processo (B85) | ONLINE/generico (l'analisi copre le parti comuni; la fiera resta com'è finché l'utente non decide) | analisi fatta (`docs/b85/`), in attesa delle risposte dell'utente |
+| 25/11 | Progetto futuro: carte legate ai personaggi, da sbustare per ottenere racchette o oggetti nel gioco | da decidere quando si inizia | in roadmap (`PIANO_LAVORI` §5, CARTE) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 
@@ -106,3 +107,17 @@ eventi da usare, e FITP Simulator tornerà sul campo esports FITP».
   (pacchetto di marchio); di base i Classici e il marchio FITP. FITP Simulator torna sul **campo esports della FITP**.
 - Da chiarire quando si farà la separazione: cosa contiene esattamente un «pacchetto di marchio» (nome, logo, colori,
   mascotte, sfondi dell'arena, testi, voce) e chi fornisce i file; funzioni dello stand online sì/no (domanda 2 sopra).
+
+
+### 4.2 Risposte dell'utente (25/11/2026, B85)
+
+Domande della diagnosi B85 (`docs/b85/diagnosi.md` §5.4), tutte con la risposta consigliata:
+- **Per chi è Tennis Simulator:** per tutti e due, casa ed eventi; ogni pacchetto decide. A casa il gioco ricorda chi
+  gioca e comanda il telefono; all'evento conduce l'operatore e ogni partita è una persona nuova.
+- **Regole dello stand a casa:** no. A casa il gioco ricorda persona e telefono, la prova si fa una volta, la rivincita
+  riparte subito, chi batte si sorteggia.
+- **Chi comanda a casa:** il telefono. «Sono pronto» avvia; pausa, ripresa e rivincita anche dal telefono; il mouse resta
+  un'alternativa; il telefono non si blocca in partita.
+- **Scelte:** prima di entrare in campo, in una pagina con le ultime scelte già segnate; poi in campo una volta sola
+  (tutorial la prima volta, prova, partita di fila).
+La fiera resta com'è: queste regole diventano voci del pacchetto dell'edizione, accese nel generico.

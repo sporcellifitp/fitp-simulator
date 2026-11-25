@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (25/11, B85):** analisi della UI/UX finita (`docs/b85/`: diagnosi con 29 problemi verificati, percorsi in numeri, tre direzioni, TasteSkill nel metodo e nei controlli). In attesa delle risposte dell'utente alle domande di `docs/b85/diagnosi.md` §5.4; poi B85.2: prototipo della struttura scelta nel generico dietro voci nuove del pacchetto dell'edizione (la fiera resta com'è), critica TasteSkill in tre giri e controlli di `docs/b85/taste/controlli.md` prima di unire, revisore e prove. Ultima versione pubblicata: **2026-11-24.4**. Da correggere in ogni caso (trovati dall'analisi): immagini della guida con i loghi di un circuito reale anche nel generico (D8), testi falsi quando il telefono cade (D9). Restano: rimbalzo realistico da decidere, prova B81 parte B, collaudo su Windows, B79.10 app Android.
+**Prossima azione esatta (25/11, B85.2):** l'utente ha risposto alle domande della diagnosi (`docs/PRODOTTI_FIERA_E_ONLINE.md` §4.2, `docs/PROJECT_MEMORY.md` §B85): struttura «campo base» con comandi dal telefono e memoria di chi torna, solo nel generico. In corso il lavoro a più agenti sul ramo locale `b85-prototipo` (worktree `.claude/worktrees/b85-prototipo`): progetto in `docs/b85/progetto.md`, blocchi con revisore, prove complete, critica e controlli TasteSkill, storyboard. Si unisce a `natpf-simulator` solo dopo il sì dell'utente; poi versione nuova e pacchetti. Ultima versione pubblicata: **2026-11-24.4**. Idea futura dell'utente: carte dei personaggi da sbustare (§5, CARTE).
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -125,6 +125,15 @@ resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mo
 ---
 
 ## 5. Punti aperti: stato, cosa fare, come, perché
+
+### CARTE · Carte dei personaggi da sbustare (progetto futuro, prodotto da decidere) · IN ROADMAP, non iniziato
+
+Richiesta dell'utente del 25/11: «prevedere un progetto di carte legate ai personaggi: sbustando delle carte ottieni
+racchette o oggetti all'interno del gioco stesso, in futuro». Non si inizia ora. Quando si apre: decidere il prodotto
+(Tennis Simulator online, eventi o tutti e due), come si ottengono le buste (giocando, a fine partita, agli eventi), che
+oggetti danno (racchette, abbigliamento dei 20 personaggi del B83, effetti) e se cambiano il gioco o solo l'aspetto,
+dove si salvano (oggi il gioco ricorda solo nel browser). Se le buste si potessero comprare con soldi veri, valutare
+prima le regole sulle «loot box» per i minori (il pubblico comprende bambini). Si lega al B85 (memoria di chi gioca).
 
 ### HW1 · Grip-racchetta come controller al posto del telefono (progetto parallelo, FIERA) · IN ROADMAP, non iniziato
 
