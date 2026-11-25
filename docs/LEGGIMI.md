@@ -21,7 +21,7 @@ Windows), `DESKTOP_WINDOWS.md`, `GUIDA_AGGIORNAMENTI_R2.md`, `GUIDA_REGISTRO_CLO
 
 ## Blocchi di lavoro: `docs/bNN/`
 
-Una cartella per blocco (`b9` … `b78`), con il documento del blocco, misure e immagini. Il numero è quello del registro
+Una cartella per blocco (`b9` … `b84`), con il documento del blocco, misure e immagini. Il numero è quello del registro
 dei blocchi (`PIANO_LAVORI.md` §4) e delle voci di `WORK_PROGRESS.md`. Il codice cita questi percorsi nei commenti: non
 rinominarli. Alcune cartelle sono anche uscita di script: `b9/img`, `b17/img`, `b23/img`; `b17/gesti-video.json` è letto da
 `natpf-tennis/scripts/video/ottimizza.mjs` e `tools/e2e/natpf-gesti-video-confronto.mjs`.

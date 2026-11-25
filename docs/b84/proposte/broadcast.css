@@ -1,0 +1,791 @@
+/* override.css · proposta «Broadcast» · Tennis Simulator (edizione generica) · 3° giro
+   Grafica da diretta TV sportiva: quasi nero e bianco, un solo accento elettrico (ciano), superfici piene, angoli quasi
+   vivi, numeri grandi e tabulari, nessuna decorazione superflua. Tutto diritto (niente corsivo). Maiuscolo condensato solo
+   per marchio, titoli brevi e numeri; voci, nomi, pulsanti ed etichette in Barlow con maiuscole e minuscole.
+   Base: analisi/ponte.css (blocchi 2, 4 e 5; blocco 3 «fedeltà a oggi» tolto; blocco 1 con i valori nuovi), più il
+   blocco 0 (caratteri) e il blocco 6 (componenti).
+   Regole: va caricato DOPO i fogli del gioco; niente vw/vh/@media, niente @import, nessun url(). Tutte le regole stanno
+   sotto :root[data-edizione="generico"] (la fiera non cambia), comprese quelle dei caratteri (blocco 0). Misure legate
+   all'area del gioco: --bu = min(0,8cqh + 1,45px, 0,7cqw) (7,2 px a 1280×720, 6,25 px a 1024×600, 10,1 px a 1920×1080), il
+   contenitore è il body (@container natpf). Niente backdrop-filter, niente filtri, niente immagini, animazioni brevi. */
+
+/* ===== 0. CARATTERI =====
+   3° giro: niente più @font-face nel foglio (erano le sole regole globali e il loro url dipendeva da dove finiva il
+   foglio). Il condensato è il «Barlow Condensed» 600 diritto che natpf-ui.css dichiara già (./fonts/, stesso file): il
+   foglio non scarica niente di suo. Le regole di oggi che chiedono «800 italic» ricevono il diritto per due vie, entrambe
+   sotto :root[data-edizione="generico"]: font-style: normal (con !important, blocco 6, «tutto diritto») e font-synthesis:
+   none; con lo stile normale l'unico file della famiglia è il 600, quindi niente grassetto o corsivo simulati. */
+
+/* ===== 1. SCELTE ===== */
+:root[data-edizione="generico"] {
+  --tn-bg: #0b0c0e;            /* nero grafite: fondo della pagina e dell'HUD */
+  --tn-bg-deep: #060708;       /* nero pieno: veli, tabellone, binari dei segmenti, campi di testo */
+  --tn-surface: #1a1d22;       /* pannelli, tessere, voci, fogli: superfici piene (niente vetro). 2° giro: più chiara
+                                  (prima #131519, quasi uguale al velo #060708: su un ledwall le tessere sparivano) */
+  --tn-surface-2: #24282f;     /* rialzata: sotto il puntatore, scelta, riquadri dentro i pannelli */
+  --tn-surface-3: #343a43;     /* più rialzata: pulsanti secondari, quadratini delle icone, tag neutri */
+  --tn-line: rgba(255, 255, 255, 0.3);          /* righe: 3:1 sul velo (prima 0,14: 1,6:1) e con --tn-bw (≥ 2 px) restano visibili sul passo dei LED */
+  --tn-line-strong: rgba(255, 255, 255, 0.52);
+  --tn-text: #ffffff;
+  --tn-text-2: #c4c9d1;        /* grigio chiaro neutro: descrizioni */
+  --tn-text-3: #979ea9;        /* grigio: tasti, didascalie (≥ 5,4:1 sulle superfici) */
+  --tn-accent: #00e1ff;        /* ciano elettrico, l'unico accento: azione principale, scelto, punti del tabellone */
+  --tn-accent-ink: #060708;    /* testo sopra l'accento */
+  --tn-hot: #ff5a3c;           /* rosso segnale, raro: Player 2, punto perso, «punto decisivo» (testo scuro sopra) */
+  --tn-cool: #00e1ff;          /* informazione = lo stesso accento («1 game», scambio più lungo) */
+  --tn-ok: #35e07f;
+  --tn-warn: #ffb21f;
+  --tn-bad: #ff4b4b;
+  --tn-tint: #ffffff;
+  --tn-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);   /* un'ombra corta, nessun alone colorato */
+  --tn-radius: 6px;            /* angoli quasi vivi: 3,75 / 6 / 8,25 px, card 9,75 px */
+  --tn-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;   /* solo il 600 diritto (blocco 0) */
+  --tn-font-text: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* in più, solo di questa proposta */
+  --tn-focus: #ffffff;         /* il fuoco della tastiera: anello bianco staccato, mai lo stesso segno dello «scelto» */
+  --tn-ball: #d9f53b;          /* la pallina di chi serve nel tabellone: è una palla, resta giallo-verde (materiale) */
+  --tn-win: #ffc83d;           /* oro della vittoria: SOLO la festa di fine partita (titolo, coriandoli, primo posto),
+                                  come la medaglia d'oro; nel resto del gioco l'accento resta uno, il ciano */
+  --bu: min(calc(0.8cqh + 1.45px), 0.7cqw);  /* unità «broadcast»: 7,2 px a 1280×720, 6,25 px a 1024×600 (un po' più del
+                                 proporzionale: si legge meglio sugli schermi piccoli), 10,1 px a 1920×1080; limitata dalla
+                                 larghezza nelle aree strette (5 px a 720×720: lì il termine fisso farebbe uscire la barra in alto) */
+}
+
+/* ===== 2. VARIANTI (da ponte.css; --tn-panel più pieno: 95 %) ===== */
+:root[data-edizione="generico"] {
+  --tn-panel: color-mix(in srgb, var(--tn-surface) 95%, transparent);           /* --panel */
+  --tn-surface-top: color-mix(in srgb, var(--tn-surface-2) 50%, var(--tn-surface)); /* cima dei fogli */
+  --tn-bg-glow: color-mix(in srgb, var(--tn-surface-3) 40%, var(--tn-bg));        /* centro del fondo dietro la scena */
+  --tn-accent-2: var(--tn-accent);       /* giallo di lobby e HUD (--lb-ball, --hud-ball) */
+  --tn-accent-hi: color-mix(in srgb, var(--tn-accent) 66%, #fff);                 /* accento al passaggio del puntatore */
+  --tn-text-muted: var(--tn-text-2);     /* testo secondario di lobby e HUD (--lb-muted, --hud-muted) */
+  --tn-text-soft: color-mix(in srgb, var(--tn-text-2) 55%, var(--tn-text));       /* testo secondario della card di fine */
+  --tn-ok-2: var(--tn-ok);               /* verde di lobby e HUD (--lb-ok, --hud-ok, «Partita tua!») */
+  --tn-hot-2: var(--tn-hot);             /* rosa della fine partita («Nuovo giocatore», icona km/h, «decisivo») */
+  --tn-warn-2: var(--tn-warn);           /* giallo dei voti (--q-yellow), «scambio caldo», servizio */
+  --tn-accent-ink-lb: var(--tn-accent-ink);   /* inchiostro sul giallo nella lobby di base (--lb-navy: «?», «Avversario») */
+  --tn-accent-ink-fine: var(--tn-accent-ink); /* inchiostro della card di fine (icone, «Gioca ancora») */
+  --tn-veil: var(--tn-bg-deep);          /* velo della guida «Come si gioca» */
+  --tn-ok-3: var(--tn-ok);               /* voto «Perfetto» e barra dell'energia (--q-green) */
+  --tn-bad-2: var(--tn-bad);             /* voto «Fuori/Tardi» e energia «stanco» (--q-red) */
+  --tn-cool-2: var(--tn-cool);           /* azzurro dell'HUD (--hud-cyan) */
+  --tn-card-1: var(--tn-surface-3);      /* card di fine: sfondo (alto, centro, basso) */
+  --tn-card-2: color-mix(in srgb, var(--tn-surface-3) 35%, var(--tn-bg));
+  --tn-card-3: var(--tn-bg);
+  --tn-card-in-1: var(--tn-surface-3);   /* card di fine: riquadro del giocatore (MVP) */
+  --tn-card-in-2: color-mix(in srgb, var(--tn-surface-3) 40%, var(--tn-bg));
+  --tn-card-in-3: var(--tn-bg);
+  --tn-font-hud: var(--tn-font-display); /* caratteri di tabellone, pausa, scritte in campo (--lb-font, --hud-font) */
+}
+/* ===== 4. I TRE GRUPPI DI TOKEN DI OGGI → --tn-* ===== */
+:root[data-edizione="generico"] {
+  /* natpf-ui.css :root (menu, pagine, fogli, guida, allenamento, fine) */
+  --font-display: var(--tn-font-display);
+  --font-text: var(--tn-font-text);
+  --ink-950: var(--tn-bg-deep);
+  --ink-900: var(--tn-accent-ink);
+  --ink-800: color-mix(in srgb, var(--tn-surface-2) 30%, var(--tn-surface));
+  --ink-700: var(--tn-surface-2);
+  --panel: var(--tn-panel);
+  --panel-solid: var(--tn-surface);
+  --line: var(--tn-line);
+  --line-strong: var(--tn-line-strong);
+  --text: var(--tn-text);
+  --text-2: var(--tn-text-2);
+  --text-3: var(--tn-text-3);
+  --ball: var(--tn-accent);
+  --ball-ink: var(--tn-accent-ink);
+  --pink: var(--tn-hot);
+  --ok: var(--tn-ok);
+  --warn: var(--tn-warn);
+  --bad: var(--tn-bad);
+  --shadow: var(--tn-shadow);
+  --r-s: calc(var(--tn-radius) * 0.625);
+  --r-m: var(--tn-radius);
+  --r-l: calc(var(--tn-radius) * 1.375);
+  /* (--blue, --gold, --silver, --bronze restano: colori di materiale, una sola transizione) */
+  /* natpf.css --lb-* (lobby di base, fogli del telefono, passi, link) */
+  --lb-font: var(--tn-font-hud);
+  --lb-navy: var(--tn-accent-ink-lb);    /* è inchiostro sopra il giallo, non un fondo */
+  --lb-panel: color-mix(in srgb, var(--tn-bg) 86%, transparent);
+  --lb-blue: var(--tn-surface-3);
+  --lb-line: color-mix(in srgb, var(--tn-text-muted) 28%, transparent);
+  --lb-ink: var(--tn-text);
+  --lb-muted: var(--tn-text-muted);
+  --lb-ball: var(--tn-accent-2);
+  --lb-pink: var(--tn-hot);
+  --lb-ok: var(--tn-ok-2);
+  /* natpf-hud.css --hud-* (partita, banner, fine partita) */
+  --hud-font: var(--tn-font-hud);
+  --hud-navy: var(--tn-bg);
+  --hud-panel: color-mix(in srgb, var(--tn-bg) 88%, transparent);
+  --hud-panel-2: color-mix(in srgb, var(--tn-surface-3) 92%, transparent);
+  --hud-line: color-mix(in srgb, var(--tn-text-muted) 32%, transparent);
+  --hud-ink: var(--tn-text);
+  --hud-muted: var(--tn-text-muted);
+  --hud-ball: var(--tn-accent-2);
+  --hud-pink: var(--tn-hot);
+  --hud-cyan: var(--tn-cool-2);
+  --hud-ok: var(--tn-ok-2);
+  /* natpf-round.css: voti del colpo (anello a terra nella scena: quello NON cambia) e forme */
+  --q-green: var(--tn-ok-3);
+  --q-yellow: var(--tn-warn-2);
+  --q-red: var(--tn-bad-2);
+  --r-card: calc(var(--tn-radius) * 1.625);
+}
+
+/* ===== 5. COLORI SCRITTI A MANO PIÙ VISIBILI → --tn-* (stessi selettori di oggi; file:riga nel commento) ===== */
+
+/* sfondo dietro la scena e velo del menu */
+:where(:root[data-edizione="generico"]) #canvas-container { background: linear-gradient(180deg, var(--tn-bg-deep), var(--tn-bg-glow) 60%, var(--tn-bg)); } /* hud:26 */
+
+/* menu principale: voci e «Gioca» */
+:where(:root[data-edizione="generico"]) #title-modal .menu-item:hover,
+:where(:root[data-edizione="generico"]) #title-modal .menu-item:focus-visible { background: color-mix(in srgb, var(--tn-surface-2) 92%, transparent); } /* ui:649 */
+:where(:root[data-edizione="generico"]) #title-modal .menu-item.menu-primary:focus-visible { box-shadow: 0 0 0 3px var(--tn-tint), 0 14px 36px color-mix(in srgb, var(--tn-accent) 30%, transparent); } /* ui:659 */
+
+/* righe (Campo, Personaggio, Opzioni), «Altre impostazioni», pulsanti a segmenti */
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn:hover,
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .nt-green-choice:hover { background: color-mix(in srgb, var(--tn-tint) 8%, transparent); } /* ui:760 */
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn.selected,
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .nt-green-choice.selected { background: var(--text); } /* ui:761-762, sorella di ui:760: ricopiata per l'ordine */
+:where(:root[data-edizione="generico"]) #title-modal .natpf-warn { background: color-mix(in srgb, var(--tn-warn) 12%, transparent); border-color: color-mix(in srgb, var(--tn-warn) 40%, transparent); color: color-mix(in srgb, var(--tn-warn) 45%, #fff); } /* ui:605 (oggi #ffe4a3) */
+
+/* pulsanti della lobby e dei fogli (Gioca, Entra, Torna al campo, Riscaldati) */
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-secondary,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-secondary { background: color-mix(in srgb, var(--tn-tint) 10%, transparent); } /* ui:876 (solo i secondari: per gli altri vince ui:883/884) */
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-primary,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-primary,
+:where(:root[data-edizione="generico"]) #victory-modal .nt-footer-btn.primary { box-shadow: 0 8px 22px color-mix(in srgb, var(--tn-accent) 22%, transparent); } /* ui:883 */
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-primary:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-primary:hover { background: var(--tn-accent-hi); } /* ui:885 */
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-secondary:hover,
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-ghost:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-secondary:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-ghost:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .nt-pill-btn:hover { background: color-mix(in srgb, var(--tn-tint) 12%, transparent); } /* ui:886 */
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-secondary.new-player,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-secondary.new-player { background: var(--pink); border-color: var(--pink); color: var(--tn-tint); } /* ui:1029, sorella di ui:886: ricopiata per l'ordine */
+:where(:root[data-edizione="generico"]) .btn { background: color-mix(in srgb, var(--tn-tint) 8%, transparent); } /* ui:68 */
+:where(:root[data-edizione="generico"]) .btn:hover { background: color-mix(in srgb, var(--tn-tint) 14%, transparent); } /* ui:74 */
+:where(:root[data-edizione="generico"]) .btn-primary { background: var(--ball); } /* ui:78, sorella di ui:68 */
+:where(:root[data-edizione="generico"]) .btn-primary:hover { background: var(--tn-accent-hi); } /* ui:79 */
+:where(:root[data-edizione="generico"]) .btn-ghost { background: transparent; } /* ui:80, sorella di ui:68 */
+:where(:root[data-edizione="generico"]) .btn-ghost:hover { background: color-mix(in srgb, var(--tn-tint) 6%, transparent); } /* ui:81 */
+:where(:root[data-edizione="generico"]) .seg .seg-btn:hover { background: color-mix(in srgb, var(--tn-tint) 6%, transparent); } /* ui:97 */
+:where(:root[data-edizione="generico"]) .seg .seg-btn.selected,
+:where(:root[data-edizione="generico"]) .seg .seg-btn[aria-pressed="true"] { background: var(--text); } /* ui:98-99, sorella di ui:97: ricopiata per l'ordine */
+
+/* fogli e modali (telefono, guida «Come si gioca», pausa) */
+:where(:root[data-edizione="generico"]) .natpf-dots i { background: color-mix(in srgb, var(--tn-text-muted) 25%, transparent); } /* natpf:677 */
+:where(:root[data-edizione="generico"]) .natpf-sheet .pause-grid button { background: color-mix(in srgb, var(--tn-tint) 5%, transparent); } /* ui:1014 */
+:where(:root[data-edizione="generico"]) .natpf-sheet .pause-grid button:hover { background: color-mix(in srgb, var(--tn-tint) 10%, transparent); } /* ui:1021 */
+
+/* allenamento e HUD della partita */
+:where(:root[data-edizione="generico"]) .coach-stages li { background: color-mix(in srgb, var(--tn-tint) 22%, transparent); } /* ui:151 */
+:where(:root[data-edizione="generico"]) .natpf-meters .meter-bar { background: color-mix(in srgb, var(--tn-tint) 14%, transparent); } /* ui:1609 */
+:where(:root[data-edizione="generico"]) .natpf-cue-hint { background: color-mix(in srgb, var(--tn-bg) 88%, transparent); color: var(--tn-text); } /* hud:1519-1521 (il verde #39e58c resta: è quello dell'anello 3D) */
+:where(:root[data-edizione="generico"]) .natpf-gesture { background: color-mix(in srgb, var(--tn-bg) 86%, transparent); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--tn-text-muted) 40%, transparent); color: var(--tn-text); } /* hud:1495-1497 */
+:where(:root[data-edizione="generico"]) .natpf-gesture b { background: var(--tn-accent-2); color: var(--tn-accent-ink); } /* hud:1561-1562 */
+:where(:root[data-edizione="generico"]) .natpf-gesture small { color: var(--tn-text-muted); } /* hud:1577 */
+:where(:root[data-edizione="generico"]) .center-banner-streak { /* hud:284-286 */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--tn-bg) 0%, transparent) 0, color-mix(in srgb, var(--tn-bg) 88%, transparent) 18%, color-mix(in srgb, var(--tn-bg) 88%, transparent) 82%, color-mix(in srgb, var(--tn-bg) 0%, transparent) 100%);
+  border-top-color: color-mix(in srgb, var(--tn-accent-2) 55%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--tn-accent-2) 55%, transparent);
+}
+
+/* avvisi in campo */
+:where(:root[data-edizione="generico"]) .natpf-hot-rally { background: color-mix(in srgb, var(--tn-bg) 85%, transparent); color: var(--tn-warn-2); box-shadow: inset 0 0 0 max(1px, 0.25cqh) var(--tn-warn-2), 0 0 1.5cqh color-mix(in srgb, var(--tn-warn-2) 35%, transparent); } /* ui:1980-1981 (il livello 2, ui:1987, resta arancio #ff9a3d) */
+:where(:root[data-edizione="generico"]) .natpf-hot-rally[data-level="3"] { color: var(--tn-bad-2); box-shadow: inset 0 0 0 max(2px, 0.35cqh) var(--tn-bad-2), 0 0 2.5cqh color-mix(in srgb, var(--tn-bad-2) 55%, transparent); } /* ui:1988 */
+:where(:root[data-edizione="generico"]) .natpf-serve-coach { background: color-mix(in srgb, var(--tn-bg) 92%, transparent); color: var(--tn-tint); box-shadow: inset 0 0 0 max(2px, 0.35cqh) var(--tn-warn-2), 0 0.4cqh 2cqh rgba(0, 0, 0, 0.45); } /* ui:2001 */
+:where(:root[data-edizione="generico"]) .natpf-phone-hold { background: color-mix(in srgb, var(--tn-bg) 94%, transparent); color: var(--tn-text); } /* ui:894 */
+
+/* card di fine partita */
+:where(:root[data-edizione="generico"]) .end-ico svg { stroke: var(--tn-accent-ink-fine); } /* hud:868 */
+:where(:root[data-edizione="generico"]) .end-tile[data-tone="pink"] .end-ico svg { stroke: var(--tn-tint); } /* hud:872 */
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats.natpf-lost .end-pill,
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats.stats-split .end-pill { background: color-mix(in srgb, var(--tn-cool) 16%, transparent); color: var(--tn-cool); } /* hud:905-906 */
+:where(:root[data-edizione="generico"]) .end-card { --ink: var(--tn-accent-ink-fine); } /* hud:1049, hud:1064 (la cornice --frame del livello resta: mappa.md §3) */
+
+/* ===== 6. COMPONENTI «BROADCAST» =====
+   Selettori con il prefisso forte :root[data-edizione="generico"] (+0,2,0): vincono sulle regole di oggi in ogni ordine,
+   quindi per ogni componente sono riscritti tutti gli stati che toccano le stesse proprietà, nell'ordine giusto.
+   Stati, uguali in tutte le pagine:
+   - scelto     = bordo ciano + ✓ in un quadratino ciano + nome ciano (tessere, campi, personaggi); nei segmenti delle
+                  Opzioni pillola bianca con testo nero;
+   - fuoco      = anello BIANCO di 3 px staccato di 3 px (una regola sola, 6a); nelle righe delle Opzioni si accende anche
+                  il bordo della riga: il fuoco si trova prima della pillola bianca dello «scelto»;
+   - principale = pieno ciano, testo nero; secondario = grigio pieno; terzo = contorno bianco;
+   - spento     = superficie grigia e testo grigio (≥ 3:1), mai l'opacità.
+   Caratteri: maiuscolo condensato (Barlow Condensed 600) solo per il marchio, i titoli brevi di pagine e fogli, i numeri e le sigle
+   del tabellone; voci, nomi, pulsanti, etichette e passi in Barlow 600-700 con maiuscole e minuscole (da lontano e per i
+   bambini la forma delle parole resta). Bordi di voci, tessere, righe e pannelli: --tn-bw, almeno 2 px (ledwall). */
+
+:root[data-edizione="generico"] {
+  --gutter: calc(var(--bu) * 3.4);
+  --r-pill: var(--tn-radius);  /* pulsanti, segmenti e chip: rettangoli con angoli quasi vivi */
+  --tn-bw: max(2px, calc(var(--bu) * 0.28));   /* bordo: 2 px a 720p, 2,8 px a 1080p */
+  font-synthesis: none;        /* niente grassetti o corsivi finti */
+}
+/* testi da leggere in Barlow anche dove la proposta non arriva (oggi html e body ereditano il carattere del tabellone:
+   natpf-hud.css:20-24); tabellone, banner e scritte in campo hanno il loro carattere scritto nelle regole */
+:root[data-edizione="generico"] body { font-family: var(--tn-font-text); }
+/* tutto diritto (blocco 0): le regole di oggi chiedono il corsivo in molti punti, anche con selettori a id; !important
+   perché la scelta valga ovunque nel generico senza rincorrerle una per una (il corsivo non esiste nella proposta) */
+:root[data-edizione="generico"], :root[data-edizione="generico"] :is(*, *::before, *::after) { font-style: normal !important; font-synthesis: none !important; }
+
+/* ---------- 6a. fuoco della tastiera: una regola per tutte le pagine ---------- */
+:root[data-edizione="generico"] :is(#title-modal, #victory-modal, #natpf-rematch, #natpf-coach, .natpf-sheet-backdrop, .natpf-tutorial) :focus-visible {
+  outline: 3px solid var(--tn-focus); outline-offset: 3px;
+}
+
+/* ---------- 6b. niente vetro: superfici piene, nessuna sfocatura dal vivo sopra il canvas 3D ---------- */
+:root[data-edizione="generico"] :is(#title-modal.natpf-lobby, #title-modal .split-countdown, .nt-modal-backdrop, .natpf-sheet-backdrop,
+  .natpf-rematch, .natpf-challenge-hud, .opponent-presence-pill, .coach-kicker, .coach-actions .btn, .coach-demo, .coach-main, .coach-lesson) {
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+/* velo uniforme sopra il fotogramma della scena: più scuro a sinistra, dove ci sono marchio e titoli */
+:root[data-edizione="generico"] #title-modal.natpf-lobby { background: linear-gradient(90deg, color-mix(in srgb, var(--tn-bg-deep) 92%, transparent) 0%, color-mix(in srgb, var(--tn-bg-deep) 84%, transparent) 55%, color-mix(in srgb, var(--tn-bg-deep) 78%, transparent) 100%); }
+/* rivincita (natpf-ui.css:259), conto alla rovescia dello stesso schermo (ui:1320), avviso dell'avversario (styles:163):
+   senza sfocatura il velo è più pieno */
+:root[data-edizione="generico"] .natpf-rematch { background: color-mix(in srgb, var(--tn-bg-deep) 90%, transparent); }
+:root[data-edizione="generico"] #title-modal .split-countdown { background: color-mix(in srgb, var(--tn-bg-deep) 86%, transparent); }
+:root[data-edizione="generico"] .natpf-phone-hold { border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line-strong); border-top: calc(var(--bu) * 0.6) solid var(--tn-warn); font-family: var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-phone-hold button { border-radius: var(--tn-radius); background: var(--tn-accent); color: var(--tn-accent-ink); font: 700 1em/1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] .opponent-presence-pill { border-radius: var(--tn-radius); background: var(--tn-surface); border-color: var(--tn-line-strong); }
+
+/* ---------- 6c. pulsanti (lobby, fogli): Barlow 700, maiuscole e minuscole ---------- */
+:root[data-edizione="generico"] :is(.lobby-primary, .lobby-secondary, .lobby-ghost, .nt-pill-btn) {
+  gap: calc(var(--bu) * 1.1); height: calc(var(--bu) * 6.6); padding: 0 calc(var(--bu) * 2.6);
+  border-radius: var(--tn-radius); border: var(--tn-bw) solid transparent; box-shadow: none;
+  font: 700 calc(var(--bu) * 3)/1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none;
+}
+:root[data-edizione="generico"] :is(.lobby-secondary, .nt-pill-btn) { background: var(--tn-surface-3); color: var(--tn-text); }
+:root[data-edizione="generico"] .lobby-ghost { background: color-mix(in srgb, var(--tn-bg-deep) 70%, transparent); border-color: var(--tn-line-strong); color: var(--tn-text); }
+:root[data-edizione="generico"] .lobby-primary { background: var(--tn-accent); border-color: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] :is(.lobby-secondary, .nt-pill-btn, .lobby-ghost):hover { background: color-mix(in srgb, var(--tn-tint) 16%, var(--tn-surface-2)); color: var(--tn-text); transform: none; }
+:root[data-edizione="generico"] .lobby-primary:hover { background: var(--tn-accent-hi); border-color: var(--tn-accent-hi); transform: none; }
+:root[data-edizione="generico"] .lobby-primary:disabled { opacity: 1; background: var(--tn-surface-3); border-color: var(--tn-surface-3); color: var(--tn-text-3); }
+:root[data-edizione="generico"] .lobby-primary.is-ready,
+:root[data-edizione="generico"] .lobby-primary.is-ready:hover { background: var(--tn-ok); border-color: var(--tn-ok); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .lobby-secondary.new-player { background: transparent; border-color: var(--tn-hot); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-primary { min-width: calc(var(--bu) * 22); height: calc(var(--bu) * 7.6); font-size: calc(var(--bu) * 3.6); }
+/* pulsanti .btn (allenamento, guida, sfide): stessa misura e stesso carattere */
+:root[data-edizione="generico"] .btn { gap: calc(var(--bu) * 1); height: calc(var(--bu) * 6); padding: 0 calc(var(--bu) * 2.4); border-radius: var(--tn-radius); font: 700 calc(var(--bu) * 2.7)/1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] .btn-sm { height: calc(var(--bu) * 5.4); padding: 0 calc(var(--bu) * 2); font-size: calc(var(--bu) * 2.5); }
+:root[data-edizione="generico"] .btn-ghost { border: var(--tn-bw) solid var(--tn-line-strong); color: var(--tn-text); }
+:root[data-edizione="generico"] .btn-primary, :root[data-edizione="generico"] .btn-primary:hover { box-shadow: none; }
+:root[data-edizione="generico"] .btn:disabled { opacity: 1; background: var(--tn-surface-2); color: var(--tn-text-3); }
+
+/* ---------- 6d. barra in alto: marchio, avanzamento, azioni ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-top { min-height: calc(var(--bu) * 10); gap: calc(var(--bu) * 2); padding: var(--gutter) calc(var(--gutter) + var(--bu)) 0; }
+:root[data-edizione="generico"] #title-modal .lobby-brand { gap: calc(var(--bu) * 0.9); }
+:root[data-edizione="generico"] #title-modal :is(.lobby-mark, .lobby-word) { font: 600 calc(var(--bu) * 3.9)/1 var(--tn-font-display); letter-spacing: 0.03em; text-transform: uppercase; }
+:root[data-edizione="generico"] #title-modal .lobby-mark { padding-left: calc(var(--bu) * 1.2); border-left: calc(var(--bu) * 0.7) solid var(--tn-accent); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-word { color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .lobby-top-actions { gap: calc(var(--bu) * 1.2); }
+:root[data-edizione="generico"] #title-modal .lobby-top-actions :is(.lobby-ghost, .lobby-help-btn) { height: calc(var(--bu) * 6.2); padding: 0 calc(var(--bu) * 2); font-size: calc(var(--bu) * 2.8); }
+:root[data-edizione="generico"] .lobby-help-btn span { width: calc(var(--bu) * 3.3); height: calc(var(--bu) * 3.3); border-radius: 3px; background: var(--tn-accent); color: var(--tn-accent-ink); font: 700 calc(var(--bu) * 2.6)/1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .fs-ico { width: calc(var(--bu) * 2.8); height: calc(var(--bu) * 2.8); stroke-width: 2.4; }
+:root[data-edizione="generico"] #title-modal .lobby-fs-btn.on { border-color: var(--tn-accent); }
+/* avanzamento: quadratini numerati (cifre condensate) uniti da una riga; il nome del passo in corso in Barlow */
+:root[data-edizione="generico"] #title-modal .lobby-progress { gap: calc(var(--bu) * 0.8); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li { height: calc(var(--bu) * 4.4); gap: calc(var(--bu) * 1); padding: 0; color: var(--tn-text-3); font: 700 calc(var(--bu) * 2.7)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .lobby-progress li + li::before { width: calc(var(--bu) * 3); height: 2px; margin-right: calc(var(--bu) * 0.8); border-radius: 0; background: var(--tn-line-strong); }
+:root[data-edizione="generico"] #title-modal .lobby-progress b { width: calc(var(--bu) * 3.8); height: calc(var(--bu) * 3.8); border-radius: 3px; border: 2px solid var(--tn-line-strong); font: 600 calc(var(--bu) * 2.6)/1 var(--tn-font-display); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.on { color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.on b { background: var(--tn-accent); border-color: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.done b { background: var(--tn-surface-3); border-color: var(--tn-surface-3); color: var(--tn-ok); font-size: 0; }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.done b::after { font-size: calc(var(--bu) * 2.4); }
+
+/* ---------- 6e. pagina: colonna larga che cresce con l'area, titolo con la barretta ciano ---------- */
+/* 3° giro: nelle aree larghe e basse (ledwall 1920×540) la colonna non resta a 160 bu (923 px, meno di metà area): almeno
+   56cqw, come oggi (1030 px). Così le tessere di «Chi gioca?» stanno su una riga e la nota sopra la barra in basso non
+   viene tagliata. Alle altre misure 160 bu è già più di 56cqw: non cambia niente */
+:root[data-edizione="generico"] #title-modal .lobby-stage { width: min(max(calc(var(--bu) * 160), 56cqw), calc(100% - 2 * var(--gutter) - 2 * var(--bu))); gap: calc(var(--bu) * 2.2); padding: calc(var(--bu) * 1.4) 4px; }
+:root[data-edizione="generico"] #title-modal :is([data-page="options"], [data-page="ranking"]) { max-width: calc(var(--bu) * 112); }
+:root[data-edizione="generico"] #title-modal .lobby-page { gap: calc(var(--bu) * 2.4); }
+:root[data-edizione="generico"] #title-modal .page-head { gap: calc(var(--bu) * 1); }
+:root[data-edizione="generico"] #title-modal .lobby-title { padding-left: calc(var(--bu) * 1.8); border-left: calc(var(--bu) * 0.8) solid var(--tn-accent); font: 600 calc(var(--bu) * 6.6)/0.95 var(--tn-font-display); letter-spacing: 0.01em; text-transform: uppercase; }
+:root[data-edizione="generico"] #title-modal .lobby-sub { font: 500 calc(var(--bu) * 2.9)/1.4 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-note { font: 500 calc(var(--bu) * 2.8)/1.4 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .natpf-warn { padding: calc(var(--bu) * 1.2) calc(var(--bu) * 1.8); border-radius: var(--tn-radius); font: 500 calc(var(--bu) * 2.6)/1.4 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-bottom { width: min(calc(max(calc(var(--bu) * 160), 56cqw) + 2 * (var(--gutter) + var(--bu))), 100%); gap: calc(var(--bu) * 1.6); min-height: calc(var(--bu) * 11); padding: calc(var(--bu) * 1.6) calc(var(--gutter) + var(--bu)) var(--gutter); }
+:root[data-edizione="generico"] #title-modal .lobby-keys { font: 600 calc(var(--bu) * 2.5)/1.2 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; color: var(--tn-text-3); }
+/* etichette di sezione (Chi gioca?, Campo, Personaggio, Altre impostazioni, righe delle Opzioni): una sola misura, bianche */
+:root[data-edizione="generico"] #title-modal :is([data-page="match"] .who-label, .lobby-label, .match-more-btn b) { font: 700 calc(var(--bu) * 2.9)/1.2 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; color: var(--tn-text); }
+
+/* ---------- 6f. menu principale ---------- */
+:root[data-edizione="generico"] #title-modal .menu-layout { grid-template-columns: minmax(0, 1fr) minmax(calc(var(--bu) * 54), calc(var(--bu) * 64)); gap: calc(var(--bu) * 7); }
+:root[data-edizione="generico"] #title-modal .menu-hero { gap: calc(var(--bu) * 1.4); }
+:root[data-edizione="generico"] #title-modal .menu-brand { flex-direction: column; align-items: flex-start; gap: calc(var(--bu) * 0.6); }
+:root[data-edizione="generico"] #title-modal .menu-brand b { font: 600 calc(var(--bu) * 18)/0.8 var(--tn-font-display); letter-spacing: -0.005em; text-transform: uppercase; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .menu-brand b::after { width: calc(var(--bu) * 12); height: calc(var(--bu) * 0.8); margin-top: calc(var(--bu) * 1.6); background: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .menu-brand i { font: 600 calc(var(--bu) * 5.2)/1 var(--tn-font-display); letter-spacing: 0.3em; text-transform: uppercase; color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .menu-kicker { font: 600 calc(var(--bu) * 2.8)/1.25 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; color: var(--tn-text-2); }
+/* la voce scelta: etichetta ciano (Barlow, non un secondo «GIOCA» grande) e la sua descrizione */
+:root[data-edizione="generico"] #title-modal .menu-hero-title { margin: calc(var(--bu) * 2.4) 0 0; padding-top: calc(var(--bu) * 2); border-top: var(--tn-bw) solid var(--tn-line-strong); max-width: calc(var(--bu) * 60); font: 700 calc(var(--bu) * 3.4)/1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .menu-desc { min-height: 2.9em; max-width: 30ch; font: 500 calc(var(--bu) * 3.2)/1.4 var(--tn-font-text); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .main-menu { gap: calc(var(--bu) * 1.2); }
+:root[data-edizione="generico"] #title-modal .menu-item { grid-template-columns: calc(var(--bu) * 6.6) 1fr calc(var(--bu) * 3); gap: calc(var(--bu) * 2); min-height: calc(var(--bu) * 10.4); padding: calc(var(--bu) * 1.4) calc(var(--bu) * 2.4) calc(var(--bu) * 1.4) calc(var(--bu) * 1.6); border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); box-shadow: none; }
+/* icona in un quadratino pieno (bianca su grigio; nera su ciano nella voce principale): un segno che si vede da lontano */
+:root[data-edizione="generico"] #title-modal .menu-item .mi-icon { box-sizing: border-box; width: calc(var(--bu) * 6.6); height: calc(var(--bu) * 6.6); padding: calc(var(--bu) * 1.2); border-radius: var(--tn-radius); background: var(--tn-surface-3); color: var(--tn-text); stroke-width: 2.6; opacity: 1; }
+:root[data-edizione="generico"] #title-modal .menu-item b { font: 700 calc(var(--bu) * 4.2)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-text { gap: calc(var(--bu) * 0.6); }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-text > span { font: 500 calc(var(--bu) * 2.8)/1.2 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-go { font: 600 calc(var(--bu) * 4.2)/1 var(--tn-font-display); opacity: 0.6; }
+:root[data-edizione="generico"] #title-modal .menu-item:is(:hover, :focus-visible) { transform: translateX(calc(var(--bu) * 0.6)); background: var(--tn-surface-2); border-color: var(--tn-line-strong); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary { min-height: calc(var(--bu) * 13.6); background: var(--tn-accent); border-color: var(--tn-accent); color: var(--tn-accent-ink); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-icon { background: var(--tn-accent-ink); color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary b { font-size: calc(var(--bu) * 6); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-text > span { color: color-mix(in srgb, var(--tn-accent-ink) 82%, transparent); font-weight: 600; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-go { opacity: 0.9; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary:hover { background: var(--tn-accent-hi); border-color: var(--tn-accent-hi); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary:focus-visible { background: var(--tn-accent); border-color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .menu-row { gap: calc(var(--bu) * 1.2); margin-top: 0; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small { grid-template-columns: 1fr; place-items: center; min-height: calc(var(--bu) * 7.4); padding: calc(var(--bu) * 1) calc(var(--bu) * 1.4); text-align: center; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small b { font-size: calc(var(--bu) * 3.2); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small:is(:hover, :focus-visible) { transform: none; }
+
+/* ---------- 6g. tessere (modalità, chi gioca, minigiochi) ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-tiles { grid-template-columns: repeat(auto-fit, minmax(calc(var(--bu) * 30), 1fr)); gap: calc(var(--bu) * 1.6); }
+:root[data-edizione="generico"] #title-modal .lobby-tile { gap: calc(var(--bu) * 1); padding: calc(var(--bu) * 2.6); font-family: var(--tn-font-text); border-radius: calc(var(--tn-radius) * 1.4); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .lobby-tile:hover { transform: none; border-color: var(--tn-line-strong); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected { border-color: var(--tn-accent); background: var(--tn-surface-2); box-shadow: inset 0 0 0 1px var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected::after { top: calc(var(--bu) * 2.2); right: calc(var(--bu) * 2.2); width: calc(var(--bu) * 3.6); height: calc(var(--bu) * 3.6); border-radius: 3px; font: 700 calc(var(--bu) * 2.6)/1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .tile-name { color: var(--tn-accent); }
+/* icona in un quadratino pieno: grigio con il segno bianco; nella tessera scelta ciano con il segno nero */
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-icon { box-sizing: content-box; width: calc(var(--bu) * 4.6); height: calc(var(--bu) * 4.6); margin: 0 0 calc(var(--bu) * 0.8); padding: calc(var(--bu) * 1.3); border-radius: var(--tn-radius); background: var(--tn-surface-3); stroke-width: 2.6; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .tile-icon { background: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-name { padding-right: calc(var(--bu) * 4.6); font: 700 calc(var(--bu) * 3.8)/1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-desc { font: 500 calc(var(--bu) * 2.7)/1.35 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-tag { padding: calc(var(--bu) * 0.5) calc(var(--bu) * 1); border-radius: 3px; background: var(--tn-surface-3); color: var(--tn-text); font: 700 calc(var(--bu) * 2.5)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-status { font: 600 calc(var(--bu) * 2.5)/1.3 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .tile-best { font: 600 calc(var(--bu) * 2.5)/1.3 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .mode-facts { gap: calc(var(--bu) * 0.8); margin-top: calc(var(--bu) * 0.8); }
+:root[data-edizione="generico"] #title-modal .mode-facts li { padding: calc(var(--bu) * 0.5) calc(var(--bu) * 0.8); border-radius: 3px; border: 2px solid var(--tn-line); background: transparent; font: 600 calc(var(--bu) * 2.25)/1.2 var(--tn-font-text); color: var(--tn-text-2); }
+/* 3° giro: «Con chi giochi?» con i chip su una riga sola (il più lungo, «Ognuno con il suo telefono o la sua webcam», è
+   18,9 em): chip 2,25 bu (16 px a 720p, oggi 13 px) con meno aria, tessere con 2,2 bu ai lati e 1,2 bu tra loro. Sta su
+   una riga a 1280×720 e a 1024×600; nelle aree strette (720×720) va a capo dentro il chip, come prima */
+:root[data-edizione="generico"] #title-modal [data-page="mode"] .lobby-tiles { gap: calc(var(--bu) * 1.2); }
+:root[data-edizione="generico"] #title-modal [data-page="mode"] .lobby-tile { padding-inline: calc(var(--bu) * 2.2); }
+/* «Pronto»: tre tessere basse in fila */
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tiles { grid-template-columns: repeat(auto-fit, minmax(calc(var(--bu) * 26), 1fr)); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile { gap: calc(var(--bu) * 0.5); padding: calc(var(--bu) * 1.8) calc(var(--bu) * 2.2) calc(var(--bu) * 1.6); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile .tile-name { font-size: calc(var(--bu) * 3.6); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile .tile-desc { font-size: calc(var(--bu) * 2.6); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile.selected::after { top: calc(var(--bu) * 1.8); right: calc(var(--bu) * 1.8); width: calc(var(--bu) * 3.3); height: calc(var(--bu) * 3.3); font-size: calc(var(--bu) * 2.4); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .who-label { margin: 0 0 calc(var(--bu) * -0.8); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .who-note { color: var(--tn-text-2); }
+/* minigiochi: icona e medaglia come le altre tessere; progresso (LIVELLO 1) neutro */
+:root[data-edizione="generico"] #title-modal .arcade-tile .tile-icon { width: calc(var(--bu) * 3.8); height: calc(var(--bu) * 3.8); padding: calc(var(--bu) * 1.1); }
+:root[data-edizione="generico"] #title-modal .arcade-tile .tile-name { font-size: calc(var(--bu) * 3.6); }
+:root[data-edizione="generico"] #title-modal .arcade-tile .tile-desc { font-size: calc(var(--bu) * 2.5); }
+:root[data-edizione="generico"] #title-modal .arcade-tile .mode-facts li { font-size: calc(var(--bu) * 2.4); }
+:root[data-edizione="generico"] #title-modal .tile-medal { border-radius: 3px; font: 700 calc(var(--bu) * 2.4)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .tile-record { font: 600 calc(var(--bu) * 2.6)/1.3 var(--tn-font-text); }
+:root[data-edizione="generico"] .arcade-progress { gap: calc(var(--bu) * 2); padding: calc(var(--bu) * 1.2) calc(var(--bu) * 1.8); border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: var(--tn-surface); }
+:root[data-edizione="generico"] .ap-level { grid-template-columns: auto calc(var(--bu) * 18); }
+:root[data-edizione="generico"] .ap-level b { font: 700 calc(var(--bu) * 2.9)/1 var(--tn-font-text); text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] .ap-level i { height: calc(var(--bu) * 1.1); border-radius: 2px; background: linear-gradient(90deg, var(--tn-accent) var(--p, 0%), var(--tn-surface-3) var(--p, 0%)); }
+:root[data-edizione="generico"] .ap-level small { font: 600 calc(var(--bu) * 2.4)/1 var(--tn-font-text); letter-spacing: 0; color: var(--tn-text-2); }
+:root[data-edizione="generico"] .ap-medals i { font: 600 calc(var(--bu) * 2.4)/1 var(--tn-font-display); }
+
+/* ---------- 6h. «Altre impostazioni»: una riga piena, niente tratteggio ---------- */
+:root[data-edizione="generico"] #title-modal .match-more-btn { gap: calc(var(--bu) * 2); min-height: calc(var(--bu) * 7.2); padding: calc(var(--bu) * 1) calc(var(--bu) * 2.4); border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); }
+:root[data-edizione="generico"] #title-modal .match-more-btn:hover { border-color: var(--tn-line-strong); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .match-more-btn small { font: 500 calc(var(--bu) * 2.8)/1.3 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .match-more-btn i { font: 600 calc(var(--bu) * 3.8)/1 var(--tn-font-display); color: var(--tn-accent); }
+
+/* ---------- 6i. righe di impostazioni e segmenti ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-row { gap: calc(var(--bu) * 2); min-height: calc(var(--bu) * 8); padding: calc(var(--bu) * 1) calc(var(--bu) * 1.2) calc(var(--bu) * 1) calc(var(--bu) * 2.4); border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); }
+:root[data-edizione="generico"] #title-modal .lobby-row + .lobby-row { margin-top: calc(var(--bu) * -1.4); }
+:root[data-edizione="generico"] #title-modal .match-picks.con-personaggi > .lobby-row { margin: 0; }
+/* fuoco dentro una riga (Opzioni): si accende la riga intera; il segmento con il fuoco diventa grigio chiaro con l'anello */
+:root[data-edizione="generico"] #title-modal .lobby-row:has(:focus-visible) { border-color: var(--tn-focus); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .lobby-ctrls { gap: calc(var(--bu) * 1); }
+:root[data-edizione="generico"] #title-modal .lobby-seg { gap: calc(var(--bu) * 0.4); padding: calc(var(--bu) * 0.5); border-radius: calc(var(--tn-radius) + 2px); border: 2px solid var(--tn-line); background: var(--tn-bg-deep); }
+:root[data-edizione="generico"] #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice) { height: calc(var(--bu) * 5.8); padding: 0 calc(var(--bu) * 2); border-radius: calc(var(--tn-radius) - 1px); font: 600 calc(var(--bu) * 2.8)/1 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):is(:hover, :focus-visible) { background: var(--tn-surface-3); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice).selected { background: var(--tn-text); color: var(--tn-accent-ink); }
+/* 3° giro: l'anello del fuoco sta DENTRO il segmento (bianco sul bordo, poi un filo nero che lo stacca anche dal bianco
+   dello «scelto»): fuori copriva l'ultima lettera della didascalia («All'avvio») e il bordo del binario */
+:root[data-edizione="generico"] #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):focus-visible { outline: 3px solid var(--tn-focus); outline-offset: -3px; box-shadow: inset 0 0 0 6px var(--tn-bg-deep); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-cap { padding: 0 calc(var(--bu) * 0.6) 0 calc(var(--bu) * 1.4); font: 600 calc(var(--bu) * 2.6)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+/* azioni nelle Opzioni («Schermo intero», «Calibra lo schermo…»): pulsanti grigi con l'icona ciano */
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs { gap: calc(var(--bu) * 1); padding: 0 calc(var(--bu) * 2.2) 0 calc(var(--bu) * 1.8); background: var(--tn-surface-3); color: var(--tn-text); font-weight: 600; }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs:hover { background: color-mix(in srgb, var(--tn-tint) 16%, var(--tn-surface-3)); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs.on { background: var(--tn-surface-3); color: var(--tn-text); box-shadow: inset 0 0 0 2px var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs .fs-ico { color: var(--tn-accent); }
+:root[data-edizione="generico"] .vol-group { gap: calc(var(--bu) * 1.8); }
+:root[data-edizione="generico"] .vol-row { grid-template-columns: calc(var(--bu) * 11) 1fr calc(var(--bu) * 5); gap: calc(var(--bu) * 1.6); font: 600 calc(var(--bu) * 2.6)/1 var(--tn-font-text); }
+:root[data-edizione="generico"] .vol-row output { font: 600 calc(var(--bu) * 2.8)/1 var(--tn-font-display); }
+:root[data-edizione="generico"] .vol-row input[type="range"] { height: calc(var(--bu) * 0.9); border-radius: 2px; }
+:root[data-edizione="generico"] .vol-row input[type="range"]::-webkit-slider-thumb { width: calc(var(--bu) * 3); height: calc(var(--bu) * 3); border-radius: 3px; background: var(--tn-text); border: 3px solid var(--tn-accent); box-shadow: none; }
+/* Opzioni: la pagina scorre; una sfumatura in fondo dice che c'è dell'altro (e l'ultima riga può salire sopra di essa) */
+:root[data-edizione="generico"] #title-modal[data-step="options"] .lobby-stage { -webkit-mask-image: linear-gradient(180deg, #000 calc(100% - var(--bu) * 6), transparent); mask-image: linear-gradient(180deg, #000 calc(100% - var(--bu) * 6), transparent); }
+:root[data-edizione="generico"] #title-modal [data-page="options"] { padding-bottom: calc(var(--bu) * 6); }
+
+/* ---------- 6j. «Pronto»: campo e personaggio ---------- */
+/* 3° giro: più spazio al nastro dei personaggi (a 1024×600 se ne vedevano 3 e mezzo, oggi 6): colonne come oggi
+   (0,87 : 1,13), nomi dei campi 2,4 bu (Terra rossa, il più lungo, sta ancora intero), schede dei personaggi 9 bu (Noemi,
+   il nome più lungo, sta intero), frecce più strette e sfumatura corta. A 1024×600 si vedono 5 volti interi */
+:root[data-edizione="generico"] #title-modal .match-picks.con-personaggi { grid-template-columns: minmax(0, 0.87fr) minmax(0, 1.13fr); gap: calc(var(--bu) * 1.6); }
+:root[data-edizione="generico"] #title-modal :is(.match-court-row, .match-char-row) { gap: calc(var(--bu) * 1); padding: calc(var(--bu) * 1.3) calc(var(--bu) * 1.6) calc(var(--bu) * 1.5); }
+:root[data-edizione="generico"] #title-modal .court-cards { gap: calc(var(--bu) * 1); }
+:root[data-edizione="generico"] #title-modal .court-card { gap: calc(var(--bu) * 0.7); padding: calc(var(--bu) * 0.6) calc(var(--bu) * 0.6) calc(var(--bu) * 0.9); border-radius: var(--tn-radius); border: 2px solid var(--tn-line); background: var(--tn-surface-2); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .court-card .court-prev { border-radius: 3px; }
+:root[data-edizione="generico"] #title-modal .match-picks.con-personaggi .court-card .court-prev { max-height: calc(var(--bu) * 11); }
+:root[data-edizione="generico"] #title-modal .court-card .court-name { padding: 0 calc(var(--bu) * 0.4); font: 700 calc(var(--bu) * 2.4)/1.05 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .court-card:hover { transform: none; border-color: var(--tn-line-strong); background: var(--tn-surface-3); }
+:root[data-edizione="generico"] #title-modal .court-card.selected { border-color: var(--tn-accent); background: var(--tn-surface-3); box-shadow: inset 0 0 0 1px var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .court-card.selected .court-name { color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .court-card.selected::after { top: calc(var(--bu) * 1.1); right: calc(var(--bu) * 1.1); width: calc(var(--bu) * 3); height: calc(var(--bu) * 3); border-radius: 3px; font: 700 calc(var(--bu) * 2.2)/1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .char-pick { gap: calc(var(--bu) * 1.4); }
+:root[data-edizione="generico"] #title-modal .char-pick .lobby-versus { gap: calc(var(--bu) * 0.9); }
+:root[data-edizione="generico"] #title-modal .char-pick .versus-side { gap: calc(var(--bu) * 0.5); }
+:root[data-edizione="generico"] #title-modal .char-pick .versus-side :is(canvas, .nt-pl-svg) { width: calc(var(--bu) * 7.6); height: calc(var(--bu) * 7.6); border: 2px solid var(--tn-line-strong); background: var(--tn-surface-3); }
+:root[data-edizione="generico"] #title-modal .char-pick .versus-vs { font: 600 calc(var(--bu) * 3.2)/1 var(--tn-font-display); letter-spacing: 0.04em; color: var(--tn-text-3); }
+:root[data-edizione="generico"] #title-modal .slot-tag { padding: calc(var(--bu) * 0.35) calc(var(--bu) * 0.7); border-radius: 3px; background: var(--tn-surface-3); color: var(--tn-text); font: 700 calc(var(--bu) * 2.4)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .slot-tag.you-tag { background: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .char-vs-name { font: 700 calc(var(--bu) * 2.6)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .char-scroll { gap: calc(var(--bu) * 0.5); }
+/* il nastro dei personaggi sfuma a destra: si capisce che scorre (invece di un volto tagliato netto) */
+:root[data-edizione="generico"] #title-modal .char-cards { gap: calc(var(--bu) * 0.6); -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - var(--bu) * 3.5), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - var(--bu) * 3.5), transparent); }
+:root[data-edizione="generico"] #title-modal .char-card { width: calc(var(--bu) * 9); gap: calc(var(--bu) * 0.4); padding: calc(var(--bu) * 0.6) calc(var(--bu) * 0.4) calc(var(--bu) * 0.8); border-radius: var(--tn-radius); border: 2px solid var(--tn-line); background: var(--tn-surface-2); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .char-card .char-name { font: 700 calc(var(--bu) * 2.6)/1.05 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .char-card:hover { transform: none; border-color: var(--tn-line-strong); background: var(--tn-surface-3); }
+:root[data-edizione="generico"] #title-modal .char-card.selected { border-color: var(--tn-accent); background: var(--tn-surface-3); box-shadow: inset 0 0 0 1px var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .char-card.selected .char-name { color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .char-arrow { width: calc(var(--bu) * 3); border-radius: var(--tn-radius); background: var(--tn-surface-2); color: var(--tn-text); font: 600 calc(var(--bu) * 3.6)/1 var(--tn-font-display); }
+:root[data-edizione="generico"] #title-modal .char-arrow:hover { background: var(--tn-surface-3); color: var(--tn-text); }
+
+/* ---------- 6k. «Hai un codice d'invito?» ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-join { gap: calc(var(--bu) * 1.2) calc(var(--bu) * 1.6); padding: calc(var(--bu) * 1.6) calc(var(--bu) * 2.4); border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); }
+:root[data-edizione="generico"] #title-modal .lobby-join label { font: 600 calc(var(--bu) * 2.8)/1.3 var(--tn-font-text); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-join input { width: 9ch; height: calc(var(--bu) * 6.2); padding: 0 calc(var(--bu) * 1.6); border-radius: var(--tn-radius); border: 2px solid var(--tn-line-strong); background: var(--tn-bg-deep); font: 600 calc(var(--bu) * 3)/1 var(--tn-font-display); letter-spacing: 0.12em; }
+:root[data-edizione="generico"] #title-modal .lobby-join input::placeholder { color: var(--tn-text-3); opacity: 1; }
+:root[data-edizione="generico"] #title-modal .lobby-join input:focus { outline: 3px solid var(--tn-focus); outline-offset: 2px; border-color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .lobby-join .lobby-secondary { height: calc(var(--bu) * 6.2); padding: 0 calc(var(--bu) * 2.4); }
+
+/* ---------- 6l. stato dei telefoni accanto a «Gioca»: neutro prima della partita, il rosso solo nel puntino ---------- */
+:root[data-edizione="generico"] #title-modal .rg-chip { gap: calc(var(--bu) * 1); padding: calc(var(--bu) * 0.9) calc(var(--bu) * 1.8); border-radius: var(--tn-radius); border: 2px solid var(--tn-line-strong); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); font: 600 calc(var(--bu) * 2.7)/1.15 var(--tn-font-text); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .rg-chip i { width: calc(var(--bu) * 1.5); height: calc(var(--bu) * 1.5); border-width: 2px; }
+:root[data-edizione="generico"] #title-modal .rg-chip[data-p="p1"] { box-shadow: inset calc(var(--bu) * 0.6) 0 0 var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .rg-chip[data-p="p2"] { box-shadow: inset calc(var(--bu) * 0.6) 0 0 var(--tn-hot); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ok { border-color: var(--tn-ok); background: color-mix(in srgb, var(--tn-ok) 14%, var(--tn-surface)); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-wait { border-color: color-mix(in srgb, var(--tn-warn) 70%, transparent); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko { border-color: var(--tn-line-strong); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko i { border-color: var(--tn-bad); background: var(--tn-bad); }
+:root[data-edizione="generico"] #title-modal .rg-why { font: 600 calc(var(--bu) * 2.5)/1.2 var(--tn-font-text); }
+
+/* ---------- 6m. stesso schermo («Collega i due telefoni», conto alla rovescia) e classifica: niente più blu notte ---------- */
+:root[data-edizione="generico"] #title-modal :is(.connect-panel, .setup-panel) { border-radius: var(--tn-radius); border: var(--tn-bw) solid var(--tn-line); background: color-mix(in srgb, var(--tn-surface) 97%, transparent); }
+:root[data-edizione="generico"] .natpf-guest-cam-dialog .setup-panel { border-radius: var(--tn-radius); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .setup-cam-badge { border-radius: 3px; background: var(--tn-bg-deep); }
+:root[data-edizione="generico"] #title-modal .split-player { border-width: var(--tn-bw); border-radius: var(--tn-radius); background: var(--tn-surface); }
+:root[data-edizione="generico"] #title-modal .split-who b { font: 700 calc(var(--bu) * 3.6)/1.1 var(--tn-font-text); text-transform: none; }
+:root[data-edizione="generico"] #title-modal :is(.split-who span, .split-names label) { font: 600 calc(var(--bu) * 2.5)/1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .split-status b { font: 700 calc(var(--bu) * 3)/1.1 var(--tn-font-text); text-transform: none; }
+:root[data-edizione="generico"] #title-modal .split-status span { font: 500 calc(var(--bu) * 2.5)/1.35 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .split-qr a { font: 600 calc(var(--bu) * 2.5)/1.2 var(--tn-font-text); color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .split-actions .split-band .seg-btn { height: calc(var(--bu) * 4.6); font-size: calc(var(--bu) * 2.5); }
+:root[data-edizione="generico"] .ready-badge { border-radius: var(--tn-radius); font: 700 max(15px, calc(var(--bu) * 2.5))/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .split-name-input { height: calc(var(--bu) * 6); border-radius: var(--tn-radius); border: 2px solid var(--tn-line-strong); background: var(--tn-bg-deep); font: 700 calc(var(--bu) * 2.8)/1 var(--tn-font-text); letter-spacing: 0; }
+:root[data-edizione="generico"] #title-modal .ready-bar { border-width: var(--tn-bw); border-radius: var(--tn-radius); background: var(--tn-surface); }
+:root[data-edizione="generico"] #title-modal .ready-bar-text span { font: 500 calc(var(--bu) * 2.5)/1.35 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .ready-bar-text b { font: 700 calc(var(--bu) * 3.4)/1.1 var(--tn-font-text); text-transform: none; }
+:root[data-edizione="generico"] #title-modal .split-countdown-box { border: var(--tn-bw) solid var(--tn-line-strong); border-top: calc(var(--bu) * 0.8) solid var(--tn-accent); border-radius: calc(var(--tn-radius) * 1.4); background: var(--tn-surface); box-shadow: var(--tn-shadow); }
+:root[data-edizione="generico"] #title-modal .split-countdown-kicker { font: 700 calc(var(--bu) * 3.6)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .split-countdown-num { color: var(--tn-text); text-shadow: none; }
+:root[data-edizione="generico"] #title-modal .ranking-list li { border-radius: var(--tn-radius); border: 2px solid var(--tn-line); background: var(--tn-surface); }
+:root[data-edizione="generico"] #title-modal .ranking-list li.me { border-color: var(--tn-accent); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .ranking-list li.empty { font: 500 calc(var(--bu) * 2.7)/1.4 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .ranking-list li em { color: var(--tn-accent); }
+:root[data-edizione="generico"] #title-modal .ranking-note { font: 500 calc(var(--bu) * 2.6)/1.4 var(--tn-font-text); }
+:root[data-edizione="generico"] .seg { gap: calc(var(--bu) * 0.4); padding: calc(var(--bu) * 0.5); border-radius: calc(var(--tn-radius) + 2px); border: 2px solid var(--tn-line); background: var(--tn-bg-deep); }
+:root[data-edizione="generico"] .seg .seg-btn { height: calc(var(--bu) * 5.8); padding: 0 calc(var(--bu) * 2); border-radius: calc(var(--tn-radius) - 1px); font: 600 calc(var(--bu) * 2.8)/1 var(--tn-font-text); }
+
+/* ---------- 6n. fogli (telefono, pausa, nome): pannello pieno con la barra ciano in alto ---------- */
+:root[data-edizione="generico"] .nt-modal-backdrop.natpf-sheet-backdrop { background: color-mix(in srgb, var(--tn-bg-deep) 86%, transparent); }
+:root[data-edizione="generico"] .natpf-sheet-backdrop .natpf-sheet { padding: calc(var(--bu) * 3.2) calc(var(--bu) * 3.6) calc(var(--bu) * 3); border-radius: calc(var(--tn-radius) * 1.4); border: var(--tn-bw) solid var(--tn-line-strong); border-top: calc(var(--bu) * 0.7) solid var(--tn-accent); background: var(--tn-surface); box-shadow: var(--tn-shadow); }
+/* occhiello ciano sopra i titoli (fogli, guida, fine, rivincita, allenamento): Barlow 700, maiuscole e minuscole */
+:root[data-edizione="generico"] :is(.natpf-sheet .sheet-kicker, .natpf-tutorial .tut-kicker, .lesson-step, .rematch-kicker,
+  .welcome-kicker, .natpf-challenge-hud .ch-kicker, .natpf-calibra .cal-kicker) { font-family: var(--tn-font-text); font-weight: 700; letter-spacing: 0.005em; text-transform: none; color: var(--tn-accent); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-kicker { margin: 0 0 calc(var(--bu) * 0.8); font-size: calc(var(--bu) * 2.7); line-height: 1.1; }
+:root[data-edizione="generico"] .natpf-sheet .sheet-title { margin: 0 0 calc(var(--bu) * 1); font: 600 calc(var(--bu) * 5.4)/0.95 var(--tn-font-display); letter-spacing: 0.01em; }
+:root[data-edizione="generico"] .natpf-sheet .sheet-desc { font: 500 calc(var(--bu) * 2.7)/1.45 var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-actions { gap: calc(var(--bu) * 1.4); margin-top: calc(var(--bu) * 2); }
+/* «Scansiona il QR» è uno stato, non un pulsante: testo con il puntino */
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag { display: inline-flex; align-items: center; gap: calc(var(--bu) * 0.9); padding: 0; border: 0; background: none; font: 700 calc(var(--bu) * 2.6)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag::before { content: ""; width: calc(var(--bu) * 1.3); height: calc(var(--bu) * 1.3); border-radius: 50%; background: var(--tn-warn); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag.online { color: var(--tn-ok); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag.online::before { background: var(--tn-ok); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-link { font: 600 calc(var(--bu) * 2.7)/1.3 var(--tn-font-text); color: var(--tn-accent); }
+/* passi del telefono: barra spessa sopra il nome. In corso = barra ciano, nome bianco su grigio rialzato; fatti = barra
+   verde con ✓; da fare = barra grigia, nome grigio chiaro. Senza uno stato (foglio appena aperto) il primo è in corso */
+:root[data-edizione="generico"] .natpf-steps { gap: calc(var(--bu) * 0.8); }
+:root[data-edizione="generico"] .natpf-steps li { padding: calc(var(--bu) * 1) calc(var(--bu) * 0.4); border-radius: 0 0 3px 3px; background: none; border-top: calc(var(--bu) * 0.8) solid var(--tn-surface-3); color: var(--tn-text-2); font: 700 calc(var(--bu) * 2.7)/1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] :is(.natpf-steps li.on, .natpf-steps:not(:has(li.on, li.done)) li:first-child) { background: var(--tn-surface-3); border-top-color: var(--tn-accent); color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-steps li.done { background: none; border-top-color: var(--tn-ok); color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-steps li.done::before { content: "✓ "; color: var(--tn-ok); }
+:root[data-edizione="generico"] .natpf-sheet-backdrop .natpf-sheet.natpf-phone-dialog { width: min(calc(var(--bu) * 124), calc(100cqw - 2 * var(--gutter))); }
+:root[data-edizione="generico"] .natpf-phone-dialog .natpf-phone-body { grid-template-columns: calc(var(--bu) * 38) minmax(0, 1fr); justify-items: stretch; gap: calc(var(--bu) * 3); }
+:root[data-edizione="generico"] .natpf-phone-dialog .natpf-qr-col { gap: calc(var(--bu) * 1.2); }
+:root[data-edizione="generico"] .natpf-phone-dialog .natpf-qr { width: calc(var(--bu) * 36); height: calc(var(--bu) * 36); padding: calc(var(--bu) * 1.4); border-radius: var(--tn-radius); }
+/* disegno della presa più largo (le didascalie crescono con lui) e didascalie piccole in condensato: non si toccano.
+   3° giro: il foglio deve stare nell'area (max-height = 100cqh − 2·gutter) con il pulsante «Torna al campo» intero, anche
+   a 1024×600 e nelle aree basse di ledwall (1920×540). Il disegno è la sola parte che può cedere: la sua altezza è al
+   massimo quella che resta tolti intestazione, passi, stato del telefono, azioni e margini (≈ 54 bu, misurati con la
+   riga di stato piena). Il QR (36 bu) non cambia: a 1920×540 sta ancora nel budget */
+:root[data-edizione="generico"] .natpf-phone-dialog .natpf-grip { width: min(100%, calc(var(--bu) * 60)); max-height: max(calc(var(--bu) * 22), calc(100cqh - var(--bu) * 54)); overflow: visible; font-family: var(--tn-font-display); }
+/* stati con più testo sotto il disegno (consiglio, puntini dei gesti, avviso): il disegno cede altri 10 bu */
+:root[data-edizione="generico"] .natpf-phone-dialog:has(#natpf-phone-hint:not(:empty), #natpf-phone-dots:not(:empty), #natpf-phone-warn:not(.hidden)) .natpf-grip { max-height: max(calc(var(--bu) * 22), calc(100cqh - var(--bu) * 64)); }
+/* rete di sicurezza per gli stati più lunghi (verifica: stato e consiglio su più righe, tre pulsanti): se il foglio deve
+   scorrere, la riga delle azioni resta attaccata in fondo, piena, e «Torna al campo» si vede sempre (sul ledwall non c'è
+   la rotella; l'ombra piena copre il margine sotto i pulsanti). Fuori da quei casi non cambia niente: stessi margini */
+:root[data-edizione="generico"] .natpf-phone-dialog .sheet-actions { position: sticky; bottom: calc(var(--bu) * 3); z-index: 1; margin-top: calc(var(--bu) * 0.8); padding-top: calc(var(--bu) * 1.2); background: var(--tn-surface); box-shadow: 0 calc(var(--bu) * 3) 0 var(--tn-surface); }
+/* la freccia «in avanti» del disegno della presa è scritta a mano nel colore dell'accento di oggi (site/js/tennis/grip-art.js,
+   C.accent #e8ff3a): nel generico prende il ciano, l'unico accento. Vale per ogni disegno della presa (svg[data-grip]:
+   foglio del telefono e pagina «Collega», natpf_ui.js:146) */
+:root[data-edizione="generico"] svg[data-grip] [stroke="#e8ff3a" i] { stroke: var(--tn-accent); }
+:root[data-edizione="generico"] svg[data-grip] [fill="#e8ff3a" i] { fill: var(--tn-accent); }
+:root[data-edizione="generico"] .natpf-grip text[font-size="7.5"] { font-size: 8.4px; font-weight: 600; fill: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-grip text:not([font-size="7.5"]) { font-size: 11.5px; }
+:root[data-edizione="generico"] .natpf-phone-status { font: 700 calc(var(--bu) * 3)/1.3 var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-phone-hint { font: 500 calc(var(--bu) * 2.7)/1.4 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-dots i { width: calc(var(--bu) * 2); height: calc(var(--bu) * 2); border-radius: 2px; }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button { border-radius: var(--tn-radius); }
+:root[data-edizione="generico"] .natpf-sheet .nick-input { border-radius: var(--tn-radius); border: 2px solid var(--tn-line-strong); background: var(--tn-bg-deep); }
+
+/* ---------- 6o. guida «Come si gioca» (tutorial) ---------- */
+:root[data-edizione="generico"] .natpf-tutorial { background: color-mix(in srgb, var(--tn-bg-deep) 86%, transparent); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-card { border-radius: calc(var(--tn-radius) * 1.4); border: var(--tn-bw) solid var(--tn-line-strong); border-top: max(4px, 0.7cqh) solid var(--tn-accent); background: var(--tn-surface); box-shadow: var(--tn-shadow); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-count { font-weight: 700; color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-name { font-family: var(--tn-font-display); font-style: normal; font-weight: 600; letter-spacing: 0.01em; color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-stage { border-radius: var(--tn-radius); background: radial-gradient(circle at 50% 40%, var(--tn-surface-3), var(--tn-bg-deep)); }
+/* prima le tre indicazioni (bianche, grandi), poi la frase che le riassume (grigia, più piccola): gerarchia giusta */
+:root[data-edizione="generico"] .natpf-tutorial .tut-info { display: flex; flex-direction: column; justify-content: center; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-text { order: 2; margin: 0.9em 0 0; padding-top: 0.9em; border-top: 2px solid var(--tn-line); color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues { padding-left: 1.2em; list-style: square; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues li { font-weight: 600; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues li::marker { color: var(--tn-accent); }
+/* la X è neutra (chiude), «›» è l'unico pulsante pieno; «‹» grigio; spento = grigio scuro, non trasparente */
+:root[data-edizione="generico"] .natpf-tutorial .tut-x { border-radius: var(--tn-radius); border: 2px solid var(--tn-line-strong); background: transparent; color: var(--tn-text); box-shadow: none; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-x:hover { background: var(--tn-surface-3); filter: none; }
+:root[data-edizione="generico"] .natpf-tutorial :is(.tut-x.off, .tut-x[aria-disabled="true"]) { opacity: 1; border-color: var(--tn-line); background: transparent; color: var(--tn-text-3); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-arrow { border-radius: var(--tn-radius); background: var(--tn-accent); color: var(--tn-accent-ink); box-shadow: none; font-family: var(--tn-font-display); font-weight: 600; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-arrow.tut-prev { background: var(--tn-surface-3); color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-arrow:active { transform: translateY(1px); box-shadow: none; }
+:root[data-edizione="generico"] .natpf-tutorial :is(.tut-arrow:disabled, .tut-arrow.off) { opacity: 1; background: var(--tn-surface-2); color: var(--tn-text-3); box-shadow: inset 0 0 0 2px var(--tn-line); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot { width: clamp(14px, 1.7cqw, 30px); height: clamp(4px, 0.45cqw, 8px); border-radius: 1px; background: var(--tn-line-strong); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot.seen { background: var(--tn-text-3); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot.on { background: var(--tn-accent); transform: none; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-wait { font-weight: 600; color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial.all-seen .tut-wait { color: var(--tn-accent); }
+/* solo la modale intera (non le metà dello stesso schermo, che hanno le loro misure): scritte più grandi */
+:root[data-edizione="generico"] .natpf-tutorial:not(.half) :is(.tut-kicker, .tut-count, .tut-text, .tut-wait) { font-size: clamp(14px, 1.4cqw, 24px); }
+:root[data-edizione="generico"] .natpf-tutorial:not(.half) .tut-name { font-size: clamp(24px, 3.3cqw, 58px); }
+:root[data-edizione="generico"] .natpf-tutorial:not(.half) .tut-cues li { font-size: clamp(16px, 1.8cqw, 30px); }
+@container natpf (max-aspect-ratio: 5/4) {
+  :root[data-edizione="generico"] .natpf-tutorial:not(.half) .tut-name { font-size: clamp(20px, 4.4cqw, 50px); }
+  :root[data-edizione="generico"] .natpf-tutorial:not(.half) .tut-cues li { font-size: clamp(14px, 2.3cqw, 26px); }
+  :root[data-edizione="generico"] .natpf-tutorial:not(.half) .tut-text { font-size: clamp(13px, 1.9cqw, 22px); }
+}
+
+/* ---------- 6p. allenamento (pannelli in campo): pieni, diritti, nell'unità --bu ---------- */
+:root[data-edizione="generico"] .coach-top { gap: calc(var(--bu) * 1.6); min-height: calc(var(--bu) * 6); }
+:root[data-edizione="generico"] .coach-kicker { padding: calc(var(--bu) * 1) calc(var(--bu) * 1.8); border-radius: var(--tn-radius); border: 2px solid var(--tn-line); background: var(--tn-surface); color: var(--tn-accent); font: 700 calc(var(--bu) * 2.7)/1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] .coach-stages li { border-radius: 1px; }
+:root[data-edizione="generico"] .coach-stages li.on { height: calc(var(--bu) * 4.6); padding: 0 calc(var(--bu) * 1.6); border-radius: var(--tn-radius); font: 700 calc(var(--bu) * 2.7)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] .coach-actions { gap: calc(var(--bu) * 1.2); }
+:root[data-edizione="generico"] .coach-actions .btn { height: calc(var(--bu) * 6); border: 2px solid var(--tn-line-strong); background: var(--tn-surface); color: var(--tn-text); }
+:root[data-edizione="generico"] .coach-actions .btn:hover { background: var(--tn-surface-3); }
+:root[data-edizione="generico"] :is(.coach-demo, .coach-main, .coach-lesson) { border-radius: calc(var(--tn-radius) * 1.4); border: 2px solid var(--tn-line); background: var(--tn-surface); }
+:root[data-edizione="generico"] .coach-demo header span { font: 700 calc(var(--bu) * 2.4)/1.2 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+:root[data-edizione="generico"] .lesson-step { font-size: calc(var(--bu) * 2.7); }
+:root[data-edizione="generico"] .coach-badge { border-radius: var(--tn-radius); font: 700 clamp(16px, 1.3cqw, 28px)/1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] .lesson-nav { gap: calc(var(--bu) * 1.4); }
+:root[data-edizione="generico"] :is(.demo-stage, .lesson-demo, .lesson-media) { border-radius: var(--tn-radius); background: radial-gradient(circle at 50% 30%, var(--tn-surface-3) 0%, var(--tn-surface-2) 55%, var(--tn-bg-deep) 100%); }
+:root[data-edizione="generico"] .lesson-no b { background: var(--tn-hot); color: var(--tn-accent-ink); font-family: var(--tn-font-text); font-weight: 700; text-transform: none; letter-spacing: 0; }   /* 3° giro: inchiostro scuro sul rosso segnale (6,5:1; bianco 3,1:1) */
+
+/* ---------- 6q. minigiochi in campo (HUD delle sfide) e rivincita ---------- */
+:root[data-edizione="generico"] .natpf-challenge-hud { border-radius: var(--tn-radius); border: 2px solid var(--tn-line); background: var(--tn-surface); }
+:root[data-edizione="generico"] .natpf-challenge-hud .ch-kicker { font-size: calc(var(--bu) * 2.5); }
+:root[data-edizione="generico"] .natpf-challenge-hud :is(.ch-last, .ch-score small) { font-family: var(--tn-font-text); font-weight: 700; text-transform: none; }
+:root[data-edizione="generico"] .natpf-challenge-hud .ch-combo[data-on="true"] { background: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .rb-record { background: var(--tn-accent); border-color: var(--tn-accent); color: var(--tn-accent-ink); font-family: var(--tn-font-text); text-transform: none; letter-spacing: 0; }
+:root[data-edizione="generico"] .rematch-card { border-radius: calc(var(--tn-radius) * 1.4); border: var(--tn-bw) solid var(--tn-line-strong); border-top: calc(var(--bu) * 0.7) solid var(--tn-accent); background: var(--tn-surface); }
+:root[data-edizione="generico"] :is(.rematch-tile, .rematch-band) { border-radius: var(--tn-radius); border-width: var(--tn-bw); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] :is(.rematch-tile, .rematch-band):hover { background: var(--tn-surface-3); transform: none; }
+:root[data-edizione="generico"] :is(.rematch-tile, .rematch-band).selected { border-color: var(--tn-accent); background: var(--tn-surface-3); box-shadow: none; }
+:root[data-edizione="generico"] .rematch-tile.selected .rematch-icon { stroke: var(--tn-accent); }
+:root[data-edizione="generico"] :is(.rematch-tile b, .rematch-name, .rematch-band) { font-family: var(--tn-font-text); font-weight: 700; text-transform: none; }
+:root[data-edizione="generico"] .rematch-btn { border-radius: var(--tn-radius); color: var(--tn-text); font-family: var(--tn-font-text); text-transform: none; }
+:root[data-edizione="generico"] .rematch-btn.primary { box-shadow: none; }
+
+/* ---------- 6r. partita: tabellone, pausa, energia, banner ---------- */
+:root[data-edizione="generico"] #hud-root { --sb: clamp(18px, 3.3cqh, 44px); }
+:root[data-edizione="generico"] .natpf-scoreboard { gap: 0.3em; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-box { row-gap: 0; padding: 0.16em 0.32em 0.2em 0; border-radius: 0.14em; background: color-mix(in srgb, var(--tn-bg-deep) 92%, transparent); box-shadow: inset 0 0 0 2px var(--tn-line), 0 0.15em 0.5em rgba(0, 0, 0, 0.4); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-them { box-shadow: inset 0 1px 0 var(--tn-line); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tab { margin: 0.16em 0; border-radius: 0; }
+/* senza il colore della maglia (minigiochi, partite senza personaggi): la riga dell'avversario non è rosa ma grigia */
+:root[data-edizione="generico"] .natpf-scoreboard .sb-them:not([data-sb-tab], [data-sb-look]) .sb-tab { background: var(--tn-text-3); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-serve { background: var(--tn-ball); box-shadow: 0 0 0 0.08em var(--tn-bg-deep); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-name { letter-spacing: 0.05em; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-games { color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-points { border-radius: 0.1em; background: var(--tn-accent); color: var(--tn-accent-ink); font-size: 1.12em; letter-spacing: 0; }
+/* «1 game»: una targhetta piena con la barretta ciano (prima testo ciano spaziato di 14 px, il più piccolo dell'HUD) */
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tag { margin: 0.16em 0 0.1em; padding: 0.14em 0.5em 0.16em 0.6em; border-radius: 0.1em; background: var(--tn-surface-3); box-shadow: inset 0.2em 0 0 var(--tn-accent); color: var(--tn-text); font: 700 max(16px, 0.76em)/1.1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] { background: var(--tn-hot); box-shadow: none; color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .natpf-pause-btn { border-radius: var(--tn-radius); background: color-mix(in srgb, var(--tn-bg-deep) 88%, transparent); box-shadow: inset 0 0 0 2px var(--tn-line-strong); color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-pause-btn:hover { background: var(--tn-surface-3); }
+:root[data-edizione="generico"] .natpf-meters .meter-group { width: clamp(170px, 19cqw, 340px); }
+:root[data-edizione="generico"] .natpf-meters .meter { padding: 0.4em 0.7em; border-radius: var(--tn-radius); background: color-mix(in srgb, var(--tn-bg-deep) 90%, transparent); box-shadow: inset 0 0 0 2px var(--tn-line); font: 700 clamp(15px, min(2.5cqh, 1.5cqw), 28px)/1 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; }
+:root[data-edizione="generico"] .natpf-meters .meter-bar { height: clamp(8px, 1.2cqh, 16px); border-radius: 2px; }
+:root[data-edizione="generico"] .center-banner-text { text-shadow: 0 3px 0 rgba(0, 0, 0, 0.7); letter-spacing: 0.02em; }
+/* il punto (e la partita) tuoi: ciano come i punti del tabellone, non più verde; sotto, la targhetta grigia con la riga ciano */
+:root[data-edizione="generico"] .center-banner-text.style-won { color: var(--tn-accent); }
+:root[data-edizione="generico"] .center-banner-sub { padding: 0.25em 0.9em; background: var(--tn-surface-3); color: var(--tn-text); font: 700 clamp(16px, 2.5cqh, 30px)/1.1 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; clip-path: none; }
+:root[data-edizione="generico"] .center-banner-text.style-won + .center-banner-sub { background: var(--tn-text); box-shadow: inset 0 -0.2em 0 var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .center-banner-streak { border-top-width: 2px; border-bottom-width: 2px; }
+:root[data-edizione="generico"] .timing-detail { font: 700 clamp(13px, 1.9cqh, 21px)/1.2 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; }
+
+/* ---------- 6s. fine partita: scheda piena, una festa sobria (oro e coriandoli solo per chi vince) ---------- */
+:root[data-edizione="generico"] #victory-modal.nt-modal-backdrop { background: color-mix(in srgb, var(--tn-bg-deep) 88%, transparent); }
+:root[data-edizione="generico"] #victory-modal.has-stats .natpf-end-card { position: relative; border-top: calc(var(--eu) * 1) solid var(--tn-accent); border-radius: calc(var(--eu) * 1.4) !important; background: var(--tn-surface); box-shadow: 0 1cqh 3cqh rgba(0, 0, 0, 0.5); color: var(--tn-text); }
+/* chi vince: la striscia in alto diventa ciano-oro-bianco e scendono coriandoli piatti (rettangolini, niente immagini) */
+:root[data-edizione="generico"] #victory-modal.has-stats:not(.natpf-lost, .stats-split) .natpf-end-card { border-top: 0; padding-top: calc(var(--eu) * 7); }
+:root[data-edizione="generico"] #victory-modal.has-stats:not(.natpf-lost, .stats-split) .natpf-end-card::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: calc(var(--eu) * 1); pointer-events: none;
+  background: linear-gradient(90deg, var(--tn-accent) 0 40%, var(--tn-win) 40% 75%, var(--tn-text) 75% 88%, var(--tn-hot) 88%);
+}
+:root[data-edizione="generico"] #victory-modal.has-stats:not(.natpf-lost, .stats-split) .natpf-end-card::after {
+  content: ""; position: absolute; inset: calc(var(--eu) * 1) 0 auto 38%; height: calc(var(--eu) * 20); pointer-events: none; opacity: 0.9;
+  background:
+    linear-gradient(var(--tn-win), var(--tn-win)) 4% 22% / calc(var(--eu) * 2) calc(var(--eu) * 1),
+    linear-gradient(var(--tn-accent), var(--tn-accent)) 12% 64% / calc(var(--eu) * 1) calc(var(--eu) * 2.2),
+    linear-gradient(var(--tn-text), var(--tn-text)) 19% 10% / calc(var(--eu) * 1.4) calc(var(--eu) * 1.4),
+    linear-gradient(var(--tn-hot), var(--tn-hot)) 26% 46% / calc(var(--eu) * 2.1) calc(var(--eu) * 1),
+    linear-gradient(var(--tn-win), var(--tn-win)) 31% 86% / calc(var(--eu) * 1.4) calc(var(--eu) * 1.4),
+    linear-gradient(var(--tn-accent), var(--tn-accent)) 37% 18% / calc(var(--eu) * 2) calc(var(--eu) * 1),
+    linear-gradient(var(--tn-win), var(--tn-win)) 44% 70% / calc(var(--eu) * 1) calc(var(--eu) * 2.1),
+    linear-gradient(var(--tn-text), var(--tn-text)) 50% 36% / calc(var(--eu) * 1) calc(var(--eu) * 2),
+    linear-gradient(var(--tn-hot), var(--tn-hot)) 55% 8% / calc(var(--eu) * 1.4) calc(var(--eu) * 1.4),
+    linear-gradient(var(--tn-win), var(--tn-win)) 60% 52% / calc(var(--eu) * 2) calc(var(--eu) * 1),
+    linear-gradient(var(--tn-accent), var(--tn-accent)) 64% 90% / calc(var(--eu) * 1.4) calc(var(--eu) * 1.4),
+    linear-gradient(var(--tn-hot), var(--tn-hot)) 68% 28% / calc(var(--eu) * 1) calc(var(--eu) * 2);
+  background-repeat: no-repeat;
+}
+:root[data-edizione="generico"] #victory-modal.has-stats .end-head { position: relative; z-index: 1; }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-titles .skill-card-header { padding: 0; border-radius: 0; background: none; color: var(--tn-accent); font: 700 calc(var(--eu) * 3)/1.1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] #victory-modal.has-stats .victory-result-banner { padding-left: calc(var(--eu) * 2.2); border-left: calc(var(--eu) * 1.2) solid var(--tn-accent); color: var(--tn-win); font: 600 calc(var(--eu) * 13.5 * var(--fit, 1))/0.92 var(--tn-font-display); letter-spacing: 0.005em; text-transform: uppercase; text-shadow: none; }
+:root[data-edizione="generico"] #victory-modal.has-stats:is(.natpf-lost, .stats-split) .victory-result-banner { color: var(--tn-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-sub { color: var(--tn-text-2); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games { padding: calc(var(--eu) * 1.6) calc(var(--eu) * 3.2); border-radius: calc(var(--eu) * 1.2); background: var(--tn-surface-2); box-shadow: inset 0 0 0 2px var(--tn-line); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games b { color: var(--tn-text); font: 600 calc(var(--eu) * 9.6)/1 var(--tn-font-display); font-variant-numeric: tabular-nums; }
+:root[data-edizione="generico"] #victory-modal.has-stats:not(.natpf-lost) .end-games b:first-child { color: var(--tn-accent); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games span { color: var(--tn-text-2); font: 600 calc(var(--eu) * 3)/1 var(--tn-font-text); }
+:root[data-edizione="generico"] .end-tile { border-radius: calc(var(--eu) * 1.2); background: var(--tn-surface-2); box-shadow: inset 0 0 0 2px var(--tn-line); }
+:root[data-edizione="generico"] #victory-modal.has-cards:not(.stats-split) .victory-stats .end-tile { border-radius: calc(var(--eu) * 1.2); }
+/* le tre statistiche hanno il loro colore pieno (oro, rosso segnale, ciano) con il segno nero: non più tutto grigio */
+:root[data-edizione="generico"] :is(.end-ico, .end-tile[data-tone] .end-ico) { border-radius: calc(var(--eu) * 1.2); background: var(--tn-win); }
+:root[data-edizione="generico"] .end-tile[data-tone="pink"] .end-ico { background: var(--tn-hot); }
+:root[data-edizione="generico"] .end-tile[data-tone="cyan"] .end-ico { background: var(--tn-accent); }
+:root[data-edizione="generico"] :is(.end-ico svg, .end-tile[data-tone] .end-ico svg) { stroke: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .end-num { color: var(--tn-text); font: 600 calc(var(--eu) * 10.4)/1 var(--tn-font-display); font-variant-numeric: tabular-nums; }
+:root[data-edizione="generico"] .end-lab { color: var(--tn-text-2); }
+/* la card: cornice sottile del colore del livello (tinte piene), finestra del ritratto grigia */
+:root[data-edizione="generico"] .end-card { --frame: var(--tn-accent); --ink: var(--tn-accent-ink); padding: calc(var(--eu) * 1.3); border-radius: calc(var(--eu) * 1.4); box-shadow: none; color: var(--tn-text); }
+:root[data-edizione="generico"] .end-card[data-frame="bambini"] { --frame: #7fd8ff; }
+:root[data-edizione="generico"] .end-card[data-frame="facile"] { --frame: #dfe4ec; }
+:root[data-edizione="generico"] .end-card[data-frame="evento"] { --frame: var(--tn-accent); }
+:root[data-edizione="generico"] .end-card[data-frame="pro"] { --frame: #ffcf3f; }
+:root[data-edizione="generico"] .end-card[data-frame="leggenda"] { --frame: conic-gradient(from 210deg, #ff4d6d, #ffb84d, #e3ff36, #4dd7ff, #7a5cff, #ff4dd2, #ff4d6d); }
+:root[data-edizione="generico"] .end-card::before { inset: calc(var(--eu) * 0.45); border-radius: calc(var(--eu) * 1.1); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] .card-art { border-radius: calc(var(--eu) * 0.9); box-shadow: none; }
+:root[data-edizione="generico"] .card-badge { padding: calc(var(--eu) * 0.8) calc(var(--eu) * 1.8); border-radius: calc(var(--eu) * 0.5); box-shadow: none; font: 700 calc(var(--eu) * 2.5)/1.05 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] .end-card[data-won="0"] .card-badge { background: var(--tn-text); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .card-band { border-radius: calc(var(--eu) * 0.5); background: rgba(0, 0, 0, 0.6); }
+:root[data-edizione="generico"] .end-card .card-name { color: var(--tn-text); font: 600 calc(var(--eu) * 6.6)/1.02 var(--tn-font-display); letter-spacing: 0.02em; }
+:root[data-edizione="generico"] .end-card .card-sub { color: var(--tn-text-2); }
+:root[data-edizione="generico"] .medal { box-shadow: none; background: #c98a52; }
+:root[data-edizione="generico"] .medal[data-medal="argento"] { background: #c9ced8; }
+:root[data-edizione="generico"] .medal[data-medal="oro"] { background: #ffcf3f; }
+:root[data-edizione="generico"] .trophy-txt b { color: var(--tn-text); font: 700 calc(var(--eu) * 2.3)/1.1 var(--tn-font-text); }
+/* 3° giro: il nome della medaglia su una riga («Prima volta», 5 em, andava a capo in una colonna di 89 px a 720p):
+   2,3 eu e colonne un po' più larghe (spazio tra le medaglie 0,8 eu). Nelle card dei due giocatori (fine a schermo
+   diviso) torna la misura piccola di oggi (hud:1392), che la regola sopra copriva */
+:root[data-edizione="generico"] .card-trophies { gap: calc(var(--eu) * 0.8); }
+:root[data-edizione="generico"] .end-card.end-player .trophy-txt b { font-size: calc(var(--eu) * 1.85); }
+:root[data-edizione="generico"] .trophy-txt em { color: var(--tn-text-2); font: 600 calc(var(--eu) * 2.3)/1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] .card-record { border-radius: calc(var(--eu) * 0.6); background: var(--tn-surface-3); color: var(--tn-text); }
+:root[data-edizione="generico"] .card-record[data-mine="1"] { background: var(--frame); color: var(--ink); }
+:root[data-edizione="generico"] .card-next { color: var(--tn-accent); }
+:root[data-edizione="generico"] .end-pname { font: 600 calc(var(--eu) * 5.5)/1.05 var(--tn-font-display); }   /* hud:984 chiedeva «Barlow Condensed» 800 corsivo per nome */
+:root[data-edizione="generico"] .end-vs { color: var(--tn-accent); font: 600 calc(var(--eu) * 6)/1 var(--tn-font-display); }
+/* in basso, su una riga: la classifica come targhetta con la barretta (oro per chi vince), poi i tre pulsanti con lo
+   stesso modello del menu: Menu a contorno, Nuovo giocatore grigio pieno, Gioca ancora ciano pieno */
+:root[data-edizione="generico"] #victory-modal.has-stats .skill-card-footer { flex-wrap: nowrap; gap: calc(var(--eu) * 2.2); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-pill { flex: 0 1 auto; min-width: 0; padding: calc(var(--eu) * 1.7) calc(var(--eu) * 2.6) calc(var(--eu) * 1.7) calc(var(--eu) * 3); border-radius: calc(var(--eu) * 0.8); background: var(--tn-surface-2); box-shadow: inset calc(var(--eu) * 0.8) 0 0 var(--tn-win); color: var(--tn-text); font: 700 calc(var(--eu) * 3)/1.15 var(--tn-font-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats:is(.natpf-lost, .stats-split) .end-pill { background: var(--tn-surface-2); box-shadow: inset calc(var(--eu) * 0.8) 0 0 var(--tn-text-3); color: var(--tn-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-btns { flex: none; flex-wrap: nowrap; gap: calc(var(--eu) * 1.8); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn { min-height: calc(var(--eu) * 8.9); padding: 0 calc(var(--eu) * 3.4); border: 2px solid transparent; border-radius: calc(var(--eu) * 1.1) !important; box-shadow: none; font: 700 calc(var(--eu) * 3.7)/1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.secondary { border-color: var(--tn-line-strong); background: transparent; color: var(--tn-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.secondary:hover { border-color: var(--tn-text); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.new-player { border-color: var(--tn-surface-3); background: var(--tn-surface-3); color: var(--tn-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.new-player:hover { background: color-mix(in srgb, var(--tn-tint) 16%, var(--tn-surface-3)); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.primary { border-color: var(--tn-accent); background: var(--tn-accent); color: var(--tn-accent-ink); box-shadow: none; }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.primary:hover { border-color: var(--tn-accent-hi); background: var(--tn-accent-hi); }
+
+/* ---------- 6t. tastiera a schermo (nome allo stand): stessi colori ---------- */
+:root[data-edizione="generico"] .natpf-tastiera { border-color: var(--tn-line-strong); background: var(--tn-surface); font-family: var(--tn-font-display); }
+:root[data-edizione="generico"] .natpf-tastiera :is(.osk-k, .osk-done) { border-radius: var(--tn-radius); font-family: var(--tn-font-display); font-style: normal; }   /* tastiera.css:50 e :69 chiamano «Barlow Condensed» per nome */
+:root[data-edizione="generico"] .natpf-tastiera .osk-done { border-color: var(--tn-accent); background: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .natpf-tastiera .osk-k { background: var(--tn-surface-3); }
+:root[data-edizione="generico"] .natpf-tastiera .osk-k:hover { background: color-mix(in srgb, var(--tn-tint) 16%, var(--tn-surface-3)); box-shadow: inset 0 0 0 max(2px, 0.28cqh) var(--tn-text); }
+:root[data-edizione="generico"] .natpf-tastiera .osk-k.down { background: var(--tn-accent); color: var(--tn-accent-ink); }
+
+/* ---------- 6u. 3° giro: colori di oggi rimasti negli stati che la vetrina non fotografa ---------- */
+/* fine partita a schermo diviso: il pannello di chi vince prende il ciano del suo chip (hud:969, oggi giallo-lime) */
+:root[data-edizione="generico"] .end-player.won { border-color: color-mix(in srgb, var(--tn-accent) 60%, transparent); background: color-mix(in srgb, var(--tn-accent) 10%, transparent); }
+/* tabellone e pulsanti dell'HUD: niente aloni (hud:63, hud:441); il pieno ciano basta */
+:root[data-edizione="generico"] .game-bubble.won { box-shadow: none; }
+:root[data-edizione="generico"] :is(.btn-dot.music-on, .btn-dot.active) { box-shadow: none; }
+/* pagina «Collega»: il passo in corso aveva un alone lime che lampeggiava senza fine (flow:163, keyframes step-blink): nel
+   generico un anello ciano fermo (animazioni brevi; un @keyframes non si può mettere sotto il selettore del generico) */
+:root[data-edizione="generico"] .connect-steps li.on i { animation: none; box-shadow: 0 0 0 calc(var(--bu) * 0.7) color-mix(in srgb, var(--tn-accent) 28%, transparent); }
+/* foglio del nome: «Gioca come Ospite» nel ciano della proposta, anello bianco al passaggio e al fuoco (tastiera:83-98) */
+:root[data-edizione="generico"] .natpf-sheet .nick-row .nick-guest { border-radius: var(--tn-radius); border-color: color-mix(in srgb, var(--tn-accent) 70%, transparent); background: color-mix(in srgb, var(--tn-accent) 10%, transparent); color: var(--tn-accent); }
+:root[data-edizione="generico"] .natpf-sheet .nick-row .nick-guest:hover { background: color-mix(in srgb, var(--tn-accent) 20%, transparent); color: var(--tn-text); box-shadow: 0 0 0 3px var(--tn-text); }
+:root[data-edizione="generico"] .natpf-sheet .nick-row .nick-guest:focus-visible { outline: 3px solid var(--tn-focus); outline-offset: 3px; }
+/* tastiera a schermo: ⌫ nel rosso segnale, Maiusc attivo pieno ciano, spazio grigio chiaro, OK più chiaro al passaggio
+   (tastiera:60-63 e :73: rosa #ff4d94, azzurro #4dd7ff, #b6c1e0, #f2ff8a) */
+:root[data-edizione="generico"] .natpf-tastiera .osk-back { color: var(--tn-hot); border-color: color-mix(in srgb, var(--tn-hot) 50%, transparent); }
+:root[data-edizione="generico"] .natpf-tastiera.shift .osk-shift { background: var(--tn-accent); border-color: var(--tn-accent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .natpf-tastiera .osk-space { color: var(--tn-text-2); }
+:root[data-edizione="generico"] .natpf-tastiera .osk-done:hover { background: var(--tn-accent-hi); box-shadow: 0 0 0 max(2px, 0.28cqh) var(--tn-text); }
+
+/* ---------- aree strette, quadrate o basse (ledwall): le stesse scelte di struttura dei fogli di oggi ---------- */
+@container natpf (max-aspect-ratio: 5/4) {
+  :root[data-edizione="generico"] #title-modal .menu-layout { grid-template-columns: minmax(0, 1fr); justify-items: center; gap: calc(var(--bu) * 3); }
+  :root[data-edizione="generico"] #title-modal .menu-brand { align-items: center; }
+  :root[data-edizione="generico"] #title-modal .menu-brand b::after { margin-inline: auto; }
+  :root[data-edizione="generico"] #title-modal .main-menu { width: min(100%, calc(var(--bu) * 86)); }
+}
+@container natpf (max-width: 900px) {
+  :root[data-edizione="generico"] #title-modal .match-picks.con-personaggi { grid-template-columns: minmax(0, 1fr); }
+}
+/* aree basse (ledwall 1920×540): un po' meno aria tra i blocchi della pagina, la nota sopra la barra resta libera */
+@container natpf (max-height: 560px) {
+  :root[data-edizione="generico"] #title-modal .lobby-page { gap: calc(var(--bu) * 1.9); }
+}
+/* foglio del telefono in colonna solo nelle aree davvero strette: fino a 560 px QR e disegno stanno affiancati (a 720×720
+   in colonna il foglio era più alto dell'area e «Torna al campo» restava tagliato) */
+@container natpf (max-width: 560px) {
+  :root[data-edizione="generico"] .natpf-phone-dialog .natpf-phone-body { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+}
+@container natpf (max-width: 640px) {
+  :root[data-edizione="generico"] #title-modal .menu-layout { grid-template-columns: minmax(0, 1fr); }
+}

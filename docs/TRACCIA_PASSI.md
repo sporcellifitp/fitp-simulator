@@ -464,11 +464,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       129.177.601 B, sha256 `7c5a7a425ea6ce0d8de267874fa38c023c74dc0778e57b754f0e794404b53208`; zip fiera 24.075.983 B,
       sha256 `636d6304111a86d9f60225724c6167c7398b6d61aa1a60ca223c8570fb8552a0` (estratto: 2026-11-24.4, torino-2026).
       Mai provati su Windows vero né con il telefono.
-- [~] **B84** proposte di nuovo design (richiesta dell'utente del 24/11: «proporre nuove versioni con un design
-      rimodernato, ottimizzato e nuovo dell'attuale versione, anche con nuovi colori»). Solo proposte, niente nel codice:
-      sei direzioni (Notturna 2.0, Club chiaro, Terra rossa, Arcade pop, Broadcast, Azzurro) scritte come CSS sotto
-      `data-edizione="generico"` e fotografate nel gioco vero (strumento `scratchpad/b84/vetrina.mjs`, 9 schermate).
-      Lavoro a più agenti (analisi → proposte → giuria di tre → rifinitura → verifica), tutto in `scratchpad/b84/`.
-      Se si interrompe: si riprende il lavoro dal suo runId (`wf_33f6e49c-656`) o si guardano le cartelle
-      `scratchpad/b84/proposte/*/shots*`. Poi: pagina di confronto per l'utente, lui sceglie, poi si porta nel codice.
+- [x] **B84** proposte di nuovo design (richiesta dell'utente del 24/11). Lavoro a più agenti finito il 25/11 (29 agenti,
+      0 errori): sei proposte rifinite, verificate e corrette, salvate in `docs/b84/proposte/*.css` con `ponte.css`,
+      `mappa.md`, `critica.md` e l'esito in `docs/b84/LEGGIMI.md`. Medie della giuria: Broadcast 7,3, Notturna 2.0 7,2,
+      Arcade pop 7,0, Azzurro 6,7, Terra rossa 6,5, Club 4,7. Pagina di confronto (prima/dopo, 9 pagine) mostrata
+      all'utente; consiglio Broadcast. Niente nel codice del gioco.
+- [ ] **B84.2** portare nel codice la proposta che l'utente sceglie (passi in `docs/b84/LEGGIMI.md`): in attesa della
+      scelta.
 

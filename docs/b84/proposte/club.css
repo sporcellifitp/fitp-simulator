@@ -1,0 +1,888 @@
+/* override.css · proposta «Club» (id club) · Tennis Simulator, edizione generica · giro 3
+   Club da stand: cartellini color bianco caldo su una bacheca verde bosco scura. Il velo sopra la scena 3D è verde
+   bosco scuro e trasparente (come i teloni frangivento del circolo), più denso in alto e in basso dove la scena ha le
+   scritte degli striscioni: la scena resta viva al centro e lo schermo non abbaglia sul ledwall. Bianco caldo per ciò
+   che si sceglie e si legge da vicino (voci, tessere, righe, tabellone), verde bosco pieno per ciò che è scelto, menta
+   piena con l'inchiostro scuro per l'azione principale (la cosa più chiara della bacheca), contorno crema per le azioni
+   secondarie, oro per l'anello del fuoco e per la festa della fine partita. Regole:
+   - tutto sotto :root[data-edizione="generico"]: l'edizione della fiera non cambia;
+   - va caricato per ultimo (come fa vetrina.mjs); niente vw/vh/@media, niente url(), niente @import;
+   - una sola unità legata all'area del gioco, --u = max(min(1 cqh, 0,5625 cqw), min(0,8 cqh, 0,8 cqw)):
+     7,2 px a 1280×720, 5,76 px a 1024×600 e in un'area 1:1 da 720 px, 8,64 px nel ledwall 2×2 (1080×1080),
+     10,8 px a 1920×1080; le scritte hanno in più un minimo di 16 px (testo dell'SVG della presa: almeno 16 px resi);
+     nelle aree quasi quadrate (@container natpf, max-aspect-ratio 7/5) la barra in alto si compatta (blocco 7.7);
+   - i token di oggi (--text, --panel, --ball, --lb-*, --hud-*) vanno sulla bacheca SCURA: ogni componente non
+     ridisegnato resta chiaro su scuro come oggi (niente isole scure con testo scuro); i cartellini chiari rimettono
+     i token chiari per i loro figli (blocco 5bis);
+   - niente backdrop-filter nel generico (pannelli e veli pieni); ombre corte;
+   - pulsanti: rettangoli con raggio 10 px ovunque (anche nella fine partita);
+   - caratteri: Barlow (testo, pulsanti, etichette) e Barlow Condensed 600 dritto (titoli e numeri), niente corsivo,
+     maiuscolo solo nelle piccole etichette (marchio, «All'avvio», testata della fine partita). */
+
+/* ===== 1. SCELTE ===== */
+:root[data-edizione="generico"] {
+  /* cartellini chiari */
+  --tn-bg: #ebe1cb;            /* piste e chip dentro i cartellini */
+  --tn-bg-deep: #ddd0b3;
+  --tn-surface: #f7f0e1;       /* bianco caldo dei cartellini (meno luminoso di prima: niente abbagliamento) */
+  --tn-surface-2: #eee5d1;     /* al passaggio del puntatore */
+  --tn-surface-3: #efe5cf;
+  --tn-line: rgba(22, 38, 30, 0.16);
+  --tn-line-strong: rgba(22, 38, 30, 0.36);
+  --tn-text: #16261e;          /* inchiostro verde-nero: 13,9:1 sul bianco caldo */
+  --tn-text-2: #3f5046;        /* 7,6:1 */
+  --tn-text-3: #56645a;        /* 5,5:1 */
+  --tn-accent: #1f5a3d;        /* verde bosco: scelto, passo attivo */
+  --tn-forest: #1f5a3d;        /* lo stesso verde, fisso (i cartellini scelti cambiano i token del testo, non questo) */
+  --tn-accent-ink: #fbf5e6;    /* crema sopra il verde: 7,5:1 */
+  --tn-accent-hi: #174a32;
+  --tn-go: #2b7d52;            /* verde campo: azione principale sulla bacheca (crema sopra 4,6:1, 3,3:1 sul velo) */
+  --tn-go-hi: #236a45;
+  --tn-hot: #c99a3c;           /* ottone: solo trofei e cornici della fine partita */
+  --tn-cool: #2e6a8e;          /* blu lago: formato, scambio più lungo */
+  --tn-ok: #23784a;
+  --tn-warn: #8a5d0c;
+  --tn-bad: #b3261e;
+  --tn-tint: #16261e;
+  --tn-shadow: 0 1px 2px rgba(5, 16, 11, 0.30), 0 4px 10px rgba(5, 16, 11, 0.22);
+  --tn-radius: 10px;
+  --tn-font-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --tn-font-text: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --tn-brass-ink: #7a5718;     /* ottone scuro per le scritte sui cartellini: 5,8:1 */
+  --tn-accent-soft: #dfe9dc;
+  --tn-brass-soft: #f1e3be;
+  /* bacheca scura (velo, fogli, fine partita, HUD) */
+  --bd-0: #091b13;             /* velo */
+  --bd-1: #123323;             /* pannelli */
+  --bd-2: #1a4431;             /* pannelli rialzati */
+  --bd-3: #235640;
+  --bd-line: rgba(245, 238, 219, 0.18);
+  --bd-line-strong: rgba(245, 238, 219, 0.38);
+  --bd-text: #f5eedb;          /* 11,7:1 sul pannello */
+  --bd-text-2: #cfd8c6;        /* 9,3:1 */
+  --bd-text-3: #a7b6a2;        /* 6,4:1 */
+  --bd-mint: #9edbb1;          /* verde chiaro per le scritte sulla bacheca: 8,6:1 */
+  --bd-gold: #f2c14e;          /* oro della festa (fine partita): 8,1:1 */
+  --bd-clay: #e8835a;          /* terra rossa: secondo giocatore */
+  /* fuoco: anello oro spesso con l'anello scuro dentro (si vede sul bianco caldo e sul verde) */
+  --tn-focus: #ffc23d;
+  --tn-focus-in: #0a1d15;
+  --focus-w: max(4px, calc(var(--u) * 0.7));
+  --focus-gap: max(2px, calc(var(--u) * 0.35));
+  /* unità dell'area di gioco, con il pavimento per le aree quasi quadrate */
+  --u: max(min(1cqh, 0.5625cqw), min(0.8cqh, 0.8cqw));
+  /* taglie delle scritte con il minimo in px */
+  --fs-cap: max(16px, calc(var(--u) * 2.5));
+  --fs-s: max(16px, calc(var(--u) * 2.7));
+  --fs-m: max(16px, calc(var(--u) * 2.9));
+  --fs-l: max(18px, calc(var(--u) * 3.3));
+}
+
+/* ===== 2. VARIANTI ===== */
+:root[data-edizione="generico"] {
+  --tn-panel: var(--tn-surface);
+  --tn-surface-top: var(--tn-surface);
+  --tn-accent-2: var(--tn-accent);
+  --tn-text-muted: var(--tn-text-2);
+  --tn-text-soft: var(--tn-text-2);
+  --tn-ok-2: var(--tn-ok);
+  --tn-warn-2: #8a5d0c;
+  --tn-ok-3: #26804e;
+  --tn-font-hud: var(--tn-font-text);
+}
+
+/* ===== 4. I TRE GRUPPI DI TOKEN DI OGGI → BACHECA SCURA ===== */
+:root[data-edizione="generico"] {
+  --font-display: var(--tn-font-display);
+  --font-text: var(--tn-font-text);
+  --ink-950: #06130d;
+  --ink-900: var(--bd-0);
+  --ink-800: var(--bd-1);
+  --ink-700: var(--bd-2);
+  --panel: color-mix(in srgb, var(--bd-1) 96%, transparent);
+  --panel-solid: var(--bd-1);
+  --line: var(--bd-line);
+  --line-strong: var(--bd-line-strong);
+  --text: var(--bd-text);
+  --text-2: var(--bd-text-2);
+  --text-3: var(--bd-text-3);
+  --ball: var(--bd-mint);
+  --ball-ink: var(--bd-0);
+  --pink: var(--bd-clay);
+  --blue: #6fa8d0;
+  --ok: #5fcf8a;
+  --warn: #f2c14e;
+  --bad: #ff7a6b;
+  --shadow: var(--tn-shadow);
+  --r-s: calc(var(--tn-radius) * 0.6);
+  --r-m: var(--tn-radius);
+  --r-l: calc(var(--tn-radius) * 1.4);
+  --r-pill: 8px;
+  --gutter: clamp(12px, calc(var(--u) * 3.4), 40px);
+  --lb-font: var(--tn-font-hud);
+  --lb-navy: var(--bd-0);
+  --lb-panel: var(--bd-1);
+  --lb-blue: var(--bd-2);
+  --lb-line: var(--bd-line-strong);
+  --lb-ink: var(--bd-text);
+  --lb-muted: var(--bd-text-2);
+  --lb-ball: var(--bd-mint);
+  --lb-pink: var(--bd-clay);
+  --lb-ok: #5fcf8a;
+  --hud-font: var(--tn-font-hud);
+  --hud-navy: var(--bd-0);
+  --hud-panel: var(--bd-1);
+  --hud-panel-2: var(--bd-2);
+  --hud-line: var(--bd-line-strong);
+  --hud-ink: var(--bd-text);
+  --hud-muted: var(--bd-text-2);
+  --hud-ball: var(--bd-mint);
+  --hud-pink: var(--bd-clay);
+  --hud-cyan: #6fa8d0;
+  --hud-ok: #5fcf8a;
+  --q-green: #4fcb83;
+  --q-yellow: #f2c14e;
+  --q-red: #ff7a6b;
+  --r-card: calc(var(--tn-radius) * 1.6);
+}
+
+/* niente sfocature dal vivo nel generico: pannelli e veli sono pieni */
+:root[data-edizione="generico"] * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+
+/* ===== 5bis. CARTELLINI CHIARI: rimettono i token chiari per i loro figli ===== */
+:root[data-edizione="generico"] #title-modal :is(.menu-item, .lobby-tile, .lobby-row, .match-more-btn, .lobby-join, .split-player, .ranking-list li),
+:root[data-edizione="generico"] :is(.seg, .lobby-secondary, .lobby-ghost, .nt-pill-btn, .btn:not(.btn-primary), .natpf-scoreboard .sb-box, .end-tile) {
+  --text: var(--tn-text); --text-2: var(--tn-text-2); --text-3: var(--tn-text-3);
+  --line: var(--tn-line); --line-strong: var(--tn-line-strong);
+  --panel: var(--tn-surface); --panel-solid: var(--tn-surface);
+  --ball: var(--tn-forest); --ball-ink: var(--tn-accent-ink); --pink: #a8482a;
+  --ok: var(--tn-ok); --warn: var(--tn-warn); --bad: var(--tn-bad);
+  --lb-ink: var(--tn-text); --lb-muted: var(--tn-text-2); --lb-ball: var(--tn-forest);
+  --hud-ink: var(--tn-text); --hud-muted: var(--tn-text-2);
+}
+/* ciò che è scelto è verde pieno: dentro, le scritte tornano crema */
+:root[data-edizione="generico"] #title-modal :is(.lobby-tile.selected, .court-card.selected, .char-card.selected) {
+  --tn-text: var(--tn-accent-ink); --tn-text-2: #e3ecdf; --tn-text-3: #cbdccb; --tn-accent: var(--tn-accent-ink);
+  --text: var(--tn-accent-ink); --text-2: #e3ecdf; --text-3: #cbdccb;
+  --ball: var(--tn-accent-ink); --ok: #cfeed8; --tn-ok: #cfeed8; --warn: #f6d58a; --tn-warn: #f6d58a;
+}
+
+/* ===== 5. COLORI SCRITTI A MANO → token (selettori di oggi, :where non aggiunge specificità) ===== */
+/* velo verde bosco scuro e trasparente: la scena si vede e conserva i suoi colori */
+:where(:root[data-edizione="generico"]) #canvas-container { background: linear-gradient(180deg, #123323, #091b13 70%); }
+/* (giro 3) fasce più dense in alto e in basso, dove la scena ha le scritte degli striscioni e del campo: senza sfocatura
+   si mescolavano con i titoli e con la riga dei tasti; al centro la scena resta viva */
+:where(:root[data-edizione="generico"]) #title-modal.natpf-lobby {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--bd-0) 76%, transparent) 0%, color-mix(in srgb, var(--bd-0) 64%, transparent) 18%, transparent 36%, transparent 62%, color-mix(in srgb, var(--bd-0) 52%, transparent) 80%, color-mix(in srgb, var(--bd-0) 82%, transparent) 100%),
+    linear-gradient(90deg, color-mix(in srgb, var(--bd-0) 86%, transparent) 0%, color-mix(in srgb, var(--bd-0) 72%, transparent) 55%, color-mix(in srgb, var(--bd-0) 64%, transparent) 100%);
+}
+:where(:root[data-edizione="generico"]) #title-modal .menu-item { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .menu-item:hover,
+:where(:root[data-edizione="generico"]) #title-modal .menu-item:focus-visible { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .menu-item.menu-primary .mi-text > span { color: color-mix(in srgb, var(--tn-accent-ink) 86%, transparent); }
+:where(:root[data-edizione="generico"]) #title-modal .menu-item.menu-primary:hover,
+:where(:root[data-edizione="generico"]) #title-modal .menu-item.menu-primary:focus-visible { background: var(--tn-go-hi); border-color: var(--tn-go-hi); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-tile { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-tile:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-tile.selected { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-tile .tile-icon { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-tile .tile-tag { background: var(--tn-brass-soft); color: var(--tn-brass-ink); }
+:where(:root[data-edizione="generico"]) #title-modal .mode-facts li { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-join input { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) #title-modal .match-more-btn { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .match-more-btn:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-row { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn:hover,
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .nt-green-choice:hover { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn.selected,
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .nt-green-choice.selected { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn.seg-fs { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn.seg-fs:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .lobby-seg .seg-btn.seg-fs.on { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) #title-modal .slot-tag { background: var(--tn-bg-deep); }
+:where(:root[data-edizione="generico"]) #title-modal .court-card { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .court-card:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .court-card.selected { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) #title-modal .char-card { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) #title-modal .char-card:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) #title-modal .char-card.selected { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) #title-modal .char-arrow { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) #title-modal .char-arrow:hover { background: var(--tn-bg-deep); }
+:where(:root[data-edizione="generico"]) #title-modal .natpf-warn { background: #fbf0d6; border-color: color-mix(in srgb, var(--tn-warn) 45%, transparent); color: #5e4009; }
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-secondary,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-secondary { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-primary:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-primary:hover { background: var(--tn-go-hi); }
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-secondary:hover,
+:where(:root[data-edizione="generico"]) .natpf-lobby .lobby-ghost:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-secondary:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .lobby-ghost:hover,
+:where(:root[data-edizione="generico"]) .natpf-sheet .nt-pill-btn:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) .btn { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .btn:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) .btn-primary { background: var(--tn-go); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3); }
+:where(:root[data-edizione="generico"]) .btn-primary:hover { background: var(--tn-go-hi); }
+:where(:root[data-edizione="generico"]) .btn-ghost { background: transparent; }
+:where(:root[data-edizione="generico"]) .btn-ghost:hover { background: var(--tn-surface-2); }
+:where(:root[data-edizione="generico"]) .coach-actions .btn { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .seg { background: var(--tn-bg); }
+:where(:root[data-edizione="generico"]) .seg .seg-btn:hover { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .seg .seg-btn.selected,
+:where(:root[data-edizione="generico"]) .seg .seg-btn[aria-pressed="true"] { background: var(--tn-forest); }
+:where(:root[data-edizione="generico"]) .nt-modal-backdrop.natpf-sheet-backdrop { background: color-mix(in srgb, var(--bd-0) 88%, transparent); }
+:where(:root[data-edizione="generico"]) .natpf-sheet-backdrop .natpf-sheet { background: var(--bd-1); }
+:where(:root[data-edizione="generico"]) .natpf-steps li { background: var(--bd-2); }
+:where(:root[data-edizione="generico"]) .natpf-steps li.done { background: color-mix(in srgb, var(--bd-mint) 16%, var(--bd-1)); }
+:where(:root[data-edizione="generico"]) .natpf-dots i { background: var(--bd-line-strong); }
+:where(:root[data-edizione="generico"]) .natpf-sheet .pause-grid button { background: var(--bd-2); }
+:where(:root[data-edizione="generico"]) .natpf-sheet .pause-grid button:hover { background: var(--bd-3); }
+:where(:root[data-edizione="generico"]) .natpf-tutorial { background: color-mix(in srgb, var(--bd-0) 78%, transparent); }
+:where(:root[data-edizione="generico"]) .coach-stages li { background: var(--bd-2); }
+:where(:root[data-edizione="generico"]) .natpf-scoreboard .sb-box { background: var(--tn-surface); box-shadow: inset 0 0 0 1px var(--tn-line), 0 1px 3px rgba(5, 16, 11, 0.35); }
+:where(:root[data-edizione="generico"]) .natpf-scoreboard .sb-points { color: var(--tn-accent-ink); }
+:where(:root[data-edizione="generico"]) .natpf-scoreboard .sb-tag { background: var(--tn-cool); box-shadow: none; color: #fbf5e6; }
+:where(:root[data-edizione="generico"]) .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] { background: var(--bd-gold); box-shadow: none; color: var(--tn-text); }
+:where(:root[data-edizione="generico"]) .natpf-pause-btn { background: var(--bd-1); }
+:where(:root[data-edizione="generico"]) .natpf-meters .meter { background: color-mix(in srgb, var(--bd-1) 92%, transparent); }
+:where(:root[data-edizione="generico"]) .natpf-meters .meter-bar { background: #06130d; }
+:where(:root[data-edizione="generico"]) .natpf-cue-hint { background: var(--bd-1); color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) .natpf-gesture { background: var(--bd-1); box-shadow: inset 0 0 0 2px var(--bd-line-strong); color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) .natpf-gesture b { background: var(--tn-go); color: var(--tn-accent-ink); }
+:where(:root[data-edizione="generico"]) .natpf-gesture small { color: var(--bd-text-2); }
+:where(:root[data-edizione="generico"]) .center-banner-streak {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--bd-1) 0%, transparent) 0, var(--bd-1) 18%, var(--bd-1) 82%, color-mix(in srgb, var(--bd-1) 0%, transparent) 100%);
+  border-top-color: var(--bd-gold);
+  border-bottom-color: var(--bd-gold);
+}
+:where(:root[data-edizione="generico"]) .natpf-hot-rally { background: var(--bd-1); color: var(--bd-gold); box-shadow: inset 0 0 0 max(2px, 0.3cqh) var(--bd-gold); }
+:where(:root[data-edizione="generico"]) .natpf-hot-rally[data-level="3"] { color: #ff9a8c; box-shadow: inset 0 0 0 max(2px, 0.35cqh) #ff7a6b; }
+:where(:root[data-edizione="generico"]) .natpf-serve-coach { background: var(--bd-1); color: var(--bd-text); box-shadow: inset 0 0 0 max(2px, 0.35cqh) var(--bd-line-strong); }
+:where(:root[data-edizione="generico"]) .natpf-phone-hold { background: var(--bd-1); color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .natpf-end-card { background: var(--bd-1); color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-titles .skill-card-header { background: color-mix(in srgb, var(--bd-gold) 16%, var(--bd-1)); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-sub,
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-games span { color: var(--bd-text-2); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-games { background: var(--bd-2); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-games b { color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) .end-tile { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .end-ico svg { stroke: var(--tn-accent-ink); }
+:where(:root[data-edizione="generico"]) .end-tile[data-tone="pink"] .end-ico { background: #a8482a; }
+:where(:root[data-edizione="generico"]) .end-tile[data-tone="pink"] .end-ico svg { stroke: var(--tn-accent-ink); }
+:where(:root[data-edizione="generico"]) .end-tile[data-tone="cyan"] .end-ico { background: var(--tn-cool); }
+:where(:root[data-edizione="generico"]) .end-num,
+:where(:root[data-edizione="generico"]) .end-lab { color: var(--tn-text); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .end-pill { background: transparent; color: var(--bd-gold); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats.natpf-lost .end-pill,
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats.stats-split .end-pill { background: transparent; color: #9fcbe6; }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .nt-footer-btn.secondary { background: transparent; border-color: color-mix(in srgb, var(--bd-text) 55%, transparent); color: var(--bd-text); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .nt-footer-btn.new-player { background: transparent; border-color: color-mix(in srgb, var(--bd-gold) 75%, transparent); color: var(--bd-gold); }
+:where(:root[data-edizione="generico"]) #victory-modal.has-stats .nt-footer-btn.primary { background: var(--bd-mint); color: var(--bd-0); }
+:where(:root[data-edizione="generico"]) .end-card { --ink: var(--tn-text); color: var(--tn-text); }
+:where(:root[data-edizione="generico"]) .end-card::before { background: var(--tn-surface); }
+:where(:root[data-edizione="generico"]) .end-card .card-name,
+:where(:root[data-edizione="generico"]) .trophy-txt b { color: var(--tn-text); }
+:where(:root[data-edizione="generico"]) .end-card .card-sub,
+:where(:root[data-edizione="generico"]) .trophy-txt em { color: var(--tn-text-2); }
+:where(:root[data-edizione="generico"]) .card-record { background: var(--tn-bg); color: var(--tn-text); }
+:where(:root[data-edizione="generico"]) .card-next { color: var(--tn-cool); }
+/* velo dei riquadri a tutto schermo (fine partita, dialoghi): verde bosco scuro, non più crema */
+:where(:root[data-edizione="generico"]) .nt-modal-backdrop:not(.natpf-lobby):not(.natpf-sheet-backdrop) { background: color-mix(in srgb, var(--bd-0) 86%, transparent); }
+
+/* ===================================================================================================================
+   6. COMPONENTI «CLUB» (prefisso :root[data-edizione="generico"], +0,2,0: ogni famiglia è ricopiata con i suoi stati)
+   =================================================================================================================== */
+
+/* ---------- 6.0 fuoco: anello oro spesso con l'anello scuro dentro, uguale ovunque (scelto = verde, fuoco = oro) ---------- */
+:root[data-edizione="generico"] .natpf-lobby :is(.lobby-primary, .lobby-secondary, .lobby-ghost, .nt-pill-btn):focus-visible,
+:root[data-edizione="generico"] .natpf-sheet :is(.lobby-primary, .lobby-secondary, .lobby-ghost, .nt-pill-btn):focus-visible,
+:root[data-edizione="generico"] .btn:focus-visible, :root[data-edizione="generico"] #victory-modal .nt-footer-btn:focus-visible,
+:root[data-edizione="generico"] #title-modal :is(.menu-item, .lobby-tile, .match-more-btn, .court-card, .char-card, .char-arrow, .lobby-seg .seg-btn, .lobby-seg .nt-green-choice):focus-visible,
+:root[data-edizione="generico"] .natpf-tutorial :is(.tut-x, .tut-arrow):focus-visible, :root[data-edizione="generico"] .natpf-guide :is(.guide-close, .guide-dot):focus-visible {
+  outline: var(--focus-w) solid var(--tn-focus); outline-offset: var(--focus-gap);
+  box-shadow: 0 0 0 var(--focus-gap) var(--tn-focus-in);
+}
+:root[data-edizione="generico"] #title-modal :is(.lobby-tile, .court-card, .char-card).selected:focus-visible { box-shadow: 0 0 0 var(--focus-gap) var(--tn-focus-in); }
+:root[data-edizione="generico"] #title-modal .lobby-join input:focus { outline: var(--focus-w) solid var(--tn-focus); outline-offset: var(--focus-gap); box-shadow: 0 0 0 var(--focus-gap) var(--tn-focus-in); }
+:root[data-edizione="generico"].remote-nav :is(button, a, input, [tabindex]):focus { outline: var(--focus-w) solid var(--tn-focus); outline-offset: var(--focus-gap); }
+
+/* ---------- 6.1 menu e pagine: barre, colonna, titoli (sul velo: crema) ---------- */
+:root[data-edizione="generico"] #title-modal.natpf-lobby { color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .lobby-top { min-height: calc(var(--u) * 10); gap: calc(var(--u) * 2); padding: var(--gutter) calc(var(--gutter) + var(--u)) 0; }
+:root[data-edizione="generico"] #title-modal .lobby-brand { gap: calc(var(--u) * 1.4); align-items: baseline; }
+:root[data-edizione="generico"] #title-modal .lobby-mark { font: 600 calc(var(--u) * 5) / 1 var(--tn-font-display); letter-spacing: 0; color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .lobby-word { font: 600 max(16px, calc(var(--u) * 2.4)) / 1 var(--tn-font-text); letter-spacing: 0.26em; text-transform: uppercase; color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .lobby-stage { width: min(calc(var(--u) * 150), calc(100% - 2 * var(--gutter))); gap: calc(var(--u) * 2.2); padding: calc(var(--u) * 1.6) 4px; }
+:root[data-edizione="generico"] #title-modal [data-page="options"], :root[data-edizione="generico"] #title-modal [data-page="ranking"] { max-width: calc(var(--u) * 124); }
+:root[data-edizione="generico"] #title-modal .lobby-page { gap: calc(var(--u) * 2.6); }
+:root[data-edizione="generico"] #title-modal .page-head { gap: calc(var(--u) * 1); }
+:root[data-edizione="generico"] #title-modal .lobby-title { font: 600 calc(var(--u) * 7.4) / 1 var(--tn-font-display); letter-spacing: -0.005em; text-transform: none; color: var(--bd-text); text-shadow: 0 1px 2px rgba(5, 16, 11, 0.5); }
+:root[data-edizione="generico"] #title-modal .lobby-title::after { content: ""; display: block; width: calc(var(--u) * 6); height: max(3px, calc(var(--u) * 0.5)); margin-top: calc(var(--u) * 1.2); border-radius: 2px; background: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .lobby-sub { font: 500 var(--fs-m) / 1.4 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-note { font: 500 var(--fs-s) / 1.4 var(--tn-font-text); color: var(--bd-text-2); }
+
+/* avanzamento (sul velo): passo corrente pieno verde, fatti con la spunta menta, futuri a contorno crema */
+:root[data-edizione="generico"] #title-modal .lobby-progress { gap: calc(var(--u) * 0.8); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li { height: calc(var(--u) * 5.4); gap: calc(var(--u) * 1); padding: 0 calc(var(--u) * 0.6); color: var(--bd-text-2); font: 600 var(--fs-s) / 1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .lobby-progress li + li::before { width: calc(var(--u) * 2.6); height: 2px; margin-right: calc(var(--u) * 0.8); background: var(--bd-line-strong); }
+:root[data-edizione="generico"] #title-modal .lobby-progress b { width: max(26px, calc(var(--u) * 4.4)); height: max(26px, calc(var(--u) * 4.4)); border: 2px solid var(--bd-line-strong); background: transparent; color: var(--bd-text-2); font: 600 var(--fs-cap) / 1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.on { color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.on b { background: var(--tn-go); border-color: var(--bd-mint); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.done b { background: transparent; border-color: var(--bd-mint); color: var(--bd-mint); font-size: 0; }
+:root[data-edizione="generico"] #title-modal .lobby-progress li.done b::after { content: "✓"; font: 700 var(--fs-cap) / 1 var(--tn-font-text); }
+
+/* barra in alto a destra: pulsanti chiari pieni */
+:root[data-edizione="generico"] #title-modal .lobby-top-actions { gap: calc(var(--u) * 1.2); }
+:root[data-edizione="generico"] #title-modal .fs-ico { width: max(18px, calc(var(--u) * 2.8)); height: max(18px, calc(var(--u) * 2.8)); }
+:root[data-edizione="generico"] #title-modal .lobby-fs-btn .fs-ico { color: var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .lobby-fs-btn.on { border-color: var(--tn-forest); }
+:root[data-edizione="generico"] .lobby-help-btn span { width: max(22px, calc(var(--u) * 3.6)); height: max(22px, calc(var(--u) * 3.6)); background: var(--tn-forest); color: var(--tn-accent-ink); font: 700 var(--fs-cap) / 1 var(--tn-font-text); }
+
+/* barra in basso */
+:root[data-edizione="generico"] #title-modal .lobby-bottom { width: min(calc(var(--u) * 150 + 2 * (var(--gutter) + var(--u))), 100%); gap: calc(var(--u) * 1.6); min-height: calc(var(--u) * 11); padding: calc(var(--u) * 1.8) calc(var(--gutter) + var(--u)) var(--gutter); }
+:root[data-edizione="generico"] #title-modal .lobby-keys { font: 500 var(--fs-cap) / 1.2 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; color: var(--bd-text-2); }
+
+/* ---------- 6.2 pulsanti (lobby, fogli, fine partita): Barlow dritto, maiuscole e minuscole ---------- */
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary, :root[data-edizione="generico"] .natpf-lobby .lobby-secondary, :root[data-edizione="generico"] .natpf-lobby .lobby-ghost,
+:root[data-edizione="generico"] .natpf-sheet .lobby-primary, :root[data-edizione="generico"] .natpf-sheet .lobby-secondary, :root[data-edizione="generico"] .natpf-sheet .lobby-ghost,
+:root[data-edizione="generico"] .natpf-sheet .nt-pill-btn, :root[data-edizione="generico"] .natpf-lobby .nt-pill-btn {
+  height: max(40px, calc(var(--u) * 6.6)); padding: 0 calc(var(--u) * 2.8); gap: calc(var(--u) * 1);
+  border-radius: var(--r-m); border: 1.5px solid var(--tn-line-strong);
+  font: 600 var(--fs-s) / 1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none;
+  background: var(--tn-surface); color: var(--tn-text); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3);
+}
+:root[data-edizione="generico"] .natpf-lobby .lobby-ghost, :root[data-edizione="generico"] .natpf-sheet .lobby-ghost { background: var(--tn-surface); color: var(--tn-text); border-color: var(--tn-line-strong); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-secondary, :root[data-edizione="generico"] .natpf-sheet .lobby-secondary { background: var(--tn-surface); color: var(--tn-forest); border-color: var(--tn-forest); font-weight: 700; }
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary, :root[data-edizione="generico"] .natpf-sheet .lobby-primary { background: var(--tn-go); border-color: var(--bd-mint); color: var(--tn-accent-ink); font-weight: 700; box-shadow: 0 1px 2px rgba(5, 16, 11, 0.35); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary:hover, :root[data-edizione="generico"] .natpf-sheet .lobby-primary:hover { background: var(--tn-go-hi); border-color: var(--bd-mint); transform: translateY(-1px); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-secondary:hover, :root[data-edizione="generico"] .natpf-lobby .lobby-ghost:hover, :root[data-edizione="generico"] .natpf-sheet .lobby-secondary:hover, :root[data-edizione="generico"] .natpf-sheet .lobby-ghost:hover, :root[data-edizione="generico"] .natpf-sheet .nt-pill-btn:hover { background: var(--tn-surface-2); border-color: var(--tn-text-2); transform: translateY(-1px); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-secondary.new-player, :root[data-edizione="generico"] .natpf-sheet .lobby-secondary.new-player { background: var(--tn-surface); border-color: var(--tn-line-strong); color: var(--tn-brass-ink); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary:disabled, :root[data-edizione="generico"] .natpf-sheet .lobby-primary:disabled { opacity: 1; background: var(--bd-2); border-color: var(--bd-line-strong); color: var(--bd-text-2); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .lobby-primary { min-width: calc(var(--u) * 22); height: max(44px, calc(var(--u) * 7.6)); padding: 0 calc(var(--u) * 3.6); font-size: max(18px, calc(var(--u) * 3.1)); border-radius: var(--r-m); }
+:root[data-edizione="generico"] .btn { font: 600 var(--fs-s) / 1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; border-radius: var(--r-m); border-color: var(--tn-line-strong); color: var(--tn-text); }
+:root[data-edizione="generico"] .btn-primary { border-color: var(--bd-mint); color: var(--tn-accent-ink); font-weight: 700; }
+:root[data-edizione="generico"] .btn-ghost { color: var(--tn-text); }
+:root[data-edizione="generico"] .label-caps { font: 600 var(--fs-cap) / 1.2 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+
+/* ---------- 6.3 menu principale ---------- */
+:root[data-edizione="generico"] #title-modal .menu-layout { grid-template-columns: minmax(0, 1fr) minmax(calc(var(--u) * 56), calc(var(--u) * 66)); gap: calc(var(--u) * 8); }
+:root[data-edizione="generico"] #title-modal .menu-hero { gap: calc(var(--u) * 1.4); }
+:root[data-edizione="generico"] #title-modal .menu-brand { gap: 0 calc(var(--u) * 1.6); align-items: baseline; }
+:root[data-edizione="generico"] #title-modal .menu-brand b { font: 600 calc(var(--u) * 16) / 0.9 var(--tn-font-display); letter-spacing: -0.015em; color: var(--bd-text); text-shadow: 0 2px 3px rgba(5, 16, 11, 0.45); }
+:root[data-edizione="generico"] #title-modal .menu-brand b::after { height: max(3px, calc(var(--u) * 0.6)); width: 42%; margin-top: calc(var(--u) * 1.4); background: var(--bd-mint); border-radius: 2px; }
+:root[data-edizione="generico"] #title-modal .menu-brand i { font: 600 max(16px, calc(var(--u) * 3)) / 1 var(--tn-font-text); letter-spacing: 0.32em; text-transform: uppercase; color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .menu-kicker { font: 500 var(--fs-m) / 1.3 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal .menu-hero-title { margin: calc(var(--u) * 4) 0 0; font: 600 max(22px, calc(var(--u) * 4.4)) / 1 var(--tn-font-display); letter-spacing: 0; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .menu-desc { min-height: 2.9em; max-width: 30ch; font: 500 var(--fs-l) / 1.4 var(--tn-font-text); color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .main-menu { gap: calc(var(--u) * 1.4); }
+:root[data-edizione="generico"] #title-modal .menu-item {
+  grid-template-columns: calc(var(--u) * 6) 1fr calc(var(--u) * 3); gap: calc(var(--u) * 2); min-height: calc(var(--u) * 11);
+  padding: calc(var(--u) * 1.6) calc(var(--u) * 2.6); border-radius: var(--r-m); border: 1px solid var(--tn-line);
+  background: var(--tn-surface); color: var(--tn-text); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3);
+}
+:root[data-edizione="generico"] #title-modal .menu-item .mi-icon { width: calc(var(--u) * 5.4); height: calc(var(--u) * 5.4); stroke-width: 2.2; color: var(--tn-forest); opacity: 1; }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-text { gap: calc(var(--u) * 0.5); }
+:root[data-edizione="generico"] #title-modal .menu-item b { font: 600 max(22px, calc(var(--u) * 4.4)) / 1 var(--tn-font-display); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-text > span { font: 500 var(--fs-s) / 1.2 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .menu-item .mi-go { font: 500 max(22px, calc(var(--u) * 4)) / 1 var(--tn-font-text); color: var(--tn-text-2); opacity: 1; }
+:root[data-edizione="generico"] #title-modal .menu-item:hover, :root[data-edizione="generico"] #title-modal .menu-item:focus-visible { transform: translateX(calc(var(--u) * 0.6)); background: var(--tn-surface-2); border-color: var(--tn-line-strong); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary { min-height: calc(var(--u) * 15); background: var(--tn-go); border-color: var(--bd-mint); color: var(--tn-accent-ink); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.35); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-icon { color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary b { font-size: calc(var(--u) * 6.6); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-text > span { font-size: max(16px, calc(var(--u) * 2.9)); color: color-mix(in srgb, var(--tn-accent-ink) 88%, transparent); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary .mi-go { color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-primary:hover, :root[data-edizione="generico"] #title-modal .menu-item.menu-primary:focus-visible { background: var(--tn-go-hi); border-color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .menu-row { gap: calc(var(--u) * 1.4); margin-top: 0; }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small { grid-template-columns: 1fr; place-items: center; text-align: center; min-height: calc(var(--u) * 7.6); padding: calc(var(--u) * 1) calc(var(--u) * 1.4); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small:hover, :root[data-edizione="generico"] #title-modal .menu-item.menu-small:focus-visible { transform: translateY(calc(var(--u) * -0.3)); }
+:root[data-edizione="generico"] #title-modal .menu-item.menu-small b { font: 600 max(17px, calc(var(--u) * 3)) / 1 var(--tn-font-text); }
+
+/* ---------- 6.4 tessere (modalità, chi gioca): scelto = verde pieno + spunta crema; fuoco = anello oro ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-tiles { grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 30), 1fr)); gap: calc(var(--u) * 2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile {
+  gap: calc(var(--u) * 1.1); padding: calc(var(--u) * 2.8); border-radius: var(--r-l); border: 2px solid var(--tn-line);
+  background: var(--tn-surface); color: var(--tn-text); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3);
+}
+:root[data-edizione="generico"] #title-modal .lobby-tile:hover { transform: translateY(calc(var(--u) * -0.4)); border-color: var(--tn-line-strong); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected { border-color: var(--bd-mint); background: var(--tn-forest); color: var(--tn-accent-ink); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.35); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected::after { top: calc(var(--u) * 1.8); right: calc(var(--u) * 1.8); width: max(26px, calc(var(--u) * 4.4)); height: max(26px, calc(var(--u) * 4.4)); background: var(--tn-accent-ink); color: var(--tn-forest); font: 700 max(16px, calc(var(--u) * 2.7)) / 1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-icon { width: calc(var(--u) * 5); height: calc(var(--u) * 5); padding: calc(var(--u) * 1); border-radius: var(--r-s); stroke-width: 2.2; color: var(--tn-forest); margin: 0 0 calc(var(--u) * 0.4); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .tile-icon { background: color-mix(in srgb, var(--tn-accent-ink) 16%, transparent); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-name { font: 600 max(20px, calc(var(--u) * 4.4)) / 1.02 var(--tn-font-display); letter-spacing: 0; text-transform: none; padding-right: calc(var(--u) * 5); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-desc { font: 500 var(--fs-s) / 1.38 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-status { font: 600 var(--fs-cap) / 1.3 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-tile .tile-tag { font: 700 var(--fs-cap) / 1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; padding: calc(var(--u) * 0.6) calc(var(--u) * 1.1); }
+:root[data-edizione="generico"] #title-modal .mode-facts { gap: calc(var(--u) * 0.8); margin-top: calc(var(--u) * 0.6); }
+:root[data-edizione="generico"] #title-modal .mode-facts li { padding: calc(var(--u) * 0.7) calc(var(--u) * 1.3); border-radius: var(--r-s); font: 600 var(--fs-cap) / 1.2 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .mode-facts li { background: color-mix(in srgb, var(--tn-accent-ink) 14%, transparent); }
+:root[data-edizione="generico"] #title-modal .tile-best { font: 600 var(--fs-cap) / 1.3 var(--tn-font-text); color: var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .tile-best { color: var(--tn-accent-ink); }
+
+/* codice d'invito: riga piena (niente tratteggio), segnaposto leggibile */
+:root[data-edizione="generico"] #title-modal .lobby-join { gap: calc(var(--u) * 1.4) calc(var(--u) * 1.8); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.4); border: 1px solid var(--tn-line); background: var(--tn-surface); }
+:root[data-edizione="generico"] #title-modal .lobby-join label { font: 500 var(--fs-s) / 1.3 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-join input { width: 9ch; height: max(38px, calc(var(--u) * 6)); padding: 0 calc(var(--u) * 1.8); border-radius: var(--r-s); border: 1.5px solid var(--tn-line-strong); color: var(--tn-text); font: 600 max(17px, calc(var(--u) * 3)) / 1 var(--tn-font-display); letter-spacing: 0.1em; }
+:root[data-edizione="generico"] #title-modal .lobby-join input::placeholder { color: var(--tn-text-3); opacity: 1; }
+:root[data-edizione="generico"] #title-modal .lobby-join .lobby-secondary { height: max(38px, calc(var(--u) * 6)); padding: 0 calc(var(--u) * 2.4); }
+
+/* ---------- 6.5 Pronto per la partita ---------- */
+:root[data-edizione="generico"] #title-modal [data-page="match"] .who-label { margin: 0 0 calc(var(--u) * -0.8); font: 700 var(--fs-s) / 1.1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .who-note { color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tiles { grid-template-columns: repeat(auto-fit, minmax(calc(var(--u) * 24), 1fr)); gap: calc(var(--u) * 1.6); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile { padding: calc(var(--u) * 1.8) calc(var(--u) * 2.4); gap: calc(var(--u) * 0.6); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile .tile-name { font-size: max(20px, calc(var(--u) * 3.8)); }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile .tile-desc { font-size: var(--fs-s); line-height: 1.3; }
+:root[data-edizione="generico"] #title-modal [data-page="match"] .lobby-tile.selected::after { top: calc(var(--u) * 1.4); right: calc(var(--u) * 1.4); width: max(24px, calc(var(--u) * 4)); height: max(24px, calc(var(--u) * 4)); font-size: max(15px, calc(var(--u) * 2.5)); }
+:root[data-edizione="generico"] #title-modal .lobby-row { gap: calc(var(--u) * 2); padding: calc(var(--u) * 1.6) calc(var(--u) * 2.4); border-radius: var(--r-m); border: 1px solid var(--tn-line); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-label { font: 600 var(--fs-m) / 1.2 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .match-court-row .lobby-label, :root[data-edizione="generico"] #title-modal .match-char-row .lobby-label { font-size: var(--fs-s); color: var(--tn-text-2); font-weight: 700; }
+:root[data-edizione="generico"] #title-modal .match-court-row, :root[data-edizione="generico"] #title-modal .match-char-row { gap: calc(var(--u) * 1); padding: calc(var(--u) * 1.3) calc(var(--u) * 1.6); }
+:root[data-edizione="generico"] #title-modal .match-picks.con-personaggi { gap: calc(var(--u) * 1.6); }
+:root[data-edizione="generico"] #title-modal .court-cards { gap: calc(var(--u) * 1); }
+:root[data-edizione="generico"] #title-modal .court-card { gap: calc(var(--u) * 0.6); padding: calc(var(--u) * 0.6); border-radius: var(--r-m); border: 2px solid var(--tn-line); background: var(--tn-surface); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .court-card .court-prev { border-radius: calc(var(--r-m) - 4px); }
+:root[data-edizione="generico"] #title-modal .court-card .court-name, :root[data-edizione="generico"] #title-modal .match-picks.con-personaggi .court-card .court-name { font: 600 max(16px, calc(var(--u) * 2.8)) / 1.05 var(--tn-font-display); letter-spacing: 0; text-transform: none; padding: 0 calc(var(--u) * 0.4) calc(var(--u) * 0.2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .court-card:hover { transform: translateY(-2px); border-color: var(--tn-line-strong); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .court-card.selected { border-color: var(--tn-forest); background: var(--tn-forest); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .court-card.selected::after { width: max(22px, calc(var(--u) * 3.6)); height: max(22px, calc(var(--u) * 3.6)); background: var(--tn-accent-ink); color: var(--tn-forest); font: 700 max(14px, calc(var(--u) * 2.2)) / 1 var(--tn-font-text); box-shadow: 0 0 0 2px var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .char-pick { gap: calc(var(--u) * 1.4); }
+:root[data-edizione="generico"] #title-modal .char-pick .lobby-versus { gap: calc(var(--u) * 0.8); }
+:root[data-edizione="generico"] #title-modal .versus-side canvas, :root[data-edizione="generico"] #title-modal .versus-side .nt-pl-svg { border: 2px solid var(--tn-line-strong); background: var(--tn-bg); }
+:root[data-edizione="generico"] #title-modal .versus-vs, :root[data-edizione="generico"] #title-modal .char-pick .versus-vs { font: 600 max(18px, calc(var(--u) * 3.4)) / 1 var(--tn-font-display); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .slot-tag, :root[data-edizione="generico"] #title-modal .char-pick .slot-tag { padding: calc(var(--u) * 0.35) calc(var(--u) * 0.9); border-radius: var(--r-s); font: 700 var(--fs-cap) / 1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; background: var(--tn-bg-deep); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .slot-tag.you-tag { background: var(--tn-forest); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .char-vs-name { font: 600 max(16px, calc(var(--u) * 2.6)) / 1 var(--tn-font-display); letter-spacing: 0; text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .char-cards { gap: calc(var(--u) * 0.8); padding: 3px; }
+:root[data-edizione="generico"] #title-modal .char-card { gap: calc(var(--u) * 0.3); padding: calc(var(--u) * 0.5) calc(var(--u) * 0.4); border-radius: var(--r-m); border: 2px solid var(--tn-line); background: var(--tn-surface); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .char-card .char-name { font: 600 max(16px, calc(var(--u) * 2.6)) / 1.05 var(--tn-font-display); letter-spacing: 0; text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .char-card:hover { transform: translateY(-2px); border-color: var(--tn-line-strong); background: var(--tn-surface-2); }
+:root[data-edizione="generico"] #title-modal .char-card.selected { border-color: var(--tn-forest); background: var(--tn-forest); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .char-arrow { width: max(22px, calc(var(--u) * 3.6)); border-radius: var(--r-s); border: 1px solid var(--tn-line); background: var(--tn-bg); color: var(--tn-text); font: 600 max(18px, calc(var(--u) * 3.4)) / 1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .char-arrow:hover { background: var(--tn-bg-deep); color: var(--tn-forest); }
+/* «Altre impostazioni»: riga piena, niente tratteggio */
+:root[data-edizione="generico"] #title-modal .match-more-btn { gap: calc(var(--u) * 2); min-height: calc(var(--u) * 7.4); padding: calc(var(--u) * 1) calc(var(--u) * 2.4); border: 1px solid var(--tn-line); border-radius: var(--r-m); background: var(--tn-surface); color: var(--tn-text); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3); }
+:root[data-edizione="generico"] #title-modal .match-more-btn b { font: 700 var(--fs-s) / 1.2 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .match-more-btn small { font: 500 var(--fs-s) / 1.3 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .match-more-btn i { font: 500 max(20px, calc(var(--u) * 3.6)) / 1 var(--tn-font-text); color: var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .match-more-btn:hover { background: var(--tn-surface-2); border-color: var(--tn-line-strong); }
+/* stato del telefono prima della partita: neutro (icona e testo), il colore solo nel pallino */
+:root[data-edizione="generico"] #title-modal .rg-chip { gap: calc(var(--u) * 1); padding: calc(var(--u) * 1) calc(var(--u) * 2); border-radius: var(--r-m); border: 1.5px solid var(--tn-line-strong); background: var(--tn-surface); font: 600 var(--fs-s) / 1.15 var(--tn-font-text); color: var(--tn-text); box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .rg-chip[data-p="p1"], :root[data-edizione="generico"] #title-modal .rg-chip[data-p="p2"] { box-shadow: none; }
+:root[data-edizione="generico"] #title-modal .rg-chip i { width: max(11px, calc(var(--u) * 1.8)); height: max(11px, calc(var(--u) * 1.8)); border: 0; background: var(--tn-text-3); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ok { border-color: var(--tn-ok); background: var(--tn-accent-soft); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ok i { background: var(--tn-ok); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-wait { border-color: var(--tn-warn-2); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-wait i { background: var(--tn-warn-2); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko { border-color: var(--tn-line-strong); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko i { background: var(--tn-bad); }
+:root[data-edizione="generico"] #title-modal .rg-why { font: 600 var(--fs-cap) / 1.2 var(--tn-font-text); color: #ff9a8c; }
+
+/* ---------- 6.6 Opzioni: righe chiare, segmenti con il verde pieno per lo scelto ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-seg { gap: calc(var(--u) * 0.5); padding: calc(var(--u) * 0.5); border-radius: var(--r-m); border: 1px solid var(--tn-line); background: var(--tn-bg); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn, :root[data-edizione="generico"] #title-modal .lobby-seg .nt-green-choice { height: max(34px, calc(var(--u) * 5.6)); padding: 0 calc(var(--u) * 2.2); border-radius: calc(var(--r-m) - 3px); color: var(--tn-text-2); font: 600 var(--fs-s) / 1 var(--tn-font-text); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn:hover, :root[data-edizione="generico"] #title-modal .lobby-seg .nt-green-choice:hover { background: var(--tn-surface); color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.selected, :root[data-edizione="generico"] #title-modal .lobby-seg .nt-green-choice.selected { background: var(--tn-forest); color: var(--tn-accent-ink); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.25); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-cap { padding: 0 calc(var(--u) * 0.6) 0 calc(var(--u) * 1.4); font: 600 var(--fs-cap) / 1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+/* «Schermo intero» e «Calibra lo schermo…» sono azioni: pulsante a contorno verde */
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs { gap: calc(var(--u) * 1); padding: 0 calc(var(--u) * 2.4) 0 calc(var(--u) * 1.8); background: var(--tn-surface); color: var(--tn-forest); font-weight: 700; box-shadow: inset 0 0 0 1.5px var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs .fs-ico { color: var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs:hover { background: var(--tn-accent-soft); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs.on { background: var(--tn-forest); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-btn.seg-fs.on .fs-ico { color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] #title-modal .lobby-ctrls { gap: calc(var(--u) * 1.2); }
+:root[data-edizione="generico"] #title-modal .settings { gap: calc(var(--u) * 1.2); padding-bottom: calc(var(--u) * 3); }
+:root[data-edizione="generico"] #title-modal .lobby-status { color: var(--warn); }
+/* dissolvenza corta in fondo: segnala che si scorre, senza tagliare a metà una riga */
+:root[data-edizione="generico"] #title-modal[data-step="options"] .lobby-stage { -webkit-mask-image: linear-gradient(#000 calc(100% - calc(var(--u) * 6)), transparent); mask-image: linear-gradient(#000 calc(100% - calc(var(--u) * 6)), transparent); scroll-padding-bottom: calc(var(--u) * 6); }
+/* righe delle Opzioni più compatte: sei righe intere sopra la dissolvenza a 720p */
+:root[data-edizione="generico"] #title-modal [data-page="options"] .lobby-row { padding-block: calc(var(--u) * 0.9); }
+:root[data-edizione="generico"] #title-modal [data-page="options"] .settings { gap: calc(var(--u) * 1); }
+
+/* ---------- 6.7 fogli (telefono, pausa): pannello verde bosco, scritte crema ---------- */
+:root[data-edizione="generico"] .natpf-sheet-backdrop .natpf-sheet { border-radius: var(--r-l); border: 1px solid var(--bd-line-strong); background: var(--bd-1); color: var(--bd-text); box-shadow: 0 2px 4px rgba(5, 16, 11, 0.35), 0 8px 12px rgba(5, 16, 11, 0.3); padding: calc(var(--u) * 3.4) calc(var(--u) * 3.8) calc(var(--u) * 3); gap: calc(var(--u) * 2); }
+:root[data-edizione="generico"] .natpf-sheet-backdrop .natpf-sheet.natpf-phone-dialog { width: min(calc(var(--u) * 122), calc(100cqw - 2 * var(--gutter))); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-kicker { margin: 0 0 calc(var(--u) * 0.6); font: 700 var(--fs-cap) / 1.1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-title { margin: 0; font: 600 calc(var(--u) * 6) / 1 var(--tn-font-display); letter-spacing: -0.005em; text-transform: none; color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-desc { font: 500 var(--fs-s) / 1.45 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag { padding: calc(var(--u) * 0.6) 0 0; border: 0; color: var(--bd-text-2); font: 600 var(--fs-s) / 1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; }
+:root[data-edizione="generico"] .natpf-sheet .sheet-tag.online { color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-sheet .sheet-link { color: var(--bd-mint); font: 600 var(--fs-s) / 1.3 var(--tn-font-text); text-decoration: underline; text-underline-offset: 3px; }
+:root[data-edizione="generico"] .natpf-steps { gap: calc(var(--u) * 0.8); }
+:root[data-edizione="generico"] .natpf-steps li { padding: calc(var(--u) * 1.1) calc(var(--u) * 0.6); border-radius: var(--r-s); background: var(--bd-2); color: var(--bd-text-2); font: 600 var(--fs-s) / 1.1 var(--tn-font-text); letter-spacing: 0; text-transform: none; box-shadow: inset 0 0 0 1px var(--bd-line); }
+:root[data-edizione="generico"] .natpf-steps li.on, :root[data-edizione="generico"] .natpf-steps:not(:has(li.on, li.done)) li:first-child { background: var(--tn-go); color: var(--tn-accent-ink); box-shadow: inset 0 0 0 2px var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-steps li.done { background: color-mix(in srgb, var(--bd-mint) 16%, var(--bd-1)); color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-phone-body { grid-template-columns: calc(var(--u) * 34) 1fr; gap: calc(var(--u) * 3); }
+:root[data-edizione="generico"] .natpf-qr, :root[data-edizione="generico"] .natpf-sheet .natpf-qr { width: calc(var(--u) * 32); height: calc(var(--u) * 32); padding: calc(var(--u) * 1.2); background: #fff; border-radius: var(--r-m); box-shadow: none; }
+/* disegno della presa (pensato per il fondo scuro): più grande, didascalie in Barlow Condensed per stare larghe */
+:root[data-edizione="generico"] .natpf-grip { width: min(100%, max(330px, calc(var(--u) * 58))); overflow: visible; color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-grip text { font-family: var(--tn-font-display); }
+:root[data-edizione="generico"] .natpf-grip text[font-size="7.5"] { font-size: 9px; font-weight: 600; fill: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-grip text:not([font-size]) , :root[data-edizione="generico"] .natpf-grip text[font-size="10"] { font-size: 12px; font-weight: 700; }
+:root[data-edizione="generico"] .natpf-phone-status { font: 700 var(--fs-m) / 1.25 var(--tn-font-text); color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-phone-hint { font: 500 var(--fs-s) / 1.4 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button { border-radius: var(--r-m); box-shadow: inset 0 0 0 1px var(--bd-line-strong); color: var(--bd-text); font: 600 var(--fs-cap) / 1.25 var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button b { font: 700 var(--fs-s) / 1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button span { color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button.on { box-shadow: inset 0 0 0 2px var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-sheet .pause-grid button.on b { color: var(--bd-mint); }
+
+/* ---------- 6.8 guida «Come si gioca» (tutorial): scheda verde bosco, la freccia avanti è l'unico verde campo ---------- */
+:root[data-edizione="generico"] .natpf-tutorial .tut-card { border-radius: var(--r-l); background: var(--bd-1); border: 1px solid var(--bd-line-strong); box-shadow: 0 2px 4px rgba(5, 16, 11, 0.35), 0 8px 12px rgba(5, 16, 11, 0.3); color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-kicker { font: 700 var(--fs-cap) / 1.1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-count { font: 600 var(--fs-cap) / 1 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-name { font: 600 calc(var(--u) * 6.4) / 1 var(--tn-font-display); text-transform: none; color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-x { border: 1.5px solid var(--tn-line-strong); background: var(--tn-surface); color: var(--tn-text); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.3); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-x:hover { filter: none; background: var(--tn-surface-2); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-x.off, :root[data-edizione="generico"] .natpf-tutorial .tut-x[aria-disabled="true"] { background: var(--bd-2); color: var(--bd-text-3); border-color: var(--bd-line); opacity: 1; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-stage { background: linear-gradient(180deg, var(--bd-2), var(--bd-0)); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-info { display: flex; flex-direction: column; justify-content: center; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues { order: 1; padding-left: 1.2em; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues li { margin: 0.45em 0; font: 500 var(--fs-l) / 1.3 var(--tn-font-text); color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-cues li::marker { color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-text { order: 2; margin: 0.9em 0 0; padding-top: 0.8em; border-top: 1px solid var(--bd-line); font: 500 var(--fs-s) / 1.4 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-arrow { background: var(--tn-go); color: var(--tn-accent-ink); box-shadow: inset 0 0 0 2px var(--bd-mint); font-weight: 500; }
+:root[data-edizione="generico"] .natpf-tutorial .tut-arrow:disabled, :root[data-edizione="generico"] .natpf-tutorial .tut-arrow.off { opacity: 1; background: var(--bd-2); color: var(--bd-text-3); box-shadow: inset 0 0 0 1.5px var(--bd-line-strong); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot { background: var(--bd-line-strong); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot.seen { background: var(--bd-text-3); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-dot.on { background: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-tutorial .tut-wait { font: 600 var(--fs-cap) / 1.3 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .natpf-tutorial.all-seen .tut-wait { color: var(--bd-mint); }
+
+/* ---------- 6.9 HUD della partita: tabellone su cartellino chiaro, il resto scuro e basso di luce ---------- */
+:root[data-edizione="generico"] #hud-root { --sb: clamp(17px, 3.3cqh, 44px); }
+:root[data-edizione="generico"] .natpf-scoreboard { font: 700 var(--sb) / 1.15 var(--tn-font-text); color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-box { padding: 0.24em 0.42em 0.24em 0.3em; border-radius: 0.3em; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-name { font-weight: 700; letter-spacing: 0.05em; color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-games { font: 600 1.12em / 1 var(--tn-font-display); color: var(--tn-text); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-points { height: calc(1.5em / 1.18); font: 600 1.18em / 1 var(--tn-font-display); background: var(--tn-forest); color: var(--tn-accent-ink); border-radius: 0.2em; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-serve { background: var(--bd-gold); box-shadow: 0 0 0 0.09em var(--tn-brass-ink); }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tag { font-size: max(16px, 0.68em); font-weight: 700; letter-spacing: 0.02em; text-transform: none; border-radius: 0.4em; padding-inline: 0.6em; }
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tab { border-radius: 0.14em; }
+:root[data-edizione="generico"] .natpf-pause-btn { width: clamp(44px, calc(var(--u) * 7.4), 80px); height: clamp(44px, calc(var(--u) * 7.4), 80px); box-shadow: inset 0 0 0 2px var(--bd-line-strong), 0 1px 3px rgba(5, 16, 11, 0.4); color: var(--bd-text); font: 700 var(--fs-cap) var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-pause-btn:hover { background: var(--bd-2); }
+:root[data-edizione="generico"] .natpf-meters .meter { gap: 0.6em; padding: 0.42em 0.8em; border-radius: var(--r-m); color: var(--bd-text); font: 700 clamp(16px, calc(var(--u) * 2.4), 30px) / 1 var(--tn-font-text); font-style: normal; text-transform: none; letter-spacing: 0.01em; box-shadow: inset 0 0 0 1px var(--bd-line-strong); }
+:root[data-edizione="generico"] .natpf-meters .meter-group { width: clamp(170px, 22cqw, 380px); }
+:root[data-edizione="generico"] .natpf-meters .meter-label { min-width: 4.6em; }
+:root[data-edizione="generico"] .natpf-meters .meter-bar { height: clamp(8px, calc(var(--u) * 1.4), 18px); }
+:root[data-edizione="generico"] .natpf-meters .meter-power i { background: var(--bd-gold); }
+:root[data-edizione="generico"] .natpf-cue-hint, :root[data-edizione="generico"] .natpf-gesture { font-family: var(--tn-font-text); }
+
+/* ---------- 6.10 fine partita: albo d'oro del circolo (bacheca verde, scritte oro e crema, cartellini chiari) ---------- */
+/* nastro di festa in cima alla scheda: oro, terra rossa, menta e crema (sfondo, rispetta gli angoli tondi) */
+:root[data-edizione="generico"] #victory-modal.has-stats .natpf-end-card { box-shadow: 0 2px 4px rgba(5, 16, 11, 0.35), 0 8px 12px rgba(5, 16, 11, 0.3); border: 1px solid var(--bd-line-strong); font-family: var(--tn-font-text);
+  background: repeating-linear-gradient(90deg, var(--bd-gold) 0 2.5%, var(--bd-clay) 2.5% 5%, var(--bd-mint) 5% 7.5%, var(--bd-text) 7.5% 10%) top / 100% calc(var(--eu) * 1.4) no-repeat, var(--bd-1);
+}
+:root[data-edizione="generico"] #victory-modal.has-stats .end-titles .skill-card-header { color: var(--bd-gold); font: 700 max(16px, calc(var(--eu) * 2.6)) / 1.1 var(--tn-font-text); letter-spacing: 0.06em; }
+:root[data-edizione="generico"] #victory-modal.has-stats .victory-result-banner { color: var(--bd-gold); font: 600 calc(var(--eu) * 13.5 * var(--fit, 1)) / 0.95 var(--tn-font-display); text-shadow: 0 2px 0 rgba(5, 16, 11, 0.6); }
+:root[data-edizione="generico"] #victory-modal.has-stats.natpf-lost .victory-result-banner { color: var(--bd-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games { box-shadow: inset 0 0 0 1px var(--bd-line-strong); border-radius: calc(var(--eu) * 3); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games b { font: 600 calc(var(--eu) * 8.9) / 1 var(--tn-font-display); }
+:root[data-edizione="generico"] #victory-modal.has-stats:not(.natpf-lost) .end-games b:first-child { color: var(--bd-gold); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-games span { font: 600 max(16px, calc(var(--eu) * 3)) / 1 var(--tn-font-text); }
+:root[data-edizione="generico"] .end-tile { border-radius: calc(var(--eu) * 2.6); box-shadow: none; }
+:root[data-edizione="generico"] .end-ico { background: var(--tn-forest); }
+:root[data-edizione="generico"] .end-ico svg { stroke-width: 2.2; }
+:root[data-edizione="generico"] .end-num { font: 600 calc(var(--eu) * 10) / 1 var(--tn-font-display); color: var(--tn-text); }
+:root[data-edizione="generico"] .end-lab { font: 600 max(16px, calc(var(--eu) * 3.2)) / 1.25 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #victory-modal.has-stats .end-pill { color: var(--tn-text); border-radius: calc(var(--eu) * 2); font: 700 max(16px, calc(var(--eu) * 3.05)) / 1.15 var(--tn-font-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn { font: 700 max(17px, calc(var(--eu) * 3.6)) / 1 var(--tn-font-text); letter-spacing: 0.005em; text-transform: none; border-width: 2px; }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.secondary { background: var(--tn-surface); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.new-player { background: var(--tn-surface); border-color: var(--tn-line-strong); color: var(--tn-brass-ink); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.primary { background: var(--tn-go); border-color: var(--bd-mint); color: var(--tn-accent-ink); box-shadow: 0 1px 2px rgba(5, 16, 11, 0.35); }
+:root[data-edizione="generico"] .end-vs { color: var(--bd-gold); font: 600 calc(var(--eu) * 6) / 1 var(--tn-font-display); }
+/* la card del giocatore: cornice d'ottone (il livello resta nel colore della cornice, in toni da circolo) */
+:root[data-edizione="generico"] .end-card { --frame: linear-gradient(135deg, #f0d48a, #b98a2e); box-shadow: 0 calc(var(--eu) * 0.4) calc(var(--eu) * 1.2) rgba(5, 16, 11, 0.4); }
+:root[data-edizione="generico"] .end-card::before { inset: calc(var(--eu) * 0.6); }
+:root[data-edizione="generico"] .end-card[data-frame="bambini"] { --frame: linear-gradient(135deg, #9cc4d8, #2e6a8e); }
+:root[data-edizione="generico"] .end-card[data-frame="facile"] { --frame: linear-gradient(135deg, #e4e7e2, #a5ada4); }
+:root[data-edizione="generico"] .end-card[data-frame="evento"] { --frame: linear-gradient(135deg, #f0d48a, #b98a2e); }
+:root[data-edizione="generico"] .end-card[data-frame="pro"] { --frame: linear-gradient(135deg, #f6e2a4, #c9a23c 55%, #8e6a1e); }
+:root[data-edizione="generico"] .end-card .card-name { font: 600 calc(var(--eu) * 6.4) / 1.02 var(--tn-font-display); text-transform: none; }
+:root[data-edizione="generico"] .end-card .card-sub { font: 600 max(16px, calc(var(--eu) * 2.7)) / 1.15 var(--tn-font-text); }
+:root[data-edizione="generico"] .card-badge { font: 700 max(16px, calc(var(--eu) * 2.1)) / 1.05 var(--tn-font-text); letter-spacing: 0.06em; color: var(--tn-text); box-shadow: 0 calc(var(--eu) * 0.2) calc(var(--eu) * 0.6) rgba(5, 16, 11, 0.3); }
+:root[data-edizione="generico"] .card-art { box-shadow: inset 0 0 0 calc(var(--eu) * 0.3) rgba(255, 252, 245, 0.35); }
+:root[data-edizione="generico"] .medal { background: #d39a64; box-shadow: inset 0 0 0 calc(var(--eu) * 0.45) rgba(255, 252, 245, 0.55), 0 0 0 1px rgba(22, 38, 30, 0.25); }
+:root[data-edizione="generico"] .medal[data-medal="argento"] { background: #cfd5d6; }
+:root[data-edizione="generico"] .medal[data-medal="oro"] { background: #e2bb4c; }
+:root[data-edizione="generico"] .trophy-txt b { font: 700 max(16px, calc(var(--eu) * 2.5)) / 1.1 var(--tn-font-text); }
+:root[data-edizione="generico"] .trophy-txt em { font: 500 max(16px, calc(var(--eu) * 2.3)) / 1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] .card-record { font: 700 max(16px, calc(var(--eu) * 2.6)) / 1.15 var(--tn-font-text); border-radius: calc(var(--eu) * 1.6); }
+:root[data-edizione="generico"] .card-record[data-mine="1"] { background: var(--tn-brass-soft); color: var(--tn-brass-ink); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tn-hot) 60%, transparent); }
+:root[data-edizione="generico"] .card-next { font: 700 max(16px, calc(var(--eu) * 2.5)) / 1.2 var(--tn-font-text); }
+/* medaglie in fila (medaglia a sinistra, nome e valore a destra) */
+:root[data-edizione="generico"] .card-trophies, :root[data-edizione="generico"] .card-trophies[data-n="2"] { grid-template-columns: minmax(0, 1fr); gap: calc(var(--eu) * 1); max-width: none; }
+:root[data-edizione="generico"] .trophy { flex-direction: row; align-items: center; text-align: left; gap: calc(var(--eu) * 1.4); }
+:root[data-edizione="generico"] .medal { width: calc(var(--eu) * 6.2); height: calc(var(--eu) * 6.2); }
+:root[data-edizione="generico"] .trophy-txt { flex-direction: row; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; }
+
+/* allenamento in campo: scritte composte (niente corsivo maiuscolo), pannelli scuri */
+:root[data-edizione="generico"] .coach-kicker { font: 700 var(--fs-cap) / 1 var(--tn-font-text); font-style: normal; letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] .coach-stages li.on { background: var(--tn-go); color: var(--tn-accent-ink); font: 700 var(--fs-cap) / 1 var(--tn-font-text); font-style: normal; letter-spacing: 0.02em; text-transform: none; }
+:root[data-edizione="generico"] .coach-words b { font: 600 clamp(26px, calc(var(--u) * 5.2), 60px) / 1 var(--tn-font-display); font-style: normal; text-transform: none; }
+:root[data-edizione="generico"] .coach-badge { font: 700 clamp(16px, calc(var(--u) * 2.4), 30px) / 1 var(--tn-font-text); font-style: normal; letter-spacing: 0.02em; text-transform: none; background: var(--bd-2); color: var(--bd-text-2); }
+:root[data-edizione="generico"] .coach-count { font: 600 clamp(16px, calc(var(--u) * 2.2), 26px) / 1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-text-2); }
+:root[data-edizione="generico"] .coach-demo header b { font: 600 max(18px, calc(var(--u) * 3.4)) / 1 var(--tn-font-display); font-style: normal; text-transform: none; }
+:root[data-edizione="generico"] .coach-demo header span { font: 600 var(--fs-cap) / 1.2 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] .coach-cue { background: var(--bd-2); }
+:root[data-edizione="generico"] .coach-main[data-state="go"] { border-color: var(--bd-mint); box-shadow: 0 0 0 3px color-mix(in srgb, var(--bd-mint) 35%, transparent); }
+:root[data-edizione="generico"] .coach-main[data-state="go"] .coach-badge { background: var(--tn-go); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .coach-main[data-state="ok"] .coach-badge { background: var(--tn-go); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .coach-main[data-state="retry"] .coach-badge { background: var(--bd-gold); color: var(--bd-0); }
+:root[data-edizione="generico"] .coach-dots i, :root[data-edizione="generico"] .lesson-dots i { background: var(--bd-line-strong); }
+:root[data-edizione="generico"] .coach-dots i.done, :root[data-edizione="generico"] .lesson-dots i.done { background: var(--bd-mint); }
+
+/* ---------- 6.11 avvisi in campo: pannelli verde bosco bassi di luce, testo crema; i colori di stato nei bordi ---------- */
+:root[data-edizione="generico"] .center-banner-text, :root[data-edizione="generico"] .center-banner-text.style-gold, :root[data-edizione="generico"] .center-banner-text.style-start, :root[data-edizione="generico"] .center-banner-text.style-score,
+:root[data-edizione="generico"] .center-banner-text.style-fault, :root[data-edizione="generico"] .center-banner-text.style-won, :root[data-edizione="generico"] .center-banner-text.style-lost {
+  font-family: var(--tn-font-display); font-weight: 600; font-style: normal; letter-spacing: 0; text-transform: none;
+}
+:root[data-edizione="generico"] .center-banner-sub { font-family: var(--tn-font-text); font-style: normal; font-weight: 700; font-size: clamp(16px, calc(var(--u) * 2.8), 32px); letter-spacing: 0.02em; text-transform: none; background: var(--bd-1); color: var(--bd-text); border-radius: 6px; padding: 0.2em 0.8em; box-shadow: inset 0 0 0 2px var(--bd-gold); }
+:root[data-edizione="generico"] .center-banner-text.style-won + .center-banner-sub { box-shadow: inset 0 0 0 2px var(--q-green); }
+:root[data-edizione="generico"] .center-banner-text.style-lost + .center-banner-sub, :root[data-edizione="generico"] .center-banner-text.style-fault + .center-banner-sub { box-shadow: inset 0 0 0 2px var(--q-red); }
+/* esito del colpo vicino al giocatore: pannello scuro (i colori dell'esito di oggi, oro del super compreso, restano leggibili) */
+:root[data-edizione="generico"] .nt-timing-popup { background: var(--bd-1); border-left-color: var(--bd-mint); box-shadow: inset 0 0 0 1px var(--bd-line-strong); color: var(--bd-text); }
+:root[data-edizione="generico"] .timing-grade { font-family: var(--tn-font-display); font-weight: 600; font-style: normal; font-size: clamp(18px, calc(var(--u) * 3), 36px); letter-spacing: 0.01em; text-transform: none; }
+:root[data-edizione="generico"] .timing-detail { font-family: var(--tn-font-text); font-weight: 600; font-size: clamp(16px, calc(var(--u) * 2.1), 24px); letter-spacing: 0.02em; text-transform: none; color: var(--bd-text-2); }
+/* chi batte: casella menta con la scritta verde-nera, dritta */
+:root[data-edizione="generico"] .server-tag-text { font-family: var(--tn-font-text); font-weight: 700; font-style: normal; letter-spacing: 0.02em; text-transform: none; color: var(--bd-0); }
+:root[data-edizione="generico"] .nt-server-tag { background: var(--bd-mint); box-shadow: 0 0 0 calc(2em / 14) var(--bd-0), 0 calc(2em / 14) calc(6em / 14) rgba(5, 16, 11, 0.35); }
+/* istruzioni del servizio */
+:root[data-edizione="generico"] .natpf-serve-coach { font-family: var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-serve-coach b { font-family: var(--tn-font-display); font-weight: 600; text-shadow: none; color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-serve-coach small { color: var(--bd-text-2); font-weight: 600; }
+:root[data-edizione="generico"] .natpf-serve-coach[data-state="go"] { box-shadow: inset 0 0 0 max(3px, 0.5cqh) var(--q-green); }
+:root[data-edizione="generico"] .natpf-serve-coach[data-state="go"] b { color: var(--q-green); }
+:root[data-edizione="generico"] .natpf-serve-coach[data-state="miss"] { box-shadow: inset 0 0 0 max(2px, 0.35cqh) var(--q-red); }
+/* segnale del momento giusto: il pallino resta del colore dell'anello 3D (#39e58c), la parola in verde chiaro */
+:root[data-edizione="generico"] .natpf-cue-hint { box-shadow: inset 0 0 0 2px rgba(57, 229, 140, 0.7); font: 700 clamp(16px, min(2.9cqh, 1.6cqw), 32px) / 1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-cue-hint b { color: #6fe3a0; }
+:root[data-edizione="generico"] .natpf-cue-hint .cue-dot { box-shadow: 0 0 0 0.08em rgba(245, 238, 219, 0.75); }
+/* scambio caldo */
+:root[data-edizione="generico"] .natpf-hot-rally { font-family: var(--tn-font-text); font-size: clamp(16px, min(2.4cqh, 1.6cqw), 40px); }
+:root[data-edizione="generico"] .natpf-hot-rally b { font-family: var(--tn-font-text); font-weight: 700; font-style: normal; text-transform: none; letter-spacing: 0.01em; }
+:root[data-edizione="generico"] .natpf-hot-rally small { color: var(--bd-text); font-weight: 600; }
+:root[data-edizione="generico"] .natpf-hot-rally[data-level="2"] { color: #ffb36b; box-shadow: inset 0 0 0 max(2px, 0.3cqh) #ff9a4a; }
+/* etichetta del gesto letto dal telefono */
+:root[data-edizione="generico"] .natpf-gesture i { font-family: var(--tn-font-display); font-style: normal; font-weight: 600; font-size: clamp(18px, calc(var(--u) * 3), 34px); text-transform: none; }
+:root[data-edizione="generico"] .natpf-gesture small { font-size: clamp(16px, calc(var(--u) * 2.2), 26px); font-weight: 600; }
+:root[data-edizione="generico"] .natpf-gesture[data-state="ok"] { box-shadow: inset 0 0 0 2px var(--q-green); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="ok"] small { color: var(--q-green); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="mid"] small { color: var(--q-yellow); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="wait"] { box-shadow: inset 0 0 0 2px var(--q-yellow); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="bad"] { box-shadow: inset 0 0 0 2px var(--q-red); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="bad"] small { color: var(--q-red); }
+:root[data-edizione="generico"] .natpf-gesture[data-state="ignored"] { opacity: 1; }
+:root[data-edizione="generico"] .natpf-gesture[data-state="ignored"] b { background: var(--bd-2); color: var(--bd-text-2); }
+
+/* ---------- 6.12 guida «Come si gioca» del menu (tasto H): scheda verde bosco ---------- */
+:root[data-edizione="generico"] .natpf-guide .guide-card { background: var(--bd-1); border-color: var(--bd-line-strong); color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-guide .guide-card-title { font: 600 clamp(26px, calc(var(--u) * 5.6), 60px) / 1 var(--tn-font-display); text-transform: none; color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-guide .guide-card-title i { background: var(--tn-go); color: var(--tn-accent-ink); font-family: var(--tn-font-text); font-weight: 700; font-style: normal; }
+:root[data-edizione="generico"] .natpf-guide .guide-block { background: var(--bd-2); border-left-color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-guide .guide-block.guide-game { border-left-color: var(--bd-gold); }
+:root[data-edizione="generico"] .natpf-guide .guide-block h4 { font: 700 clamp(16px, calc(var(--u) * 2.5), 28px) / 1.1 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; color: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-guide .guide-game h4 { color: var(--bd-gold); }
+:root[data-edizione="generico"] .natpf-guide .guide-block p { color: var(--bd-text); font-size: clamp(17px, calc(var(--u) * 3), 34px); }
+:root[data-edizione="generico"] .natpf-guide .guide-game p { color: var(--bd-text-2); font-size: clamp(16px, calc(var(--u) * 2.7), 30px); }
+:root[data-edizione="generico"] .natpf-guide .guide-block b { color: var(--bd-text); font-weight: 700; }
+:root[data-edizione="generico"] .natpf-guide .guide-block kbd { background: var(--tn-surface); border-color: var(--tn-line-strong); color: var(--tn-text); font-family: var(--tn-font-text); }
+:root[data-edizione="generico"] .natpf-guide .guide-close { background: var(--tn-surface); color: var(--tn-text); border-color: var(--tn-line-strong); }
+:root[data-edizione="generico"] .natpf-guide .guide-close:hover { background: var(--tn-surface-2); }
+:root[data-edizione="generico"] .natpf-guide .guide-dot.on::before { background: var(--bd-mint); }
+:root[data-edizione="generico"] .natpf-guide .guide-foot .btn { font-family: var(--tn-font-text); font-weight: 700; text-transform: none; font-style: normal; }
+:root[data-edizione="generico"] .guide-clip.guide-art { background-color: var(--bd-2); }
+:root[data-edizione="generico"] .natpf-guide .guide-media .guide-clip { box-shadow: 0 0 0 1px var(--bd-line); }
+:root[data-edizione="generico"] .natpf-guide .onb-ctrl .seg-btn, :root[data-edizione="generico"] .onb-ctrl button { font: 600 clamp(16px, calc(var(--u) * 2.5), 28px) / 1 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; font-style: normal; }
+:root[data-edizione="generico"] .onb-ctrl.muted { opacity: 1; }
+:root[data-edizione="generico"] .btn:disabled { opacity: 1; background: var(--bd-2); color: var(--bd-text-3); border-color: var(--bd-line); box-shadow: none; }
+:root[data-edizione="generico"] .hand-tag { background: var(--tn-go); color: var(--tn-accent-ink); font: 700 0.8em/1 var(--tn-font-text); text-transform: none; letter-spacing: 0.01em; }
+:root[data-edizione="generico"] .guide-svg.guide-grip { overflow: visible; }
+
+/* le azioni da sole («Schermo intero», «Calibra lo schermo…») non stanno in una pista di segmenti: pulsante e basta */
+:root[data-edizione="generico"] #title-modal .lobby-seg:has(> .seg-btn.seg-fs:only-child) { padding: 0; border: 0; background: transparent; }
+:root[data-edizione="generico"] #title-modal .lobby-seg > .seg-btn.seg-fs:only-child { height: max(40px, calc(var(--u) * 6.6)); border-radius: var(--r-m); }
+
+/* ---------- 6.13 pagine che la vetrina non fotografa: classifica, minigiochi, schermo diviso ---------- */
+/* classifica: righe come cartellini chiari; la riga vuota è una nota sulla bacheca */
+:root[data-edizione="generico"] #title-modal .ranking-list li { background: var(--tn-surface); color: var(--tn-text); border-color: var(--tn-line); }
+:root[data-edizione="generico"] #title-modal .ranking-list li.empty { background: var(--bd-1); color: var(--bd-text-2); box-shadow: inset 0 0 0 1px var(--bd-line-strong); font: 500 var(--fs-m) / 1.4 var(--tn-font-text); }
+/* minigiochi: barra del livello sulla bacheca, scritte dritte */
+:root[data-edizione="generico"] .arcade-progress { background: var(--bd-1); border-color: var(--bd-line-strong); color: var(--bd-text); }
+:root[data-edizione="generico"] .arcade-progress :is(b, strong, span, small, em, i) { font-style: normal; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .arcade-tile .tile-desc { font-size: var(--fs-s); }
+/* schermo diviso: niente corsivo né maiuscolo condensato; campi nome chiari */
+:root[data-edizione="generico"] #title-modal .split-names label { font: 700 var(--fs-cap) / 1 var(--tn-font-text); letter-spacing: 0.01em; text-transform: none; color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal .split-name-input { background: var(--tn-surface); color: var(--tn-text); border-color: var(--tn-line-strong); font: 600 max(17px, calc(var(--u) * 2.8)) / 1 var(--tn-font-text); font-style: normal; }
+:root[data-edizione="generico"] #title-modal .split-name-input::placeholder { color: var(--tn-text-3); }
+:root[data-edizione="generico"] #title-modal .split-name-input:focus-visible { outline: var(--focus-w) solid var(--tn-focus); outline-offset: var(--focus-gap); }
+:root[data-edizione="generico"] #title-modal .split-player { --who: var(--tn-forest); background: var(--tn-surface); color: var(--tn-text); border-color: var(--tn-line-strong); }
+:root[data-edizione="generico"] #title-modal .split-player[data-split-player="p2"] { --who: #a8482a; }
+:root[data-edizione="generico"] #title-modal .split-player :is(h3, h4, b, strong, span, em, small) { font-style: normal; text-transform: none; }
+:root[data-edizione="generico"] #title-modal .split-status b { font: 600 max(19px, calc(var(--u) * 3.2)) / 1.1 var(--tn-font-display); font-style: normal; text-transform: none; color: var(--tn-text); }
+:root[data-edizione="generico"] #title-modal .split-status span { font: 500 var(--fs-s) / 1.35 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .split-status[data-state="ok"] b { color: var(--tn-ok); }
+:root[data-edizione="generico"] #title-modal .split-status[data-state="go"] b { color: var(--tn-forest); }
+:root[data-edizione="generico"] #title-modal .split-status[data-state="ko"] b { color: var(--tn-warn); }
+:root[data-edizione="generico"] #title-modal .split-band .band-help { background: var(--tn-forest); color: var(--tn-accent-ink); font: 700 max(16px, calc(var(--u) * 2)) / 1.4 var(--tn-font-text); letter-spacing: 0.02em; text-transform: none; }
+
+/* minigiochi: schede più compatte, la nota sul nickname resta sopra la barra in basso */
+:root[data-edizione="generico"] #title-modal [data-page="challenges"] { gap: calc(var(--u) * 1.8); }
+:root[data-edizione="generico"] #title-modal .challenge-tiles .lobby-tile { padding: calc(var(--u) * 2) calc(var(--u) * 2.4); gap: calc(var(--u) * 0.7); }
+:root[data-edizione="generico"] #title-modal .challenge-tiles .tile-icon { width: calc(var(--u) * 4.4); height: calc(var(--u) * 4.4); padding: calc(var(--u) * 0.8); }
+:root[data-edizione="generico"] #title-modal .challenge-tiles .mode-facts { gap: calc(var(--u) * 0.6); margin-top: calc(var(--u) * 0.2); }
+:root[data-edizione="generico"] #title-modal .challenge-tiles .mode-facts li { padding: calc(var(--u) * 0.45) calc(var(--u) * 1.1); }
+:root[data-edizione="generico"] #title-modal .tile-record { padding-top: calc(var(--u) * 0.6); font: 600 var(--fs-cap) / 1.3 var(--tn-font-text); color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .lobby-tile.selected .tile-record { color: var(--tn-accent-ink); }
+/* schermo diviso: pannello sulla bacheca, nomi dei giocatori dritti */
+:root[data-edizione="generico"] #title-modal .setup-panel { background: color-mix(in srgb, var(--bd-1) 94%, transparent); border-color: var(--bd-line-strong); }
+:root[data-edizione="generico"] #title-modal .split-who b { font: 600 max(22px, calc(var(--u) * 3.8)) / 1.1 var(--tn-font-display); font-style: normal; text-transform: none; color: var(--who); }
+:root[data-edizione="generico"] #title-modal .split-who span { font: 600 var(--fs-cap) / 1 var(--tn-font-text); letter-spacing: 0; text-transform: none; color: var(--tn-text-2); }
+:root[data-edizione="generico"] #title-modal .split-status span { font-size: max(16px, calc(var(--u) * 2.4)); }
+:root[data-edizione="generico"] #title-modal .split-player { padding: calc(var(--u) * 1.6) calc(var(--u) * 1.8) calc(var(--u) * 1.6) calc(var(--u) * 2.8); gap: calc(var(--u) * 1) calc(var(--u) * 2); }
+:root[data-edizione="generico"] #title-modal .ready-bar { background: var(--bd-2); border-color: var(--bd-line-strong); box-shadow: 0 -4px 10px rgba(5, 16, 11, 0.45); }
+:root[data-edizione="generico"] #title-modal .ready-bar-text b { font: 600 max(19px, calc(var(--u) * 3.2)) / 1.05 var(--tn-font-display); font-style: normal; text-transform: none; letter-spacing: 0; color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .ready-bar-text span { font: 500 var(--fs-cap) / 1.35 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal .ready-bar-count { font-style: normal; font-weight: 600; }
+:root[data-edizione="generico"] #title-modal .split-grip { font: 500 max(16px, calc(var(--u) * 2.2)) / 1.35 var(--tn-font-text); color: var(--bd-text-2); }
+:root[data-edizione="generico"] #title-modal[data-flow="split"][data-step="connect"] #lobby-next { color: var(--bd-text); border-color: var(--bd-line-strong); }
+/* minigioco in corso: punteggio e tempo dritti, scritte in maiuscole e minuscole */
+:root[data-edizione="generico"] .natpf-challenge-hud :is(.ch-score, .ch-time) { font-style: normal; font-weight: 600; }
+:root[data-edizione="generico"] .natpf-challenge-hud .ch-score { color: var(--bd-text); }
+:root[data-edizione="generico"] .natpf-challenge-hud :is(.ch-score small, .ch-last, .ch-combo, .ch-chain li) { font-family: var(--tn-font-text); font-style: normal; font-weight: 700; text-transform: none; letter-spacing: 0.01em; }
+:root[data-edizione="generico"] .natpf-challenge-hud .ch-score small { font-size: max(16px, calc(var(--u) * 2.4)); }
+:root[data-edizione="generico"] .natpf-challenge-hud :is(.ch-combo, .ch-chain li) { font-size: max(16px, calc(var(--u) * 2.1)); }
+
+/* segmenti generici (guida, allenamento): pista chiara, scelto verde pieno con la scritta crema */
+:root[data-edizione="generico"] .seg .seg-btn { color: var(--tn-text-2); }
+:root[data-edizione="generico"] .seg .seg-btn:hover { color: var(--tn-text); }
+:root[data-edizione="generico"] .seg .seg-btn.selected, :root[data-edizione="generico"] .seg .seg-btn[aria-pressed="true"] { background: var(--tn-forest); color: var(--tn-accent-ink); }
+:root[data-edizione="generico"] .seg .seg-btn:focus-visible { outline: var(--focus-w) solid var(--tn-focus); outline-offset: var(--focus-gap); box-shadow: 0 0 0 var(--focus-gap) var(--tn-focus-in); }
+/* classifica: la nota sul punteggio si legge (era 12-13 px) */
+:root[data-edizione="generico"] #title-modal .ranking-note { max-width: calc(var(--u) * 110); font: 500 var(--fs-cap) / 1.4 var(--tn-font-text); color: var(--bd-text-2); }
+/* schermo diviso: QR e margini più stretti, la riga «Presa a racchetta…» resta sopra la barra in basso */
+:root[data-edizione="generico"] #title-modal .setup-panel { padding: calc(var(--u) * 2.2); gap: calc(var(--u) * 1.6); }
+:root[data-edizione="generico"] #title-modal .split-setup { gap: calc(var(--u) * 1.6); }
+:root[data-edizione="generico"] #title-modal .split-player { grid-template-columns: calc(var(--u) * 18) minmax(0, 1fr); }
+:root[data-edizione="generico"] #title-modal .split-qr .natpf-qr, :root[data-edizione="generico"] #title-modal .split-player .natpf-qr { width: calc(var(--u) * 18); height: calc(var(--u) * 18); padding: calc(var(--u) * 0.8); }
+
+/* ===================================================================================================================
+   7. GIRO 3: correzioni dopo la verifica (ledwall 2×2, fine partita, gerarchia delle azioni, minimi di 16 px)
+   =================================================================================================================== */
+
+/* ---------- 7.1 azione principale e azioni secondarie ----------
+   L'azione principale («Gioca ›», «Avanti ›», «Gioca ancora») è menta piena con l'inchiostro verde-nero: è la cosa più
+   chiara della bacheca. Le azioni secondarie sulla bacheca («‹ Indietro», «Riscaldati prima», «Menu», i pulsanti in alto)
+   sono a contorno crema, senza fondo: prima erano crema piene e spiccavano più del verde «Gioca». */
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary, :root[data-edizione="generico"] .natpf-sheet .lobby-primary { background: var(--bd-mint); border-color: var(--bd-mint); color: var(--bd-0); }
+:root[data-edizione="generico"] .natpf-lobby .lobby-primary:hover, :root[data-edizione="generico"] .natpf-sheet .lobby-primary:hover { background: #bde8c9; border-color: #bde8c9; }
+/* stesso trattamento per i pulsanti principali della guida e della lezione («Avanti ›», «Chiudi») */
+:root[data-edizione="generico"] .btn-primary { background: var(--bd-mint); border-color: var(--bd-mint); color: var(--bd-0); }
+:root[data-edizione="generico"] .btn-primary:hover { background: #bde8c9; border-color: #bde8c9; }
+:root[data-edizione="generico"] #title-modal :is(.lobby-top, .lobby-bottom) .lobby-ghost, :root[data-edizione="generico"] .natpf-sheet .sheet-actions .lobby-ghost {
+  background: transparent; border-color: color-mix(in srgb, var(--bd-text) 55%, transparent); color: var(--bd-text);
+}
+:root[data-edizione="generico"] #title-modal :is(.lobby-top, .lobby-bottom) .lobby-ghost:hover, :root[data-edizione="generico"] .natpf-sheet .sheet-actions .lobby-ghost:hover {
+  background: color-mix(in srgb, var(--bd-text) 10%, transparent); border-color: var(--bd-text);
+}
+:root[data-edizione="generico"] #title-modal .lobby-fs-btn .fs-ico { color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .lobby-fs-btn.on { border-color: var(--bd-mint); }
+:root[data-edizione="generico"] #title-modal .lobby-help-btn span { background: var(--bd-mint); color: var(--bd-0); }
+/* stato del telefono prima della partita: è un'informazione sulla bacheca (fondo verde bosco), il colore nel pallino */
+:root[data-edizione="generico"] #title-modal .rg-chip { background: var(--bd-1); border-color: var(--bd-line-strong); color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .rg-chip i { background: var(--bd-text-3); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ok { border-color: #5fcf8a; background: color-mix(in srgb, #5fcf8a 14%, var(--bd-1)); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ok i { background: #5fcf8a; }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-wait { border-color: var(--bd-gold); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-wait i { background: var(--bd-gold); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko { border-color: var(--bd-line-strong); color: var(--bd-text); }
+:root[data-edizione="generico"] #title-modal .rg-chip.is-ko i { background: #ff7a6b; }
+
+/* ---------- 7.2 fine partita: pulsanti come nel resto del gioco (rettangoli con raggio 10 px), pillola informativa ---------- */
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn { border-radius: var(--r-m) !important; min-height: max(44px, calc(var(--eu) * 8.9)); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.secondary { background: transparent; border-color: color-mix(in srgb, var(--bd-text) 55%, transparent); color: var(--bd-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.new-player { background: transparent; border-color: color-mix(in srgb, var(--bd-gold) 75%, transparent); color: var(--bd-gold); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.primary { background: var(--bd-mint); border-color: var(--bd-mint); color: var(--bd-0); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn:is(.secondary, .new-player):hover { background: color-mix(in srgb, var(--bd-text) 10%, transparent); }
+:root[data-edizione="generico"] #victory-modal.has-stats .nt-footer-btn.primary:hover { background: #bde8c9; border-color: #bde8c9; }
+/* «1° posto nella classifica di oggi» non si preme: riga di testo oro sulla bacheca, senza fondo né bordo (prima: blocco
+   oro pieno, il più acceso dello schermo); nelle aree quasi quadrate resta su una riga sua, centrata */
+:root[data-edizione="generico"] #victory-modal.has-stats .end-pill { background: transparent; color: var(--bd-gold); padding: calc(var(--eu) * 0.8) 0; border-radius: 0; box-shadow: none; font: 600 max(16px, calc(var(--eu) * 3.05)) / 1.2 var(--tn-font-text); }
+:root[data-edizione="generico"] #victory-modal.has-stats:is(.natpf-lost, .stats-split) .end-pill { background: transparent; color: #9fcbe6; }
+/* il pulsante della pausa sta sotto il velo della fine partita: senza la sfocatura spuntava dietro l'angolo della scheda */
+:root[data-edizione="generico"] body:has(#victory-modal:not(.hidden)) #natpf-pause-btn { visibility: hidden; }
+/* scritte della fine partita mai sotto i 16 px (le regole di oggi con l'id battono quelle generiche) */
+:root[data-edizione="generico"] #victory-modal.has-cards:not(.stats-split) .victory-stats .end-lab { font-size: max(16px, calc(var(--eu) * 2.9)); }
+:root[data-edizione="generico"] .end-card .card-badge { font-size: max(16px, calc(var(--eu) * 2.1)); letter-spacing: 0.04em; }
+/* etichetta in cima: rettangolo arrotondato come le altre etichette (non più pillola) */
+:root[data-edizione="generico"] #victory-modal.has-stats .end-titles .skill-card-header { border-radius: var(--r-s); }
+
+/* ---------- 7.3 HUD: niente scritte sotto i 16 px ---------- */
+:root[data-edizione="generico"] .natpf-scoreboard .sb-tag { font-size: max(16px, 0.68em); }
+
+/* ---------- 7.4 Opzioni: «All'avvio» è una didascalia, non una terza opzione ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-seg .seg-cap {
+  align-self: stretch; display: inline-flex; align-items: center;
+  margin-right: calc(var(--u) * 1.2 + 3px); padding: 0 calc(var(--u) * 1.4) 0 calc(var(--u) * 1);
+  border-right: 1.5px solid var(--tn-line-strong);
+  font: 700 max(16px, calc(var(--u) * 2.2)) / 1 var(--tn-font-text); letter-spacing: 0.08em; text-transform: uppercase; color: var(--tn-brass-ink);
+}
+
+/* ---------- 7.5 titoli delle pagine: alone scuro, si staccano dalle scritte della scena ---------- */
+:root[data-edizione="generico"] #title-modal .lobby-title { text-shadow: 0 1px 2px rgba(5, 16, 11, 0.6), 0 0 calc(var(--u) * 2.2) rgba(5, 16, 11, 0.9), 0 0 calc(var(--u) * 4.4) rgba(5, 16, 11, 0.6); }
+
+/* ---------- 7.6 telefono: finestra più stretta (non copre il tabellone), freccia e didascalie della presa ---------- */
+:root[data-edizione="generico"] .natpf-sheet-backdrop .natpf-sheet.natpf-phone-dialog { width: min(calc(var(--u) * 110), calc(100cqw - 2 * var(--gutter))); }
+/* la freccia «cima in avanti» era il giallo della palla di oggi scritto nell'SVG: oro della bacheca */
+:root[data-edizione="generico"] svg [stroke="#e8ff3a"] { stroke: var(--bd-gold); }
+:root[data-edizione="generico"] svg [fill="#e8ff3a"] { fill: var(--bd-gold); }
+/* didascalie più grandi (unità dell'SVG: 10 → circa 16 px a 1024 × 600, 19 px a 1280 × 720); le due colonne si
+   allargano verso l'esterno per non toccarsi */
+:root[data-edizione="generico"] .natpf-grip { width: min(100%, max(352px, calc(var(--u) * 58))); }
+:root[data-edizione="generico"] .natpf-grip text[font-size="7.5"] { font-size: 10px; font-weight: 600; }
+:root[data-edizione="generico"] .natpf-grip :is(text:not([font-size]), text[font-size="10"]) { font-size: 12.5px; }
+:root[data-edizione="generico"] .natpf-grip text[x="52"] { transform: translateX(-8px); }
+:root[data-edizione="generico"] .natpf-grip text[x="165"] { transform: translateX(8px); }
+
+/* ---------- 7.7 aree quasi quadrate (ledwall 2×2, 4:3, 5:4): qui --u prende il pavimento 0,8 cqw e i pulsanti
+   crescevano più della larghezza. Barra in alto compatta: «Schermo intero» solo icona (il nome resta in aria-label e
+   nel title), avanzamento e marchio più stretti; Campo e Personaggio uno sopra l'altro (i nomi dei campi interi) ---------- */
+@container natpf (max-aspect-ratio: 7/5) {
+  :root[data-edizione="generico"] #title-modal .lobby-top { grid-template-columns: auto minmax(0, 1fr) auto; gap: calc(var(--u) * 1.4); }
+  :root[data-edizione="generico"] #title-modal .lobby-brand { gap: calc(var(--u) * 1); }
+  :root[data-edizione="generico"] #title-modal .lobby-word { letter-spacing: 0.14em; }
+  :root[data-edizione="generico"] #title-modal .lobby-progress { gap: calc(var(--u) * 0.4); }
+  :root[data-edizione="generico"] #title-modal .lobby-progress li { gap: calc(var(--u) * 0.7); padding: 0 calc(var(--u) * 0.3); }
+  :root[data-edizione="generico"] #title-modal .lobby-progress li + li::before { width: calc(var(--u) * 1.2); margin-right: calc(var(--u) * 0.4); }
+  :root[data-edizione="generico"] #title-modal .lobby-progress b { width: max(26px, calc(var(--u) * 3.8)); height: max(26px, calc(var(--u) * 3.8)); }
+  :root[data-edizione="generico"] #title-modal .lobby-top-actions { gap: calc(var(--u) * 1); }
+  :root[data-edizione="generico"] #title-modal .lobby-fs-btn { width: max(40px, calc(var(--u) * 6.6)); padding: 0; justify-content: center; }
+  :root[data-edizione="generico"] #title-modal .lobby-fs-btn .fs-label { display: none; }
+  :root[data-edizione="generico"] #title-modal .lobby-help-btn { padding: 0 calc(var(--u) * 1.8) 0 calc(var(--u) * 1.1); gap: calc(var(--u) * 0.8); }
+  :root[data-edizione="generico"] #title-modal .match-picks.con-personaggi { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 7.8 altre scritte sotto i 16 px trovate nella verifica (volumi, allenamento, telefono scollegato) ---------- */
+:root[data-edizione="generico"] .vol-row { grid-template-columns: max(84px, calc(var(--u) * 12)) minmax(0, 1fr) max(40px, calc(var(--u) * 5.4)); font: 600 var(--fs-cap) / 1.1 var(--tn-font-text); }
+:root[data-edizione="generico"] .vol-row output { font: 600 var(--fs-cap) / 1 var(--tn-font-display); }
+/* nella riga chiara delle Opzioni la pista del cursore era bianca su bianco: pista sabbia, riempimento verde bosco */
+:root[data-edizione="generico"] #title-modal .lobby-row .vol-row input[type="range"] { background: linear-gradient(90deg, var(--tn-forest) var(--v, 50%), var(--tn-bg-deep) var(--v, 50%)); }
+:root[data-edizione="generico"] .coach-words small { font-size: clamp(16px, calc(var(--u) * 2.4), 28px); }
+:root[data-edizione="generico"] .natpf-phone-hold { font-size: clamp(16px, 2.2cqh, 22px); }
+/* finestra del telefono nelle aree strette: la colonna del disegno resta larga (oggi si centrava e si stringeva a 300 px) */
+:root[data-edizione="generico"] .natpf-phone-body { justify-items: stretch; }
+/* personaggi: la tessera segue --u, i nomi di sei lettere («Ettore», «Pietro») stanno interi anche nel ledwall 2×2 */
+:root[data-edizione="generico"] #title-modal .char-card { width: max(clamp(54px, min(5.4cqw, 10.5cqh), 80px), calc(var(--u) * 9)); }
+
+/* ---------- 7.9 fine partita nelle aree quasi quadrate: badge «MVP della partita» a capo se la finestra è stretta;
+   riquadri dei numeri e medaglie più bassi, così con le scritte a 16 px la card non trabocca ---------- */
+:root[data-edizione="generico"] .end-card .card-badge { left: 0; right: 0; width: fit-content; max-width: calc(100% - var(--eu) * 1.2); margin-inline: auto; transform: none; white-space: normal; text-align: center; line-height: 1.1; }
+@container natpf (max-aspect-ratio: 5/4) {
+  :root[data-edizione="generico"] #victory-modal.has-cards:not(.stats-split) .victory-stats .end-tile { gap: calc(var(--eu) * 0.8); padding: calc(var(--eu) * 1.8) calc(var(--eu) * 1.6); }
+  :root[data-edizione="generico"] #victory-modal.has-cards:not(.stats-split) .victory-stats .end-ico { width: calc(var(--eu) * 6.6); height: calc(var(--eu) * 6.6); }
+  :root[data-edizione="generico"] #victory-modal.has-cards:not(.stats-split) .victory-stats .end-num { font-size: calc(var(--eu) * 7.6); }
+  :root[data-edizione="generico"] .end-card .medal { width: calc(var(--eu) * 5); height: calc(var(--eu) * 5); }
+  :root[data-edizione="generico"] .end-card .card-trophies { gap: calc(var(--eu) * 0.6); }
+  /* qui la finestra del ritratto è stretta e il badge va su due righe: in basso, così non copre il viso */
+  :root[data-edizione="generico"] .end-card .card-badge { top: auto; bottom: calc(var(--eu) * 1.1); }
+}
