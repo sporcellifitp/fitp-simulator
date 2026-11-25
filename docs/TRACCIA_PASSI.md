@@ -476,6 +476,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       TasteSkill (tasteskill.dev, repository Leonxlnx/taste-skill, licenza MIT: 2.5.1 per siti, 2.1.5 con il metodo
       per le schermate delle app) nel processo di progetto e di implementazione. Niente modifiche al gioco prima
       dell'analisi. Lavoro a più agenti con tutto in `scratchpad/b85/` (TasteSkill in `b85/taste/`, analisi in
-      `b85/analisi/`, diagnosi in `b85/diagnosi.md`). Se si interrompe: si riprende dal runId del lavoro (scritto qui
-      appena parte) o dai file già scritti in `b85/`.
+      `b85/analisi/`, diagnosi in `b85/diagnosi.md`). Se si interrompe: si riprende il lavoro dal suo runId
+      (`wf_77bfe22d-c4f`, script in `~/.claude/projects/.../workflows/scripts/b85-analisi-ux-wf_77bfe22d-c4f.js`) o dai
+      file già scritti in `b85/`.
 
