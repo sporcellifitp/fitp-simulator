@@ -632,3 +632,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   (extras come GLTFLoader), `docs/b85/personaggi-3d/` (LEGGIMI §B85.5, genz/colpi-dopo.jpg, strumenti/colpi.mjs).
 - Verifiche: gioco 2104/2104, sito 347/347, build ok; fotogrammi di servizio, dritto e rovescio guardati da vicino.
 - Non verificato: GPU vera, Windows, telefono vero in partita (pose del motore con i gesti veri).
+
+## B85.6 · Pose da tennista per i personaggi 3D (25/11/2026, sera) · [x] (pacchetti non rifatti)
+- Richiesta: movimento delle mani e impugnatura durante il colpo non realistici.
+- File: `natpf-tennis/src/natpf/natpf_persona_colpi.js` (nuovo: pose chiave), `natpf_mascot_rig.js` (personaStroke,
+  poseStrokeArms, solveArmTo, armToPalm; spalle che girano; racchetta che segue il pugno), documenti e foglio
+  `docs/b85/personaggi-3d/genz/colpi-pose.jpg`.
+- Verifiche: gioco 2104/2104, sito 347/347, build ok; fotogrammi di dritto, rovescio e servizio guardati.

@@ -119,3 +119,17 @@ movimenti». Guardati da vicino, fotogramma per fotogramma (`strumenti/colpi.mjs
 
 Non ancora: dita vere (servirebbe uno scheletro con le dita), sguardo verso la palla, pose del motore pensate per
 persone (oggi sono quelle del tennista a testa grande, riportate sulle ossa).
+
+## B85.6 · Pose da tennista: la racchetta segue la mano (25/11, sera)
+
+Richiesta dell'utente: «Il movimento delle mani continua a non essere realistico. L'impugnatura, soprattutto durante il
+colpo, nelle varie posizioni da tennista, ancora non mi soddisfa». Causa: la mano inseguiva la racchetta del motore,
+fatta per il tennista a testa grande. Ora per i personaggi 3D (`src/natpf/natpf_persona_colpi.js`) ci sono **pose chiave
+da tennista** per una persona di 1,86 m, con il tempo del colpo del motore (preparazione fino a 0,18, impatto a 0,34):
+attesa a due mani; dritto (spalle girate, racchetta dietro, testa che cade, impatto davanti con il piatto verso la rete,
+chiusura sopra la spalla opposta); rovescio a due mani; servizio e schiacciata (trofeo, caduta dietro la schiena, impatto
+in alto, chiusura verso il fianco); volée corte. Le spalle girano (solo la parte alta: i piedi restano piantati). Vicino
+all'impatto la mano va dove la mette il motore (la palla tocca la racchetta); **la racchetta segue il pugno**. Nel lancio
+del servizio la mano libera segue quella del motore e la racchetta va al trofeo.
+
+![pose](genz/colpi-pose.jpg)
