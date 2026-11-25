@@ -488,7 +488,9 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       che si aprono dal repository (sfondi, caratteri Barlow già del gioco, QR); `d3/foto.mjs` per rifarle; `d3/LEGGIMI.md`.
       Prototipo misurato: 4 personaggi, 246 chiamate, 23.292 triangoli (SwiftShader). **Prossimo: passo 2** (critiche del
       progetto), poi giuria (passo 3).
-- [~] **B85.2 passo 2** (25/11 sera, «procedi con il passo 2»): due critiche indipendenti di `docs/b85/progetto-bozza.md`
-      in corso (esperienza e TasteSkill; fattibilità e vincoli verificati sul codice), risultati nello scratchpad
-      (`b85p2/critica-*.md`); poi la revisione diventa `docs/b85/progetto.md` con «Rilievi della critica». Se si ferma:
-      rilanciare le due critiche con i compiti del §5 passo 2 di `docs/b85/RIPRESA.md`.
+- [x] **B85.2 passo 2**: due critiche indipendenti di `progetto-bozza.md` (esperienza e TasteSkill; fattibilità e vincoli
+      verificati sul codice), copiate in `docs/b85/critica/`; progetto rivisto `docs/b85/progetto.md` (82 rilievi: 77 accolti,
+      5 in parte, riferimenti al codice controllati; blocchi da 8 a 18 con un cancello di prove comune; numeri esclusa la
+      prova; percorso della famiglia; pausa sicura dal palmo). **Otto domande all'utente** nel §0.2 (ramo di costruzione,
+      campo base e marchio, fine partita a casa, pausa e B64, livello per velocità, webcam, messaggi in partita, correzioni
+      anche in fiera). Prossimo: risposte dell'utente, poi passo 3 (giuria delle tre direzioni).

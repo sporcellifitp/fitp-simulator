@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (25/11 sera):** B85.2 ripreso da **`docs/b85/RIPRESA.md`**: passo 1 **fatto** (direzione 3 «Pittogrammi» completa: `docs/b85/direzioni/d3/tavola.jpg`, schermate, `LEGGIMI.md`). Prossimo: passo 2 (due critiche indipendenti di `progetto-bozza.md`, poi `docs/b85/progetto.md`), passo 3 (giuria delle tre direzioni), 4 (rifinitura), 5 (pagina di confronto e domanda a scelta all'utente). Nel gioco non è cambiato niente; ultima versione pubblicata **2026-11-24.4**. Regola: il nome del gioco commerciale di riferimento non si scrive mai.
+**Prossima azione esatta (25/11 sera):** B85.2 da **`docs/b85/RIPRESA.md`**: passi 1 e 2 **fatti** (d3 «Pittogrammi» completa; progetto rivisto `docs/b85/progetto.md` dopo due critiche in `docs/b85/critica/`). Ora: le otto domande del §0.2 di `progetto.md` all'utente (a scelta), poi passo 3 (giuria delle tre direzioni), 4 (rifinitura), 5 (pagina di confronto). Nel gioco non è cambiato niente; ultima versione pubblicata **2026-11-24.4**. Regola: il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

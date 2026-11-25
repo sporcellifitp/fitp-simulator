@@ -583,3 +583,12 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: 11 foto senza errori di pagina; schermate guardate (sistemati: personaggio coperto nel campo base, titolo
   a capo nella partita, contenitore del telefono); prototipo 246 chiamate, 23.292 triangoli, 4 personaggi [misurato].
 - Non verificato: telefono vero, ledwall, GPU vera, Android, animazioni, lettura dal vivo a 4 m; nessuna giuria ancora.
+
+## B85.2 passo 2 · Critiche e progetto rivisto (25/11/2026, sera) · [x] (solo documenti, pacchetti invariati)
+- File: `docs/b85/critica/critica-esperienza.md` (41 rilievi, tabella D1-D29, metodo per schermata, numeri, decisioni),
+  `docs/b85/critica/critica-fattibilita.md` (41 rilievi verificati sul codice con file e riga), `docs/b85/progetto.md`
+  (1581 righe: bozza rivista, §0.2 con otto domande, blocchi P1-P11 divisi in 18, §8 «Rilievi della critica»),
+  `docs/b85/RIPRESA.md` (passo 2 fatto).
+- Verifiche: tre agenti indipendenti (due critici e un revisore); i rilievi sul codice ricontrollati dal revisore sui file.
+- Non verificato: nessun gioco, prova o browser aperto in questo passo; tempi stimati; doppio fallo nel motore da
+  verificare; tempo di rilascio di un id sul server pubblico di PeerJS.

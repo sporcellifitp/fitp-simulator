@@ -123,7 +123,7 @@ con Playwright, e la tavola riassuntiva `tavola.jpg` (1920 di larghezza). Gli sf
 per il generico) e portandolo negli stati con `window.__natpfTennis` (esempio completo di come si fa: `docs/b84/vetrina.mjs`, da
 adattare nei percorsi, e le prove `tools/e2e/natpf-*.mjs`). Usa d1 e d2 come modello di cosa consegnare.
 
-**Passo 2 · Rivedere il progetto.** Due critiche indipendenti di `progetto-bozza.md`: (a) esperienza e TasteSkill
+**Passo 2 · Rivedere il progetto.** **FATTO** (25/11 sera): critiche in `docs/b85/critica/`, progetto rivisto in `docs/b85/progetto.md` (82 rilievi: 77 accolti, 5 in parte; blocchi da 8 a 18; otto domande all'utente nel §0.2). Testo originale del passo: Due critiche indipendenti di `progetto-bozza.md`: (a) esperienza e TasteSkill
 (tabella problema D1-D29 → soluzione → resta aperto; ogni schermata passa il metodo; numeri obiettivo credibili);
 (b) fattibilità e vincoli (codice citato, gesti, webcam, LAN, sfida in rete, app Android, protocollo `tp`, decisioni
 dell'utente con la data in `diagnosi.md` §5.1, ordine dei blocchi). Poi la revisione: il risultato diventa
