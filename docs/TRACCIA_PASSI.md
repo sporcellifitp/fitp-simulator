@@ -480,5 +480,10 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       (`docs/b85/progetto.md` sul ramo locale `b85-prototipo`, worktree `.claude/worktrees/b85-prototipo`) e prototipo
       a blocchi nel generico dietro voci del pacchetto dell'edizione, ogni blocco con revisore; poi prove complete,
       critica e controlli TasteSkill, storyboard per l'utente. Non si unisce a `natpf-simulator` prima del sì
-      dell'utente. Se si interrompe: si riprende il lavoro dal runId scritto qui appena parte, o dai commit del ramo.
+      dell'utente. Richiesta in più dell'utente (25/11): il look è ancora troppo vicino al gioco di riferimento; deve
+      essere cartoon, con personaggi che non gli assomiglino in nessun modo; piacciono Arcade pop e Azzurro, ma serve
+      qualcosa di dirompente che ripensi le interfacce per l'evento in fiera e per il gioco a casa. In corso il lavoro
+      `wf_2518355f-53a` (progetto della struttura in `docs/b85/progetto.md` del ramo `b85-prototipo`; tre direzioni
+      grafiche con personaggi nuovi e giuria in `scratchpad/b85/direzioni/`). Poi l'utente sceglie la direzione, poi si
+      costruisce a blocchi. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
 
