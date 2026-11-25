@@ -14,7 +14,8 @@ import { applyMascot, updateMascotLabels, MASCOT_COLORS } from './natpf_lob_drop
 import { keepRacketClear } from './natpf_racket_clear.js';
 import { getMascotMode, setMascotMode, loadMascotModel, mascotModelStatus, mascotModelInstance } from './natpf_mascot_models.js';
 import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard, RIG_PROFILES } from './natpf_mascot_rig.js';
-import { getPersonaggi3d, personaggio3dPer } from './natpf_personaggi3d.js';
+import { getPersonaggi3d, personaggio3dPer, listaPersonaggi3d } from './natpf_personaggi3d.js';
+import { updateAuraCampo } from './natpf_aura_campo.js';
 import { ensureSadFace } from './natpf_mascot_face.js';
 // B83: personaggi inventati di Tennis Simulator (dati in natpf_personaggi_generici.js, pezzi in natpf_personaggi_modello.js)
 import { personaggioNoto } from './natpf_personaggi_generici.js';
@@ -434,7 +435,7 @@ const ACTOR_KEYS = ['player', 'playerPartner', 'opponent', 'opponentPartner'];
 // computer gioca dalla parte dell'avversario (natpf_personaggi.castLooks)
 const PARTNER_KEY = { playerPartner: 'playerPartner', opponentPartner: 'opponentPartner' };
 export function updateNatpfCharacters(engine){
-  const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2'), p3d = getPersonaggi3d();
+  const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2'), cast = getCast(), p3d = getPersonaggi3d() || (cast === 'persone3d' ? listaPersonaggi3d() : null);
   // per le prove nel browser: cambiare a gioco aperto tra modelli 3D e mascotte costruite nel codice (come ?mascotte=)
   if (engine && engine.natpfMascotMode !== setMascotMode) engine.natpfMascotMode = setMascotMode;
   // tempo di gioco dall'ultimo disegno (per lo scostamento morbido della racchetta: natpf_racket_clear.js)
@@ -471,6 +472,7 @@ export function updateNatpfCharacters(engine){
     if (actor.natpfMascot) updateMascotLabels(actor);
   }
   setPortraitLooks(looks.player, looks.opponent, looks.playerPartner, looks.opponentPartner);
+  if (p3d) updateAuraCampo(engine, dt);   // B85.9: aura dei personaggi 3D nei colpi forti
 }
 
 // ---------------------------------------------------------------------------------------------------------------

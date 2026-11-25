@@ -145,3 +145,21 @@ dritto, rovescio e servizio nessun polso oltre il limite. Effetto da tenere d'oc
 un'ampiezza un po' più piccola (la racchetta va meno indietro).
 
 ![polso](genz/colpi-polso.jpg)
+
+## B85.8–B85.9 · Scelta in fiera e aura (25/11, sera)
+
+Scelta dell'utente: «Scelta in fiera + aura».
+
+- **Scelta del personaggio** (`natpf_personaggi3d.js`, `natpf_personaggi.js`, `natpf_lobby.js`, `index.html`, `natpf-ui.css`):
+  nella riga «Personaggi» di «Pronto per la partita» la voce **«Personaggi 3D»** accanto a «Classici» e «Lob & Drop»;
+  scelta, compare il nastro con i ritratti degli 11 (dai disegni, 52 kB in tutto, `public/media/personaggi/ritratti/`) e
+  sotto «Tu: … · Avversario: …» (stesso schermo: Player 1 e Player 2). Con il mouse (clic, rotella sul nastro) e con le
+  frecce. L'avversario e i compagni del doppio sono altri personaggi, sempre diversi. La scelta si ricorda
+  (`natpf-tennis.personaggio3d`). Solo nella fiera (`personaggi.persone3d` dell'edizione) e solo dove ci sono i file:
+  programma Windows e server di sviluppo (come le mascotte della card); nel browser (Cloudflare) la voce non c'è.
+- **Aura** (`natpf_aura_campo.js`): quando un personaggio 3D fa un colpo super o un colpo oltre 110 km/h, intorno a lui per
+  1,15 s l'alone con le fiammelle della card «Aura» (entra in 0,12 s, esce in 0,35 s). Solo l'aspetto.
+- Prova nel browser (`strumenti/scelta3d.mjs`): voce visibile, 11 schede, clic su Aura, «Tu: Aura · Avversario: Treccine»,
+  in campo Aura contro Treccine, aura accesa in un colpo forte, nessun errore di pagina.
+
+![scelta](genz/scelta-fiera.jpg) ![aura](genz/aura-campo.jpg)

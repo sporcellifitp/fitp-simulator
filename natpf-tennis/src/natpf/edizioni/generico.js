@@ -12,6 +12,7 @@ export default Object.freeze({
   personaggi: Object.freeze({
     scelta: false,          // riga «Personaggi: Classici · Lob & Drop» e ?personaggi=
     mascotte: false,        // mascotte nella card di fine partita (GIF e 3D che ballano)
+    persone3d: false,       // B85.8: personaggi 3D (natpf_personaggi3d.js) nella riga «Personaggi», solo programma Windows
     generici: true,         // B83: i personaggi inventati di Tennis Simulator (natpf_personaggi_generici.js), scelti nella
                             // pagina «Pronto per la partita» e ricordati (chiave tennis-simulator.personaggio)
   }),

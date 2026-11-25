@@ -8,6 +8,7 @@
 // compagni del doppio; se i nomi sono meno degli attori si ricomincia dal primo). Senza il parametro non cambia niente e
 // non si scarica niente. Con Lob & Drop in campo vincono le mascotte. Finché il modello non è arrivato (o se non arriva)
 // in campo resta il tennista di sempre. Documenti: docs/b85/personaggi-3d/LEGGIMI.md.
+import { persone3dAccese } from './natpf_edition.js';
 export const PERSONAGGI3D_PARAM = 'personaggi3d';
 const file = id => `./media/personaggi/personaggio-${id}.glb`;
 // Serie cartoon per un pubblico Gen Z e più piccolo (richiesta dell'utente del 25/11: ragazzini, cultura pop, «aura»;
@@ -47,4 +48,38 @@ const ORDINE = Object.freeze({ player: 0, opponent: 1, playerPartner: 2, opponen
 export function personaggio3dPer(chiave, list = getPersonaggi3d()){
   if (!list?.length || !(chiave in ORDINE)) return null;
   return list[ORDINE[chiave] % list.length];
+}
+
+// B85.8 · Scelta in fiera (richiesta dell'utente del 25/11: «Scelta in fiera + aura»): nella riga «Personaggi» di «Pronto
+// per la partita» la voce «3D» (natpf_personaggi.js, cast 'persone3d') e il nastro con i ritratti (natpf_lobby.js). Solo
+// dove ci sono i file (programma Windows) e nel server di sviluppo per le prove, e solo se l'edizione la accende
+// (personaggi.persone3d: la fiera sì, il generico no). Chi gioca sceglie il suo; l'avversario e i compagni del doppio
+// sono altri personaggi, sempre diversi tra loro. La scelta si ricorda (natpf-tennis.personaggio3d).
+export const PERSONAGGIO3D_KEY = 'natpf-tennis.personaggio3d';
+export const PERSONAGGIO3D_BASE = 'fulmine';
+export const ID_PERSONAGGI_3D = Object.freeze(Object.keys(PERSONAGGI_3D));
+export const ritratto3d = id => (isPersonaggio3d(id) ? `./media/personaggi/ritratti/${id}.webp` : null);
+export function persone3dDisponibili({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, evento = persone3dAccese() } = {}){
+  return !!evento && (!!desktop || !!dev);
+}
+export function leggiPersonaggio3d({ storage = globalThis.localStorage } = {}){
+  try { const v = storage?.getItem(PERSONAGGIO3D_KEY); return isPersonaggio3d(v) ? v : null; } catch { return null; }
+}
+let scelto = null, lista = null;
+export const getPersonaggio3d = () => scelto || (scelto = leggiPersonaggio3d() || PERSONAGGIO3D_BASE);
+export function setPersonaggio3d(id, { storage = globalThis.localStorage, save = true } = {}){
+  if (!isPersonaggio3d(id)) return getPersonaggio3d();
+  scelto = id;
+  if (save) try { storage?.setItem(PERSONAGGIO3D_KEY, id); } catch {}
+  return id;
+}
+export function resetPersonaggio3d(){ scelto = null; lista = null; }
+// avversario e compagni: gli altri dell'elenco, a passi fissi (5, 3, 8 su 11: sempre quattro diversi)
+const altro = (id, n) => { const L = ID_PERSONAGGI_3D, i = Math.max(0, L.indexOf(id)); return L[(i + n) % L.length]; };
+export const rivale3d = id => altro(id, 5);
+// [chi gioca, avversario, compagno, compagno dell'avversario] (stesso oggetto finché la scelta non cambia: si legge a ogni
+// fotogramma)
+export function listaPersonaggi3d(id = getPersonaggio3d()){
+  if (!lista || lista[0] !== id) lista = Object.freeze([id, altro(id, 5), altro(id, 3), altro(id, 8)]);
+  return lista;
 }

@@ -646,3 +646,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   `test/natpf-b85-personaggi3d.test.mjs`, documenti e foglio `docs/b85/personaggi-3d/genz/colpi-polso.jpg`.
 - Verifiche: gioco 2105/2105, sito 347/347, build ok; fotogrammi guardati.
 - Da tenere d'occhio: ampiezza del dritto un po' ridotta dai limiti del polso.
+
+## B85.8–B85.9 · Scelta del personaggio 3D in fiera e aura (25/11/2026, sera) · [x] (versione nel B85.10)
+- File: `natpf-tennis/src/natpf/natpf_personaggi3d.js`, `natpf_personaggi.js` (cast persone3d), `natpf_lobby.js`
+  (_buildChars3d, _paintChars3d), `natpf_character.js`, `natpf_aura_campo.js` (nuovo), `natpf_edition.js`, edizioni,
+  `index.html`, `natpf-ui.css`, `public/media/personaggi/ritratti/` (11 webp), test b85 (+3) e lob-drop.
+- Verifiche: gioco 2108 (2107 + il test dei personaggi aggiornato, ripassato), sito 347/347, build ok; prova nel browser
+  `docs/b85/personaggi-3d/strumenti/scelta3d.mjs` tutta OK.

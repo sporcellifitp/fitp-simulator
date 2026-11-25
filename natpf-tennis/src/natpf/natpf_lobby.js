@@ -48,6 +48,7 @@ import { readCue, writeCue, cueToast } from './natpf_timing_cue.js';
 import { getCast, setCast, castToast, castLooks } from './natpf_personaggi.js';
 // B83: personaggi di Tennis Simulator (scelta nella pagina «Pronto per la partita», solo nel generico)
 import { personaggiAccesi, PERSONAGGI_GENERICI, getPersonaggio, setPersonaggio as scegliPersonaggio, nomePersonaggio } from './natpf_personaggi_generici.js';
+import { PERSONAGGI_3D, ID_PERSONAGGI_3D, persone3dDisponibili, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, ritratto3d } from './natpf_personaggi3d.js';
 import { natpfPortraitSVG, setPortraitLooks } from './natpf_portrait.js';
 import { campiDaScegliere, salvaCampo, CAMPI, disegnaAnteprima, ANTEPRIMA } from './natpf_campi.js';   // B81: campi di Tennis Simulator
 import { trialOutro } from './natpf_trial.js';
@@ -197,6 +198,9 @@ export class NatpfLobby {
       // B83: personaggio di questa partita (solo Tennis Simulator); le frecce ai lati scorrono le schede
       const pc = e.target.closest('[data-personaggio]'); if (pc){ e.stopPropagation(); this.setPersonaggio(pc.dataset.personaggio); return; }
       const ps = e.target.closest('[data-char-scroll]'); if (ps){ e.stopPropagation(); this._scrollChars(+ps.dataset.charScroll); return; }
+      // B85.8: personaggio 3D di chi gioca (fiera, programma Windows)
+      const p3 = e.target.closest('[data-personaggio3d]'); if (p3){ e.stopPropagation(); this.setPersonaggio3d(p3.dataset.personaggio3d); return; }
+      const s3 = e.target.closest('[data-char3d-scroll]'); if (s3){ e.stopPropagation(); this._scrollChars(+s3.dataset.char3dScroll, 'match-char3d-row'); return; }
       const sc = e.target.closest('[data-natpf-screen]'); if (sc){ e.stopPropagation(); this.ui.screen?.set(sc.dataset.natpfScreen); this.paint(); return; }
       // schermo intero all'avvio (Opzioni → Schermo): «Schermo intero» (al primo tasto) o «Finestra»
       const fp = e.target.closest('[data-natpf-fs]'); if (fp){ e.stopPropagation(); if (this.ui.screen?.fullscreen) this.ui.screen.fullscreen.pref = fp.dataset.natpfFs; this.paint(); return; }
@@ -259,6 +263,7 @@ export class NatpfLobby {
     document.querySelector('#match-length-group [data-games="1"]')?.click();
     this._buildCourts();
     this._buildCharacters();
+    this._buildChars3d();
     this.go(this.step);
     setInterval(() => this.visible && this.paint(), 300);   // stato di telefono e webcam
   }
@@ -584,8 +589,45 @@ export class NatpfLobby {
     this.ui.toast?.(`Personaggio: ${nomePersonaggio(p)}`);
     this.paint();
   }
-  _scrollChars(dir){
-    const box = $('match-char-row')?.querySelector?.('.char-cards');
+  // B85.8 · personaggi 3D (natpf_personaggi3d.js): la voce «Personaggi 3D» nella riga «Personaggi» e il nastro con i
+  // ritratti, solo dove ci sono i file (programma Windows della fiera, server di sviluppo). Altrove non si costruisce nulla.
+  _buildChars3d(){
+    const row = $('match-char3d-row'), box = row?.querySelector?.('.char-cards');
+    this.chars3d = persone3dDisponibili();
+    if (!this.chars3d || !row || !box) return;
+    for (const b of this.el.querySelectorAll('[data-match-cast="persone3d"]') || []) b.classList.remove('hidden');
+    box.innerHTML = ID_PERSONAGGI_3D.map(id => `<button type="button" class="char-card char3d-card" data-personaggio3d="${esc(id)}" role="radio" aria-checked="false" aria-label="${esc(PERSONAGGI_3D[id].nome)}" title="${esc(PERSONAGGI_3D[id].nome)}">`
+      + `<img class="char-img" src="${esc(ritratto3d(id))}" alt="" draggable="false" loading="lazy"><span class="char-name">${esc(PERSONAGGI_3D[id].nome)}</span></button>`).join('');
+    box.addEventListener?.('wheel', e => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = box.scrollWidth - box.clientWidth;
+      if (e.deltaY < 0 ? box.scrollLeft <= 0 : box.scrollLeft >= max - 1) return;
+      box.scrollLeft += e.deltaY; e.preventDefault();
+    }, { passive: false });
+    box.addEventListener?.('focusin', e => { const c = e.target?.closest?.('.char-card'); if (c) inVista(box, c); });
+  }
+  setPersonaggio3d(id){
+    if (!this.chars3d) return;
+    const p = setPersonaggio3d(id);
+    this.engine.natpfBackdropDirty = true;
+    this.ui.toast?.(`Personaggio: ${PERSONAGGI_3D[p]?.nome || p}`);
+    this.paint();
+  }
+  _paintChars3d(){
+    const row = $('match-char3d-row');
+    const on = !!this.chars3d && getCast() === 'persone3d';
+    show(row, on);
+    if (!on) return;
+    const now = getPersonaggio3d(), L = listaPersonaggi3d(now), E = this.engine;
+    let sel = null;
+    for (const b of row.querySelectorAll('[data-personaggio3d]') || []){ const s = b.dataset.personaggio3d === now; if (s) sel = b; b.classList.toggle('selected', s); b.setAttribute('aria-checked', String(s)); }
+    const vs = $('char3d-vs'), versus = !!E.isMultiplayer || this.mode === 'split';
+    const t = `${versus ? 'Player 1' : 'Tu'}: ${PERSONAGGI_3D[L[0]]?.nome} · ${versus ? 'Player 2' : 'Avversario'}: ${PERSONAGGI_3D[L[1]]?.nome}`;
+    if (vs && vs.textContent !== t) vs.textContent = t;
+    if (sel && this._char3dShown !== now && sel.parentElement?.clientWidth){ inVista(sel.parentElement, sel, true); this._char3dShown = now; }
+  }
+  _scrollChars(dir, rowId = 'match-char-row'){
+    const box = $(rowId)?.querySelector?.('.char-cards');
     if (box) box.scrollBy?.({ left: dir*box.clientWidth*0.8, behavior: 'smooth' });
   }
   _paintChars(){
@@ -746,6 +788,7 @@ export class NatpfLobby {
     if (match){ const cast = getCast(); for (const b of this.el.querySelectorAll('[data-match-cast]') || []){ const on = b.dataset.matchCast === cast; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); } }
     if (match) this._paintCourts();
     if (match) this._paintChars();   // B83
+    if (match) this._paintChars3d();   // B85.8
     // aggiornamento del programma Windows: avviso sotto la pagina (solo nel menu principale) e Opzioni
     this.ui.updates?.paint();
     this.ui.paintWebcamSetup?.();

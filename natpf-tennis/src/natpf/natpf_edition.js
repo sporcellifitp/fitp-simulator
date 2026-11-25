@@ -48,6 +48,7 @@ export function impostaEdizione(id){ attuale = id == null ? null : EDIZIONI[ediz
 export const standAcceso = () => edizione().stand === true;
 export const sceltaPersonaggi = () => edizione().personaggi?.scelta === true;
 export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
+export const persone3dAccese = () => edizione().personaggi?.persone3d === true;   // B85.8
 export const graficheArena = () => edizione().arena?.grafiche === true;
 // B82.2 · riga «Rimbalzo realistico» nelle Opzioni: solo dove il pacchetto la accende (il generico); la fiera no
 export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo === true;

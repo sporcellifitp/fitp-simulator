@@ -12,12 +12,16 @@ import { PERSONAGGI_3D, PERSONAGGI3D_PARAM, personaggi3dFromSearch, personaggio3
 import { setMascotMode, adoptMascotModel, resetMascotModels, mascotModelStatus, PERSONA_LOOK, mascotMaterial } from '../src/natpf/natpf_mascot_models.js';
 import { MASCOT_BONES, RIG_PROFILES, ARM_REACH } from '../src/natpf/natpf_mascot_rig.js';
 import { FIERA_ONLY } from '../scripts/pacchetto-cloudflare.mjs';
+import { impostaEdizione } from '../src/natpf/natpf_edition.js';
+import { resolveCast, CAST_LABEL } from '../src/natpf/natpf_personaggi.js';
+import { persone3dDisponibili, listaPersonaggi3d, getPersonaggio3d, setPersonaggio3d, resetPersonaggio3d, ID_PERSONAGGI_3D, ritratto3d, PERSONAGGIO3D_KEY } from '../src/natpf/natpf_personaggi3d.js';
+import { hitterOf, auraForte, auraPeso, AURA } from '../src/natpf/natpf_aura_campo.js';
 import { readGlb, accessor, buildMascotScene } from './mascotte-glb.mjs';
 import { FILE, mem, engineOf, swing, world } from './mascotte-campo.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fileOf = id => path.join(ROOT, 'public', personaggio3dFile(id).replace(/^\.\//, ''));
-test.after(() => { setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast(); });
+test.after(() => { setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast(); resetPersonaggio3d(); impostaEdizione(null); delete globalThis.natpfDesktop; });
 
 test('file dei personaggi: nella cartella solo per Windows, leggeri, 24 ossa, attributi compatti, ginocchia tenute', () => {
   assert.ok(FIERA_ONLY.includes('media/personaggi'), 'fuori dallo zip Cloudflare');
@@ -174,4 +178,57 @@ test('polso: piegatura dentro i limiti di una persona (WRIST) in tutti i fotogra
     }
   }
   assert.ok(worst < 0.02, `polso oltre il limite di ${worst.toFixed(3)} rad`);
+});
+
+test('B85.8 scelta in fiera: «Personaggi 3D» solo nella fiera e solo nel programma Windows; avversario e compagni diversi', () => {
+  impostaEdizione('torino-2026');
+  assert.equal(persone3dDisponibili({ desktop: null, dev: false }), false, 'browser (Cloudflare): no');
+  assert.equal(persone3dDisponibili({ desktop: {}, dev: false }), true, 'programma Windows: sì');
+  assert.equal(persone3dDisponibili({ desktop: {}, dev: false, evento: false }), false, 'edizione che non la accende: no');
+  delete globalThis.natpfDesktop;
+  assert.equal(resolveCast('persone3d'), null, 'senza il programma Windows la voce non vale');
+  globalThis.natpfDesktop = {};
+  assert.equal(resolveCast('persone3d'), 'persone3d');
+  assert.equal(CAST_LABEL.persone3d, 'Personaggi 3D');
+  impostaEdizione('generico');
+  assert.equal(resolveCast('persone3d'), null, 'nel generico no');
+  impostaEdizione('torino-2026');
+  // scelta ricordata; quattro personaggi sempre diversi, per ogni scelta
+  resetPersonaggio3d();
+  const m = mem();
+  assert.equal(setPersonaggio3d('aura', { storage: m }), 'aura');
+  assert.equal(m.getItem(PERSONAGGIO3D_KEY), 'aura');
+  assert.equal(getPersonaggio3d(), 'aura');
+  assert.equal(setPersonaggio3d('nessuno', { storage: m }), 'aura', 'sconosciuto: resta la scelta');
+  for (const id of ID_PERSONAGGI_3D){
+    const L = listaPersonaggi3d(id);
+    assert.equal(L[0], id); assert.equal(new Set(L).size, 4, `${id}: ${L}`);
+    assert.ok(fs.existsSync(path.join(ROOT, 'public', ritratto3d(id).replace(/^\.\//, ''))), `ritratto di ${id}`);
+  }
+  assert.equal(listaPersonaggi3d('aura'), listaPersonaggi3d('aura'), 'stesso oggetto (si legge a ogni fotogramma)');
+});
+
+test('B85.8 in campo con «Personaggi 3D»: chi gioca ha il suo personaggio, l\'avversario un altro', () => {
+  impostaEdizione('torino-2026'); globalThis.natpfDesktop = {};
+  resetMascotModels(); setMascotMode('3d'); resetCast(); setPersonaggi3d(null); resetPersonaggio3d();
+  setPersonaggio3d('gamer', { storage: mem() });
+  assert.equal(setCast('persone3d', { storage: mem() }), 'persone3d');
+  const L = listaPersonaggi3d('gamer');
+  for (const id of L.slice(0, 2)) adoptMascotModel(id, buildMascotScene(fileOf(id)).scene);
+  const E = engineOf(); E.step(1/60);
+  assert.equal(E.player.natpfPersona3d, 'gamer'); assert.equal(E.opponent.natpfPersona3d, L[1]);
+  assert.equal(E.player.natpfMascot3dOn, true); assert.equal(E.player.model.visible, false);
+  setCast('sempre', { storage: mem() }); E.step(1/60);
+  assert.equal(E.player.natpfPersona3d, null, 'Classici: niente personaggi 3D');
+});
+
+test('B85.9 aura: chi ha colpito, colpo forte o super, entrata e uscita morbide', () => {
+  const E = { ball: { pos: { x: 1, z: 2 } },
+    player: { sideSign: 1, root: { visible: true, position: { x: 0.8, z: 11 } } }, playerPartner: { sideSign: 1, root: { visible: true, position: { x: -3, z: 6 } } },
+    opponent: { sideSign: -1, root: { visible: true, position: { x: 0, z: -11 } } }, opponentPartner: { sideSign: -1, root: { visible: false, position: { x: 0, z: -6 } } } };
+  assert.equal(hitterOf(E, -20), 'playerPartner', 'palla verso z < 0: lato del Player 1, il più vicino');
+  assert.equal(hitterOf(E, 20), 'opponent');
+  assert.equal(auraForte(null, AURA.kmh - 1), false); assert.equal(auraForte(null, AURA.kmh), true); assert.equal(auraForte({}, 40), true);
+  assert.equal(auraPeso(-0.1), 0); assert.equal(auraPeso(AURA.durata), 0);
+  assert.ok(auraPeso(0.06) > 0 && auraPeso(0.06) < 1); assert.equal(auraPeso(0.5), 1); assert.ok(auraPeso(AURA.durata - 0.1) < 0.5);
 });
