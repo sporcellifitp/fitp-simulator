@@ -469,6 +469,13 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       `mappa.md`, `critica.md` e l'esito in `docs/b84/LEGGIMI.md`. Medie della giuria: Broadcast 7,3, Notturna 2.0 7,2,
       Arcade pop 7,0, Azzurro 6,7, Terra rossa 6,5, Club 4,7. Pagina di confronto (prima/dopo, 9 pagine) mostrata
       all'utente; consiglio Broadcast. Niente nel codice del gioco.
-- [ ] **B84.2** portare nel codice la proposta che l'utente sceglie (passi in `docs/b84/LEGGIMI.md`): in attesa della
-      scelta.
+- [-] **B84.2** superato: l'utente il 25/11 non è soddisfatto delle sei proposte («hai modificato principalmente la
+      palette, senza intervenire sulla struttura e sull'organizzazione dei contenuti»). Si riparte con il B85.
+- [~] **B85** ripensare davvero la UI/UX (richiesta dell'utente del 25/11): prima un'analisi approfondita di architettura
+      delle informazioni, sezioni, gerarchia visiva, priorità dei contenuti, layout e flussi di navigazione; integrare
+      TasteSkill (tasteskill.dev, repository Leonxlnx/taste-skill, licenza MIT: 2.5.1 per siti, 2.1.5 con il metodo
+      per le schermate delle app) nel processo di progetto e di implementazione. Niente modifiche al gioco prima
+      dell'analisi. Lavoro a più agenti con tutto in `scratchpad/b85/` (TasteSkill in `b85/taste/`, analisi in
+      `b85/analisi/`, diagnosi in `b85/diagnosi.md`). Se si interrompe: si riprende dal runId del lavoro (scritto qui
+      appena parte) o dai file già scritti in `b85/`.
 

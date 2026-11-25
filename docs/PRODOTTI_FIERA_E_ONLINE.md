@@ -81,6 +81,7 @@ Registro delle richieste in §3.
 | 24/11 | Spin visibile sulla palla (B82.1) e rimbalzo più realistico spegnibile (B82.2), scelte dall'analisi | B82.1 ENTRAMBE; B82.2 ONLINE/generico (scelta dell'utente del 24/11: riga solo in Tennis Simulator, spento di base) | B82.1 fatto (2026-11-24.2); B82.2 fatto (2026-11-24.3) |
 | 24/11 | Circa 20 personaggi nuovi inventati (non Lob & Drop), nel codice nello stile di oggi, scelti prima della partita; base pronta per abbigliamento, racchetta e manico personalizzabili in futuro (B83) | ONLINE/generico. La fiera resta com'è: la prossima versione fiera servirà a un altro evento gaming/live e seguirà gli aggiornamenti, ma non tutti | fatto (2026-11-24.3) |
 | 24/11 | Proposte di un design rimodernato, ottimizzato e nuovo dell'interfaccia, anche con colori nuovi (B84) | ONLINE/generico (le proposte valgono per Tennis Simulator; la fiera resta com'è finché l'utente non decide) | proposte fatte (`docs/b84/`), in attesa della scelta dell'utente |
+| 25/11 | Ripensare la UI/UX (architettura delle informazioni, flussi, gerarchia, priorità, layout), non solo i colori; integrare TasteSkill nel processo (B85) | ONLINE/generico (l'analisi copre le parti comuni; la fiera resta com'è finché l'utente non decide) | in corso (analisi) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 
