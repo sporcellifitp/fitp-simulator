@@ -592,3 +592,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: tre agenti indipendenti (due critici e un revisore); i rilievi sul codice ricontrollati dal revisore sui file.
 - Non verificato: nessun gioco, prova o browser aperto in questo passo; tempi stimati; doppio fallo nel motore da
   verificare; tempo di rilascio di un id sul server pubblico di PeerJS.
+
+## B85.2 passo 3 · Giuria delle tre direzioni (25/11/2026, sera) · [x] (solo documenti)
+- File: `docs/b85/giuria/` (LEGGIMI con la tabella dei voti, tre verdetti, immagini della scena vera e della prova dei 4 m,
+  script di misura), `docs/b85/RIPRESA.md` (passo 3 fatto).
+- Verifiche: misure nella scena vera del gioco (SwiftShader) con il prototipo di ogni direzione al posto degli attori;
+  schermate ridotte a un quarto; pagine HTML misurate con Playwright.
+- Non verificato: Android, GPU vera, ledwall, animazioni, persone vere.

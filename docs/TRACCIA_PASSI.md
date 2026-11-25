@@ -496,5 +496,8 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       anche in fiera). Prossimo: risposte dell'utente, poi passo 3 (giuria delle tre direzioni).
 - [x] **Risposte dell'utente alle otto domande del §0.2 di `progetto.md`** (25/11 sera): tutte le consigliate (registrate
       in `progetto.md` §0.2 e PROJECT_MEMORY). In particolare: si costruisce su `natpf-simulator` con le voci nuove spente.
-- [~] **B85.2 passo 3** (giuria delle tre direzioni d1, d2, d3): in corso. Se si ferma: rilanciare i tre giudici del §5
-      passo 3 di `docs/b85/RIPRESA.md` sulle tavole e schermate di `docs/b85/direzioni/d*/`.
+- [x] **B85.2 passo 3** giuria (25/11 sera): tre giudici indipendenti (rottura e pubblico, uso e leggibilità, fattibilità
+      misurata nella scena vera), verdetti in `docs/b85/giuria/`. Voti d1 8 · 6,5 · 7 (media 7,2), d2 7 · 5 · 5 (5,7), d3
+      6 · 7 · 8 (7,0). Consiglio comune: mescolare (personaggi e calore di d1, segni e campo che parla e scheletro tecnico di
+      d3, da d2 il replay solo per i punti importanti e il ledwall come canale). Prossimo: decisione dell'utente su come
+      fare il passo 4 (rifinitura).

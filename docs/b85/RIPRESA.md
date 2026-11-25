@@ -129,7 +129,7 @@ adattare nei percorsi, e le prove `tools/e2e/natpf-*.mjs`). Usa d1 e d2 come mod
 dell'utente con la data in `diagnosi.md` §5.1, ordine dei blocchi). Poi la revisione: il risultato diventa
 `docs/b85/progetto.md` con in fondo «Rilievi della critica» (accolti e no, con il perché).
 
-**Passo 3 · Giuria delle tre direzioni.** Tre giudici con lenti diverse, voto 1-10, forza, debolezze, correzioni:
+**Passo 3 · Giuria delle tre direzioni.** **FATTO** (25/11 sera): `docs/b85/giuria/LEGGIMI.md` (medie d1 7,2 · d2 5,7 · d3 7,0; consiglio: mescolare d1 e d3). Testo originale del passo: Tre giudici con lenti diverse, voto 1-10, forza, debolezze, correzioni:
 (1) rottura e distanza dal gioco di riferimento, tratto per tratto (sii severo sui personaggi: niente testa sferica
 liscia, occhi a puntino, fascia bianca), e quanto piace a famiglie, bambini, ragazzi, eventi di gaming, e quanto tiene di
 Arcade pop e Azzurro; (2) uso e leggibilità (struttura nuova, metodo TasteSkill, 2-4 m, ledwall, 1024×600, telefono,
