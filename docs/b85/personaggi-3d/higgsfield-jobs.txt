@@ -50,3 +50,4 @@ c3fe52fa-1d63-42f0-a741-5211994db0dc  genz 8 · ragazzina 12 anni, treccine e pe
 e0247dbc-1fa4-412b-bcfa-7eff06c741c7  3D genz 6 (aura)
 fc6455ba-b1a5-4a2c-af22-e9ac94ec9a78  3D genz 8 (treccine e perline)
 d68d93c3-ae02-478e-b557-301a37eb2cf6  3D genz 7 (bianco e nero, azzurro)
+# progetto serie 2/3 cancellato il 25/11 (delete_project: deleted true). Saldo dopo: 2326,23 crediti (serie 2 e 3: ~666,5).
