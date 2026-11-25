@@ -133,3 +133,15 @@ all'impatto la mano va dove la mette il motore (la palla tocca la racchetta); **
 del servizio la mano libera segue quella del motore e la racchetta va al trofeo.
 
 ![pose](genz/colpi-pose.jpg)
+
+## B85.7 · Polso con i limiti di una persona (25/11, sera)
+
+Richiesta dell'utente: «per certi versi la rotazione del polso mi sembra ancora innaturale». Causa: la mano prendeva
+l'orientamento della posa senza limiti. Ora (`natpf_mascot_rig.js`, `limitWrist`, `WRIST`): la rotazione intorno
+all'asse dell'avambraccio la fa l'avambraccio (pronazione e supinazione, fino a 100°), il polso si piega al più di 80°
+verso il palmo o il dorso e di 35° di lato; il polso si rifà con l'orientamento che la mano ha davvero (due passate) e,
+per ogni presa, si sceglie il verso (manico e palmo) più naturale per il polso. La racchetta segue il pugno. Test: in
+dritto, rovescio e servizio nessun polso oltre il limite. Effetto da tenere d'occhio: con i limiti il dritto ha
+un'ampiezza un po' più piccola (la racchetta va meno indietro).
+
+![polso](genz/colpi-polso.jpg)

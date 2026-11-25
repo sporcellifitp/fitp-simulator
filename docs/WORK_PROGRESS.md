@@ -639,3 +639,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   poseStrokeArms, solveArmTo, armToPalm; spalle che girano; racchetta che segue il pugno), documenti e foglio
   `docs/b85/personaggi-3d/genz/colpi-pose.jpg`.
 - Verifiche: gioco 2104/2104, sito 347/347, build ok; fotogrammi di dritto, rovescio e servizio guardati.
+
+## B85.7 · Polso con i limiti di una persona (25/11/2026, sera) · [x] (pacchetti non rifatti)
+- Richiesta: «la rotazione del polso mi sembra ancora innaturale».
+- File: `natpf-tennis/src/natpf/natpf_mascot_rig.js` (WRIST, limitWrist, solveFist, bestFist), test nuovo in
+  `test/natpf-b85-personaggi3d.test.mjs`, documenti e foglio `docs/b85/personaggi-3d/genz/colpi-polso.jpg`.
+- Verifiche: gioco 2105/2105, sito 347/347, build ok; fotogrammi guardati.
+- Da tenere d'occhio: ampiezza del dritto un po' ridotta dai limiti del polso.

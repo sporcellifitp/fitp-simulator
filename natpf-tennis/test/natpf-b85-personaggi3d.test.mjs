@@ -152,3 +152,26 @@ test('impugnatura: il manico sta nel pugno in tutti i fotogrammi (dritto, rovesc
   assert.ok(worst < 0.03, `manico a ${worst.toFixed(3)} m dal centro del pugno`);
   assert.ok(twoHands >= 0.5*backFrames, `rovescio a due mani in ${twoHands} fotogrammi su ${backFrames}`);
 });
+
+test('polso: piegatura dentro i limiti di una persona (WRIST) in tutti i fotogrammi dei colpi, mano della racchetta e mano libera', async () => {
+  const { WRIST } = await import('../src/natpf/natpf_mascot_rig.js');
+  const E = campo(['skater', 'perline']);
+  const q = new THREE.Quaternion();
+  let worst = 0;
+  for (let f = 0; f < 200; f++){
+    if (f === 10) swing(E, 'player', 'forehand');
+    if (f === 70) swing(E, 'player', 'backhand');
+    if (f === 130) swing(E, 'player', 'serve');
+    E.step(1/60);
+    const rig = E.player.natpfMascot3d;
+    for (const side of [rig.left, rig.right]){
+      q.copy(side.hand.q).invert().multiply(side.hand.bone.quaternion);
+      if (q.w < 0){ q.x = -q.x; q.y = -q.y; q.z = -q.z; q.w = -q.w; }
+      const n = Math.hypot(q.x, q.y, q.z), ang = 2*Math.atan2(n, q.w);
+      if (n < 1e-9) continue;
+      const lim = 1/Math.sqrt((q.x/n/WRIST.side)**2 + (q.z/n/WRIST.flex)**2 + 1e-12);
+      worst = Math.max(worst, ang - Math.min(Math.PI, lim));
+    }
+  }
+  assert.ok(worst < 0.02, `polso oltre il limite di ${worst.toFixed(3)} rad`);
+});

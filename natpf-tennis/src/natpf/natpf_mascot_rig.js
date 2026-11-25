@@ -131,7 +131,7 @@ export const RIG_PROFILES = Object.freeze({
   mascotte: Object.freeze({ id: 'mascotte', knees: false, armMaxStretch: ARM_MAX_STRETCH, headTurn: 0.6, footGain: 1.8, footLiftGain: 2.4,
     footLiftMax: 0.11, freeHandRest: Object.freeze([0.3, 0.41, 0.1]), height: null, headShape: null }),
   persona: Object.freeze({ id: 'persona', knees: true, armMaxStretch: 1.04, headTurn: 0.9, footGain: 1.1, footLiftGain: 1.2,
-    footLiftMax: 0.22, freeHandRest: Object.freeze([0.24, 0.84, 0.06]), height: 1.86, torsoTwist: 1, twoHands: true, strokes: true,
+    footLiftMax: 0.22, freeHandRest: Object.freeze([0.24, 0.84, 0.06]), height: 1.86, torsoTwist: 1, twoHands: true, strokes: true, wrist: true,
     headShape: Object.freeze({ rx: 0.1, ry: 0.12, rz: 0.12, cx: 0, cy: 0.13, cz: 0.01 }) }),
 });
 
@@ -551,16 +551,8 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   // spalla
   _qSh.multiplyQuaternions(rig.spineQ, side.shoulder.q);
   _S.copy(side.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(side.arm.t).applyQuaternion(_qSh));
-  // mano: dei due versi del palmo quello con il polso più vicino alla spalla
-  let best = Infinity, sg = 1;
-  for (const g of [1, -1]){
-    _sz.copy(_sD).multiplyScalar(side.handleZ); _sx.copy(_sF).multiplyScalar(g); _sy.crossVectors(_sz, _sx);
-    _sQ2.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
-    _sB.copy(side.fist).applyQuaternion(_sQ2); _sB.subVectors(_sH, _sB);
-    const d = _sB.distanceTo(_S);
-    if (d < best){ best = d; sg = g; _sQ.copy(_sQ2); _sW.copy(_sB); }
-  }
-  solveArmTo(rig, side, _S, _sW, _sQ, dt);
+  // mano: la presa più naturale per il polso (verso del palmo)
+  const sg = bestFist(rig, side, _S, _sH, _sD, _sF, dt, true);
   // racchetta nel pugno, orientata come la mano
   rig.group.updateMatrixWorld(true);
   const s = racketScale(actor), Hw = side.hand.bone.matrixWorld;
@@ -586,13 +578,12 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   if (w < 1e-3){ armToPalm(rig, other, true, dt); return true; }
   // mano libera che stringe la racchetta: stessa presa della mano della racchetta (manico e piatto); polso dove serve
   // perché il pugno stia sul bersaglio, braccio fino al polso; l'orientamento si sfuma con quello di riposo (freeW)
-  _sz.copy(_sD).multiplyScalar(other.handleZ); _sx.copy(_sF).multiplyScalar(sg*(other.sx === side.sx ? 1 : -1)); _sy.crossVectors(_sz, _sx);
-  _sQ2.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
-  _sW.copy(other.fist || _sB.fromArray(GRIP_LOCAL)).applyQuaternion(_sQ2); _sW.subVectors(_T, _sW);
   _qSh.multiplyQuaternions(rig.spineQ, other.shoulder.q);
   _S.copy(other.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(other.arm.t).applyQuaternion(_qSh));
-  solveArmTo(rig, other, _S, _sW, _sQ2, dt);
-  if (w < 1){ _qi.copy(_qFore).invert().multiply(_sQ2); other.hand.bone.quaternion.copy(other.hand.q).slerp(_qi, w); }
+  // racchetta: verso e piatto come li ha davvero adesso (segue la mano della racchetta)
+  _sD.set(0, 1, 0).transformDirection(_sM); _sF.set(0, 0, 1).transformDirection(_sM);
+  bestFist(rig, other, _S, _T, _sD, _sF, dt, false);
+  if (w < 1) other.hand.bone.quaternion.slerp(other.hand.q, 1 - w);
   other.palm.copy(_T);
   return true;
 }
@@ -618,7 +609,72 @@ function solveArmTo(rig, side, S, W, Q, dt){
   side.fore.bone.position.copy(side.fore.t).multiplyScalar(stretch);
   side.hand.bone.position.copy(side.hand.t).multiplyScalar(stretch);
   side.hand.bone.quaternion.copy(_qi.copy(_qFore).invert()).multiply(Q);
+  if (rig.profile.wrist) limitWrist(rig, side);
   side.wrist.copy(_T); side.handQ.copy(Q);
+}
+// Pugno (centro: side.fist) sul punto P con la mano orientata come Q: polso, braccio; con il polso limitato la mano non
+// arriva sempre a Q, quindi una seconda passata rifà il polso con l'orientamento che la mano ha davvero
+const _gq = new THREE.Quaternion(), _gw = new THREE.Vector3();
+function solveFist(rig, side, S, P, Q, dt){
+  _gw.copy(side.fist).applyQuaternion(Q); _gw.subVectors(P, _gw);
+  solveArmTo(rig, side, S, _gw, Q, dt);
+  if (!rig.profile.wrist) return;
+  _gq.copy(_qArm).multiply(side.fore.bone.quaternion).multiply(side.hand.bone.quaternion);   // mano nel modello
+  _gw.copy(side.fist).applyQuaternion(_gq); _gw.subVectors(P, _gw);
+  solveArmTo(rig, side, S, _gw, _gq.clone(), 0);
+}
+// Errore del pugno dopo solveFist (metri del modello): dove è finito il centro del pugno rispetto a P
+function fistError(side, P){
+  _gq.copy(_qArm).multiply(side.fore.bone.quaternion).multiply(side.hand.bone.quaternion);
+  return _gw.copy(side.fist).applyQuaternion(_gq).add(side.wrist).distanceTo(P);
+}
+// Presa sul manico (verso D, piatto F) con la scelta più naturale per il polso: tra i versi possibili (manico e palmo)
+// quello con il pugno più vicino a P; con sola = true il verso del manico resta quello di riposo (mano della racchetta:
+// la testa sta dal lato dell'indice)
+const _cQ = new THREE.Quaternion(), _cB = new THREE.Quaternion(), _cP = new THREE.Vector3();
+function bestFist(rig, side, S, P, D, F, dt, sola){
+  let best = Infinity, sg = 1;
+  _cP.copy(P);
+  for (const hz of sola ? [side.handleZ] : [side.handleZ, -side.handleZ]) for (const g of [1, -1]){
+    _sz.copy(D).multiplyScalar(hz); _sx.copy(F).multiplyScalar(g); _sy.crossVectors(_sz, _sx);
+    _cQ.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
+    solveFist(rig, side, S, _cP, _cQ, 0);
+    const e = fistError(side, _cP);
+    if (e < best - 1e-6){ best = e; sg = g*hz*side.handleZ; _cB.copy(_cQ); }
+  }
+  solveFist(rig, side, S, _cP, _cB, dt);
+  return sg;
+}
+// B85.7 · Polso di una persona (richiesta dell'utente del 25/11: «la rotazione del polso mi sembra ancora innaturale»).
+// La mano voluta, rispetto all'avambraccio, si divide in rotazione intorno all'asse delle dita (pronazione e supinazione:
+// la fa l'avambraccio, fino a WRIST.twist) e piegatura del polso, limitata a un'ellisse: verso il palmo e il dorso fino a
+// WRIST.flex, di lato fino a WRIST.side. La racchetta segue la mano, quindi prende l'orientamento che ne risulta.
+export const WRIST = Object.freeze({ twist: 1.75, flex: 1.4, side: 0.6 });     // radianti (100°, 80°, 35°)
+const _wq = new THREE.Quaternion(), _wt = new THREE.Quaternion(), _ws = new THREE.Quaternion(), _wf = new THREE.Quaternion(), _wa = new THREE.Vector3();
+const Y_AXIS = new THREE.Vector3(0, 1, 0);
+function limitWrist(rig, side){
+  const hb = side.hand.bone;
+  _wq.copy(side.hand.q).invert().multiply(hb.quaternion);                         // dal riposo del polso alla mano voluta
+  if (_wq.w < 0){ _wq.x = -_wq.x; _wq.y = -_wq.y; _wq.z = -_wq.z; _wq.w = -_wq.w; }
+  // rotazione intorno all'asse dell'avambraccio (portato nel sistema della mano a riposo) e resto (piegatura): q = twist·swing
+  _wa.copy(side.hand.t).normalize().applyQuaternion(_wf.copy(side.hand.q).invert());
+  const pr = _wq.x*_wa.x + _wq.y*_wa.y + _wq.z*_wa.z, tl = Math.hypot(pr, _wq.w);
+  if (tl < 1e-9) _wt.identity(); else _wt.set(_wa.x*pr/tl, _wa.y*pr/tl, _wa.z*pr/tl, _wq.w/tl);
+  _ws.copy(_wt).invert().multiply(_wq);
+  let tw = 2*Math.atan2(pr, _wq.w); if (tw > Math.PI) tw -= 2*Math.PI; if (tw < -Math.PI) tw += 2*Math.PI;
+  tw = Math.max(-WRIST.twist, Math.min(WRIST.twist, tw));
+  // piegatura: asse nel piano x–z dell'osso; verso il palmo/dorso è intorno a z, di lato intorno a x
+  if (_ws.w < 0){ _ws.x = -_ws.x; _ws.y = -_ws.y; _ws.z = -_ws.z; _ws.w = -_ws.w; }
+  const sn = Math.hypot(_ws.x, _ws.y, _ws.z);
+  if (sn > 1e-9){
+    const ang = 2*Math.atan2(sn, _ws.w), ax = _ws.x/sn, az = _ws.z/sn;
+    const max = 1/Math.sqrt((ax/WRIST.side)**2 + (az/WRIST.flex)**2);
+    if (ang > max) _ws.setFromAxisAngle(_wa.set(_ws.x, _ws.y, _ws.z).normalize(), max);
+  }
+  // la rotazione intorno all'asse la fa l'avambraccio (asse dal gomito al polso: il polso resta dov'è)
+  _wf.setFromAxisAngle(_wa.copy(side.hand.t).normalize(), tw);
+  side.fore.bone.quaternion.multiply(_wf);
+  hb.quaternion.copy(side.hand.q).multiply(_ws);
 }
 // B85 · Mano della racchetta della persona: il manico passa nel pugno. La mano prende l'orientamento della racchetta (manico
 // lungo l'asse z dell'osso, piatto parallelo al palmo, che è sull'asse x), il polso va dove serve perché il punto del

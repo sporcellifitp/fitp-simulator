@@ -514,3 +514,6 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - [x] **B85.5 impugnatura e movimenti** (25/11 sera, richiesta dell'utente): pugno chiuso sul manico, mano orientata come
       la racchetta, busto che gira di più, mano libera sulla racchetta in attesa e rovescio a due mani. Prove: gioco
       2104/2104, sito 347/347, build ok. Foglio `docs/b85/personaggi-3d/genz/colpi-dopo.jpg`.
+- [x] **B85.6–B85.7 pose da tennista e polso** (25/11 sera, richieste dell'utente): la racchetta segue il pugno su pose
+      chiave da tennista (`natpf_persona_colpi.js`), polso limitato come una persona (rotazione all'avambraccio). Prove:
+      gioco 2105/2105, sito 347/347, build ok. Fogli `genz/colpi-pose.jpg`, `genz/colpi-polso.jpg`.
