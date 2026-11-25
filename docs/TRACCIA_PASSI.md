@@ -471,12 +471,11 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       all'utente; consiglio Broadcast. Niente nel codice del gioco.
 - [-] **B84.2** superato: l'utente il 25/11 non è soddisfatto delle sei proposte («hai modificato principalmente la
       palette, senza intervenire sulla struttura e sull'organizzazione dei contenuti»). Si riparte con il B85.
-- [~] **B85** ripensare davvero la UI/UX (richiesta dell'utente del 25/11): prima un'analisi approfondita di architettura
-      delle informazioni, sezioni, gerarchia visiva, priorità dei contenuti, layout e flussi di navigazione; integrare
-      TasteSkill (tasteskill.dev, repository Leonxlnx/taste-skill, licenza MIT: 2.5.1 per siti, 2.1.5 con il metodo
-      per le schermate delle app) nel processo di progetto e di implementazione. Niente modifiche al gioco prima
-      dell'analisi. Lavoro a più agenti con tutto in `scratchpad/b85/` (TasteSkill in `b85/taste/`, analisi in
-      `b85/analisi/`, diagnosi in `b85/diagnosi.md`). Se si interrompe: si riprende il lavoro dal suo runId
-      (`wf_77bfe22d-c4f`, script in `~/.claude/projects/.../workflows/scripts/b85-analisi-ux-wf_77bfe22d-c4f.js`) o dai
-      file già scritti in `b85/`.
+- [x] **B85.1** analisi della UI/UX con TasteSkill (richiesta dell'utente del 25/11): 27 agenti, 0 errori; diagnosi con
+      29 problemi verificati (5 tolti dalla verifica), percorsi misurati nel gioco vero, tre direzioni strutturali
+      (A campo base, B il telefono conduce, C gioca subito); tutto in `docs/b85/` (indice `docs/b85/LEGGIMI.md`). Pagina
+      della diagnosi mostrata all'utente; consiglio A con parti di B e la memoria di C. Nessuna modifica al gioco.
+- [ ] **B85.2** in attesa delle risposte dell'utente (per chi è il generico, regole dello stand a casa, chi comanda dal
+      telefono, scelte prima o dopo il campo: `docs/b85/diagnosi.md` §5.4); poi progetto della struttura scelta come
+      prototipo nel generico, dietro voci nuove del pacchetto dell'edizione, con TasteSkill come cancello.
 

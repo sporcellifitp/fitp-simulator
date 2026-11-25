@@ -562,3 +562,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: 29 agenti, 0 errori; errori nella pagina del gioco 0 per tutte le proposte; `ponte.css` con i valori di oggi: 579 elementi in 8 stati senza differenze oltre 2/255. Medie: Broadcast 7,3, Notturna 2.0 7,2, Arcade pop 7,0, Azzurro 6,7, Terra rossa 6,5, Club 4,7.
 - Non verificato: le correzioni dell'ultimo giro non hanno avuto un secondo revisore; Windows, telefono, ledwall, GPU vera; schermo diviso e sfida in rete con i nuovi stili.
 - Pulizia: tolti 78 worktree di rami già uniti (disco pieno, 234 MB liberi → 8,4 GB); i rami restano.
+
+## 25/11/2026 · B85.1 analisi della UI/UX con TasteSkill (solo analisi, pacchetti invariati)
+- File: `docs/b85/` (LEGGIMI, diagnosi, diagnosi breve, sei analisi, tre analisi aggiuntive, contesti e dati veri, studio di TasteSkill, regole per il gioco, controlli e adattatore `controlla.mjs`, sei immagini di prova). Nessun file del gioco toccato.
+- Intervento: 27 agenti (studio di TasteSkill 2.1.5 e 2.5.1; analisi di flussi, contenuti, gerarchia e layout, partita, telefono, riferimenti; diagnosi; verifica avversaria con due lenti; critico della completezza; tre analisi aggiuntive; diagnosi finale). Pagina della diagnosi mostrata all'utente.
+- Verifiche: 0 agenti in errore; 27 problemi di gravità alta e media verificati (2 confermati, 25 contesi e corretti nella diagnosi finale), 5 problemi tolti; percorsi misurati nel gioco vero (prima volta 9 azioni e 33-40 s; chi torna 11 azioni e 42 s; «Gioca ancora» 2 clic e 24 s).
+- Trovato da correggere in ogni caso: immagini della guida e sfondo del tutorial con i loghi di un circuito professionistico reale anche nel generico (D8).
+- Non verificato: telefono vero, Windows, ledwall, persone vere online (il registro è spento nel generico).
