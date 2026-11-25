@@ -654,10 +654,13 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: gioco 2108 (2107 + il test dei personaggi aggiornato, ripassato), sito 347/347, build ok; prova nel browser
   `docs/b85/personaggi-3d/strumenti/scelta3d.mjs` tutta OK.
 
-## B85.10 · Versione 2026-11-25.1 con i personaggi 3D (25/11/2026, sera) · [~]
+## B85.10 · Versione 2026-11-25.1 con i personaggi 3D (25/11/2026, sera) · [x] pubblicata
 - File: `site/js/tennis/version.js`, `site/tennis/build.json`, `natpf-tennis/lan/LEGGIMI.txt`, `natpf-desktop/novita.txt`.
 - Verifiche: gioco 2108/2108, sito 347/347, desktop 64/64, LAN 15/15, build fiera ok. Zip Cloudflare
   `natpf-simulator-cloudflare-2026-11-25.1.zip` 24.082.625 B, sha256
   `0977bc2978b44362ebbc59d372f6c263deb2ab0a128fcbe9ecb5e5ae02a8da2f`, senza `media/personaggi` (FIERA_ONLY), provato
   estratto: versione giusta, edizione fiera, nessun errore di pagina, voce «Personaggi 3D» assente (solo Windows).
-- Installer: dal workflow `natpf-windows.yml` (push della versione).
+- Installer: workflow `natpf-windows.yml` run 87 riuscito (4 min 23 s); su R2 `windows/latest.json` = 2026-11-25.1,
+  link fisso 134.712.173 B, sha256 `688d10c5c27b68f5a34967a5ffb5ec8de0f9b987f667d0110e9bbe29fa902c98` (scaricato e
+  ricontrollato: 11 GLB e 11 ritratti in `media/personaggi`, nessuna chiave).
+- Non verificato: installazione e partita su un PC Windows vero, GPU vera, telefono vero con i personaggi 3D.

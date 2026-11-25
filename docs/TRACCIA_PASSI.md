@@ -10,7 +10,16 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (22/11/2026, sera)
+## STATO ATTUALE (25/11/2026, sera)
+
+- **Versione 2026-11-25.1** (B85.4–B85.10: personaggi 3D Gen Z in fiera, voce «Personaggi 3D» solo nel programma
+  Windows, pose da tennista, polso, aura): pubblicata e verificata. Installer dal link fisso 134.712.173 B, sha256
+  `688d10c5c27b68f5a34967a5ffb5ec8de0f9b987f667d0110e9bbe29fa902c98` (11 modelli e 11 ritratti dentro, nessuna
+  chiave); zip Cloudflare 24.082.625 B, sha256 `0977bc2978b44362ebbc59d372f6c263deb2ab0a128fcbe9ecb5e5ae02a8da2f`,
+  provato estratto. Prove: gioco 2108/2108, sito 347/347, desktop 64/64, LAN 15/15. Worker del registro: come prima
+  (formato 6, da ricaricare se non fatto). App NATPF Racchetta 1.0.6 invariata.
+
+**Prima (22/11, sera)**
 
 - **Versione 2026-11-22.1** (B77, dettagli nella sezione del 21/11 più sotto): pubblicata e verificata (installer sha256 `ca3f3bef…a1c2`, zip `93ec94ac…c30d`); Worker del registro
   **da ricaricare** dall'utente (formato 6). App NATPF Racchetta 1.0.6 invariata.
@@ -517,3 +526,6 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - [x] **B85.6–B85.7 pose da tennista e polso** (25/11 sera, richieste dell'utente): la racchetta segue il pugno su pose
       chiave da tennista (`natpf_persona_colpi.js`), polso limitato come una persona (rotazione all'avambraccio). Prove:
       gioco 2105/2105, sito 347/347, build ok. Fogli `genz/colpi-pose.jpg`, `genz/colpi-polso.jpg`.
+- [x] **B85.8–B85.10** (25/11 sera, scelta dell'utente «Scelta in fiera + aura»): voce «Personaggi 3D» con il nastro dei
+      ritratti in «Pronto per la partita» (solo programma Windows della fiera), aura nei colpi forti, **versione
+      2026-11-25.1 pubblicata** (numeri in STATO ATTUALE). Prossimo: collaudo allo stand e osservazioni dell'utente.
