@@ -485,5 +485,9 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       qualcosa di dirompente che ripensi le interfacce per l'evento in fiera e per il gioco a casa. In corso il lavoro
       `wf_2518355f-53a` (progetto della struttura in `docs/b85/progetto.md` del ramo `b85-prototipo`; tre direzioni
       grafiche con personaggi nuovi e giuria in `scratchpad/b85/direzioni/`). Poi l'utente sceglie la direzione, poi si
-      costruisce a blocchi. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
+      costruisce a blocchi. Immagini di prova con Higgsfield (scelta dell'utente del 25/11): tutte nel progetto
+      Higgsfield «B85 direzioni grafiche (da cancellare)» (`c1acfe1d-c011-4aff-b3ad-caca97b2cbb0`), scaricate subito; a
+      fine lavoro si cancella il progetto e si dà all'utente l'elenco degli id (`scratchpad/b85/direzioni/*/higgsfield-jobs.txt`,
+      più l'immagine di prova `0e952857…`) da togliere a mano dallo storico, perché lo strumento non cancella le singole
+      generazioni. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
 
