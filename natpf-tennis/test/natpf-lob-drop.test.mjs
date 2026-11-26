@@ -76,7 +76,7 @@ const engineOf = (multi = false) => ({ isMultiplayer: multi, player: mountActor(
 
 test('opzione: di base «Classici», chiave natpf-tennis.personaggi, salvata, valori sconosciuti ignorati', () => {
   assert.equal(CAST_KEY, 'natpf-tennis.personaggi'); assert.equal(CAST_PARAM, 'personaggi');
-  assert.deepEqual([...CASTS], ['sempre', 'lobdrop']);
+  assert.deepEqual([...CASTS], ['sempre', 'lobdrop', 'persone3d']);   // B85.8: «Personaggi 3D» (solo programma Windows della fiera)
   assert.equal(CAST_LABEL.sempre, 'Classici'); assert.equal(CAST_LABEL.lobdrop, 'Lob & Drop');
   const storage = mem();
   assert.equal(readSavedCast({ storage }), 'sempre'); assert.equal(readCast({ storage, search: '' }), 'sempre');

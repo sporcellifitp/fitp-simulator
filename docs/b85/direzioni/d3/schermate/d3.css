@@ -1,0 +1,76 @@
+/* B85 · direzione d3 «Pittogrammi» · sistema grafico delle schermate di prova (non è codice del gioco).
+   Idea: un sistema di segnali sportivi. Cartelli opachi, pittogrammi al posto delle parole, numeri giganti,
+   un colore per un compito, angoli tagliati a 45°. Regole: misure in cqh/cqw dentro @container natpf (niente vw/vh/@media),
+   niente vetro sfocato, caratteri locali (Barlow e Barlow Condensed, OFL, già nel gioco: 0 KB in più), QR su fondo bianco. */
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; font-display: block; }
+@font-face { font-family: 'Barlow'; src: url(../fonts/barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; font-display: block; }
+@font-face { font-family: 'Segnale'; src: url(../fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); font-weight: 600; font-display: block; }
+
+:root {
+  --inchiostro: #14161B;  /* cartelli scuri, testo su carta (17:1 sulla carta) */
+  --carta: #F4F1EA;       /* cartelli chiari */
+  --nota: #4F5563;        /* solo le note (7,1:1 sulla carta) */
+  --azione: #1457E6;      /* UN tasto pieno per vista: l'azione */
+  --festa: #E3FF33;       /* punto vinto, vittoria, record (solo su inchiostro) */
+  --errore: #E5342B;      /* fuori, rete, problema vero */
+  --ok: #13A35A;          /* telefono pronto */
+  /* i quattro segni di chi gioca: colore + forma, mai il colore da solo */
+  --p-tri: #FF6A13; --p-cer: #7A4DFF; --p-rom: #E8338B; --p-qua: #13A35A;
+  --taglio: 2.2cqh;       /* l'angolo tagliato a 45° dei cartelli */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; background: #000; overflow: hidden; }
+body { font-family: 'Barlow', sans-serif; font-weight: 500; color: var(--inchiostro); }
+.natpf { position: fixed; inset: 0; container-type: size; container-name: natpf; overflow: hidden; background: #22252c; }
+.num { font-family: 'Segnale', sans-serif; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -.01em; line-height: .9; }
+svg.ico { display: block; flex: none; }
+
+@container natpf (min-width: 0px) {
+  .scena { position: absolute; inset: 0; background: center/cover no-repeat; }
+  /* cartello: pannello opaco, un angolo tagliato */
+  .cartello { position: absolute; background: var(--carta); clip-path: polygon(0 0, calc(100% - var(--taglio)) 0, 100% var(--taglio), 100% 100%, 0 100%); }
+  .cartello.scuro { background: var(--inchiostro); color: var(--carta); }
+  /* tipografia: quattro misure, mai sotto 2,6 cqh */
+  .t-gigante { font-family: 'Segnale'; font-weight: 600; font-size: 11cqh; line-height: .9; text-transform: uppercase; }
+  .t-titolo { font-family: 'Segnale'; font-weight: 600; font-size: 6cqh; line-height: .95; text-transform: uppercase; }
+  .t-forte { font-weight: 700; font-size: 3.6cqh; line-height: 1.1; }
+  .t-testo { font-weight: 500; font-size: 3cqh; line-height: 1.2; }
+  .t-nota { font-weight: 500; font-size: 2.6cqh; line-height: 1.25; color: var(--nota); }
+  .scuro .t-nota { color: #B9BDC7; }
+  /* segno del giocatore: forma bianca su quadrato del suo colore */
+  .segno { display: inline-grid; place-items: center; width: 1.15em; height: 1.15em; vertical-align: -.18em; }
+  .segno svg { width: 72%; height: 72%; }
+  .s-tri { background: var(--p-tri); } .s-cer { background: var(--p-cer); } .s-rom { background: var(--p-rom); } .s-qua { background: var(--p-qua); }
+  /* pittogramma in un quadrato (come i segnali sportivi) */
+  .picto { width: 9cqh; height: 9cqh; display: grid; place-items: center; background: var(--inchiostro); color: var(--carta); flex: none; }
+  .picto svg { width: 72%; height: 72%; }
+  .picto.azione { background: var(--azione); } .picto.ok { background: var(--ok); } .picto.errore { background: var(--errore); } .picto.festa { background: var(--festa); color: var(--inchiostro); }
+  /* passi numerati (1, 2): numero gigante e stato */
+  .passo { display: grid; grid-template-columns: 7cqh 1fr; gap: 1.6cqh; align-items: start; }
+  .passo > .num { font-size: 9cqh; }
+  .passo.fatto > .num { color: var(--ok); }
+  /* tasti: rettangoli secchi, angolo tagliato; il pieno è uno solo */
+  .tasto { display: flex; align-items: center; justify-content: center; gap: 1.4cqh; min-height: 8cqh; padding: 0 3cqh; font-weight: 700; font-size: 3.4cqh;
+    border: .45cqh solid var(--inchiostro); background: var(--carta); color: var(--inchiostro); clip-path: polygon(0 0, calc(100% - 1.6cqh) 0, 100% 1.6cqh, 100% 100%, 0 100%); }
+  .tasto.pieno { background: var(--azione); border-color: var(--azione); color: #fff; }
+  .tasto .ico { width: 3.8cqh; height: 3.8cqh; }
+  .tasto.fuoco { outline: .6cqh solid var(--festa); outline-offset: .5cqh; }
+  /* scelte fatte: tessere con il pittogramma; «scelto» = bordo inchiostro pieno + spunta, «fuoco» = contorno giallo */
+  .tessere { display: flex; gap: 1.2cqh; }
+  .tessera { min-width: 10cqh; height: 10cqh; border: .35cqh solid #C9C4B8; display: grid; place-items: center; align-content: center; gap: .4cqh; font-weight: 700; font-size: 2.6cqh; background: #fff; position: relative; padding: 0 1cqh; }
+  .tessera.scelta { border: .6cqh solid var(--inchiostro); }
+  .tessera.scelta::after { content: ''; position: absolute; right: -.6cqh; top: -.6cqh; width: 3cqh; height: 3cqh; background: var(--inchiostro) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7' fill='none' stroke='%23F4F1EA' stroke-width='3.4' stroke-linecap='square'/%3E%3C/svg%3E") center/80% no-repeat; }
+  .tessera .segno { font-size: 4.6cqh; }
+  .barre { display: flex; gap: .5cqh; align-items: end; height: 4.4cqh; } .barre i { width: 1.4cqh; background: #C9C4B8; } .barre i:nth-child(1){ height: 40%; } .barre i:nth-child(2){ height: 70%; } .barre i:nth-child(3){ height: 100%; } .barre i.on { background: var(--inchiostro); }
+  /* QR: sempre su bianco, con margine */
+  .qr { background: #fff; padding: 1.4cqh; display: inline-block; } .qr canvas { display: block; width: 22cqh; height: 22cqh; image-rendering: pixelated; }
+  /* stato del telefono: uno solo, con il rimedio */
+  .stato { display: flex; align-items: center; gap: 1.2cqh; font-weight: 700; font-size: 3cqh; }
+  .stato i { width: 2.4cqh; height: 2.4cqh; background: var(--nota); flex: none; }
+  .stato.ok i { background: var(--ok); } .stato.attesa i { background: var(--festa); outline: .35cqh solid var(--inchiostro); }
+  /* tabellone (solo dove la scena non ne ha uno) */
+  .marchio { position: absolute; display: flex; align-items: center; gap: 1.2cqh; font-family: 'Segnale'; font-weight: 600; font-size: 3cqh; letter-spacing: .06em; text-transform: uppercase; }
+  .marchio .ico { width: 4.4cqh; height: 4.4cqh; }
+  .riga { display: flex; align-items: center; gap: 1.4cqh; }
+  .colonna { display: flex; flex-direction: column; gap: 1.6cqh; }
+}

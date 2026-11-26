@@ -1,0 +1,85 @@
+{
+ "oggi": {
+  "chiamate": 160,
+  "triangoli": 219956,
+  "meshVisibili": 148,
+  "castShadowVisibili": 90,
+  "programmi": 24,
+  "texture": 15
+ },
+ "attori": {
+  "player": {
+   "mesh": 58,
+   "triangoli": 19992
+  },
+  "opponent": {
+   "mesh": 56,
+   "triangoli": 18704
+  },
+  "look": [
+   "leo",
+   "omar"
+  ]
+ },
+ "senzaAttori": {
+  "chiamate": 42,
+  "triangoli": 181180,
+  "meshVisibili": 34,
+  "castShadowVisibili": 5,
+  "programmi": 24,
+  "texture": 15
+ },
+ "senzaAttoriNePubblico": {
+  "chiamate": 40,
+  "triangoli": 81760,
+  "meshVisibili": 32,
+  "castShadowVisibili": 5,
+  "programmi": 24,
+  "texture": 15
+ },
+ "pubblico": [
+  {
+   "nome": "NatpfPubblico",
+   "istanze": 645,
+   "triPerIstanza": 152
+  },
+  {
+   "nome": "NatpfPubblicoOggetti",
+   "istanze": 46,
+   "triPerIstanza": 30
+  }
+ ],
+ "d1": {
+  "chiamate": 141,
+  "triangoli": 227052,
+  "meshVisibili": 133,
+  "castShadowVisibili": 57,
+  "programmi": 28,
+  "texture": 15
+ },
+ "d2": {
+  "chiamate": 204,
+  "triangoli": 252008,
+  "meshVisibili": 194,
+  "castShadowVisibili": 96,
+  "programmi": 31,
+  "texture": 16
+ },
+ "d3": {
+  "chiamate": 166,
+  "triangoli": 202150,
+  "meshVisibili": 156,
+  "castShadowVisibili": 91,
+  "programmi": 37,
+  "texture": 17
+ },
+ "ritorno": {
+  "chiamate": 160,
+  "triangoli": 219956,
+  "meshVisibili": 148,
+  "castShadowVisibili": 90,
+  "programmi": 37,
+  "texture": 17
+ },
+ "errori": []
+}

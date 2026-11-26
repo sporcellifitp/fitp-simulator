@@ -1870,3 +1870,34 @@ Richiesta dell'utente del 20/11 (FIERA): «Vai avanti su 4, 6 (falli), tecnico»
   schermata, da dove, con che cosa in mano; una domanda per schermata; il compito più frequente a un gesto), prove «copri
   il marchio» e «volto», critica in tre giri, controlli nel browser come cancello prima di ogni unione
   (`docs/b85/taste/`). Non si installa la skill intera nel repository.
+
+## B85 · Decisioni dell'utente sulla nuova struttura (25/11/2026, sera; `docs/b85/progetto.md` §0.2)
+
+Tutte le risposte consigliate: costruzione su `natpf-simulator` con le voci nuove dell'esperienza spente anche nel generico
+(anteprima `?esperienza=casa`); campo base al posto del menu con il marchio più piccolo nel generico (fiera invariata);
+fine partita a casa con «Rivincita» unico pulsante pieno, «Gioca un altro», record personali e una frase di consiglio,
+niente MVP né classifica; pausa e impostazioni del B64 com'è e la mano dov'è; livello a casa per velocità (Lenta · Media ·
+Veloce, di base Media; per età all'evento e in fiera); webcam come oggi; in singolo il messaggio del punto vicino al
+proprio personaggio, nel doppio e nello stesso schermo fuori dal campo; battuta sorteggiata al primo game, poi alternata;
+in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini della guida).
+
+## B85.3 · Personaggi 3D veri (25/11/2026; `docs/b85/personaggi-3d/`)
+- Il convertitore immagine→3D di Higgsfield (`meshy_v7_image_to_3d` con `enable_rigging`) dà lo **stesso scheletro di 24
+  ossa** delle mascotte (nomi di `MASCOT_BONES`): un personaggio nuovo entra nel rig del gioco (`natpf_mascot_rig.js`)
+  senza animazioni nuove. Il modello esce in metri (alto 1,7–1,8), le mascotte sono alte 1: per una persona servono
+  scala in campo ~1,06, `ARM_MAX_STRETCH` ~1 (niente braccio che si allunga), riposo della mano libera all'altezza della
+  coscia, forma della testa piccola, ginocchia che si piegano (lo strumento delle mascotte fa gamba e piede rigidi).
+- Costo misurato: stesse chiamate di disegno delle mascotte; 20.000 triangoli ≈ 0,8 MB a personaggio.
+- B85.4: profilo «persona» del rig (`RIG_PROFILES.persona`): ginocchia a due ossa (`legKnee`), altezza in campo 1,86 m per
+  tutti, braccio max 1,04, mano libera a riposo [0,24; 0,84; 0,06] per una persona di 1,8 (si scala con il modello).
+  Personaggi 3D solo con `?personaggi3d=` e solo nel programma Windows (`FIERA_ONLY`). Pubblico dei personaggi: Gen Z e
+  ragazzini (decisione dell'utente del 25/11), niente anziani, niente realistici seri. Con due personaggi 3D la scena fa
+  ~180 chiamate di disegno contro le 314 dei tennisti di oggi.
+
+## B85.13 · Menu «Campo base» acceso di base (26/11/2026; `docs/b85/menu-nuovo/LEGGIMI.md`)
+- Il menu principale è il Campo base (`natpf_campo_base.js`, stile B scelto dall'utente), sopra la lobby di oggi che resta
+  sotto: le scelte sono quelle della lobby (niente doppioni), le altre pagine sono quelle di prima. `?menu=vecchio` lo spegne.
+- Nelle prove automatiche (`navigator.webdriver`) senza parametro resta il menu di prima; il Campo base si prova con
+  `?menu=nuovo`. Una prova nuova che passa dal menu deve scegliere quale dei due.
+- Tastiera e telecomando: `natpf_lobby._tiles` restituisce i pulsanti del Campo base quando è in vista; «Gioca» del
+  telecomando chiama `engine.natpfCampoBase.gioca()`.

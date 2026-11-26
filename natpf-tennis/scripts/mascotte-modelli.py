@@ -19,6 +19,11 @@
 #   · SOLO per Drop: nella texture il marchio sul petto era scritto «Nittto», con tre t. Qui si corregge in «Nitto»
 #     (vedi correggi_nitto). Con --fogli si salva il foglio con il prima e il dopo (nitto-prima-dopo.webp).
 # Niente Draco né meshopt: chiederebbero un decodificatore nel gioco.
+#
+# B85 · Personaggi (persone, non pupazzi): con --persona NOME il --sorgente è il GLB di un solo personaggio uscito dal
+# generatore (stesso scheletro di 24 ossa); si scrive personaggio-NOME.glb con le stesse regole, ma i pesi delle gambe
+# restano quelli del generatore (coscia e gamba piegano al ginocchio, natpf_mascot_rig.js con il profilo «persona»).
+# Per scendere a ~8.000 triangoli prima della conversione si usa uno strumento esterno (docs/b85/personaggi-3d/LEGGIMI.md).
 import argparse, io, json, os, struct, sys
 import numpy as np
 from PIL import Image
@@ -211,6 +216,32 @@ def ritocca_gambe(pos, ossa, pesi, nomi, dove):
     return ordine.astype(np.uint8), w
 
 
+# B85 · Pugno dei personaggi (persone): lo scheletro del generatore non ha le dita e le mani escono aperte (posa A). Qui le
+# dita si chiudono intorno a un asse alla base delle dita, verso il palmo (piegatura ad arco, come un nastro arrotolato):
+# il manico della racchetta passa al centro della piegatura, che si scrive nell'osso della mano (extras.natpfPugno, nel
+# sistema dell'osso, metri) per natpf_mascot_rig.js. Palmo: il verso del corpo (posa A: palmi verso le cosce).
+def chiudi_pugno(pos, nor, ossa, pesi, nomi, mondo, skin, lato):
+    k = nomi.index(lato + 'Hand'); M = mondo[skin['joints'][k]]; O = M[:3, 3]
+    w = ((ossa == k)*pesi).sum(axis=1); mano = w > 0.5
+    if mano.sum() < 20: return pos, nor, [0.0, 0.08, 0.0]
+    f = pos[mano].mean(axis=0) - O; f /= np.linalg.norm(f)                       # verso delle dita
+    n = np.array([-np.sign(O[0]) or 1.0, 0.0, 0.0]); n -= f*n.dot(f); n /= np.linalg.norm(n)   # palmo: verso il corpo
+    a = np.cross(f, n)
+    d = pos - O; sf, sn, sa = d @ f, d @ n, d @ a
+    L = np.percentile(sf[mano], 99); kn = 0.45*L; R = (L - kn)/2.7
+    sel = mano & (sf > kn)
+    phi = np.minimum((sf - kn)/R, 2.7)
+    nuovo_f = kn + (R - sn)*np.sin(phi); nuovo_n = R - (R - sn)*np.cos(phi)
+    pos = pos.copy(); nor = nor.copy()
+    pos[sel] = O + np.outer(nuovo_f[sel], f) + np.outer(nuovo_n[sel], n) + np.outer(sa[sel], a)
+    # normali: girate dello stesso angolo intorno all'asse a
+    nf, nn = nor @ f, nor @ n; c, si = np.cos(phi), np.sin(phi)
+    nor[sel] = np.outer((nf*c - nn*si)[sel], f) + np.outer((nf*si + nn*c)[sel], n) + np.outer((nor @ a)[sel], a)
+    centro = O + f*kn + n*R*0.9                                                    # dove passa il manico
+    loc = np.linalg.inv(M) @ np.append(centro, 1.0)
+    return pos, nor, arrotonda(loc[:3], 4)
+
+
 def matrice(nodo):
     if 'matrix' in nodo: return np.array(nodo['matrix'], np.float64).reshape(4, 4).T
     t = nodo.get('translation', [0, 0, 0]); x, y, z, w = nodo.get('rotation', [0, 0, 0, 1]); s = nodo.get('scale', [1, 1, 1])
@@ -223,7 +254,7 @@ def arrotonda(v, cifre=6):
     return [0.0 if abs(x) < 10**-cifre else round(float(x), cifre) for x in v]
 
 
-def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None):
+def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None, persona=False):
     j, dati = leggi_glb(sorgente)
     prim = j['meshes'][0]['primitives'][0]; A = prim['attributes']
     pos = accessore(j, dati, A['POSITION']).astype(np.float64); nor = accessore(j, dati, A['NORMAL']).astype(np.float64)
@@ -267,7 +298,17 @@ def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None):
         for c in n.get('children', []): visita(c, mondo[i])
     visita(radice, np.eye(4))
     dove = {n: mondo[skin['joints'][k]][:3, 3] for k, n in enumerate(nomi_ossa)}
-    ossa, pesi = ritocca_gambe(pos, ossa, pesi, nomi_ossa, dove)
+    # B85: i personaggi (persone) tengono i pesi del generatore: coscia e gamba piegano al ginocchio
+    if not persona: ossa, pesi = ritocca_gambe(pos, ossa, pesi, nomi_ossa, dove)
+    pugni = {}
+    if persona:
+        for lato in ('Left', 'Right'):
+            pos, nor, pugni[lato + 'Hand'] = chiudi_pugno(pos, nor, ossa, pesi, nomi_ossa, mondo, skin, lato)
+        # (posizioni e normali cambiate: di nuovo a 16 e a 8 bit)
+        lo, hi = pos.min(axis=0), pos.max(axis=0); centro = (lo + hi)/2; mezzo = np.maximum((hi - lo)/2, 1e-9)
+        qp = np.round((pos - centro)/mezzo*32767).astype(np.int16)
+        nor = nor/np.maximum(1e-12, np.linalg.norm(nor, axis=1))[:, None]
+        qn = np.round(nor*127).astype(np.int8)
     # forma della testa nel sistema dell'osso Head (per natpf_mascot_rig.js: la racchetta non la deve attraversare)
     kt = nomi_ossa.index('Head'); della_testa = ((ossa == kt)*pesi).sum(axis=1) > 0.9
     loc = (np.linalg.inv(mondo[skin['joints'][kt]]) @ np.concatenate([pos[della_testa], np.ones((della_testa.sum(), 1))], axis=1).T).T[:, :3]
@@ -310,6 +351,7 @@ def alleggerisci(nome, sorgente, lato, formato, qualita, fogli=None):
     nodi = []
     for i in ordine_nodi:
         n = j['nodes'][i]; o = {'name': n.get('name', f'nodo{i}')}
+        if o['name'] in pugni: o['extras'] = {'natpfPugno': pugni[o['name']]}
         if i == radice: pass
         elif 'mesh' in n: o['mesh'] = 0; o['skin'] = 0
         else:
@@ -371,8 +413,15 @@ def main():
     ap.add_argument('--qualita', type=int, default=80)
     ap.add_argument('--fogli', help='cartella dove salvare il foglio con il prima e il dopo del marchio di Drop')
     ap.add_argument('--solo', choices=NOMI)
+    ap.add_argument('--persona', metavar='NOME', help='B85: --sorgente è il GLB di un personaggio (una persona); scrive personaggio-NOME.glb con le ginocchia')
     a = ap.parse_args()
     os.makedirs(a.uscita, exist_ok=True)
+    if a.persona:
+        glb, info = alleggerisci(a.persona, a.sorgente, a.lato, a.formato, a.qualita, persona=True)
+        dove = os.path.join(a.uscita, f'personaggio-{a.persona}.glb')
+        open(dove, 'wb').write(glb)
+        print(json.dumps(info), '→', os.path.normpath(dove))
+        return
     for nome in NOMI:
         if a.solo and a.solo != nome: continue
         glb, info = alleggerisci(nome, os.path.join(a.sorgente, f'{nome}.glb'), a.lato, a.formato, a.qualita, a.fogli)

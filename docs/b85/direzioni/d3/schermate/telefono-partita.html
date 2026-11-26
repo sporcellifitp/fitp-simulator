@@ -1,0 +1,26 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Telefono · in partita</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .pg { position: absolute; inset: 0; background: var(--inchiostro); color: var(--carta); padding: 3cqh; display: flex; flex-direction: column; gap: 2.2cqh; }
+  .su { display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 2.2cqh; }
+  .su .num { font-size: 4cqh; }
+  .colpo { flex: none; height: 38cqh; background: var(--azione); display: grid; place-items: center; }
+  .colpo svg { width: 30cqh; height: 30cqh; color: #fff; }
+  .nome { font-family: 'Segnale'; font-weight: 600; font-size: 7cqh; text-transform: uppercase; line-height: .9; }
+  .esito { display: flex; gap: 1.4cqh; align-items: center; font-weight: 700; font-size: 2.8cqh; }
+  .esito i { width: 2.6cqh; height: 2.6cqh; background: var(--festa); }
+  .t-nota { font-size: 1.9cqh; color: #B9BDC7; }
+  .giu { margin-top: auto; } .giu .tasto { min-height: 8cqh; font-size: 2.6cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="pg">
+  <div class="su"><span>Contro Leo <span class="segno s-cer" data-s="cer"></span></span><span class="num">30-15</span></div>
+  <div class="colpo"><svg><use href="#tennista"/></svg></div>
+  <p class="nome">Dritto · top spin</p>
+  <p class="esito"><i></i>In tempo · 71 km/h</p>
+  <p class="t-nota">Lo schermo resta acceso; un tocco per errore non ferma la partita.</p>
+  <div class="giu"><span class="tasto"><svg class="ico"><use href="#pausa"/></svg>Pausa (tieni premuto)</span></div>
+</div></div>
+<script src="pagina.js"></script>
+</body></html>

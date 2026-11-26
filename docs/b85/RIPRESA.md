@@ -63,7 +63,7 @@ riferimento». In chat con l'utente vale lo stesso, per prudenza.
 | Brief della direzione grafica (tratti da evitare, cosa tenere di Arcade pop e Azzurro, tre angoli) | `docs/b85/direzioni/brief.md`, immagini in `brief-img/` | **fatto** |
 | Direzione 1 «Figurine» (carta stampata, album, figurine e adesivi) | `docs/b85/direzioni/d1/`: `tavola.jpg` (riassunto), `tavola-tecnica.jpg`, schermate HTML in `ui/`, prototipo three.js in `proto/`, immagini in `img/` | **fatta** (non giudicata) |
 | Direzione 2 «In onda · telecronaca a fumetti» (diretta TV disegnata, replay in vignette) | `docs/b85/direzioni/d2/`: `tavola.jpg`, schermate HTML in `schermate/` e `tavole/`, prototipo in `proto/`, immagini in `img/` | **fatta** (non giudicata) |
-| Direzione 3 «Pittogrammi» (segnali sportivi nel campo, personaggi geometrici) | `docs/b85/direzioni/d3/`: immagini dei personaggi, prototipo three.js (`proto/pittogramma.js`), sfondi del gioco | **a metà**: mancano le schermate dell'interfaccia e la tavola |
+| Direzione 3 «Pittogrammi» (segnali sportivi nel campo, personaggi geometrici) | `docs/b85/direzioni/d3/`: `tavola.jpg`, schermate HTML in `schermate/` (si aprono dal repository), prototipo three.js in `proto/`, immagini in `img/`, `foto.mjs`, `LEGGIMI.md` | **fatta** (non giudicata; completata il 25/11 sera, passo 1) |
 | Proposte di colore B84 (superate) | `docs/b84/` | materiale; Arcade pop e Azzurro piacciono all'utente |
 
 Le pagine HTML delle schermate e dei prototipi puntano a sfondi e caratteri che stavano nello scratchpad della sessione
@@ -121,7 +121,7 @@ in una cartella di lavoro fuori dal repository (leggi lo script per i percorsi d
 `docs/b85/diagnosi-breve.md`, `docs/b85/progetto-bozza.md` §0, `docs/b85/direzioni/brief.md` e guarda
 `docs/b85/direzioni/d1/tavola.jpg` e `d2/tavola.jpg`.
 
-**Passo 1 · Finire la direzione 3 «Pittogrammi».** Il brief §6.C dice cosa è; le immagini e il prototipo sono in
+**Passo 1 · Finire la direzione 3 «Pittogrammi».** **FATTO** (25/11 sera, `d3/LEGGIMI.md`). Testo originale del passo: Il brief §6.C dice cosa è; le immagini e il prototipo sono in
 `docs/b85/direzioni/d3/`. Mancano, come per d1 e d2: le schermate della nuova struttura in HTML/CSS sopra schermate vere
 della scena (campo base prima volta e chi torna con «Continua come …», prova in campo, partita con il perché del punto e
 l'HUD, fine partita casa, pagina dell'operatore all'evento, ledwall 1920×1080, telefono 390×844; più 1024×600), fotografate
@@ -130,13 +130,13 @@ con Playwright, e la tavola riassuntiva `tavola.jpg` (1920 di larghezza). Gli sf
 per il generico) e portandolo negli stati con `window.__natpfTennis` (esempio completo di come si fa: `docs/b84/vetrina.mjs`, da
 adattare nei percorsi, e le prove `tools/e2e/natpf-*.mjs`). Usa d1 e d2 come modello di cosa consegnare.
 
-**Passo 2 · Rivedere il progetto.** Due critiche indipendenti di `progetto-bozza.md`: (a) esperienza e TasteSkill
+**Passo 2 · Rivedere il progetto.** **FATTO** (25/11 sera): critiche in `docs/b85/critica/`, progetto rivisto in `docs/b85/progetto.md` (82 rilievi: 77 accolti, 5 in parte; blocchi da 8 a 18; otto domande all'utente nel §0.2). Testo originale del passo: Due critiche indipendenti di `progetto-bozza.md`: (a) esperienza e TasteSkill
 (tabella problema D1-D29 → soluzione → resta aperto; ogni schermata passa il metodo; numeri obiettivo credibili);
 (b) fattibilità e vincoli (codice citato, gesti, webcam, LAN, sfida in rete, app Android, protocollo `tp`, decisioni
 dell'utente con la data in `diagnosi.md` §5.1, ordine dei blocchi). Poi la revisione: il risultato diventa
 `docs/b85/progetto.md` con in fondo «Rilievi della critica» (accolti e no, con il perché).
 
-**Passo 3 · Giuria delle tre direzioni.** Tre giudici con lenti diverse, voto 1-10, forza, debolezze, correzioni:
+**Passo 3 · Giuria delle tre direzioni.** **FATTO** (25/11 sera): `docs/b85/giuria/LEGGIMI.md` (medie d1 7,2 · d2 5,7 · d3 7,0; consiglio: mescolare d1 e d3). Testo originale del passo: Tre giudici con lenti diverse, voto 1-10, forza, debolezze, correzioni:
 (1) rottura e distanza dal gioco di riferimento, tratto per tratto (sii severo sui personaggi: niente testa sferica
 liscia, occhi a puntino, fascia bianca), e quanto piace a famiglie, bambini, ragazzi, eventi di gaming, e quanto tiene di
 Arcade pop e Azzurro; (2) uso e leggibilità (struttura nuova, metodo TasteSkill, 2-4 m, ledwall, 1024×600, telefono,
@@ -145,6 +145,10 @@ natpf_personaggi_modello.js`, `natpf_personaggi_generici.js`, `natpf_character.j
 ledwall; peso; regole del progetto).
 
 **Passo 4 · Rifinitura** di ogni direzione con le note fondate della giuria (schermate e tavole rifatte).
+
+> **25/11 sera, dopo la giuria:** l'utente ha bocciato tutte e tre le direzioni («Perché non hai lavorato con modelli
+> 3D?»). Scelto lo stile «Cartoon 3D curato» con facce non troppo cartoon e personaggi tosti. Fatta la prova dei
+> personaggi 3D veri: **`docs/b85/personaggi-3d/LEGGIMI.md`**. Il passo 4 riparte da lì, dalla scelta dell'utente.
 
 **Passo 5 · Pagina di confronto per l'utente** (tavole, schermate prima/dopo nel gioco vero, personaggi, voti, pro e
 contro, un consiglio) e **domanda a scelta** su quale direzione costruire (si può anche mescolare: per esempio la

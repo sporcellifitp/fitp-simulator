@@ -83,6 +83,10 @@ Registro delle richieste in §3.
 | 24/11 | Proposte di un design rimodernato, ottimizzato e nuovo dell'interfaccia, anche con colori nuovi (B84) | ONLINE/generico (le proposte valgono per Tennis Simulator; la fiera resta com'è finché l'utente non decide) | proposte fatte (`docs/b84/`), in attesa della scelta dell'utente |
 | 25/11 | Ripensare la UI/UX (architettura delle informazioni, flussi, gerarchia, priorità, layout), non solo i colori; integrare TasteSkill nel processo (B85) | ONLINE/generico (l'analisi copre le parti comuni; la fiera resta com'è finché l'utente non decide) | analisi fatta (`docs/b85/`), in attesa delle risposte dell'utente |
 | 25/11 | Nuovo look dirompente e cartoon, personaggi che non assomiglino in nessun modo al gioco di riferimento; piacciono Arcade pop e Azzurro; ripensare le interfacce per l'evento in fiera e per il gioco a casa (B85) | ENTRAMBI (ogni pacchetto decide la variante evento o casa) | in corso (tre direzioni da scegliere) |
+| 25/11 | Personaggi con modelli 3D veri, stile «Cartoon 3D curato», facce non troppo cartoon, personaggi tosti e accattivanti, vari (B85.3) | ENTRAMBI (di base FIERA) | prova fatta (`docs/b85/personaggi-3d/`), in attesa della scelta |
+| 25/11 | Personaggi cartoon per un pubblico Gen Z e più piccolo: ragazzini, cultura pop, «aura battle»; niente anziani; i tennisti realistici sono troppo seri (B85.4) | ENTRAMBI (di base FIERA) | 11 personaggi nel gioco dietro `?personaggi3d=` (B85.4), in attesa della scelta |
+| 25/11 | Scelta del personaggio 3D in fiera (con il mouse) ed effetti «aura» nei colpi forti (B85.8–B85.9) | FIERA | fatto, versione 2026-11-25.1 pubblicata |
+| 25/11 | Redesign del menu del gioco (B85.11): prototipo del «Campo base» nel gioco, due stili | ENTRAMBI | stile scelto: **B · Sticker pop** (26/11); completato e acceso di base (B85.13, `?menu=vecchio` per il menu di prima) |
 | 25/11 | Progetto futuro: carte legate ai personaggi, da sbustare per ottenere racchette o oggetti nel gioco | da decidere quando si inizia | in roadmap (`PIANO_LAVORI` §5, CARTE) |
 
 ## 4. Domande per l'utente (prima di separare il codice)

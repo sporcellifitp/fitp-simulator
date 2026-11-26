@@ -2520,6 +2520,9 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
   transition: transform var(--t-fast) var(--ease), border-color var(--t-fast), background var(--t-fast), box-shadow var(--t-fast);
 }
 #title-modal .char-card .char-svg { display: block; width: 100%; height: auto; aspect-ratio: 1; }
+/* B85.8: personaggi 3D della fiera (ritratti dai disegni) e chi gioca contro chi */
+#title-modal .char-card .char-img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--r-m) - 7px); background: rgba(255, 255, 255, 0.06); }
+#title-modal .match-char3d-row .char3d-vs { margin: 0; font: 800 italic clamp(12px, min(1.1cqw, 2cqh), 16px)/1.1 var(--font-display); text-transform: uppercase; letter-spacing: 0.02em; color: var(--text-2); }
 #title-modal .char-card .char-name { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 800 italic clamp(11px, min(1cqw, 1.9cqh), 15px)/1.05 var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; }
 #title-modal .char-card:hover { transform: translateY(-2px); border-color: var(--line-strong); background: rgba(24, 42, 95, 0.9); }
 #title-modal .char-card:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ball); }

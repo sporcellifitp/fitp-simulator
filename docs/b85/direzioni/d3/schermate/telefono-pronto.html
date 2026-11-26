@@ -1,0 +1,35 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Telefono · pronto (casa)</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .pg { position: absolute; inset: 0; background: var(--carta); padding: 3cqh 3cqh 2.6cqh; display: flex; flex-direction: column; gap: 2cqh; }
+  .su { display: flex; align-items: center; gap: 1.4cqh; font-weight: 700; font-size: 2cqh; }
+  .su .ico { width: 3.4cqh; height: 3.4cqh; }
+  .su .stato { margin-left: auto; font-size: 1.8cqh; } .su .stato i { width: 1.4cqh; height: 1.4cqh; }
+  .chi { display: flex; align-items: center; gap: 2cqh; } .chi .segno { font-size: 9cqh; }
+  .chi p { font-family: 'Segnale'; font-weight: 600; font-size: 4.6cqh; text-transform: uppercase; line-height: .95; }
+  .pronto { flex: none; height: 26cqh; background: var(--azione); color: #fff; display: grid; place-items: center; align-content: center; gap: 1cqh; clip-path: polygon(0 0, calc(100% - 3cqh) 0, 100% 3cqh, 100% 100%, 0 100%); }
+  .pronto b { font-family: 'Segnale'; font-weight: 600; font-size: 7cqh; text-transform: uppercase; line-height: 1; }
+  .pronto span { font-size: 2cqh; font-weight: 700; }
+  .scelte { display: flex; flex-direction: column; gap: .8cqh; }
+  .scelte div { display: grid; grid-template-columns: 5.4cqh 1fr 2.6cqh; gap: 1.4cqh; align-items: center; background: #fff; padding: 1cqh 1.2cqh; font-weight: 700; font-size: 2.1cqh; }
+  .scelte .picto { width: 5.4cqh; height: 5.4cqh; }
+  .scelte .ico { width: 2.6cqh; height: 2.6cqh; }
+  .t-nota { font-size: 1.8cqh; }
+  .giu { margin-top: auto; display: flex; gap: 1cqh; } .giu .tasto { flex: 1; min-height: 6.4cqh; font-size: 2.1cqh; padding: 0 1cqh; } .giu .ico { width: 2.8cqh; height: 2.8cqh; }
+}
+</style></head><body>
+<div class="natpf"><div class="pg">
+  <div class="su"><svg class="ico"><use href="#logo"/></svg>Tennis Simulator<span class="stato ok"><i></i>Collegato al televisore</span></div>
+  <div class="chi"><span class="segno s-tri" data-s="tri"></span><p>Ciao<br>Sofia</p></div>
+  <div class="pronto"><b>Sono pronto</b><span>la partita parte sul televisore</span></div>
+  <p class="t-nota">Le scelte di ieri, già segnate:</p>
+  <div class="scelte">
+    <div><span class="picto"><svg><use href="#persona"/></svg></span>Contro Leo · medio<svg class="ico"><use href="#freccia"/></svg></div>
+    <div><span class="picto"><svg><use href="#campo"/></svg></span>Un set · turchese<svg class="ico"><use href="#freccia"/></svg></div>
+    <div><span class="picto"><svg><use href="#tennista"/></svg></span>Destra · racchetta pronta<svg class="ico"><use href="#freccia"/></svg></div>
+  </div>
+  <div class="giu"><span class="tasto"><svg class="ico"><use href="#persona"/></svg>Chi gioca</span><span class="tasto"><svg class="ico"><use href="#piu"/></svg>Due giocatori</span></div>
+</div></div>
+<script src="pagina.js"></script>
+</body></html>

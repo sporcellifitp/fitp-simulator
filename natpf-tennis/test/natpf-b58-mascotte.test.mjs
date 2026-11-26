@@ -274,7 +274,7 @@ test('B58: hud_ui mette le mascotte nelle card, i ritratti 3D le lasciano stare,
   const rules = css.slice(css.indexOf('/* B58'), css.indexOf('canvas.card-portrait { display: none; }') + 40);
   assert.match(rules, /\.card-mascot \{[^}]*position: absolute/); assert.match(rules, /\.end-card\[data-mascot="1"\] \.card-svg/);
   assert.doesNotMatch(rules, /\b\d+(\.\d+)?v[wh]\b|@media/);
-  assert.deepEqual([...FIERA_ONLY], ['media/mascotte']);
+  assert.deepEqual([...FIERA_ONLY], ['media/mascotte', 'media/personaggi']);
 });
 
 test('B58 (17/11): interruttore per spegnerle a mano (prove dei ritratti 3D, stand): natpf-tennis.mascotteGif = \'0\'', async () => {

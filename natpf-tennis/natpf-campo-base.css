@@ -1,0 +1,111 @@
+/* B85.11 · PROTOTIPO del «Campo base» (menu nuovo, natpf_campo_base.js; solo con ?menu=nuovo). Zone del progetto
+   docs/b85/progetto.md §3.1: alto (marchio e comandi), RACCHETTA a sinistra (38 %), SCENA a destra (62 %) con i personaggi
+   3D veri nell'arena dietro, basso («Altro» e l'azione). Misure in cqh/cqw (il corpo è il contenitore natpf), niente vetro
+   sfocato sopra la scena. Due stili: .cb-a «Arena neon» e .cb-b «Sticker pop». */
+#title-modal.cb-nascosto { display: none !important; }
+.cb {
+  position: fixed; inset: 0; z-index: 70; pointer-events: none; box-sizing: border-box;
+  display: grid; grid-template-columns: 38fr 62fr; grid-template-rows: 8cqh minmax(0, 1fr) 11cqh;
+  grid-template-areas: "alto alto" "racc scena" "basso basso"; gap: 1.8cqh 2cqw; padding: 2.2cqh 2.4cqw;
+  font-family: "Barlow Condensed", var(--font-display, sans-serif); color: #fff;
+}
+.cb * { box-sizing: border-box; }
+.cb > * { pointer-events: auto; min-width: 0; min-height: 0; }
+.cb button { font: inherit; cursor: pointer; color: inherit; }
+.cb-alto { grid-area: alto; display: flex; align-items: center; justify-content: space-between; }
+.cb-marchio { display: flex; align-items: baseline; gap: 1cqh; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.cb-marchio b { font-size: 5cqh; letter-spacing: 0.02em; } .cb-marchio span { font-size: 3cqh; letter-spacing: 0.08em; }
+.cb-strumenti { display: flex; gap: 1cqh; } .cb-strumenti button { height: 5.4cqh; min-width: 5.4cqh; padding: 0 1.8cqh; font-size: 2.4cqh; font-weight: 700; }
+.cb-racchetta { grid-area: racc; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6cqh; padding: 3cqh 2.4cqh; text-align: center; }
+.cb-titolo { margin: 0; font-size: 4.4cqh; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
+.cb-qr { background: #fff; padding: 1.4cqh; border-radius: 1cqh; } .cb-qr canvas { display: block; width: 30cqh; height: 30cqh; image-rendering: pixelated; }
+.cb-testo { margin: 0; font: 600 2.8cqh/1.2 "Barlow Condensed", sans-serif; } .cb-link { margin: 0; font-size: 2.6cqh; font-weight: 700; letter-spacing: 0.04em; opacity: 0.8; }
+.cb-secondario { height: 6cqh; padding: 0 3cqh; font-size: 2.8cqh; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.cb-visitatore { display: grid; gap: 0.6cqh; } .cb-visitatore b { font-size: 3cqh; opacity: 0.75; text-transform: uppercase; } .cb-visitatore span { font-size: 7cqh; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.cb-telefoni { list-style: none; margin: 0; padding: 0; display: grid; gap: 1cqh; width: 100%; }
+.cb-telefoni li { display: flex; align-items: center; gap: 1.2cqh; padding: 1.2cqh 1.6cqh; font-size: 2.8cqh; font-weight: 700; }
+.cb-telefoni li i { width: 1.8cqh; height: 1.8cqh; border-radius: 50%; background: #3CE27A; flex: none; } .cb-telefoni small { margin-left: auto; font-size: 2.2cqh; opacity: 0.75; }
+.cb-nota { margin: 0; font-size: 2.6cqh; font-weight: 600; opacity: 0.85; }
+.cb-scena { grid-area: scena; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 1.4cqh; }
+.cb-vs { display: flex; align-items: center; justify-content: center; gap: 2.4cqw; }
+.cb-nome { display: grid; justify-items: center; line-height: 1; } .cb-nome small { font-size: 2.2cqh; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; }
+.cb-nome b { font-size: 6cqh; font-weight: 800; font-style: italic; text-transform: uppercase; }
+.cb-x { font-size: 7.5cqh; font-weight: 800; font-style: italic; }
+.cb-nastro { display: flex; gap: 1cqh; overflow-x: auto; scrollbar-width: none; padding: 0.8cqh 0.4cqh; justify-content: safe center; }
+.cb-nastro::-webkit-scrollbar { display: none; }
+.cb-scheda { flex: none; width: 9.6cqh; display: grid; justify-items: center; gap: 0.4cqh; padding: 0.6cqh; }
+.cb-scheda img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.cb-scheda span { font-size: 1.9cqh; font-weight: 800; font-style: italic; text-transform: uppercase; white-space: nowrap; }
+.cb-scelte { display: grid; grid-template-columns: auto 1fr; gap: 1cqh 1.6cqh; align-items: center; padding: 1.6cqh 2cqh; }
+.cb-riga { display: contents; } .cb-etichetta { font-size: 2.4cqh; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
+.cb-seg { display: flex; gap: 0.8cqh; } .cb-seg button { flex: 1; height: 5.2cqh; font-size: 2.6cqh; font-weight: 700; }
+.cb-altre { grid-column: 1 / -1; justify-self: end; height: 4.4cqh; padding: 0 2cqh; font-size: 2.4cqh; font-weight: 800; font-style: italic; text-transform: uppercase; background: none; border: 0; }
+.cb-basso { grid-area: basso; display: flex; align-items: center; justify-content: space-between; gap: 2cqw; padding: 0 2cqh; }
+.cb-altro { display: flex; align-items: center; gap: 1cqh; } .cb-altro span { font-size: 2.4cqh; font-weight: 800; text-transform: uppercase; letter-spacing: 0.12em; margin-right: 0.6cqh; }
+.cb-altro button { height: 5.4cqh; padding: 0 2.2cqh; font-size: 2.6cqh; font-weight: 700; }
+.cb-azione { display: flex; align-items: center; gap: 2.4cqh; } .cb-istruzione { margin: 0; font-size: 3cqh; font-weight: 600; } .cb-istruzione b { font-weight: 800; }
+.cb-gioca { height: 8cqh; padding: 0 5cqh; font-size: 4.4cqh; font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: 0.02em; }
+
+/* ── A · Arena neon: scuro, contorni che brillano, verde palla per l'azione e la scelta ── */
+.cb-a { --n1: #2EE6FF; --n2: #FF3DA5; --n3: #C6FF3D; --fondo: rgba(7, 11, 34, 0.9); }
+.cb-a .cb-racchetta, .cb-a .cb-scelte, .cb-a .cb-basso { background: var(--fondo); border: 0.25cqh solid rgba(46, 230, 255, 0.55); border-radius: 1.8cqh; box-shadow: 0 0 2.2cqh rgba(46, 230, 255, 0.28), inset 0 0 1.6cqh rgba(46, 230, 255, 0.12); }
+.cb-a .cb-marchio b { color: var(--n3); text-shadow: 0 0 1.4cqh rgba(198, 255, 61, 0.7); } .cb-a .cb-marchio span { color: var(--n1); }
+.cb-a .cb-strumenti button, .cb-a .cb-secondario, .cb-a .cb-altro button, .cb-a .cb-seg button { background: rgba(255, 255, 255, 0.06); border: 0.2cqh solid rgba(255, 255, 255, 0.22); border-radius: 1.2cqh; }
+.cb-a .cb-titolo { color: var(--n1); text-shadow: 0 0 1.2cqh rgba(46, 230, 255, 0.8); }
+.cb-a .cb-seg button.scelta { background: var(--n3); color: #071022; border-color: var(--n3); box-shadow: 0 0 1.6cqh rgba(198, 255, 61, 0.6); }
+.cb-a .cb-io b { color: var(--n3); text-shadow: 0 0 1.8cqh rgba(198, 255, 61, 0.75), 0 0.3cqh 0 #071022; } .cb-a .cb-lui b { color: var(--n2); text-shadow: 0 0 1.8cqh rgba(255, 61, 165, 0.75), 0 0.3cqh 0 #071022; }
+.cb-a .cb-x { color: #fff; text-shadow: -0.5cqh 0 0 var(--n2), 0.5cqh 0 0 var(--n1), 0 0 2.4cqh rgba(255, 255, 255, 0.6); }
+.cb-a .cb-nome small { color: rgba(255, 255, 255, 0.85); }
+.cb-a .cb-scheda { background: rgba(7, 11, 34, 0.88); border: 0.22cqh solid rgba(46, 230, 255, 0.4); border-radius: 1.4cqh; }
+.cb-a .cb-scheda img { border-radius: 1cqh; }
+.cb-a .cb-scheda.scelta { border-color: var(--n3); box-shadow: 0 0 2cqh rgba(198, 255, 61, 0.7); transform: translateY(-0.6cqh); } .cb-a .cb-scheda.scelta span { color: var(--n3); }
+.cb-a .cb-altre { color: var(--n1); }
+.cb-a .cb-gioca { background: var(--n3); color: #071022; border: 0; border-radius: 4cqh; box-shadow: 0 0 2.6cqh rgba(198, 255, 61, 0.75); }
+.cb-a .cb-istruzione b { color: var(--n3); }
+
+/* ── B · Sticker pop: carta chiara, bordo nero e ombra piena, scritte inclinate, colori a blocchi ── */
+.cb-b { --nero: #121212; --giallo: #FFD23F; --rosa: #FF5DA2; --blu: #3D7BFF; --verde: #3CE27A; --carta: #FFF6E0; color: var(--nero); }
+.cb-b .cb-racchetta, .cb-b .cb-scelte, .cb-b .cb-basso { background: var(--carta); border: 0.45cqh solid var(--nero); border-radius: 1.4cqh; box-shadow: 0.8cqh 0.8cqh 0 var(--nero); }
+.cb-b .cb-marchio { color: #fff; } .cb-b .cb-marchio b { background: var(--nero); color: var(--giallo); padding: 0 1.4cqh; transform: rotate(-3deg); display: inline-block; border-radius: 0.6cqh; }
+.cb-b .cb-marchio span { background: var(--giallo); color: var(--nero); padding: 0.2cqh 1cqh; border: 0.3cqh solid var(--nero); transform: rotate(2deg); display: inline-block; }
+.cb-b .cb-strumenti button, .cb-b .cb-secondario, .cb-b .cb-altro button, .cb-b .cb-seg button { background: #fff; color: var(--nero); border: 0.3cqh solid var(--nero); border-radius: 1cqh; box-shadow: 0.4cqh 0.4cqh 0 var(--nero); }
+.cb-b .cb-titolo { background: var(--giallo); padding: 0.4cqh 1.6cqh; border: 0.35cqh solid var(--nero); transform: rotate(-2deg); box-shadow: 0.5cqh 0.5cqh 0 var(--nero); }
+.cb-b .cb-seg button.scelta { background: var(--rosa); color: #fff; transform: rotate(-1.5deg); }
+.cb-b .cb-nome b { color: #fff; -webkit-text-stroke: 0.25cqh var(--nero); paint-order: stroke fill; text-shadow: 0.6cqh 0.6cqh 0 var(--nero); }
+.cb-b .cb-io b { color: var(--giallo); } .cb-b .cb-lui b { color: var(--rosa); }
+.cb-b .cb-nome small { background: var(--nero); color: #fff; padding: 0.2cqh 1cqh; border-radius: 0.4cqh; margin-bottom: 0.6cqh; }
+.cb-b .cb-x { width: 12cqh; height: 12cqh; display: grid; place-items: center; color: var(--nero); font-size: 6cqh; background: var(--giallo);
+  clip-path: polygon(50% 0, 61% 30%, 95% 20%, 72% 47%, 100% 62%, 66% 68%, 74% 100%, 50% 78%, 26% 100%, 34% 68%, 0 62%, 28% 47%, 5% 20%, 39% 30%); }
+.cb-b .cb-scheda { background: #fff; border: 0.35cqh solid var(--nero); border-radius: 1cqh; box-shadow: 0.5cqh 0.5cqh 0 var(--nero); }
+.cb-b .cb-scheda:nth-child(odd) { transform: rotate(-2deg); } .cb-b .cb-scheda:nth-child(even) { transform: rotate(2deg); }
+.cb-b .cb-scheda.scelta { background: var(--giallo); transform: rotate(0deg) translateY(-0.8cqh) scale(1.06); }
+.cb-b .cb-scheda img { border-radius: 0.6cqh; }
+.cb-b .cb-etichetta { color: var(--nero); }
+.cb-b .cb-altre { color: var(--blu); }
+.cb-b .cb-gioca { background: var(--blu); color: #fff; border: 0.45cqh solid var(--nero); border-radius: 1.6cqh; box-shadow: 0.8cqh 0.8cqh 0 var(--nero); transform: rotate(-1.5deg); }
+.cb-b .cb-telefoni li { background: #fff; border: 0.3cqh solid var(--nero); border-radius: 1cqh; }
+.cb-b .cb-visitatore span { color: var(--rosa); -webkit-text-stroke: 0.2cqh var(--nero); paint-order: stroke fill; }
+
+/* B85.12 · pagina collegata: nascosta fuori dal menu principale, righe spente, QR vero (SVG), attesa del telefono */
+.cb.cb-via { display: none; }
+.cb .cb-nascosto { display: none !important; }
+.cb .cb-riga.cb-spenta > * { opacity: 0.35; pointer-events: none; }
+.cb .cb-qr svg { display: block; width: 30cqh; height: 30cqh; }
+.cb .cb-qr .natpf-qr-ok { width: 30cqh; height: 30cqh; display: grid; place-items: center; font-size: 14cqh; color: #13A35A; }
+.cb .cb-qr .natpf-qr-wait { width: 30cqh; height: 30cqh; display: grid; place-items: center; font-size: 8cqh; color: #999; }
+.cb .cb-link { text-decoration: underline; color: inherit; }
+.cb .cb-telefoni li.ko i { background: #E5342B; }
+.cb .cb-gioca.cb-attesa { opacity: 0.55; }
+.cb-b .cb-istruzione { max-width: 46cqw; text-align: right; font-weight: 700; }
+/* B85.13 · racchetta per modalità: «In due qui» con due QR piccoli, «A distanza» con QR dell'invito e codice */
+.cb .cb-racc { display: contents; }
+.cb .cb-due { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqh; width: 100%; }
+.cb .cb-uno { display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; text-align: center; }
+.cb .cb-uno b { font-size: 2.4cqh; }
+.cb .cb-uno span { font-size: 1.8cqh; line-height: 1.2; min-height: 2.2cqh; }
+.cb .cb-qr.cb-qr-piccolo svg, .cb .cb-qr.cb-qr-piccolo .natpf-qr-ok, .cb .cb-qr.cb-qr-piccolo .natpf-qr-wait, .cb .cb-qr.cb-qr-piccolo .natpf-qr-stand { width: 19cqh; height: 19cqh; }
+.cb .cb-qr.cb-qr-piccolo .natpf-qr-ok { font-size: 9cqh; }
+.cb .cb-qr .natpf-qr-stand { display: grid; place-items: center; text-align: center; font-size: 1.6cqh; color: #333; }
+.cb .cb-qr[data-cb-qr-invito]:empty { display: none; }
+.cb .cb-codice { margin: 0; font-size: 2.4cqh; }
+.cb .cb-codice b { font-size: 3.6cqh; letter-spacing: 0.3cqh; }

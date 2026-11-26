@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><title>banco</title>
+<style>html,body{margin:0;background:#888;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+</head><body>
+<script type="module">
+// Banco di misura comune: stessi 4 personaggi (bambina, ragazzo, adulta, adulto), stessa camera, stesse luci,
+// ombre PCFSoft e resa ACES come il gioco, 1280x720. ?d=d1|d2|d3 &ombre=0 &n=4 &contorno=0
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import * as D1 from '/dir/d1/proto/figurina.js';
+import * as D2 from '/dir/d2/proto/personaggio-d2.js';
+import * as D3 from '/dir/d3/proto/pittogramma.js';
+const q = new URLSearchParams(location.search), d = q.get('d') || 'd1', W = innerWidth, H = innerHeight;
+const ombre = q.get('ombre') !== '0', n = +(q.get('n') || 4), senzaContorno = q.get('contorno') === '0';
+const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); r.setSize(W, H); r.setPixelRatio(1);
+r.shadowMap.enabled = ombre; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+r.outputColorSpace = THREE.SRGBColorSpace;
+document.body.appendChild(r.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x9aa4ad);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xbfb8a8, 1.4));
+const sole = new THREE.DirectionalLight(0xffffff, 2.2); sole.position.set(3, 6, 5); sole.castShadow = true; sole.shadow.mapSize.set(1024, 1024);
+Object.assign(sole.shadow.camera, { left: -4, right: 4, top: 3, bottom: -1 }); scene.add(sole);
+const terra = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshLambertMaterial({ color: 0x067d8e })); terra.rotation.x = -Math.PI/2; terra.receiveShadow = true; scene.add(terra);
+const tipi = ['bambina', 'ragazzo', 'adulta', 'adulto'].slice(0, n);
+let K = null; const figure = [];
+const CAST1 = {
+  bambina: { pelle: D1.PELLI.chiara, capelli: 0xe8641e, taglio: 'codini', maglia: D1.PALETTE.magenta, fascia: D1.PALETTE.lime, pantaloncini: D1.PALETTE.viola, scarpe: D1.PALETTE.ciano, suola: D1.PALETTE.bianco, occhi: 0x2f9a4a, lentiggini: true, racchetta: D1.PALETTE.magenta },
+  ragazzo: { pelle: D1.PELLI.media, capelli: 0x4a2470, taglio: 'ciuffo', maglia: D1.PALETTE.ciano, fascia: D1.PALETTE.lime, pantaloncini: D1.PALETTE.viola, scarpe: D1.PALETTE.lime, suola: D1.PALETTE.viola, occhi: 0x7a4a22, racchetta: D1.PALETTE.ciano },
+  adulta: { pelle: D1.PELLI.ambra, capelli: 0x2b1640, taglio: 'caschetto', maglia: D1.PALETTE.mandarino, fascia: D1.PALETTE.magenta, pantaloncini: D1.PALETTE.viola, scarpe: D1.PALETTE.magenta, suola: D1.PALETTE.bianco, occhi: 0x5b2a86, racchetta: D1.PALETTE.lime, numero: 7 },
+  adulto: { pelle: D1.PELLI.chiara, capelli: 0x4a4048, taglio: 'spazzola', barba: true, maglia: D1.PALETTE.viola, fascia: D1.PALETTE.ciano, pantaloncini: D1.PALETTE.ciano, scarpe: D1.PALETTE.mandarino, suola: D1.PALETTE.bianco, occhi: 0x2a7bb0, racchetta: D1.PALETTE.mandarino },
+};
+tipi.forEach((t, i) => {
+  let f;
+  if (d === 'd1') f = D1.creaFigurina(THREE, { ...CAST1[t], px: 2.6, altezza: H, contorno: !senzaContorno });
+  else if (d === 'd2'){ K = K || D2.creaKit(THREE, { px: 2.2, larghezza: W, altezza: H }); f = D2.creaPersonaggio(K, t); }
+  else { K = K || D3.creaKit(THREE, { px: 2.2, larghezza: W, altezza: H }); f = D3.creaPersonaggio(K, t, 'pronto', { RoundedBox: RoundedBoxGeometry }); }
+  if (d === 'd1' && t === 'bambina') f.scale.setScalar(.78);
+  f.position.x = (i - (n - 1)/2)*0.95; scene.add(f); figure.push(f);
+});
+if (senzaContorno) scene.traverse(o => { if (o.isMesh && (/bordo|inchiostro|Contorno/.test(o.name))) o.visible = false; });
+const cam = new THREE.PerspectiveCamera(22, W/H, .1, 100); cam.position.set(0, 1.05, 7.4); cam.lookAt(0, .78, 0);
+r.render(scene, cam);
+const info = { chiamate: r.info.render.calls, triangoli: r.info.render.triangles };
+// senza ombre nel conteggio: rifaccio con shadowMap.autoUpdate false
+r.shadowMap.autoUpdate = false; r.render(scene, cam); info.chiamateSoloScena = r.info.render.calls; info.triangoliSoloScena = r.info.render.triangles; r.shadowMap.autoUpdate = true;
+// conteggi per figura
+const per = figure.map(f => { let mesh = 0, contorni = 0, tri = 0, ombra = 0, linee = 0; const mats = new Set(), geos = new Set();
+  f.traverse(o => { if (o.isLineSegments){ linee++; return; } if (!o.isMesh) return; mesh++; if (/bordo|inchiostro|Contorno/.test(o.name)) contorni++; if (o.castShadow) ombra++; mats.add(o.material.uuid); geos.add(o.geometry.uuid);
+    const g = o.geometry; tri += (g.index ? g.index.count : g.attributes.position.count)/3; });
+  return { mesh, contorni, pieni: mesh - contorni, castShadow: ombra, linee, triangoli: Math.round(tri), materiali: mats.size, geometrie: geos.size }; });
+info.perFigura = per; info.programmi = r.info.programs.length; info.texture = r.info.memory.textures; info.geometrieGPU = r.info.memory.geometries;
+// tempo (SwiftShader, solo confronto): mediana di 15 fotogrammi
+const ts = []; for (let k = 0; k < 15; k++){ const t0 = performance.now(); r.render(scene, cam); r.getContext().finish(); ts.push(performance.now() - t0); }
+ts.sort((a, b) => a - b); info.msMediana = +ts[7].toFixed(1);
+window.__stat = info; window.__pronto = true;
+</script></body></html>

@@ -1,0 +1,115 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>B85 · d3 Pittogrammi · tavola</title>
+<style>
+@font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-500-normal.woff2) format('woff2'); font-weight: 500; }
+@font-face { font-family: 'Barlow'; src: url(fonts/barlow-latin-700-normal.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Segnale'; src: url(fonts/barlow-condensed-latin-600-normal.woff2) format('woff2'); font-weight: 600; }
+:root { --ink: #14161B; --carta: #F4F1EA; --nota: #4F5563; --azione: #1457E6; --festa: #E3FF33; --errore: #E5342B; --ok: #13A35A;
+  --tri: #FF6A13; --cer: #7A4DFF; --rom: #E8338B; --qua: #13A35A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: 1920px; background: #E8E4DA; font-family: 'Barlow', sans-serif; font-weight: 500; color: var(--ink); font-size: 22px; line-height: 1.3; }
+h1, h2 { font-family: 'Segnale'; font-weight: 600; text-transform: uppercase; line-height: .95; }
+.testa { background: var(--ink); color: var(--carta); padding: 40px 56px 34px; display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: end; }
+.testa h1 { font-size: 96px; } .testa p { font-size: 26px; max-width: 1100px; } .testa .piccolo { font-size: 18px; color: #B9BDC7; margin-bottom: 10px; }
+.segni { display: flex; gap: 10px; } .segni i { width: 74px; height: 74px; display: grid; place-items: center; } .segni svg { width: 70%; height: 70%; }
+section { padding: 40px 56px 10px; }
+h2 { font-size: 54px; margin-bottom: 18px; display: flex; gap: 18px; align-items: baseline; } h2 small { font-family: 'Barlow'; font-size: 20px; text-transform: none; color: var(--nota); font-weight: 500; }
+.griglia { display: grid; gap: 22px; }
+.carta { background: var(--carta); padding: 18px; clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 22px, 100% 100%, 0 100%); }
+.carta img { display: block; width: 100%; } .carta p { margin-top: 10px; font-size: 19px; }
+.carta b.tag { background: var(--ink); color: var(--carta); padding: 1px 8px; font-size: 15px; letter-spacing: .05em; margin-right: 6px; }
+.manifesto ol { list-style: none; display: grid; gap: 12px; counter-reset: n; }
+.manifesto li { position: relative; padding-left: 56px; counter-increment: n; }
+.manifesto li::before { content: counter(n); position: absolute; left: 0; top: -2px; font-family: 'Segnale'; font-size: 40px; line-height: .9; }
+.colori { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.colori div { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; font-size: 18px; }
+.colori i { height: 54px; border: 2px solid var(--ink); }
+table { width: 100%; border-collapse: collapse; font-size: 19px; background: var(--carta); }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 2px solid #D8D3C6; vertical-align: top; } th { background: var(--ink); color: var(--carta); }
+.nota { font-size: 17px; color: var(--nota); }
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="tri" viewBox="0 0 24 24"><path d="M12 3l10 18H2z" fill="#fff"/></symbol><symbol id="cer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#fff"/></symbol>
+<symbol id="rom" viewBox="0 0 24 24"><path d="M12 1.5L22.5 12 12 22.5 1.5 12z" fill="#fff"/></symbol><symbol id="qua" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" fill="#fff"/></symbol></svg>
+<header class="testa"><div><p class="piccolo">B85 · direzione d3 · per CASA ed EVENTO (ogni pacchetto dell'edizione sceglie) · proposta, il gioco non cambia</p>
+  <h1>Pittogrammi · i segnali del campo</h1>
+  <p>Un sistema di segnali sportivi: si capisce da 4 metri e senza leggere, anche a sei anni. Ogni giocatore è un segno e un colore; il campo e i cartelli parlano con frecce, zone e numeri giganti.</p></div>
+  <div class="segni"><i style="background:var(--tri)"><svg viewBox="0 0 24 24"><use href="#tri"/></svg></i><i style="background:var(--cer)"><svg viewBox="0 0 24 24"><use href="#cer"/></svg></i><i style="background:var(--rom)"><svg viewBox="0 0 24 24"><use href="#rom"/></svg></i><i style="background:var(--qua)"><svg viewBox="0 0 24 24"><use href="#qua"/></svg></i></div></header>
+
+<section class="griglia" style="grid-template-columns: 1fr 1.6fr">
+  <div class="carta manifesto"><h2 style="font-size:40px">Manifesto</h2><ol>
+    <li>Ogni giocatore ha un <b>segno</b> (▲ ● ◆ ■) e un colore: sul campo, sul tabellone, sul telefono, sul ledwall. Mai il colore da solo.</li>
+    <li>Le cose si dicono <b>sul campo</b>: la freccia della prova, la zona dove è caduta la palla, il segno a terra sotto chi gioca.</li>
+    <li><b>Un messaggio per punto</b>, vicino alla palla: chi ha fatto il punto, che cosa è successo, il rimedio.</li>
+    <li>Cartelli <b>opachi</b> con un angolo tagliato a 45°; numeri giganti; un colore per un compito.</li>
+    <li>Personaggi a 6 teste fatti di forme: testa a capsula o a cubo smussato, viso minimo, colori pieni, ombre piatte a tre gradini.</li>
+    <li>Il <b>telefono-racchetta</b> è il volto: è nella prima schermata e mostra lo stesso pittogramma del colpo appena fatto.</li></ol></div>
+  <div class="carta"><img src="img/schermate-partita-punto-1280x720.jpg"><p><b class="tag">CASA</b><b>Il perché del punto.</b> La zona della palla è segnata sul campo (mirino dov'è caduta), il cartello vicino dice «Punto a Leo ● · Lunga di 40 cm · Hai colpito presto: aspetta che la palla scenda». Il tabellone del muro usa i segni dei giocatori.</p></div>
+</section>
+
+<section><h2>Il sistema <small>un colore per un compito · due famiglie di caratteri già nel gioco · cartelli opachi</small></h2>
+  <div class="griglia" style="grid-template-columns: 1.1fr 1fr 1fr">
+    <div class="carta colori">
+      <div><i style="background:var(--ink)"></i><span><b>Inchiostro #14161B</b><br>cartelli scuri, testo (17:1 sulla carta)</span></div>
+      <div><i style="background:var(--carta)"></i><span><b>Carta #F4F1EA</b><br>cartelli chiari</span></div>
+      <div><i style="background:var(--azione)"></i><span><b>Azione #1457E6</b><br>UN tasto pieno per vista (5,6:1 col bianco)</span></div>
+      <div><i style="background:var(--festa)"></i><span><b>Festa #E3FF33</b><br>punto, vittoria, record (solo su inchiostro, 16:1)</span></div>
+      <div><i style="background:var(--errore)"></i><span><b>Errore #E5342B</b><br>fuori, rete, problema vero</span></div>
+      <div><i style="background:var(--ok)"></i><span><b>Pronto #13A35A</b><br>telefono collegato</span></div>
+      <div><i style="background:var(--tri)"></i><span><b>▲ #FF6A13</b> · <b>● #7A4DFF</b></span></div>
+      <div><i style="background:var(--rom)"></i><span><b>◆ #E8338B</b> · <b>■ #13A35A</b></span></div>
+    </div>
+    <div class="carta"><p style="font-family:'Segnale';font-size:64px;text-transform:uppercase;line-height:.9;margin:0">Lunga di 40 cm</p>
+      <p><b>Barlow Condensed 600</b> per i cartelli e i numeri, <b>Barlow 500/700</b> per leggere: sono già nel gioco (0 KB in più, OFL). Quattro misure: 11, 6, 3,6 e 3 cqh; niente sotto 2,6 cqh.</p>
+      <p class="nota">Forma: cartello con l'angolo tagliato, pittogramma bianco in un quadrato pieno, tessere di scelta con la spunta nell'angolo; «scelto» = bordo pieno, «fuoco» = contorno giallo. Movimento: secco, a scatti di 45° (non provato in movimento).</p></div>
+    <div class="carta"><img src="img/proto-p-sagoma.jpg"><p><b>Prova della sagoma</b> (prototipo three.js): quattro sagome diverse a colpo d'occhio, teste a capsula e a cubo, nessuna testa sferica liscia.</p></div>
+  </div></section>
+
+<section><h2>Evento <small>il ledwall per chi guarda e chi è in fila · la regia sta sul telefono o sul pannello dell'operatore</small></h2>
+  <div class="griglia" style="grid-template-columns: 1.25fr 1fr">
+    <div class="carta"><img src="img/schermate-ledwall-entrata-1920x1080.jpg"><p><b class="tag">EVENTO</b><b>Ledwall 1920 × 1080: entra il prossimo.</b> «Tocca a te · Tommaso ■», «Prendi il telefono verde con il quadrato», il record del giorno, la fila con i segni. Si capisce senza leggere: il segno del giocatore è quello del telefono da prendere.</p></div>
+    <div class="carta"><img src="img/schermate-operatore-1280x720.jpg"><p><b class="tag">EVENTO</b><b>Regia dell'operatore.</b> In campo (anteprima, pausa, chiudi), chi gioca dopo (segno, età, livello per velocità), il prossimo con due scelte e un solo tasto pieno: «Manda in campo Tommaso».</p></div>
+  </div></section>
+
+<section><h2>Casa <small>campo base, poi in campo una volta sola · conduce il telefono, il mouse resta un'alternativa</small></h2>
+  <div class="griglia" style="grid-template-columns: repeat(3, 1fr)">
+    <div class="carta"><img src="img/schermate-campo-base-prima-1280x720.jpg"><p><b class="tag">CASA</b><b>Campo base, prima volta.</b> «Prendi il telefono: è la tua racchetta». 1 QR su bianco (webcam e mouse come alternative), 2 chi sei in campo; si parte da «Pronto» sul telefono.</p></div>
+    <div class="carta"><img src="img/schermate-campo-base-torna-1280x720.jpg"><p><b class="tag">CASA</b><b>Chi torna.</b> «Ciao Sofia ▲», telefono già collegato, le scelte di ieri in tre righe con il pittogramma, un tasto pieno: «Continua come Sofia».</p></div>
+    <div class="carta"><img src="img/schermate-prova-1280x720.jpg"><p><b class="tag">CASA</b><b>In campo: prova.</b> La freccia sul campo dice dove mandare la palla; il cartello dice quando colpire, con tre caselle per tre colpi.</p></div>
+    <div class="carta"><img src="img/schermate-fine-casa-1280x720.jpg"><p><b class="tag">CASA</b><b>Fine partita.</b> «Vince Sofia ▲» in giallo festa, il set, tre numeri con il pittogramma; «Rivincita» è l'unico tasto pieno, anche dal telefono.</p></div>
+    <div class="carta"><img src="img/schermate-campo-base-torna-1024x600.jpg"><p><b>1024 × 600:</b> stesso campo base, tutto in cqh, niente tagli.</p></div>
+    <div class="carta"><img src="img/schermate-partita-punto-1024x600.jpg"><p><b>1024 × 600:</b> la partita con il cartello del punto.</p></div>
+  </div>
+  <div class="griglia" style="grid-template-columns: 300px 300px 1fr; margin-top:22px">
+    <div class="carta"><img src="img/schermate-telefono-pronto-390x844.jpg"><p><b>Telefono 390 × 844:</b> «Ciao Sofia», «Sono pronto» enorme, le scelte di ieri.</p></div>
+    <div class="carta"><img src="img/schermate-telefono-partita-390x844.jpg"><p><b>In partita:</b> il pittogramma del colpo appena fatto, «In tempo · 71 km/h», pausa a pressione lunga.</p></div>
+    <div class="carta"><h2 style="font-size:36px">Prove del metodo (TasteSkill)</h2>
+      <p><b>Copri il marchio:</b> senza scritte «Tennis Simulator» il gioco si riconosce dai segni ▲ ● ◆ ■, dai cartelli tagliati e dal campo che parla; non da un logo.</p>
+      <p><b>Volto:</b> il telefono-racchetta è nella prima schermata (titolo e QR) e sul ledwall («prendi il telefono verde»).</p>
+      <p><b>A un quarto (4 m):</b> qui sotto le due schermate ridotte a 320 × 180: segni, numeri e il cartello del punto si leggono; i testi piccoli no (sono note).</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px"><img src="img/prova-quarto-campo-base.jpg"><img src="img/prova-quarto-partita.jpg"></div></div>
+  </div></section>
+
+<section><h2>Personaggi e pubblico <small>pittogrammi vivi: testa a capsula o a cubo, viso minimo, colori pieni per squadra</small></h2>
+  <div class="griglia" style="grid-template-columns: 1.4fr 1fr">
+    <div class="carta"><img src="img/img-hf-01-personaggi.jpg"><p><b>Tavola di stile</b> (immagine generata): bambina ▲, ragazzo ●, adulta ◆, adulto ■. Il segno è sulla maglia.</p></div>
+    <div class="carta"><img src="img/proto-p-tutti.jpg"><p><b>Prototipo three.js</b> (stesso scheletro del gioco, sei parti con i nomi di oggi): toon a 3 gradini, contorno, segno sulla maglia divisa a 45°.</p></div>
+    <div class="carta"><img src="img/img-hf-03-giro-adulta.jpg"><p><b>Giro dell'adulta</b> (immagine generata): davanti, tre quarti, fianco, dietro.</p></div>
+    <div class="carta"><img src="img/proto-p-giro-adulta.jpg"><p><b>Giro nel prototipo.</b></p></div>
+    <div class="carta"><img src="img/img-hf-02-pubblico.jpg"><p><b>Pubblico</b> (immagine generata): cartoncini a mosaico dei colori dei giocatori.</p></div>
+    <div class="carta"><img src="img/img-hf-05-espressioni.jpg"><p><b>Espressioni</b> (immagine generata): viso geometrico, sei espressioni. Il rischio della direzione è la freddezza: servono voce ed esultanze che rompano la geometria.</p></div>
+  </div>
+  <div class="griglia" style="grid-template-columns: 1fr 1fr; margin-top:22px">
+    <div class="carta"><img src="img/sfondi-t1-oggi.jpg"><p><b>Oggi:</b> fuori campo blu, personaggi di oggi.</p></div>
+    <div class="carta"><img src="img/sfondi-t2-partita.jpg"><p><b>d3 nel gioco vero</b> (prototipo iniettato a runtime): fuori campo grafite, segni sul tabellone e a terra, personaggi pittogramma.</p></div>
+  </div></section>
+
+<section style="padding-bottom:50px"><h2>Costo e numeri <small>[misurato] in questo passo · [dedotto] da verificare</small></h2>
+  <table><tr><th style="width:280px">Voce</th><th>Valore</th></tr>
+    <tr><td>Chiamate di disegno, personaggi</td><td>prototipo con 4 personaggi a 1280 × 720 (SwiftShader): 246 chiamate, 23.292 triangoli, 170 parti, 71 contorni [misurato]; in partita sono 2–4 personaggi più il pubblico: da misurare nel gioco con la scena intera e su Android [non provato]</td></tr>
+    <tr><td>Peso</td><td>caratteri 0 KB in più (Barlow già nel gioco); personaggi solo codice e una rampa di 3 texel; schermate senza immagini nuove [misurato]; zip web invariato sotto 25 MB [dedotto]</td></tr>
+    <tr><td>Costo di lavoro</td><td>basso: colori e segni dei giocatori, tabellone con i segni, cartelli dell'interfaccia (CSS), segno a terra, mirino dove cade la palla; medio: personaggi pittogramma con esultanze, pubblico a cartoncini, freccia della prova sul campo; alto: niente di quello che è in questa tavola</td></tr>
+    <tr><td>Rischi</td><td>freddezza (serve la voce cartoon in inglese e un'esultanza che rompa la geometria); daltonismo coperto da forma + colore; sul ledwall il giallo festa solo su inchiostro</td></tr>
+    <tr><td>Non provato</td><td>telefono vero, ledwall vero, GPU vera, Android; movimento (scatti di 45°) e animazioni; lettura dal vivo a 4 m; le schermate sono HTML sopra fotografie vere della scena con il prototipo iniettato</td></tr>
+  </table></section>
+<script>document.fonts.ready.then(() => Promise.all([...document.images].map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; })))).then(() => setTimeout(() => { window.__pronto = true; }, 200));</script>
+</body></html>

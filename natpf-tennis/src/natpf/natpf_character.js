@@ -13,7 +13,9 @@ import { castLooks, getCast } from './natpf_personaggi.js';
 import { applyMascot, updateMascotLabels, MASCOT_COLORS } from './natpf_lob_drop.js';
 import { keepRacketClear } from './natpf_racket_clear.js';
 import { getMascotMode, setMascotMode, loadMascotModel, mascotModelStatus, mascotModelInstance } from './natpf_mascot_models.js';
-import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard } from './natpf_mascot_rig.js';
+import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard, RIG_PROFILES } from './natpf_mascot_rig.js';
+import { getPersonaggi3d, personaggio3dPer, listaPersonaggi3d } from './natpf_personaggi3d.js';
+import { updateAuraCampo } from './natpf_aura_campo.js';
 import { ensureSadFace } from './natpf_mascot_face.js';
 // B83: personaggi inventati di Tennis Simulator (dati in natpf_personaggi_generici.js, pezzi in natpf_personaggi_modello.js)
 import { personaggioNoto } from './natpf_personaggi_generici.js';
@@ -400,8 +402,10 @@ function restyleFace(actor, look){
 // mascotte costruita nel codice: quest'ultima resta finché il modello non è pronto, se il caricamento fallisce, con
 // ?mascotte=codice e in prima persona (dove del corpo si vedono solo avambracci, mani e racchetta).
 // Restituisce il rig da animare, oppure null. Niente allocazioni se non al montaggio.
+// B85: lo stesso per i personaggi 3D (natpf_personaggi3d.js, solo con ?personaggi3d=): profilo «persona» del rig e, finché
+// il modello non c'è, il tennista di sempre
 function mascotModelFor(actor, engine){
-  const key = actor.natpfMascot || null;
+  const key = actor.natpfMascot || actor.natpfPersona3d || null;
   let rig = actor.natpfMascot3d || null;
   const want = !!key && actor.root.visible && getMascotMode() === '3d' && engine?.fpBodyActor !== actor;
   if (want && (!rig || rig.key !== key)){
@@ -410,7 +414,7 @@ function mascotModelFor(actor, engine){
     else if (status === 'ready'){
       if (rig?.group) actor.root.remove(rig.group);
       const copy = mascotModelInstance(key);
-      rig = (copy && createMascotRig(copy, key)) || { key, group: null };
+      rig = (copy && createMascotRig(copy, key, undefined, actor.natpfMascot ? RIG_PROFILES.mascotte : RIG_PROFILES.persona)) || { key, group: null };
       if (rig.group) actor.root.add(rig.group);
       else console.warn(`[natpf-mascotte] modello 3D di ${key} senza le ossa attese: in campo resta la mascotte costruita nel codice`);
       actor.natpfMascot3d = rig;
@@ -431,7 +435,7 @@ const ACTOR_KEYS = ['player', 'playerPartner', 'opponent', 'opponentPartner'];
 // computer gioca dalla parte dell'avversario (natpf_personaggi.castLooks)
 const PARTNER_KEY = { playerPartner: 'playerPartner', opponentPartner: 'opponentPartner' };
 export function updateNatpfCharacters(engine){
-  const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2');
+  const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2'), cast = getCast(), p3d = getPersonaggi3d() || (cast === 'persone3d' ? listaPersonaggi3d() : null);
   // per le prove nel browser: cambiare a gioco aperto tra modelli 3D e mascotte costruite nel codice (come ?mascotte=)
   if (engine && engine.natpfMascotMode !== setMascotMode) engine.natpfMascotMode = setMascotMode;
   // tempo di gioco dall'ultimo disegno (per lo scostamento morbido della racchetta: natpf_racket_clear.js)
@@ -446,7 +450,9 @@ export function updateNatpfCharacters(engine){
     // (natpfHeadShape assente) non si tocca niente. Unico punto in cui si chiama: vedi natpf_racket_clear.js
     // B29: se la mascotte ha il suo modello 3D pronto, le parti animate si riportano sulle sue ossa (natpf_mascot_rig.js)
     // e i pezzi costruiti nel codice si nascondono; altrimenti tutto come prima
-    const rig3d = actor.natpfMascot || actor.natpfMascot3d ? mascotModelFor(actor, engine) : null;
+    // B85: personaggio 3D dell'attore (solo con ?personaggi3d=; le mascotte vincono)
+    actor.natpfPersona3d = p3d && !actor.natpfMascot ? personaggio3dPer(k, p3d) : null;
+    const rig3d = actor.natpfMascot || actor.natpfPersona3d || actor.natpfMascot3d ? mascotModelFor(actor, engine) : null;
     if (rig3d){
       // B67: nella fotografia della card la posa del movimento scelto (natpf_card_moves.js), con la racchetta nel pugno
       const card = actor.natpfCardPose;
@@ -466,6 +472,7 @@ export function updateNatpfCharacters(engine){
     if (actor.natpfMascot) updateMascotLabels(actor);
   }
   setPortraitLooks(looks.player, looks.opponent, looks.playerPartner, looks.opponentPartner);
+  if (p3d) updateAuraCampo(engine, dt);   // B85.9: aura dei personaggi 3D nei colpi forti
 }
 
 // ---------------------------------------------------------------------------------------------------------------

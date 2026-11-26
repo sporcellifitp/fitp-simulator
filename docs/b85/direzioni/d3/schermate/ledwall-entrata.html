@@ -1,0 +1,28 @@
+<!doctype html><html lang="it"><head><meta charset="utf-8"><title>Evento · ledwall, entra il prossimo</title>
+<link rel="stylesheet" href="d3.css"><script src="qrcode.js"></script>
+<style>
+@container natpf (min-width: 0px) {
+  .entra { left: 4cqh; top: 4cqh; padding: 3cqh 4cqh 3cqh 3cqh; display: grid; grid-template-columns: auto 1fr; gap: 3cqh; align-items: center; }
+  .entra .segno { font-size: 20cqh; }
+  .entra .t-gigante { font-size: 13cqh; }
+  .entra .t-titolo { color: var(--festa); }
+  .tel { left: 4cqh; top: 38cqh; padding: 2.4cqh 3cqh; display: flex; gap: 2.4cqh; align-items: center; }
+  .tel .picto { width: 12cqh; height: 12cqh; background: var(--p-qua); }
+  .fila { left: 0; right: 0; bottom: 0; height: 14cqh; padding: 0 4cqh; display: flex; gap: 4cqh; align-items: center; clip-path: none; }
+  .fila .t-titolo { color: var(--festa); font-size: 5cqh; }
+  .fila span.p { display: flex; gap: 1.4cqh; align-items: center; font-weight: 700; font-size: 4cqh; }
+  .fila .segno { font-size: 6cqh; }
+  .record { right: 4cqh; top: 4cqh; padding: 2cqh 3cqh; display: grid; grid-template-columns: auto auto; gap: 0 2cqh; align-items: center; }
+  .record .picto { grid-row: span 2; width: 11cqh; height: 11cqh; }
+  .record .num { font-size: 9cqh; color: var(--festa); }
+}
+</style></head><body>
+<div class="natpf"><div class="scena" style="background-image:url(../img/sfondi-1280-entrata.jpg)"></div>
+  <div class="cartello scuro entra"><span class="segno s-qua" data-s="qua"></span><div><p class="t-titolo">Tocca a te</p><p class="t-gigante">Tommaso</p></div></div>
+  <div class="cartello tel"><span class="picto"><svg><use href="#tel"/></svg></span><div><p class="t-titolo" style="font-size:5cqh">Prendi il telefono verde</p><p class="t-testo">con il quadrato ■ sullo schermo</p></div></div>
+  <div class="cartello scuro record"><span class="picto"><svg><use href="#velocita"/></svg></span><span class="num">118</span><span class="t-testo">km/h · il più forte di oggi</span></div>
+  <div class="cartello scuro fila"><span class="t-titolo">Dopo</span>
+    <span class="p"><span class="segno s-rom" data-s="rom"></span>Marta</span><span class="p"><span class="segno s-cer" data-s="cer"></span>Gianni</span><span class="p"><span class="segno s-tri" data-s="tri"></span>Elisa</span></div>
+</div>
+<script src="pagina.js"></script>
+</body></html>

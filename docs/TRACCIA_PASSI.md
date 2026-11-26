@@ -10,7 +10,26 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (22/11/2026, sera)
+## STATO ATTUALE (26/11/2026)
+
+- **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il
+  menu di prima): commit `e493ce4a`, **pubblicata e verificata**: workflow `natpf-windows.yml` run 88 riuscito (4 min 28 s);
+  `windows/latest.json` = 2026-11-26.1, installer dal link fisso 134.742.216 B, sha256
+  `69b4e78930b48a8559d4e4d22259e619f9e762942451b7284a98f27a0013d8b4` (scaricato, uguale al manifesto; il contenuto
+  dell'installer non l'ho aperto: lo strumento per estrarlo non è stato permesso). Zip Cloudflare 24.089.767 B, sha256
+  `adc93fe475528bcd2a2e8318b4c61f18a04bb8d1b1bf8a56e18dc7e82dfb56fc`, provato estratto (Campo base senza personaggi 3D,
+  nessun errore). Prove: gioco 2112/2112, sito 347/347, desktop 64/64, LAN 15/15, build fiera ok.
+
+**Prima (25/11, sera)**
+
+- **Versione 2026-11-25.1** (B85.4–B85.10: personaggi 3D Gen Z in fiera, voce «Personaggi 3D» solo nel programma
+  Windows, pose da tennista, polso, aura): pubblicata e verificata. Installer dal link fisso 134.712.173 B, sha256
+  `688d10c5c27b68f5a34967a5ffb5ec8de0f9b987f667d0110e9bbe29fa902c98` (11 modelli e 11 ritratti dentro, nessuna
+  chiave); zip Cloudflare 24.082.625 B, sha256 `0977bc2978b44362ebbc59d372f6c263deb2ab0a128fcbe9ecb5e5ae02a8da2f`,
+  provato estratto. Prove: gioco 2108/2108, sito 347/347, desktop 64/64, LAN 15/15. Worker del registro: come prima
+  (formato 6, da ricaricare se non fatto). App NATPF Racchetta 1.0.6 invariata.
+
+**Prima (22/11, sera)**
 
 - **Versione 2026-11-22.1** (B77, dettagli nella sezione del 21/11 più sotto): pubblicata e verificata (installer sha256 `ca3f3bef…a1c2`, zip `93ec94ac…c30d`); Worker del registro
   **da ricaricare** dall'utente (formato 6). App NATPF Racchetta 1.0.6 invariata.
@@ -481,4 +500,55 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       di d3, critica e revisione del progetto, giuria, rifinitura, pagina di confronto e scelta dell'utente, costruzione.
       Higgsfield: progetto cancellato; 16 id da togliere a mano dallo storico elencati in `RIPRESA.md` §6. Il ramo locale
       `b85-prototipo` era vuoto e resta solo nel contenitore di questa sessione. Se si interrompe: si riprende il lavoro dal suo runId, o dai file già scritti.
-
+- [x] **B85.2 passo 1** (ripresa del 25/11 sera da `docs/b85/RIPRESA.md`): direzione 3 «Pittogrammi» completata. Schermate
+      HTML/CSS sopra gli sfondi veri (campo base prima volta e chi torna, prova, partita con il perché del punto, fine casa,
+      operatore, ledwall 1920, telefono 390 pronto e in partita, 1024 × 600 per campo base e partita), foto con Playwright
+      in `d3/img/schermate-*.jpg`, prova della sagoma e prove a un quarto, tavola `d3/tavola.jpg` (1920 × 7259); pagine
+      che si aprono dal repository (sfondi, caratteri Barlow già del gioco, QR); `d3/foto.mjs` per rifarle; `d3/LEGGIMI.md`.
+      Prototipo misurato: 4 personaggi, 246 chiamate, 23.292 triangoli (SwiftShader). **Prossimo: passo 2** (critiche del
+      progetto), poi giuria (passo 3).
+- [x] **B85.2 passo 2**: due critiche indipendenti di `progetto-bozza.md` (esperienza e TasteSkill; fattibilità e vincoli
+      verificati sul codice), copiate in `docs/b85/critica/`; progetto rivisto `docs/b85/progetto.md` (82 rilievi: 77 accolti,
+      5 in parte, riferimenti al codice controllati; blocchi da 8 a 18 con un cancello di prove comune; numeri esclusa la
+      prova; percorso della famiglia; pausa sicura dal palmo). **Otto domande all'utente** nel §0.2 (ramo di costruzione,
+      campo base e marchio, fine partita a casa, pausa e B64, livello per velocità, webcam, messaggi in partita, correzioni
+      anche in fiera). Prossimo: risposte dell'utente, poi passo 3 (giuria delle tre direzioni).
+- [x] **Risposte dell'utente alle otto domande del §0.2 di `progetto.md`** (25/11 sera): tutte le consigliate (registrate
+      in `progetto.md` §0.2 e PROJECT_MEMORY). In particolare: si costruisce su `natpf-simulator` con le voci nuove spente.
+- [x] **B85.2 passo 3** giuria (25/11 sera): tre giudici indipendenti (rottura e pubblico, uso e leggibilità, fattibilità
+      misurata nella scena vera), verdetti in `docs/b85/giuria/`. Voti d1 8 · 6,5 · 7 (media 7,2), d2 7 · 5 · 5 (5,7), d3
+      6 · 7 · 8 (7,0). Consiglio comune: mescolare (personaggi e calore di d1, segni e campo che parla e scheletro tecnico di
+      d3, da d2 il replay solo per i punti importanti e il ledwall come canale). Prossimo: decisione dell'utente su come
+      fare il passo 4 (rifinitura).
+- [x] **B85.3 personaggi 3D veri** (25/11 sera): l'utente ha bocciato le tre direzioni («Perché non hai lavorato con modelli
+      3D?»), stile «Cartoon 3D curato», facce non troppo cartoon, personaggi tosti. Sei disegni e sei modelli 3D (Higgsfield,
+      268,5 crediti, progetto cancellato, id in `docs/b85/personaggi-3d/higgsfield-jobs.txt`): stesso scheletro di 24 ossa
+      di Lob e Drop, quindi giocano con il rig del gioco. Prova nella scena vera: 153 chiamate come oggi, +25.000 triangoli,
+      0,73–0,89 MB l'uno. Tavola e note in `docs/b85/personaggi-3d/LEGGIMI.md`. Gioco invariato. **Prossimo: scelta
+      dell'utente** (quali personaggi, poi ginocchia, materiale, peso e come entrano nel gioco).
+- [x] **B85.4 personaggi Gen Z nel gioco** (25/11 sera): l'utente vuole cartoon tondeggianti per ragazzini e Gen Z (cultura
+      pop, aura; niente anziani; i realistici troppo seri). 11 personaggi 3D nel gioco dietro la voce spenta
+      `?personaggi3d=` (solo programma Windows, `FIERA_ONLY`), rig con profilo «persona» e ginocchia, test nuovi; prove
+      nel browser singolo e doppio. Tavola `docs/b85/personaggi-3d/genz/tavola.jpg`. Pacchetti non ancora rifatti.
+- [x] **B85.5 impugnatura e movimenti** (25/11 sera, richiesta dell'utente): pugno chiuso sul manico, mano orientata come
+      la racchetta, busto che gira di più, mano libera sulla racchetta in attesa e rovescio a due mani. Prove: gioco
+      2104/2104, sito 347/347, build ok. Foglio `docs/b85/personaggi-3d/genz/colpi-dopo.jpg`.
+- [x] **B85.6–B85.7 pose da tennista e polso** (25/11 sera, richieste dell'utente): la racchetta segue il pugno su pose
+      chiave da tennista (`natpf_persona_colpi.js`), polso limitato come una persona (rotazione all'avambraccio). Prove:
+      gioco 2105/2105, sito 347/347, build ok. Fogli `genz/colpi-pose.jpg`, `genz/colpi-polso.jpg`.
+- [x] **B85.8–B85.10** (25/11 sera, scelta dell'utente «Scelta in fiera + aura»): voce «Personaggi 3D» con il nastro dei
+      ritratti in «Pronto per la partita» (solo programma Windows della fiera), aura nei colpi forti, **versione
+      2026-11-25.1 pubblicata** (numeri in STATO ATTUALE). Prossimo: collaudo allo stand e osservazioni dell'utente.
+- [x] **B85.11 menu nuovo «Campo base», prototipo nel gioco** (25/11 sera, l'utente: «Ma non ti avevo chiesto redesign del
+      menu?» → «Prototipo nel gioco»): `?menu=nuovo` / `nuovo-b`, struttura approvata del progetto §3.1, personaggi 3D veri
+      nell'arena, due stili (Arena neon, Sticker pop), fiera e casa. Tavola `docs/b85/menu-nuovo/tavola.jpg`. Prove: gioco
+      2108/2108, build ok, 8 foto senza errori. Stile scelto dall'utente il 26/11: **B · Sticker pop**.
+- [x] **B85.12** Campo base Sticker pop collegato (scelte = lobby, QR e telefono veri, Gioca, Altro, ritorno al menu) dietro
+      `?menu=nuovo`; prova nel browser 11/11 (casa e fiera); gioco 2108/2108, sito 347/347, build ok.
+- [x] **B85.13** Campo base completato e **acceso di base** al posto del menu (scelta dell'utente «Completa e accendi»):
+      due QR con «In due qui», invito con «A distanza», telecomando dello staff, anche senza personaggi 3D; `?menu=vecchio`
+      per il menu di prima. Prove: gioco 2112/2112, sito 347/347, build ok, browser 17/17 e 14/14. Prossimo: versione
+      **2026-11-26.1** (pacchetti), poi le altre schermate nello stesso stile.
+- [x] **Versione 2026-11-26.1 pubblicata** (B85.13, menu nuovo acceso di base): installer verificato dal link fisso,
+      zip Cloudflare provato estratto (numeri in STATO ATTUALE). Prossimo: osservazioni dell'utente sul menu nuovo, poi
+      le altre schermate nello stesso stile; `natpf-telecomando.mjs` 2/3 da guardare (rotta da prima).

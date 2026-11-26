@@ -17,7 +17,7 @@ export default Object.freeze({
     Object.freeze({ testo: 'per le' }),
     Object.freeze({ logo: './natpf/assets/brand/nitto-atp-finals-white.png', alt: 'Nitto ATP Finals' }),
   ]),
-  personaggi: Object.freeze({ scelta: true, mascotte: true, generici: false }),   // B83: niente personaggi del generico
+  personaggi: Object.freeze({ scelta: true, mascotte: true, generici: false, persone3d: true }),   // B83: niente personaggi del generico; B85.8: personaggi 3D
   arena: Object.freeze({ grafiche: true, ambiente: 'palazzetto', ambienti: Object.freeze(['palazzetto']) }),   // B81: un campo solo, niente scelta nel menu
   fisica: Object.freeze({ sceltaRimbalzo: false }),   // B82.2: la fiera non ha la riga «Rimbalzo realistico» (scelta dell'utente del 24/11)
   intro: Object.freeze({ trailer: true }),

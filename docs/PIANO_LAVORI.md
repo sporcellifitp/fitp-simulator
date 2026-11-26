@@ -34,7 +34,7 @@ codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok
 controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
 quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
 R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (25/11 sera, B85.2 interrotto):** ripartire da **`docs/b85/RIPRESA.md`** (passaggio di consegne completo: richieste e decisioni dell'utente, cosa è fatto, i passi in ordine: finire la direzione 3, critica e revisione del progetto, giuria delle tre direzioni, rifinitura, pagina di confronto e scelta dell'utente, poi costruzione a blocchi con revisore). Nel gioco non è cambiato niente; ultima versione pubblicata **2026-11-24.4**. Regola: il nome del gioco commerciale di riferimento non si scrive mai.
+**Prossima azione esatta (26/11, dopo la versione 2026-11-26.1):** menu nuovo **Campo base** (stile B · Sticker pop) acceso di base e **pubblicato nella 2026-11-26.1** (installer dal link fisso sha256 `69b4e789…d8b4`, zip Cloudflare `adc93fe4…56fc`; `docs/b85/menu-nuovo/LEGGIMI.md` §B85.13; `?menu=vecchio` per il menu di prima; prove automatiche col menu vecchio salvo `?menu=nuovo`). Ora: aspettare le osservazioni dell'utente sul menu nuovo; poi le altre schermate del progetto (partita, pausa, fine partita, telefono) nello stesso stile; guardare `natpf-telecomando.mjs` (2/3 già prima di B85.13). Regola: il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

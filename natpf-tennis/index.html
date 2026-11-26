@@ -34,6 +34,7 @@
     <link rel="stylesheet" href="./natpf-ui.css" />
     <link rel="stylesheet" href="./natpf-tastiera.css" />
     <link rel="stylesheet" href="./natpf-servizio.css" />
+    <link rel="stylesheet" href="./natpf-campo-base.css" />
   </head>
   <body>
     <div id="root" class="hidden" aria-hidden="true"></div>
@@ -824,8 +825,22 @@
             <span class="lobby-label">Personaggi</span>
             <div class="lobby-seg" role="radiogroup" aria-label="Personaggi di questa partita">
               <button type="button" class="seg-btn" data-match-cast="sempre" role="radio">Classici</button
-              ><button type="button" class="seg-btn" data-match-cast="lobdrop" role="radio">Lob &amp; Drop</button>
+              ><button type="button" class="seg-btn" data-match-cast="lobdrop" role="radio">Lob &amp; Drop</button
+              ><button type="button" class="seg-btn hidden" data-match-cast="persone3d" role="radio">Personaggi 3D</button>
             </div>
+          </div>
+          <!-- B85.8: personaggio 3D di chi gioca (natpf_personaggi3d.js; schede con il ritratto, le fa natpf_lobby._buildChars3d):
+               solo con «Personaggi 3D» scelto, nel programma Windows della fiera. Si ricorda l'ultimo -->
+          <div class="lobby-row match-char-row match-char3d-row hidden" id="match-char3d-row">
+            <span class="lobby-label">Personaggio</span>
+            <div class="char-pick">
+              <div class="char-scroll">
+                <button type="button" class="char-arrow" data-char3d-scroll="-1" tabindex="-1" aria-hidden="true">‹</button>
+                <div class="char-cards" role="radiogroup" aria-label="Personaggio 3D di questa partita"></div>
+                <button type="button" class="char-arrow" data-char3d-scroll="1" tabindex="-1" aria-hidden="true">›</button>
+              </div>
+            </div>
+            <p class="char3d-vs" id="char3d-vs" role="status"></p>
           </div>
           <!-- B81: campo di questa partita (natpf_campi.js; schede con l'anteprima disegnata, le fa natpf_lobby._buildCourts):
                solo nel gioco con più campi (Tennis Simulator). Nella fiera la riga resta nascosta. Si ricorda l'ultima scelta -->

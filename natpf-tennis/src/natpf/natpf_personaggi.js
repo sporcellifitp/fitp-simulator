@@ -13,15 +13,17 @@
 // Solo disegno: non cambia fisica, colpi, esiti, sorteggi (niente Math.random) né il riconoscimento dei gesti.
 // Qui niente three.js: il modulo serve anche al menu e ai ritratti. I modelli sono in natpf_lob_drop.js.
 
+import { persone3dDisponibili } from './natpf_personaggi3d.js';
 import { sceltaPersonaggi } from './natpf_edition.js';   // B79: senza il pacchetto di un evento in campo ci sono i Classici e basta
 // B83: nel generico (Tennis Simulator) al posto dei Classici i personaggi inventati, scelti nella pagina della partita
 import { personaggiAccesi, looksGenerici } from './natpf_personaggi_generici.js';
 
 export const CAST_KEY = 'natpf-tennis.personaggi';
 export const CAST_PARAM = 'personaggi';
-export const CASTS = Object.freeze(['sempre', 'lobdrop']);
-export const CAST_LABEL = Object.freeze({ sempre: 'Classici', lobdrop: 'Lob & Drop' });
-export const resolveCast = v => (CASTS.includes(v) ? v : null);
+export const CASTS = Object.freeze(['sempre', 'lobdrop', 'persone3d']);
+export const CAST_LABEL = Object.freeze({ sempre: 'Classici', lobdrop: 'Lob & Drop', persone3d: 'Personaggi 3D' });
+// B85.8: «Personaggi 3D» solo dove ci sono (natpf_personaggi3d.persone3dDisponibili: programma Windows della fiera)
+export const resolveCast = v => (v === 'persone3d' ? (persone3dDisponibili() ? v : null) : CASTS.includes(v) ? v : null);
 
 // Valore dell'indirizzo (?personaggi=): null se manca o non è uno dei due
 export function castFromSearch(search = ''){
@@ -57,6 +59,8 @@ export function resetCast(){ current = null; }
 const LOOKS = Object.freeze({
   sempre: Object.freeze({ cpu: Object.freeze({ player: 'p1', opponent: 'cpu' }), versus: Object.freeze({ player: 'p1', opponent: 'p2' }) }),
   lobdrop: Object.freeze({ cpu: Object.freeze({ player: 'drop', opponent: 'lob' }), versus: Object.freeze({ player: 'drop', opponent: 'lob' }) }),
+  // B85.8: sotto i personaggi 3D (e finché non sono arrivati) i tennisti di sempre
+  persone3d: Object.freeze({ cpu: Object.freeze({ player: 'p1', opponent: 'cpu' }), versus: Object.freeze({ player: 'p1', opponent: 'p2' }) }),
 });
 // multiplayer: partita tra due persone (due computer o stesso schermo). Restituisce sempre lo stesso oggetto (niente
 // allocazioni: si chiama a ogni fotogramma).
@@ -67,4 +71,4 @@ export function castLooks(cast = getCast(), multiplayer = false, guest = false){
   if (personaggiAccesi()) return looksGenerici(undefined, multiplayer, guest);
   return (LOOKS[cast] || LOOKS.sempre)[multiplayer ? 'versus' : 'cpu'];
 }
-export const castToast = cast => (cast === 'lobdrop' ? 'In campo: Lob & Drop' : 'In campo: i personaggi classici');
+export const castToast = cast => (cast === 'lobdrop' ? 'In campo: Lob & Drop' : cast === 'persone3d' ? 'In campo: i personaggi 3D' : 'In campo: i personaggi classici');
