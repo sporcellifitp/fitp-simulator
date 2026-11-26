@@ -15,6 +15,10 @@
 import * as THREE from 'three';
 import { crowdGeometry, crowdMaterial, seatGeometry, standingGeometry, UMPIRE, COURT_WORD } from '@natpf/tennis/arena.js';
 import { disegnaGrafica, GRAFICHE_GENERICHE } from './natpf_arena_generica.js';
+import { LIVELLI } from './natpf_qualita.js';
+// B86 · superfici, cielo, rete, chiome e ombre calcolati (docs/b86/campi.md)
+import { texturaRumore, materialeSuperficie, conDettaglioFermi, materialePrato, conFogliame, geometriaCiuffo, materialeRete, materialeCielo,
+  disegnaNuvole, geometriaNuvole, TELA_NUVOLE, ombreAterra, creaMappaAmbiente } from './natpf_superfici.js';
 
 /* ---------- colori e misure (dati: li leggono anche le prove) ---------- */
 export const PALLA_GIALLA = 0xd8f23a;       // feltro della palla (natpf_character.js, createNatpfBall)
@@ -83,6 +87,8 @@ export function nuvola(x, cx, cy, r, larga = 1){
     for (const [dx, dy, k] of pezzi){ x.beginPath(); x.ellipse(cx + dx*r*larga, cy + (dy + giu)*r, k*r*larga, k*r*.82, 0, 0, Math.PI*2); x.fill(); }
   }
 }
+// (le stesse tappe per il disco del sole calcolato nel cielo, B86: [frazione del raggio, colore])
+export const SOLE_TAPPE = Object.freeze([[0, 'rgba(255,255,244,1)'], [.16, 'rgba(255,250,214,1)'], [.24, 'rgba(255,238,170,.55)'], [.6, 'rgba(255,236,170,.14)'], [1, 'rgba(255,236,170,0)']]);
 export function disegnaSole(x, W){
   const g = x.createRadialGradient(W/2, W/2, 0, W/2, W/2, W/2);
   g.addColorStop(0, 'rgba(255,255,244,1)'); g.addColorStop(.16, 'rgba(255,250,214,1)'); g.addColorStop(.24, 'rgba(255,238,170,.55)'); g.addColorStop(.6, 'rgba(255,236,170,.14)'); g.addColorStop(1, 'rgba(255,236,170,0)');
@@ -100,12 +106,7 @@ function disegnaOrizzonte(x, W, H){
     for (let i = 0; i <= n; i++){ const cx = (i + fase)/n*W, r = H*alt*(.75 + .25*Math.sin(i*2.4 + fase*9)); for (const dx of [0, -W, W]){ x.beginPath(); x.ellipse(cx + dx, H*base, W/n*.62, r, 0, 0, Math.PI*2); x.fill(); } }
   }
 }
-function disegnaRete(x, W, H){
-  x.clearRect(0, 0, W, H); x.fillStyle = 'rgba(6,34,52,.5)'; x.fillRect(0, 0, W, H);
-  x.strokeStyle = 'rgba(5,26,42,.95)'; x.lineWidth = 2;
-  for (let i = 0; i <= W; i += 8){ x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); }
-  for (let j = 0; j <= H; j += 8){ x.beginPath(); x.moveTo(0, j); x.lineTo(W, j); x.stroke(); }
-}
+// (B86: la rete non è più una tela con la griglia ogni 8 px: maglia vera calcolata, natpf_superfici.js, materialeRete)
 // tabellone: punti del game a sinistra, velocità dell'ultimo servizio a destra (testi in italiano)
 export const TABELLONE = Object.freeze({ w: 512, h: 224 });
 export function disegnaTabellone(x, W, H, punti, velocita){
@@ -174,11 +175,20 @@ export function ombrellone(m, x, z, { raggio = 1.4, alto = 2.6, a = C.corallo, b
   m.metti(g, null, x, y + alto, z);
   m.metti(new THREE.SphereGeometry(.06, 6, 4), a, x, y + alto + raggio*.21 + .04, z);
 }
-// albero a chioma tonda: tronco e tre batuffoli (origine a terra, alto circa 5 m)
-export function alberoGeometria(){
+// lobo di una chioma: ciuffo con le bozze, più scuro in basso, del colore dato (B86: prima un icosaedro di un colore solo)
+export function lobo(r, colore, { liscio = false, seme = 0, basso = .66, alto = 1.06 } = {}){
+  const g = geometriaCiuffo({ liscia: liscio, seme, basso, alto }), c = new THREE.Color(colore), A = g.attributes.color;
+  for (let i = 0; i < A.count; i++) A.setXYZ(i, A.getX(i)*c.r, A.getY(i)*c.g, A.getZ(i)*c.b);
+  return g.scale(r, r, r);
+}
+// albero a chioma tonda: tronco e batuffoli (origine a terra, alto circa 5 m). liscio (livello Alto, B86): sei lobi lisci
+// con le bozze invece di quattro icosaedri
+export function alberoGeometria({ liscio = false } = {}){
   const m = mucchio();
   m.metti(new THREE.CylinderGeometry(.16, .24, 2.6, 6), C.tronco, 0, 1.3, 0);
-  for (const [x, y, z, r, c] of [[0, 3.6, 0, 1.75, C.foglia], [-.95, 3.0, .35, 1.2, C.fogliaScura], [.9, 3.15, -.4, 1.3, 0x52bf55], [.1, 4.55, .1, 1.1, 0x62c85c]]) m.metti(new THREE.IcosahedronGeometry(r, 1), c, x, y, z);
+  const lobi = [[0, 3.6, 0, 1.75, C.foglia], [-.95, 3.0, .35, 1.2, C.fogliaScura], [.9, 3.15, -.4, 1.3, 0x52bf55], [.1, 4.55, .1, 1.1, 0x62c85c]];
+  if (liscio) lobi.push([.45, 3.95, .95, 1.0, C.foglia], [-.55, 4.25, -.75, 1.0, 0x52bf55]);
+  lobi.forEach(([x, y, z, r, c], i) => m.metti(lobo(r, c, { liscio, seme: i*1.7 }), null, x, y, z));
   return m.fondi();
 }
 // palma: tronco che piega appena, otto foglie ad arco, tre noci (origine a terra, alta circa 7 m)
@@ -205,16 +215,8 @@ export function palmaGeometria(){
 /* ---------- l'ambiente ---------- */
 const telaDelBrowser = (w, h) => { const c = globalThis.document.createElement('canvas'); c.width = w; c.height = h; return c; };
 
-// ombre finte a terra (fuori dal riquadro delle ombre vere): macchie scure sotto le piante, spostate dalla parte opposta
-// al sole di quanto è alta la chioma; tutte in una mesh sola
-export function ombreFinte(sole){
-  const macchie = mucchio(), [sx, sy, sz] = sole, o = Math.hypot(sx, sz), lungo = o/sy, ax = -sx/o, az = -sz/o, gira = Math.atan2(ax, az);
-  return {
-    metti(p, alta, r){ macchie.metti(new THREE.CircleGeometry(1, 10).rotateX(-Math.PI/2), null, p.x + ax*alta*lungo, .012, p.z + az*alta*lungo, { ry: gira, scala: [r, 1, r*1.5] }); },
-    get pezzi(){ return macchie.pezzi; },
-    fondi: () => macchie.fondi({ colori: false }),
-  };
-}
+// (B86: le ombre finte a terra, macchie sotto le piante e ombre di tribune e palazzine, sono in natpf_superfici.js,
+// ombreAterra: una mesh sola con il bordo morbido)
 
 // B81 · TEMA di un campo all'aperto: tutto quello che cambia da un campo all'altro (colori, cielo, orizzonte, prato,
 // superficie, tribune, ombrelloni, che cosa c'è intorno). Il resto (misure, campo, righe, rete, muro, telo di fondo,
@@ -226,11 +228,15 @@ const CA = COLORI_APERTO;
 export const TEMA_TURCHESE = Object.freeze({
   id: 'aperto',
   colori: CA,
-  cielo: Object.freeze({ disegna: disegnaCielo, w: 1024, h: 512 }),
-  sole: Object.freeze({ disegna: disegnaSole, w: 128, posizione: SOLE_APERTO, distanza: 170, scala: 58 }),
+  // cielo (B86): gradiente e sole calcolati nello shader (stops, tappe), nuvole su quadrati con una tela loro
+  cielo: Object.freeze({ stops: CIELO_APERTO, nuvole: NUVOLE_APERTO, coloriNuvole: Object.freeze(['#cfe6fa', '#ffffff']), disegna: disegnaCielo, w: 1024, h: 512 }),
+  sole: Object.freeze({ tappe: SOLE_TAPPE, disegna: disegnaSole, w: 128, posizione: SOLE_APERTO, distanza: 170, scala: 58 }),
+  luce: SOLE_APERTO,                                 // direzione della luce del sole (ombre finte a terra, ombra della rete)
   orizzonte: Object.freeze({ disegna: disegnaOrizzonte, w: 1024, h: 128, ripeti: 4, raggio: 140, alto: 15, y: 6.2 }),
-  prato: Object.freeze({ disegna: disegnaPrato, w: 64, ripeti: 36 }),
-  superficie: null,                                  // null: campo e fuori campo a tinta unita (colori.campo, colori.fuori)
+  prato: Object.freeze({ colori: Object.freeze(['#5db546', '#69c24f']), disegna: disegnaPrato, w: 64, ripeti: 36 }),
+  // superficie (B86): acrilico calcolato (campo e fuori campo dei colori del tema, sabbia, segni); ruvido e riflessi
+  // valgono nei livelli con i materiali (Medio e Alto)
+  superficie: Object.freeze({ tipo: 'acrilico', ruvido: .6, riflessi: .3, brillo: .2 }),
   scritteCampo: .92,                                 // opacità del nome sul fuori campo (0: niente scritta)
   tele: Object.freeze({ chiaro: TELE_APERTO.chiaro, cartelli: TELE_APERTO.corallo, stendardi: TELE_APERTO.turchese }),
   ombrelloni: Object.freeze({ arbitro: Object.freeze([CA.turchese, CA.bianco]), panchine: Object.freeze([Object.freeze([CA.corallo, CA.bianco]), Object.freeze([CA.giallo, CA.bianco])]) }),
@@ -250,10 +256,18 @@ export const TEMA_TURCHESE = Object.freeze({
 // caso: di base Math.random (pubblico e piante diversi a ogni avvio, come nel palazzetto); nelle prove un caso fissato
 export function buildCampoAperto(scene, opzioni = {}){ return costruisciAllAperto(scene, TEMA_TURCHESE, opzioni); }
 
-export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, nome = 'Tennis Simulator', tela = telaDelBrowser, caso = Math.random } = {}){
+// qualita (B86): livello di qualità grafica (natpf_qualita.js, LIVELLI: 'alto', 'medio', 'basso' o l'oggetto del livello;
+// di base l'Alto, il più pesante: le prove contano mesh e triangoli su quello); renderer: per la mappa d'ambiente dei
+// riflessi (Medio e Alto; senza renderer niente riflessi)
+export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, nome = 'Tennis Simulator', tela = telaDelBrowser, caso = Math.random, qualita = 'alto', renderer = null } = {}){
   const C = tema.colori, TL = tema.tele;
-  const group = new THREE.Group(); group.name = 'NatpfCampoAperto'; group.userData.campo = tema.id; scene.add(group);
+  const LQ = typeof qualita === 'string' ? (LIVELLI[qualita] || LIVELLI.alto) : (qualita || LIVELLI.alto), liscio = LQ.livello === 'alto';
+  const group = new THREE.Group(); group.name = 'NatpfCampoAperto'; group.userData.campo = tema.id; group.userData.livello = LQ.livello; scene.add(group);
   const ANISO = Math.max(1, Math.min(16, anisotropy || 8)), updaters = [];
+  // dettaglio delle superfici (1, 2, 3: uniform condivisa, si cambia senza ricostruire), rumore 256 × 256 fatto nel codice;
+  // daLiberare: quello che non sta nei materiali (mappa d'ambiente), liberato con il campo (natpf_arena.js, liberaAmbiente)
+  const dettaglio = { value: LQ.dettaglio }, daLiberare = [];
+  group.userData.daLiberare = daLiberare;
   const tex = (w, h, disegna, { ripeti = false, nome: n = '' } = {}) => {
     const c = tela(w, h); disegna(c.getContext('2d'), w, h);
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.name = n;
@@ -266,38 +280,45 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
   const scegli = lista => lista[Math.floor(caso()*lista.length) % lista.length];
   const W = MISURE_APERTO.muro, T = MISURE_APERTO.telo, G = tema.tribuna.misure;
   const fermi = mucchio(), ombra = mucchio(), teli = mucchio();   // a terra e lontano · quello che fa ombra · facce a due lati (ombrelloni)
+  const rumore = texturaRumore({ anisotropia: ANISO });
+  // ombre finte a terra (B86): macchie sotto le piante, ombre proiettate di tribune e palazzine, strisce di contatto
+  const ombre = ombreAterra(tema.luce || SOLE_APERTO, { tinta: C.ombra ?? 0x0f1d2a });
 
-  /* cielo, sole, filare lontano, prato */
+  /* cielo con il sole (o la luna e le stelle) calcolati, nuvole, filare lontano, prato (B86) */
   {
     const S = tema.cielo, O = tema.orizzonte;
-    const cielo = mesh(new THREE.SphereGeometry(185, 32, 16), new THREE.MeshBasicMaterial({ map: tex(S.w, S.h, S.disegna, { nome: 'aperto:cielo' }), side: THREE.BackSide, depthWrite: false, fog: false, toneMapped: false }), { ordine: -10 });   // (colori del cielo come sono scritti, senza la resa dei toni)
+    // (colori del cielo come sono scritti, senza la resa dei toni: come prima)
+    const cielo = mesh(new THREE.SphereGeometry(185, 32, 16), materialeCielo({ stops: S.stops, sole: tema.sole, stelle: !!S.stelle }), { ordine: -10 });
     cielo.name = 'NatpfCielo';
-    if (tema.sole){
-      const L = tema.sole, sole = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex(L.w, L.w, L.disegna, { nome: 'aperto:sole' }), transparent: true, depthWrite: false, fog: false, toneMapped: false }));
-      sole.name = 'NatpfSole'; sole.position.set(...L.posizione).setLength(L.distanza); sole.scale.setScalar(L.scala); sole.renderOrder = -9; group.add(sole);
+    if (S.nuvole?.length){
+      // (tela delle nuvole a metà nel livello Basso: sono morbide, e così il Basso non usa più memoria di prima)
+      const k = LQ.livello === 'basso' ? .5 : 1, t = tex(TELA_NUVOLE.w*k, TELA_NUVOLE.h*k, (x, w, h) => disegnaNuvole(x, w, h, S.coloriNuvole), { nome: 'aperto:nuvole' });
+      mesh(geometriaNuvole(S.nuvole), new THREE.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, fog: false, toneMapped: false, side: THREE.DoubleSide }), { ordine: -9 }).name = 'NatpfCieloNuvole';
     }
-    const orizzonte = tex(O.w, O.h, O.disegna, { ripeti: true, nome: 'aperto:orizzonte' }); orizzonte.repeat.set(O.ripeti, 1); orizzonte.wrapT = THREE.ClampToEdgeWrapping;
+    // filare lontano: tela doppia nei livelli Medio e Alto (la città del cemento è già 2048 × 256)
+    const doppia = LQ.livello !== 'basso' && O.w*O.h*4 <= 2048*256, ow = doppia ? O.w*2 : O.w, oh = doppia ? O.h*2 : O.h;
+    const orizzonte = tex(ow, oh, O.disegna, { ripeti: true, nome: 'aperto:orizzonte' }); orizzonte.repeat.set(O.ripeti, 1); orizzonte.wrapT = THREE.ClampToEdgeWrapping;
     const oriz = mesh(new THREE.CylinderGeometry(O.raggio, O.raggio, O.alto, 48, 1, true), new THREE.MeshBasicMaterial({ map: orizzonte, side: THREE.BackSide, transparent: true, depthWrite: false, ...(O.luce ? { fog: false, toneMapped: false } : {}) }), { ordine: -8 });
     oriz.position.y = O.y; oriz.name = 'NatpfOrizzonte';
-    const prato = tex(tema.prato.w, tema.prato.w, tema.prato.disegna, { ripeti: true, nome: 'aperto:prato' }); prato.repeat.set(tema.prato.ripeti, tema.prato.ripeti);
-    const p = mesh(new THREE.CircleGeometry(200, 40).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ map: prato })); p.position.y = -.03;
+    const p = mesh(new THREE.CircleGeometry(200, 48).rotateX(-Math.PI/2), materialePrato({ colori: tema.prato.colori, rumore, dettaglio })); p.position.y = -.03; p.name = 'NatpfPrato';
   }
 
-  /* piazza, fuori campo, campo, righe */
+  /* piazza; campo e fuori campo con le righe: una superficie calcolata (B86, natpf_superfici.js) */
   fermi.piano(48, 72, C.piazza, 0, 0, 0);
-  if (tema.superficie){
-    // superficie disegnata (erba a strisce, terra rossa): una tela sola su campo e fuori campo, sotto le righe
-    const S = tema.superficie, t = tex(S.w, S.h, S.disegna, { nome: 'aperto:superficie' });
-    const sup = mesh(new THREE.PlaneGeometry(2*W.x + .2, 2*W.z + .2).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ map: t }), { riceve: true });
-    sup.position.y = .006; sup.name = 'NatpfSuperficie';
-  } else {
-    fermi.piano(2*W.x + .2, 2*W.z + .2, C.fuori, 0, .004, 0);
-    fermi.piano(2*DW, 2*HL, C.campo, 0, .008, 0);
-  }
   {
-    const L = .06, riga = (x0, z0, x1, z1) => fermi.piano(Math.abs(x1 - x0) + L, Math.abs(z1 - z0) + L, C.righe, (x0 + x1)/2, .012, (z0 + z1)/2);
-    for (const s of [-1, 1]){ riga(-DW, s*HL, DW, s*HL); riga(s*DW, -HL, s*DW, HL); riga(s*HW, -HL, s*HW, HL); riga(-HW, s*SZ, HW, s*SZ); riga(0, s*HL, 0, s*(HL - .1)); }
-    riga(0, -SZ, 0, SZ);
+    const S = tema.superficie || { tipo: 'acrilico' }, SM = { DW, HW, HL, SZ, WX: W.x, WZ: W.z, XR: DW + .914, SW: 2*W.x + .2, SD: 2*W.z + .2 };
+    // maschera: tela piccola con le forme grandi (usura, polvere, bordo più cupo), letta come dati (non colori)
+    let maschera = null;
+    if (S.maschera){ maschera = tex(S.w, S.h, S.maschera, { nome: 'aperto:superficie' }); maschera.colorSpace = THREE.NoColorSpace; }
+    let pbr = null;
+    if (LQ.materiali){
+      const env = creaMappaAmbiente(renderer, { stops: tema.cielo.stops, suolo: C.piazza, fari: tema.riflessi?.fari || [] });
+      if (env) daLiberare.push(env);
+      pbr = { envMap: env?.texture || null, ruvido: S.ruvido ?? .7, riflessi: S.riflessi ?? .6, brillo: S.brillo ?? .6 };
+    }
+    const colori = { campo: C.campo, fuori: C.fuori, righe: C.righe, ...(S.colori || {}) };
+    const sup = mesh(new THREE.PlaneGeometry(SM.SW, SM.SD).rotateX(-Math.PI/2), materialeSuperficie({ tipo: S.tipo, colori, misure: SM, rumore, dettaglio, maschera, luce: tema.luce || SOLE_APERTO, fari: !!S.fari, pbr }), { riceve: true });
+    sup.position.y = .006; sup.name = 'NatpfSuperficie';
   }
   // il nome del gioco sul fuori campo, poco dietro le due righe di fondo, dritto per chi gioca: le due scritte sono una
   // mesh sola, girarla di mezzo giro attorno al centro del campo le gira tutte e due (setViewer)
@@ -309,14 +330,22 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
   }
   const setViewer = side => { if (scritteCampo) scritteCampo.rotation.y = side < 0 ? Math.PI : 0; };
 
-  /* rete: profilo vero (più alta ai pali), maglia scura, nastro e fascia centrale bianchi, pali bianchi */
+  /* rete: profilo vero (più alta ai pali), maglia vera di 4,5 cm calcolata (B86), nastro e fascia centrale bianchi, pali
+     tondi con il tappo, la manovella dal lato dell'arbitro */
   {
     const X = DW + .914, seg = 24, g = new THREE.PlaneGeometry(2*X, 1, seg, 1), P = g.attributes.position, alta = x => .914 + .156*Math.min(1, Math.abs(x)/X)**1.6;
     for (let i = 0; i < P.count; i++) P.setY(i, P.getY(i) > 0 ? alta(P.getX(i)) : 0);
-    mesh(g, new THREE.MeshLambertMaterial({ map: tex(512, 64, disegnaRete, { nome: 'aperto:rete' }), transparent: true, side: THREE.DoubleSide, depthWrite: false }));
-    ombra.metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: seg + 1 }, (_, i) => { const x = -X + i*2*X/seg; return new THREE.Vector3(x, alta(x) - .03, 0); })), 48, .035, 6), C.bianco);
+    mesh(g, materialeRete({ colore: C.rete ?? 0x0b1a24, bianco: C.bianco, X })).name = 'NatpfRete';
+    ombra.metti(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(Array.from({ length: seg + 1 }, (_, i) => { const x = -X + i*2*X/seg; return new THREE.Vector3(x, alta(x) - .03, 0); })), 48, .035, 8), C.bianco);
     ombra.scatola(.05, .9, .02, C.bianco, 0, .45, 0);
-    for (const s of [-1, 1]){ ombra.scatola(.12, 1.07, .12, C.bianco, s*X, .535, 0); ombra.metti(new THREE.SphereGeometry(.085, 8, 6), C.pomello ?? C.corallo, s*X, 1.1, 0); }
+    for (const s of [-1, 1]){
+      ombra.metti(new THREE.CylinderGeometry(.045, .05, 1.07, 12), C.bianco, s*X, .535, 0);
+      ombra.metti(new THREE.CylinderGeometry(.062, .062, .05, 12), C.bianco, s*X, 1.07, 0);
+      ombra.metti(new THREE.SphereGeometry(.07, 10, 7), C.pomello ?? C.corallo, s*X, 1.13, 0);
+      ombra.metti(new THREE.CylinderGeometry(.075, .085, .06, 12), C.bianco, s*X, .03, 0);
+    }
+    // manovella: scatola sul palo dal lato della sedia dell'arbitro e la maniglia
+    ombra.scatola(.07, .12, .1, C.bianco, X + .075, .84, 0); ombra.metti(new THREE.CylinderGeometry(.012, .012, .16, 6), C.cima, X + .12, .84, .08, { rx: Math.PI/2 });
     const loghi = mucchio(), v = GRAFICHE_GENERICHE['rete-logo.png'];
     for (const sx of [-1, 1]) for (const sz of [-1, 1]) loghi.pannello(.8, .8*v.h/v.w, sx*(X - .85), .5, sz*.016, sz > 0 ? 0 : Math.PI);
     mesh(loghi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('rete-logo.png', TL.chiaro), transparent: true, depthWrite: false }), { ordine: 2 });
@@ -359,7 +388,11 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
       tabelloni.pannello(bw, bh, bx, 2.05, s*(T.z - .2), ry);
       fermi.scatola(bw + .16, bh + .16, .1, C.cima, bx, 2.05, s*(T.z - .13));
       // fioriere lungo il passaggio tra il muro e il telo
-      for (const x of [-13, -7.8, -2.6, 2.6, 7.8, 13]) fermi.scatola(2.4, .5, .7, C.fioriera ?? C.cima, x, .25, s*(T.z - .75));
+      for (const x of [-13, -7.8, -2.6, 2.6, 7.8, 13]){ fermi.scatola(2.4, .5, .7, C.fioriera ?? C.cima, x, .25, s*(T.z - .75)); ombre.scatola(x - 1.2, x + 1.2, 0, .5, s*(T.z - .75) - .35, s*(T.z - .75) + .35, .26, .3); }
+      // strisce di contatto ai piedi del telo (le due facce) e del muro, dalla parte della piazza (B86)
+      ombre.striscia(-T.mezzo, s*(T.z - .05), T.mezzo, s*(T.z - .05), .55, .3, -s).striscia(-T.mezzo, s*(T.z + .05), T.mezzo, s*(T.z + .05), .55, .26, s);
+      const xo = W.x + W.spessore, zo = W.z + W.spessore;
+      ombre.striscia(-xo, s*zo, xo, s*zo, .5, .3, s).striscia(s*xo, -zo, s*xo, zo, .5, .3, -s);
     }
   }
   // tabelloni: una tela sola per tutti e due, ridisegnata quando cambia il punteggio o la velocità
@@ -412,6 +445,10 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
           posti.push(p); if (caso() < .93) gente.push({ ...p });
         }
       }
+      // ombra della tribuna a terra lungo il sole (i gradoni non stanno nella mappa delle ombre) e striscia di contatto ai
+      // piedi del parapetto (B86)
+      { const za = G.mezzoZ + .1, xa = s*(G.x - .12), xb = s*(fondo + .1), p = []; for (const z of [-za, za]) p.push([xa, 0, z], [xa, G.y0 + .42, z], [xb, alta + 1.1, z], [xb, 0, z]); ombre.solido(p, .34, 1.1); }
+      ombre.striscia(s*(G.x - .12), -(G.mezzoZ + .1), s*(G.x - .12), G.mezzoZ + .1, .45, .3, s);
       // parapetto verso il campo con il corrimano, ringhiera in cima, fianchi chiusi
       fermi.scatola(.12, G.y0 + .35, 2*G.mezzoZ + .2, TR.parapetto, s*(G.x - .06), (G.y0 + .35)/2, 0);
       fermi.scatola(.16, .07, 2*G.mezzoZ + .24, C.cima, s*(G.x - .06), G.y0 + .385, 0);
@@ -459,7 +496,7 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
       Object.assign(p, { rango: i, k: .93 + caso()*.12, gira: p.ry + (caso() - .5)*.3, seme: caso()*100, maglia: scegli(maglie), pelle: scegli(pelli), capelli: scegli(capelli),
         misc: [caso(), caso() < .25 ? 1 : 0, oggetto || u < .1 ? 1 : u < .45 ? .5 : 0, oggetto] });
     });
-    const im = riempi(new THREE.InstancedMesh(crowdGeometry(quality >= .75 ? 'medio' : 'leggero'), mat, gente.length), gente, true); im.name = 'NatpfPubblico'; group.add(im);
+    const im = riempi(new THREE.InstancedMesh(crowdGeometry(Math.min(quality, LQ.quality) >= .75 ? 'medio' : 'leggero'), mat, gente.length), gente, true); im.name = 'NatpfPubblico'; group.add(im);
     const oggetti = riempi(new THREE.InstancedMesh(crowdGeometry('oggetti'), mat, tenuti.length), tenuti, false); oggetti.name = 'NatpfPubblicoOggetti'; group.add(oggetti);
     const loro = tenuti.map((_, i) => { const m = new THREE.Matrix4(); oggetti.getMatrixAt(i, m); return m; }), zero = new THREE.Matrix4().makeScale(0, 0, 0);
     crowd = {
@@ -473,8 +510,11 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
   /* intorno: quello che è solo di questo campo (piante, tavolini, bandierine, palazzi…), dal tema */
   const stendardi = mucchio();
   const V = new THREE.Vector3(), Q = new THREE.Quaternion(), Sc = new THREE.Vector3(), M4 = new THREE.Matrix4();
+  // chiome e siepi (B86): ciuffi con le bozze (lisci nel livello Alto), più scuri in basso, foglie calcolate
+  const fogliame = (o = {}, ampiezza) => conFogliame(new THREE.MeshLambertMaterial({ vertexColors: true, ...o }), { rumore, dettaglio, ampiezza });
   tema.decoro({
     C, G, W, T, group, tema, caso, scegli, tex, grafica, mesh, fermi, ombra, teli, persone, strisce, cartelli, stendardi, updaters, tinta,
+    ombre, rumore, dettaglio, liscio, fogliame, ciuffo: () => geometriaCiuffo({ liscia: liscio }),
     fondoTrib: G.x + G.file*G.passo,
     // tante copie di una geometria (piante, siepi): posa(p) mette V (posizione), Q (rotazione), Sc (scala) e tinta
     istanze(geo, mat, lista, nome, posa){
@@ -486,8 +526,10 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
 
   /* le mesh fuse */
   const lambert = o => new THREE.MeshLambertMaterial({ vertexColors: true, ...o });
-  mesh(fermi.fondi(), lambert(), { riceve: true }).name = 'NatpfApertoFermi';
-  mesh(ombra.fondi(), lambert(), { ombra: true, riceve: true }).name = 'NatpfApertoOmbra';
+  // (B86: grana in coordinate del mondo e occlusione di contatto alla base delle facce in piedi)
+  mesh(fermi.fondi(), conDettaglioFermi(lambert(), { rumore, dettaglio, ampiezza: .1 }), { riceve: true }).name = 'NatpfApertoFermi';
+  mesh(ombra.fondi(), conDettaglioFermi(lambert(), { rumore, dettaglio, ampiezza: .05 }), { ombra: true, riceve: true }).name = 'NatpfApertoOmbra';
+  if (ombre.pezzi) mesh(ombre.fondi(), new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide }), { ordine: 1 }).name = 'NatpfOmbreFinte';
   if (teli.pezzi) mesh(teli.fondi(), lambert({ side: THREE.DoubleSide }), { ombra: true }).name = 'NatpfOmbrelloni';
   mesh(persone.fondi(), lambert(), { ombra: true }).name = 'NatpfPersone';
   mesh(strisce.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('nitto-atp-finals.png', TL.chiaro), transparent: true, depthWrite: false }), { ordine: 1 }).name = 'NatpfScritteMuro';
@@ -495,7 +537,9 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
   if (stendardi.pezzi) mesh(stendardi.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: grafica('stendardo.png', TL.stendardi) })).name = 'NatpfStendardi';
 
   return {
-    group, setScore, setSpeed, setViewer, campo: tema.id,
+    group, setScore, setSpeed, setViewer, campo: tema.id, livello: LQ.livello,
+    // B86: dettaglio delle superfici (1…3) senza ricostruire il campo (il controllo dei fotogrammi scende di livello)
+    impostaDettaglio(n){ dettaglio.value = Math.max(1, Math.min(3, Math.round(n) || 1)); },
     get persone(){ return crowd.persone; },
     setDensity(k){ crowd.density(Math.max(.1, Math.min(1, k))); },
     // tribune vuote (campo d'allenamento)
@@ -506,7 +550,7 @@ export function costruisciAllAperto(scene, tema, { quality = 1, anisotropy = 8, 
 
 // Intorno al campo turchese (B80): siepi, cipressi, alberi, palme, tavolini con gli ombrelloni, bandierine e stendardi
 // (lo stesso codice di prima, nello stesso ordine)
-function decoroTurchese({ C, G, T, caso, scegli, mesh, fermi, teli, stendardi, updaters, istanze, tinta, fondoTrib }){
+function decoroTurchese({ C, G, T, caso, scegli, mesh, fermi, teli, stendardi, updaters, istanze, tinta, fondoTrib, ombre, ciuffo, fogliame, liscio }){
   /* verde: siepi e fiori (batuffoli), cipressi dietro i teli, alberi e palme attorno */
   {
     const batuffoli = [], alberi = [], palme = [];
@@ -529,18 +573,14 @@ function decoroTurchese({ C, G, T, caso, scegli, mesh, fermi, teli, stendardi, u
     }
     for (let i = 0; i < 46; i++){ const a = caso()*Math.PI*2, r = 44 + caso()*60, x = Math.cos(a)*r, z = Math.sin(a)*r; if (!occupato(x, z)) (caso() < .3 ? palme : alberi).push({ x, z }); }
     const SU = new THREE.Vector3(0, 1, 0);
-    // ombre finte sotto alberi e palme
-    {
-      const macchie = ombreFinte(SOLE_APERTO);
-      for (const p of alberi){ p.k = .9 + caso()*.75; macchie.metti(p, 3.4*p.k, 1.9*p.k); }
-      for (const p of palme){ p.k = .85 + caso()*.45; macchie.metti(p, 5.6*p.k, 1.7*p.k); }
-      mesh(macchie.fondi(), new THREE.MeshBasicMaterial({ color: 0x123524, transparent: true, opacity: .26, depthWrite: false }), { ordine: 1 }).name = 'NatpfOmbreAlberi';
-    }
-    istanze(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
+    // ombre finte sotto alberi e palme (B86: nella mesh delle ombre a terra, con il bordo morbido)
+    for (const p of alberi){ p.k = .9 + caso()*.75; ombre.macchia(p.x, p.z, 3.4*p.k, 1.9*p.k, .34, 0x123524); }
+    for (const p of palme){ p.k = .85 + caso()*.45; ombre.macchia(p.x, p.z, 5.6*p.k, 1.7*p.k, .3, 0x123524); }
+    istanze(ciuffo(), fogliame(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
     // (chiaro o scuro di poco: i colori veri stanno nei vertici)
     const sfuma = () => tinta.setScalar(.84 + caso()*.16);
-    istanze(alberoGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true }), alberi, 'NatpfAlberi', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.25), k); sfuma(); });
-    istanze(palmaGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide }), palme, 'NatpfPalme', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k, k); sfuma(); });
+    istanze(alberoGeometria({ liscio }), fogliame(), alberi, 'NatpfAlberi', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.25), k); sfuma(); });
+    istanze(palmaGeometria(), fogliame({ side: THREE.DoubleSide }, .2), palme, 'NatpfPalme', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k, k); sfuma(); });
   }
 
   /* tavolini con gli ombrelloni nei quattro angoli della piazza */

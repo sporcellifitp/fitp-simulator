@@ -587,6 +587,18 @@
               ><button type="button" class="seg-btn" data-natpf-rimbalzo="0" role="radio" title="Il rimbalzo di sempre">No</button>
             </div>
           </div>
+          <!-- B86 (natpf_qualita.js): qualità grafica dei campi. Automatica di base (scheda video, memoria, telefono o computer;
+               se il gioco rallenta scende da sola); Alta, Media, Bassa a mano, salvata. Solo Super Shot: nella fiera la riga
+               resta nascosta (natpf_lobby.js, livelliGrafica dell'edizione) -->
+          <div class="lobby-row hidden" id="natpf-grafica-row">
+            <span class="lobby-label">Qualità grafica</span>
+            <div class="lobby-seg" role="radiogroup" aria-label="Qualità grafica">
+              <button type="button" class="seg-btn" data-natpf-grafica="auto" role="radio" title="Scelta dal gioco secondo il computer o il telefono; se il gioco rallenta scende da sola">Auto</button
+              ><button type="button" class="seg-btn" data-natpf-grafica="alto" role="radio" title="Superfici con tutto il dettaglio, riflessi, alberi lisci: per i computer con una buona scheda video">Alta</button
+              ><button type="button" class="seg-btn" data-natpf-grafica="medio" role="radio" title="Dettaglio e riflessi con meno pixel: portatili e telefoni potenti">Media</button
+              ><button type="button" class="seg-btn" data-natpf-grafica="basso" role="radio" title="La più leggera: telefoni e computer senza scheda video">Bassa</button>
+            </div>
+          </div>
           <!-- personaggi in campo (B24, natpf_personaggi.js): di base «Classici»; «Lob & Drop» = le due mascotte -->
           <!-- B64 (decisione dell'utente del 17/11, ridondanze): i personaggi si scelgono in «Pronto per la partita»; qui era un doppione -->
           <div class="lobby-row hidden" data-b64="doppione">

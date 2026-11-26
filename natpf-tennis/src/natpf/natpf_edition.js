@@ -91,6 +91,9 @@ export function ambientiArena(ed = edizione()){
 }
 export const sceltaCampo = (ed = edizione()) => ambientiArena(ed).length > 1;
 export const trailerEvento = () => edizione().intro?.trailer === true;
+// B86 · livelli di qualità grafica dei campi (natpf_qualita.js: Alto, Medio, Basso, scelti da soli o in Opzioni): solo dove il
+// pacchetto li accende (il generico). La fiera no: densità dei pixel, ombre e palazzetto come sempre, nessuna riga in Opzioni
+export const livelliGrafica = (ed = edizione()) => ed.grafica?.livelli === true;
 // B86 · tabellone della partita: la striscia orizzontale in alto al centro di «Super Shot» (il generico) o il riquadro a due
 // righe in alto a sinistra (la fiera, B17.3). Un pacchetto che non lo dice ha il riquadro
 export const tabelloneStriscia = (ed = edizione()) => ed.tabellone === 'striscia';

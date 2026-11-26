@@ -4617,6 +4617,8 @@ window.addEventListener("DOMContentLoaded", () => {
   const p2p = installNatpfP2p();
   const P = new NatpfTennisEngine();
   (P.natpfP2p = p2p), (P.natpfUi = new NatpfUi(P)), (window.__natpfTennis = P), P.loadAssetsAndStart();
+  // NATPF B86: prova delle prestazioni grafiche dei campi (?prova=grafica; il modulo si carica solo allora)
+  /[?&]prova=grafica\b/.test(location.search) && import("./natpf/natpf_prova_grafica.js").then(m => m.avviaProvaGrafica(P)).catch(e => console.warn("[prova grafica]", e));
   // NATPF 1v1 senza server: colpo o lancio del P2 arrivato all'host → lettura dello stato subito (C10)
   p2p.onP2Input?.(() => P.motionController?.pollNow?.());
 });

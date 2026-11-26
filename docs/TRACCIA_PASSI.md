@@ -12,14 +12,15 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 
 ## STATO ATTUALE (26/11/2026)
 
-- **B86 · Super Shot (26/11, sera), commit locale senza versione nuova né pacchetti** (l'utente ha chiesto il commit; push e
-  pacchetti non ancora chiesti per questo blocco). Edizione generica rinominata «Super Shot»: menu nuovo a tre schermate
-  (`natpf_super_shot.js`, `natpf-super-shot.css`), tabellone a striscia, Aura shot solo sul colpo super, cosmetici
-  (Spogliatoio), proporzioni e movenze da riprese reali (`natpf_movenze*.js`), CPU che colpisce a 0,7 m e lancio del
-  servizio a 2,8 m (solo generico). Fiera invariata. Prove: gioco 2167/2167, sito 347/347, build ok. Documenti: `docs/b86/`.
-  [x] Rovescio a due mani vero dai 2 video nuovi (`docs/b86/movenze.md` §2.1) e sfumature del servizio sul lancio più
-  basso (`quotaLancio`). Progetto Higgsfield temporaneo «B86 movenze riferimento» da cancellare a fine lavoro. [ ] Campi (task in coda,
-  analisi in `scratchpad`, da portare in `docs/`). [ ] Verifica finale nel browser e riepilogo.
+- **B86 · Super Shot (26/11, sera), su GitHub, senza versione nuova né pacchetti** (una versione nuova pubblica
+  l'aggiornamento automatico della fiera: si fa solo quando l'utente lo chiede). Edizione generica rinominata «Super Shot»:
+  menu nuovo (`natpf_super_shot.js`, `natpf-super-shot.css`), tabellone a striscia, Aura shot solo sul colpo super,
+  cosmetici (Spogliatoio), proporzioni e movenze da riprese reali (`natpf_movenze*.js`), CPU che colpisce a 0,7 m e lancio
+  del servizio a 2,8 m (solo generico). Fiera invariata. Documenti: `docs/b86/LEGGIMI.md`.
+  [x] `f1f542a` Super Shot, [x] `9b55ea3` rovescio a due mani vero e servizio sul lancio più basso,
+  [x] campi del generico rifatti (livelli Alta/Media/Bassa, superfici, righe, rete, cielo, ombre, riflessi; `docs/b86/campi.md`;
+  fiera identica al pixel). [ ] Verifica finale nel browser e riepilogo per area. [ ] Cancellare il progetto Higgsfield
+  temporaneo «B86 movenze riferimento» a fine lavoro sulle movenze (serve l'ok dell'utente).
 
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il

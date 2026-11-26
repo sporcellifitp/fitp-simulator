@@ -26,7 +26,20 @@ const loader = new THREE.TextureLoader();
 // anisotropia: la massima della scheda video (buildArena la riceve dal renderer); i loghi visti di taglio (rete,
 // tabelloni laterali, scritta sul campo) restano nitidi invece di sfocarsi con le mipmap
 let ANISO = 8;
-const ART = name => { const t = loader.load(new URL('../../assets/arena/' + name, import.meta.url).href); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.name = name; return t; };
+// B86: ogni immagine si carica una volta sola per arena. pannello-led.png e fascia-led.png servono due volte (muro e cubo,
+// fascia tra gli anelli e anello del cubo): la seconda richiesta riceve una copia che condivide l'immagine; con gli stessi
+// parametri three la tiene una volta sola in memoria video. Ripetizione e scorrimento restano di ciascuna copia: il disegno
+// è identico (prova: confronto dei pixel in docs/b86/campi.md)
+const ARTE = new Map();
+const ART = name => {
+  const gia = ARTE.get(name);
+  if (gia){ const t = gia.texture.clone(); if (!gia.pronta){ t.version = 0; gia.copie.push(t); } return t; }
+  const voce = { texture: null, pronta: false, copie: [] };
+  const t = loader.load(new URL('../../assets/arena/' + name, import.meta.url).href, () => { voce.pronta = true; for (const c of voce.copie) c.needsUpdate = true; voce.copie.length = 0; });
+  t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = ANISO; t.name = name;
+  voce.texture = t; ARTE.set(name, voce);
+  return t;
+};
 // Rotazione (nel piano del campo) delle scritte TORINO per chi guarda dalla metà «viewer» (+1 = P1, dietro z positiva;
 // −1 = P2): come nei riferimenti, le due scritte dietro le linee di fondo si leggono dritte dalla camera di chi gioca,
 // quella vicina sotto la camera e quella in fondo al campo. Ognuno vede il proprio campo uguale all'altro.
@@ -228,7 +241,7 @@ export function standingGeometry({ shirt, pants, hair, shoes, skin = 0xd9a98a, p
 }
 
 export function buildArena(scene, { quality = 1, anisotropy = 8 } = {}){
-  ANISO = Math.max(1, Math.min(16, anisotropy || 8));
+  ANISO = Math.max(1, Math.min(16, anisotropy || 8)); ARTE.clear();
   const group = new THREE.Group(); scene.add(group);
   const lam = (c, extra = {}) => new THREE.MeshLambertMaterial({ color: c, ...extra });
   const add = (geo, mat, x, y, z, { ry = 0, shadow = false, receive = true } = {}) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.y = ry; m.castShadow = shadow; m.receiveShadow = receive; group.add(m); return m; };

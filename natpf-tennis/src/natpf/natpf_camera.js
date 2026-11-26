@@ -127,8 +127,11 @@ export function frameMatchCamera(pos, look, { aspect, side = 1, deep = NO_DEEP }
 // che arretrano. Vista aerea, vetrina e moviola hanno pose loro (in giro per l'arena o vicino al campo) e prendono solo
 // il campo visivo
 export const isMatchCamera = mode => mode !== 'INTRO_PAN' && mode !== 'SHOWCASE_CAM' && mode !== 'REPLAY_CAM';
-// densità dei pixel del disegno: quella dello schermo in uso, al massimo 2 (prestazioni)
-export const renderPixelRatio = dpr => Math.min(Number(dpr) > 0 ? Number(dpr) : 1, 2);
+// densità dei pixel del disegno: quella dello schermo in uso, al massimo 2 (prestazioni). B86: nel generico il tetto è
+// quello del livello di qualità grafica (natpf_qualita.js: Basso 1, Medio 1,5, Alto 2); la fiera non lo cambia mai (2)
+let tettoPixel = 2;
+export const impostaTettoPixel = v => (tettoPixel = Number(v) >= 1 ? Math.min(2, Number(v)) : 2);
+export const renderPixelRatio = dpr => Math.min(Number(dpr) > 0 ? Number(dpr) : 1, tettoPixel);
 // Avvisa quando cambia la densità dei pixel (finestra spostata su un monitor con un'altra scala, zoom del browser): non
 // sempre arriva anche un «resize», perché la finestra può restare della stessa misura in pixel CSS. Restituisce la
 // funzione che smette di ascoltare.

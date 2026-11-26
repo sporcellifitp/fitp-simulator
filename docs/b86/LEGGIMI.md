@@ -23,6 +23,7 @@ scrive.
 
 | Movenze | `natpf_movenze.js`, `natpf_movenze_dati.js`, `natpf_movenze_toy.js`, `scripts/movenze/` | Corpo intero da clip ricavate dallo scheletro di un giocatore vero (video di riferimento Higgsfield, MediaPipe Pose offline). Analisi e numeri: `docs/b86/movenze.md`; piano: `docs/b86/piano-movenze.md`. |
 | CPU e servizio | `game_engine.js`, `natpf_edition.js` (`gioco`), `natpf_skill.js`, `natpf_legend.js`, `natpf_net_play.js`, `natpf_impact.js` | Solo generico (approvato dall'utente il 26/11): la CPU colpisce a 0,7 m (decide a 1,32 come prima), lancio del servizio a 2,8 m. Numeri prima/dopo: `docs/b86/cpu-servizio.md`. |
+| Campi | `natpf_superfici.js`, `natpf_qualita.js`, `natpf_prova_grafica.js`, `natpf_campo_aperto.js`, `natpf_campi_aperti.js`, `natpf_arena.js`, `natpf_camera.js`, `natpf_lobby.js`, `index.html`, `edizioni/*.js` (`grafica`), `site/js/tennis/arena.js` (solo immagini caricate una volta) | Campi del generico più nitidi e ricchi: righe, superfici, rete, cielo, nuvole, prato, chiome e spalti calcolati negli shader; occlusione, ombre a terra, riflessi; livelli di qualità Alta, Media, Bassa (automatici, Opzioni, `?grafica=`) e prova delle prestazioni (`?prova=grafica`). Fiera identica pixel per pixel. Analisi: `docs/b86/campi-analisi.md`; lavoro e numeri: `docs/b86/campi.md`. |
 
 ## Prove
 

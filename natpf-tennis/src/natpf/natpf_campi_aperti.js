@@ -9,8 +9,9 @@
 // cartelloni (natpf_arena_generica.js). Tutto nel codice: geometrie semplici fuse, istanze, tele piccole; nessun file.
 // Dietro le righe di fondo lo sfondo resta scuro e senza scritte chiare (palla in prima persona), come nel B80.
 import * as THREE from 'three';
-import { COLORI_APERTO, MISURE_APERTO, TELE_APERTO, alberoGeometria, mucchio, ombrellone, ombreFinte } from './natpf_campo_aperto.js';
+import { COLORI_APERTO, MISURE_APERTO, TELE_APERTO, alberoGeometria, mucchio, ombrellone, lobo } from './natpf_campo_aperto.js';
 import { PALETTE_CAMPI } from './natpf_campi.js';
+import { materialeSpalti } from './natpf_superfici.js';
 
 const hex = s => parseInt(String(s).replace('#', ''), 16);
 // tetto a due falde: prisma con la sezione a triangolo (largo, alto) lungo z, base a y 0
@@ -23,32 +24,16 @@ function prisma(largo, alto, lungo){
 const semeTela = (s = 81) => () => ((s = (s*16807) % 2147483647) / 2147483647);
 
 /* ---------- tele comuni ---------- */
-// cielo dallo zenit all'orizzonte (metà alta della tela), nuvole [u, gradi, k] con i loro due colori (pancia, corpo)
-function cielo(stops, nuvole = [], colori = ['#cfe6fa', '#ffffff'], extra = null){
-  return (x, W, H) => {
-    const g = x.createLinearGradient(0, 0, 0, H/2);
-    for (const [gradi, colore] of stops) g.addColorStop(1 - gradi/90, colore);
-    x.fillStyle = g; x.fillRect(0, 0, W, H/2);
-    x.fillStyle = stops[stops.length - 1][1]; x.fillRect(0, H/2, W, H/2);
-    extra?.(x, W, H);
-    for (const [u, gradi, k] of nuvole) batuffolo(x, u*W, (1 - gradi/90)*H/2, k*H*.026, 1/Math.cos(gradi*Math.PI/180), colori);
-  };
-}
-function batuffolo(x, cx, cy, r, larga, [sotto, sopra]){
-  const pezzi = [[-1.5, .12, .8], [-.7, -.35, 1.05], [.25, -.6, 1.25], [1.1, -.25, 1], [1.75, .15, .7], [0, .1, 1.3]];
-  for (const [colore, giu] of [[sotto, .22], [sopra, 0]]){
-    x.fillStyle = colore;
-    for (const [dx, dy, k] of pezzi){ x.beginPath(); x.ellipse(cx + dx*r*larga, cy + (dy + giu)*r, k*r*larga, k*r*.82, 0, 0, Math.PI*2); x.fill(); }
-  }
-}
-// disco del sole (o della luna) con l'alone
+// (B86: il cielo non è più una tela: gradiente, sole o luna e stelle calcolati nello shader, nuvole su quadrati con una
+// tela loro; natpf_superfici.js. Qui restano i dati: quote e colori, posizione delle nuvole, tappe del disco)
+// tappe del disco del sole (o della luna) con l'alone: [frazione del raggio, colore] (l'ultima: l'alone trasparente)
+const astroTappe = (centro, alone) => Object.freeze([[0, centro], [.18, centro], [.26, alone], [1, alone.replace(/,[^,]*\)$/, ',0)')]]);
+// disco del sole (o della luna) con l'alone (tela: il bagliore dei fari del cemento)
 const astro = (centro, alone) => (x, W) => {
   const g = x.createRadialGradient(W/2, W/2, 0, W/2, W/2, W/2);
   g.addColorStop(0, centro); g.addColorStop(.18, centro); g.addColorStop(.26, alone); g.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = g; x.fillRect(0, 0, W, W);
 };
-// fasce a due colori (prato lontano, asfalto)
-const fasce = (a, b) => (x, W, H) => { x.fillStyle = a; x.fillRect(0, 0, W, H); x.fillStyle = b; x.fillRect(0, 0, W/2, H); };
 // filare di piante lontane in due file (chiome tonde o piatte), la tela si ripete senza salti
 function filare(file, { piatte = false } = {}){
   return (x, W, H) => {
@@ -77,39 +62,49 @@ export const COLORI_ERBA = Object.freeze({
   muro: 0x1d4a2c, cima: 0xf3efe2, piazza: 0x4f9443, gradino: 0xf1ede2, passatoia: 0x2a6a3a, bianco: 0xf6f3e8, pomello: 0x2a6a3a, fioriera: 0xe9e3d2,
   verde: 0x24603a, verdeScuro: 0x173d27, tetto: 0x7c3a2c, legno: 0xf1ede2, crema: 0xf3efe2,
 });
-// erba a strisce di taglio (traverse, come le bande del campo), grana, usura chiara dietro le righe di fondo
-export function disegnaErba(x, W, H){
-  const { u, v, m } = suTela(W, H), r = semeTela(24), banda = 23.77/8;
-  x.fillStyle = PE.campo; x.fillRect(0, 0, W, H);
-  x.fillStyle = PE.strisce;
-  for (let k = -8; k < 8; k++) if (k % 2 === 0){ const z0 = -11.885 + k*banda; x.fillRect(0, v(z0), W, banda*m + .5); }
-  // grana: trattini chiari e scuri
-  for (let i = 0; i < 2600; i++){ x.fillStyle = r() < .5 ? 'rgba(20,60,20,.16)' : 'rgba(120,170,90,.12)'; x.fillRect(r()*W, r()*H, 1, 2 + r()*2); }
-  // usura: chiazze chiare sulla riga di fondo e appena dietro, al centro (dove si batte e si scambia)
-  // (una macchia morbida larga quanto il centro del campo, appena dietro la riga, più qualche spelacchiatura piccola)
+// B86 · maschere delle superfici: tele piccole con le sole forme grandi, lette come dati dallo shader della superficie
+// (natpf_superfici.js): rosso = usura dell'erba o polvere della terra, verde = bordo più cupo verso il muro, blu = zone
+// calpestate più scure. Strisce, grana, fili, segni della scopa e righe sono calcolati nello shader, netti a ogni distanza.
+const canale = (c, a) => `rgba(${c === 0 ? 255 : 0},${c === 1 ? 255 : 0},${c === 2 ? 255 : 0},${a})`;
+function sfondoMaschera(x, W, H){ x.globalCompositeOperation = 'source-over'; x.fillStyle = '#000000'; x.fillRect(0, 0, W, H); x.globalCompositeOperation = 'lighter'; }
+function bordoMaschera(x, W, H, da, a){
+  const g = x.createRadialGradient(W/2, H/2, H*da, W/2, H/2, H*.62); g.addColorStop(0, canale(1, 0)); g.addColorStop(1, canale(1, a));
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+// erba: usura chiara sulla riga di fondo e appena dietro, al centro (dove si batte e si scambia), corridoio lungo la riga,
+// segni dei piedi; il bordo verso il muro un po' più cupo
+export function mascheraErba(x, W, H){
+  const { u, v, m } = suTela(W, H), r = semeTela(24);
+  sfondoMaschera(x, W, H);
   for (const s of [-1, 1]){
     x.save(); x.translate(u(0), v(s*12.45)); x.scale(2.6*m, 1.25*m);
-    const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, 'rgba(141,138,78,.6)'); g.addColorStop(.55, 'rgba(141,138,78,.38)'); g.addColorStop(1, 'rgba(141,138,78,0)');
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, canale(0, .62)); g.addColorStop(.55, canale(0, .4)); g.addColorStop(1, canale(0, 0));
     x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI*2); x.fill(); x.restore();
-    // (segni dei piedi: trattini corti di traverso, chiari e radi)
+    // corridoio consumato lungo la riga di fondo (si corre da un lato all'altro): una fascia morbida
+    x.save(); x.translate(u(0), v(s*12.2)); x.scale(6*m, .85*m);
+    const k = x.createRadialGradient(0, 0, 0, 0, 0, 1); k.addColorStop(0, canale(0, .14)); k.addColorStop(1, canale(0, 0));
+    x.fillStyle = k; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI*2); x.fill(); x.restore();
     for (let i = 0; i < 70; i++){
       const zx = (r() - .5)*5.6, zz = s*(11.9 + (r() - .3)*2.2), L = (.1 + r()*.2)*m;
-      x.fillStyle = `rgba(150,146,88,${.16 + r()*.2})`; x.fillRect(u(zx) - L/2, v(zz), L, Math.max(1, .05*m));
+      x.fillStyle = canale(0, .16 + r()*.2); x.fillRect(u(zx) - L/2, v(zz), L, Math.max(1, .05*m));
     }
   }
+  bordoMaschera(x, W, H, .3, .8);
+  x.globalCompositeOperation = 'source-over';
 }
-// edera: foglie a ciuffi che salgono dal basso e scendono dall'alto, il resto trasparente
+// edera: foglie a ciuffi che salgono dal basso e scendono dall'alto, il resto trasparente (la tela si può fare più grande:
+// le foglie restano della stessa misura sul muro, B86)
 export function disegnaEdera(x, W, H){
   x.clearRect(0, 0, W, H);
-  const r = semeTela(7), verdi = ['#1f5a2a', '#2a6e30', '#357d36', '#1a4d25', '#3f8a3c'];
-  for (let i = 0; i < 900; i++){
+  const r = semeTela(7), verdi = ['#1f5a2a', '#2a6e30', '#357d36', '#1a4d25', '#3f8a3c'], sc = W/512;
+  for (let i = 0; i < 900*sc*sc; i++){
     const px = r()*W, dalBasso = r() < .62, t = r()**1.6, py = dalBasso ? H - t*H*.95 : t*H*.35;
-    const k = 2.5 + r()*3.5; x.fillStyle = verdi[Math.floor(r()*verdi.length)];
+    const k = (2.5 + r()*3.5)*sc; x.fillStyle = verdi[Math.floor(r()*verdi.length)];
     x.beginPath(); x.ellipse(px, py, k*1.2, k*.8, r()*3, 0, Math.PI*2); x.fill();
   }
 }
 function decoroErba(o){
-  const { C, G, T, W, caso, scegli, mesh, tex, fermi, ombra, teli, cartelli, istanze, tinta, fondoTrib } = o;
+  const { C, G, T, W, caso, scegli, mesh, tex, fermi, ombra, teli, cartelli, istanze, tinta, fondoTrib, ombre, ciuffo, fogliame, liscio } = o;
   const SU = new THREE.Vector3(0, 1, 0), alta = G.y0 + (G.file - 1)*G.alzata;
   /* tettoie verdi sulle due tribune, con la fascia del nome davanti */
   const pan = { w: 512, h: 268 };
@@ -125,6 +120,7 @@ function decoroErba(o){
   const P0 = -(fondoTrib + 8.5), Pz = 0, lung = 24, prof = 8, hp = 7.2;
   {
     fermi.scatola(prof, hp, lung, C.crema, P0, hp/2, Pz);
+    ombre.scatola(P0 - prof/2, P0 + prof/2, 0, hp + 2.2, Pz - lung/2, Pz + lung/2, .3, 1.4);        // la sua ombra a terra (B86)
     fermi.scatola(prof + .4, .3, lung + .4, C.legno, P0, 3.4, Pz);                                // cornice tra i piani
     // tetto a due falde (prisma) con il timpano al centro
     fermi.metti(prisma(prof + 1, 2.8, lung + 1), C.tetto, P0, hp, Pz);
@@ -147,7 +143,7 @@ function decoroErba(o){
     const edera = mucchio();
     for (const s of [-1, 1]) edera.pannello(2*T.mezzo, T.h*.62, 0, T.h*.31, s*(T.z - .065), s > 0 ? Math.PI : 0);
     edera.pannello(lung*.98, hp*.5, P0 + prof/2 + .1, hp*.25, Pz, Math.PI/2);
-    const t = tex(512, 128, disegnaEdera, { nome: 'aperto:edera', ripeti: true });
+    const t = tex(liscio ? 1024 : 512, liscio ? 256 : 128, disegnaEdera, { nome: 'aperto:edera', ripeti: true });
     mesh(edera.fondi({ uv: true, colori: false }), new THREE.MeshLambertMaterial({ map: t, transparent: true, alphaTest: .4, side: THREE.DoubleSide }), { ordine: 1 }).name = 'NatpfEdera';
   }
   /* siepi, aiuole fiorite, alberi scuri dietro i teli, alberi tondi attorno */
@@ -165,22 +161,23 @@ function decoroErba(o){
   const occupato = (x, z) => Math.abs(x) < fondoTrib + 14 && Math.abs(z) < T.z + 3;
   for (const s of [-1, 1]) for (let z = -32; z <= 32; z += 8) alberi.push({ x: s > 0 ? fondoTrib + 8 + caso()*2 : -(fondoTrib + 18 + caso()*3), z: z + (caso() - .5)*2.5 });
   for (let i = 0; i < 52; i++){ const a = caso()*Math.PI*2, r = 42 + caso()*62, x = Math.cos(a)*r, z = Math.sin(a)*r; if (!occupato(x, z)) alberi.push({ x, z }); }
-  const macchie = ombreFinte(LUCE_ERBA);
-  for (const p of alberi){ p.k = 1 + caso()*.8; macchie.metti(p, 3.4*p.k, 1.9*p.k); }
-  mesh(macchie.fondi(), new THREE.MeshBasicMaterial({ color: 0x123524, transparent: true, opacity: .24, depthWrite: false }), { ordine: 1 }).name = 'NatpfOmbreAlberi';
-  istanze(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
-  istanze(alberoGeometria(), new THREE.MeshLambertMaterial({ vertexColors: true }), alberi, 'NatpfAlberi', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.95 + caso()*.25), k); tinta.setScalar(.72 + caso()*.14); });
+  for (const p of alberi){ p.k = 1 + caso()*.8; ombre.macchia(p.x, p.z, 3.4*p.k, 1.9*p.k, .32, 0x123524); }
+  istanze(ciuffo(), fogliame(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
+  istanze(alberoGeometria({ liscio }), fogliame(), alberi, 'NatpfAlberi', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.95 + caso()*.25), k); tinta.setScalar(.72 + caso()*.14); });
 }
 export const LUCE_ERBA = Object.freeze([16, 28, 12]);
 export const TEMA_ERBA = Object.freeze({
   id: 'erba',
   colori: COLORI_ERBA,
-  cielo: Object.freeze({ disegna: cielo(PE.cielo, [[.03, 22, 1.4], [.1, 36, 1.1], [.16, 16, .9], [.38, 30, 1.2], [.44, 18, .8], [.56, 24, 1.3], [.62, 40, 1], [.9, 30, 1.2], [.96, 16, .9], [.33, 52, .9], [.84, 48, 1.1], [.66, 18, .85], [.2, 64, 1], [.72, 70, .9], [.5, 58, .8], [.05, 58, .85], [.36, 40, .7], [.86, 30, .9],
-    [.12, 50, 1], [.42, 46, .9], [.58, 12, .9], [.92, 52, .9], [.08, 44, .8], [.68, 58, .9], [.18, 26, .9], [.34, 22, .9], [.47, 32, 1.1], [.97, 40, 1], [.25, 78, 1.2], [.75, 82, 1.1], [.6, 72, .9], [.1, 74, .9]], ['#d9e6f2', '#ffffff']), w: 1024, h: 512 }),
-  sole: Object.freeze({ disegna: astro('rgba(255,255,248,1)', 'rgba(255,250,228,.4)'), w: 128, posizione: LUCE_ERBA, distanza: 170, scala: 44 }),
+  cielo: Object.freeze({ stops: PE.cielo, coloriNuvole: Object.freeze(['#d9e6f2', '#ffffff']), nuvole: Object.freeze([[.03, 22, 1.4], [.1, 36, 1.1], [.16, 16, .9], [.38, 30, 1.2], [.44, 18, .8], [.56, 24, 1.3], [.62, 40, 1], [.9, 30, 1.2], [.96, 16, .9], [.33, 52, .9], [.84, 48, 1.1], [.66, 18, .85], [.2, 64, 1], [.72, 70, .9], [.5, 58, .8], [.05, 58, .85], [.36, 40, .7], [.86, 30, .9],
+    [.12, 50, 1], [.42, 46, .9], [.58, 12, .9], [.92, 52, .9], [.08, 44, .8], [.68, 58, .9], [.18, 26, .9], [.34, 22, .9], [.47, 32, 1.1], [.97, 40, 1], [.25, 78, 1.2], [.75, 82, 1.1], [.6, 72, .9], [.1, 74, .9]]) }),
+  sole: Object.freeze({ tappe: astroTappe('rgba(255,255,248,1)', 'rgba(255,250,228,.4)'), posizione: LUCE_ERBA, distanza: 170, scala: 44 }),
+  luce: LUCE_ERBA,
   orizzonte: Object.freeze({ disegna: filare([['#6fae7c', .48, .36, 14, .3], ['#3f8a52', .7, .32, 20, 0]]), w: 1024, h: 128, ripeti: 4, raggio: 140, alto: 15, y: 6.2 }),
-  prato: Object.freeze({ disegna: fasce('#59a04b', '#529746'), w: 64, ripeti: 36 }),
-  superficie: Object.freeze({ disegna: disegnaErba, w: 512, h: 896 }),
+  prato: Object.freeze({ colori: Object.freeze(['#529746', '#59a04b']) }),
+  // B86: strisce, fili e usura calcolati; la maschera porta solo le forme grandi
+  superficie: Object.freeze({ tipo: 'erba', maschera: mascheraErba, w: 256, h: 448, ruvido: .85, riflessi: .25, brillo: .15,
+    colori: Object.freeze({ campo: PE.campo, strisce: PE.strisce, usura: PE.usura, righe: PE.righe }) }),
   scritteCampo: 0,                                    // sull'erba non si dipinge niente
   tele: Object.freeze({
     chiaro: TELE_APERTO.chiaro,
@@ -209,26 +206,41 @@ export const COLORI_TERRA = Object.freeze({
   muro: 0x214f37, cima: 0xf4efe4, piazza: 0xd6c6a6, gradino: 0xe6dccb, passatoia: 0xb4532a, bianco: 0xf6f1e6, pomello: 0x2b6aa8, fioriera: 0xb4532a,
   pietra: 0xb9a383, blu: 0x2b6aa8, cotto: 0xb4532a, calce: 0xf4efe4, pino: 0x2f5a2e, pinoChiaro: 0x3d6c35, tronco: 0x6b4a32,
 });
-// terra battuta: grana, segni della scopa (righe chiare), polvere chiara dietro le righe di fondo, scivolate scure
-export function disegnaTerra(x, W, H){
-  const { u, v, m } = suTela(W, H), r = semeTela(42);
-  x.fillStyle = PT.campo; x.fillRect(0, 0, W, H);
-  // fuori campo appena più cupo verso il muro
-  const g = x.createRadialGradient(W/2, H/2, H*.22, W/2, H/2, H*.62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(90,30,10,.18)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  for (let i = 0; i < 5200; i++){ x.fillStyle = r() < .5 ? 'rgba(120,40,12,.18)' : 'rgba(214,120,78,.16)'; const k = 1 + r()*1.6; x.fillRect(r()*W, r()*H, k, k); }
-  // segni della scopa: righe sottili e chiare da un lato all'altro, parallele al fondo (la stuoia passata a fine set)
-  for (let z = -20.5; z <= 20.5; z += .55){ x.fillStyle = 'rgba(206,116,74,' + (.1 + r()*.08) + ')'; x.fillRect(0, v(z), W, Math.max(1, .12*m)); }
+// terra battuta (B86): maschera con la polvere chiara dietro le righe di fondo (rosso), il fuori campo più cupo verso il muro
+// (verde) e le zone calpestate al centro del fondo (blu); grana, segni della scopa e righe sporche sono nello shader, le
+// scivolate sono segni netti su quadrati (scivolateTerra)
+export function mascheraTerra(x, W, H){
+  const { u, v, m } = suTela(W, H);
+  sfondoMaschera(x, W, H);
   for (const s of [-1, 1]){
-    // polvere chiara dietro la riga di fondo
-    const p = x.createRadialGradient(u(0), v(s*12.4), 0, u(0), v(s*12.4), 4.2*m); p.addColorStop(0, 'rgba(198,104,62,.55)'); p.addColorStop(1, 'rgba(198,104,62,0)');
+    const p = x.createRadialGradient(u(0), v(s*12.4), 0, u(0), v(s*12.4), 4.2*m); p.addColorStop(0, canale(0, .55)); p.addColorStop(1, canale(0, 0));
     x.fillStyle = p; x.fillRect(0, 0, W, H);
-    // scivolate: segni allungati, scuri con il bordo chiaro, vicino al fondo e ai lati
-    for (let i = 0; i < 22; i++){
-      const cx = u((r() - .5)*9), cy = v(s*(9.5 + r()*4)), L = (.8 + r()*1.4)*m, a = (r() - .5)*1.2;
-      x.strokeStyle = 'rgba(128,48,18,.42)'; x.lineWidth = (.16 + r()*.12)*m; x.beginPath(); x.moveTo(cx - Math.cos(a)*L, cy - Math.sin(a)*L*.4); x.quadraticCurveTo(cx, cy + L*.18, cx + Math.cos(a)*L, cy + Math.sin(a)*L*.4); x.stroke();
-      x.strokeStyle = 'rgba(214,128,88,.3)'; x.lineWidth = (.06)*m; x.stroke();
-    }
+    x.save(); x.translate(u(0), v(s*11.2)); x.scale(2.8*m, 1.1*m);
+    const g = x.createRadialGradient(0, 0, 0, 0, 0, 1); g.addColorStop(0, canale(2, .45)); g.addColorStop(1, canale(2, 0));
+    x.fillStyle = g; x.beginPath(); x.arc(0, 0, 1, 0, Math.PI*2); x.fill(); x.restore();
   }
+  bordoMaschera(x, W, H, .22, 1);
+  x.globalCompositeOperation = 'source-over';
+}
+// scivolata: segno allungato scuro con il bordo chiaro e le righe dei piedi (tela trasparente, una per tutte)
+export function disegnaScivolata(x, W, H){
+  x.clearRect(0, 0, W, H);
+  x.lineCap = 'round';
+  const curva = (dy, larga, colore) => { x.strokeStyle = colore; x.lineWidth = larga; x.beginPath(); x.moveTo(H*.4, H*.55 + dy); x.quadraticCurveTo(W/2, H*.4 + dy, W - H*.4, H*.5 + dy); x.stroke(); };
+  curva(0, H*.5, 'rgba(214,128,88,.28)');
+  curva(0, H*.34, 'rgba(128,48,18,.34)');
+  for (const dy of [-.09, 0, .09]) curva(dy*H, H*.03, 'rgba(96,34,12,.22)');
+  // le due punte sfumano (il piede che entra e che si ferma)
+  x.globalCompositeOperation = 'destination-in';
+  const g = x.createLinearGradient(0, 0, W, 0); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(.22, 'rgba(0,0,0,1)'); g.addColorStop(.8, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,.15)');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.globalCompositeOperation = 'source-over';
+}
+// posizioni delle scivolate: vicino al fondo e ai lati (le stesse forme della tela di prima, ora nette)
+export function scivolateTerra(){
+  const r = semeTela(42), out = [];
+  for (const s of [-1, 1]) for (let i = 0; i < 14; i++) out.push({ x: (r() - .5)*9, z: s*(11 + r()*3), L: .35 + r()*.55, a: (r() - .5)*1.4, w: .14 + r()*.08 });
+  return out;
 }
 // pietra a corsi irregolari (muretti)
 export function disegnaPietra(x, W, H){
@@ -238,7 +250,7 @@ export function disegnaPietra(x, W, H){
   for (let j = 0; j < file; j++){ let px = -r()*30; while (px < W){ const w = 22 + r()*34; x.fillStyle = toni[Math.floor(r()*toni.length)]; x.beginPath(); x.roundRect?.(px + 2, j*h + 2, w - 4, h - 4, 5) ?? x.rect(px + 2, j*h + 2, w - 4, h - 4); x.fill(); px += w; } }
 }
 // pino marittimo: tronco alto e piegato, chioma larga e piatta a ciuffi (origine a terra, alto circa 10 m)
-export function pinoGeometria(C = COLORI_TERRA){
+export function pinoGeometria(C = COLORI_TERRA, { liscio = false } = {}){
   const m = mucchio(), H = 8.2, seg = 5;
   const asse = t => [.9*t*t, H*t, .3*t*t];
   for (let i = 0; i < seg; i++){
@@ -247,13 +259,20 @@ export function pinoGeometria(C = COLORI_TERRA){
     m.metti(g, C.tronco, (a[0] + b[0])/2, (a[1] + b[1])/2, (a[2] + b[2])/2);
   }
   const [tx, ty, tz] = asse(1);
-  for (const [dx, dy, dz, r, c] of [[0, .4, 0, 2.6, C.pino], [-1.9, .05, .6, 1.8, C.pinoChiaro], [1.8, .1, -.5, 1.9, C.pino], [.4, .15, 1.9, 1.7, C.pinoChiaro], [-.3, .1, -1.9, 1.7, C.pino], [.6, .75, .2, 1.6, 0x4a7a3e]])
-    m.metti(new THREE.IcosahedronGeometry(r, 1), c, tx + dx, ty + dy, tz + dz, { scala: [1, .42, 1] });
+  // (B86: ciuffi con le bozze, più scuri sotto: la chioma piatta del pino prende luce dall'alto)
+  [[0, .4, 0, 2.6, C.pino], [-1.9, .05, .6, 1.8, C.pinoChiaro], [1.8, .1, -.5, 1.9, C.pino], [.4, .15, 1.9, 1.7, C.pinoChiaro], [-.3, .1, -1.9, 1.7, C.pino], [.6, .75, .2, 1.6, 0x4a7a3e]]
+    .forEach(([dx, dy, dz, r, c], i) => m.metti(lobo(r, c, { liscio, seme: i*2.3, basso: .58 }), null, tx + dx, ty + dy, tz + dz, { scala: [1, .42, 1] }));
   return m.fondi();
 }
 function decoroTerra(o){
-  const { C, G, T, W, caso, scegli, mesh, tex, fermi, ombra, teli, istanze, tinta, fondoTrib } = o;
+  const { C, G, T, W, caso, scegli, mesh, tex, fermi, ombra, teli, istanze, tinta, fondoTrib, ombre, ciuffo, fogliame, liscio } = o;
   const SU = new THREE.Vector3(0, 1, 0);
+  /* scivolate sulla terra: quadrati con una tela sola, netti (B86) */
+  {
+    const sc = mucchio();
+    for (const p of scivolateTerra()) sc.metti(new THREE.PlaneGeometry(2*p.L, 2.4*p.w).rotateX(-Math.PI/2), null, p.x, .0095, p.z, { ry: -p.a });
+    mesh(sc.fondi({ uv: true, colori: false }), new THREE.MeshLambertMaterial({ map: tex(256, 64, disegnaScivolata, { nome: 'aperto:scivolata' }), transparent: true, depthWrite: false }), { riceve: true, ordine: 1 }).name = 'NatpfScivolate';
+  }
   /* muretti in pietra: attorno alla piazza e lungo le terrazze, una tela ripetuta */
   {
     const muretti = mucchio(), h = .9;
@@ -272,6 +291,7 @@ function decoroTerra(o){
   {
     const P0 = -(fondoTrib + 13), lung = 20, prof = 7, hp = 4.2;
     fermi.scatola(prof, hp, lung, C.calce, P0, hp/2, 0);
+    ombre.scatola(P0 - prof/2, P0 + prof/2, 0, hp + 1.6, -lung/2, lung/2, .3, 1.4);                // la sua ombra a terra (B86)
     fermi.metti(new THREE.ConeGeometry(1, 1, 4, 1).rotateY(Math.PI/4), C.cotto, P0, hp + 1.1, 0, { scala: [prof*.78, 2.2, lung*.74] });
     const fx = P0 + prof/2 + .03;
     for (let i = -4; i <= 4; i++){ const z = i*2.2; fermi.scatola(.06, 1.7, 1, C.blu, fx, 1.6, z); fermi.metti(new THREE.CylinderGeometry(.5, .5, .06, 10, 1, false, 0, Math.PI).rotateZ(Math.PI/2), C.blu, fx, 2.45, z); }
@@ -308,21 +328,22 @@ function decoroTerra(o){
   for (const s of [-1, 1]) for (let z = -30; z <= 30; z += 9) if (s > 0) pini.push({ x: fondoTrib + 7.5 + caso()*2, z: z + (caso() - .5)*3 });
   for (const s of [-1, 1]) for (const e of [-1, 1]) pini.push({ x: e*(T.mezzo + 6 + caso()*3), z: s*(T.z + 8 + caso()*3) });
   for (let i = 0; i < 40; i++){ const a = caso()*Math.PI*2, r = 40 + caso()*60, x = Math.cos(a)*r, z = Math.sin(a)*r; if (!occupato(x, z)) pini.push({ x, z }); }
-  const macchie = ombreFinte(LUCE_TERRA);
-  for (const p of pini){ p.k = .9 + caso()*.45; macchie.metti(p, 8.4*p.k, 3*p.k); }
-  mesh(macchie.fondi(), new THREE.MeshBasicMaterial({ color: 0x3a2014, transparent: true, opacity: .2, depthWrite: false }), { ordine: 1 }).name = 'NatpfOmbreAlberi';
-  istanze(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshLambertMaterial(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
-  istanze(pinoGeometria(C), new THREE.MeshLambertMaterial({ vertexColors: true }), pini, 'NatpfPini', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.2), k); tinta.setScalar(.85 + caso()*.15); });
+  for (const p of pini){ p.k = .9 + caso()*.45; ombre.macchia(p.x, p.z, 8.4*p.k, 3*p.k, .28, 0x3a2014); }
+  istanze(ciuffo(), fogliame(), batuffoli, 'NatpfSiepi', (p, V, Q, S) => { V.set(p.x, p.y, p.z); Q.identity(); S.set(p.sx, p.sy, p.sx); tinta.set(p.c); });
+  istanze(pinoGeometria(C, { liscio }), fogliame(), pini, 'NatpfPini', (p, V, Q, S) => { const k = p.k; V.set(p.x, 0, p.z); Q.setFromAxisAngle(SU, caso()*6.28); S.set(k, k*(.9 + caso()*.2), k); tinta.setScalar(.85 + caso()*.15); });
 }
 export const LUCE_TERRA = Object.freeze([-26, 17, -9]);     // sole basso del tardo pomeriggio, di lato
 export const TEMA_TERRA = Object.freeze({
   id: 'terra',
   colori: COLORI_TERRA,
-  cielo: Object.freeze({ disegna: cielo(PT.cielo, [[.08, 20, .9], [.15, 32, .7], [.4, 26, 1], [.46, 14, .7], [.6, 38, .8], [.9, 24, 1], [.33, 50, .6], [.82, 46, .75], [.68, 18, .7]], ['#c77f7f', '#f8c09a']), w: 1024, h: 512 }),
-  sole: Object.freeze({ disegna: astro('rgba(255,236,190,1)', 'rgba(255,170,90,.5)'), w: 128, posizione: Object.freeze([-26, 6.5, -9]), distanza: 170, scala: 70 }),
+  cielo: Object.freeze({ stops: PT.cielo, coloriNuvole: Object.freeze(['#c77f7f', '#f8c09a']), nuvole: Object.freeze([[.08, 20, .9], [.15, 32, .7], [.4, 26, 1], [.46, 14, .7], [.6, 38, .8], [.9, 24, 1], [.33, 50, .6], [.82, 46, .75], [.68, 18, .7]]) }),
+  sole: Object.freeze({ tappe: astroTappe('rgba(255,236,190,1)', 'rgba(255,170,90,.5)'), posizione: Object.freeze([-26, 6.5, -9]), distanza: 170, scala: 70 }),
+  luce: LUCE_TERRA,
   orizzonte: Object.freeze({ disegna: filare([['#7f8f6a', .5, .3, 12, .3], ['#4f6a45', .74, .34, 16, 0]], { piatte: true }), w: 1024, h: 128, ripeti: 4, raggio: 140, alto: 15, y: 6.2 }),
-  prato: Object.freeze({ disegna: fasce('#8c9d55', '#839550'), w: 64, ripeti: 36 }),
-  superficie: Object.freeze({ disegna: disegnaTerra, w: 512, h: 896 }),
+  prato: Object.freeze({ colori: Object.freeze(['#839550', '#8c9d55']) }),
+  // B86: grana, segni della scopa e righe sporche calcolati; la maschera porta polvere, bordo e zone calpestate
+  superficie: Object.freeze({ tipo: 'terra', maschera: mascheraTerra, w: 256, h: 448, ruvido: .95, riflessi: .2, brillo: .2,
+    colori: Object.freeze({ campo: PT.campo, polvere: PT.polvere, segni: PT.segni, righe: PT.righe }) }),
   scritteCampo: 0,
   tele: Object.freeze({
     chiaro: TELE_APERTO.chiaro,
@@ -351,8 +372,7 @@ export const COLORI_CEMENTO = Object.freeze({
   muro: 0x1a1f3d, cima: 0xe8ecff, piazza: 0x4a4f5e, gradino: 0x2a3152, passatoia: 0x3d4a80, bianco: 0xeef1ff, pomello: 0x19d3ff, fioriera: 0x2a3152,
   acciaio: 0x2b3256, scuro: 0x141a36, neon: 0x19d3ff, magenta: 0xe23d6e,
 });
-// cielo di sera con le stelle
-const stelle = (x, W, H) => { const r = semeTela(3); for (let i = 0; i < 260; i++){ const y = r()**1.5*H*.42; x.fillStyle = `rgba(235,240,255,${.35 + r()*.6})`; const k = r() < .1 ? 2 : 1; x.fillRect(r()*W, y, k, k); } };
+// (B86: le stelle del cielo di sera sono punti calcolati nello shader del cielo, natpf_superfici.js)
 // città all'orizzonte: grattacieli scuri con le finestre accese (gialle, bianche, azzurre), luci rosse in cima
 export function disegnaCitta(x, W, H){
   x.clearRect(0, 0, W, H);
@@ -372,9 +392,10 @@ export function disegnaCitta(x, W, H){
   }
 }
 // spalti alti dello stadio: file di sedili scuri con il pubblico a puntini colorati
+export const MAGLIE_SPALTI = Object.freeze(['#b9c0dd', '#3a5bb0', '#a8395f', '#2f9fb8', '#b7a45a', '#b8743a', '#5e4a9e', '#d7dbe8', '#2b335e']);
 export function disegnaSpalti(x, W, H){
   // (di sera e da lontano: maglie dai colori smorzati, una persona ogni 9 pixel, larga 6: circa mezzo metro)
-  const r = semeTela(19), maglie = ['#b9c0dd', '#3a5bb0', '#a8395f', '#2f9fb8', '#b7a45a', '#b8743a', '#5e4a9e', '#d7dbe8', '#2b335e'];
+  const r = semeTela(19), maglie = MAGLIE_SPALTI;
   x.fillStyle = '#12173a'; x.fillRect(0, 0, W, H);
   const file = 16, h = H/file;
   for (let j = 0; j < file; j++){
@@ -385,7 +406,7 @@ export function disegnaSpalti(x, W, H){
 const TELE_NEON = Object.freeze({ alto: '#3047d8', mezzo: '#1f2b9a', basso: '#0f1450', testo: '#ffffff', palla: '#ffe45c', filo: '#19d3ff' });
 const TELE_MAGENTA = Object.freeze({ alto: '#ff5d8f', mezzo: '#e23d6e', basso: '#9a1f49', testo: '#ffffff', palla: '#ffe45c', filo: '#ffd23f' });
 function decoroCemento(o){
-  const { C, G, T, mesh, tex, grafica, fermi, updaters, fondoTrib } = o;
+  const { C, G, T, mesh, tex, grafica, fermi, updaters, fondoTrib, ombre } = o;
   const alta = G.y0 + (G.file - 1)*G.alzata;
   /* anello alto dello stadio: spalti inclinati sui quattro lati, una tela ripetuta; davanti la fascia LED con il nome */
   {
@@ -411,9 +432,10 @@ function decoroCemento(o){
       fermi.scatola(2, .6, 50, C.acciaio, s*(xb + .4), alta + 11, 0); fermi.scatola(50, .6, 2, C.acciaio, 0, 9.1, s*(zb + .4));
     }
     // angoli chiusi da torri scure
-    for (const sx of [-1, 1]) for (const sz of [-1, 1]) fermi.scatola(10, 15, 10, C.scuro, sx*(xb - 1), 7.5, sz*(zb - 1));
-    const tSp = tex(512, 256, disegnaSpalti, { nome: 'aperto:spalti', ripeti: true });
-    mesh(spalti.fondi({ uv: true, colori: false }), new THREE.MeshLambertMaterial({ map: tSp, color: 0x9aa0b8, side: THREE.DoubleSide })).name = 'NatpfSpalti';   // (un po' in ombra: di sera i fari guardano il campo)
+    for (const sx of [-1, 1]) for (const sz of [-1, 1]){ fermi.scatola(10, 15, 10, C.scuro, sx*(xb - 1), 7.5, sz*(zb - 1)); ombre.scatola(sx*(xb - 1) - 5, sx*(xb - 1) + 5, 0, 15, sz*(zb - 1) - 5, sz*(zb - 1) + 5, .3, 1.5); }
+    // (un po' in ombra: di sera i fari guardano il campo. B86: persone e sedili calcolati per cella, netti a ogni distanza,
+    // con gli stessi colori della tela di prima, disegnaSpalti)
+    mesh(spalti.fondi({ uv: true, colori: false }), materialeSpalti({ maglie: MAGLIE_SPALTI, tinta: 0x9aa0b8 })).name = 'NatpfSpalti';
     const tF = grafica('fascia-led.png', TELE_NEON); tF.wrapS = THREE.RepeatWrapping;
     const fm = mesh(fasce.fondi({ uv: true, colori: false }), new THREE.MeshBasicMaterial({ map: tF, toneMapped: false })); fm.name = 'NatpfFasceLed';
     tF.repeat.set(4, 1);
@@ -461,11 +483,15 @@ export const LUCE_CEMENTO = Object.freeze([6, 32, 14]);   // i fari: luce dall'a
 export const TEMA_CEMENTO = Object.freeze({
   id: 'cemento',
   colori: COLORI_CEMENTO,
-  cielo: Object.freeze({ disegna: cielo(PC.cielo, [], undefined, stelle), w: 1024, h: 512 }),
-  sole: Object.freeze({ disegna: astro('rgba(246,246,255,1)', 'rgba(200,210,255,.25)'), w: 128, posizione: Object.freeze([-60, 70, -90]), distanza: 175, scala: 16 }),   // la luna
+  cielo: Object.freeze({ stops: PC.cielo, nuvole: Object.freeze([]), stelle: true }),
+  sole: Object.freeze({ tappe: astroTappe('rgba(246,246,255,1)', 'rgba(200,210,255,.25)'), posizione: Object.freeze([-60, 70, -90]), distanza: 175, scala: 16 }),   // la luna
+  luce: LUCE_CEMENTO,
   orizzonte: Object.freeze({ disegna: disegnaCitta, w: 2048, h: 256, ripeti: 2, raggio: 150, alto: 46, y: 21, luce: true }),
-  prato: Object.freeze({ disegna: fasce('#2d3140', '#2a2e3c'), w: 64, ripeti: 36 }),
-  superficie: null,
+  prato: Object.freeze({ colori: Object.freeze(['#2a2e3c', '#2d3140']) }),
+  // B86: acrilico calcolato con le pozze di luce dei fari; lucido (riflessi dei fari nella mappa d'ambiente: riflessi.fari)
+  superficie: Object.freeze({ tipo: 'acrilico', fari: true, ruvido: .45, riflessi: .45, brillo: .15 }),
+  // fari accesi nella mappa d'ambiente dei riflessi: [x, y, z, lato, intensità] (direzione delle quattro torri)
+  riflessi: Object.freeze({ fari: Object.freeze([[-21, 23, -28, 9, 9], [21, 23, -28, 9, 9], [-21, 23, 28, 9, 9], [21, 23, 28, 9, 9]]) }),
   scritteCampo: .85,
   tele: Object.freeze({ chiaro: TELE_APERTO.chiaro, cartelli: TELE_MAGENTA, stendardi: TELE_NEON }),
   ombrelloni: null,                                    // di sera niente ombrelloni

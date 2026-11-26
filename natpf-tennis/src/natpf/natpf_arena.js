@@ -7,7 +7,9 @@
 import * as THREE from 'three';
 import { buildArena } from '@natpf/tennis/arena.js';
 import { scoreText } from './natpf_i18n.js';
-import { graficheArena, ambienteArena, ambientiArena, edizione } from './natpf_edition.js';
+import { graficheArena, ambienteArena, ambientiArena, edizione, livelliGrafica } from './natpf_edition.js';
+import { risolviLivello, leggiSceltaGrafica, salvaSceltaGrafica, sceltaValida, infoDispositivo, sorveglianzaFps, livelloSotto, LIVELLI } from './natpf_qualita.js';
+import { impostaTettoPixel, renderPixelRatio } from './natpf_camera.js';
 import { vestiArenaGenerica } from './natpf_arena_generica.js';
 import { buildCampoAperto, costruisciAllAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
 import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO, BORDO_PALLA_ERBA, creaBordoPalla } from './natpf_campi_aperti.js';
@@ -132,17 +134,27 @@ const COSTRUTTORI = Object.freeze({
   terra: (scene, o) => costruisciAllAperto(scene, TEMA_TERRA, o),
   cemento: (scene, o) => costruisciAllAperto(scene, TEMA_CEMENTO, o),
 });
+// texture di un materiale: quelle nelle sue proprietà (map, envMap, …), nelle uniform di un ShaderMaterial e nelle uniform
+// aggiunte agli shader di three (B86: rumore e maschere delle superfici, natpf_superfici.js, userData.natUniformi)
+export function textureDelMateriale(m){
+  const out = new Set();
+  for (const v of [...Object.values(m), ...Object.values(m.uniforms || {}).map(u => u?.value), ...Object.values(m.userData?.natUniformi || {}).map(u => u?.value)])
+    if (v?.isTexture) out.add(v);
+  return out;
+}
 // B81 · Libera la memoria di un ambiente tolto dalla scena (cambio di campo tra una partita e l'altra): geometrie,
 // materiali e texture di ogni oggetto del gruppo (le texture le fa ogni ambiente per sé: nessuna è condivisa). La
 // geometria degli sprite è una sola per tutto three.js: quella non si tocca.
 export function liberaAmbiente(group){
   let geometrie = 0, materiali = 0, texture = 0;
   const viste = new Set();
+  // B86: quello che l'ambiente tiene fuori dai materiali (la mappa d'ambiente dei riflessi: un render target)
+  for (const x of group?.userData?.daLiberare || []) try { x.dispose?.(); } catch {}
   group?.traverse?.(o => {
     if (o.geometry && !o.isSprite && !viste.has(o.geometry)){ viste.add(o.geometry); o.geometry.dispose(); geometrie++; }
     for (const m of [].concat(o.material || [])){
       if (viste.has(m)) continue; viste.add(m);
-      for (const v of Object.values(m)) if (v?.isTexture && !viste.has(v)){ viste.add(v); v.dispose(); texture++; }
+      for (const v of textureDelMateriale(m)) if (!viste.has(v)){ viste.add(v); v.dispose(); texture++; }
       m.dispose(); materiali++;
     }
     if (o.isInstancedMesh) o.dispose?.();
@@ -172,10 +184,34 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
   const fill = lights.find(l => l.isDirectionalLight && l !== engine.sunLight);
   if (fill){ fill.color.setHex(LUCI.fill.color); fill.intensity = LUCI.fill.intensity; fill.position.set(...LUCI.fill.position); }
 
-  const opzioni = { quality, anisotropy: engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8, nome: edizione().nome };
-  let arena = costruttori[A.nome](scene, opzioni);
+  // B86 · livelli di qualità grafica (natpf_qualita.js), solo dove il pacchetto li accende (il generico): densità dei pixel e
+  // ombre del livello subito, dettaglio delle superfici e materiali nei campi costruiti. In fiera L è null: tutto come sempre
+  const conLivelli = livelliGrafica(), info = conLivelli ? infoDispositivo(engine.renderer) : null;
+  let scelta = conLivelli ? leggiSceltaGrafica().scelta : null, L = conLivelli ? risolviLivello(scelta, info) : null;
+  const applicaLivello = () => {
+    if (!L) return;
+    const r = engine.renderer;
+    if (r?.setPixelRatio){ impostaTettoPixel(L.pixel); const pr = renderPixelRatio(globalThis.devicePixelRatio); if (r.getPixelRatio?.() !== pr) r.setPixelRatio(pr); }
+    const sh = engine.sunLight?.shadow;
+    if (sh?.mapSize && sh.mapSize.x !== L.ombre){ sh.mapSize.set(L.ombre, L.ombre); sh.map?.dispose?.(); sh.map = null; }
+  };
+  applicaLivello();
+  const anisotropy = engine.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+  const opzioni = () => (L ? { quality: L.quality, anisotropy, nome: edizione().nome, qualita: L, renderer: engine.renderer || null } : { quality, anisotropy, nome: edizione().nome });
+  let arena = costruttori[A.nome](scene, opzioni());
+  if (L) arena.setDensity?.(L.pubblico);
   let lastScore = '', lastSpeed = null, practice = false, viewer = 1;
   arena.setSpeed?.(null);
+  // controllo dei fotogrammi (solo con la scelta «auto»): se il gioco va sotto i 40 al secondo per 8 s si scende di un livello
+  // (densità dei pixel, ombre e dettaglio subito; i materiali del campo dal prossimo campo costruito). Mai su da solo.
+  const sorveglianza = sorveglianzaFps();
+  let tPrima = 0, provaInCorso = false;
+  const scendi = () => {
+    const giu = livelloSotto(L.livello); if (!giu) return;
+    L = Object.freeze({ ...LIVELLI[giu], scelta: L.scelta, auto: L.auto, sceso: true });
+    applicaLivello(); arena.impostaDettaglio?.(L.dettaglio); arena.setDensity?.(L.pubblico);
+    console.info('[grafica] il gioco rallenta: livello', giu);
+  };
   // B81 · bordo scuro della palla, solo negli ambienti che lo chiedono (bordoPalla: l'erba). La palla del motore nasce
   // dopo l'arena: si aggancia appena c'è (update); cambiando campo si stacca e si libera. Mai un oggetto per fotogramma.
   let bordo = null;
@@ -201,13 +237,13 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
     // B81 · cambio di campo (dal menu, tra una partita e l'altra): toglie l'ambiente di prima liberandone la memoria,
     // costruisce quello nuovo e mette le sue luci; punteggio, velocità, verso delle scritte e allenamento restano. Solo i
     // campi dell'edizione (un nome che non c'è vale quello di base: mai il palazzetto nel generico). Niente del gioco cambia.
-    cambiaAmbiente(nome){
+    cambiaAmbiente(nome, { ancheUguale = false } = {}){
       const lista = ambientiArena(), B = sceltaAmbiente(lista.includes(nome) ? nome : ambienteArena());
-      if (B === A) return null;
+      if (B === A && !ancheUguale) return null;
       // prima si costruisce il campo nuovo, poi si libera il vecchio: se la costruzione fallisce (tela 2D, memoria) resta
       // il campo di prima, intero e con le sue luci (revisione B81)
       let nuova;
-      try { nuova = costruttori[B.nome](scene, opzioni); } catch (err){ console.warn('[arena] campo non costruito:', B.nome, err); return null; }
+      try { nuova = costruttori[B.nome](scene, opzioni()); } catch (err){ console.warn('[arena] campo non costruito:', B.nome, err); return null; }
       const liberato = liberaAmbiente(arena.group);
       A = B; LUCI = A.luci.partita; RINFORZO = A.rinforzo;
       if (engine.sunLight){
@@ -218,9 +254,23 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
       look(practice ? A.luci.prova : LUCI);
       arena = nuova;
       arena.setSpeed?.(lastSpeed); arena.setScore?.(practice ? 'PROVA' : lastScore || '0-0'); arena.setViewer?.(viewer); arena.setCrowd?.(!practice);
+      if (L) arena.setDensity?.(L.pubblico);
       aggiornaBordo();
       return liberato;
     },
+    // B86 · qualità grafica (null in fiera): livello in uso { livello, scelta, auto, pixel, ombre, dettaglio, materiali, … }
+    get qualita(){ return L; },
+    // scelta dalle Opzioni ('auto', 'alto', 'medio', 'basso'): resta salvata, vale subito (il campo si ricostruisce)
+    // (salva false: la prova delle prestazioni, che non deve cambiare la scelta di chi gioca)
+    impostaQualita(v, { salva = true } = {}){
+      if (!conLivelli) return null;
+      scelta = salva ? salvaSceltaGrafica(v) : (sceltaValida(v) || 'auto'); L = risolviLivello(scelta, info); sorveglianza.azzera();
+      applicaLivello();
+      this.cambiaAmbiente(A.nome, { ancheUguale: true });
+      return L;
+    },
+    // la prova delle prestazioni (natpf_prova_grafica.js) sceglie lei il livello: niente controllo dei fotogrammi intanto
+    set provaGrafica(on){ provaInCorso = !!on; sorveglianza.azzera(); tPrima = 0; },
     get practice(){ return practice; },
     // campo d'allenamento (riscaldamento) ↔ arena della partita
     setPractice(on){
@@ -237,6 +287,11 @@ export function installNatpfArena(engine, { quality = 1, ambiente = leggiCampo()
       if (side !== viewer){ viewer = side; arena.setViewer?.(side); }
       if (A.bordoPalla ? bordo?.parent !== engine.ball?.mesh : bordo) aggiornaBordo();
       arena.update(time, practice ? 0 : Math.max(0, Math.min(1, (cheerEnergy - .22)/.78)));
+      if (L && scelta === 'auto' && !provaInCorso){
+        const ora = globalThis.performance?.now?.() ?? 0;
+        if (tPrima && sorveglianza.campione((ora - tPrima)/1000)) scendi();
+        tPrima = ora;
+      }
     },
     // Stesso schermo (collaudo dell'utente del 17/11 sulla 17.1: «su stesso schermo dovrei vedere sempre TORINO dritto»):
     // le scritte sono una sola coppia per tutte e due le metà; la metà del Player 2 guarda dall'altra parte, quindi le

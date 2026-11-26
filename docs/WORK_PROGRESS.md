@@ -705,4 +705,23 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche sul codice unito: gioco 2167/2167, sito 347/347, `npm run build` ok; prove nel browser (screenshot a 1440,
   1024, 768, 375, 320 e 1920 px; percorsi d'errore; Spogliatoio; avvio da tastiera) con Chromium software.
 - Non verificato: telefono vero, Windows, GPU vera, ledwall, mancini e doppio con le movenze nuove.
+- `9b55ea3`: rovescio a due mani vero dai video 8 e 9 (`docs/b86/movenze.md` §2.1; il dritto specchiato resta come
+  riserva), `quotaLancio(y)` per il servizio sul lancio più basso. Gioco 2169/2169, sito 347/347, build ok; impronta dello
+  scambio uguale con movenze accese e spente. Pubblicato su GitHub con push (richiesta dell'utente).
+
+## B86 · Campi del generico: salto di qualità grafica (26/11/2026) · [x] senza versione
+- File nuovi: `natpf-tennis/src/natpf/natpf_superfici.js` (superfici, righe, rete, cielo, nuvole, ombre a terra, mappa
+  d'ambiente), `natpf_qualita.js` (livelli Alta/Media/Bassa, scelta automatica, controllo fps), `natpf_prova_grafica.js`
+  (`?prova=grafica`), `test/natpf-b86-campi.test.mjs` (19), `docs/b86/campi.md`. Toccati: `natpf_campo_aperto.js`,
+  `natpf_campi_aperti.js`, `natpf_arena.js`, `natpf_camera.js`, `natpf_edition.js` (`grafica.livelli`: vero nel generico,
+  falso in fiera), `natpf_lobby.js` e `index.html` (riga «Qualità grafica» nelle Opzioni, solo generico), `game_engine.js`
+  (solo il caricamento di `?prova=grafica`), `edizioni/*.js`, `site/js/tennis/arena.js` (immagini del pannello caricate una
+  volta), `test/natpf-campi-b81.test.mjs`.
+- Correzione mia dopo il controllo delle foto: le nuvole sfumavano verso il bianco trasparente (alone chiaro sulle nuvole
+  colorate del tramonto della terra) e avevano più luci sovrapposte che facevano cerchi visibili: ora sfumano verso lo
+  stesso colore e hanno una luce sola (`disegnaNuvole`). Riguardato nel browser su terra e aperto.
+- Verifiche: fiera 0 pixel diversi su 1.296.000 in 4 inquadrature; gioco 2188/2188, sito 347/347 (campi rifatti dopo la correzione delle nuvole: 76/76), build generica e
+  della fiera ok. Numeri prima/dopo (chiamate, triangoli, memoria, contrasto della palla) in `docs/b86/campi.md`.
+- Non verificato: GPU vera (SwiftShader dà immagini fedeli ma tempi senza senso), Electron, telefoni, ledwall, tremolio in
+  movimento, WebGL1. Le soglie automatiche dei livelli sono ragionate, non misurate.
 

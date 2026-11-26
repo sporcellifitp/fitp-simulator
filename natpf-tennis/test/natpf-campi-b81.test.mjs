@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import { impostaEdizione, ambientiArena, ambienteArena, sceltaCampo, EDIZIONI } from '../src/natpf/natpf_edition.js';
 import { CAMPO_KEY, CAMPI, PALETTE_CAMPI, leggiCampo, salvaCampo, campiDaScegliere, disegnaAnteprima, ANTEPRIMA } from '../src/natpf/natpf_campi.js';
-import { installNatpfArena, AMBIENTI as AMBIENTI_B80, AMBIENTI_CAMPI, sceltaAmbiente, liberaAmbiente } from '../src/natpf/natpf_arena.js';
+import { installNatpfArena, AMBIENTI as AMBIENTI_B80, AMBIENTI_CAMPI, sceltaAmbiente, liberaAmbiente, textureDelMateriale } from '../src/natpf/natpf_arena.js';
 const AMBIENTI = { ...AMBIENTI_B80, ...AMBIENTI_CAMPI };
 import { buildCampoAperto, costruisciAllAperto, COLORI_APERTO, CIELO_APERTO, MISURE_APERTO, CAMERA_LIBERA, PALLA_GIALLA, contrasto, luminanza } from '../src/natpf/natpf_campo_aperto.js';
 import { TEMI_CAMPI, TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO } from '../src/natpf/natpf_campi_aperti.js';
@@ -107,16 +107,18 @@ test('B81: cambio di campo: l\'ambiente di prima esce dalla scena con geometrie,
   const vecchio = A.arena.group, liberati = { g: new Set(), m: new Set(), t: new Set() };
   vecchio.traverse(o => {
     if (o.geometry && !o.isSprite) o.geometry.addEventListener('dispose', () => liberati.g.add(o.geometry));
-    for (const m of [].concat(o.material || [])){ m.addEventListener('dispose', () => liberati.m.add(m)); for (const v of Object.values(m)) if (v?.isTexture) v.addEventListener('dispose', () => liberati.t.add(v)); }
+    // (B86: anche le texture nelle uniform degli shader, rumore e maschere delle superfici: textureDelMateriale)
+    for (const m of [].concat(o.material || [])){ m.addEventListener('dispose', () => liberati.m.add(m)); for (const v of textureDelMateriale(m)) v.addEventListener('dispose', () => liberati.t.add(v)); }
   });
   const geo = new Set(), mat = new Set(), tex = new Set();
-  vecchio.traverse(o => { if (o.geometry && !o.isSprite) geo.add(o.geometry); for (const m of [].concat(o.material || [])){ mat.add(m); for (const v of Object.values(m)) if (v?.isTexture) tex.add(v); } });
+  vecchio.traverse(o => { if (o.geometry && !o.isSprite) geo.add(o.geometry); for (const m of [].concat(o.material || [])){ mat.add(m); for (const v of textureDelMateriale(m)) tex.add(v); } });
   const r = con('generico', () => A.cambiaAmbiente('erba'));
   assert.equal(A.ambiente, 'erba'); assert.equal(vecchio.parent, null, 'il turchese è fuori dalla scena');
   assert.ok(E.scene.children.includes(A.arena.group) && A.arena.group.userData.campo === 'erba');
   assert.deepEqual([liberati.g.size, liberati.m.size, liberati.t.size], [geo.size, mat.size, tex.size], 'tutto liberato');
   assert.deepEqual([r.geometrie, r.materiali, r.texture], [geo.size, mat.size, tex.size]);
-  assert.ok(tex.size >= 10 && geo.size >= 15);
+  // (B86: cielo, sole, rete e prato sono calcolati negli shader, niente più tele: 9 texture invece di 13 nel turchese)
+  assert.ok(tex.size >= 8 && geo.size >= 15, `${tex.size} texture, ${geo.size} geometrie`);
   // luci del campo nuovo (quelle scritte in AMBIENTI), anche il sole e il riquadro delle ombre
   const L = AMBIENTI.erba.luci.partita;
   assert.equal(E.scene.background.getHex(), L.background); assert.deepEqual(E.sunLight.position.toArray(), L.key.position);
