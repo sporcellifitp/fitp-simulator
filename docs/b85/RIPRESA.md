@@ -99,6 +99,13 @@ scena, caratteri locali (un carattere nuovo solo con licenza OFL e leggero: Bowl
 asset pesanti (zip web sotto 25 MB), testi in italiano e voce in inglese, gesti intoccati salvo test, protocollo del
 telefono compatibile con le pagine vecchie e con l'app Android dello stand.
 
+Skill **frontend-design** (Anthropic, licenza Apache 2.0) installata nel progetto il 26/11 su richiesta dell'utente
+(`npx skills add https://github.com/anthropics/skills --skill frontend-design`): sta in `.claude/skills/frontend-design/`,
+versione fissata in `skills-lock.json`. Va usata nei passi di progetto grafico (direzioni, rifinitura, componenti): piano
+in token (colore, tipo, layout, principi), revisione del piano contro i «difetti tipici» prima di scrivere codice, audacia in
+un punto solo, autocritica con le schermate. Si combina con TasteSkill (metodo delle schermate e controlli) e con le regole
+del progetto, che vincono in caso di conflitto (caratteri locali, cqh, testi in italiano).
+
 TasteSkill (licenza MIT, repository Leonxlnx/taste-skill): non si installa la skill intera nel repository e niente Stop
 hook; si usa il metodo delle schermate della 2.1.5 (chi apre la schermata, da dove, con che cosa in mano; una domanda per
 schermata; il compito più frequente a un gesto), le prove «copri il marchio» e «volto», la critica in tre giri, e i
