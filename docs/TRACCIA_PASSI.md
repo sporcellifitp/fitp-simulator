@@ -13,7 +13,10 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 ## STATO ATTUALE (26/11/2026)
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il
-  menu di prima): commit `e493ce4a`, workflow `natpf-windows.yml` run 88 IN CORSO; zip Cloudflare 24.089.767 B, sha256
+  menu di prima): commit `e493ce4a`, **pubblicata e verificata**: workflow `natpf-windows.yml` run 88 riuscito (4 min 28 s);
+  `windows/latest.json` = 2026-11-26.1, installer dal link fisso 134.742.216 B, sha256
+  `69b4e78930b48a8559d4e4d22259e619f9e762942451b7284a98f27a0013d8b4` (scaricato, uguale al manifesto; il contenuto
+  dell'installer non l'ho aperto: lo strumento per estrarlo non è stato permesso). Zip Cloudflare 24.089.767 B, sha256
   `adc93fe475528bcd2a2e8318b4c61f18a04bb8d1b1bf8a56e18dc7e82dfb56fc`, provato estratto (Campo base senza personaggi 3D,
   nessun errore). Prove: gioco 2112/2112, sito 347/347, desktop 64/64, LAN 15/15, build fiera ok.
 
@@ -546,3 +549,6 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       due QR con «In due qui», invito con «A distanza», telecomando dello staff, anche senza personaggi 3D; `?menu=vecchio`
       per il menu di prima. Prove: gioco 2112/2112, sito 347/347, build ok, browser 17/17 e 14/14. Prossimo: versione
       **2026-11-26.1** (pacchetti), poi le altre schermate nello stesso stile.
+- [x] **Versione 2026-11-26.1 pubblicata** (B85.13, menu nuovo acceso di base): installer verificato dal link fisso,
+      zip Cloudflare provato estratto (numeri in STATO ATTUALE). Prossimo: osservazioni dell'utente sul menu nuovo, poi
+      le altre schermate nello stesso stile; `natpf-telecomando.mjs` 2/3 da guardare (rotta da prima).

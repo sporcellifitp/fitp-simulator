@@ -687,3 +687,14 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: gioco 2112/2112, sito 347/347, build ok; browser casa 17/17, fiera 1024×600 14/14, `natpf-menu.mjs` 75/75.
 - `natpf-telecomando.mjs` 2/3 uguale senza le modifiche (rotta da prima). Prove automatiche: menu vecchio senza parametro.
 - Non verificato: telefoni veri, partita a distanza vera, Windows vero, ledwall.
+
+## Versione 2026-11-26.1 · menu nuovo acceso di base (26/11/2026) · [x] pubblicata
+- File: `site/js/tennis/version.js`, `site/tennis/build.json`, `natpf-tennis/lan/LEGGIMI.txt`, `natpf-desktop/novita.txt`;
+  `natpf_campo_base.js` (senza personaggi 3D: «Tu» / «Avversario», etichette piccole tolte).
+- Verifiche: gioco 2112/2112, sito 347/347, desktop 64/64, LAN 15/15, build fiera ok. Zip
+  `natpf-simulator-cloudflare-2026-11-26.1.zip` 24.089.767 B, sha256 `adc93fe475528bcd2a2e8318b4c61f18a04bb8d1b1bf8a56e18dc7e82dfb56fc`,
+  senza `media/personaggi`, provato estratto: Campo base con `?menu=nuovo` senza nastro, nessun errore di pagina.
+- Installer: run 88 riuscito; `windows/latest.json` = 2026-11-26.1; link fisso 134.742.216 B, sha256
+  `69b4e78930b48a8559d4e4d22259e619f9e762942451b7284a98f27a0013d8b4` = manifesto.
+- Non verificato: contenuto dell'installer aperto (strumento di estrazione non permesso), installazione su un PC Windows
+  vero, telefoni veri, partita a distanza vera.
