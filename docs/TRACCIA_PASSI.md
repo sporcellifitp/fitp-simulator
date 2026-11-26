@@ -10,7 +10,14 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (25/11/2026, sera)
+## STATO ATTUALE (26/11/2026)
+
+- **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il
+  menu di prima): commit `e493ce4a`, workflow `natpf-windows.yml` run 88 IN CORSO; zip Cloudflare 24.089.767 B, sha256
+  `adc93fe475528bcd2a2e8318b4c61f18a04bb8d1b1bf8a56e18dc7e82dfb56fc`, provato estratto (Campo base senza personaggi 3D,
+  nessun errore). Prove: gioco 2112/2112, sito 347/347, desktop 64/64, LAN 15/15, build fiera ok.
+
+**Prima (25/11, sera)**
 
 - **Versione 2026-11-25.1** (B85.4–B85.10: personaggi 3D Gen Z in fiera, voce «Personaggi 3D» solo nel programma
   Windows, pose da tennista, polso, aura): pubblicata e verificata. Installer dal link fisso 134.712.173 B, sha256
