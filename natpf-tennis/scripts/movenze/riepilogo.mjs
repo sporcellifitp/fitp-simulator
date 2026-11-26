@@ -5,7 +5,9 @@ import fs from 'node:fs'; import path from 'node:path';
 import { canonica, mondo, serie, velocita, G, len, sub, mediana, gradi } from './scheletro.mjs';
 import { RIFERIMENTI, CLIP } from './riferimenti.mjs';
 import { attore, colpi } from './gioco.mjs';
-const [DIR, ...CATTURE] = process.argv.slice(2);
+// --rovescio: i riferimenti e la sintesi del rovescio (video 8 e 9), letti come un dritto specchiato
+const ARG = process.argv.slice(2), ROVESCIO = ARG.includes('--rovescio'), TIPO = ROVESCIO ? 'rovescio' : 'dritto', SPR = ROVESCIO ? -1 : 1;
+const [DIR, ...CATTURE] = ARG.filter(a => !a.startsWith('--'));
 const GAMBA = 0.85, TEMPI = [-1.2, -0.8, -0.5, -0.25, -0.1, 0, 0.1, 0.25, 0.5, 0.9];
 const media = v => { const w = v.filter(Number.isFinite); return w.length ? w.reduce((a, b) => a + b, 0)/w.length : NaN; };
 const gamba = C => mediana(C.seq.map(J => len(sub(J[G.lkn], J[G.lhip])) + len(sub(J[G.lank], J[G.lkn]))));
@@ -29,12 +31,12 @@ let out = '';
 // --- riferimenti
 const rif = {};
 for (const [nome, cfg] of Object.entries(RIFERIMENTI)){
-  if (cfg.colpo !== 'dritto' || cfg.contatto == null) continue;
+  if (cfg.colpo !== TIPO || cfg.contatto == null) continue;
   const f = ['scheletri24', 'scheletri'].map(d => path.join(DIR, d, nome + '.json')).find(p => fs.existsSync(p)); if (!f) continue;
   const clip = Object.values(CLIP).find(c => c.da === nome);
   const C = mondo(canonica(JSON.parse(fs.readFileSync(f)), cfg), clip ? { appoggi: clip.appoggi, centro: clip.centro } : {}), M = serie(C), k = GAMBA/gamba(C);
-  rif[nome] = intorno(C, M, cfg.contatto, k);
-  out += tabella(`Riferimento · dritto · video ${nome} (${cfg.vista})`, rif[nome]);
+  rif[nome] = intorno(C, M, cfg.contatto, k, SPR);
+  out += tabella(`Riferimento · ${TIPO} · video ${nome} (${cfg.vista})`, rif[nome]);
 }
 // --- gioco
 for (const file of CATTURE){
@@ -96,18 +98,18 @@ const RIGHE = [['giroMax', 'spalle: giro massimo nella preparazione (°)', 0], [
 if (process.argv.includes('--sintesi') || true){
   const col = [];
   for (const [nome, cfg] of Object.entries(RIFERIMENTI)){
-    if (cfg.colpo !== 'dritto' || cfg.contatto == null) continue;
+    if (cfg.colpo !== TIPO || cfg.contatto == null) continue;
     const f = ['scheletri24', 'scheletri'].map(d => path.join(DIR, d, nome + '.json')).find(p => fs.existsSync(p)); if (!f) continue;
     const clip = Object.values(CLIP).find(c => c.da === nome);
     const C = mondo(canonica(JSON.parse(fs.readFileSync(f)), cfg), clip ? { appoggi: clip.appoggi, centro: clip.centro } : {}), M = serie(C), k = GAMBA/gamba(C);
-    col.push([`rif. ${nome.slice(0, 1)} (${/lato/.test(cfg.vista) ? 'lato' : 'fronte'})`, [chiave(C, M, cfg.contatto, k)]]);
+    col.push([`rif. ${nome.slice(0, 1)} (${/lato/.test(cfg.vista) ? 'lato' : 'fronte'})`, [chiave(C, M, cfg.contatto, k, SPR)]]);
   }
   for (const file of CATTURE){
     const D = JSON.parse(fs.readFileSync(file)), nome = path.basename(file, '.json');
     for (const chi of ['A', 'B']){ const A = attore(D, chi); if (!A) continue; const M = serie(A), H = colpi(D, chi), k = GAMBA/gamba(A);
-      for (const [tipo, sp] of [['dritto', 1], ['rovescio', -1]]){ const L = H.filter(h => h.tipo === tipo && !h.volee && h.i > 90 && h.i < A.n - 40).map(h => chiave(A, M, h.i, k, sp)).filter(Boolean); if (L.length) col.push([`${nome} ${chi === 'A' ? 'chi gioca' : 'CPU'} ${tipo} (${L.length})`, L]); } }
+      for (const [tipo, sp] of (ROVESCIO ? [['rovescio', -1]] : [['dritto', 1], ['rovescio', -1]])){ const L = H.filter(h => h.tipo === tipo && !h.volee && h.i > 90 && h.i < A.n - 40).map(h => chiave(A, M, h.i, k, sp)).filter(Boolean); if (L.length) col.push([`${nome} ${chi === 'A' ? 'chi gioca' : 'CPU'} ${tipo} (${L.length})`, L]); } }
   }
-  out += `\n### Sintesi (dritto; il rovescio del gioco letto come un dritto specchiato; media dei colpi)\n\n| misura | ${col.map(c => c[0]).join(' | ')} |\n|---|${col.map(() => '---').join('|')}|\n`;
+  out += `\n### Sintesi (${ROVESCIO ? 'rovescio, letto come un dritto specchiato: negativo = girato dalla parte del colpo, polso = il sinistro' : 'dritto; il rovescio del gioco letto come un dritto specchiato'}; media dei colpi)\n\n| misura | ${col.map(c => c[0]).join(' | ')} |\n|---|${col.map(() => '---').join('|')}|\n`;
   for (const [k, nome, dec] of RIGHE) out += `| ${nome} | ${col.map(c => media(c[1].map(r => r[k])).toFixed(dec)).join(' | ')} |\n`;
 }
 console.log(out);

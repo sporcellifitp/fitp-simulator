@@ -1,13 +1,13 @@
 // B86 movenze · Fotogrammi del gioco intorno a un passo (per esempio un colpo), con una camera vicina all'attore.
 //   node fogli-gioco.mjs --out <cartella> --nome <nome> --passo <N> [--prima 1.2] [--dopo 0.8] [--ogni 3] [--chi A|B]
-//        [--vista lato|fronte|dietro|gioco] [--movenze 0|1] [--w 480] [--h 400] [--port 3763] [--parametri "&personaggi3d=fulmine,aura"]
+//        [--vista lato|sinistra|fronte|dietro|gioco] [--rovescio specchiato] [--movenze 0|1] [--w 480] [--h 400] [--port 3763] [--parametri "&personaggi3d=fulmine,aura"]
 // Stesso scambio di misura-gioco.mjs (gioco fermo, caso con seme fisso): il passo N è l'indice del fotogramma nella cattura.
 import { createRequire } from 'node:module'; import { spawn } from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
 // Playwright: quello installato nella macchina (qui /opt/node22/lib/node_modules/playwright; altrove NODE_PATH o npm ci in tools/e2e)
 const { chromium } = createRequire(process.env.PLAYWRIGHT_DIR || '/opt/node22/lib/node_modules/playwright/')(process.env.PLAYWRIGHT_DIR || '/opt/node22/lib/node_modules/playwright');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : d; };
 const OUT = path.resolve(arg('--out', 'fogli')), NOME = arg('--nome', 'colpo'), PASSO = +arg('--passo', '600'), PRIMA = +arg('--prima', '1.2'), DOPO = +arg('--dopo', '0.8'), OGNI = +arg('--ogni', '3');
-const CHI = arg('--chi', 'A'), VISTA = arg('--vista', 'lato'), MOV = arg('--movenze', ''), W = +arg('--w', '480'), H = +arg('--h', '400'), PORT = +arg('--port', '3763');
+const CHI = arg('--chi', 'A'), VISTA = arg('--vista', 'lato'), MOV = arg('--movenze', ''), ROV = arg('--rovescio', ''), W = +arg('--w', '480'), H = +arg('--h', '400'), PORT = +arg('--port', '3763');
 const PAR = arg('--parametri', '&personaggi3d=fulmine,aura'), GAME = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..'), SALTA = +arg('--salta', '0');
 const DIR = path.join(OUT, NOME); fs.rmSync(DIR, { recursive: true, force: true }); fs.mkdirSync(DIR, { recursive: true });
 const env = { ...process.env, DISABLE_HMR: 'true' }; delete env.NATPF_EDIZIONE;
@@ -26,11 +26,12 @@ try {
   await p.waitForFunction(() => window.__natpfTennis?.natpfUi?.lobby && window.__natpfTennis.player?.root, null, { timeout: 240000 });
   await p.waitForTimeout(3000);
   const TRE = /personaggi3d=/.test(PAR);
-  await p.evaluate(async ({ MOV, TRE }) => {
+  await p.evaluate(async ({ MOV, TRE, ROV }) => {
     const E = __natpfTennis, ui = E.natpfUi;
     const C = window.__C = await import('/src/natpf/natpf_character.js');
     let MV = null; try { MV = await import('/src/natpf/natpf_movenze.js'); } catch {}
     if (MV && MOV !== '') MV.impostaMovenze(MOV === '1');
+    if (MV && ROV === 'specchiato') MV.impostaRovescioSpecchiato?.(true);   // confronto con il rovescio ricavato dal dritto
     if (TRE){ for (let k = 0; k < 150 && !(E.player.natpfMascot3dOn && E.opponent.natpfMascot3dOn); k++){ C.updateNatpfCharacters(E); await new Promise(r => setTimeout(r, 200)); } }
     E.__upd = E.update.bind(E); E.update = () => {}; E.__render = E.render.bind(E); E.render = () => {};
     { let x = 20261126; Math.random = () => ((x = (x * 16807) % 2147483647) / 2147483647); }
@@ -59,7 +60,7 @@ try {
     E.__n = 0;
     E.__passo = () => { E.__upd(1/60); C.updateNatpfCharacters(E); E.__n++;
       if (E.phase === 'POINT_OVER' && E.phaseTimer > 1.2){ let k = 0; while (E.phase === 'POINT_OVER' && k++ < 900){ E.__upd(1/60); C.updateNatpfCharacters(E); } } };
-  }, { MOV, TRE });
+  }, { MOV, TRE, ROV });
   const da = Math.max(0, Math.round(PASSO - PRIMA*60)), a = Math.round(PASSO + DOPO*60);
   await p.evaluate(n => { const E = __natpfTennis; while (E.__n < n) E.__passo(); }, da);
   let k = 0; const t0 = Date.now();
@@ -73,12 +74,14 @@ try {
         const f = a.pos.z > 0 ? -1 : 1;                    // verso la rete
         const m = a.root.scale.x < 0 ? -1 : 1, dx = -f*m;  // lato della racchetta nel mondo
         if (VISTA === 'lato') { c.position.set(a.pos.x + dx*6.2, 1.15, a.pos.z + f*0.15); c.lookAt(a.pos.x, 0.98, a.pos.z + f*0.15); }
+        else if (VISTA === 'sinistra') { c.position.set(a.pos.x - dx*6.2, 1.15, a.pos.z + f*0.15); c.lookAt(a.pos.x, 0.98, a.pos.z + f*0.15); }   // dal lato opposto alla racchetta
         else if (VISTA === 'fronte') { c.position.set(a.pos.x, 1.3, a.pos.z + f*6.5); c.lookAt(a.pos.x, 0.95, a.pos.z); }
         else { c.position.set(a.pos.x + dx*1.2, 2.3, a.pos.z - f*6.2); c.lookAt(a.pos.x, 0.95, a.pos.z + f*1); }
         c.updateMatrixWorld(true); window.__C.updateNatpfCharacters(E); E.renderer.render(E.scene, c);
       }
       const rk = a.racketKinematics, mv = a.natpfMov;
-      return { n: E.__n, ph: E.phase, sw: rk?.swingActive ? +(rk.swingElapsed/rk.swingDuration).toFixed(2) : -1, fase: mv?.attivo ? mv.fase : '', t: mv?.attivo ? +mv.t.toFixed(2) : -1 };
+      const lato = x => (x?.racketKinematics?.swingActive ? (x.racketKinematics.isServe ? 'servizio' : x.racketKinematics.swingSide) : '');
+      return { n: E.__n, ph: E.phase, sw: rk?.swingActive ? +(rk.swingElapsed/rk.swingDuration).toFixed(2) : -1, fase: mv?.attivo ? mv.fase : '', t: mv?.attivo ? +mv.t.toFixed(2) : -1, clip: mv?.attivo ? mv.lato || '' : '', A: lato(E.player), B: lato(E.opponent) };
     }, { n: i, CHI, VISTA });
     await p.screenshot({ path: path.join(DIR, `f${String(k).padStart(4, '0')}.jpg`), type: 'jpeg', quality: 86 });
     fs.appendFileSync(path.join(DIR, 'info.txt'), `${k} passo ${i} ${JSON.stringify(info)}\n`); k++;

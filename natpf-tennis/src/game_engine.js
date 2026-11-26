@@ -4387,7 +4387,7 @@ export class NatpfTennisEngine {
       const a = firstPersonPose(this.localActor, S.BASELINE_Z, this.fpPose);
       if ((t.copy(a.position), i.copy(a.target), this.phase === "SERVE_TOSS" && this.score.server === this.localActor.role)) {
         // al proprio servizio lo sguardo sale con la palla lanciata, poi torna sul campo
-        const s = o.MathUtils.smoothstep(this.ball.pos.y, 1.3, 2.6);
+        const s = o.MathUtils.smoothstep(NV.quotaLancio(this.ball.pos.y), 1.3, 2.6); // B86: quota riportata al lancio della fiera (solo lo sguardo)
         i.lerp(
           new o.Vector3(this.ball.pos.x, this.ball.pos.y, this.ball.pos.z - this.localActor.sideSign * 1.6),
           s * 0.85,

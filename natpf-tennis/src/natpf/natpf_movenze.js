@@ -36,11 +36,12 @@ function decodifica(nome, d){
   const J = new Float32Array(d.q.length);
   for (let i = 0; i < J.length; i++) J[i] = d.q[i]/1000;
   return Object.freeze({ nome, fps: d.fps, n: d.n, dur: (d.n - 1)/d.fps, J, fasi: Object.freeze({ ...d.fasi }), gamba: d.gamba, braccio: d.braccio,
-    racchetta: d.racchetta, appoggi: d.appoggi || null, dueMani: false, fonte: d.fonte || nome });
+    racchetta: d.racchetta, appoggi: d.appoggi || null, dueMani: false, presa2: d.presa2 === true, fonte: d.fonte || nome });
 }
-// Rovescio a due mani. Un video di riferimento del rovescio non c'è (docs/b86/movenze.md §1.1): si ricava dal dritto
-// specchiato (il rovescio a due mani di un destro è, per gambe, anche e spalle, il dritto di un mancino: lo guida il
-// braccio sinistro), con la racchetta tenuta in fondo dalla mano destra e la sinistra sopra (lo fa chi disegna).
+// Rovescio a due mani. Dal 26/11 sera c'è la clip vera (dati `rovescio`, presa2: le due mani sul manico per tutto il
+// colpo: la clip guida la mano destra, in fondo al manico, e la sinistra sta sulla racchetta, sopra). Questa funzione
+// resta come ripiego se i dati non hanno il rovescio: lo ricava dal dritto specchiato (per gambe, anche e spalle è il
+// dritto di un mancino: lo guida il braccio sinistro), con la mano destra in fondo al manico (lo fa chi disegna).
 function specchia(nome, c){
   const J = new Float32Array(c.J.length), n = c.n;
   for (let f = 0; f < n; f++){
@@ -53,12 +54,15 @@ function specchia(nome, c){
   if (c.appoggi) appoggi = [...c.appoggi].map(x => (x === '1' ? '2' : x === '2' ? '1' : x)).join('');
   return Object.freeze({ ...c, nome, J, racchetta, appoggi, dueMani: true });
 }
-let CLIPS = null;
+const CONT = new Map();   // posa dell'impatto di ogni clip (contattoClip)
+let CLIPS = null, rovescioSpecchiato = false;
+// Per le prove e i confronti: true rimette il rovescio ricavato dal dritto specchiato (quello di prima della clip vera)
+export function impostaRovescioSpecchiato(on){ rovescioSpecchiato = !!on; CLIPS = null; CONT.clear(); return rovescioSpecchiato; }
 export function clips(){
   if (CLIPS) return CLIPS;
   const o = {};
   for (const [k, d] of Object.entries(CLIP_DATI)) o[k] = decodifica(k, d);
-  if (o.dritto && !o.rovescio) o.rovescio = specchia('rovescio', o.dritto);
+  if (o.dritto && (!o.rovescio || rovescioSpecchiato)) o.rovescio = specchia('rovescio', o.dritto);
   return (CLIPS = Object.freeze(o));
 }
 // quale clip per il colpo del motore (natpf_persona_colpi.strokeKind)
@@ -101,6 +105,7 @@ export const MOV = Object.freeze({
   voleeZ: 5,               // m dalla rete: più vicino il colpo è corto (volée)
   mira: 0.2,               // s prima dell'arrivo previsto in cui la mano comincia ad andare verso la palla
   arretraMax: 0.34,        // m (del riferimento): di quanto al più il corpo si disegna dietro la posizione del motore perché l'impatto sia davanti
+  cambioLato: 0.06,        // s: da quanto la previsione deve dire l'altro lato perché la preparazione cambi clip
   portata: 3.8,            // m di lato: la palla più lontana di così non si prepara (non ci si arriva; nel doppio la prende il compagno)
 });
 const _pv = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, ok: false };
@@ -125,7 +130,11 @@ export function previsione(engine, actor, out = _pv){
   let y = b.pos.y + b.vel.y*t - 0.5*LANCIO.g*t*t;
   if (y < 0.05){ const disc = b.vel.y*b.vel.y + 2*LANCIO.g*b.pos.y, tr = (b.vel.y + Math.sqrt(Math.max(0, disc)))/LANCIO.g, vu = 0.72*Math.sqrt(Math.max(0, disc)), u = Math.max(0, t - tr); y = Math.max(0.2, vu*u - 0.5*LANCIO.g*u*u); }
   out.y = Math.min(2.2, Math.max(0.2, y));
-  out.lato = out.x < MOV.latoDritto ? 'dritto' : 'rovescio';
+  // lato: quello che il motore della racchetta sta già preparando (racket_kinematics tiene anticipationSide mentre la palla
+  // arriva, con le sue regole e, col telefono, con la preparazione vera di chi gioca: è il lato che userà lo swing); se
+  // non c'è, dalla posizione della palla rispetto all'attore
+  const an = actor.racketKinematics?.anticipationSide;
+  out.lato = an === 'backhand' ? 'rovescio' : an === 'forehand' ? 'dritto' : out.x < MOV.latoDritto ? 'dritto' : 'rovescio';
   out.ok = true;
   return out;
 }
@@ -236,7 +245,6 @@ export const posaPronta = () => pronto();
 // metri della radice per metro del riferimento, dalla gamba del personaggio (anca–caviglia, metri della radice)
 export const scalaGamba = gamba => (gamba > 0 ? gamba/clips().dritto.gamba : 1);
 // posa dell'impatto di una clip (spalla, gomito e polso della racchetta, petto): serve a chi disegna per la mira
-const CONT = new Map();
 function contattoClip(clip){
   let c = CONT.get(clip);
   if (!c){
@@ -301,11 +309,11 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
         const corto = Math.abs(actor.pos.z) < MOV.voleeZ ? 1 : 0;
         if (fase !== 'prepara' || clip !== c){
           // cambio di lato a preparazione avviata (l'attore si è spostato e la palla gli arriva dall'altra parte): solo se la
-          // previsione lo dice da un decimo di secondo e c'è ancora tempo; allora si passa all'altra clip già al suo tempo
+          // previsione lo dice da MOV.cambioLato secondi e c'è ancora tempo; allora si passa all'altra clip già al suo tempo
           const cambia = fase === 'prepara' && !!clip && clip !== c;
           if (cambia) st.altroLato += ok ? dt : 0;
           if (!cambia){ fase = 'prepara'; clip = c; t = c.fasi.giro; st.corto = corto; st.altroLato = 0; }
-          else if (st.altroLato > 0.1 && pv.tau > 0.12){ salto = true; clip = c; t = Math.max(c.fasi.giro, Math.min(c.fasi.contatto - 0.035, c.fasi.contatto - Math.max(0, pv.tau))); st.corto = corto; st.altroLato = 0; }
+          else if (st.altroLato > MOV.cambioLato && pv.tau > 0.05){ salto = true; clip = c; t = Math.max(c.fasi.giro, Math.min(c.fasi.contatto - 0.035, c.fasi.contatto - Math.max(0, pv.tau))); st.corto = corto; st.altroLato = 0; }
         } else st.altroLato = 0;
         const cc = clip, tt = Math.min(cc.fasi.contatto - 0.035, cc.fasi.contatto - Math.max(0, pv.tau));
         t = Math.max(t, Math.min(tt, t + (ok ? dt*MOV.recupero : 1)));
@@ -445,10 +453,10 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
   { const b = engine?.ball; let sgv = 0;
     if (b?.pos && engine.phase === 'RALLY'){ const dx = b.pos.x - ax, dz = b.pos.z - az, lx = (dx*cs - dz*sn)/sx, lz = (dx*sn + dz*cs)/sz; if (lz > 0.3) sgv = Math.max(-0.9, Math.min(0.9, Math.atan2(lx, lz))); }
     st.sguardo = ok ? st.sguardo + (sgv - st.sguardo)*Math.min(1, dt*9) : sgv; }
-  // mano libera sulla racchetta: in attesa e nel rovescio a due mani; libera nel dritto e nel servizio
+  // mano libera sulla racchetta: in attesa e nel rovescio a due mani (clip.presa2, o il ripiego clip.dueMani); libera nel dritto e nel servizio
   // (dritto: la sinistra accompagna la racchetta nel giro delle spalle, poi si stacca e indica la palla; servizio: lancia)
   let libera = 1;
-  if (clip && !clip.dueMani){
+  if (clip && !clip.dueMani && !clip.presa2){
     const F = clip.fasi, tA = clip.nome === 'servizio' ? F.lancio - 0.04 : F.giro + 0.6*(F.carica - F.giro), tB = F.fine;
     const a = Math.min(1, Math.max(0, (st.t - tA)/0.16)), b = Math.min(1, Math.max(0, (st.t - (tB - 0.3))/0.3));
     libera = 1 - wu*liscio(a)*(1 - liscio(b));

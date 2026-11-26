@@ -10,9 +10,10 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
-import { impostaEdizione, EDIZIONI } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, EDIZIONI, lancioVy, LANCIO, GIOCO_FIERA } from '../src/natpf/natpf_edition.js';
+import { quotaLancio, LANCIO_DA } from '../src/natpf/natpf_contatto_visivo.js';
 import { CLIP_DATI } from '../src/natpf/natpf_movenze_dati.js';
-import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta } from '../src/natpf/natpf_movenze.js';
+import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, impostaRovescioSpecchiato, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta } from '../src/natpf/natpf_movenze.js';
 import { applicaMovenzeToy, ripristinaToy, TOY } from '../src/natpf/natpf_movenze_toy.js';
 import { setCast, resetCast } from '../src/natpf/natpf_personaggi.js';
 import { setPersonaggi3d, personaggio3dFile } from '../src/natpf/natpf_personaggi3d.js';
@@ -25,7 +26,7 @@ const CARTELLA = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..'
 const gradi = r => r*180/Math.PI;
 const dist = (J, a, b) => Math.hypot(J[a*3] - J[b*3], J[a*3 + 1] - J[b*3 + 1], J[a*3 + 2] - J[b*3 + 2]);
 const OSSA = [[G.lhip, G.pelvis], [G.rhip, G.pelvis], [G.chest, G.pelvis], [G.lsh, G.chest], [G.rsh, G.chest], [G.head, G.chest], [G.lel, G.lsh], [G.lwr, G.lel], [G.rel, G.rsh], [G.rwr, G.rel], [G.lkn, G.lhip], [G.lank, G.lkn], [G.rkn, G.rhip], [G.rank, G.rkn]];
-test.after(() => { impostaMovenze(null); impostaEdizione(null); setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast(); });
+test.after(() => { impostaMovenze(null); impostaRovescioSpecchiato(false); impostaEdizione(null); setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast(); });
 
 test('pacchetti: le movenze sono del generico, la fiera non le ha', () => {
   assert.equal(EDIZIONI.generico.aspetto.movenze, true);
@@ -37,9 +38,9 @@ test('pacchetti: le movenze sono del generico, la fiera non le ha', () => {
 });
 
 test('dati delle clip: leggeri, ossa di lunghezza costante, impatto dentro la clip, il giocatore guarda la rete, destro', () => {
-  assert.deepEqual(Object.keys(CLIP_DATI).sort(), ['dritto', 'servizio']);
+  assert.deepEqual(Object.keys(CLIP_DATI).sort(), ['dritto', 'rovescio', 'servizio']);
   const file = fs.statSync(path.join(CARTELLA, 'src/natpf/natpf_movenze_dati.js')).size;
-  assert.ok(file < 80_000, `file dei dati ${file} byte`);
+  assert.ok(file < 100_000, `file dei dati ${file} byte`);
   for (const [nome, d] of Object.entries(CLIP_DATI)){
     assert.ok(JSON.stringify(d).length <= 40_000, `${nome}: ${JSON.stringify(d).length} byte, al più 40 KB`);
     assert.equal(d.q.length, d.n*NG*3); assert.ok(d.q.every(Number.isInteger), 'millimetri interi');
@@ -68,7 +69,8 @@ test('dati delle clip: leggeri, ossa di lunghezza costante, impatto dentro la cl
     }
     // chiavi della racchetta: versori, in ordine di tempo, dentro la clip
     let tp = -1;
-    for (const k of d.racchetta){ assert.ok(k[0] >= tp && k[0] <= c.dur + 1e-6); tp = k[0]; assert.ok(Math.abs(Math.hypot(k[1], k[2], k[3]) - 1) < 0.01); assert.ok(Math.abs(Math.hypot(k[4], k[5], k[6]) - 1) < 0.01); }
+    for (const k of d.racchetta){ assert.ok(k[0] >= tp && k[0] <= c.dur + 1e-4);   // (tempi delle chiavi a quattro decimali)
+      tp = k[0]; assert.ok(Math.abs(Math.hypot(k[1], k[2], k[3]) - 1) < 0.01); assert.ok(Math.abs(Math.hypot(k[4], k[5], k[6]) - 1) < 0.01); }
   }
   // DRITTO. Attesa: guarda la rete. Carica: spalle girate verso destra più delle anche (giro del busto), racchetta dietro.
   // Impatto: polso dal lato della racchetta e davanti al bacino, all'altezza del fianco. Chiusura: spalle girate dall'altra parte.
@@ -95,18 +97,47 @@ test('dati delle clip: leggeri, ossa di lunghezza costante, impatto dentro la cl
   campiona(s, s.fasi.contatto, J); assert.ok(J[G.rwr*3 + 1] > J[G.head*3 + 1] && J[G.rwr*3 + 1] > 1.5, `servizio, impatto: polso a ${J[G.rwr*3 + 1].toFixed(2)} m`);
 });
 
-test('rovescio: il dritto specchiato a due mani (un video del rovescio non c\'è)', () => {
+test('rovescio a due mani vero: le due mani sul manico per tutto il colpo, giro a sinistra, impatto davanti, chiusura sopra la spalla destra', () => {
+  impostaRovescioSpecchiato(false);
+  const C = clips(), c = C.rovescio, F = c.fasi, J = new Float32Array(NG*3), rel = (g, k) => J[g*3 + k] - J[k];
+  assert.equal(c.presa2, true); assert.equal(c.dueMani, false); assert.equal(C.dritto.presa2, false);
+  assert.equal(CLIP_DATI.rovescio.fonte, '8-rovescio2-lato + 9-rovescio2-34');
+  assert.equal(clipDelColpo('backhand'), 'rovescio'); assert.equal(clipDelColpo('volleyB'), 'rovescio'); assert.equal(clipDelColpo('forehand'), 'dritto'); assert.equal(clipDelColpo('serve'), 'servizio');
+  // le due mani insieme dall'inizio alla fine (polsi a non più di 0,45 m nei dati: la sinistra sta sopra la destra sul manico)
+  for (let f = 0; f < c.n; f++){ campiona(c, f/c.fps, J); assert.ok(dist(J, G.lwr, G.rwr) <= 0.45, `fotogramma ${f}: polsi a ${dist(J, G.lwr, G.rwr).toFixed(2)} m`); }
+  campiona(c, F.pronto, J);
+  assert.ok(Math.abs(gradi(imbardataBacino(J))) < 12 && Math.abs(gradi(imbardataSpalle(J))) < 15, 'attesa: di fronte alla rete');
+  // carica: girato verso SINISTRA (angoli positivi), mani dietro e dal lato sinistro
+  campiona(c, F.carica, J);
+  const bc = gradi(imbardataBacino(J)), sc = gradi(imbardataSpalle(J));
+  assert.ok(sc > 75 && sc < 115 && bc > 60, `carica: bacino ${bc.toFixed(0)}°, spalle ${sc.toFixed(0)}°`);
+  assert.ok(rel(G.rwr, 0) > 0.15 && rel(G.lwr, 0) > 0.25 && rel(G.lwr, 2) < -0.3 && rel(G.rwr, 2) < 0, `carica: polso destro ${[rel(G.rwr, 0), rel(G.rwr, 2)].map(v => v.toFixed(2))}, sinistro ${[rel(G.lwr, 0), rel(G.lwr, 2)].map(v => v.toFixed(2))}`);
+  // impatto: mani davanti al bacino, all'altezza del fianco; piede DESTRO avanti (passo verso la palla); spalle ancora un po' chiuse
+  campiona(c, F.contatto, J);
+  assert.ok(rel(G.rwr, 2) > 0.2 && rel(G.lwr, 2) > 0.1 && J[G.rwr*3 + 1] > 0.8 && J[G.rwr*3 + 1] < 1.3, `impatto: polso destro avanti di ${rel(G.rwr, 2).toFixed(2)} m a ${J[G.rwr*3 + 1].toFixed(2)} m`);
+  assert.ok(J[G.rank*3 + 2] > J[G.lank*3 + 2] + 0.35, 'appoggio: destro avanti');
+  const si = gradi(imbardataSpalle(J)); assert.ok(si > 0 && si < 50, `impatto: spalle a ${si.toFixed(0)}°`);
+  const zc = J[2]; campiona(c, F.carica, J); assert.ok(zc > J[2] + 0.05, `peso avanti di ${(zc - J[2]).toFixed(2)} m`);
+  // chiusura: le mani salgono sopra la spalla destra (polso destro alto, dal lato destro), le spalle hanno continuato a girare
+  campiona(c, F.chiusura, J);
+  assert.ok(J[G.rwr*3 + 1] > J[G.rsh*3 + 1] - 0.05 && J[G.rwr*3] < J[G.chest*3], `chiusura: polso destro a ${J[G.rwr*3 + 1].toFixed(2)} m (spalla ${J[G.rsh*3 + 1].toFixed(2)}), x ${(J[G.rwr*3] - J[G.chest*3]).toFixed(2)} dal petto`);
+  assert.ok(gradi(imbardataSpalle(J)) < si, 'le spalle continuano a girare dopo l\'impatto');
+  const d = [0, 0, 0], f = [0, 0, 0];
+  racchettaClip(c, F.contatto, d, f); assert.ok(d[0] > 0.8, 'all\'impatto la racchetta punta verso la sinistra del giocatore');
+  racchettaClip(c, F.chiusura, d, f); assert.ok(d[0] < -0.3 && d[2] < -0.5, 'in chiusura la racchetta punta dietro la spalla destra');
+});
+
+test('ripiego: senza la clip vera il rovescio si ricava dal dritto specchiato (come prima)', () => {
+  impostaRovescioSpecchiato(true);
   const C = clips(), a = new Float32Array(NG*3), b = new Float32Array(NG*3);
   assert.equal(C.rovescio.dueMani, true); assert.equal(C.dritto.dueMani, false);
-  assert.equal(clipDelColpo('backhand'), 'rovescio'); assert.equal(clipDelColpo('volleyB'), 'rovescio'); assert.equal(clipDelColpo('forehand'), 'dritto'); assert.equal(clipDelColpo('serve'), 'servizio');
   for (const t of [0.1, C.dritto.fasi.carica, C.dritto.fasi.contatto, C.dritto.fasi.chiusura]){
     campiona(C.dritto, t, a); campiona(C.rovescio, t, b);
     assert.ok(Math.abs(imbardataSpalle(a) + imbardataSpalle(b)) < 1e-4, 'giro delle spalle opposto');
     assert.ok(Math.abs(a[G.rwr*3] + b[G.lwr*3]) < 1e-5 && Math.abs(a[G.rwr*3 + 1] - b[G.lwr*3 + 1]) < 1e-5, 'il polso sinistro fa il percorso del destro');
   }
-  const d = [0, 0, 0], f = [0, 0, 0], d2 = [0, 0, 0];
-  racchettaClip(C.dritto, C.dritto.fasi.contatto, d, f); racchettaClip(C.rovescio, C.dritto.fasi.contatto, d2, f);
-  assert.ok(d[0] < -0.8 && Math.abs(d[0] + d2[0]) < 1e-6, 'all\'impatto la racchetta punta di lato, dalla parte del colpo');
+  impostaRovescioSpecchiato(false);
+  assert.equal(clips().rovescio.presa2, true, 'tolto il ripiego torna la clip vera');
 });
 
 test('tempo: l\'impatto della clip cade all\'impatto del motore (0,34 dello swing)', () => {
@@ -157,8 +188,10 @@ test('preparazione e colpo: il giro parte mentre la palla arriva, l\'impatto è 
     assert.ok(maxGiro > 85 && maxGiro < 115, `${caso.lato}: giro massimo ${maxGiro.toFixed(0)}°`);
     // nel fotogramma del colpo la clip era già a un passo dall'impatto (niente salto dalla posizione d'attesa)
     assert.ok(c.fasi.contatto - tPrima < 0.08 && c.fasi.contatto - tPrima > 0, `la clip era a ${(c.fasi.contatto - tPrima).toFixed(3)} s dall'impatto`);
-    assert.ok(Math.abs(giroImpatto) < 30, `spalle all'impatto ${giroImpatto?.toFixed(0)}°`);
-    assert.ok(giroDopo < -30, `accompagnamento: spalle dall'altra parte (${giroDopo?.toFixed(0)}°)`);
+    // (dritto: spalle quasi parallele alla rete all'impatto e oltre i 30° dall'altra parte 0,25 s dopo; rovescio a due mani
+    // vero: ancora chiuse di 30–40° all'impatto, poi continuano a girare più piano)
+    if (caso.lato === 'dritto'){ assert.ok(Math.abs(giroImpatto) < 30, `spalle all'impatto ${giroImpatto?.toFixed(0)}°`); assert.ok(giroDopo < -30, `accompagnamento: spalle dall'altra parte (${giroDopo?.toFixed(0)}°)`); }
+    else { assert.ok(giroImpatto > 0 && giroImpatto < 50, `rovescio: spalle all'impatto ${giroImpatto?.toFixed(0)}°`); assert.ok(giroDopo < giroImpatto, `rovescio: le spalle continuano a girare (${giroDopo?.toFixed(0)}° dopo ${giroImpatto?.toFixed(0)}°)`); }
     // dopo l'accompagnamento si torna alla posizione d'attesa
     assert.equal(st.fase, 'base'); assert.ok(st.w < 0.05 && Math.abs(gradi(imbardataSpalle(st.J))) < 15, `ritorno: peso ${st.w.toFixed(2)}, spalle ${gradi(imbardataSpalle(st.J)).toFixed(0)}°`);
   }
@@ -172,6 +205,11 @@ test('previsione: solo la palla che viene verso l\'attore, colpita dall\'altra p
   engine.ball.lastHitter = 'opponent'; engine.ball.vel.z = -16; assert.equal(previsione(engine, actor).ok, false);
   engine.ball.vel.z = 16; engine.phase = 'POINT_OVER'; assert.equal(previsione(engine, actor).ok, false);
   engine.phase = 'RALLY'; engine.ball.inPlay = false; assert.equal(previsione(engine, actor).ok, false);
+  // lato: quello che il motore della racchetta sta preparando (anticipationSide), se c'è; altrimenti dalla palla
+  engine.ball.inPlay = true; engine.ball.pos.x = 0.9;   // a destra di chi gioca (che guarda −z): dritto
+  assert.equal(previsione(engine, actor).lato, 'dritto');
+  actor.racketKinematics.anticipationSide = 'backhand'; assert.equal(previsione(engine, actor).lato, 'rovescio');
+  actor.racketKinematics.anticipationSide = 'overhead'; assert.equal(previsione(engine, actor).lato, 'dritto');
 });
 
 test('servizio: attesa di fianco, lancio che porta la clip all\'impatto nel tempo del lancio del gioco', () => {
@@ -300,7 +338,7 @@ test('personaggi del codice: il busto gira con la clip, la racchetta resta nel p
   impostaMovenze(null); impostaEdizione(null);
 });
 
-test('personaggi 3D: le ossa seguono la clip (giro di anche e spalle, piedi piantati, ossa lunghe uguali, manico nel pugno)', () => {
+test('personaggi 3D: le ossa seguono la clip (giro di anche e spalle, piedi piantati, ossa lunghe uguali, manico nel pugno); rovescio a due mani', () => {
   impostaEdizione('generico'); impostaMovenze(true);
   const fileOf = id => path.join(CARTELLA, 'public', personaggio3dFile(id).replace(/^\.\//, ''));
   resetMascotModels(); setMascotMode('3d'); resetCast(); setCast('sempre', { storage: mem() }); setPersonaggi3d(['fulmine', 'aura']);
@@ -336,10 +374,52 @@ test('personaggi 3D: le ossa seguono la clip (giro di anche e spalle, piedi pian
   assert.ok(spalleDopo > 30, `accompagnamento: spalle a ${spalleDopo.toFixed(0)}°`);
   assert.ok(manico < 0.03, `manico a ${manico.toFixed(3)} m dal centro del pugno`);
   assert.ok(fermi > 10 && scivola < 0.012, `piedi in appoggio: al più ${(scivola*1000).toFixed(1)} mm tra due fotogrammi`);
+  // ROVESCIO a due mani vero: stessa palla dall'altra parte. La mano sinistra tiene la racchetta (sul cuore, sopra la destra)
+  // dalla preparazione alla chiusura; il manico resta nel pugno destro; chiusura con il pugno sopra la spalla destra
+  for (let f = 0; f < 60; f++) E.step(1/60);
+  E.ball = { pos: new THREE.Vector3(-1.0, 1, -11), vel: new THREE.Vector3(0, 0, 16), inPlay: true, lastHitter: 'opponent' };
+  E.step(1/60, { ball: E.ball }); assert.equal(a.racketKinematics.anticipationSide, 'backhand', 'il motore della racchetta prepara il rovescio');
+  const throat = new THREE.Vector3(), libera = new THREE.Vector3(); let insieme = 0, visti = 0, manico2 = 0, spalleMax = 0, sopra = false;
+  for (let f = 0; f < 150; f++){
+    E.ball.pos.z += E.ball.vel.z/60;
+    if (f === 82){ swing(E, 'player', 'backhand'); E.ball.vel.z = -16; E.ball.lastHitter = 'player'; }
+    E.step(1/60, { ball: E.ball });   // (la palla anche al motore della racchetta: è lui che dice il lato che sta preparando)
+    a.root.updateMatrixWorld(true);
+    grip.set(0, 0.1, 0).applyMatrix4(a.racketMesh.matrixWorld); fist.copy(rig.right.fist).applyMatrix4(rig.right.hand.bone.matrixWorld); manico2 = Math.max(manico2, grip.distanceTo(fist));
+    if (f > 25 && f < 115){ visti++; throat.set(0, 0.27, 0).applyMatrix4(a.racketMesh.matrixWorld); libera.copy(rig.left.fist).applyMatrix4(rig.left.hand.bone.matrixWorld); if (libera.distanceTo(throat) < 0.12) insieme++; }
+    if (f < 82) spalleMax = Math.max(spalleMax, yaw('LeftArm', 'RightArm'));
+    if (f > 95 && f < 125 && fist.y > B('RightArm').y) sopra = true;
+  }
+  assert.ok(spalleMax > 75, `rovescio: spalle girate a sinistra di ${spalleMax.toFixed(0)}°`);
+  assert.ok(insieme >= 0.85*visti, `due mani sulla racchetta in ${insieme} fotogrammi su ${visti}`);
+  assert.ok(manico2 < 0.03, `rovescio: manico a ${manico2.toFixed(3)} m dal centro del pugno`);
+  assert.ok(sopra, 'chiusura: il pugno destro sale sopra la spalla destra');
   // spente: il rig torna al modo di prima (nessun resto delle movenze sulle gambe e sui gomiti)
   impostaMovenze(false); E.step(1/60);
   assert.equal(rig.mov.on, false); assert.equal(rig.left.kneeDir, null); assert.equal(rig.left.footYaw, null); assert.equal(rig.right.poleHint, null);
   impostaMovenze(null); impostaEdizione(null); setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast();
+});
+
+test('lancio più basso del generico: le sfumature del lancio (braccio, busto, racchetta, sguardo) seguono la salita in proporzione; nella fiera identiche', () => {
+  const colmo = vy => LANCIO_DA + vy*vy/(2*LANCIO.g);
+  impostaEdizione('torino-2026');
+  assert.equal(lancioVy(), GIOCO_FIERA.lancioVy);
+  for (const y of [0.4, LANCIO_DA, 1.3, 2.05, 2.6, 2.75, 3.2, colmo(6.32)]) assert.equal(quotaLancio(y), y, `fiera: quota ${y} tale e quale`);
+  impostaEdizione('generico');
+  const vy = lancioVy(); assert.ok(vy < GIOCO_FIERA.lancioVy, 'il generico lancia più basso');
+  assert.equal(quotaLancio(LANCIO_DA), LANCIO_DA, 'alla partenza niente cambia');
+  assert.ok(Math.abs(quotaLancio(colmo(vy)) - colmo(GIOCO_FIERA.lancioVy)) < 1e-9, 'al colmo del generico la quota riportata è il colmo della fiera');
+  // le quattro sfumature scritte per il lancio della fiera arrivano in fondo anche con il lancio del generico (prima si fermavano)
+  const fondo = y => [(quotaLancio(y) - 1.1)/2.1, (quotaLancio(y) - 1.12)/1.95, (quotaLancio(y) - 1.15)/1.65, (quotaLancio(y) - 1.3)/1.3];
+  const prima = [(colmo(vy) - 1.1)/2.1, (colmo(vy) - 1.12)/1.95, (colmo(vy) - 1.15)/1.65, (colmo(vy) - 1.3)/1.3];
+  fondo(colmo(vy)).forEach((v, i) => assert.ok(v >= 1, `sfumatura ${i} al colmo: ${v.toFixed(2)} (prima ${prima[i].toFixed(2)})`));
+  assert.ok(prima[0] < 0.82 && prima[1] < 0.86, 'senza la correzione braccio e busto si fermavano all\'80–85%');
+  // i quattro punti del codice passano dalla quota riportata
+  const src = f => fs.readFileSync(path.join(CARTELLA, f), 'utf8');
+  assert.equal((src('src/player_body_animation.js').match(/quotaLancio\(h\.pos\.y\)/g) || []).length, 2);
+  assert.equal((src('src/racket_kinematics.js').match(/quotaLancio\(c\.pos\.y\)/g) || []).length, 1);
+  assert.equal((src('src/game_engine.js').match(/NV\.quotaLancio\(this\.ball\.pos\.y\)/g) || []).length, 1);
+  impostaEdizione(null);
 });
 
 test('SOLO L\'ASPETTO: lo scambio ha la stessa impronta con le movenze accese e spente (con il viso e senza)', () => {

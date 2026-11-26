@@ -8,7 +8,7 @@ cambiano (prove al §4).
 
 Cartella di lavoro (video di riferimento, scheletri, misure, fogli, video finale): `b86/movenze/` nello scratchpad della
 sessione; i nomi dei file sono al §7. I video di riferimento non entrano nel gioco: nel gioco ci sono solo numeri
-(`natpf_movenze_dati.js`, 28 KB).
+(`natpf_movenze_dati.js`, 46 KB con il rovescio vero).
 
 ## 0. In breve
 
@@ -24,14 +24,18 @@ sessione; i nomi dei file sono al §7. I video di riferimento non entrano nel gi
   accostati e, oltre 3,3 m/s, passo incrociato con il bacino girato verso la corsa; split-step al colpo dell'avversario.
 - Vale per i **personaggi 3D** (ossa) e per i **personaggi costruiti nel codice** (per quanto permettono le loro sei
   parti, §2.5).
-- Un **rovescio di riferimento non c'è**: i due video chiesti come rovescio mostrano un dritto (§1.1). Il rovescio a due
-  mani del gioco è ricavato dal dritto specchiato (§2.2) ed è il punto più debole: serve un video vero.
+- **Rovescio a due mani vero** (aggiunta del 26/11 sera, §1.8 e §3.1): i due video nuovi (8 e 9) hanno dato la clip che
+  sostituisce il dritto specchiato. Le due mani stanno sul manico dalla preparazione alla chiusura sopra la spalla destra;
+  all'impatto spalle e anche restano chiuse come nel riferimento (30° e 48° contro 29° e 48°) e dopo l'impatto le spalle
+  non «girano via» come in un dritto (+9° a 250 ms, riferimento +8°; il dritto specchiato andava a −51°).
+- **Lancio più basso del generico**: le sfumature dell'animazione del lancio (braccio, busto, racchetta, sguardo in prima
+  persona) ora seguono la salita in proporzione (§2.6); nella fiera sono identiche.
 
 ## 1. Analisi
 
 ### 1.1 I video di riferimento, guardati fotogramma per fotogramma
 
-Otto video generati apposta (5 s, 24 fps, 1280×720, camera ferma). Quello che mostrano davvero (fogli
+Dieci video generati apposta (5 s, 24 fps, 1280×720, camera ferma; gli ultimi due, 8 e 9, sono arrivati la sera del 26/11). Quello che mostrano davvero (fogli
 `fogli/rif-*.jpg`), che in parte non è quello che era stato chiesto:
 
 | video | chiesto | mostra | uso |
@@ -44,8 +48,11 @@ Otto video generati apposta (5 s, 24 fps, 1280×720, camera ferma). Quello che m
 | 5 | servizio a tre quarti dall'alto | servizio di un destro visto dall'alto e di lato, rete a destra | **clip del servizio** |
 | 6 | passi verso destra | split-step, spostamento verso la sinistra del giocatore, un colpo dal lato del rovescio (la racchetta sparisce in alcuni fotogrammi), ritorno | passi (solo immagine) |
 | 7 | passi verso sinistra | spostamento verso la destra del giocatore con due lunghi passi incrociati, dritto, ritorno con passi accostati | passi (solo immagine) |
+| 8 | rovescio a due mani di lato | **rovescio a due mani** di un destro visto dalla sua sinistra, rete a sinistra. Quadro stretto: dal fotogramma 64 al 97 (dopo l'impatto) testa, spalle e braccia escono dal quadro, restano bacino e gambe | **clip del rovescio**: tutto fino all'impatto, bacino e gambe anche dopo |
+| 9 | rovescio a due mani a tre quarti | **rovescio a due mani** visto di fronte; la testa non è mai nel quadro (dal collo in giù), le mani escono in alto a tratti nella chiusura | **clip del rovescio**: busto e braccia dopo l'impatto; misure di lato |
 
-Tutti i giocatori sono destri. **Nessun video mostra un rovescio a due mani utilizzabile.**
+Tutti i giocatori sono destri. Nei primi otto video non c'è un rovescio a due mani (il 2 e il 3 sono dritti): il rovescio
+vero viene dai video 8 e 9, nessuno dei due completo da solo (§1.8).
 
 ### 1.2 Come si misura
 
@@ -175,6 +182,39 @@ tese (3–4°) nel lancio, nessuna piega e nessuna spinta.
 Quello che il gioco aveva già di giusto (lavoro del B86 personaggi): le corde sulla palla nel fotogramma del colpo
 (0,02 m), l'accompagnamento delle spalle (+50…+59° a 250 ms), lo split-step come saltello.
 
+### 1.8 Il rovescio a due mani di un giocatore vero (video 8 e 9, aggiunta del 26/11 sera)
+
+Controllo dello scheletro fotogramma per fotogramma (`controllo/8-rovescio2-lato.mp4`, `9-rovescio2-34.mp4`, fogli
+`fogli/ctrl-8.jpg` e `ctrl-9.jpg`): nel video 8 lo scheletro è buono dal fotogramma 0 al 62 (impatto al 62: palla sulla
+racchetta tra il 61 e il 64), poi busto e braccia sono fuori dal quadro e MediaPipe li inventa (gambe e bacino restano
+buoni); nel video 9 il corpo è seguito bene dal 44 al 101 (impatto al 77), la testa è inventata sempre, la mano sinistra
+si perde in alto dall'86 al 96. Angoli: positivo = girato verso sinistra (dalla parte del rovescio).
+
+| | −1200 ms | −800 | −500 | −250 | −100 | impatto | +100 | +250 | +500 |
+|---|---|---|---|---|---|---|---|---|---|
+| video 8 · anche (°) | 104 | 99 | 108 | 88 | 62 | 48 | 38 | 38 | 30 |
+| video 8 · spalle (°) | 82 | 81 | 90 | 71 | 45 | 29 | (16) | (8) | (6) |
+| video 9 · anche (°) | 66 | 84 | 81 | 58 | 42 | 37 | 30 | 18 | 19 |
+| video 9 · spalle (°) | 63 | 102 | 104 | 59 | 27 | 14 | 2 | −18 | −14 |
+| video 8 · piedi: angolo (°) / distanza (m) | 61 / 0,38 | 100 / 0,54 | 100 / 0,54 | 100 / 0,54 | 88 / 0,64 | 81 / 0,66 | 79 / 0,68 | 86 / 0,70 | 84 / 0,69 |
+| video 8 · ginocchio dietro / avanti (°) | 48 / 70 | 55 / 41 | 55 / 46 | 50 / 47 | 66 / 25 | 63 / 16 | 58 / 11 | 50 / 19 | 44 / 16 |
+| video 8 · bacino: quota (m) | 0,85 | 0,83 | 0,83 | 0,85 | 0,91 | 0,92 | 0,92 | 0,93 | 0,93 |
+| video 8 · polso sinistro: quota / avanti (m) | 1,21 / −0,17 | 1,37 / −0,49 | 1,19 / −0,64 | 0,89 / −0,35 | 0,97 / 0,09 | 1,12 / 0,30 | (fuori quadro) | | |
+
+(tra parentesi: spalle del video 8 dopo l'impatto, fuori dal quadro, non affidabili. Le spalle del video 9 hanno lo
+scarto delle viste di fronte: −25° già nell'attesa, come nei video 1 e 3; tolto lo scarto sono a +39° all'impatto e a +7°
+dopo 250 ms)
+
+In parole: il giro comincia 1,9–2,0 s prima dell'impatto (palla lenta) e arriva a 90–104° di spalle con le anche a
+84–108°, cioè **il corpo gira tutto insieme** (nel dritto le spalle andavano 34° oltre le anche); le due mani portano la
+racchetta dietro e in alto (polso sinistro a 1,37 m, poi 0,64 m dietro al bacino), il piede **destro** fa il passo verso
+la rete (piedi da 0,38 a 0,66 m, destro avanti: 81–100°), la racchetta scende sotto la palla (polso a 0,89 m a −250 ms) e
+sale all'impatto, **0,30 m davanti al bacino** a 1,12 m, con la gamba davanti che si distende (da 47° a 16°) e il bacino
+che sale da 0,85 a 0,92 m. All'impatto il corpo è **ancora chiuso**: anche a 37–48°, spalle a 29–39°. Dopo l'impatto le
+spalle continuano piano (+7/+8° a 250 ms, circa −16° dopo 0,9 s): il rovescio a due mani non «gira via» come il dritto
+(+55° a 250 ms). Le mani salgono insieme sopra la spalla destra (polso destro a 1,3–1,4 m) e il piede dietro resta
+indietro sulla punta.
+
 ## 2. Cosa è stato costruito
 
 | File | Cosa fa |
@@ -182,7 +222,7 @@ Quello che il gioco aveva già di giusto (lavoro del B86 personaggi): le corde s
 | `scripts/movenze/scheletro.mjs`, `riferimenti.mjs`, `costruisci-clip.mjs` | dallo scheletro alla clip (§1.2); quali video, fasi, appoggi e chiavi della racchetta; scrive i dati |
 | `scripts/movenze/gioco.mjs`, `riepilogo.mjs`, `analisi.mjs`, `analisi-gioco.mjs`, `analisi-passi.mjs` | le misure di questo documento |
 | `scripts/movenze/misura-gioco.mjs`, `fogli-gioco.mjs` | cattura delle ossa in uno scambio vero nel browser e fotogrammi intorno a un passo (copie degli strumenti della cartella di lavoro) |
-| `src/natpf/natpf_movenze_dati.js` (generato) | due clip in millimetri interi: dritto (67 fotogrammi, 16 KB) e servizio (48 fotogrammi, 11 KB); 18 giunti |
+| `src/natpf/natpf_movenze_dati.js` (generato) | tre clip in millimetri interi: dritto (67 fotogrammi, 16 KB), rovescio a due mani (80 fotogrammi, 18 KB) e servizio (48 fotogrammi, 11 KB); 18 giunti |
 | `src/natpf/natpf_movenze.js` (nuovo) | clip, rovescio specchiato, previsione dell'arrivo della palla, stato di ogni attore (attesa, preparazione, colpo, accompagnamento, servizio), tempo della clip, passi piantati nel mondo, split-step, posa del fotogramma |
 | `src/natpf/natpf_mascot_rig.js` | personaggi 3D: `poseMovenzeBody` scrive bacino, schiena, testa, gambe e bersagli delle braccia dalla posa; ginocchio, verso del piede, tallone e gomito dai dati; polso come bersaglio (`side.movW`) |
 | `src/natpf/natpf_movenze_toy.js` (nuovo) | personaggi del codice: la posa sui perni del tennista del motore, rimessi a posto prima del passo successivo del motore |
@@ -190,7 +230,7 @@ Quello che il gioco aveva già di giusto (lavoro del B86 personaggi): le corde s
 | `src/player_body_animation.js`, `src/racket_kinematics.js` | una riga ciascuno: rimettono i perni prima del passo del motore |
 | `src/natpf/edizioni/*.js` | `aspetto.movenze` (generico sì, fiera no) |
 | `scripts/audit/b86-scala.mjs` | impronta con le movenze accese e spente (`B86_MOVENZE`, `B86_CONTA`) |
-| `test/natpf-b86-movenze.test.mjs` | 12 prove (§4) |
+| `test/natpf-b86-movenze.test.mjs` | 14 prove (§4) |
 
 ### 2.1 Dallo scheletro alla clip
 
@@ -204,9 +244,21 @@ Quello che il gioco aveva già di giusto (lavoro del B86 personaggi): le corde s
   fa già `natpf_contatto_visivo.saltoServizio`).
 - **Racchetta**: MediaPipe non la vede. Verso e piatto della racchetta sono chiavi lette a occhio sui fotogrammi (18 per
   il dritto, 12 per il servizio), nel tempo della clip. È la parte meno misurata.
-- **Rovescio**: non c'è un video. È il dritto specchiato (gambe, anche, spalle di un mancino), con la mano destra in
-  fondo al manico e la sinistra sopra: la clip guida la mano sinistra. È una ricostruzione ragionevole (il rovescio a due
-  mani si insegna come «un dritto con la mano non dominante»), non una misura.
+- **Rovescio a due mani** (dal 26/11 sera, clip vera; prima era il dritto specchiato, che resta come ripiego nel codice:
+  `impostaRovescioSpecchiato`, usato solo per i confronti e le prove). Nessuno dei due video è completo, quindi la clip è
+  fatta di due parti allineate all'impatto:
+  - **video 8** (di lato): tutto il corpo dall'attesa all'impatto, e **bacino e gambe** anche dopo;
+  - **video 9** (di fronte): **busto e braccia dopo l'impatto** (sfumatura da un fotogramma prima a tre dopo), presi
+    rispetto al bacino e girati di 25° (lo scarto delle viste di fronte); il giro delle spalle resta quello del video 9
+    rispetto alla rete.
+  La preparazione del video dura 2,1 s: tra l'inizio del giro e la carica si tengono due fotogrammi su tre (1,67 s dal
+  giro all'impatto). Fasi (secondi nella clip): attesa 0,21, giro 0,46, carica 1,46, swing in avanti 1,92, **impatto
+  2,13**, chiusura 2,63, fine 3,04. **Correzione di lato**: nel video di lato i polsi nell'apertura risultano a 0,1–0,3 m
+  dal bacino, nel video di fronte a 0,3–0,5 m: scarto aggiunto (fino a 0,25 m), niente all'impatto. Dove MediaPipe perde
+  la mano sinistra (polsi a più di 0,42 m) il polso sinistro è rimesso sul manico sopra la destra. La testa, fuori dal
+  quadro, è messa sul prolungamento del busto. Racchetta: 16 chiavi lette a occhio sui due video.
+  **Presa**: la clip guida la mano destra (in fondo al manico); la sinistra tiene la racchetta sopra la destra per tutto
+  il colpo (`presa2`), come nell'attesa.
 
 ### 2.2 Tempo: la clip legata al gioco senza toccarlo
 
@@ -216,8 +268,10 @@ venire da una **previsione**, in sola lettura, dal volo della palla.
 
 - **Previsione** (`previsione`): palla nello scambio che viene verso l'attore, colpita dall'altra parte; tempo all'arrivo
   = (distanza lungo il campo − distanza d'impatto)/velocità (distanza d'impatto: `cpuImpatto()` per la CPU, 0,3 m per chi
-  gioca, misurata 0,2–0,5); lato = dove sarà la palla rispetto all'attore (stessa regola del motore: rovescio oltre
-  0,05 m); altezza con la gravità e un rimbalzo approssimato.
+  gioca, misurata 0,2–0,5); lato = quello che il motore della racchetta sta già preparando (`anticipationSide` di
+  `racket_kinematics`, che lo tiene mentre la palla arriva e, col telefono, segue la preparazione vera di chi gioca: è il
+  lato che userà lo swing), altrimenti dove sarà la palla rispetto all'attore; altezza con la gravità e un rimbalzo
+  approssimato. Se il lato cambia a preparazione avviata (da 0,06 s), si passa all'altra clip già al suo tempo.
 - **Preparazione**: parte quando l'arrivo previsto è più vicino della durata della preparazione della clip (1,46 s) e
   porta la clip al tempo `impatto − arrivo previsto` (rincorre al più a 2,6 volte il tempo vero). Si ferma a 35 ms
   dall'impatto finché il motore non colpisce; se il colpo non arriva entro 0,25 s si torna all'attesa.
@@ -264,6 +318,19 @@ dalle chiavi; intorno all'impatto la posa del motore con le corde sulla palla), 
 **Non passa**: il giro del busto tra anche e spalle (il busto è un pezzo solo), gomiti e ginocchia del riferimento (li
 decide il disegno degli arti), il tallone che si alza, la piega laterale della schiena nel servizio.
 
+### 2.6 Lancio più basso del generico: sfumature dell'animazione del lancio
+
+Nel generico il lancio del servizio sale a 2,77 m (5,4 m/s) invece di 3,36 m. Quattro sfumature dell'animazione erano
+scritte per la palla che arriva a 3,36 m e con il lancio basso si fermavano prima: busto del battitore
+(`(y − 1,1)/2,1`: 80%), braccio del lancio (`(y − 1,12)/1,95`: 85%), racchetta che carica (`(y − 1,15)/1,65`: 98%),
+sguardo in prima persona (`smoothstep(y, 1,3, 2,6)`: arrivava in fondo, ma solo nell'ultimo tratto della salita). Ora leggono la quota riportata al lancio della fiera
+(`natpf_contatto_visivo.quotaLancio`: stessa frazione della salita = stessa quota di allora, dai valori del pacchetto
+`lancioVy()`), quindi arrivano in fondo al colmo. Nella fiera il rapporto è 1 esatto e la funzione restituisce la quota
+tale e quale (prova). File: `player_body_animation.js` (due punti), `racket_kinematics.js`, `game_engine.js` (solo lo
+sguardo della camera in prima persona), commento del salto in `natpf_contatto_visivo.js`. Si vedono dove le movenze non
+comandano il corpo (prima persona, braccio della prima persona): con le movenze accese il servizio dei personaggi è già
+quello della clip. Non verificato a occhio in prima persona.
+
 ## 3. Numeri dopo (stesso scambio, stessi colpi)
 
 Personaggi 3D, colpi non al volo:
@@ -300,6 +367,50 @@ le anche, giro che parte 1,2 s prima, polso 0,46 m dietro al bacino, spalle a �
 Lo swing non «scatta» più: la velocità del polso 100 ms prima dell'impatto passa da 1,1–2,1 m/s a 4,0–10,1 m/s (lo
 swing è già in corso), e il massimo resta quello di prima (11–22 m/s).
 
+### 3.1 Rovescio a due mani: riferimento, gioco prima, dritto specchiato, clip vera
+
+Stesso scambio di 120 s (48 colpi, personaggi 3D), tre catture una dopo l'altra: senza movenze, con il rovescio
+ricavato dal dritto specchiato (la versione di prima) e con la clip vera. Rovesci non al volo: 12 della CPU, 8 di chi
+gioca. Angoli: positivo = girato verso sinistra. Tabelle complete in `misure/riepilogo-rovescio.md`.
+
+| misura | riferimento 8 (di lato) | riferimento 9 (di fronte) | prima · CPU (12) | prima · chi gioca (8) | dritto specchiato · CPU (12) | dritto specchiato · chi gioca (8) | dopo · CPU (12) | dopo · chi gioca (8) |
+|---|---|---|---|---|---|---|---|---|
+| spalle: giro massimo verso sinistra nella preparazione (°) | 90 | 104 | 43 | 55 | 71 | 80 | 90 | 73 |
+| ... a quanti ms dall'impatto | −500 | −500 | −83 | −138 | −636 | −577 | −474 | −535 |
+| inizio del giro delle spalle (oltre 20°), ms dall'impatto | −2042 | −1875 | −179 | −310 | −1186 | −1140 | −1101 | −1175 |
+| spalle oltre le anche nella preparazione, massimo (°) | −17 | 23 | 0 | 0 | 29 | 30 | 10 | 4 |
+| spalle all'impatto (°, > 0 = ancora girate a sinistra) | 29 | 14 | 37 | 39 | 5 | 5 | 30 | 23 |
+| anche all'impatto (°) | 48 | 37 | 35 | 38 | 11 | 12 | 48 | 38 |
+| spalle 250 ms dopo (°) | 8 | −18 | −59 | −52 | −51 | −54 | 9 | 7 |
+| piedi all'impatto: angolo (0 = aperti sulla riga, 90 = destro avanti) (°) | 81 | 88 | 17 | 20 | 64 | 71 | 67 | 81 |
+| bacino avanti rispetto ai piedi, da −500 ms all'impatto (m) | 0,13 | 0,01 | 0,05 | 0,04 | 0,06 | 0,08 | 0,05 | 0,03 |
+| ginocchia nella carica, piega massima (°) | 54 | 56 | 66 | 72 | 77 | 72 | 71 | 75 |
+| polso sinistro: punto più indietro nella carica (m dal bacino) | −0,64 | −0,45 | 0,29 | 0,37 | −0,26 | −0,42 | −0,37 | −0,4 |
+| polso sinistro all'impatto: di lato, verso sinistra (m) | 0,23 | 0,29 | 0,31 | 0,45 | 0,25 | 0,43 | 0,25 | 0,39 |
+| polso sinistro all'impatto: avanti (m) | 0,3 | 0,09 | 0,26 | −0,01 | 0,27 | 0,02 | 0,27 | 0,05 |
+| polso sinistro all'impatto: quota (m) | 1,12 | 0,85 | 1,14 | 1,43 | 1,11 | 1,46 | 1,13 | 1,42 |
+| gomito all'impatto (°) | 131 | 163 | 146 | 152 | 145 | 122 | 178 | 128 |
+| polso sinistro: velocità massima (m/s) | 3,6 | 3,3 | 12,6 | 19,4 | 13,6 | 22,2 | 9,7 | 15,3 |
+
+Come leggerla. Con la clip vera la CPU ripete il riferimento: giro di 90° (riferimento 90–104°), all'impatto spalle a
+30° e anche a 48° (riferimento 29° e 48° nel video 8), a 250 ms spalle a +9° (riferimento +8°; +7° nel video 9 tolto lo
+scarto). Il dritto specchiato all'impatto era già aperto (5° e 11°) e a 250 ms era girato dall'altra parte di 51–54°,
+come un dritto; il gioco senza movenze arrivava a 43–55° di giro e poi a −52…−59°. I piedi sono in appoggio con il destro
+avanti (67–81°, riferimento 81–88°). Restano diversi: il polso nella carica va meno indietro (0,37–0,40 m contro
+0,45–0,64 m: la presa a due mani del modello tiene le mani più vicine al corpo); il gomito sinistro della CPU all'impatto
+è teso (178°, riferimento 131–163°) perché la correzione finale allunga le braccia verso la palla; il bacino avanza poco
+sui piedi (0,03–0,05 m contro 0,13 m: la CPU è spesso in corsa, chi gioca è arretrato perché l'impatto sia davanti). Chi
+gioca ha un giro medio di 73° perché il giocatore simulato delle prove sceglie il lato a caso (§5).
+
+Centro delle corde ↔ palla nel fotogramma del colpo, rovesci (mediana): chi gioca meno di 0,01 m (prima 0,03; specchiato 0,06),
+CPU 0,03 m (prima 0,04; specchiato 0,03).
+
+Lato della preparazione uguale al lato del colpo, con il lato preso dal motore della racchetta (CPU, 23 colpi di dritto
+e di rovescio): 20 su 23 a 500 ms dall'impatto, 21 a 250 ms, 22 a 150 ms, tutti a 50 ms. Prima di questa modifica 19 su
+23 al colpo.
+
+### 3.2 Passi e servizio
+
 Passi nello scambio (stessi 120 s; chi gioca corre 18 s, la CPU 28 s):
 
 | | prima: chi gioca | prima: CPU | dopo: chi gioca | dopo: CPU | riferimento |
@@ -321,16 +432,18 @@ dell'impatto) a +26° (80 ms dopo) e +64° (250 ms dopo) (riferimento: −77° 1
 
 Centro delle corde ↔ palla nel fotogramma del colpo (mediana): chi gioca 0,02 m (prima 0,02), CPU 0,02 m (prima 0,02).
 
-Personaggi del codice (stessi 120 s, 44 colpi): giro massimo del busto nella preparazione da −36°/−38° a −65°/−72° (chi
+Personaggi del codice (misura della prima consegna, con il rovescio specchiato; stessi 120 s, 44 colpi): giro massimo del busto nella preparazione da −36°/−38° a −65°/−72° (chi
 gioca / CPU; il busto è la media tra anche e spalle), a 500 ms dall'impatto da −2°/−4° a −38°/−51°, all'impatto da
 −24°/−31° a −3°/−11°; piede a terra da 0,46/0,47 a 0,24/0,13 della velocità del corpo.
 
 ## 4. Prove
 
-- `test/natpf-b86-movenze.test.mjs`, 12 prove: pacchetti (generico sì, fiera no); dati delle clip (≤ 40 KB per clip,
+- `test/natpf-b86-movenze.test.mjs`, 14 prove (12 alla prima consegna; dal 26/11 sera rovescio a due mani vero, ripiego
+  specchiato, lato preso dal motore della racchetta, sfumature del lancio): pacchetti (generico sì, fiera no); dati delle clip (≤ 40 KB per clip,
   ossa di lunghezza costante entro il 2%, piedi in appoggio fermi entro 4 mm, impatto dentro la clip, il giocatore guarda
   la rete nell'attesa, destro, giro di 80–115° nella carica, polso davanti e di lato all'impatto, peso avanti di almeno
-  0,2 m); rovescio specchiato; `tempoColpo` mette l'impatto a 0,34; preparazione e colpo con un attore finto (dritto,
+  0,2 m); rovescio a due mani vero (mani insieme per tutta la clip, giro a sinistra, impatto davanti con il destro avanti,
+  chiusura sopra la spalla destra) e ripiego specchiato; `tempoColpo` mette l'impatto a 0,34; preparazione e colpo con un attore finto (dritto,
   rovescio, lato lontano, mancino: spalle oltre 70° mezzo secondo prima dell'arrivo, clip a meno di 0,08 s dall'impatto
   nel fotogramma del colpo, ritorno all'attesa); previsione; servizio; passi (piede a terra fermo a 2, 4 e 5 m/s, passi
   alternati, accostati sotto e incrociati sopra, gamba mai oltre la sua lunghezza, split-step); fiera (niente posa,
@@ -338,31 +451,36 @@ gioca / CPU; il busto è la media tra anche e spalle), a 500 ms dall'impatto da 
   senza movenze dopo ogni fotogramma); personaggi 3D veri (ossa che seguono la clip, gambe di lunghezza giusta, manico
   nel pugno entro 3 cm, piedi fermi entro 12 mm, pulizia quando si spengono); impronta.
 - **Impronta** (`scripts/audit/b86-scala.mjs`, sei punti, traiettoria di palla e giocatori a ogni passo, punti, scambi,
-  rimbalzi): identica con le movenze accese e spente, senza il viso (8.631 fotogrammi fuori dall'attesa, 1.248 nei colpi)
-  e con il viso, che consuma il caso della partita (11.465 e 1.748). La prova del B86 personaggi («SOLO L'ASPETTO») passa con le movenze accese nel caso «b86».
+  rimbalzi): identica con le movenze accese e spente, senza il viso (8.730 fotogrammi fuori dall'attesa, 1.248 nei colpi)
+  e con il viso, che consuma il caso della partita (11.576 e 1.748); rifatta con la clip del rovescio vero. La prova del B86 personaggi («SOLO L'ASPETTO») passa con le movenze accese nel caso «b86».
 - **Nel browser vero**: lo stesso scambio di 120 s (7.200 passi, 48 colpi) ha palla, posizioni dei giocatori, fasi e
   colpi identici passo per passo con le movenze accese e spente, con i personaggi 3D e con quelli del codice
-  (`strumenti/misura-gioco.mjs --movenze 0|1`).
+  (`scripts/movenze/misura-gioco.mjs --movenze 0|1`); rifatto con la clip del rovescio vero e con il dritto specchiato
+  (`--rovescio specchiato`): identici tutti e tre.
 - Nei fogli e nel video il gioco è disegnato: il disegno crea oggetti di three.js, che prendono l'identificativo da
   `Math.random` (il caso della partita), quindi uno scambio disegnato si scosta da quello della cattura dopo qualche
   colpo, con le movenze e senza (era già così: lo nota anche `docs/b86/personaggi.md`). Le movenze non creano oggetti
   di quel tipo. Nei fogli i fotogrammi sono allineati al fotogramma del colpo di ogni sequenza.
-- Suite del gioco (`npm test`): 2.167 prove, 2.167 passate, 0 fallite (830 s, macchina molto carica). Durante quel giro
-  sono cambiate ancora due cose piccole (cambio di lato nella preparazione, limite alla piega del busto dei personaggi
-  del codice): le 31 prove che toccano i file cambiati (290 prove) sono state rifatte sul codice finale, tutte passate.
-  In un giro precedente, fatto mentre i file venivano modificati, erano fallite tre prove (aura, «SOLO L'ASPETTO» del B86
-  personaggi, «testi enormi» del registro): rifatte da sole passano.
-- Sito e telefono (`node --test tools/test/*.test.mjs`): 347 su 347.
-- Non fatti: `npm run build`, pacchetti, prove e2e nel browser della fiera, programma Windows, server LAN (non toccati).
+- **Consegna del rovescio vero (26/11 sera, codice fermo):** suite del gioco (`npm test`) 2.169 prove, 2.169 passate, 0
+  fallite (394 s); sito e telefono (`node --test tools/test/*.test.mjs`) 347 su 347; `npm run build` riuscito (11 s).
+  Nella prima consegna: 2.167 su 2.167 (con due ritocchi fatti durante il giro e le 290 prove dei file toccati rifatte
+  sul codice finale).
+- Fiera: `aspetto.movenze` è spento, la posa non si calcola, i perni del tennista sono identici con il pacchetto della
+  fiera e con le movenze spente a mano, `quotaLancio` restituisce la quota tale e quale (prove); le prove del B83 e del
+  B85 sulla fiera passano nella suite. Non rifatta la prova e2e nel browser della fiera.
+- Non fatti: pacchetti, prove e2e nel browser, programma Windows, server LAN (non toccati).
 
 ## 5. Limiti e cose non verificate
 
-- **Rovescio**: ricavato, non misurato (§2.1). **Racchetta**: chiavi lette a occhio. **Braccio di lato**: corretto con
-  altre esecuzioni dello stesso colpo.
-- **Lato sbagliato**: il lato si prevede dal volo della palla. Per la CPU è giusto in 20 colpi su 23 a 250 ms
-  dall'impatto; negli altri la CPU arriva sulla palla con uno scarto di pochi centimetri dall'altra parte, la preparazione
-  è dal lato sbagliato e la posa si corregge in 0,2 s al colpo. Per chi gioca dipende dal gesto: con il giocatore
-  simulato delle prove (lato a caso rispetto alla palla) è sbagliato in 5 colpi su 25; con un giocatore vero non è stato
+- **Rovescio**: clip vera ma fatta di **due esecuzioni diverse** cucite all'impatto (video 8 fino all'impatto e per le
+  gambe, video 9 per busto e braccia dopo), perché nessuno dei due video tiene tutto il corpo nel quadro; testa inventata;
+  mano sinistra rimessa sul manico dove si perde; scarto di 25° delle viste di fronte tolto a mano. **Racchetta**: chiavi
+  lette a occhio. **Braccio di lato**: corretto con l'altra vista dello stesso colpo.
+- **Lato sbagliato**: il lato della preparazione è quello che il motore della racchetta sta preparando. Per la CPU è
+  giusto in 21 colpi su 23 a 250 ms dall'impatto e in tutti a 50 ms: negli altri la CPU arriva sulla palla con uno scarto
+  di pochi centimetri, il motore cambia lato all'ultimo e la preparazione cambia clip in corsa (posa assorbita in 0,2 s).
+  Per chi gioca dipende dal gesto: con il giocatore simulato delle prove (lato a caso rispetto alla palla) a 250 ms è
+  giusto in 14 colpi su 21; con un giocatore vero e il telefono (dove il motore segue la preparazione vera) non è stato
   provato.
 - **Chi gioca colpisce presto o tardi**: se il gesto arriva più di 0,25 s dopo l'arrivo previsto la preparazione si
   lascia e il colpo riparte dall'attesa; se arriva molto prima la clip salta all'impatto (assorbito in 0,2 s).
@@ -382,7 +500,8 @@ gioca / CPU; il busto è la media tra anche e spalle), a 500 ms dall'impatto da 
 Video di riferimento come i primi (camera ferma, corpo intero, giocatore grande nel fotogramma: almeno un terzo
 dell'altezza), **due viste dello stesso colpo** (di lato e di fronte), meglio a 50–60 fps:
 
-1. **rovescio a due mani** (il più urgente: oggi è ricavato) e rovescio a una mano;
+1. **rovescio a due mani in un'esecuzione sola con tutto il corpo nel quadro** (oggi è cucito da due video, §2.1) e
+   rovescio a una mano;
 2. tagliato di dritto e di rovescio, palla corta;
 3. volée di dritto e di rovescio (colpo corto, senza apertura);
 4. schiacciata;
@@ -398,8 +517,13 @@ scheletro 3D non si può usare.
 
 - `video/` (riferimenti), `fotogrammi/`, `scheletri/` (30 fps, quadro intero) e `scheletri24/` (24 fps, ritagliato),
   `controllo/` (scheletro sopra i fotogrammi);
-- `fogli/rif-*.jpg` (riferimenti), `fogli/confronto-dritto.jpg`, `confronto-rovescio.jpg`, `confronto-servizio.jpg`,
-  `confronto-passi.jpg` (riferimento | prima | dopo alle stesse fasi; personaggi 3D e del codice);
+- `fogli/rif-*.jpg` (riferimenti), `fogli/confronto-dritto.jpg`, `confronto-rovescio.jpg` (quello del dritto
+  specchiato), `confronto-servizio.jpg`, `confronto-passi.jpg` (riferimento | prima | dopo alle stesse fasi; personaggi 3D
+  e del codice);
+- rovescio a due mani vero: `fogli/confronto-rovescio-2mani.jpg` (video 8 e 9 | prima | dritto specchiato | dopo, 3D e
+  personaggio del codice), `fogli/ctrl-8.jpg` e `ctrl-9.jpg` (controllo dello scheletro), `misure/r2-prima.json`,
+  `r2-specchiato.json`, `r2-dopo.json`, `misure/riepilogo-rovescio.md`, `gioco5/` (fotogrammi),
+  `video-finale/movenze-rovescio-10s.mp4`;
 - `misure/prima-3d.json`, `dopo-3d.json`, `prima-toy.json`, `dopo-toy.json` (ossa a ogni passo), `misure/riepilogo.md`
   (tutte le tabelle);
 - `video-finale/movenze-10s.mp4` (10 s di scambio con le movenze: servizio, dritti e rovesci dei due giocatori);

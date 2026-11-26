@@ -83,7 +83,9 @@ export function canonica(S, cfg = {}){
   const [a0, a1] = cfg.attesa || [0, Math.min(11, n0 - 1)];
   let incl = cfg.inclinazione != null ? cfg.inclinazione*Math.PI/180 : null;
   if (incl == null){
-    const t = []; for (let i = a0; i <= a1; i++){ const J = seq[i], d = sub(J[G.head], mid(J[G.lank], J[G.rank])); t.push(Math.atan2(d[2], d[1])); }
+    // (cfg.senzaTesta: la testa è fuori dal quadro, si usa il petto)
+    const cima = cfg.senzaTesta ? G.chest : G.head;
+    const t = []; for (let i = a0; i <= a1; i++){ const J = seq[i], d = sub(J[cima], mid(J[G.lank], J[G.rank])); t.push(Math.atan2(d[2], d[1])); }
     incl = mediana(t);
   }
   seq = seq.map(J => J.map(p => rotX(p, -incl)));
@@ -104,7 +106,17 @@ export function canonica(S, cfg = {}){
   const lung = {}; for (const [j, p] of CATENA) lung[j] = mediana(seq.map(J => len(sub(J[j], J[p]))));
   for (const [a, b] of [[G.lhip, G.rhip], [G.lsh, G.rsh], [G.lel, G.rel], [G.lwr, G.rwr], [G.lkn, G.rkn], [G.lank, G.rank], [G.ltoe, G.rtoe]]) lung[a] = lung[b] = (lung[a] + lung[b])/2;
   const grezza = seq;
-  seq = seq.map(J => { const o = new Array(NG); o[G.pelvis] = [0, 0, 0]; for (const [j, p] of CATENA) o[j] = add(o[p], mul(norm(sub(J[j], J[p])), lung[j])); return o; });
+  // testa fuori dal quadro (cfg.senzaTesta, tutta la sequenza, o cfg.testaFinta = [[da, a], ...]): MediaPipe la inventa. Si
+  // mette sul prolungamento del busto, con il naso dove guarda il petto
+  const finta = i => cfg.senzaTesta || (cfg.testaFinta || []).some(([a, b]) => i >= a && i <= b);
+  if (cfg.senzaTesta){ lung[G.head] = cfg.lungTesta ?? 0.16; lung[G.nose] = cfg.lungNaso ?? 0.11; }
+  seq = seq.map((J, i) => { const o = new Array(NG); o[G.pelvis] = [0, 0, 0];
+    for (const [j, p] of CATENA){
+      let d = norm(sub(J[j], J[p]));
+      if (finta(i) && j === G.head) d = norm(sub(J[G.chest], J[G.pelvis]));
+      if (finta(i) && j === G.nose){ const x = norm(sub(J[G.lsh], J[G.rsh])), su = norm(sub(J[G.chest], J[G.pelvis])); d = norm(cross(x, su)); }
+      o[j] = add(o[p], mul(d, lung[j])); }
+    return o; });
   const variazione = {}; for (const [j, p] of CATENA){ const v = grezza.map(J => len(sub(J[j], J[p]))); variazione[j] = Math.sqrt(v.reduce((s, x) => s + (x - lung[j])**2, 0)/v.length)/lung[j]; }
   return { fps, n: seq.length, seq, lung, variazione, inclinazione: gradi(incl), affinamento: gradi(fine), img: V.frames.map(f => f.l), dim: [V.frames[0].W, V.frames[0].H] };
 }

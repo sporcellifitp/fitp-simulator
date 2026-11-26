@@ -13,6 +13,10 @@ export const RIFERIMENTI = Object.freeze({
   '5-servizio-34': { colpo: 'servizio', vista: 'dall\'alto, di lato', rete: 90, attesa: [0, 12], contatto: null },
   '6-passi-destra': { colpo: 'passi', vista: 'di fronte, da lontano', rete: 0, attesa: [0, 6], affina: true },
   '7-passi-sinistra': { colpo: 'passi', vista: 'di fronte, da lontano', rete: 0, attesa: [0, 10], affina: true },
+  // Rovescio a due mani vero (video nuovi del 26/11, sera). Quadro stretto: nell'8 dopo l'impatto testa, spalle e braccia
+  // escono dal quadro (fotogrammi 64–97: restano bacino e gambe); nel 9 la testa non c'è mai (quadro dal collo in giù)
+  '8-rovescio2-lato': { colpo: 'rovescio', vista: 'di lato, dalla sinistra del giocatore', rete: -90, attesa: [0, 10], contatto: 62, affina: true, testaFinta: [[60, 100]] },
+  '9-rovescio2-34': { colpo: 'rovescio', vista: 'di fronte (tre quarti), senza la testa', rete: 0, attesa: [0, 14], contatto: 77, affina: true, senzaTesta: true },
 });
 
 // CLIP del gioco: da quale video, quali fotogrammi (mappa: i fotogrammi del video nell'ordine in cui entrano nella clip;
@@ -34,6 +38,27 @@ export const CLIP = Object.freeze({
       [31, [-0.2, 0.65, -0.72], [0.9, -0.3, 0]], [34, [-0.25, 0.3, -0.92], [0.5, -0.8, 0]], [36, [-0.3, 0.05, -0.95], [0.2, -0.95, 0]], [38, [-0.45, -0.35, -0.82], [0.3, -0.6, 0.7]],
       [40, [-0.9, -0.15, -0.35], [-0.2, -0.1, 1]], [41, [-0.97, 0.05, 0.2], [0.1, 0.05, 1]], [42, [-0.4, 0.45, 0.8], [0.7, 0, 0.7]], [44, [0, 0.85, 0.5], [1, 0, 0.2]],
       [46, [0.5, 0.6, -0.2], [0.3, 0.6, 0.7]], [49, [0.45, -0.3, -0.85], [0.1, 0.95, -0.3]], [53, [0.45, -0.3, -0.85], [0.1, 0.95, -0.3]], [58, [0.35, 0.5, -0.4], [0.8, 0.3, 0.3]], [66, ...PRONTA]],
+  },
+  // Rovescio a due mani VERO (video 8 e 9, vedi RIFERIMENTI). Gambe, bacino e tutta la preparazione fino all'impatto dal
+  // video 8 (di lato); dopo l'impatto nel video 8 busto e braccia escono dal quadro: si prendono dal video 9 (di fronte),
+  // allineato all'impatto (sopra). giro: nelle viste di fronte le spalle risultano girate di circa 25° verso destra già
+  // nell'attesa (errore dell'asse di profondità: stesso scarto nei video 1 e 3), tolto; il giro delle spalle dopo l'impatto è
+  // quello del video 9 rispetto alla rete (assoluto), il bacino quello del video 8. La preparazione del video dura 2,1 s
+  // (palla lenta): tra l'inizio del giro e la carica si tengono due fotogrammi su tre (1,6 s).
+  rovescio: {
+    da: '8-rovescio2-lato', cartella: 'scheletri24', presa2: true,
+    mappa: [...serie(0, 11), ...serie(12, 44).filter(f => f % 3 !== 2), ...serie(45, 90)],
+    sopra: { da: '9-rovescio2-34', sfuma: [-1, 3], giro: 25, assoluto: true },
+    fasi: { pronto: 5, giro: 11, carica: 46, avanti: 57, contatto: 62, chiusura: 74, fine: 84 },
+    appoggi: { l: [[0, 56], [84, 100]], r: [[0, 29], [39, 110]] }, centro: [45, 62],
+    // di lato (asse di profondità del video 8) i polsi nell'apertura risultano a 0,1–0,3 m dal bacino; nel video 9, di
+    // fronte, a 0,3–0,5 m: scarto aggiunto (m), niente all'impatto (i due video danno lo stesso valore)
+    lato: [{ polso: 'rwr', gomito: 'rel', spalla: 'rsh', x: [[0, 0], [30, 0], [39, 0.18], [45, 0.25], [51, 0.25], [56, 0.12], [60, 0], [100, 0]] },
+      { polso: 'lwr', gomito: 'lel', spalla: 'lsh', x: [[0, 0], [22, 0], [33, 0.15], [45, 0.25], [51, 0.25], [56, 0.1], [60, 0], [100, 0]] }],
+    racchetta: [[0, ...PRONTA], [11, ...PRONTA], [19, [0.15, 0.97, 0.2], [-1, 0, 0.2]], [29, [0.2, 0.95, -0.2], [-1, 0, 0]], [39, [0.3, 0.85, -0.45], [-0.9, -0.3, 0]],
+      [47, [0.35, 0.6, -0.72], [-0.5, -0.8, 0]], [53, [0.4, 0.1, -0.9], [-0.2, -0.95, 0]], [57, [0.45, -0.45, -0.77], [-0.3, -0.6, 0.7]], [60, [0.75, -0.5, -0.2], [0.2, -0.1, 1]],
+      [62, [0.96, -0.1, 0.22], [-0.1, 0.05, 1]], [64, [0.5, 0.6, 0.6], [-0.7, 0, 0.7]], [66, [0, 0.95, 0.3], [-1, 0, 0.2]], [69, [-0.4, 0.75, -0.5], [-0.3, 0.6, 0.7]],
+      [73, [-0.55, 0.3, -0.78], [-0.1, 0.95, -0.3]], [80, [-0.55, 0.3, -0.78], [-0.1, 0.95, -0.3]], [90, ...PRONTA]],
   },
   servizio: {
     da: '5-servizio-34', cartella: 'scheletri', mappa: [...serie(18, 33), 36, 40, 44, 48, 51, 53, ...serie(55, 80)],

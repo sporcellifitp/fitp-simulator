@@ -17,8 +17,8 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
   (`natpf_super_shot.js`, `natpf-super-shot.css`), tabellone a striscia, Aura shot solo sul colpo super, cosmetici
   (Spogliatoio), proporzioni e movenze da riprese reali (`natpf_movenze*.js`), CPU che colpisce a 0,7 m e lancio del
   servizio a 2,8 m (solo generico). Fiera invariata. Prove: gioco 2167/2167, sito 347/347, build ok. Documenti: `docs/b86/`.
-  [~] Rovescio a due mani: 2 video di riferimento Higgsfield in generazione (progetto temporaneo «B86 movenze riferimento»,
-  da cancellare a fine lavoro). [ ] Animazioni del servizio da allineare al lancio più basso. [ ] Campi (task in coda,
+  [x] Rovescio a due mani vero dai 2 video nuovi (`docs/b86/movenze.md` §2.1) e sfumature del servizio sul lancio più
+  basso (`quotaLancio`). Progetto Higgsfield temporaneo «B86 movenze riferimento» da cancellare a fine lavoro. [ ] Campi (task in coda,
   analisi in `scratchpad`, da portare in `docs/`). [ ] Verifica finale nel browser e riepilogo.
 
 

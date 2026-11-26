@@ -18,7 +18,7 @@
 // spostano solo perno della racchetta e pose, nel sistema della radice. Lo stato dello swing (racketKinematics) avanza
 // solo nel tempo del disegno (come per chi gioca): niente di quello che legge la partita.
 import * as THREE from 'three';
-import { edizione } from './natpf_edition.js';
+import { edizione, lancioVy, GIOCO_FIERA } from './natpf_edition.js';
 
 export const CONTATTO = Object.freeze({
   skip: 0.3,          // frazione dello swing nell'istante del colpo (l'impatto delle pose è a 0,34: un fotogramma dopo)
@@ -103,8 +103,20 @@ export function installaContattoVisivo(engine){
   return true;
 }
 
-// Salto del servizio (metri, solo il disegno). Il lancio del motore porta la palla a 3,36 m e la CPU batte al colmo: un
-// personaggio di 1,7–2 m con il braccio e la racchetta tesi arriva a 2,1–2,4 m. Chi batte sale nell'ultimo tratto del
+// B86 · Quota della palla del lancio riportata al lancio della fiera (solo il disegno). Le sfumature dell'animazione del
+// lancio (braccio che sale, busto, racchetta che carica, sguardo in prima persona) sono scritte per la palla che parte da
+// LANCIO_DA e arriva a 3,36 m (lancio della fiera, 6,32 m/s). Con un lancio più basso (generico: 5,4 m/s, colmo a 2,77 m)
+// si fermavano a metà: qui la salita si riporta in proporzione (stessa frazione della salita = stessa quota di allora).
+// Nella fiera restituisce y tale e quale (rapporto 1 esatto): niente cambia.
+export const LANCIO_DA = 1.18;
+export function quotaLancio(y, vy = lancioVy()){
+  const k = (vy*vy)/(GIOCO_FIERA.lancioVy*GIOCO_FIERA.lancioVy);
+  return k === 1 || !(k > 0) || !Number.isFinite(y) ? y : LANCIO_DA + (y - LANCIO_DA)/k;
+}
+
+// Salto del servizio (metri, solo il disegno). Il lancio del motore porta la palla al colmo (fiera 3,36 m; generico 2,77 m:
+// lancioVy() del pacchetto) e la CPU batte lì: un personaggio di 1,7–2 m con il braccio e la racchetta tesi arriva a
+// 2,1–2,4 m. Chi batte sale nell'ultimo tratto del
 // lancio (colmo tra CONTATTO.saltoPrima secondi) e ricade dopo il colpo: nel colpo è in aria, come nel servizio vero.
 export function saltoServizio(engine, actor){
   const b = engine?.ball, S = engine?.score, srv = S?.server === 'player' ? engine?.player : engine?.opponent;
