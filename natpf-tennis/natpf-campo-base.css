@@ -85,3 +85,15 @@
 .cb-b .cb-gioca { background: var(--blu); color: #fff; border: 0.45cqh solid var(--nero); border-radius: 1.6cqh; box-shadow: 0.8cqh 0.8cqh 0 var(--nero); transform: rotate(-1.5deg); }
 .cb-b .cb-telefoni li { background: #fff; border: 0.3cqh solid var(--nero); border-radius: 1cqh; }
 .cb-b .cb-visitatore span { color: var(--rosa); -webkit-text-stroke: 0.2cqh var(--nero); paint-order: stroke fill; }
+
+/* B85.12 · pagina collegata: nascosta fuori dal menu principale, righe spente, QR vero (SVG), attesa del telefono */
+.cb.cb-via { display: none; }
+.cb .cb-nascosto { display: none !important; }
+.cb .cb-riga.cb-spenta > * { opacity: 0.35; pointer-events: none; }
+.cb .cb-qr svg { display: block; width: 30cqh; height: 30cqh; }
+.cb .cb-qr .natpf-qr-ok { width: 30cqh; height: 30cqh; display: grid; place-items: center; font-size: 14cqh; color: #13A35A; }
+.cb .cb-qr .natpf-qr-wait { width: 30cqh; height: 30cqh; display: grid; place-items: center; font-size: 8cqh; color: #999; }
+.cb .cb-link { text-decoration: underline; color: inherit; }
+.cb .cb-telefoni li.ko i { background: #E5342B; }
+.cb .cb-gioca.cb-attesa { opacity: 0.55; }
+.cb-b .cb-istruzione { max-width: 46cqw; text-align: right; font-weight: 700; }

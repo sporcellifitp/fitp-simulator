@@ -532,4 +532,6 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - [x] **B85.11 menu nuovo «Campo base», prototipo nel gioco** (25/11 sera, l'utente: «Ma non ti avevo chiesto redesign del
       menu?» → «Prototipo nel gioco»): `?menu=nuovo` / `nuovo-b`, struttura approvata del progetto §3.1, personaggi 3D veri
       nell'arena, due stili (Arena neon, Sticker pop), fiera e casa. Tavola `docs/b85/menu-nuovo/tavola.jpg`. Prove: gioco
-      2108/2108, build ok, 8 foto senza errori. **Aspetta la scelta dello stile.**
+      2108/2108, build ok, 8 foto senza errori. Stile scelto dall'utente il 26/11: **B · Sticker pop**.
+- [x] **B85.12** Campo base Sticker pop collegato (scelte = lobby, QR e telefono veri, Gioca, Altro, ritorno al menu) dietro
+      `?menu=nuovo`; prova nel browser 11/11 (casa e fiera); gioco 2108/2108, sito 347/347, build ok.

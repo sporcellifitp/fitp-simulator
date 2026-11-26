@@ -6,7 +6,9 @@
 // la RACCHETTA (telefono e QR, oppure in fiera chi gioca e i telefoni dello stand); a destra la SCENA con i personaggi 3D
 // veri nell'arena (natpf_personaggi3d.js), uno contro l'altro, il nastro per scegliere e le scelte della partita; in basso
 // «Altro» e l'azione principale. Si accende SOLO con ?menu=nuovo (oppure nuovo-a, nuovo-b): senza il parametro non
-// cambia niente. È un prototipo da guardare: «Gioca» porta alla pagina «Pronto per la partita» di oggi.
+// cambia niente. B85.12 (26/11): l'utente ha scelto lo stile B; la pagina è collegata davvero (modalità, velocità e durata
+// sono quelle della lobby; QR e stato del telefono veri; «Gioca» avvia la partita; Altro, Come si gioca, Opzioni e schermo
+// intero aprono le pagine di oggi, e tornando al menu principale il Campo base ricompare).
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { standAcceso } from './natpf_edition.js';
 import '../../natpf-campo-base.css';
@@ -16,7 +18,7 @@ export const CAMPO_BASE_PARAM = 'menu';
 export function campoBaseDaIndirizzo(search = ''){
   try {
     const v = String(new URLSearchParams(search || '').get(CAMPO_BASE_PARAM) || '').toLowerCase();
-    return v === 'nuovo' || v === 'nuovo-a' ? 'a' : v === 'nuovo-b' ? 'b' : null;
+    return v === 'nuovo' || v === 'nuovo-b' ? 'b' : v === 'nuovo-a' ? 'a' : null;   // B85.12: B scelto dall'utente
   } catch { return null; }
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -27,66 +29,114 @@ const SCELTE = Object.freeze({
 });
 const NOMI_SCELTE = Object.freeze({ modo: 'Modalità', velocita: 'Velocità', durata: 'Durata' });
 
-export function avviaCampoBase(engine, { stile = 'a', evento = standAcceso(), doc = globalThis.document } = {}){
-  // (prototipo: anche nel generico, dove ci sono i file: programma Windows o server di sviluppo)
+// stato del gioco di oggi → scelte del Campo base (le scelte sono quelle della lobby: niente doppioni)
+const MODO_DA = Object.freeze({ cpu: 'solo', split: 'due', friend: 'distanza' }), MODO_A = Object.freeze({ solo: 'cpu', due: 'split', distanza: 'friend' });
+const VEL_DA = Object.freeze({ bambini: 'lenta', casual: 'media', evento: 'veloce' }), VEL_A = Object.freeze({ lenta: 'bambini', media: 'casual', veloce: 'evento' });
+export const sceltaModo = mode => MODO_DA[mode] || 'solo';
+export const sceltaVelocita = diff => VEL_DA[diff] || null;
+// si vede al posto del menu principale (e, con la modalità fiera dello stand, al posto della sua pagina)
+export function campoBaseInVista(ui){
+  const L = ui?.lobby;
+  return !!L && !!ui.menuBackdrop?.() && (L.step === 'menu' || (!!ui.fieraPage?.on && L.step === 'match'));
+}
+
+export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), doc = globalThis.document } = {}){
   if (!doc?.body || !persone3dDisponibili({ evento: true })) return null;
-  const ui = engine.natpfUi, stato = { modo: 'solo', velocita: 'media', durata: '1' };
+  const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
   const el = doc.createElement('div');
   el.id = 'natpf-campo-base'; el.className = `cb cb-${stile}${evento ? ' cb-evento' : ' cb-casa'}`;
-  const seg = k => `<div class="cb-riga"><span class="cb-etichetta">${NOMI_SCELTE[k]}</span><div class="cb-seg" role="radiogroup" aria-label="${NOMI_SCELTE[k]}">${SCELTE[k].map(([v, t]) => `<button type="button" data-cb-${k}="${v}" role="radio">${esc(t)}</button>`).join('')}</div></div>`;
+  const seg = k => `<div class="cb-riga" data-cb-riga="${k}"><span class="cb-etichetta">${NOMI_SCELTE[k]}</span><div class="cb-seg" role="radiogroup" aria-label="${NOMI_SCELTE[k]}">${SCELTE[k].map(([v, t]) => `<button type="button" data-cb-${k}="${v}" role="radio">${esc(t)}</button>`).join('')}</div></div>`;
   const racchetta = evento
     ? `<h2 class="cb-titolo">Chi gioca adesso</h2>
-       <div class="cb-visitatore"><b>Visitatore 12</b><span>${esc(ui?.events?.nickname || 'Ada')}</span></div>
-       <ul class="cb-telefoni"><li class="ok"><i></i>Telefono 1 · pronto <small>batteria 82%</small></li><li class="ok"><i></i>Telefono 2 · pronto <small>batteria 64%</small></li></ul>
-       <p class="cb-nota">Sul telefono: «Sono pronto», oppure Gioca qui sotto</p>`
+       <div class="cb-visitatore"><b data-cb-visitatore></b><span data-cb-nome></span></div>
+       <ul class="cb-telefoni" data-cb-telefoni></ul>
+       <p class="cb-nota" data-cb-nota></p>`
     : `<h2 class="cb-titolo">La tua racchetta</h2>
-       <div class="cb-qr"><canvas width="1" height="1"></canvas></div>
-       <p class="cb-testo">Inquadra con la fotocamera del telefono</p>
-       <p class="cb-link">natpf.it/r/AB12</p>
-       <button type="button" class="cb-secondario" data-cb-senza>Senza telefono ›</button>`;
+       <div class="cb-qr" data-cb-qr></div>
+       <p class="cb-testo" data-cb-tel></p>
+       <a class="cb-link" data-cb-link target="_blank" rel="noopener">Apri sul telefono</a>
+       <button type="button" class="cb-secondario" data-cb-senza>Cambia racchetta ›</button>`;
   el.innerHTML = `
     <header class="cb-alto"><div class="cb-marchio"><b>NATPF</b><span>Simulator</span></div>
-      <nav class="cb-strumenti"><button type="button">Come si gioca</button><button type="button" aria-label="Impostazioni">⚙</button><button type="button" aria-label="Schermo intero">⛶</button></nav></header>
+      <nav class="cb-strumenti"><button type="button" data-cb-guida>Come si gioca</button><button type="button" data-cb-opzioni aria-label="Opzioni" title="Opzioni">⚙</button><button type="button" data-cb-schermo aria-label="Schermo intero" title="Schermo intero">⛶</button></nav></header>
     <section class="cb-racchetta">${racchetta}</section>
     <section class="cb-scena">
-      <div class="cb-vs"><div class="cb-nome cb-io"><small>Tu</small><b data-cb-io></b></div><div class="cb-x">VS</div><div class="cb-nome cb-lui"><small>Avversario</small><b data-cb-lui></b></div></div>
+      <div class="cb-vs"><div class="cb-nome cb-io"><small data-cb-chi-io>Tu</small><b data-cb-io></b></div><div class="cb-x">VS</div><div class="cb-nome cb-lui"><small data-cb-chi-lui>Avversario</small><b data-cb-lui></b></div></div>
       <div class="cb-spazio" aria-hidden="true"></div>
       <div class="cb-nastro" role="radiogroup" aria-label="Il tuo personaggio">${ID_PERSONAGGI_3D.map(id => `<button type="button" class="cb-scheda" data-cb-pers="${esc(id)}" role="radio" title="${esc(PERSONAGGI_3D[id].nome)}"><img src="${esc(ritratto3d(id))}" alt="" draggable="false"><span>${esc(PERSONAGGI_3D[id].nome)}</span></button>`).join('')}</div>
-      <div class="cb-scelte">${seg('modo')}${seg('velocita')}${seg('durata')}<button type="button" class="cb-altre">Altre scelte ›</button></div>
+      <div class="cb-scelte">${seg('modo')}${seg('velocita')}${seg('durata')}<button type="button" class="cb-altre" data-cb-altre>Altre scelte ›</button></div>
     </section>
-    <footer class="cb-basso"><nav class="cb-altro"><span>Altro</span><button type="button">Allenamento</button><button type="button">Minigiochi</button><button type="button">Record</button></nav>
-      <div class="cb-azione">${evento ? '<button type="button" class="cb-gioca" data-cb-gioca>Gioca ›</button>' : '<p class="cb-istruzione">Sul telefono: <b>«Sono pronto»</b></p><button type="button" class="cb-gioca" data-cb-gioca>Gioca ›</button>'}</div></footer>`;
+    <footer class="cb-basso"><nav class="cb-altro"><span>Altro</span><button type="button" data-cb-allenamento>Allenamento</button><button type="button" data-cb-minigiochi>Minigiochi</button><button type="button" data-cb-record>Record</button></nav>
+      <div class="cb-azione"><p class="cb-istruzione" data-cb-istruzione></p><button type="button" class="cb-gioca" data-cb-gioca>Gioca ›</button></div></footer>`;
   doc.body.appendChild(el);
-  // QR vero (lo stesso generatore della pagina «Collega»)
-  const cv = el.querySelector('.cb-qr canvas');
-  if (cv && globalThis.qrcode){
-    const q = globalThis.qrcode(0, 'M'); q.addData(`${globalThis.location?.origin || ''}/natpf/tennis/racchetta.html`); q.make();
-    const n = q.getModuleCount(), s = 8, x = cv.getContext('2d'); cv.width = cv.height = (n + 4)*s;
-    x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#0b1030';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + 2)*s, (r + 2)*s, s, s);
-  }
-  // il menu di oggi resta sotto, nascosto (il motore lo usa per lo sfondo fermo)
-  doc.getElementById('title-modal')?.classList.add('cb-nascosto');
+  const q = sel => el.querySelector(sel), testo = (sel, t) => { const n = q(sel); if (n && n.textContent !== t) n.textContent = t; };
+  let posato = false;
   const dipingi = () => {
-    const io = getPersonaggio3d(), L = listaPersonaggi3d(io);
-    setPersonaggi3d([...L]);   // i personaggi 3D in campo, come con ?personaggi3d=
-    el.querySelector('[data-cb-io]').textContent = PERSONAGGI_3D[L[0]]?.nome || '';
-    el.querySelector('[data-cb-lui]').textContent = PERSONAGGI_3D[L[1]]?.nome || '';
+    const io = getPersonaggio3d(), P = listaPersonaggi3d(io);
+    setPersonaggi3d([...P]);   // i personaggi 3D in campo, come con ?personaggi3d=
+    const modo = sceltaModo(L?.mode), versus = modo !== 'solo';
+    testo('[data-cb-io]', PERSONAGGI_3D[P[0]]?.nome || ''); testo('[data-cb-lui]', PERSONAGGI_3D[P[1]]?.nome || '');
+    testo('[data-cb-chi-io]', versus ? 'Player 1' : 'Tu'); testo('[data-cb-chi-lui]', versus ? 'Player 2' : 'Avversario');
     for (const b of el.querySelectorAll('[data-cb-pers]')){ const on = b.dataset.cbPers === io; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); }
-    for (const k of Object.keys(SCELTE)) for (const b of el.querySelectorAll(`[data-cb-${k}]`)){ const on = b.getAttribute(`data-cb-${k}`) === stato[k]; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); }
-    posa(engine, stile);
+    const giochi = doc.querySelector('#match-length-group .selected')?.dataset?.games || '1';
+    const cur = { modo, velocita: sceltaVelocita(engine.hud?.selectedDifficulty) || (versus ? null : 'veloce'), durata: giochi };
+    for (const k of Object.keys(SCELTE)) for (const b of el.querySelectorAll(`[data-cb-${k}]`)){ const on = b.getAttribute(`data-cb-${k}`) === cur[k]; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); }
+    // la velocità è dell'avversario CPU: con due persone non c'è
+    q('[data-cb-riga="velocita"]')?.classList.toggle('cb-spenta', versus);
+    // racchetta e azione
+    const st = L?.state?.() || {}, tel = ui?.controller === 'phone' || !ui?.controller;
+    let azione = '', pronto = true;
+    if (evento){
+      const F = ui?.fieraPage, fone = slot => F?._phone?.(slot) || null, slots = modo === 'due' ? ['p1', 'p2'] : ['p1'];
+      testo('[data-cb-visitatore]', ui?.fiera?.visitorLabel?.() || 'Visitatore');
+      testo('[data-cb-nome]', ui?.events?.nickname || '');
+      const lista = q('[data-cb-telefoni]'), html = slots.map(sl => { const f = fone(sl); return `<li class="${f?.ready ? 'ok' : 'ko'}"><i></i>${sl === 'p2' ? 'Telefono 2' : 'Telefono 1'} · ${esc(f?.word || 'non collegato')} <small>${esc(f?.batt || '')}</small></li>`; }).join('');
+      if (lista && lista.innerHTML !== html) lista.innerHTML = html;
+      testo('[data-cb-nota]', $('fiera-phones-how')?.textContent || 'Sul telefono: «Sono pronto», oppure Gioca qui sotto');
+    } else {
+      if (tel){ ui?.renderQr?.(q('[data-cb-qr]'), q('[data-cb-link]')); }
+      q('[data-cb-qr]')?.classList.toggle('cb-nascosto', !tel);
+      q('[data-cb-link]')?.classList.toggle('cb-nascosto', !tel || !!st.phoneConnected);
+      testo('[data-cb-senza]', tel ? 'Senza telefono ›' : 'Usa il telefono ›');
+      const linked = !!st.phoneLinked, conn = !!st.phoneConnected;
+      testo('[data-cb-tel]', !tel ? (ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce · Q/E mirano · ↑ lancia la palla')
+        : linked ? 'Telefono pronto ✓' : conn ? 'Telefono collegato: sul telefono «Sono pronto»' : 'Inquadra con la fotocamera del telefono');
+      if (tel && !linked){ pronto = false; azione = conn ? 'Sul telefono: «Sono pronto»' : 'Prima collega il telefono (QR qui a sinistra), oppure scegli Senza telefono'; }
+    }
+    testo('[data-cb-istruzione]', azione);
+    q('[data-cb-gioca]')?.classList.toggle('cb-attesa', !pronto);
+    if (!posato){ posa(engine, stile); posato = true; }
   };
+  // vista: al posto del menu principale; il menu di oggi resta sotto (per le altre pagine e per lo sfondo fermo)
+  let visto = false;
+  const sincronizza = () => {
+    const v = campoBaseInVista(ui);
+    if (v !== visto){ visto = v; el.classList.toggle('cb-via', !v); $('title-modal')?.classList.toggle('cb-nascosto', v); if (v){ posato = false; } }
+    if (v) dipingi();
+  };
+  const timer = setInterval(sincronizza, 250);
+  const clicca = id => { const b = $(id); if (b) b.click(); };
   el.addEventListener('click', e => {
-    const p = e.target.closest('[data-cb-pers]'); if (p){ setPersonaggio3d(p.dataset.cbPers); dipingi(); return; }
-    for (const k of Object.keys(SCELTE)){ const b = e.target.closest(`[data-cb-${k}]`); if (b){ stato[k] = b.getAttribute(`data-cb-${k}`); dipingi(); return; } }
-    if (e.target.closest('[data-cb-gioca]')){ chiudi(); ui?.lobby?.go?.('match'); }
+    const t = e.target, on = s => t.closest(s);
+    const p = on('[data-cb-pers]'); if (p){ setPersonaggio3d(p.dataset.cbPers); posato = false; dipingi(); return; }
+    const m = on('[data-cb-modo]'); if (m){ L?.setMode?.(MODO_A[m.dataset.cbModo]); posato = false; dipingi(); return; }
+    const v = on('[data-cb-velocita]'); if (v){ doc.querySelector(`#difficulty-mode-group [data-difficulty="${VEL_A[v.dataset.cbVelocita]}"]`)?.click(); dipingi(); return; }
+    const d = on('[data-cb-durata]'); if (d){ doc.querySelector(`#match-length-group [data-games="${d.dataset.cbDurata}"]`)?.click(); dipingi(); return; }
+    if (on('[data-cb-gioca]')){ if (L?.step !== 'match') L?.go?.('match'); setTimeout(() => clicca('btn-start-match'), 60); return; }
+    if (on('[data-cb-altre]')){ L?.go?.('match'); if (!L?.matchMore) doc.querySelector('[data-match-more]')?.click(); return; }
+    if (on('[data-cb-senza]')){ L?.go?.('controller'); return; }
+    if (on('[data-cb-allenamento]')){ L?.startPractice?.(); return; }
+    if (on('[data-cb-minigiochi]')){ L?.go?.('challenges'); return; }
+    if (on('[data-cb-record]')){ L?.go?.('ranking'); return; }
+    if (on('[data-cb-guida]')){ clicca('lobby-help'); return; }
+    if (on('[data-cb-opzioni]')){ L?.go?.('options'); return; }
+    if (on('[data-cb-schermo]')){ ui?.screen?.fullscreen?.toggle?.(); return; }
   });
-  el.querySelector('.cb-nastro')?.addEventListener('wheel', e => { const n = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  const resize = () => posa(engine, stile);
-  globalThis.addEventListener?.('resize', () => setTimeout(resize, 50));
-  const chiudi = () => { if (engine.natpfAura) engine.natpfAura.ferma = null; setPersonaggi3d(undefined); el.remove(); doc.getElementById('title-modal')?.classList.remove('cb-nascosto'); engine.natpfCampoBase = null; engine.natpfBackdropDirty = true; };
-  engine.natpfCampoBase = { el, stile, dipingi, chiudi };
-  dipingi();
+  q('.cb-nastro')?.addEventListener('wheel', e => { const n = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  globalThis.addEventListener?.('resize', () => setTimeout(() => { if (visto) posa(engine, stile); }, 60));
+  const chiudi = () => { clearInterval(timer); if (engine.natpfAura) engine.natpfAura.ferma = null; setPersonaggi3d(undefined); el.remove(); $('title-modal')?.classList.remove('cb-nascosto'); engine.natpfCampoBase = null; engine.natpfBackdropDirty = true; };
+  engine.natpfCampoBase = { el, stile, dipingi, chiudi, sincronizza };
+  sincronizza();
   return engine.natpfCampoBase;
 }
 

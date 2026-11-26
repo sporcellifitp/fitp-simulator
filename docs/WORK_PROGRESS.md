@@ -670,3 +670,10 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   solo con il parametro), `natpf_aura_campo.js` (aura ferma per il menu), `docs/b85/menu-nuovo/`.
 - Verifiche: gioco 2108/2108, build ok; 8 foto (A/B × fiera/casa × 1280×720 e 1024×600) senza errori né scorrimento.
 - Non collegati nel prototipo: telefono, Altre scelte, Altro, comandi in alto; «Gioca» porta alla pagina di oggi.
+
+## B85.12 · Campo base «Sticker pop» collegato (26/11/2026) · [x] (dietro ?menu=nuovo, nessuna versione)
+- Scelta dell'utente: stile B. File: `natpf-tennis/src/natpf/natpf_campo_base.js` (collegato alla lobby: modalità, velocità,
+  durata, personaggi, QR e stato del telefono, Gioca, Altro, comandi; vista al posto del menu principale), `natpf-campo-base.css`.
+- Verifiche: prova nel browser `docs/b85/menu-nuovo/campo-base-flusso.mjs` 11/11 OK (casa e fiera), gioco 2108/2108, sito
+  347/347, build ok.
+- Da fare: due telefoni (In due qui), A distanza, telecomando dello staff, accensione di base.
