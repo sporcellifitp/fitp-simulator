@@ -930,16 +930,35 @@ export function cpuDefensive(difficulty, stretch, power = false){
   const D = CPU_DEFENSE[String(difficulty || '').toLowerCase()] || CPU_DEFENSE.casual;
   return finite(stretch) > D.wide || (!!power && finite(stretch) > D.power);
 }
+// B86: lettura della palla fatta dalla CPU prima di colpirla, dove nella fiera la colpiva (game_engine._natpfCpuImpatto: solo
+// con l'impatto del pacchetto più vicino di quello della fiera, il generico). { actor, stroke, dx, run, y, rimbalzi }:
+// distanza di lato e velocità di chi colpisce, altezza della palla e rimbalzi in quell'istante, che errori e scelta del colpo
+// usano al posto di quelli dell'impatto (la CPU che colpisce 0,6 m più tardi è più vicina e più ferma: sbaglierebbe meno; la
+// palla del pallonetto è più bassa). null: nessuna lettura (la fiera), valori dell'impatto
+export const cpuLettura = (engine, actor) => {
+  const P = engine?.natpfCpuPresa;
+  return P && actor && P.actor === actor && P.stroke === engine.ball?.rallyStrokeCount ? P : null;
+};
+// … e quanto si allunga il volo del colpo della CPU partito da `from` (dove la colpisce) invece che dal punto della lettura
+// `read`, verso lo stesso bersaglio `to`. La palla fa 0,6 m in più: con lo stesso volo andava fino al 7% più veloce (a Pro i
+// punti di chi gioca scendevano di 2), con il volo allungato quanto le distanze (stessa velocità) salivano di 2 con «medio».
+// Il tratto in più si divide a metà tra velocità e tempo: radice del rapporto delle distanze sul campo (≥ 1, al più 1,12).
+// Misura (cpu-pressione, Pro, 16 semi × 300 punti, punti di chi gioca, fiera → generico): medio 61,5 → 61,5, umano 62,0 →
+// 63,2, amatore 52,7 → 53,3 (con lo stesso volo 59,4, 59,8, 51,9; con la stessa velocità 63,3, 62,7, 53,3)
+export const cpuFlightStretch = ({ from, read, to } = {}) => {
+  const d = (p) => Math.hypot(finite(to?.x) - finite(p?.x), finite(to?.z) - finite(p?.z)), r = d(read);
+  return r > 1 ? Math.sqrt(clamp(d(from)/r, 1, 1.25)) : 1;
+};
 export function cpuReturnPlan(engine, actor, { rng = Math.random } = {}){
-  const lv = skillLevel(engine.matchConfig?.difficulty), s = skillState(engine), ball = engine.ball;
+  const lv = skillLevel(engine.matchConfig?.difficulty), s = skillState(engine), ball = engine.ball, lett = cpuLettura(engine, actor);
   if (!lv.cpuErr || engine.isMultiplayer || (engine.autoPlayMode && !engine.userHasInteracted)) return { kind: 'ok', chance: 0 };
   const reach = lv.cpuReach || 1.5;
   const info = {
     angle: Math.abs(finite(ball.targetLanding?.x))/COURT.SINGLES_X,
     speed: finite(ball.vel?.length?.(), 22),
     pressure: s.pressure,
-    stretch: Math.abs(finite(ball.pos?.x) - finite(actor.pos?.x))/reach,
-    running: finite(actor.vel?.length?.())/Math.max(1, finite(actor.maxSpeed, 5)),   // B18.2 passo 2: colpita in corsa
+    stretch: (lett ? lett.dx : Math.abs(finite(ball.pos?.x) - finite(actor.pos?.x)))/reach,
+    running: (lett ? lett.run : finite(actor.vel?.length?.()))/Math.max(1, finite(actor.maxSpeed, 5)),   // B18.2 passo 2: colpita in corsa (B86: della lettura)
     rally: finite(ball.rallyStrokeCount),
     quality: finite(s.lastQuality, 1),
     shot: s.lastShot?.shot || ball.shotType,
@@ -1098,6 +1117,24 @@ export function angleDepth(x, z, { rng = Math.random } = {}){
 // lontano. Il tagliato morbido e la palla corta (−5…−3) restano come prima
 export const SLICE_BOUNCE = Object.freeze({ spin: -6, up: .8 });
 export const bounceSpin = spin => { const s = finite(spin, 14); return { up: clamp(1 + (s - 14)*.012, s <= SLICE_BOUNCE.spin && !netOff() ? SLICE_BOUNCE.up : .88, 1.12), along: clamp(1 + (s - 14)*.006, .95, 1.06) }; };
+// B86: fattore del primo rimbalzo del servizio battuto dh m più in basso di quello della fiera allo stesso istante del lancio
+// (lancio del pacchetto più basso, natpf_edition.lancioScarto). Con lo stesso volo e lo stesso bersaglio, dalla battuta più
+// bassa la palla arriva a terra meno ripida: senz'aria la velocità verticale all'arrivo è più piccola di dh/t (t: tempo di
+// volo), e il servizio rimbalzava più basso (della CPU a Casual: colmo dopo il rimbalzo 1,58 m invece di 1,71; chi risponde
+// come «umano» lo mancava il doppio delle volte). Il primo rimbalzo moltiplica la velocità verticale per questo fattore: dopo
+// il rimbalzo la palla sale e corre come nella fiera (velocità lungo il campo e effetto non cambiano). Lo usano il motore
+// (_stepPhysics) e la previsione dei piani (natpf_impact.predictBall). 1 se dh è 0 (la fiera)
+export function serveBounceK({ from, vel, topspin = 14, sidespin = 0, dh = 0, gravity = 9.15, drag = .012, dt = 1/120 } = {}){
+  if (!(finite(dh) > 0) || !from || !vel) return 1;
+  const g = gravity + finite(topspin)*.14;
+  let x = finite(from.x), y = finite(from.y), z = finite(from.z), vx = finite(vel.x), vy = finite(vel.y), vz = finite(vel.z), t = 0;
+  for (let i = 0; i < 900 && !(y <= .075 && vy < 0); i++){
+    const d = Math.max(0, 1 - drag*Math.hypot(vx, vy, vz)*dt);
+    vx *= d; vy *= d; vz *= d; vy -= g*dt; vx += finite(sidespin)*.12*dt;
+    x += vx*dt; y += vy*dt; z += vz*dt; t += dt;
+  }
+  return vy < -.5 && t > .1 ? clamp((-vy + dh/t)/-vy, 1, 1.5) : 1;
+}
 
 // Schemi della CPU nella risposta normale: prima il colpo veniva da un ciclo fisso (top, top, tagliato, top, lob) e la
 // palla andava sempre verso il campo libero a media profondità. Ora la CPU sceglie per peso tra più schemi, con

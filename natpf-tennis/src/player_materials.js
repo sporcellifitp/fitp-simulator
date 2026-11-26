@@ -207,7 +207,8 @@ export function updateCharacterContactShadow(t, o = void 0) {
   t.pos && ((s.position.x = t.pos.x), (s.position.z = t.pos.z));
   const r = s.userData?.baseOpacity ?? 0.82,
     i = l.MathUtils.clamp(1.03 - a * 0.68, 0.72, 1.06);
-  s.scale.setScalar(i), s.material && (s.material.opacity = l.MathUtils.clamp(r * (1 - a * 1.12), 0.38, r));
+  // B86: l'ombra di contatto segue la scala dei personaggi (radice dell'attore; 1 nella fiera)
+  s.scale.setScalar(i * (Math.abs(t.root?.scale?.y || 1) || 1)), s.material && (s.material.opacity = l.MathUtils.clamp(r * (1 - a * 1.12), 0.38, r));
   const e = s.userData?.haloMesh;
   if (e && e.material) {
     const n = l.MathUtils.clamp(1 + a * 0.75, 1, 1.28);

@@ -7,6 +7,7 @@
 // Valori letti: sideSummary di natpf_match_stats.js (contatori veri della partita, B40.1) e il contesto della partita
 // (livello, modo, computer del Player 2, prima partita, posto in classifica). Mai numeri negativi nei testi (regola del B35).
 import { LEVEL_NAME } from './natpf_who.js';
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
 export const TROPHY_IDS = Object.freeze(['cecchino', 'razzo', 'maratoneta', 'asso', 'vincente', 'super', 'zero', 'rimonta', 'serie', 'muro', 'prima', 're']);
 export const TIER_NAME = Object.freeze(['', 'bronzo', 'argento', 'oro']);
@@ -100,7 +101,7 @@ export const TROPHIES = Object.freeze({
   maratoneta: { name: 'Maratoneta', icon: 'rally', text: s => `scambio di ${num(s.longest)} colpi` },
   asso: { name: 'Asso', icon: 'ace', text: s => plural(num(s.unreturned), 'servizio vincente', 'servizi vincenti') },
   vincente: { name: 'Vincente', icon: 'star', text: s => plural(num(s.winners), 'vincente', 'vincenti') },
-  super: { name: 'Super', icon: 'spark', text: s => plural(num(s.superOk), 'colpo super', 'colpi super') },
+  super: { name: 'Super', icon: 'spark', text: s => plural(num(s.superOk), 'colpo super', 'colpi super') },   // (B86: nel generico vedi nomeTrofeo e AURA_TROFEO)
   zero: { name: 'Game a zero', icon: 'zero', text: s => (num(s.love) === 1 ? 'un game a zero' : `${num(s.love)} game a zero`) },
   rimonta: { name: 'Rimonta', icon: 'up', text: s => (num(s.mpSaved) >= 1 ? plural(num(s.mpSaved), 'palla match annullata', 'palle match annullate')
     : num(s.gameComeback) >= 1 ? 'vinta da un game sotto' : `da ${num(s.comeback)} punti sotto`) },
@@ -110,6 +111,11 @@ export const TROPHIES = Object.freeze({
   re: { name: 'Re di oggi', icon: 'crown', text: (s, ctx) => `${ctx?.rank?.rank | 0}° nella classifica di oggi` },
 });
 
+// B86 · nel generico il colpo super si chiama «Aura shot» (natpf_edition.auraShot): nome del trofeo, testo e unità
+const AURA_TROFEO = Object.freeze({ name: AURA_SHOT_TESTI.nome, text: s => `${num(s.superOk)} ${AURA_SHOT_TESTI.nome}`, unit: Object.freeze([AURA_SHOT_TESTI.nome, AURA_SHOT_TESTI.nome]) });
+export const nomeTrofeo = id => (id === 'super' && auraShot() ? AURA_TROFEO.name : TROPHIES[id].name);
+const testoTrofeo = (id, sum, ctx) => (id === 'super' && auraShot() ? AURA_TROFEO.text(sum) : TROPHIES[id].text(sum, ctx));
+
 // Tutti i trofei vinti in una partita, già senza i doppioni, dal più alto (livello, poi rarità).
 // Doppioni: «In serie» non si conta quando «Game a zero» o «Rimonta» lo contengono con un livello uguale o più alto (in un
 // game: 4-0 sono 4 punti di fila; da 0-40 si vince solo con 5 di fila)
@@ -117,7 +123,7 @@ export function trophiesOf(sum, ctx = {}){
   if (!sum) return [];
   const tier = Object.fromEntries(TROPHY_IDS.map(id => [id, trophyTier(id, sum, ctx)]));
   if (tier.serie && ((tier.zero && tier.serie <= tier.zero) || (tier.rimonta && tier.serie <= tier.rimonta))) tier.serie = 0;
-  return TROPHY_IDS.filter(id => tier[id] > 0).map(id => ({ id, tier: tier[id], name: TROPHIES[id].name, icon: TROPHIES[id].icon, medal: TIER_NAME[tier[id]], text: TROPHIES[id].text(sum, ctx) }))
+  return TROPHY_IDS.filter(id => tier[id] > 0).map(id => ({ id, tier: tier[id], name: nomeTrofeo(id), icon: TROPHIES[id].icon, medal: TIER_NAME[tier[id]], text: testoTrofeo(id, sum, ctx) }))
     .sort(byCard);
 }
 const byCard = (a, b) => (a.id === 'prima') - (b.id === 'prima') || b.tier - a.tier || RARITY.indexOf(a.id) - RARITY.indexOf(b.id);
@@ -155,7 +161,7 @@ export function nextTrophy(sum, ctx = {}){
     const text = `Prossimo trofeo: ${TROPHIES.cecchino.name} ${tierOf(t + 1)} · ${NEXT_TIP}`;
     return { id: 'cecchino', tier: t + 1, goal: scaledTiers('cecchino', sum)[t], missing: 0, text, short: text };
   }
-  const name = `${TROPHIES[best.id].name} ${tierOf(best.tier)}`, u = UNIT[best.id];
+  const name = `${nomeTrofeo(best.id)} ${tierOf(best.tier)}`, u = best.id === 'super' && auraShot() ? AURA_TROFEO.unit : UNIT[best.id];
   const at = AT[best.id] ? ` ${AT[best.id](best.goal)}` : '';
   const more = `${best.missing} ${best.missing === 1 ? u[0] : u[1]} in più`;
   // (short: senza la soglia, per la card stretta dello stesso schermo)

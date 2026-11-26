@@ -23,6 +23,7 @@ import * as NS from './natpf_skill.js';
 import { rallyPressure } from './natpf_stroke_outcome.js';
 import { NET_PLAY, smashIncoming, netOff, netMoveOf } from './natpf_net_play.js';
 import { hotLegend } from './natpf_hot_rally.js'; // B42: scambio caldo, pressione e chiusura dal 20° colpo
+import { cpuImpatto, GIOCO_FIERA } from './natpf_edition.js'; // B86: distanza dell'impatto della CPU dal pacchetto (fiera 1,32; generico 0,7)
 
 const C = NS.COURT;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -221,7 +222,8 @@ export function legendDecide(e, actor, rng = legendRng(e)){
   const s = Math.abs(ctx.bx) > .6 ? Math.sign(ctx.bx) : (h.pos.x > 0 ? -1 : 1);
   // qualità d'esecuzione: le stesse funzioni del giocatore (tempo del colpo, allungo, corsa); il tempo si sbaglia di
   // più quando la palla arriva veloce
-  const lat = Math.abs(b.pos.x - actor.pos.x), running = actor.vel.length()/Math.max(1, actor.maxSpeed);
+  // (B86: con la lettura della palla fatta prima dell'impatto, NS.cpuLettura, allungo e corsa di quell'istante, come nella fiera)
+  const lett = NS.cpuLettura(e, actor), lat = lett ? lett.dx : Math.abs(b.pos.x - actor.pos.x), running = (lett ? lett.run : actor.vel.length())/Math.max(1, actor.maxSpeed);
   const pace = clamp((b.vel.length()*3.6 - 55)/55);
   const tq = NS.swingQuality(NS.gauss(rng)*L.timingSd*(1 + .8*pace), lv);
   // pressione degli scambi lunghi come quella di chi gioca (natpf_stroke_outcome.rallyPressure), ma dal 20° colpo (B16); il colpo super
@@ -360,12 +362,14 @@ export function legendStep(e, a, dt){
   if (L.legacyMove) return false;
   let tx = a.targetPos.x, tz = a.targetPos.z, vmax = a.maxSpeed, acc = L.accel, lunge = false;
   // affondo: palla in arrivo che all'impatto (la CPU colpisce quando la palla è a 1,32 m) passerebbe lontana dal corpo.
+  // B86: nel generico la CPU colpisce a 0,7 m ma decide (portata) dove colpiva nella fiera (game_engine._natpfCpuImpatto):
+  // l'affondo serve alla decisione e resta riferito alla distanza della fiera (GIOCO_FIERA.cpuImpatto).
   // Mai durante il tempo di reazione (split-step, planCpuRun): con le volée di chi gioca la palla arriva in meno di
   // lungeTime e l'affondo partiva subito, cioè la CPU reagiva in 25 ms
   const plan = e.natpfSkill?.cpuPlan, reacting = !!plan?.legend && finite(e.elapsedTime) < finite(plan.readAt);
   // (B31: niente affondo sulla schiacciata riuscita di chi gioca, natpf_net_play.smashIncoming)
   if (!reacting && b.inPlay && b.lastHitter !== 'opponent' && b.vel.z < -1 && !smashIncoming(e)){
-    const t = (b.pos.z - a.pos.z - 1.32)/(-b.vel.z), reach = NS.cpuReach(e, 1.5);
+    const t = (b.pos.z - a.pos.z - GIOCO_FIERA.cpuImpatto)/(-b.vel.z), reach = NS.cpuReach(e, 1.5);
     if (t > 0 && t < L.lungeTime){
       const px = b.pos.x + b.vel.x*t, gap = px - a.pos.x;
       if (Math.abs(gap) > L.lungeFrom && Math.abs(gap) < reach + .35){
@@ -404,8 +408,8 @@ export function legendReachPose(e, a, dt){
   const hold = st.hold && now - st.hold.t >= 0 && now - st.hold.t < L.reachHold;
   if (hold) want = st.hold.x;
   else if (b?.inPlay && e.phase === 'RALLY' && b.lastHitter !== 'opponent' && b.vel.z < -1){
-    // palla in arrivo: dove passerà quando la CPU colpisce (a 1,32 m davanti); il corpo, che frena arrivando, conta per metà
-    const t = Math.max(0, (b.pos.z - a.pos.z - 1.32)/(-b.vel.z)), px = b.pos.x + b.vel.x*t, gap = px - (a.pos.x + .5*a.vel.x*t);
+    // palla in arrivo: dove passerà quando la CPU colpisce (a cpuImpatto() m davanti, B86); il corpo, che frena arrivando, conta per metà
+    const t = Math.max(0, (b.pos.z - a.pos.z - cpuImpatto())/(-b.vel.z)), px = b.pos.x + b.vel.x*t, gap = px - (a.pos.x + .5*a.vel.x*t);
     if (t > 0 && t < L.reachLead) want = Math.sign(gap)*clamp(Math.abs(gap) - L.reachFrom, 0, L.reachMax);
     // lato del colpo: la racchetta si prepara dalla parte in cui passa la palla rispetto al corpo, come decide il motore
     // all'impatto (palla a x maggiore = rovescio). L'anticipazione del motore guarda la metà campo della palla: con la

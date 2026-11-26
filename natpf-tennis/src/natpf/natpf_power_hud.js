@@ -11,6 +11,7 @@
 import * as THREE from 'three';
 import { SUPER, superStrength } from './natpf_stroke_outcome.js';
 import { fatigueLevel } from './natpf_skill.js';
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
 export const POWER_HUD = Object.freeze({ showS: 1.8, superS: 2.6 });
 export const ENERGY = Object.freeze({ tired: .5, low: .75 });
@@ -25,7 +26,8 @@ const clamp01 = v => Math.max(0, Math.min(1, Number.isFinite(v) ? v : 0));
 export function powerView(shot){
   if (!shot) return null;
   const power = clamp01(Number.isFinite(shot.superRel) ? shot.superRel*SUPER.power : superStrength(shot.intent || {})), sup = !!shot.super;
-  return { fill: sup ? 1 : power, super: sup, label: sup ? 'SUPER!' : power >= SUPER.power ? 'Fortissimo' : power >= .65 ? 'Forte' : 'Potenza' };
+  // (B86: nel generico il colpo super si chiama «Aura shot»)
+  return { fill: sup ? 1 : power, super: sup, label: sup ? (auraShot() ? AURA_SHOT_TESTI.scritta : 'SUPER!') : power >= SUPER.power ? 'Fortissimo' : power >= .65 ? 'Forte' : 'Potenza' };
 }
 // energia (0…1, piena senza stanchezza) e stato
 export function energyView(level){

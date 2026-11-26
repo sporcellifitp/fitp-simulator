@@ -19,6 +19,7 @@
 import { finePunto } from './registro/registro_formato.js';
 import { CPU_LEVELS, LEVEL_NAME, OPPONENT_NAME, OPPONENT_REF, OPPONENTS_REF } from './natpf_who.js';
 import { gameWinner } from './natpf_fair_format.js';
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
 export const SIDES = Object.freeze(['player', 'opponent']);
 const other = s => (s === 'player' ? 'opponent' : 'player');
@@ -184,7 +185,8 @@ export function tipsOf(sum, { mode = 'cpu', level = null, guest = false } = {}){
   if (!guest && sum.aces >= 2) good = `${plural(sum.aces, 'ace', 'ace')}: servizio imprendibile!`;
   else if (!guest && sum.winners >= 3) good = `${plural(sum.winners, 'vincente', 'vincenti')}: palle che l’avversario non ha preso!`;
   else if (r >= 6 && share('perfetto') >= .5) good = `Gran tempo: ${t.perfetto} colpi perfetti su ${r}.`;
-  else if (sum.superOk >= 1) good = sum.superOk === 1 ? 'Hai fatto un colpo super!' : `Hai fatto ${sum.superOk} colpi super!`;
+  else if (sum.superOk >= 1) good = auraShot() ? `Hai fatto ${sum.superOk === 1 ? 'un' : sum.superOk} ${AURA_SHOT_TESTI.nome}!`   // B86: nel generico «Aura shot»
+    : sum.superOk === 1 ? 'Hai fatto un colpo super!' : `Hai fatto ${sum.superOk} colpi super!`;
   else if (sum.longest >= 8) good = `Scambio lungo ${sum.longest} colpi: bravo a tenere la palla in campo!`;
   else if (sum.won) good = 'Hai vinto la partita: bravo!';
   else if (sum.pct >= 40) good = `Hai vinto ${sum.points} punti su ${sum.points + sum.lost}: partita combattuta!`;
@@ -250,7 +252,7 @@ function bestLabel(id, n, { vsCpu = false, doubles = false, split = false } = {}
   switch (id){
     case 'vincenti': return vsCpu ? `${one ? 'vincente' : 'vincenti'} che ${doubles ? `${OPPONENTS_REF.who} non hanno preso` : `${OPPONENT_REF.who} non ha preso`}` : (one ? 'vincente' : 'vincenti');
     case 'ace': return 'ace';
-    case 'super': return one ? 'colpo super riuscito' : 'colpi super riusciti';
+    case 'super': return auraShot() ? `${AURA_SHOT_TESTI.nome} ${one ? 'riuscito' : 'riusciti'}` : one ? 'colpo super riuscito' : 'colpi super riusciti';   // B86
     case 'perfetti': return one ? 'colpo Perfetto' : 'colpi Perfetti';
     case 'kmh': return split ? 'km/h, colpo più forte' : 'km/h, il tuo colpo più forte';
     case 'scambio': return 'colpi nello scambio più lungo';

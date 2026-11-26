@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import { createPhoneLink, testSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
-import { edizione } from './natpf_edition.js';
+import { edizione, AURA_SHOT_TESTI } from './natpf_edition.js';
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
 import { lanOrigin } from './natpf_lan.js';
@@ -67,7 +67,8 @@ export function nextTapVerdict({ offer = null, tapId = null, now = 0 } = {}){
 const NATPF_BASE = '/natpf/';
 // B18 (difetto 10): voto del colpo per il telefono dall'esito del computer (natpf_shot_feedback.shotQuality); senza esito
 // dal grade del motore, come prima
-const PHONE_LABEL = Object.freeze({ Perfetto: 'perfetto', 'Super!': 'perfetto', Anticipo: 'anticipo', Ritardo: 'ritardo', Buono: 'buono' });
+// (B86: «AURA SHOT!», il colpo super del generico, al telefono come «Super!»: perfetto)
+const PHONE_LABEL = Object.freeze({ Perfetto: 'perfetto', 'Super!': 'perfetto', [AURA_SHOT_TESTI.scritta]: 'perfetto', Anticipo: 'anticipo', Ritardo: 'ritardo', Buono: 'buono' });
 export function phoneLabel(quality = null, grade = ''){
   if (quality && PHONE_LABEL[quality.label]) return PHONE_LABEL[quality.label];
   return /PERFECT|POWER/i.test(grade) ? 'perfetto' : /EARLY/i.test(grade) ? 'anticipo' : /LATE/i.test(grade) ? 'ritardo' : 'buono';

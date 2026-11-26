@@ -7,17 +7,13 @@ import { campoBaseDaIndirizzo, sceltaModo, sceltaVelocita, campoBaseInVista } fr
 
 const read = p => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
 
-test('acceso di base con lo stile B; ?menu=vecchio lo spegne, nuovo-a dà lo stile A', () => {
-  assert.equal(campoBaseDaIndirizzo(''), 'b');
-  assert.equal(campoBaseDaIndirizzo('?intro=0&edizione=torino-2026'), 'b');
-  assert.equal(campoBaseDaIndirizzo('?menu=nuovo'), 'b');
-  assert.equal(campoBaseDaIndirizzo('?menu=nuovo-b'), 'b');
+test('B86: spento di base (Super Shot nel generico, pagina dello stand nella fiera); solo con ?menu=campobase', () => {
+  for (const q of ['', '?intro=0&edizione=torino-2026', '?menu=nuovo', '?menu=vecchio', '?menu=VECCHIO', '?menu=altro']) assert.equal(campoBaseDaIndirizzo(q), null, q);
+  assert.equal(campoBaseDaIndirizzo('?menu=campobase'), 'b');
+  assert.equal(campoBaseDaIndirizzo('?menu=campobase-b'), 'b');
+  assert.equal(campoBaseDaIndirizzo('?menu=CampoBase-A'), 'a');
   assert.equal(campoBaseDaIndirizzo('?menu=nuovo-a'), 'a');
-  assert.equal(campoBaseDaIndirizzo('?menu=vecchio'), null);
-  assert.equal(campoBaseDaIndirizzo('?menu=VECCHIO'), null);
-  // prove automatiche: menu di prima senza parametro, Campo base con ?menu=nuovo
-  assert.equal(campoBaseDaIndirizzo('?intro=0', { auto: true }), null);
-  assert.equal(campoBaseDaIndirizzo('?intro=0&menu=nuovo', { auto: true }), 'b');
+  assert.equal(campoBaseDaIndirizzo('?menu=nuovo-b'), 'b');
 });
 
 test('le scelte sono quelle della lobby (modalità e velocità)', () => {
@@ -39,8 +35,7 @@ test('collegato: CSS nella pagina, acceso nel browser, telecomando come «Gioca�
   const html = read('../index.html'), uiSrc = read('../src/natpf/natpf_ui.js'), cb = read('../src/natpf/natpf_campo_base.js'), rem = read('../src/natpf/natpf_remote.js');
   assert.match(html, /href="\.\/natpf-campo-base\.css"/);
   assert.doesNotMatch(cb, /import '[^']*\.css'/);   // il modulo resta importabile nelle prove
-  assert.ok(!uiSrc.includes('menu=nuovo/i.test('));   // non più solo con il parametro
-  assert.match(uiSrc, /import\('\.\/natpf_campo_base\.js'\)/);
+    assert.match(uiSrc, /import\('\.\/natpf_campo_base\.js'\)/);
   assert.match(rem, /natpfCampoBase[\s\S]{0,80}inVista\?\.\(\)\)\{ cb\.gioca\(\)/);
   for (const s of ['data-cb-qr-${id}', 'data-cb-qr-invito', 'data-cb-codice', 'ui?.split?.bothReady', 'ui?.inviteUrl']) assert.ok(cb.includes(s), s);
   // senza personaggi 3D (web) il Campo base c'è lo stesso, senza nastro

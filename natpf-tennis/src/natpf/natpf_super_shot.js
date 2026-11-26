@@ -1,0 +1,534 @@
+// B86 · SUPER SHOT, l'interfaccia del gioco per casa (edizione generica; richiesta e scelte dell'utente del 26/11).
+// Navigazione progressiva in tre schermate, una domanda per schermata (ricerca B86 su giochi sportivi e arcade):
+//   MENU             «Cosa faccio?»       un grande «Gioca» con l'ultima partita in una riga, due modi più piccoli,
+//                                         le funzioni secondarie in fila (Allenamento, Minigiochi, Classifiche, Spogliatoio)
+//   CHI GIOCA        «Con chi giochi?»    tu contro l'avversario nella scena vera, nastro dei personaggi, livello
+//                                         sulla scheda dell'avversario
+//   PRONTI A GIOCARE «Quanto dura?»      la racchetta (QR, telefono pronto, webcam) e le tre durate: scegliere la
+//                                         durata fa partire, come «Sono pronto» sul telefono
+// Poi il campo una volta sola (lezione la prima volta, scambi di prova, conto alla rovescia, partita). Le scelte passano
+// dai controlli della lobby di sempre (natpf_lobby.js): una sola fonte, niente doppioni di logica. Le pagine secondarie
+// (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
+// Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
+import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
+import { edizione } from './natpf_edition.js';
+import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, personaggiAccesi } from './natpf_personaggi_generici.js';
+import { natpfPortraitSVG } from './natpf_portrait.js';
+import { OPPONENT_NAME } from './natpf_who.js';
+import { CATALOGO, PARTI, NOMI_PARTI, cosmeticiSalvati, mostraAnteprima, confermaCosmetici, annullaAnteprima, uguali } from './natpf_cosmetici.js';
+
+export const SS_PARAM = 'menu';
+export const SS_CHIAVE = 'supershot.partita';
+
+// Acceso nell'edizione generica, salvo ?menu=vecchio; nel browser comandato dalle prove automatiche (navigator.webdriver)
+// solo con ?menu=nuovo, perché le prove di oggi passano dal menu della lobby (le pagine dietro sono le stesse)
+export function superShotDaIndirizzo(search = '', { auto = false, ed = edizione() } = {}){
+  try {
+    if (ed?.id !== 'generico') return false;
+    const v = String(new URLSearchParams(search || '').get(SS_PARAM) || '').toLowerCase();
+    if (v === 'vecchio' || v.startsWith('campobase')) return false;
+    if (!v && auto) return false;
+    return true;
+  } catch { return false; }
+}
+
+// ?personaggi3d=0 (o no, codice): i personaggi disegnati nel codice anche dove ci sono i 3D (prove, confronto con il web)
+export const personaggi3dSpenti = (search = '') => { try { return /^(0|no|codice)$/i.test(new URLSearchParams(search || '').get('personaggi3d') || ''); } catch { return false; } };
+
+export const MODI = Object.freeze({
+  cpu: Object.freeze({ nome: 'Contro il computer', sotto: 'Tu contro l’avversario del gioco' }),
+  split: Object.freeze({ nome: 'In due qui', sotto: 'Due telefoni, una TV' }),
+  friend: Object.freeze({ nome: 'Sfida un amico', sotto: 'Ognuno a casa sua' }),
+});
+// un vocabolario solo per il livello (prima: Bambino, Ragazzo, Adulto, Esperto, Leggenda, Lenta, Media, Veloce…)
+export const LIVELLI = Object.freeze([
+  Object.freeze({ id: 'bambini', nome: 'Lenta', sotto: 'Palla lenta, tanto tempo per colpire' }),
+  Object.freeze({ id: 'casual', nome: 'Media', sotto: 'Avversario facile, per prendere confidenza' }),
+  Object.freeze({ id: 'evento', nome: 'Su misura', sotto: 'Si regola su come giochi' }),
+  Object.freeze({ id: 'pro', nome: 'Esperto', sotto: 'Avversario forte e veloce' }),
+  Object.freeze({ id: 'leggenda', nome: 'Leggenda', sotto: 'Il più forte che c’è' }),
+]);
+export const DURATE = Object.freeze([['1', '1 game'], ['3', 'Al meglio di 3'], ['5', 'Al meglio di 5']]);
+export const SCELTE_BASE = Object.freeze({ modo: 'cpu', livello: 'evento', durata: '1' });
+
+// memoria delle ultime scelte (solo l'aspetto del menu: modalità, livello, durata; niente del gioco)
+export function leggiScelte(storage = globalThis.localStorage){
+  let x = null;
+  try { x = JSON.parse(storage?.getItem?.(SS_CHIAVE) || 'null'); } catch { x = null; }
+  const ok = (v, l) => (l.includes(v) ? v : null);
+  return {
+    modo: ok(x?.modo, Object.keys(MODI)) || SCELTE_BASE.modo,
+    livello: ok(x?.livello, LIVELLI.map(l => l.id)) || SCELTE_BASE.livello,
+    durata: ok(String(x?.durata ?? ''), DURATE.map(d => d[0])) || SCELTE_BASE.durata,
+  };
+}
+export function salvaScelte(s, storage = globalThis.localStorage){
+  try { storage?.setItem?.(SS_CHIAVE, JSON.stringify({ modo: s.modo, livello: s.livello, durata: s.durata })); return true; } catch { return false; }
+}
+export const nomeLivello = id => LIVELLI.find(l => l.id === id)?.nome || 'Su misura';
+export const nomeDurata = id => DURATE.find(d => d[0] === String(id))?.[1] || '1 game';
+// riga sotto «Gioca»: l'ultima partita, così chi torna sa cosa parte
+export function riassunto(s){
+  const k = MODI[s?.modo] ? s.modo : 'cpu', m = MODI[k];
+  return k === 'cpu' ? `${m.nome} · ${nomeLivello(s.livello)} · ${nomeDurata(s.durata)}` : `${m.nome} · ${nomeDurata(s.durata)}`;
+}
+// quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
+export function schermataDaPasso(step, interna = 'menu'){
+  if (step === 'menu') return interna === 'spogliatoio' ? 'spogliatoio' : 'menu';
+  if (step === 'match') return interna === 'giocatore' ? 'giocatore' : 'pronti';
+  return null;
+}
+export function superShotInVista(ui){
+  const L = ui?.lobby;
+  return !!L && !!ui.menuBackdrop?.() && (L.step === 'menu' || L.step === 'match');
+}
+
+// campione di colore di una voce dei cosmetici (solo disegno, nel pulsante)
+export function campione(parte, v){
+  if (!v || v.id === 'base') return 'conic-gradient(#FFF6E0 0 25%, #262626 0 50%, #FFF6E0 0 75%, #262626 0)';
+  if (parte === 'racchetta') return `radial-gradient(circle at 50% 50%, ${v.corde} 0 34%, ${v.colore} 35% 62%, ${v.accento} 63% 70%, ${v.colore} 71%)`;
+  if (parte === 'scarpe') return `linear-gradient(180deg, ${v.colore} 0 68%, ${v.suola} 68%)`;
+  return `linear-gradient(180deg, ${v.maglia} 0 58%, ${v.rifiniture} 58% 64%, ${v.basso} 64%)`;
+}
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ── frecce: il fuoco va al pulsante più vicino in quella direzione (come un joypad o un telecomando) ──
+export function vicinoInDirezione(rects, da, dir){
+  const c = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 }), a = c(rects[da]);
+  let best = -1, bestD = Infinity;
+  rects.forEach((r, i) => {
+    if (i === da) return;
+    const b = c(r), dx = b.x - a.x, dy = b.y - a.y;
+    const avanti = dir === 'ArrowRight' ? dx : dir === 'ArrowLeft' ? -dx : dir === 'ArrowDown' ? dy : -dy;
+    const lato = dir === 'ArrowRight' || dir === 'ArrowLeft' ? Math.abs(dy) : Math.abs(dx);
+    if (avanti <= 4) return;
+    const d = avanti + lato * 2.2;
+    if (d < bestD){ bestD = d; best = i; }
+  });
+  return best;
+}
+
+export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
+  if (!doc?.body) return null;
+  const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
+  const p3 = persone3dDisponibili({ evento: true }) && !personaggi3dSpenti(globalThis.location?.search), gen = !p3 && personaggiAccesi();
+  const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
+  let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false, auto = false;
+  let parteCos = 'racchetta', bozza = null, schermoPrima = null;
+
+  const el = doc.createElement('div');
+  el.id = 'natpf-ss'; el.className = 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
+  const facce = p3
+    ? ID_PERSONAGGI_3D.map(id => `<button type="button" class="ss-faccia" data-ss-pers3d="${esc(id)}" role="radio" aria-label="${esc(PERSONAGGI_3D[id].nome)}"><img src="${esc(ritratto3d(id))}" alt="" draggable="false"></button>`).join('')
+    : gen ? PERSONAGGI_GENERICI.map(p => `<button type="button" class="ss-faccia" data-ss-pers="${esc(p.id)}" role="radio" aria-label="${esc(p.nome)}">${natpfPortraitSVG(p.id, { uid: `ss-${p.id}`, className: 'ss-faccia-svg' })}</button>`).join('') : '';
+  el.innerHTML = `
+    <div class="ss-fascia" data-ss-vista="menu spogliatoio" aria-hidden="true"></div>
+    <div class="ss-velo" data-ss-vista="pronti" aria-hidden="true"></div>
+    <div class="ss-fondo-basso" data-ss-vista="giocatore" aria-hidden="true"></div>
+    <header class="ss-alto">
+      <div class="ss-marchio display" data-ss-vista="menu"><b>${esc(titolo.forte)}</b><span>${esc(titolo.leggero)}</span></div>
+      <div class="ss-titolo" data-ss-vista="giocatore pronti spogliatoio"><small data-ss-kicker></small><h1 class="display" data-ss-h1></h1></div>
+      <nav class="ss-strumenti" aria-label="Strumenti">
+        <ol class="ss-passi" data-ss-vista="giocatore pronti" aria-label="Passi"><li data-ss-passo="giocatore">Chi gioca</li><li data-ss-passo="pronti">Pronti</li></ol>
+        <button type="button" class="ss-stato" data-ss-racchetta><i aria-hidden="true"></i><span data-ss-racchetta-testo></span></button>
+        <button type="button" class="ss-tondo" data-ss-guida aria-label="Come si gioca" title="Come si gioca (H)">?</button>
+        <button type="button" class="ss-tondo" data-ss-opzioni aria-label="Impostazioni" title="Impostazioni">⚙</button>
+      </nav>
+    </header>
+
+    <main class="ss-menu" data-ss-vista="menu">
+      <button type="button" class="ss-gioca" data-ss-gioca><span class="display">Gioca</span><small data-ss-riassunto></small><span class="freccia" aria-hidden="true">›</span></button>
+      <div class="ss-modi">
+        <button type="button" class="ss-modo" data-ss-modo="split"><b>${esc(MODI.split.nome)}</b><small>${esc(MODI.split.sotto)}</small></button>
+        <button type="button" class="ss-modo" data-ss-modo="friend"><b>${esc(MODI.friend.nome)}</b><small>${esc(MODI.friend.sotto)}</small></button>
+      </div>
+      <form class="ss-codice" data-ss-codice-form hidden>
+        <label for="ss-codice-in">Codice ricevuto da un amico</label>
+        <div><input id="ss-codice-in" maxlength="8" placeholder="AT-K3ZQ" spellcheck="false" autocapitalize="characters" autocomplete="off"><button type="submit" class="ss-pieno">Entra</button></div>
+        <small class="ss-errore" data-ss-codice-errore role="alert"></small>
+      </form>
+      <button type="button" class="ss-link" data-ss-codice>Hai ricevuto un codice? Entra nella sfida</button>
+      <nav class="ss-altro" aria-label="Altre attività">
+        <button type="button" data-ss-allenamento><b>Allenamento</b><small>Impara presa e colpi</small></button>
+        <button type="button" data-ss-minigiochi><b>Minigiochi</b><small>Bersagli e combo</small></button>
+        <button type="button" data-ss-classifiche><b>Classifiche</b><small>I migliori di oggi</small></button>
+        <button type="button" data-ss-spogliatoio><b>Spogliatoio</b><small>Racchetta e vestiti</small></button>
+      </nav>
+      <p class="ss-esito" data-ss-esito hidden></p>
+    </main>
+
+    <section class="ss-scelta" data-ss-vista="giocatore" aria-label="Chi gioca">
+      <div class="ss-nastro${facce ? '' : ' ss-nascosto'}" role="radiogroup" aria-label="Il tuo personaggio">${facce}</div>
+      <div class="ss-livello" data-ss-livello>
+        <small>Livello dell'avversario</small>
+        <div class="ss-sel"><button type="button" class="f" data-ss-liv="-1" aria-label="Più facile">‹</button><b class="display" data-ss-liv-nome></b><button type="button" class="f" data-ss-liv="1" aria-label="Più difficile">›</button></div>
+        <span class="ss-sel-desc" data-ss-liv-desc></span>
+      </div>
+    </section>
+
+    <section class="ss-pronto" data-ss-vista="pronti" aria-label="Pronti a giocare">
+      <div class="ss-racchetta" data-ss-racc-pannello>
+        <h2 class="display" data-ss-racc-titolo>La tua racchetta</h2>
+        <div class="ss-racc-corpo" data-ss-racc-corpo></div>
+      </div>
+      <div class="ss-durate">
+        <div data-ss-durate-scelta>
+          <h2 class="display">Quanto dura la partita?</h2>
+          <div class="ss-durata-lista" role="radiogroup" aria-label="Durata">${DURATE.map(([v, t]) => `<button type="button" class="ss-durata" data-ss-durata="${v}" role="radio"><b class="display">${esc(t)}</b><span data-ss-durata-azione></span></button>`).join('')}</div>
+          <p class="ss-motivo" data-ss-motivo></p>
+          <div class="ss-regole"><span data-ss-regole-testo></span><button type="button" class="ss-link" data-ss-regole>Cambia regole</button></div>
+        </div>
+        <div class="ss-regole-pannello" data-ss-regole-pannello hidden>
+          <h2 class="display">Regole della partita</h2>
+          <div class="ss-righe" data-ss-righe></div>
+          <button type="button" class="ss-pieno" data-ss-regole-fatto>Fatto</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="ss-spogliatoio" data-ss-vista="spogliatoio" aria-label="Spogliatoio">
+      <div class="ss-parti" role="tablist" aria-label="Cosa cambi">${PARTI.map(k => `<button type="button" role="tab" data-ss-parte="${k}">${esc(NOMI_PARTI[k])}</button>`).join('')}</div>
+      <p class="ss-cos-nota" data-ss-cos-nota hidden></p>
+      <div class="ss-campioni" role="radiogroup" data-ss-campioni></div>
+      <div class="ss-cos-azioni"><span class="ss-cos-stato" data-ss-cos-stato role="status"></span><button type="button" class="ss-secondario" data-ss-cos-annulla>Annulla</button><button type="button" class="ss-pieno" data-ss-cos-salva>Salva</button></div>
+    </section>
+
+    <div class="ss-nome io" data-ss-nome-io data-ss-vista="menu giocatore"><small data-ss-chi-io></small><b class="display" data-ss-io></b></div>
+    <div class="ss-nome lui" data-ss-nome-lui data-ss-vista="giocatore"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></div>
+
+    <footer class="ss-basso">
+      <button type="button" class="ss-indietro" data-ss-indietro data-ss-vista="giocatore pronti spogliatoio">‹ Indietro</button>
+      <p class="ss-legenda" data-ss-vista="menu"><kbd>↑ ↓</kbd> scegli · <kbd>Invio</kbd> conferma · <kbd>H</kbd> come si gioca</p>
+      <div class="ss-azioni">
+        <button type="button" class="ss-secondario" data-ss-personalizza data-ss-vista="giocatore">Personalizza</button>
+        <button type="button" class="ss-avanti display" data-ss-avanti data-ss-vista="giocatore">Avanti ›</button>
+      </div>
+    </footer>`;
+  doc.body.appendChild(el);
+  const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
+  const testo = (s, t) => { const n = q(s); if (n && n.textContent !== t) n.textContent = t; };
+  const clicca = sel => { const b = doc.querySelector(sel); if (b){ b.click(); return true; } return false; };
+
+  // ── stato letto dal gioco (una sola fonte: la lobby e l'HUD) ──
+  const modo = () => (L?.mode === 'split' || L?.mode === 'friend' ? L.mode : 'cpu');
+  const livello = () => { const d = engine.hud?.selectedDifficulty; return LIVELLI.some(l => l.id === d) ? d : scelte.livello; };
+  const durata = () => doc.querySelector('#match-length-group .selected')?.dataset?.games || scelte.durata;
+  const telefono = () => ui?.controller === 'phone' || !ui?.controller;
+  const st = () => L?.state?.() || {};
+  function racchettaPronta(){
+    const m = modo();
+    if (m === 'split') return !!ui?.split?.bothReady?.();
+    if (m === 'friend') return !!engine.roomStatus?.p2Online && (!ui?.versus?.hostActive || ui.versus.canStart?.() !== false) && (!telefono() || !!st().phoneLinked);
+    return !telefono() || !!st().phoneLinked;
+  }
+  // applica alla lobby le scelte ricordate (modalità, livello, durata)
+  function applica(){
+    if (L?.mode !== scelte.modo && L?.setMode) L.setMode(scelte.modo);
+    if (scelte.modo === 'cpu'){
+      const d = scelte.livello;
+      if (engine.hud?.selectedDifficulty !== d){
+        if (d === 'pro' || d === 'leggenda') clicca(`[data-natpf-level="${d}"]`);
+        else clicca(`#difficulty-mode-group [data-difficulty="${d}"]`);
+      }
+    }
+    if (durata() !== scelte.durata) clicca(`#match-length-group [data-games="${scelte.durata}"]`);
+  }
+  const ricorda = () => salvaScelte(scelte);
+
+  // ── navigazione interna ──
+  function vai(s){
+    if (s === 'menu' || s === 'spogliatoio'){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
+    else { interna = s; applica(); if (L?.step !== 'match') L?.go?.('match'); }
+    regoleAperte = false; posato = ''; visto = null; sincronizza(); fuocoIniziale();
+  }
+  function indietro(){
+    const s = schermataDaPasso(L?.step, interna);
+    if (regoleAperte){ regoleAperte = false; dipingi(); return true; }
+    if (s === 'pronti') vai('giocatore');
+    else if (s === 'giocatore' || s === 'spogliatoio') vai(interna === 'spogliatoio' && tornaA === 'giocatore' ? 'giocatore' : 'menu');
+    else return false;
+    return true;
+  }
+  let tornaA = 'menu';
+  function fuocoIniziale(){
+    const s = schermataDaPasso(L?.step, interna);
+    const b = s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
+    try { b?.focus?.({ preventScroll: true }); } catch {}
+  }
+  function avvia(d){
+    scelte.durata = String(d); ricorda(); applica(); dipingi();
+    if (!racchettaPronta()) return false;
+    auto = true; if (ui) ui.superShotAuto = true;
+    if (L?.step !== 'match') L?.go?.('match');
+    setTimeout(() => clicca('#btn-start-match'), 60);
+    return true;
+  }
+
+  // ── pittura ──
+  function nomi(){
+    const m = modo(), versus = m !== 'cpu';
+    let io, lui;
+    if (p3){ const P = listaPersonaggi3d(getPersonaggio3d()); setPersonaggi3d([...P]); io = PERSONAGGI_3D[P[0]]?.nome; lui = m === 'friend' ? 'Amico' : PERSONAGGI_3D[P[1]]?.nome; }
+    else if (gen){ const id = getPersonaggio(); io = nomePersonaggio(id); lui = m === 'friend' ? 'Amico' : nomePersonaggio(rivaleDi(id)); }
+    else { io = ui?.events?.nickname || 'Tu'; lui = versus ? (m === 'friend' ? 'Amico' : 'Player 2') : OPPONENT_NAME; }
+    testo('[data-ss-io]', io || 'Tu'); testo('[data-ss-lui]', lui || OPPONENT_NAME);
+    testo('[data-ss-chi-io]', interna === 'menu' ? 'Il tuo giocatore' : versus ? 'Player 1' : 'Tu');
+    testo('[data-ss-chi-lui]', m === 'cpu' ? 'Avversario' : m === 'friend' ? 'A distanza' : 'Player 2');
+    return { io, lui };
+  }
+  function dipingiRacchetta(){
+    const m = modo(), corpo = q('[data-ss-racc-corpo]'), pronta = racchettaPronta();
+    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${ui?.inviteUrl}|${engine.roomStatus?.p2Online}`;
+    testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');
+    if (corpo && corpo.dataset.k !== chiave){
+      corpo.dataset.k = chiave;
+      if (m === 'split'){
+        corpo.innerHTML = `<div class="ss-due">${['p1', 'p2'].map(id => `<div class="ss-uno"><b>${id === 'p1' ? 'Player 1' : 'Player 2'}</b><div class="ss-qr ss-qr-piccolo" data-ss-qr-${id}></div><span data-ss-stato-${id}></span></div>`).join('')}</div>
+          <button type="button" class="ss-link" data-ss-collega>Nomi, mani e aiuto</button>`;
+      } else if (m === 'friend'){
+        corpo.innerHTML = `<div class="ss-qr" data-ss-qr-invito></div><div class="ss-invito"><p>Codice</p><b class="display" data-ss-codice-stanza>…</b><span data-ss-invito-stato></span><button type="button" class="ss-link" data-ss-copia>Copia il link</button></div>`;
+      } else if (!telefono()){
+        corpo.innerHTML = `<p class="ss-istruzione">${ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce, Q ed E mirano, ↑ lancia la palla'}</p><button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono</button>`;
+      } else if (pronta){
+        corpo.innerHTML = `<p class="ss-pronto-ok"><i aria-hidden="true">✓</i> Telefono pronto</p><p class="ss-nota">Puoi partire anche dal telefono con «Sono pronto».</p><button type="button" class="ss-link" data-ss-telefono-pannello>Ricalibra o cambia telefono</button>`;
+      } else {
+        corpo.innerHTML = `<div class="ss-qr" data-ss-qr></div>
+          <ol class="ss-passo"><li class="${st().phoneConnected ? 'fatto' : ''}">Inquadra il codice con il telefono</li><li class="${st().phoneConnected ? 'fatto' : ''}">Apri la pagina e tocca «Collega»</li><li>Tieni il telefono come una racchetta</li></ol>
+          <button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>`;
+      }
+    }
+    if (m === 'split'){
+      ui?.split?.paint?.();
+      for (const id of ['p1', 'p2']){ const ph = ui?.split?.phone?.(id); if (ph && !ui.split.webcam) ui.renderQr?.(q(`[data-ss-qr-${id}]`), null, null, ph); testo(`[data-ss-stato-${id}]`, ui?.split?.status?.(id)?.title || ''); }
+    } else if (m === 'friend'){
+      const url = ui?.inviteUrl || '', box = q('[data-ss-qr-invito]');
+      if (box && box.dataset.url !== url){ box.dataset.url = url; box.innerHTML = ''; if (url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
+      testo('[data-ss-codice-stanza]', engine.roomId && engine.roomId !== 'default' ? engine.roomId : '…');
+      testo('[data-ss-invito-stato]', engine.roomStatus?.p2Online ? 'Il tuo amico è entrato ✓' : url ? 'Manda il link o detta il codice' : 'Preparo la stanza…');
+    } else if (telefono() && !pronta) ui?.renderQr?.(q('[data-ss-qr]'), null);
+    return pronta;
+  }
+  function dipingiRegole(){
+    const righe = q('[data-ss-righe]'); if (!righe) return;
+    // le righe sono quelle della pagina della lobby che il gioco supporta già: si clicca il controllo di sempre
+    const leggi = (sel, attr) => doc.querySelector(`${sel}.selected, ${sel}[aria-checked="true"]`)?.getAttribute(attr) || '';
+    const R = [];
+    if (modo() === 'cpu') R.push({ nome: 'Formato', sel: '[data-natpf-format]', attr: 'data-natpf-format', voci: [['singles', 'Singolare'], ['doubles', 'Doppio']] });
+    if (doc.querySelector('#match-court-row:not(.hidden) [data-campo]')) R.push({ nome: 'Campo', sel: '#match-court-row [data-campo]', attr: 'data-campo', voci: [...doc.querySelectorAll('#match-court-row [data-campo]')].map(b => [b.dataset.campo, b.querySelector('.court-name')?.textContent.trim() || b.dataset.campo]) });
+    if (doc.querySelector('#serve-first-section:not(.hidden)')) R.push({ nome: 'Batte per primo', sel: '[data-natpf-serve]', attr: 'data-natpf-serve', voci: [['player', 'Tu'], ['opponent', 'Avversario'], ['random', 'Sorteggio']] });
+    R.push({ nome: 'Visuale', sel: '#match-more [data-natpf-view]', attr: 'data-natpf-view', voci: [['third', 'Da dietro'], ['first', 'In prima persona']] });
+    const html = R.map(r => { const cur = leggi(r.sel, r.attr); return `<div class="ss-riga"><span>${esc(r.nome)}</span><div class="ss-seg" role="radiogroup" aria-label="${esc(r.nome)}">${r.voci.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === cur}" class="${v === cur ? 'scelta' : ''}" data-ss-regola="${esc(r.sel)}" data-ss-regola-attr="${esc(r.attr)}" data-ss-regola-v="${esc(v)}">${esc(t)}</button>`).join('')}</div></div>`; }).join('')
+      + `<div class="ss-riga"><span>Riscaldamento</span><div class="ss-seg"><button type="button" data-ss-riscalda>Riscaldati prima della partita</button></div></div>`;
+    if (righe.dataset.h !== html){ righe.dataset.h = html; righe.innerHTML = html; }
+    const sommario = R.map(r => r.voci.find(v => v[0] === leggi(r.sel, r.attr))?.[1]).filter(Boolean).join(' · ');
+    testo('[data-ss-regole-testo]', sommario);
+  }
+  function dipingi(){
+    const s = schermataDaPasso(L?.step, interna);
+    el.dataset.schermo = s || '';
+    for (const n of qa('[data-ss-vista]')) n.hidden = !n.dataset.ssVista.split(' ').includes(s);
+    const m = modo(), { io, lui } = nomi();
+    // barra in alto
+    const pronta = racchettaPronta();
+    const stato = m === 'split' ? (pronta ? 'Due telefoni pronti' : 'Telefoni da collegare') : !telefono() ? (ui?.controller === 'webcam' ? 'Webcam' : 'Mouse e tastiera') : st().phoneLinked ? 'Telefono pronto' : st().phoneConnected ? 'Telefono collegato' : 'Telefono da collegare';
+    testo('[data-ss-racchetta-testo]', stato);
+    q('[data-ss-racchetta]')?.classList.toggle('ok', m === 'split' ? pronta : !telefono() || !!st().phoneLinked);
+    for (const li of qa('[data-ss-passo]')) li.classList.toggle('on', li.dataset.ssPasso === s);
+    if (s === 'giocatore'){ testo('[data-ss-kicker]', (MODI[m] || MODI.cpu).nome.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
+    if (s === 'pronti'){ testo('[data-ss-kicker]', `${(MODI[m] || MODI.cpu).nome} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }
+    if (s === 'spogliatoio'){ testo('[data-ss-kicker]', 'IL TUO GIOCATORE'); testo('[data-ss-h1]', 'Spogliatoio'); }
+    // menu
+    testo('[data-ss-riassunto]', riassunto({ modo: 'cpu', livello: scelte.livello, durata: scelte.durata }));
+    q('[data-ss-codice-form]').hidden = !codiceAperto; q('[data-ss-codice]').hidden = codiceAperto;
+    const esito = $('lobby-menu-result'), esitoQ = q('[data-ss-esito]');
+    if (esitoQ){ const t = esito && !esito.classList.contains('hidden') ? esito.textContent.trim() : ''; esitoQ.hidden = !t; if (t && esitoQ.textContent !== t) esitoQ.textContent = t; }
+    // chi gioca
+    if (p3){ const io3 = getPersonaggio3d(); for (const b of qa('[data-ss-pers3d]')){ const on = b.dataset.ssPers3d === io3; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
+    if (gen){ const id = getPersonaggio(); for (const b of qa('[data-ss-pers]')){ const on = b.dataset.ssPers === id; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
+    const lv = LIVELLI.find(l => l.id === livello()) || LIVELLI[2];
+    q('[data-ss-livello]').hidden = m !== 'cpu';
+    testo('[data-ss-liv-nome]', lv.nome); testo('[data-ss-liv-desc]', lv.sotto);
+    q('[data-ss-liv="-1"]').disabled = LIVELLI.indexOf(lv) <= 0; q('[data-ss-liv="1"]').disabled = LIVELLI.indexOf(lv) >= LIVELLI.length - 1;
+    // pronti
+    if (s === 'pronti'){
+      dipingiRacchetta();
+      const d = durata();
+      for (const b of qa('[data-ss-durata]')){
+        const on = b.dataset.ssDurata === d; b.classList.toggle('primaria', on); b.setAttribute('aria-checked', String(on));
+        b.setAttribute('aria-disabled', String(!pronta)); b.querySelector('[data-ss-durata-azione]').textContent = pronta ? 'Gioca ›' : on ? 'Scelta ✓' : 'Scegli';
+      }
+      testo('[data-ss-motivo]', pronta ? 'Scegli quanto dura e si parte.' : m === 'split' ? 'Collega i due telefoni: quando sono pronti si parte con la durata scelta.' : m === 'friend' ? 'Aspetta che il tuo amico entri: poi si parte con la durata scelta.' : telefono() ? `Collega la racchetta: dopo «Sono pronto» sul telefono si parte con ${nomeDurata(d)}.` : 'Si parte con la durata scelta.');
+      q('[data-ss-durate-scelta]').hidden = regoleAperte; q('[data-ss-regole-pannello]').hidden = !regoleAperte;
+      dipingiRegole();
+    }
+    if (s === 'spogliatoio') dipingiSpogliatoio();
+    // uscendo dallo Spogliatoio senza salvare l'anteprima si annulla (il personaggio torna com'era)
+    if (schermoPrima === 'spogliatoio' && s !== 'spogliatoio' && bozza){ const cambiato = !uguali(bozza, cosmeticiSalvati()); bozza = null; annullaAnteprima(); engine.natpfBackdropDirty = true; if (cambiato) ui?.toast?.('Modifiche non salvate: annullate'); }
+    schermoPrima = s;
+    // nomi nella scena, sotto i personaggi
+    posizionaNomi(s);
+  }
+  // ── Spogliatoio: racchetta, scarpe, abbigliamento con l'anteprima sul personaggio; Salva o Annulla ──
+  function dipingiSpogliatoio(){
+    if (!bozza) bozza = { ...cosmeticiSalvati() };
+    const solo3d = !!engine.player?.natpfPersona3d;   // personaggi 3D: già vestiti, si cambia la racchetta
+    if (solo3d && parteCos !== 'racchetta') parteCos = 'racchetta';
+    for (const b of qa('[data-ss-parte]')){
+      const k = b.dataset.ssParte, on = k === parteCos, off = solo3d && k !== 'racchetta';
+      b.classList.toggle('scelta', on); b.setAttribute('aria-selected', String(on)); b.disabled = off;
+    }
+    const nota = q('[data-ss-cos-nota]');
+    nota.hidden = !solo3d; if (solo3d) testo('[data-ss-cos-nota]', 'Questo personaggio ha già i suoi vestiti: qui cambi la racchetta.');
+    const box = q('[data-ss-campioni]'), k = `${parteCos}|${bozza[parteCos]}`;
+    if (box.dataset.k !== k){
+      box.dataset.k = k; box.setAttribute('aria-label', NOMI_PARTI[parteCos]);
+      box.innerHTML = CATALOGO[parteCos].map(v => { const on = v.id === bozza[parteCos]; return `<button type="button" role="radio" aria-checked="${on}" class="ss-campione${on ? ' scelta' : ''}" data-ss-cos="${esc(v.id)}"><i style="background:${campione(parteCos, v)}" aria-hidden="true"></i><span>${esc(v.nome)}</span></button>`; }).join('');
+    }
+    const salvato = uguali(bozza, cosmeticiSalvati());
+    testo('[data-ss-cos-stato]', salvato ? 'Salvato ✓' : 'Anteprima: non ancora salvata');
+    q('[data-ss-cos-stato]').classList.toggle('ok', salvato);
+    q('[data-ss-cos-salva]').disabled = salvato; q('[data-ss-cos-annulla]').disabled = salvato;
+  }
+  // le etichette dei nomi seguono i personaggi in scena (proiezione dei piedi sullo schermo)
+  function posizionaNomi(s){
+    const cam = engine.camera, W = doc.documentElement.clientWidth || 1, H = doc.documentElement.clientHeight || 1;
+    // menu: sotto i piedi; chi gioca: appoggiati sopra il nastro dei personaggi (targhette, come nella scelta dei
+    // lottatori), alla x del personaggio
+    const sopra = s === 'giocatore', nastro = sopra ? q('.ss-scelta')?.getBoundingClientRect?.() : null;
+    const metti = (sel, a) => {
+      const n = q(sel); if (!n || !a?.root || !cam) return;
+      const v = a.root.position.clone ? a.root.position.clone() : null; if (!v) return;
+      v.y = 0; v.project(cam);
+      const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
+      n.classList.toggle('sopra', sopra);
+      const lato = Math.min(W - 70, Math.max(70, x));
+      n.style.left = `${Math.round(lato)}px`; n.style.top = `${Math.round(sopra && nastro?.top ? nastro.top - 4 : Math.min(H * 0.86, y + 8))}px`;
+    };
+    if (s === 'menu' || s === 'giocatore') metti('[data-ss-nome-io]', engine.player);
+    if (s === 'giocatore') metti('[data-ss-nome-lui]', engine.opponent);
+  }
+
+  // ── la scena: i personaggi in posa e la camera, secondo la schermata e le proporzioni dello schermo ──
+  function posa(s){
+    const E = engine, W = doc.documentElement.clientWidth || 16, H = doc.documentElement.clientHeight || 9, verticale = W / H < 1.05;
+    const k = `${s}|${verticale}|${Math.round(W / H * 20)}`; if (posato === k) return; posato = k;
+    const metti = (a, p, ry) => { if (!a?.root) return; a.pos?.set(p[0], p[1], p[2]); a.root.position.set(p[0], p[1], p[2]); a.root.rotation.y = ry; a.swingTimer = 0; if (a.racketKinematics) a.racketKinematics.swingActive = false; };
+    const P = POSE[verticale ? `${s}-v` : s] || POSE[s] || POSE.menu;
+    metti(E.player, P.io, P.ryIo); metti(E.opponent, P.lui, P.ryLui);
+    if (E.ball){ E.ball.inPlay = false; E.ball.pos?.set(0, -5, 0); }
+    const c = E.camera; if (c){ c.position.set(...P.camera); c.lookAt(...P.guarda); c.fov = P.fov; c.updateProjectionMatrix(); }
+    if (E.natpfAura){ E.natpfAura.ferma = null; }
+    E.natpfBackdropDirty = true;
+  }
+
+  // ── sincronizzazione con il passo della lobby (si vede solo con il menu della lobby o la sua pagina «Partita») ──
+  function sincronizza(){
+    const v = superShotInVista(ui);
+    // si entra dal passo «match» per una strada della lobby (scambi di prova finiti, Nuovo giocatore, rivincita con
+    // altre scelte): la schermata è «Pronti a giocare»
+    if (v && L?.step === 'match' && interna === 'menu') interna = 'pronti';
+    if (v && L?.step === 'menu' && (interna === 'giocatore' || interna === 'pronti')) interna = 'menu';
+    if (v !== visto){
+      visto = v; el.classList.toggle('ss-via', !v); $('title-modal')?.classList.toggle('ss-coperto', v);
+      if (v){ posato = ''; setTimeout(fuocoIniziale, 30); }
+    }
+    if (!v) return;
+    // scambi di prova finiti con la partita già chiesta da qui: si parte (le scelte sono già fatte, una visita in campo)
+    if (auto && L?.step === 'match' && L?.pageTrialFresh){ auto = false; setTimeout(() => clicca('#btn-start-match'), 120); }
+    dipingi(); posa(schermataDaPasso(L?.step, interna));
+    const foglio = doc.querySelector('.natpf-sheet-backdrop:not(.hidden)');
+    if (!foglio && !el.contains(doc.activeElement) && !/INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '')) fuocoIniziale();
+    el.dataset.codice = codiceAperto ? '1' : '';
+  }
+  const timer = setInterval(sincronizza, 250);
+
+  // ── clic ──
+  el.addEventListener('click', e => {
+    const t = e.target, on = s => t.closest?.(s);
+    if (on('[data-ss-gioca]')){ scelte.modo = 'cpu'; ricorda(); vai('giocatore'); return; }
+    const md = on('[data-ss-modo]'); if (md){ scelte.modo = md.dataset.ssModo; ricorda(); vai('giocatore'); return; }
+    if (on('[data-ss-codice]')){ codiceAperto = true; dipingi(); setTimeout(() => q('#ss-codice-in')?.focus(), 30); return; }
+    if (on('[data-ss-allenamento]')){ L?.startPractice?.(); return; }
+    if (on('[data-ss-minigiochi]')){ L?.go?.('challenges'); return; }
+    if (on('[data-ss-classifiche]')){ L?.go?.('ranking'); return; }
+    if (on('[data-ss-spogliatoio]')){ tornaA = 'menu'; vai('spogliatoio'); return; }
+    if (on('[data-ss-personalizza]')){ tornaA = 'giocatore'; interna = 'spogliatoio'; L?.go?.('menu'); posato = ''; sincronizza(); return; }
+    if (on('[data-ss-guida]')){ clicca('#lobby-help'); return; }
+    if (on('[data-ss-opzioni]')){ L?.go?.('options'); return; }
+    if (on('[data-ss-racchetta]')){ if (modo() === 'split') L?.go?.('connect'); else if (telefono() && !racchettaPronta()) vai('pronti'); else ui?.openPhone?.(); return; }
+    if (on('[data-ss-indietro]')){ indietro(); return; }
+    if (on('[data-ss-avanti]')){ vai('pronti'); return; }
+    const p = on('[data-ss-pers3d]'); if (p){ setPersonaggio3d(p.dataset.ssPers3d); posato = ''; dipingi(); return; }
+    const g = on('[data-ss-pers]'); if (g){ L?.setPersonaggio?.(g.dataset.ssPers); dipingi(); return; }
+    const lv = on('[data-ss-liv]'); if (lv){ const i = LIVELLI.findIndex(l => l.id === livello()) + Number(lv.dataset.ssLiv); const n = LIVELLI[Math.max(0, Math.min(LIVELLI.length - 1, i))]; scelte.livello = n.id; ricorda(); applica(); dipingi(); return; }
+    const d = on('[data-ss-durata]'); if (d){ avvia(d.dataset.ssDurata); return; }
+    if (on('[data-ss-regole]')){ regoleAperte = true; dipingi(); setTimeout(() => q('[data-ss-righe] button')?.focus(), 30); return; }
+    if (on('[data-ss-regole-fatto]')){ regoleAperte = false; dipingi(); fuocoIniziale(); return; }
+    const r = on('[data-ss-regola]'); if (r){ const sel = r.dataset.ssRegola, v = r.dataset.ssRegolaV, a = r.dataset.ssRegolaAttr; if (sel.includes('data-natpf-view')) L?.ui?.engine?.setViewMode?.(v); clicca(`${sel.replace(/\[[^\]]*\]$/, '')}[${a}="${v}"]`); delete q('[data-ss-righe]').dataset.h; dipingi(); return; }
+    if (on('[data-ss-riscalda]')){ L?.warmupFirst?.(); return; }
+    if (on('[data-ss-collega]')){ L?.go?.('connect'); return; }
+    if (on('[data-ss-webcam]')){ ui?.selectController?.('webcam', { open: false }); L?.go?.('connect'); return; }
+    if (on('[data-ss-usa-telefono]')){ ui?.selectController?.('phone', { open: false }); delete q('[data-ss-racc-corpo]').dataset.k; dipingi(); return; }
+    if (on('[data-ss-telefono-pannello]')){ ui?.openPhone?.(); return; }
+    const pc = on('[data-ss-parte]'); if (pc && !pc.disabled){ parteCos = pc.dataset.ssParte; dipingi(); return; }
+    const cs = on('[data-ss-cos]'); if (cs){ bozza = { ...(bozza || cosmeticiSalvati()), [parteCos]: cs.dataset.ssCos }; mostraAnteprima(bozza); engine.natpfBackdropDirty = true; dipingi(); return; }
+    if (on('[data-ss-cos-salva]')){ if (bozza){ const ok = confermaCosmetici(bozza); ui?.toast?.(ok ? 'Salvato' : 'Non riesco a salvare: le scelte valgono fino alla chiusura'); bozza = { ...cosmeticiSalvati() }; engine.natpfBackdropDirty = true; dipingi(); } return; }
+    if (on('[data-ss-cos-annulla]')){ bozza = { ...annullaAnteprima() }; engine.natpfBackdropDirty = true; dipingi(); return; }
+    if (on('[data-ss-copia]')){ const u = ui?.inviteUrl; if (u) globalThis.navigator?.clipboard?.writeText?.(u).then(() => ui?.toast?.('Link copiato'), () => {}); return; }
+  });
+  // codice d'invito: lo stesso modulo della lobby (che controlla il codice e apre la pagina del Player 2)
+  q('[data-ss-codice-form]').addEventListener('submit', e => {
+    e.preventDefault();
+    const v = q('#ss-codice-in').value, inp = $('join-code'), form = $('join-form');
+    if (!inp || !form){ testo('[data-ss-codice-errore]', 'Codice non disponibile in questa versione'); return; }
+    inp.value = v; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+    setTimeout(() => { const w = $('join-warn'); testo('[data-ss-codice-errore]', w && !w.classList.contains('hidden') ? w.textContent : ''); }, 80);
+  });
+  q('.ss-nastro')?.addEventListener('wheel', e => { const n = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
+  globalThis.addEventListener?.('resize', () => { posato = ''; });
+  // fine partita: «Rivincita» (o «Gioca ancora») già a fuoco, Invio o OK del telecomando la premono; Menu resta a sinistra
+  const aFineMatch = () => setTimeout(() => { const b = $('btn-play-again'), m = $('victory-modal'); if (b && m && !m.classList.contains('hidden') && !b.classList.contains('hidden')) try { b.focus({ preventScroll: true }); } catch {} }, 600);
+  globalThis.addEventListener?.('natpf:victory', aFineMatch);
+
+  // ── tasti (li chiede la lobby prima dei suoi: natpf_lobby._key) ──
+  function chiave(e){
+    if (!visto) return false;
+    if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){ if (e.code === 'Escape'){ codiceAperto = false; dipingi(); fuocoIniziale(); return true; } return false; }
+    if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.code)){
+      const bott = qa('button, input').filter(b => !b.disabled && b.offsetParent !== null && !b.closest('[hidden]'));
+      if (!bott.length) return true;
+      const i = bott.indexOf(doc.activeElement);
+      if (i < 0){ fuocoIniziale(); return true; }
+      const j = vicinoInDirezione(bott.map(b => b.getBoundingClientRect()), i, e.code);
+      if (j >= 0) bott[j].focus();
+      return true;
+    }
+    if (e.code === 'Escape' || e.code === 'Backspace'){ if (!e.repeat) indietro(); return true; }
+    if (e.code === 'Enter'){
+      if (bottoneAFuoco()){ if (!e.repeat) doc.activeElement.click(); return true; }   // il pulsante a fuoco
+      const s = schermataDaPasso(L?.step, interna);
+      if (s === 'menu'){ scelte.modo = 'cpu'; ricorda(); vai('giocatore'); } else if (s === 'giocatore') vai('pronti'); else if (s === 'pronti') avvia(durata());
+      return true;
+    }
+    return false;
+  }
+  const bottoneAFuoco = () => !!doc.activeElement && el.contains(doc.activeElement) && doc.activeElement.tagName === 'BUTTON';
+
+  const chiudi = () => { clearInterval(timer); globalThis.removeEventListener?.('natpf:victory', aFineMatch); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
+  const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }) };
+  engine.natpfSuperShot = api; if (ui) ui.superShot = api;
+  doc.documentElement.classList.add('con-super-shot');
+  sincronizza();
+  return api;
+}
+
+// Pose e camere per schermata (metri; camera ferma). I personaggi stanno a destra della fascia del menu.
+export const POSE = Object.freeze({
+  menu: Object.freeze({ io: [1.25, 0, 6.3], lui: [40, 0, 6.0], ryIo: -0.18, ryLui: 0, camera: [-0.55, 1.45, 11.0], guarda: [-0.15, 1.05, 6.2], fov: 30 }),
+  'menu-v': Object.freeze({ io: [0, 0, 6.3], lui: [40, 0, 6.0], ryIo: 0, ryLui: 0, camera: [0, 1.6, 14.4], guarda: [0, -0.25, 6.3], fov: 38 }),
+  giocatore: Object.freeze({ io: [0.15, 0, 6.3], lui: [1.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [-0.05, 1.5, 11.6], guarda: [0.55, 1.2, 6.2], fov: 30 }),
+  'giocatore-v': Object.freeze({ io: [-0.5, 0, 6.3], lui: [0.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [0, 1.5, 13.2], guarda: [0, 0.45, 6.2], fov: 38 }),
+  pronti: Object.freeze({ io: [1.05, 0, 6.2], lui: [2.35, 0, 6.0], ryIo: 0.18, ryLui: -0.22, camera: [0.6, 1.55, 11.6], guarda: [0.85, 1.12, 6.1], fov: 31 }),
+  spogliatoio: Object.freeze({ io: [1.35, 0, 7.6], lui: [40, 0, 6.0], ryIo: -0.3, ryLui: 0, camera: [-0.4, 1.2, 12.8], guarda: [0.3, 0.98, 7.6], fov: 30 }),
+  'spogliatoio-v': Object.freeze({ io: [0, 0, 7.6], lui: [40, 0, 6.0], ryIo: 0, ryLui: 0, camera: [0, 1.5, 13.6], guarda: [0, 0.35, 7.6], fov: 38 }),
+});

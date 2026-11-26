@@ -52,6 +52,32 @@ export const persone3dAccese = () => edizione().personaggi?.persone3d === true; 
 export const graficheArena = () => edizione().arena?.grafiche === true;
 // B82.2 · riga «Rimbalzo realistico» nelle Opzioni: solo dove il pacchetto la accende (il generico); la fiera no
 export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo === true;
+// B86 · «Aura shot» (pacchetto: colpi.auraShot; il generico sì, la fiera no): il colpo super a schermo si chiama così e solo
+// lui accende l'aura in campo (natpf_aura_campo.js). Le scritte qui, una volta sola (chi le mostra sceglie con auraShot())
+export const auraShot = (ed = edizione()) => ed.colpi?.auraShot === true;
+export const AURA_SHOT_TESTI = Object.freeze({
+  scritta: 'AURA SHOT!',      // scritta del colpo (natpf_shot_feedback, al posto di «Super!») e barra della potenza («SUPER!»)
+  nome: 'Aura shot',          // nome nelle frasi: «Hai fatto un Aura shot!», trofeo, riquadri della fine partita (invariabile)
+});
+// B86 · Regole del gioco che cambiano con il pacchetto (gioco), approvate dall'utente il 26/11 per il generico perché i
+// personaggi (scala 0,91, racchetta incontro alla palla) sembrino naturali; la fiera le ha come sempre (GIOCO_FIERA, e un
+// pacchetto che non le dice). Misure prima e dopo: docs/b86/cpu-servizio.md.
+//   cpuImpatto: distanza lungo il campo (m, |z palla − z CPU|) a cui la CPU colpisce la palla in arrivo (fiera 1,32: la
+//               palla ripartiva a 1,3 m davanti al corpo, lontana dalla racchetta)
+//   lancioVy:   velocità verticale del lancio del servizio (m/s, da 1,18 m; fiera 6,32: colmo a 3,39 m nel motore)
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 });
+// valori forzati per le prove e i banchi (null: quelli del pacchetto)
+let giocoForzato = null;
+export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
+const giocoVal = (k, ed) => { const f = giocoForzato?.[k], v = ed?.gioco?.[k]; return Number.isFinite(f) ? f : Number.isFinite(v) ? v : GIOCO_FIERA[k]; };
+export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
+export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
+// Le soglie in altezza del lancio scritte per la fiera (colmo 3,35 m, «palla alta» 2,05, battuta della CPU 2,75, palla
+// ricaduta 1,25 e 0,95, …) si abbassano di lancioScarto: così restano agli stessi secondi dal colmo (sotto il colmo la palla
+// sta g·τ²/2 più in basso, qualunque sia il lancio) e le finestre del servizio rispetto al colmo non cambiano. 0 esatto
+// nella fiera (le soglie restano i numeri di sempre)
+export const LANCIO = Object.freeze({ g: 9.15 });
+export const lancioScarto = (vy = lancioVy()) => (GIOCO_FIERA.lancioVy*GIOCO_FIERA.lancioVy - vy*vy)/(2*LANCIO.g);
 // B80 · dove si gioca: il nome dell'ambiente scritto nel pacchetto (natpf_arena.js, AMBIENTI: 'palazzetto' al chiuso,
 // 'aperto' il campo turchese di giorno); un pacchetto che non lo dice gioca nel palazzetto
 export const ambienteArena = (ed = edizione()) => (typeof ed.arena?.ambiente === 'string' ? ed.arena.ambiente : 'palazzetto');
@@ -65,6 +91,9 @@ export function ambientiArena(ed = edizione()){
 }
 export const sceltaCampo = (ed = edizione()) => ambientiArena(ed).length > 1;
 export const trailerEvento = () => edizione().intro?.trailer === true;
+// B86 · tabellone della partita: la striscia orizzontale in alto al centro di «Super Shot» (il generico) o il riquadro a due
+// righe in alto a sinistra (la fiera, B17.3). Un pacchetto che non lo dice ha il riquadro
+export const tabelloneStriscia = (ed = edizione()) => ed.tabellone === 'striscia';
 // B79.9 · Regolazioni dello staff (pannello dello stand: formato, chi batte, scambio caldo, lancio, campo aperto, compagno,
 // calibrazione, tastiera, direzione, assi, mira, blocco del tocco). Decisione dell'utente del 23/11: nel generico sono
 // VALORI FISSI, e i valori di base valgono anche se nel browser o sul PC sono rimaste le tarature salvate dalla fiera.
@@ -83,14 +112,15 @@ export function testoEdizione(chiave, ed = edizione()){
 //   data-ed="chiave"            il testo dell'elemento (una foglia, senza altri elementi dentro)
 //   data-ed-attr="attr:chiave"  un attributo dell'elemento (aria-label, title, content)
 //   data-ed-html="partner"      la riga dei partner
-// e sulla radice <html>: data-edizione="<id>" più data-ed-stand, data-ed-personaggi, data-ed-partner quando sono accesi
+// e sulla radice <html>: data-edizione="<id>" più data-ed-stand, data-ed-personaggi, data-ed-partner, data-ed-striscia (B86) quando sono accesi
 // (natpf-ui.css nasconde con questi quello che l'edizione non ha). La stessa regola si applica due volte: al file nella
 // costruzione (applicaHtml, scripts/edizione-plugin.mjs: niente lampi, titolo giusto già nel file) e al documento
 // all'avvio (applicaDocumento: serve quando l'indirizzo chiede un'edizione diversa da quella costruita).
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const escAttr = s => esc(s).replace(/"/g, '&quot;');
 export function segniRadice(ed = edizione()){
-  return { 'data-edizione': ed.id, 'data-ed-stand': ed.stand === true, 'data-ed-personaggi': ed.personaggi?.scelta === true, 'data-ed-partner': Array.isArray(ed.partner) && ed.partner.length > 0 };
+  return { 'data-edizione': ed.id, 'data-ed-stand': ed.stand === true, 'data-ed-personaggi': ed.personaggi?.scelta === true, 'data-ed-partner': Array.isArray(ed.partner) && ed.partner.length > 0,
+    'data-ed-striscia': tabelloneStriscia(ed) };
 }
 export function partnerHtml(ed = edizione()){
   return (ed.partner || []).map(p => (p.logo ? `<img src="${escAttr(p.logo)}" alt="${escAttr(p.alt || '')}" />` : `<span>${esc(p.testo || '')}</span>`)).join('');

@@ -13,7 +13,7 @@ export const TESTI_TELEFONO = Object.freeze({
     certificato: 'I sensori vogliono una pagina https. In LAN serve il certificato NATPF sul telefono.',
   }),
   generico: Object.freeze({
-    titolo: 'Tennis Simulator · controller smartphone',
+    titolo: 'Super Shot · controller smartphone',
     marchio: 'TENNIS',
     certificato: 'I sensori vogliono una pagina https. In LAN serve il certificato del gioco sul telefono.',
   }),

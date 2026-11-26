@@ -7,6 +7,7 @@
 // Si apre con «Come si gioca» in alto nel menu (una voce sola, B15), con «?», con il tasto H e dalla pausa. API: open(), close(), isOpen, key(e).
 import { gripSvg, GRIP_TEXT } from '@natpf/tennis/grip-art.js';
 import { serveHintHtml } from './natpf_serve_hint.js';
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 const $ = id => document.getElementById(id);
 export const GUIDE_CONTROLLERS = Object.freeze([['phone', 'Smartphone'], ['webcam', 'Webcam'], ['mouse', 'Mouse e tastiera']]);
 export const ONBOARDING_KEY = 'natpf-tennis.onboarded';
@@ -47,7 +48,8 @@ export const GUIDE = [
     phone: '<b>Dal basso verso l’alto</b>: pallonetto. <b>Dall’alto verso il basso</b>, lento: palla corta; deciso: tagliato (schiacciata se la palla è alta). Veloce e dritto: piatto.',
     webcam: 'Swing verso l’alto: pallonetto. Verso il basso: tagliato. Sulle palle alte la schiacciata parte da sola.',
     mouse: '<kbd>1</kbd> topspin · <kbd>2</kbd> tagliato · <kbd>3</kbd> pallonetto · <kbd>4</kbd> schiacciata.',
-  }, game: 'Il pallonetto scavalca chi è a rete, la palla corta sorprende chi sta in fondo. <b>Colpo super</b>: gesto fortissimo, a tempo e da fermo, su una palla alta o lenta.' },
+  // (B86: nel generico il colpo super si chiama «Aura shot», natpf_edition.auraShot: il testo si legge quando si mostra)
+  }, get game(){ return `Il pallonetto scavalca chi è a rete, la palla corta sorprende chi sta in fondo. <b>${auraShot() ? AURA_SHOT_TESTI.nome : 'Colpo super'}</b>: gesto fortissimo, a tempo e da fermo, su una palla alta o lenta.`; } },
 ];
 // testo «Cosa fai tu» di un passo per una racchetta
 export const guideText = (step, controller) => step.you[controller] || step.you.all || step.you.phone;

@@ -918,6 +918,10 @@ export class NatpfLobby {
   _key(e){
     if (this.ui.intro?.active) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;     // scorciatoie (pannello dell'addetto, browser): non sono del menu
+    // B86: Super Shot in vista (menu e pagina «Partita» dell'edizione generica): frecce, Invio, Esc e Indietro sono suoi
+    // (anche Esc nel campo del codice d'invito); i fogli aperti sopra (guida, telefono) restano della lobby
+    const ss = this.ui.superShot;
+    if (ss?.inVista?.() && !this.onboarding.isOpen && !this.ui.calibra?.isOpen && !this.ui.rematch?.isOpen && !this.ui.remote?.isOpen && !this.ui.fieraSheet?.isOpen && !this.ui.kiosk?.isOpen && ![...document.querySelectorAll('.natpf-sheet-backdrop')].some(m => !m.classList.contains('hidden')) && ss.chiave(e)){ e.preventDefault(); e.stopImmediatePropagation(); return; }
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
     // B43: i fogli dello staff stanno sopra la guida e la pausa (sotto solo la calibrazione dello schermo): Esc chiude prima
     // loro (il telecomando torna al pannello dello stand, il pannello si chiude e la partita riparte). Prima in campo Esc

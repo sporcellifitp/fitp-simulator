@@ -15,8 +15,11 @@
 // dietro la riga di fondo, rimbalzo sopra la spalla, scambio lungo. Prima la scritta diceva sempre «eri in corsa»: nel
 // banco chi colpiva era fermo, e le cause vere erano la palla profonda, la racchetta non portata indietro e lo scambio lungo.
 import { SUPER, superStrength } from './natpf_stroke_outcome.js';
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
 export const SUPER_RULE = 'Colpo super: gesto fortissimo, a tempo e da fermo, su una palla alta o lenta.';
+// B86: nel generico il colpo super si chiama «Aura shot» (natpf_edition.auraShot)
+export const superRule = () => (auraShot() ? `${AURA_SHOT_TESTI.nome}: gesto fortissimo, a tempo e da fermo, su una palla alta o lenta.` : SUPER_RULE);
 export const SUPER_HINT = Object.freeze({ firstS: 5, shortS: 2.6 });
 // le voci della situazione in poche parole (sit: natpfLastRacket.sit)
 export const SITUATION_WORDS = Object.freeze({
@@ -68,8 +71,8 @@ export function superHint(shot, { first = false } = {}){
   if (!strong) return null;
   const why = superReason(Array.isArray(shot.superWhy) ? shot.superWhy[0] : shot.superWhy, shot.sit);
   if (!why) return null;
-  return first ? { text: `${SUPER_RULE} Questa volta ${why}.`, seconds: SUPER_HINT.firstS, first: true }
-    : { text: `Super mancato: ${why}.`, seconds: SUPER_HINT.shortS, first: false };
+  return first ? { text: `${superRule()} Questa volta ${why}.`, seconds: SUPER_HINT.firstS, first: true }
+    : { text: `${auraShot() ? `${AURA_SHOT_TESTI.nome} mancato` : 'Super mancato'}: ${why}.`, seconds: SUPER_HINT.shortS, first: false };
 }
 
 export class NatpfSuperHint {

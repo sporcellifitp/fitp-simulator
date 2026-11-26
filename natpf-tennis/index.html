@@ -1,19 +1,19 @@
 <!doctype html>
-<html lang="it" data-edizione="generico">
+<html lang="it" data-edizione="generico" data-ed-striscia>
   <head>
     <meta charset="UTF-8" />
     <meta
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
     />
-    <!-- B79: questo file porta i testi del gioco generico «Tennis Simulator». Il pacchetto di un evento (per esempio
+    <!-- B79: questo file porta i testi del gioco generico «Super Shot» (prima «Tennis Simulator», B86). Il pacchetto di un evento (per esempio
          NATPF_EDIZIONE=torino-2026) li cambia nella costruzione e all'avvio dove ci sono data-ed, data-ed-attr e
          data-ed-html (src/natpf/natpf_edition.js, scripts/edizione-plugin.mjs) -->
     <meta
       name="description" data-ed-attr="content:descrizione"
-      content="Tennis Simulator: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona."
+      content="Super Shot: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona."
     />
-    <title data-ed="nome">Tennis Simulator</title>
+    <title data-ed="nome">Super Shot</title>
     <script>
       (function () {
         const params = new URLSearchParams(window.location.search);
@@ -35,6 +35,7 @@
     <link rel="stylesheet" href="./natpf-tastiera.css" />
     <link rel="stylesheet" href="./natpf-servizio.css" />
     <link rel="stylesheet" href="./natpf-campo-base.css" />
+    <link rel="stylesheet" href="./natpf-super-shot.css" />
   </head>
   <body>
     <div id="root" class="hidden" aria-hidden="true"></div>
@@ -187,12 +188,12 @@
          programma Windows o dal bucket R2) con il ripiego sul video dell'arena che si accende qui sotto
          (public/media/intro.mp4, Higgsfield, senza scritte né marchi), poi il titolo NATPF Simulator e «Premi un tasto».
          I partner sono una riga piccola in basso. Un tasto o un tocco porta alla fine; il tocco finale sblocca anche l'audio. -->
-    <div id="natpf-intro" class="natpf-intro" data-ed-attr="aria-label:nome" aria-label="Tennis Simulator">
+    <div id="natpf-intro" class="natpf-intro" data-ed-attr="aria-label:nome" aria-label="Super Shot">
       <img class="intro-still" src="./media/intro-fine.webp" alt="" aria-hidden="true" />
       <video class="intro-video" id="intro-video" src="./media/intro.mp4" muted playsinline preload="auto" aria-hidden="true"></video>
       <div class="intro-shade" aria-hidden="true"></div>
       <div class="intro-stage">
-        <h1 class="intro-title"><span class="intro-ball" aria-hidden="true"></span><b data-ed="titolo.forte">Tennis</b><i data-ed="titolo.leggero">Simulator</i></h1>
+        <h1 class="intro-title"><span class="intro-ball" aria-hidden="true"></span><b data-ed="titolo.forte">Super</b><i data-ed="titolo.leggero">Shot</i></h1>
         <p class="intro-tag">Tennis 3D · il telefono è la racchetta</p>
         <button type="button" class="intro-start" id="intro-start">Clicca o premi un tasto per iniziare</button>
       </div>
@@ -383,7 +384,7 @@
       <div class="split-tag" data-split-tag="p1"><b>Player 1</b><i class="hand-tag hidden" title="Mano sinistra">Mancino</i><span></span></div>
       <div class="split-tag" data-split-tag="p2"><b>Player 2</b><i class="hand-tag hidden" title="Mano sinistra">Mancino</i><span></span></div>
     </div>
-    <div id="natpf-wipe" class="natpf-wipe" aria-hidden="true"><div class="wipe-band"><span class="wipe-mark"><span data-ed="titolo.forte">Tennis</span> <i data-ed="titolo.leggero">Simulator</i></span><b id="natpf-wipe-text">Si gioca</b></div></div>
+    <div id="natpf-wipe" class="natpf-wipe" aria-hidden="true"><div class="wipe-band"><span class="wipe-mark"><span data-ed="titolo.forte">Super</span> <i data-ed="titolo.leggero">Shot</i></span><b id="natpf-wipe-text">Si gioca</b></div></div>
     <!-- NATPF: menu (src/natpf/natpf_lobby.js), percorso come in un gioco da console:
          menu principale → modalità (contro la CPU o un amico) → racchetta → collega (QR e passi del telefono, o la
          webcam) → con il telefono da calibrare, in campo il tutorial corto e la calibrazione (src/natpf/natpf_training.js;
@@ -395,7 +396,7 @@
     <div id="title-modal" class="nt-modal-backdrop natpf-lobby" data-step="menu">
       <header class="lobby-top">
         <div class="lobby-brand">
-          <span class="lobby-mark" data-ed="titolo.forte">Tennis</span><span class="lobby-word" data-ed="titolo.leggero">Simulator</span>
+          <span class="lobby-mark" data-ed="titolo.forte">Super</span><span class="lobby-word" data-ed="titolo.leggero">Shot</span>
         </div>
         <ol class="lobby-progress" id="lobby-progress" aria-label="Avanzamento"></ol>
         <!-- in alto a destra: schermo intero (natpf_screen.js, tasto F) e «Come si gioca» (tasto H) -->
@@ -416,7 +417,7 @@
         <section class="lobby-page" data-page="menu" aria-labelledby="lobby-t-menu">
           <div class="menu-layout">
             <div class="menu-hero">
-              <h1 class="menu-brand"><b data-ed="titolo.forte">Tennis</b><i data-ed="titolo.leggero">Simulator</i></h1>
+              <h1 class="menu-brand"><b data-ed="titolo.forte">Super</b><i data-ed="titolo.leggero">Shot</i></h1>
               <p class="menu-kicker">Tennis 3D · il telefono è la racchetta</p>
               <h2 class="menu-hero-title" id="lobby-t-menu" aria-live="polite">Gioca</h2>
               <p class="menu-desc" id="menu-desc" aria-live="polite">Una partita contro l’avversario, o contro un amico.</p>

@@ -16,10 +16,15 @@ import { getMascotMode, setMascotMode, loadMascotModel, mascotModelStatus, masco
 import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard, RIG_PROFILES } from './natpf_mascot_rig.js';
 import { getPersonaggi3d, personaggio3dPer, listaPersonaggi3d } from './natpf_personaggi3d.js';
 import { updateAuraCampo } from './natpf_aura_campo.js';
+import { auraShot } from './natpf_edition.js';
 import { ensureSadFace } from './natpf_mascot_face.js';
 // B83: personaggi inventati di Tennis Simulator (dati in natpf_personaggi_generici.js, pezzi in natpf_personaggi_modello.js)
 import { personaggioNoto } from './natpf_personaggi_generici.js';
 import { lookGenerico, applicaPersonaggio, togliPersonaggio } from './natpf_personaggi_modello.js';
+import { scalaVisiva, applicaScala, passiPiantati } from './natpf_proporzioni.js';   // B86
+import { daRifare as cosmeticiDaRifare, applicaCosmetici } from './natpf_cosmetici_modello.js';
+import { movenzeAttive, aggiornaMovenze, scalaGamba } from './natpf_movenze.js';   // B86 movenze (solo generico)
+import { applicaMovenzeToy, TOY as MOVENZE_TOY } from './natpf_movenze_toy.js';
 
 // Varianti: P1 come l'immagine di riferimento, CPU con la polo blu NATPF, P2 con dettagli rosa.
 export const CHARACTER_LOOKS = Object.freeze({
@@ -436,22 +441,33 @@ const ACTOR_KEYS = ['player', 'playerPartner', 'opponent', 'opponentPartner'];
 const PARTNER_KEY = { playerPartner: 'playerPartner', opponentPartner: 'opponentPartner' };
 export function updateNatpfCharacters(engine){
   const looks = castLooks(getCast(), !!engine?.isMultiplayer, engine?.playerRole === 'p2'), cast = getCast(), p3d = getPersonaggi3d() || (cast === 'persone3d' ? listaPersonaggi3d() : null);
+  const scala = scalaVisiva(), passi = passiPiantati();
   // per le prove nel browser: cambiare a gioco aperto tra modelli 3D e mascotte costruite nel codice (come ?mascotte=)
   if (engine && engine.natpfMascotMode !== setMascotMode) engine.natpfMascotMode = setMascotMode;
   // tempo di gioco dall'ultimo disegno (per lo scostamento morbido della racchetta: natpf_racket_clear.js)
   const now = engine?.elapsedTime, dt = now - engine?.natpfDrawnAt;
   if (engine && typeof now === 'number') engine.natpfDrawnAt = now;
+  const mio = engine?.playerRole === 'p2' ? 'opponent' : 'player';
   for (const k of ACTOR_KEYS){
     const actor = engine?.[k];
     if (!actor?.natpfLimbs) continue;
     const want = (PARTNER_KEY[k] && looks[PARTNER_KEY[k]]) || (actor.sideSign > 0 ? looks.player : looks.opponent);
     if (actor.natpfLook !== want) applyNatpfLook(actor, want);
+    // B86: scala dei personaggi (natpf_proporzioni.js: 1 nella fiera); in prima persona chi gioca resta a scala 1
+    applicaScala(actor, engine.fpBodyActor === actor ? 1 : scala);
+    actor.natpfPassi = passi;
+    // B86: salto del servizio (natpf_contatto_visivo.saltoServizio, solo nel generico): la radice sale sopra la posizione
+    // del motore (valore assoluto: chiamare due volte nello stesso fotogramma non lo somma)
+    if (actor.natpfSalto > 0 && actor.pos && engine.fpBodyActor !== actor) actor.root.position.y = actor.pos.y + (actor.rig?.verticalHopOffset || 0) + actor.natpfSalto;
     // testa grande (mascotte): la racchetta si scosta dalla testa quanto serve, la mano la segue; con il tennista
     // (natpfHeadShape assente) non si tocca niente. Unico punto in cui si chiama: vedi natpf_racket_clear.js
     // B29: se la mascotte ha il suo modello 3D pronto, le parti animate si riportano sulle sue ossa (natpf_mascot_rig.js)
     // e i pezzi costruiti nel codice si nascondono; altrimenti tutto come prima
     // B85: personaggio 3D dell'attore (solo con ?personaggi3d=; le mascotte vincono)
     actor.natpfPersona3d = p3d && !actor.natpfMascot ? personaggio3dPer(k, p3d) : null;
+    // B86: cosmetici di Super Shot (racchetta, scarpe, abbigliamento) sul giocatore di questo computer, solo nel generico
+    // e solo quando cambiano (natpf_cosmetici_modello.js); nella fiera non cambia niente
+    if (k === mio && cosmeticiDaRifare(actor)) applicaCosmetici(actor, { toyMaterial, rifaiLook: applyNatpfLook });
     const rig3d = actor.natpfMascot || actor.natpfPersona3d || actor.natpfMascot3d ? mascotModelFor(actor, engine) : null;
     if (rig3d){
       // B67: nella fotografia della card la posa del movimento scelto (natpf_card_moves.js), con la racchetta nel pugno
@@ -462,17 +478,24 @@ export function updateNatpfCharacters(engine){
         poseMascotCard(rig3d, actor, pose);
         continue;
       }
+      // B86 movenze (solo generico, persone): posa del corpo intero dalle clip di un giocatore vero (solo il disegno)
+      if (movenzeAttive() && rig3d.profile.knees) aggiornaMovenze(engine, actor, dt, scalaGamba((rig3d.right.thighLen + rig3d.right.shinLen)*rig3d.scale));
+      else if (actor.natpfMov) actor.natpfMov.attivo = false;
       poseMascotBody(rig3d, actor, dt);
       actor.natpfRacketPush = keepRacketClear(actor, mascotModelHeadShape(rig3d.key), dt, engine.ball, rig3d.head.bone);
       poseMascotArms(rig3d, actor, dt);
       continue;
     }
+    // B86 movenze (solo generico): la stessa posa sui personaggi costruiti nel codice, per quanto le loro parti permettono
+    if (movenzeAttive()){ aggiornaMovenze(engine, actor, dt, scalaGamba(MOVENZE_TOY.gamba)); applicaMovenzeToy(actor); }
+    else if (actor.natpfMov) actor.natpfMov.attivo = false;
     actor.natpfRacketPush = keepRacketClear(actor, actor.natpfHeadShape || null, dt, engine.ball);
     updateNatpfActorLimbs(actor);
     if (actor.natpfMascot) updateMascotLabels(actor);
   }
   setPortraitLooks(looks.player, looks.opponent, looks.playerPartner, looks.opponentPartner);
-  if (p3d) updateAuraCampo(engine, dt);   // B85.9: aura dei personaggi 3D nei colpi forti
+  // B85.9: aura dei personaggi 3D nei colpi forti (fiera); B86: «Aura shot» del generico, con ogni personaggio, solo sul colpo super
+  if (p3d || auraShot()) updateAuraCampo(engine, dt);
 }
 
 // ---------------------------------------------------------------------------------------------------------------

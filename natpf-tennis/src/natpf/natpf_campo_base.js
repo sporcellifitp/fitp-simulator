@@ -15,14 +15,13 @@ import { OPPONENT_NAME } from './natpf_who.js';
 
 export const CAMPO_BASE_PARAM = 'menu';
 // stile chiesto dall'indirizzo: 'a' | 'b' | null (spento)
-// B85.13: acceso di base (stile B, scelto dall'utente); ?menu=vecchio rimette il menu di prima; nuovo-a lo stile A.
-// Nel browser comandato dalle prove automatiche (auto: navigator.webdriver) senza parametro resta il menu di prima: le
-// prove di oggi passano dal menu vecchio (le pagine dietro sono le stesse); il Campo base si prova con ?menu=nuovo
-export function campoBaseDaIndirizzo(search = '', { auto = false } = {}){
+// B86 (26/11): spento di base. Nell'edizione generica il menu è Super Shot (natpf_super_shot.js), la fiera torna alla
+// pagina dello stand (scelta dell'utente: la nuova interfaccia «solo per tennis simulator»). Resta per confronto con
+// ?menu=campobase (stile B) o ?menu=campobase-a (stile A); valgono ancora nuovo-a e nuovo-b del B85
+export function campoBaseDaIndirizzo(search = ''){
   try {
     const v = String(new URLSearchParams(search || '').get(CAMPO_BASE_PARAM) || '').toLowerCase();
-    if (!v && auto) return null;
-    return v === 'vecchio' ? null : v === 'nuovo-a' ? 'a' : 'b';
+    return v === 'campobase-a' || v === 'nuovo-a' ? 'a' : v === 'campobase' || v === 'campobase-b' || v === 'nuovo-b' ? 'b' : null;
   } catch { return null; }
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));

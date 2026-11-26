@@ -2,6 +2,7 @@ import * as i from "three";
 // NATPF B23 (prova): pose del dritto dal trailer sopra l'animazione di sempre; spenta non scrive niente
 import { fvPre, fvPost } from "./natpf/natpf_forehand_video.js";
 import { svPre, svPost } from "./natpf/natpf_strokes_video.js";
+import { ripristinaToy } from "./natpf/natpf_movenze_toy.js"; // B86 movenze (solo generico)
 export const MII_RIG_PIVOTS = Object.freeze({
   HIP: new i.Vector3(0, 0.56, 0),
   NECK_WORLD: new i.Vector3(0, 1.18, 0),
@@ -270,8 +271,51 @@ function de(t, o, s) {
     _ = h < 2.8 ? 1 : i.MathUtils.clamp(1 - (h - 2.8) / 1.8, 0.25, 1);
   return { charge: g * _, side: R };
 }
+// B86 · Passi piantati (solo il disegno, solo con actor.natpfPassi: nel generico, natpf_proporzioni.passiPiantati).
+// Misura in scambi veri (docs/b86/personaggi.md): nella corsa i piedi andavano avanti e indietro di 7–8 cm intorno al
+// corpo, che si spostava a 3–7 m/s: il piede «a terra» scivolava sul campo quasi alla velocità del corpo. Qui, nella
+// metà del passo in cui il piede è a terra, il piede va indietro (rispetto al corpo) esattamente alla velocità del corpo,
+// quindi resta fermo sul campo; nell'altra metà torna avanti alzandosi. Il passo non supera PASSO.avanti (corsa in
+// avanti o indietro) o PASSO.lato (di lato: i piedi non si incrociano) unità del modello: se servirebbe di più, i passi
+// si fanno più frequenti (fino a PASSO.cadenza rad/s).
+export const PASSO = Object.freeze({ avanti: 0.2, lato: 0.095, cadenza: 28, alza: 0.06, alzaCorsa: 0.04 });
+function cadenzaPiantata(t, r, laterale) {
+  // metri del campo per unità del modello (scala del modello per la scala della radice)
+  const s = Math.abs(t.model?.scale?.z || 1.16) * Math.abs(t.root?.scale?.z || 1),
+    A = laterale ? PASSO.lato : PASSO.avanti;
+  // piede a terra che va indietro alla velocità del corpo: 2·A·a·s/π = r
+  return { s, cadenza: Math.min(PASSO.cadenza, (r * Math.PI) / (2 * A * s)) };
+}
+// posizione del piede lungo il passo (fase in [0, 2π)): a terra da +A a -A in linea retta, poi in aria di nuovo avanti
+function piedeNelPasso(phi, A) {
+  const p = ((phi % (2 * Math.PI)) + 2 * Math.PI) % (2 * Math.PI);
+  if (p < Math.PI) return { off: A * (1 - (2 * p) / Math.PI), su: 0 };
+  const u = (p - Math.PI) / Math.PI;
+  return { off: -A + A * (1 - Math.cos(Math.PI * u)), su: Math.sin(Math.PI * u) };
+}
+function passoPiantato(t, e, ps, r, a, laterale, g, _, b) {
+  const A = Math.min(laterale ? PASSO.lato : PASSO.avanti, (r * Math.PI) / (2 * Math.max(1e-3, a) * ps.s)),
+    ax = laterale ? "x" : "z",
+    dir = laterale ? Math.sign(g) || 1 : Math.sign(_) || 1,
+    h = PASSO.alza + PASSO.alzaCorsa * b;
+  for (const [piv, base, ph] of [[e.footLPivot, e.basePivots.footL, e.hopPhase], [e.footRPivot, e.basePivots.footR, e.hopPhase + Math.PI]]) {
+    const f = piedeNelPasso(ph, A);
+    piv.position[ax] = base[ax] + f.off * dir;
+    piv.position.y = base.y + f.su * h;
+  }
+}
+// quanto scende il bacino (unità del modello) nella posizione d'attesa: nello scambio e per chi risponde al servizio; chi
+// batte e le pause restano dritti. Il peso va e viene in un quarto di secondo.
+export const PRONTO = Object.freeze({ giu: 0.05, rate: 6 });
+function posizionePronta(t, e, S, server, n) {
+  const want = S === "RALLY" || ((S === "SERVE_STANCE" || S === "SERVE_TOSS") && !server) ? 1 : 0;
+  e.natpfPronto = (e.natpfPronto || 0) + (want - (e.natpfPronto || 0)) * (1 - Math.exp(-n * PRONTO.rate));
+  return PRONTO.giu * e.natpfPronto;
+}
 export function updatePlayerBodyAnimation(t, o, s = {}) {
   if (!t || !t.model) return;
+  // B86 movenze (solo generico, solo disegno): i perni tornano come li aveva lasciati il motore prima che il disegno li spostasse
+  t.natpfMovToy?.on && ripristinaToy(t);
   s && s.ball && typeof s.phase == "string" && (t._engineRef = s);
   const e = t.rig && t.rig.initialized ? t.rig : setupArticulatedPlayerRig(t);
   if (!e) return;
@@ -338,7 +382,9 @@ export function updatePlayerBodyAnimation(t, o, s = {}) {
     e.footRPivot.rotation.set(0, 0, 0),
     R)
   ) {
-    const a = i.MathUtils.clamp(14.2 + r * 0.42, 14, 18.2);
+    // B86 (generico, actor.natpfPassi): passo più frequente quando serve perché il piede a terra resti fermo sul campo
+    const ps = t.natpfPassi === true ? cadenzaPiantata(t, r, Math.abs(g) > Math.abs(_) * 1.05) : null,
+      a = Math.max(i.MathUtils.clamp(14.2 + r * 0.42, 14, 18.2), ps ? ps.cadenza : 0);
     (e.hopPhase += n * a), (t.stridePhase = e.hopPhase);
     const f = Math.sin(e.hopPhase),
       v = Math.cos(e.hopPhase),
@@ -389,6 +435,8 @@ export function updatePlayerBodyAnimation(t, o, s = {}) {
         (e.footRPivot.rotation.z = L * 0.08 * b),
         (E = 0.02 * H * b);
     }
+    // B86 (generico): passi piantati, il piede a terra non scivola (natpf_proporzioni.passiPiantati)
+    ps && passoPiantato(t, e, ps, r, a, Math.abs(g) > Math.abs(_) * 1.05, g, _, b);
   } else {
     const a = Math.sin(M * 5.2 + e.phaseSeed),
       f = Math.sin(M * 2.6 + e.phaseSeed * 0.7),
@@ -557,6 +605,8 @@ export function updatePlayerBodyAnimation(t, o, s = {}) {
     const a = i.MathUtils.clamp(1 - e.verticalHopOffset * 0.85, 0.72, 1.06);
     t.shadowBlob.scale.setScalar(a);
   }
+  // B86 (generico, actor.natpfPassi): posizione d'attesa da tennista, ginocchia piegate nello scambio (e chi risponde al servizio)
+  t.natpfPassi === true && (y -= posizionePronta(t, e, S, l, n));
   e.hipPivot.position.set(e.basePivots.hip.x + I, e.basePivots.hip.y + y, e.basePivots.hip.z + E),
     e.hipPivot.rotation.set(e.leanPitch, e.spineTwistY, e.leanRoll);
   let j = 0,

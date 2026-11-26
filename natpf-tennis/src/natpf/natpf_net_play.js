@@ -11,7 +11,7 @@
 //     e schiaccia le palle alte (anche il pallonetto corto quando è in fondo); fa qualche rara palla corta, con un tetto
 //     per game, e la scritta la dichiara.
 //   • Il tagliato basso mette in difficoltà chi lo riceve da lontano (CPU in fondo); la palla rimbalza più bassa.
-import { skillLevel, COURT } from './natpf_skill.js';
+import { skillLevel, COURT, cpuLettura } from './natpf_skill.js';
 import { predictBall } from './natpf_impact.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -144,9 +144,11 @@ export const cpuReachY = (e, base) => (!netOff() && e?.natpfCpuOver?.kind === 's
 // CPU restano: rete, largo, lungo). Restituisce null (risposta normale) o { kind, x, z, shot, flight, fromY }
 export function cpuNetShot(e, cpu, plan, rng = netRng(e)){
   if (netOff() || !cpuActive(e) || cpu !== e.opponent || !plan || ['net', 'wide', 'long'].includes(plan.kind)) return null;
-  const b = e.ball, K = NET_PLAY.cpu, cz = Math.abs(cpu.pos.z), high = finite(b.pos.y) > K.volleyY;
+  // (B86: altezza e rimbalzi della lettura della palla, dove la CPU la colpiva nella fiera, natpf_skill.cpuLettura; nella
+  // fiera quelli dell'impatto)
+  const b = e.ball, K = NET_PLAY.cpu, cz = Math.abs(cpu.pos.z), lett = cpuLettura(e, cpu), high = finite(lett ? lett.y : b.pos.y) > K.volleyY;
   if (skillLevel(e.matchConfig?.difficulty).cpuLegend && !high) return null;   // Leggenda: solo la schiacciata (il resto lo sceglie natpf_legend)
-  const air = finite(b.bounceCountOnCurrentSide) === 0 && (cz < NET_PLAY.netMove.zone + .5 || high);
+  const air = finite(lett ? lett.rimbalzi : b.bounceCountOnCurrentSide) === 0 && (cz < NET_PLAY.netMove.zone + .5 || high);
   if (!air && !high) return null;
   const lk = levelKey(e.matchConfig?.difficulty), open = finite(e.player?.pos?.x) >= 0 ? -1 : 1;
   const side = v => Math.max(-COURT.SINGLES_X + .5, Math.min(COURT.SINGLES_X - .5, v)), R = (a, z) => a + rng()*(z - a);

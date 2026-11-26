@@ -15,7 +15,16 @@
 // formato («1 GAME», «AL MEGLIO DI 3»), che al punto decisivo del formato in fiera dice «PUNTO DECISIVO» e (B50-3, dalla
 // 2026-11-14.7) «PARITÀ» e «VANTAGGIO» nel formato classico. Formato intero e
 // «Parità»/«Vantaggio …» restano nel testo per lo screen reader ([data-sb-format], [data-sb-label]), non si vedono.
-//   cd tools/e2e && CHROMIUM_PATH=/percorso/chrome GAME_PORT=3851 node natpf-tabellone.mjs
+// B86 (26/11, il gioco generico diventa «Super Shot»): nel generico il tabellone è una STRISCIA orizzontale in alto al
+// centro (natpf-round.css, blocco B86; pacchetto dell'edizione tabellone: 'striscia'); la fiera tiene il riquadro in alto a
+// sinistra, identico. La prima parte (fiera, con il pacchetto torino-2026 come tutte le prove: th.mjs) è quella di sempre;
+// la seconda avvia un altro vite SENZA NATPF_EDIZIONE e misura la striscia: centrata, 3 cqh sotto il bordo alto (in
+// verticale sotto la pausa), alta 6,6 unità con le cifre a 4,6 (unità 1 cqh, più piccola solo se la striscia più larga non
+// sta tra la pausa e il suo specchio), pezzi nell'ordine giusto, etichetta nel mezzo, lontana dalla pausa, sopra il
+// giocatore lontano e la linea di fondo lontana, a 16:9, 16:10, 4:3, 21:9, in verticale e nel ledwall; stati (chi serve,
+// parità, vantaggio con «AD» giallo, punto decisivo rosa); stesso schermo con UNA striscia a cavallo delle due metà; le
+// scritte che stavano sotto il riquadro ora sotto la striscia. PARTE=fiera | generico per una parte sola.
+//   cd tools/e2e && CHROMIUM_PATH=/percorso/chrome GAME_PORT=3851 node natpf-tabellone.mjs   (il generico su GAME_PORT + 1)
 // B28: questa prova è scritta per la calibrazione con i gesti (opzione dello stand «Con i gesti», th.mjs: CAL)
 process.env.CAL ||= 'gesti';
 import { spawn } from 'node:child_process';
@@ -26,11 +35,13 @@ import { launch, page, check, summary, SP } from './th.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(here, '../../natpf-tennis');
 const GAME_PORT = +(process.env.GAME_PORT || 3161), ONLY_SHOTS = !!process.env.ONLY_SHOTS;
-const vite = spawn(process.execPath, [path.join(GAME, 'node_modules/vite/bin/vite.js'), '--port', String(GAME_PORT), '--strictPort', '--host', '127.0.0.1'], { cwd: GAME, env: { ...process.env, DISABLE_HMR: 'true' }, stdio: 'pipe' });
-const stop = () => { try { vite.kill(); } catch {} };
+const PARTE = process.env.PARTE || 'tutte', FIERA = PARTE !== 'generico', GENERICO = PARTE !== 'fiera';   // B86
+const startVite = (port, env) => spawn(process.execPath, [path.join(GAME, 'node_modules/vite/bin/vite.js'), '--port', String(port), '--strictPort', '--host', '127.0.0.1'], { cwd: GAME, env: { ...env, DISABLE_HMR: 'true' }, stdio: 'pipe' });
+const vite = FIERA ? startVite(GAME_PORT, process.env) : null;
+const stop = () => { try { vite?.kill(); } catch {} };
 process.on('exit', stop);
 const up = async url => { for (let i = 0; i < 120; i++){ const ok = await new Promise(r => http.get(url, res => { res.resume(); r(res.statusCode === 200); }).on('error', () => r(false))); if (ok) return true; await new Promise(r => setTimeout(r, 500)); } return false; };
-check('gioco avviato con vite', await up(`http://127.0.0.1:${GAME_PORT}/`));
+if (FIERA) check('gioco avviato con vite', await up(`http://127.0.0.1:${GAME_PORT}/`));
 
 // righe del tabellone come le legge chi guarda: nome, game, punti, servizio; più il formato e la casella del motore
 const read = p => p.evaluate(() => {
@@ -91,6 +102,196 @@ const p2Clear = v => !!v.p2 && !!v.pause && v.p2.x + v.p2.w + 40 <= v.pause.x;
 const splitFs = (w, h) => fsAt(h);        // stesso carattere anche nello stesso schermo (il riquadro con le sigle è stretto)
 const fmt = v => JSON.stringify(v);
 
+// ======================= generico («Super Shot», B86): la striscia in alto al centro =======================
+// misure attese dell'area w × h (le regole del blocco B86 di natpf-round.css): unità u, bordo alto della striscia
+const atteso = (w, h) => {
+  const pausa = clamp(0.07 * h, 52, 96), vert = w / h <= 0.9;
+  return vert ? { vert, u: Math.min(h / 100, (w - 32) / 64), top: 18 + pausa + 0.012 * h } : { vert, u: Math.min(h / 100, (w - 2 * (18 + pausa + 0.012 * h)) / 84), top: 0.03 * h };
+};
+// striscia come la vede chi guarda: riquadri dei pezzi di ogni riga, etichetta, pausa, copia del P2; giocatore lontano
+// (testa a 2 m) e linea di fondo lontana proiettati sullo schermo
+const leggiStriscia = p => p.evaluate(() => {
+  const E = __natpfTennis, sb = document.getElementById('natpf-scoreboard'), cs = el => getComputedStyle(el);
+  const rc = el => { if (!el || cs(el).display === 'none') return null; const r = el.getBoundingClientRect(); return r.width && r.height ? { x: +r.left.toFixed(1), y: +r.top.toFixed(1), w: +r.width.toFixed(1), h: +r.height.toFixed(1), r: +r.right.toFixed(1), b: +r.bottom.toFixed(1) } : null; };
+  const riga = side => {
+    const r = sb.querySelector(`[data-sb-row="${side}"]`); if (!r) return null; const q = s => r.querySelector(s);
+    return { row: rc(r), tab: rc(q('.sb-tab')), serve: rc(q('.sb-serve')), name: rc(q('.sb-name')), games: rc(q('.sb-games')), points: rc(q('.sb-points')),
+      serving: cs(q('.sb-serve')).visibility === 'visible', short: q('[data-sb-name]').textContent, full: r.title, g: q('[data-sb-games]').textContent, pt: q('[data-sb-points]').textContent,
+      ptBg: cs(q('.sb-points')).backgroundColor, ptFs: parseFloat(cs(q('.sb-points')).fontSize), cut: q('.sb-name').scrollWidth > q('.sb-name').clientWidth + 1 };
+  };
+  const tagEl = sb.querySelector('.sb-tag'), area = document.body.getBoundingClientRect();
+  const V = E.camera.position.constructor, far = E.camera.position.z > 0 ? -11.89 : 11.89, opp = E.opponent.pos, proj = (x, y, z) => E._projectToScreen(new V(x, y, z)).y;
+  const p2 = document.getElementById('natpf-scoreboard-p2');
+  return { area: { w: Math.round(area.width), h: Math.round(area.height) }, box: rc(sb.querySelector('.sb-box')), me: riga('me'), them: riga('them'),
+    tag: tagEl ? { ...rc(tagEl), text: tagEl.textContent, kind: tagEl.dataset.sbTag, bg: cs(tagEl).backgroundColor, fs: parseFloat(cs(tagEl).fontSize) } : null,
+    pause: rc(document.getElementById('natpf-pause-btn')), p2: rc(p2), p2Html: p2?.innerHTML || '', split: document.body.classList.contains('natpf-split'),
+    farLine: Math.round(Math.min(proj(-5.485, 0, far), proj(5.485, 0, far))), farHead: Math.round(proj(opp.x, 2, opp.z)),
+    root: { ed: document.documentElement.dataset.edizione, striscia: document.documentElement.hasAttribute('data-ed-striscia') },
+    font: cs(sb).fontFamily, style: cs(sb).fontStyle, weight: cs(sb).fontWeight, filter: cs(sb.querySelector('.sb-box')).filter, rowBg: cs(sb.querySelector('.sb-row')).backgroundColor };
+});
+const GIALLO = 'rgb(255, 210, 63)', CREMA = 'rgb(255, 246, 224)', ROSA = 'rgb(255, 93, 162)', NERO = 'rgb(18, 18, 18)';
+// la striscia è giusta per l'area w × h: centrata, al suo posto, alta 6,6 u con le cifre a 4,6 u, pezzi in ordine da
+// sinistra (linguetta, pallina, sigla, game, punti | etichetta | punti, game, sigla, pallina, linguetta), etichetta nel
+// mezzo (in verticale pende sotto), di almeno 12 px, sigle intere
+const strisciaOk = (v, w, h) => {
+  const { u, top, vert } = atteso(w, h), mid = w / 2, c = r => r.x + r.w / 2, me = v.me, th = v.them;
+  if (!v.box || !me || !th || !v.tag) return false;
+  const ordine = me.tab.x < me.serve.x && me.serve.x < me.name.x && me.name.r <= me.games.x + 1 && me.games.r <= me.points.x + 1
+    && th.points.r <= th.games.x + 1 && th.games.r <= th.name.x + 1 && th.name.r < th.serve.x && th.serve.r < th.tab.x + 1 && me.points.r <= th.points.x + 1;
+  const etichetta = Math.abs(c(v.tag) - mid) <= 1.5 && v.tag.fs >= 12 && (vert ? v.tag.y >= me.row.b - 1 : v.tag.x >= me.points.r - 1 && v.tag.r <= th.points.x + 1);
+  return ordine && etichetta && Math.abs(c(v.box) - mid) <= 1.5 && Math.abs(v.box.y - top) <= 1.5 && Math.abs(me.row.h - 6.6 * u) <= 1.5
+    && Math.abs(th.row.w - me.row.w) <= 1 && Math.abs(me.ptFs - 4.6 * u) <= 0.5 && !me.cut && !th.cut;
+};
+// lontana dalla pausa (a sinistra, o tutta sotto in verticale) e sopra il campo lontano (ombra compresa: 0,6 u)
+const lontanaPausa = v => !!v.pause && (v.box.r + 6 <= v.pause.x || v.box.y >= v.pause.b + 4);
+const sopraCampo = (v, w, h) => v.box.b + 0.6 * atteso(w, h).u + 4 <= Math.min(v.farLine, v.farHead);
+async function generico(){
+  const GEN_PORT = +(process.env.GEN_PORT || GAME_PORT + 1);
+  const env = { ...process.env }; delete env.NATPF_EDIZIONE;
+  const vg = startVite(GEN_PORT, env), stopG = () => { try { vg.kill(); } catch {} };
+  process.on('exit', stopG);
+  check('generico: gioco avviato con vite senza NATPF_EDIZIONE', await up(`http://127.0.0.1:${GEN_PORT}/`));
+  const B = await launch();
+  try {
+    const { p, errs } = await page(B, `http://127.0.0.1:${GEN_PORT}/?intro=0&menu=vecchio`, { w: 1440, h: 900 });
+    await p.waitForFunction(() => window.__natpfTennis?.natpfUi?.lobby && window.__natpfTennis.player?.model, null, { timeout: 120000 });
+    await p.evaluate(() => __natpfTennis.natpfUi.intro?.skip?.());
+    await p.evaluate(() => { const ui = __natpfTennis.natpfUi; if (!ui.testInput) ui.toggleTestInput(); ui.selectController('mouse', { open: false }); ui.lobby.setMode('cpu'); ui.lobby.setFormat('singles'); ui.lobby.go('match'); });
+    await p.waitForTimeout(300);
+    await p.evaluate(() => document.getElementById('btn-start-match').click());
+    await p.waitForFunction(() => !__natpfTennis.autoPlayMode, null, { timeout: 20000 });
+    await p.waitForTimeout(600);
+    await p.evaluate(() => { const E = __natpfTennis; E.__render = E.render.bind(E); E.render = () => {}; E.__update = E.update; E.update = () => {}; E.hud.hideCenterBanner(); document.getElementById('natpf-serve-coach')?.classList.add('hidden'); });
+    const size = async (w, h) => { await p.setViewportSize({ width: w, height: h }); await p.waitForTimeout(300); await p.evaluate(() => __natpfTennis._snapCameraImmediate?.()); };
+    const foto = async name => { await p.evaluate(() => { try { __natpfTennis._updateProjectedHUD?.(); __natpfTennis.__render?.(); } catch {} }); await p.screenshot({ path: `${SP}/tabellone-generico-${name}.png` }); };
+    const fmtS = v => JSON.stringify({ box: v.box, tag: v.tag, me: v.me && { row: v.me.row, pt: v.me.pt, ptFs: v.me.ptFs, short: v.me.short, serving: v.me.serving, ptBg: v.me.ptBg }, them: v.them && { row: v.them.row, pt: v.them.pt, short: v.them.short, serving: v.them.serving, ptBg: v.them.ptBg }, pause: v.pause, far: [v.farLine, v.farHead], p2: v.p2 });
+
+    await setScore(p, { playerPoints: 1, opponentPoints: 0, playerGames: 1, opponentGames: 0, server: 'player' }, 2);
+    let v = await leggiStriscia(p);
+    check('generico: radice data-edizione="generico" con data-ed-striscia; striscia in Barlow Condensed 800 corsivo, fascia nera, ombra piena senza sfocatura', v.root.ed === 'generico' && v.root.striscia && /Barlow Condensed/.test(v.font) && v.style === 'italic' && v.weight === '800' && v.rowBg === NERO && /drop-shadow\(rgba\(18, 18, 18, 0\.9\) [\d.]+px [\d.]+px 0px\)/.test(v.filter), JSON.stringify({ root: v.root, font: v.font, style: v.style, weight: v.weight, rowBg: v.rowBg, filter: v.filter }));
+    check('generico 1440×900: sigle «TU» a sinistra e «AVV» a destra (nomi interi nel title), game 1-0, punti 15-0, serve chi gioca (pallina solo a sinistra), etichetta «Al meglio di 3» gialla nel mezzo', v.me.short === 'TU' && v.me.full === 'Tu' && v.them.short === 'AVV' && v.them.full === 'Avversario' && v.me.g === '1' && v.them.g === '0' && v.me.pt === '15' && v.them.pt === '0' && v.me.serving && !v.them.serving && v.tag.text === 'Al meglio di 3' && v.tag.kind === 'format' && v.tag.bg === GIALLO && v.me.ptBg === CREMA, fmtS(v));
+    await foto('1440-servo-io');
+    await setScore(p, { playerPoints: 2, opponentPoints: 3, playerGames: 0, opponentGames: 1, server: 'opponent' }, 2);
+    v = await leggiStriscia(p);
+    check('generico: serve l\'avversario (pallina solo a destra, accanto alla sua sigla), 30-40, e la striscia non si sposta', !v.me.serving && v.them.serving && v.me.pt === '30' && v.them.pt === '40' && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-serve-avv');
+    await setScore(p, { playerPoints: 3, opponentPoints: 3, playerGames: 1, opponentGames: 1, server: 'player' }, 2);
+    v = await leggiStriscia(p);
+    check('generico: parità, 40 e 40 su crema, etichetta «Parità» nel mezzo', v.me.pt === '40' && v.them.pt === '40' && v.tag.text === 'Parità' && v.tag.kind === 'deuce' && v.tag.bg === GIALLO && v.me.ptBg === CREMA && v.them.ptBg === CREMA && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-parita');
+    await setScore(p, { playerPoints: 4, opponentPoints: 3, playerGames: 1, opponentGames: 1, server: 'player' }, 2);
+    v = await leggiStriscia(p);
+    check('generico: vantaggio di chi gioca, «AD» nella sua casella gialla, 40 su crema all\'altro, etichetta «Vantaggio»', v.me.pt === 'AD' && v.me.ptBg === GIALLO && v.them.pt === '40' && v.them.ptBg === CREMA && v.tag.text === 'Vantaggio' && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-vantaggio-io');
+    await setScore(p, { playerPoints: 3, opponentPoints: 4, playerGames: 0, opponentGames: 0, server: 'opponent' }, 1);
+    v = await leggiStriscia(p);
+    check('generico: vantaggio dell\'avversario, «AD» giallo a destra', v.them.pt === 'AD' && v.them.ptBg === GIALLO && v.me.ptBg === CREMA && strisciaOk(v, 1440, 900), fmtS(v));
+    await setScore(p, { playerPoints: 3, opponentPoints: 3, playerGames: 0, opponentGames: 0, server: 'player', fair: true }, 1);
+    v = await leggiStriscia(p);
+    check('generico: formato a punto decisivo sul 40-40, etichetta «Punto decisivo» rosa nel mezzo', v.tag.text === 'Punto decisivo' && v.tag.kind === 'decisive' && v.tag.bg === ROSA && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-punto-decisivo');
+    await setScore(p, { fair: false }, 1);
+
+    // aree: 16:10, 16:9, 4:3, 21:9, 16:9 piccolo, verticali
+    for (const [w, h] of [[1440, 900], [1920, 1080], [1024, 768], [2560, 1080], [1280, 720], [768, 1024], [375, 812], [320, 568]]){
+      await size(w, h);
+      await setScore(p, { playerPoints: 2, opponentPoints: 1, playerGames: 1, opponentGames: 0, server: 'opponent' }, 2);
+      v = await leggiStriscia(p);
+      const { u, vert } = atteso(w, h);
+      check(`generico ${w}×${h}: striscia centrata ${vert ? 'sotto la pausa' : 'a 3 cqh'}, unità ${u.toFixed(2)} px (cifre ${(4.6 * u).toFixed(1)} px), pezzi in ordine, etichetta nel mezzo, lontana dalla pausa, sopra il giocatore e la linea di fondo lontani`, strisciaOk(v, w, h) && lontanaPausa(v) && sopraCampo(v, w, h) && (w / h < 16 / 9 - 0.01 || v.me.ptFs >= 0.046 * h - 0.3), fmtS(v));
+      await foto(`${w}x${h}`);
+    }
+    // scritte sotto la striscia: «Scambio caldo», richiamo per nome del servizio, istruzioni nella metà, «In attesa di Player 2», segnale del momento giusto
+    for (const [w, h] of [[1440, 900], [1024, 768], [375, 812]]){
+      await size(w, h);
+      v = await leggiStriscia(p);
+      const fine = v.box.b + 0.6 * atteso(w, h).u;
+      const sotto = await p.evaluate(() => {
+        const rc = el => { const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), b: Math.round(r.bottom) }; };
+        const hot = document.getElementById('natpf-hot-rally'), coach = document.getElementById('natpf-serve-coach'), pres = document.getElementById('opponent-presence-pill');
+        let cue = document.getElementById('natpf-cue-hint'), made = false;
+        if (!cue){ cue = document.createElement('div'); cue.id = 'natpf-cue-hint'; cue.className = 'natpf-cue-hint'; cue.innerHTML = '<span>Colpisci quando il cerchio diventa <b>verde</b></span>'; document.body.appendChild(cue); made = true; }
+        const out = {};
+        hot.classList.remove('hidden'); out.hot = rc(hot); hot.classList.add('hidden');
+        coach.classList.remove('hidden'); coach.querySelector('[data-c="big"]').textContent = 'Lancia la palla';
+        coach.dataset.side = 'center'; out.coach = rc(coach);
+        coach.dataset.side = 'left'; out.coachLeft = rc(coach);
+        coach.dataset.side = 'center'; coach.dataset.call = '1'; coach.querySelector('[data-c="big"]').textContent = 'Marco, batti tu'; out.call = rc(coach);
+        delete coach.dataset.call; coach.classList.add('hidden');
+        pres.classList.remove('hidden'); out.pres = rc(pres); pres.classList.add('hidden');
+        cue.classList.remove('hidden'); out.cue = rc(cue); cue.classList.add('hidden'); if (made) cue.remove();
+        return out;
+      });
+      const mid = w / 2, centro = r => Math.abs(r.x + r.w / 2 - mid) <= 2;
+      check(`generico ${w}×${h}: «Scambio caldo», istruzioni del servizio (al centro, nella metà, richiamo per nome), «In attesa di Player 2» e il segnale del momento giusto cominciano sotto la striscia; «In attesa» centrato`, ['hot', 'coach', 'coachLeft', 'call', 'pres', 'cue'].every(k => sotto[k].y >= fine) && centro(sotto.pres) && centro(sotto.hot), JSON.stringify({ fine, ...sotto }));
+    }
+
+    // sfida tra due computer: a sinistra sempre la riga di chi guarda (host: «TU» e «P2»; Player 2: «TU» e «P1»)
+    await size(1440, 900);
+    await p.evaluate(() => { const E = __natpfTennis; E.isMultiplayer = true; });
+    await setScore(p, { playerPoints: 2, opponentPoints: 3, playerGames: 0, opponentGames: 0, server: 'player' }, 1);
+    v = await leggiStriscia(p);
+    check('generico, sfida tra due computer (host): «TU» a sinistra con la pallina e 30, «P2» a destra con 40', v.me.short === 'TU' && v.me.serving && v.me.pt === '30' && v.them.short === 'P2' && v.them.full === 'Player 2' && v.them.pt === '40' && v.me.row.x < v.them.row.x && strisciaOk(v, 1440, 900), fmtS(v));
+    await p.evaluate(() => { const E = __natpfTennis; E.__role = E.playerRole; E.playerRole = 'p2'; E._syncScoreboardHUD(); });
+    v = await leggiStriscia(p);
+    check('generico, sfida tra due computer (Player 2): la sua riga a sinistra («TU» 40), «P1» a destra (30) con la pallina', v.me.short === 'TU' && v.me.pt === '40' && !v.me.serving && v.them.short === 'P1' && v.them.full === 'Player 1' && v.them.pt === '30' && v.them.serving && v.me.row.x < v.them.row.x && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-amico-p2');
+    await p.evaluate(() => { const E = __natpfTennis; E.playerRole = E.__role; E.isMultiplayer = false; E._syncScoreboardHUD(); });
+
+    // doppio: «TU+COM» intero, metà uguali
+    await p.evaluate(() => __natpfTennis.setMatchFormat('doubles'));
+    await setScore(p, { playerPoints: 2, opponentPoints: 2, playerGames: 0, opponentGames: 1, server: 'player' }, 2);
+    v = await leggiStriscia(p);
+    check('generico 2v2: «TU+COM» e «AVV» (interi «Tu + compagno», «Avversari»), sigle intere, metà larghe uguali', v.me.short === 'TU+COM' && v.them.short === 'AVV' && v.me.full === 'Tu + compagno' && v.them.full === 'Avversari' && strisciaOk(v, 1440, 900), fmtS(v));
+    await foto('1440-doppio');
+    await p.evaluate(() => __natpfTennis.setMatchFormat('singles'));
+
+    // stesso schermo: UNA striscia a cavallo delle due metà (P1 a sinistra, P2 a destra), copia del P2 vuota e nascosta
+    await p.evaluate(() => { const E = __natpfTennis; E.natpfSplitNames = { p1: 'Marco', p2: 'Giulia' }; E.startSplit(); });
+    for (const [w, h] of [[1440, 900], [1280, 720], [1024, 768]]){
+      await size(w, h);
+      await p.evaluate(() => { __natpfTennis.natpfSplitNames = { p1: 'Marco', p2: 'Giulia' }; });
+      await setScore(p, { playerPoints: 1, opponentPoints: 0, playerGames: 1, opponentGames: 2, server: 'opponent' }, 3);
+      v = await leggiStriscia(p);
+      check(`generico, stesso schermo ${w}×${h}: una striscia sola, centrata sulla linea tra le due metà (MAR a sinistra, GIU a destra con la pallina), etichetta «Al meglio di 5» sulla linea, copia del P2 vuota, lontana dalla pausa`, v.split && !v.p2 && v.p2Html === '' && v.me.short === 'MAR' && v.them.short === 'GIU' && v.them.serving && v.tag.text === 'Al meglio di 5' && strisciaOk(v, w, h) && lontanaPausa(v), fmtS(v));
+      await foto(`stesso-schermo-${w}x${h}`);
+      await p.evaluate(() => { __natpfTennis.natpfSplitNames = { p1: 'Francesco', p2: 'Francesca' }; });
+      await setScore(p, { playerPoints: 5, opponentPoints: 4, playerGames: 2, opponentGames: 2, server: 'player' }, 3);
+      v = await leggiStriscia(p);
+      check(`generico, stesso schermo ${w}×${h}, Francesco/Francesca al vantaggio: «FRANCO» e «FRANCA» intere, «AD» giallo a Francesco`, v.me.short === 'FRANCO' && v.them.short === 'FRANCA' && v.me.pt === 'AD' && v.me.ptBg === GIALLO && strisciaOk(v, w, h) && lontanaPausa(v), fmtS(v));
+      await foto(`stesso-schermo-${w}x${h}-francesco`);
+    }
+    await p.evaluate(() => { __natpfTennis.natpfSplitNames = { p1: 'Marco', p2: 'Giulia' }; __natpfTennis.endSplit(); });
+
+    // ledwall 720×720 in una finestra 1920×1080 (anche lo stesso schermo)
+    await size(1920, 1080);
+    await p.evaluate(() => __natpfTennis.natpfUi.screen.restore({ preset: 'full', area: { x: 0, y: 0, w: 720, h: 720 }, margins: {} }));
+    await p.waitForTimeout(400);
+    await setScore(p, { playerPoints: 3, opponentPoints: 1, playerGames: 1, opponentGames: 0, server: 'player' }, 2);
+    v = await leggiStriscia(p);
+    check('generico, ledwall 720×720: striscia centrata nel riquadro, al suo posto, lontana dalla pausa, sopra il campo lontano', v.area.w === 720 && strisciaOk(v, 720, 720) && lontanaPausa(v) && sopraCampo(v, 720, 720), fmtS(v));
+    await p.screenshot({ path: `${SP}/tabellone-generico-ledwall-720.png`, clip: { x: 0, y: 0, width: 720, height: 720 } });
+    await p.evaluate(() => { const E = __natpfTennis; E.natpfSplitNames = { p1: 'Francesco', p2: 'Francesca' }; E.startSplit(); });
+    await setScore(p, { playerPoints: 4, opponentPoints: 3, playerGames: 1, opponentGames: 1, server: 'opponent' }, 2);
+    v = await leggiStriscia(p);
+    check('generico, ledwall 720×720 stesso schermo: una striscia sola (sigle di 6 lettere intere), lontana dalla pausa', !v.p2 && v.me.short === 'FRANCO' && strisciaOk(v, 720, 720) && lontanaPausa(v), fmtS(v));
+    await p.screenshot({ path: `${SP}/tabellone-generico-ledwall-720-stesso-schermo.png`, clip: { x: 0, y: 0, width: 720, height: 720 } });
+    await p.evaluate(() => { __natpfTennis.endSplit(); __natpfTennis.natpfUi.screen.restore({ preset: 'full', area: null, margins: {} }); });
+
+    // allenamento: niente tabellone
+    await size(1280, 720);
+    await p.evaluate(() => document.body.classList.add('natpf-training'));
+    const hid = await p.evaluate(() => { const el = document.getElementById('natpf-scoreboard'); return getComputedStyle(el).opacity === '0' || getComputedStyle(el).visibility === 'hidden'; });
+    check('generico, allenamento: striscia nascosta', hid);
+    await p.evaluate(() => document.body.classList.remove('natpf-training'));
+    check('generico: nessun errore nella pagina', !errs.length, errs.slice(0, 3).join(' | '));
+  } finally {
+    await B.close(); stopG();
+  }
+}
+
+// ======================= fiera (torino-2026): il riquadro in alto a sinistra di sempre =======================
+if (FIERA){
 const B = await launch();
 try {
   const { p, errs } = await page(B, `http://127.0.0.1:${GAME_PORT}/?intro=0`, { w: 1280, h: 720 });
@@ -276,5 +477,7 @@ try {
 } finally {
   await B.close(); stop();
 }
+}
+if (GENERICO) await generico();
 summary();
 process.exit(process.exitCode || 0);

@@ -18,6 +18,7 @@ import { splitViewports } from './natpf_split.js';
 import { predictBall } from './natpf_impact.js';
 import { MOVE_WHY } from './natpf_movement.js';
 import { langAt } from './natpf_lang.js'; // B72: la scritta nella lingua di chi ha colpito (la sua metà nello stesso schermo)
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
 export const QUALITY_COLORS = Object.freeze({ green: 0x3be37f, yellow: 0xffd23f, red: 0xff4d5e });
 const COURT = { halfW: 4.115, halfL: 11.885, service: 6.4 };
@@ -237,10 +238,11 @@ export class NatpfShotFeedback {
         this._place(document.getElementById('timing-popup'), cpuPopupPlace(engine.playerRole));
         return;
       }
-      // colpo super potente: «Super!» in oro (prima l'esito breve copriva la scritta «SUPER SHOT» del motore)
+      // colpo super potente: «Super!» in oro (prima l'esito breve copriva la scritta «SUPER SHOT» del motore); B86: nel
+      // generico «AURA SHOT!» (il gioco si chiama «Super Shot»: la stessa parola per il colpo confondeva)
       const sup = /SUPER SHOT/i.test(g);
       const serve = /SERVE/i.test(g), drop = serve ? null : dropOutcome(engine.natpfLastRacket, { now: engine.elapsedTime, who: p2 ? 'p2' : 'player' });
-      const q = sup ? { color: 'super', label: 'Super!' } : shotQuality(g, { inCourt: landsIn(landingOf(engine.ball), { towardNegativeZ: !p2, serve }), net: !!engine.ball?.natpfNetFault, ...(drop || {}) });
+      const q = sup ? { color: 'super', label: auraShot() ? AURA_SHOT_TESTI.scritta : 'Super!' } : shotQuality(g, { inCourt: landsIn(landingOf(engine.ball), { towardNegativeZ: !p2, serve }), net: !!engine.ball?.natpfNetFault, ...(drop || {}) });
       // B37: un colpo nuovo chiude il verdetto del colpo di prima (la palla è stata ripresa)
       this.verdict = null;
       const kmh = String(o.detail || '').match(/\d+\s*KM\/H/i)?.[0] || '';

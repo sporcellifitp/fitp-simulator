@@ -18,9 +18,13 @@ export default Object.freeze({
     Object.freeze({ logo: './natpf/assets/brand/nitto-atp-finals-white.png', alt: 'Nitto ATP Finals' }),
   ]),
   personaggi: Object.freeze({ scelta: true, mascotte: true, generici: false, persone3d: true }),   // B83: niente personaggi del generico; B85.8: personaggi 3D
+  aspetto: Object.freeze({ scalaPersonaggi: 1, contattoVisivo: false, passi: false, movenze: false }),   // B86: personaggi e colpi disegnati come sempre
   arena: Object.freeze({ grafiche: true, ambiente: 'palazzetto', ambienti: Object.freeze(['palazzetto']) }),   // B81: un campo solo, niente scelta nel menu
   fisica: Object.freeze({ sceltaRimbalzo: false }),   // B82.2: la fiera non ha la riga «Rimbalzo realistico» (scelta dell'utente del 24/11)
+  gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
+  colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
   intro: Object.freeze({ trailer: true }),
+  tabellone: 'riquadro',   // B86: il riquadro a due righe in alto a sinistra di sempre (la striscia è del generico)
   stand: true,
   testi: Object.freeze({
     arena: 'Arena NATPF in 3D',

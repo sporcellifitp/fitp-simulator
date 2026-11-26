@@ -1,0 +1,209 @@
+// B86 · La racchetta va incontro alla palla nell'istante del colpo (solo l'aspetto). Richiesta dell'utente del 25–26/11:
+// «rivedi … il modo in cui colpiscono la palla per i diversi colpi». Misure in scambi veri (docs/b86/personaggi.md):
+//   · la CPU (e il giocatore nella dimostrazione del menu) faceva partire lo swing nell'istante del colpo: la posa
+//     dell'impatto arrivava 0,11 s dopo, con la palla già a 2 m. Nel fotogramma del colpo il centro delle corde era a
+//     2,0–2,6 m dalla palla e non ci passava mai a meno di 1 m;
+//   · chi gioca (swing che parte da poco prima dell'impatto, NS.swingFromContact) aveva il centro delle corde a 0,5–0,8 m:
+//     le pose dell'impatto del motore tengono la testa della racchetta in alto (centro a 1,55 m) anche per le palle basse.
+// Qui, nel generico (pacchetto: aspetto.contattoVisivo), per ogni colpo:
+//   1. il punto da cui parte la palla (notaLancio, chiamata da _launchBallToTarget) si lega allo swing di chi colpisce;
+//   2. lo swing si porta alla posa dell'impatto (CONTATTO.skip della sua durata) se era più indietro, come già faceva
+//      NS.swingFromContact per chi gioca: nel fotogramma del colpo la racchetta è sulla palla;
+//   3. intorno all'impatto (posaContatto, dopo racket_kinematics e prima del corpo, che fa seguire la mano) braccio e
+//      racchetta si allungano verso il punto d'impatto: racchetta in linea con il braccio dalla spalla alla palla
+//      (piatto verso la rete), con la mano mai oltre la portata del braccio; poi si torna allo swing del motore.
+//   Le volée (palla presa al volo nello scambio) tengono la racchetta avanti più a lungo (colpo corto, senza la chiusura
+//   sopra la spalla) e i personaggi 3D usano le loro pose della volée (natpf_persona_colpi.js).
+// La fisica non c'entra: la palla, i tempi del colpo, la portata e le decisioni della CPU sono quelli di prima; si
+// spostano solo perno della racchetta e pose, nel sistema della radice. Lo stato dello swing (racketKinematics) avanza
+// solo nel tempo del disegno (come per chi gioca): niente di quello che legge la partita.
+import * as THREE from 'three';
+import { edizione } from './natpf_edition.js';
+
+export const CONTATTO = Object.freeze({
+  skip: 0.3,          // frazione dello swing nell'istante del colpo (l'impatto delle pose è a 0,34: un fotogramma dopo)
+  lc: 0.34,           // impatto nelle pose del motore e dei personaggi 3D
+  dopo: 0.2,          // tratto dello swing (frazione) in cui si torna allo swing del motore dopo l'impatto
+  dopoVolee: 0.5,     // ... nella volée (la racchetta resta avanti)
+  vita: 0.6,          // s: dopo il colpo il legame non vale più
+  center: 0.545,      // centro delle corde lungo il manico (sistema della racchetta, prima della sua scala)
+  grip: 0.1,          // dove sta il pugno lungo il manico
+  // spalla della mano della racchetta e portata del braccio fino al pugno (metri, sistema della radice, destro):
+  // tennista del motore (braccia corte del giocattolo, che si allungano fino a 1,7 volte) e persona 3D di 1,86 m
+  spalla: Object.freeze({ toy: Object.freeze([-0.25, 1.2, 0.05]), persona: Object.freeze([-0.19, 1.5, 0.03]) }),
+  braccio: Object.freeze({ toy: 0.58, persona: 0.64 }),
+  salto: 0.32, saltoPrima: 0.3, saltoDopo: 0.32,   // servizio: salto (m), da quanto prima del colmo del lancio, ricaduta (s)
+  split: 0.07, splitT: 0.24,                        // split-step al colpo dell'altra parte: altezza (m) e durata (s)
+});
+let forzato = null;
+// Per le prove: forza acceso o spento (null torna al pacchetto dell'edizione)
+export function impostaContattoVisivo(on){ forzato = on == null ? null : !!on; return forzato; }
+export const contattoAttivo = (ed = edizione()) => (forzato != null ? forzato : ed?.aspetto?.contattoVisivo === true);
+
+const ACTORS = ['player', 'opponent', 'playerPartner', 'opponentPartner'];
+const UP = new THREE.Vector3(0, 1, 0);
+
+// 1 · Punto di partenza della palla in un colpo (chiamata all'inizio di _launchBallToTarget). Lo swing di chi colpisce
+// può essere già partito in questo passo (chi gioca: prima lo swing, poi la palla) o partire subito dopo (CPU).
+export function notaLancio(engine, from){
+  if (!engine || !from || !contattoAttivo()) return null;
+  const L = engine.natpfLancio || (engine.natpfLancio = { at: -1, p: new THREE.Vector3(), bound: null, volee: false });
+  const b = engine.ball;
+  L.at = engine.elapsedTime; L.p.set(from.x, from.y, from.z); L.bound = null;
+  // volée: palla presa al volo nello scambio (prima del rimbalzo nella metà di chi colpisce; il motore azzera il conto dopo)
+  L.volee = engine.phase === 'RALLY' && !!b && (b.bounceCountOnCurrentSide | 0) === 0 && (b.rallyStrokeCount | 0) >= 1 && from.y < 1.95;
+  let best = null, bd = Infinity;
+  for (const k of ACTORS){
+    const a = engine[k];
+    if (!a || a.natpfSwingAt !== L.at || !a.pos) continue;
+    const d = Math.hypot(a.pos.x - from.x, a.pos.z - from.z);
+    if (d < bd){ bd = d; best = a; }
+  }
+  if (best) lega(engine, best);
+  return L;
+}
+
+// 2 · Lega il colpo allo swing dell'attore e porta lo swing alla posa dell'impatto
+export function lega(engine, actor){
+  const L = engine?.natpfLancio;
+  if (!L || !actor) return null;
+  L.bound = actor;
+  const c = actor.natpfContatto || (actor.natpfContatto = { p: new THREE.Vector3(), at: -1, volee: false, w: 0, grip: new THREE.Vector3(), dir: new THREE.Vector3(0, 1, 0), bl: new THREE.Vector3() });
+  c.p.copy(L.p); c.at = L.at; c.volee = L.volee; c.w = 0;
+  const rk = actor.racketKinematics;
+  c.servizio = !!rk?.isServe; c.salto0 = c.servizio ? actor.natpfSalto || 0 : 0;
+  if (c.servizio) c.volee = false;
+  if (rk?.swingActive && Number.isFinite(rk.swingDuration)){
+    // solo la posa va avanti (racket_kinematics legge natpfAnticipo): swingElapsed e swingTimer restano quelli del motore,
+    // che li leggono anche il viso e gli effetti (il loro caso, Math.random, è lo stesso della partita: non va toccato)
+    rk.natpfAnticipo = Math.max(0, CONTATTO.skip*rk.swingDuration - (rk.swingElapsed || 0));
+    rk.natpfVolee = c.volee;
+  }
+  return c;
+}
+// Frazione dello swing che si vede (con l'anticipo della posa)
+export const frazioneVista = rk => Math.min(1, ((rk?.swingElapsed || 0) + (rk?.natpfAnticipo || 0))/Math.max(1e-3, rk?.swingDuration || 0.33));
+
+// Avvolge racketKinematics.triggerSwing (una volta sola): annota quando parte lo swing e lo lega al colpo di questo passo
+export function installaContattoVisivo(engine){
+  const rk = engine?.racketKinematics;
+  if (!rk || rk.natpfContattoVisivo) return false;
+  const orig = rk.triggerSwing;
+  rk.triggerSwing = function(actor, opts){
+    const st = orig.call(this, actor, opts);
+    if (actor && contattoAttivo()){
+      actor.natpfSwingAt = engine.elapsedTime;
+      if (st){ st.natpfVolee = false; st.natpfAnticipo = 0; }
+      const L = engine.natpfLancio;
+      if (L && !L.bound && L.at === engine.elapsedTime) lega(engine, actor);
+    }
+    return st;
+  };
+  rk.natpfContattoVisivo = true;
+  return true;
+}
+
+// Salto del servizio (metri, solo il disegno). Il lancio del motore porta la palla a 3,36 m e la CPU batte al colmo: un
+// personaggio di 1,7–2 m con il braccio e la racchetta tesi arriva a 2,1–2,4 m. Chi batte sale nell'ultimo tratto del
+// lancio (colmo tra CONTATTO.saltoPrima secondi) e ricade dopo il colpo: nel colpo è in aria, come nel servizio vero.
+export function saltoServizio(engine, actor){
+  const b = engine?.ball, S = engine?.score, srv = S?.server === 'player' ? engine?.player : engine?.opponent;
+  if (!b || !actor) return 0;
+  if (engine.phase === 'SERVE_TOSS' && actor === srv && b.vel){
+    const tA = Math.max(0, b.vel.y)/9.15, u = Math.min(1, Math.max(0, 1 - tA/CONTATTO.saltoPrima));
+    return CONTATTO.salto*Math.sin(u*Math.PI/2);
+  }
+  const c = actor.natpfContatto, now = engine.elapsedTime ?? 0, age = now - (c?.at ?? -1);
+  if (c?.servizio && age >= 0 && age < CONTATTO.saltoDopo) return c.salto0*Math.cos(age/CONTATTO.saltoDopo*Math.PI/2);
+  // split-step: un saltello quando colpisce chi sta dall'altra parte (nello scambio), come i tennisti veri
+  const L = engine.natpfLancio, chi = L?.bound;
+  if (engine.phase === 'RALLY' && chi && chi !== actor && Math.sign(chi.sideSign || 1) !== Math.sign(actor.sideSign || 1)){
+    const t = now - L.at;
+    if (t >= 0 && t < CONTATTO.splitT) return CONTATTO.split*Math.sin(Math.PI*t/CONTATTO.splitT);
+  }
+  return 0;
+}
+
+// Peso dell'allungo nello swing (l: frazione dello swing): pieno fino all'impatto, poi si torna allo swing del motore
+export function pesoContatto(l, volee = false){
+  if (!(l >= 0)) return 0;
+  if (l <= CONTATTO.lc) return 1;
+  const t = Math.min(1, (l - CONTATTO.lc)/(volee ? CONTATTO.dopoVolee : CONTATTO.dopo));
+  return 1 - t*t*(3 - 2*t);
+}
+
+// Posa d'impatto «in linea»: da O (la spalla della racchetta; nel rovescio il centro del petto) verso il punto B (sistema
+// della radice, metri del personaggio), racchetta lunga Lc dal fondello al centro delle corde (pugno a Lg), pugno al più a
+// R dalla spalla S. Scrive in outGrip il punto del perno (fondello) e in outDir il verso del manico; restituisce quanto il
+// pugno resta indietro rispetto alla posa che porterebbe il centro delle corde su B (0 se ci arriva).
+const _d = new THREE.Vector3(), _g = new THREE.Vector3();
+export function posaInLinea(S, B, Lc, Lg, R, outGrip, outDir, O = S){
+  _d.subVectors(B, O);
+  const dist = _d.length();
+  if (dist < 1e-6) _d.set(0, 0, 1); else _d.multiplyScalar(1/dist);
+  // con la palla vicina alla spalla la racchetta resta avanti: il verso pende verso l'avanti
+  outDir.copy(_d);
+  if (dist < Lc + 0.2){ outDir.lerp(_g.set(0, 0, 1), Math.min(1, (Lc + 0.2 - dist)/(Lc + 0.2))).normalize(); }
+  // pugno: sul punto che porta il centro delle corde su B, ma entro la portata del braccio
+  _g.copy(B).addScaledVector(outDir, -(Lc - Lg));                       // centro del pugno
+  const arm = _g.distanceTo(S);
+  let miss = 0;
+  if (arm > R){ _g.sub(S).multiplyScalar(R/arm).add(S); miss = arm - R; }
+  outGrip.copy(_g).addScaledVector(outDir, -Lg);                         // fondello (perno della racchetta)
+  return miss;
+}
+
+// Orientamento della racchetta con il manico lungo dir e il piatto verso l'avanti (rete), per il perno
+const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _m = new THREE.Matrix4();
+export function quatRacchetta(dir, out, aperta = 0){
+  _y.copy(dir).normalize();
+  _z.set(0, aperta, 1).addScaledVector(_y, -_y.dot(_z.set(0, aperta, 1)));
+  if (_z.lengthSq() < 1e-8) _z.set(1, 0, 0).addScaledVector(_y, -_y.x);
+  _z.normalize(); _x.crossVectors(_y, _z);
+  return out.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+}
+
+// Punto del mondo nel sistema della radice dell'attore (posizione del motore, giro intorno alla verticale, scala con il
+// segno del mancino), senza aspettare la matrice del fotogramma (la radice si sposta dopo, nel corpo)
+export function nellaRadice(actor, P, out){
+  const r = actor.root, hop = (actor.rig?.verticalHopOffset || 0) + (actor.natpfSalto || 0);
+  out.set(P.x - actor.pos.x, P.y - actor.pos.y - hop, P.z - actor.pos.z).applyAxisAngle(UP, -(r?.rotation?.y || 0));
+  const s = r?.scale;
+  if (s){ out.x /= s.x || 1; out.y /= s.y || 1; out.z /= s.z || 1; }
+  return out;
+}
+
+// 3 · Allungo verso la palla intorno all'impatto. Dopo racketKinematics.update, prima del corpo (che fa seguire la mano
+// alla racchetta). Lascia in actor.natpfContatto il peso (w), il perno e il verso della posa in linea, che il rig dei
+// personaggi 3D usa per il pugno e la racchetta (natpf_mascot_rig.poseStrokeArms).
+const _B = new THREE.Vector3(), _S = new THREE.Vector3(), _O = new THREE.Vector3(), _G = new THREE.Vector3(), _D = new THREE.Vector3(), _q = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _e = new THREE.Euler();
+export function posaContatto(engine, actor){
+  if (actor) actor.natpfSalto = contattoAttivo() && engine?.fpBodyActor !== actor ? saltoServizio(engine, actor) : 0;
+  const rk0 = actor?.racketKinematics;
+  if (rk0 && !rk0.swingActive && rk0.natpfAnticipo) rk0.natpfAnticipo = 0;   // swing finito: l'anticipo della posa non vale più
+  const c = actor?.natpfContatto;
+  if (!c || c.at < 0) return 0;
+  c.w = 0;
+  if (!contattoAttivo()) return 0;
+  const rk = actor.racketKinematics, piv = actor.racketPivot, age = (engine?.elapsedTime ?? 0) - c.at;
+  if (!rk || !piv || !(age >= 0) || age > CONTATTO.vita || !rk.swingActive) return 0;
+  const l = frazioneVista(rk), w = pesoContatto(l, c.volee);
+  if (w <= 1e-3) return 0;
+  const kind = actor.natpfMascot3dOn && !actor.natpfMascot ? 'persona' : 'toy', s = CONTATTO.spalla[kind];
+  const rs = actor.racketMesh?.scale?.y || 1.22, Lc = CONTATTO.center*rs, Lg = CONTATTO.grip*rs;
+  nellaRadice(actor, c.p, _B);
+  // la spalla dal lato della racchetta (sistema della radice: il lato x < 0 anche per il mancino, la radice è specchiata)
+  // (rovescio, palla dall'altra parte del corpo: la racchetta punta alla palla dal centro del petto, un po' avanti,
+  // invece di attraversare il busto dalla spalla; il pugno resta alla portata del braccio della racchetta)
+  _S.set(s[0], s[1], s[2]);
+  if (_B.x > 0.05) _O.set(0, s[1], s[2] + 0.07); else _O.copy(_S);
+  posaInLinea(_S, _B, Lc, Lg, CONTATTO.braccio[kind], _G, _D, _O);
+  c.grip.copy(_G); c.dir.copy(_D); c.bl.copy(_B); c.w = w;
+  // perno: posizione e rotazione verso la posa in linea, con il peso
+  piv.position.lerp(_G, w);
+  // piatto verso la rete; aperto (verso l'alto) nel tagliato, nella palla corta e nel pallonetto
+  quatRacchetta(_D, _q, rk.swingShotType === 'slice' ? 0.35 : rk.swingShotType === 'lob' ? 0.6 : 0);
+  _q0.setFromEuler(piv.rotation).slerp(_q, w);
+  piv.rotation.copy(_e.setFromQuaternion(_q0, piv.rotation.order));
+  return w;
+}

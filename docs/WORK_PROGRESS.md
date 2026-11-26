@@ -698,3 +698,11 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
   `69b4e78930b48a8559d4e4d22259e619f9e762942451b7284a98f27a0013d8b4` = manifesto.
 - Non verificato: contenuto dell'installer aperto (strumento di estrazione non permesso), installazione su un PC Windows
   vero, telefoni veri, partita a distanza vera.
+
+## B86 · Super Shot: interfaccia, tabellone, Aura shot, cosmetici, movenze, CPU e servizio (26/11/2026)
+- File e scelte: `docs/b86/LEGGIMI.md` (tabella per area), `docs/b86/personaggi.md`, `docs/b86/movenze.md`,
+  `docs/b86/cpu-servizio.md`, `docs/b86/piano-movenze.md`.
+- Verifiche sul codice unito: gioco 2167/2167, sito 347/347, `npm run build` ok; prove nel browser (screenshot a 1440,
+  1024, 768, 375, 320 e 1920 px; percorsi d'errore; Spogliatoio; avvio da tastiera) con Chromium software.
+- Non verificato: telefono vero, Windows, GPU vera, ledwall, mancini e doppio con le movenze nuove.
+

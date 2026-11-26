@@ -1,11 +1,12 @@
-// B79 · Edizione di base: il gioco generico «Tennis Simulator» (docs/b79/piano-separazione.md). Nessun evento, nessun
+// B79 · Edizione di base: il gioco generico «Super Shot» (prima «Tennis Simulator»: nome scelto dall'utente il 26/11, B86;
+// le chiavi salvate «tennis-simulator.*» restano quelle, per non perdere le scelte) (docs/b79/piano-separazione.md). Nessun evento, nessun
 // marchio di terzi, personaggi Classici, niente funzioni dello stand. È anche la forma di un pacchetto: ogni pacchetto
 // evento (edizioni/<evento>.js) dichiara le stesse voci. Solo dati: niente codice, niente import.
 export default Object.freeze({
   id: 'generico',
-  nome: 'Tennis Simulator',                                         // titolo della pagina, intro, condivisione
-  titolo: Object.freeze({ forte: 'Tennis', leggero: 'Simulator' }), // le due metà del titolo grande
-  descrizione: 'Tennis Simulator: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona.',
+  nome: 'Super Shot',                                               // titolo della pagina, intro, condivisione
+  titolo: Object.freeze({ forte: 'Super', leggero: 'Shot' }),         // le due metà del titolo grande
+  descrizione: 'Super Shot: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona.',
   evento: null,                                                     // nome dell'evento (null: nessuno)
   // riga dei partner nell'intro e nel menu: elenco di { testo } e { logo, alt } nell'ordine in cui si leggono (null: niente riga)
   partner: null,
@@ -16,6 +17,13 @@ export default Object.freeze({
     generici: true,         // B83: i personaggi inventati di Tennis Simulator (natpf_personaggi_generici.js), scelti nella
                             // pagina «Pronto per la partita» e ricordati (chiave tennis-simulator.personaggio)
   }),
+  // B86 · aspetto dei personaggi in campo (solo il disegno, natpf_proporzioni.js e natpf_contatto_visivo.js):
+  // scalaPersonaggi: scala di tutto il personaggio con la racchetta (1 = come nella fiera); contattoVisivo: la racchetta va
+  // incontro alla palla nell'istante del colpo (tempo dello swing e allungo del braccio, salto nel servizio); passi: nella
+  // corsa il piede a terra resta fermo sul campo (passo lungo quanto serve e più frequente, player_body_animation)
+  // movenze (B86, natpf_movenze.js): il corpo intero segue clip ricavate da un giocatore vero (giro di anche e spalle, peso,
+  // accompagnamento, preparazione mentre la palla arriva, passi laterali e incrociati, split-step); la fiera no
+  aspetto: Object.freeze({ scalaPersonaggi: 0.91, contattoVisivo: true, passi: true, movenze: true }),
   // grafiche: cartelloni, scritte e loghi dell'evento nell'arena 3D. ambiente: dove si gioca (natpf_arena.js, AMBIENTI):
   // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso.
   // ambienti (B81): i campi che chi gioca sceglie dal menu prima della partita (natpf_campi.js), nell'ordine delle schede;
@@ -24,7 +32,19 @@ export default Object.freeze({
   // B82.2: chi gioca può accendere il rimbalzo realistico (Opzioni → «Rimbalzo realistico»); un pacchetto che non lo
   // dice (la fiera) non mostra la riga e gioca sempre con il rimbalzo di sempre (scelta dell'utente del 24/11)
   fisica: Object.freeze({ sceltaRimbalzo: true }),
+  // B86 · regole del gioco approvate dall'utente il 26/11 perché i personaggi sembrino naturali (natpf_edition.js, GIOCO_FIERA;
+  // misure in docs/b86/cpu-servizio.md): la CPU colpisce la palla a 0,7 m davanti a sé (fiera 1,32) e il lancio del servizio
+  // sale a 2,8 m (5,4 m/s; fiera 6,32 m/s, 3,39 m). Le finestre del servizio rispetto al colmo restano quelle della fiera
+  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4 }),
+  // B86 · «Aura shot» (richiesta dell'utente del 26/11): il colpo super di sempre (natpf_stroke_outcome.superShot) a schermo
+  // si chiama «Aura shot» (scritta del colpo, barra della potenza, fine partita) e SOLO lui accende l'aura intorno a chi
+  // l'ha fatto, con ogni personaggio (natpf_aura_campo.js). Solo l'aspetto: gioco, fisica, punti e CPU non cambiano.
+  // false (la fiera): «Super!» e l'aura di prima (solo personaggi 3D, anche sui colpi oltre 110 km/h)
+  colpi: Object.freeze({ auraShot: true }),
   intro: Object.freeze({ trailer: false }),    // trailer dell'evento prima del titolo (false: il video senza marchi)
+  // B86: tabellone in partita. 'striscia' = la striscia orizzontale in alto al centro di «Super Shot» (natpf-round.css,
+  // radice <html> con data-ed-striscia); 'riquadro' = il riquadro a due righe in alto a sinistra (B17.3, la fiera)
+  tabellone: 'striscia',
   stand: false,             // pannello dello stand, modalità fiera, chiosco, salvaschermo, registro, telecomando, classifica di fine partita
   testi: Object.freeze({
     arena: 'Arena in 3D',

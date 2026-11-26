@@ -1,4 +1,5 @@
 import * as e from "three";
+import { ripristinaToy } from "./natpf/natpf_movenze_toy.js"; // B86 movenze (solo generico)
 const U = new e.Vector3(-0.36, 0.9, 0.16),
   W = new e.Euler(0.36, -0.22, 0.48, "XYZ"),
   Z = new e.Vector3(0.33, 0.82, 0.14),
@@ -616,6 +617,7 @@ export class RacketKinematicsController {
   }
   update(n, r, o = {}) {
     if (!n) return null;
+    n.natpfMovToy?.on && ripristinaToy(n); // B86 movenze (solo generico, solo disegno): perni come li aveva lasciati il motore
     const t = n.racketKinematics || this.initActor(n),
       s = p(Number(r || 1 / 60), 5e-4, 0.05);
     n.racketMesh && n.racketMesh.rotation && n.racketMesh.rotation.set(0, 0, 0);
@@ -794,7 +796,9 @@ export class RacketKinematicsController {
     let E = 0;
     if (t.swingActive) {
       t.swingElapsed += s;
-      const l = p(t.swingElapsed / Math.max(0.001, t.swingDuration), 0, 1);
+      // B86 (generico, natpf_contatto_visivo.js): natpfAnticipo porta avanti solo la posa (la racchetta sulla palla nel
+      // fotogramma del colpo); il tempo dello swing (swingElapsed, swingTimer, fine dello swing) resta quello di prima
+      const l = p((t.swingElapsed + (t.natpfAnticipo || 0)) / Math.max(0.001, t.swingDuration), 0, 1);
       (t.swingProgress = l),
         (n.swingTimer = Math.max(0, t.swingDuration - t.swingElapsed)),
         (t.lastSyncedSwingTimer = n.swingTimer);

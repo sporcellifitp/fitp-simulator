@@ -28,6 +28,8 @@
 import * as THREE from 'three';
 import { RACKET_FRAME } from './natpf_racket_clear.js';
 import { STROKES, READY, strokeKind, strokePose, newPose, contactWeight } from './natpf_persona_colpi.js';
+import { posaInLinea, CONTATTO } from './natpf_contatto_visivo.js';   // B86 (solo generico)
+import { G as MG } from './natpf_movenze.js';                          // B86 movenze (solo generico): giunti della posa
 
 export const MASCOT_BONES = Object.freeze(['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'head_end', 'headfront',
   'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightShoulder', 'RightArm', 'RightForeArm', 'RightHand',
@@ -155,7 +157,9 @@ function basis(out, dir, normal){
 }
 // Verso in cui piega il gomito, perpendicolare all'asse spalla→palmo. Il gomito tira verso il polo (dietro, un po' giù
 // e in fuori); quando il braccio punta proprio lungo il polo quel verso non è definito e si usa un secondo polo.
-function restBend(out, ax, sx, torsoQ){
+function restBend(out, ax, sx, torsoQ, hint = null){
+  // (B86 movenze: hint, se c'è, è il verso del gomito del riferimento)
+  if (hint){ out.copy(hint).addScaledVector(ax, -hint.dot(ax)); if (out.lengthSq() > 0.0009) return out.normalize(); }
   out.set(ELBOW_POLE[0]*sx, ELBOW_POLE[1], ELBOW_POLE[2]).normalize().applyQuaternion(torsoQ);
   out.addScaledVector(ax, -out.dot(ax));                 // lungo quanto il seno dell'angolo tra braccio e polo
   if (out.lengthSq() < 0.03){
@@ -168,7 +172,7 @@ function restBend(out, ax, sx, torsoQ){
 // asse): così non salta mai, neanche quando il braccio passa lungo il polo. Senza tempo (scene ferme, prove) o dopo
 // un salto di tempo va subito a quello voluto.
 function bendDir(out, ax, side, torsoQ, dt){
-  restBend(out, ax, side.sx, torsoQ);
+  restBend(out, ax, side.sx, torsoQ, side.poleHint || null);
   if (side.bendSet && dt > 0 && dt <= 0.25){
     _w.copy(side.bend).addScaledVector(ax, -side.bend.dot(ax));
     if (_w.lengthSq() > 1e-8) out.multiplyScalar(1 - Math.exp(-dt*BEND_RATE)).add(_w.normalize());
@@ -310,7 +314,11 @@ export function poseMascotBody(rig, actor, dt){
   const P = actor.parts, root = actor.root;
   if (!P?.torso || !P.head || !root) return false;
   if (rig.cardPosed) leaveCardPose(rig);
+  // B86 movenze (solo generico, solo persone): il corpo intero dalla posa di natpf_movenze.js (clip di un giocatore vero)
+  if (rig.profile.strokes && actor.natpfMov?.attivo && poseMovenzeBody(rig, actor, dt)) return true;
+  if (rig.mov?.on) lasciaMovenze(rig);
   const S = rig.scale, mirrored = root.scale.x < 0;
+  rig.passi = actor.natpfPassi === true;   // B86: solo nel generico (natpf_proporzioni.passiPiantati)
   rig.mirrored = mirrored;
   rig.group.scale.set(mirrored ? -S : S, S, S);
   root.updateMatrixWorld(true);
@@ -359,19 +367,168 @@ export function poseMascotBody(rig, actor, dt){
   rig.group.updateMatrixWorld(true);
   return true;
 }
+// ---------------------------------------------------------------------------------------------------------------
+// B86 · MOVENZE (solo generico, profilo «persona»). Il corpo intero dalla posa di natpf_movenze.js: giunti nel sistema
+// della radice (metri; +z la rete, +x la sinistra del giocatore, destro; per il mancino la x cambia segno e i lati si
+// scambiano, come per le parti del motore). Qui si scrivono le ossa:
+//   bacino: posizione e rotazione dalla linea delle anche e dal verso del busto;
+//   schiena: la rotazione dalle anche alle spalle (linea delle spalle del riferimento) divisa sulle tre ossa della schiena;
+//   testa: resta verso la palla mentre le spalle girano (sguardo);
+//   gambe: caviglie sui punti della posa (piedi piantati), ginocchio tra dove guarda il bacino e dove punta il piede;
+//   braccia: il pugno a (polso − spalla) del riferimento, in proporzione al braccio del modello, dalla spalla vera del
+//   modello; gomito dal lato del riferimento. La racchetta e la correzione verso la palla restano quelle di prima
+//   (poseStrokeArms: natpf_contatto_visivo.js porta le corde sulla palla all'impatto).
+const _mvA = new THREE.Vector3(), _mvB = new THREE.Vector3(), _mvC = new THREE.Vector3(), _mvX = new THREE.Vector3(), _mvY = new THREE.Vector3(), _mvZ = new THREE.Vector3();
+const _mvQ = new THREE.Quaternion(), _mvQc = new THREE.Quaternion(), _mvD = new THREE.Quaternion(), _mvT = new THREE.Quaternion(), _mvM = new THREE.Matrix4(), _mvE = new THREE.Euler();
+const _mvG = new THREE.Vector3(), _mvDir = new THREE.Vector3();
+const nuovoMov = () => ({ on: false, fistA: new THREE.Vector3(), palmB: new THREE.Vector3(), poleA: new THREE.Vector3(), poleB: new THREE.Vector3(), kneeA: new THREE.Vector3(), kneeB: new THREE.Vector3(), miraDelta: new THREE.Vector3(), miraW: 0 });
+function lasciaMovenze(rig){
+  rig.mov.on = false;
+  for (const side of [rig.left, rig.right]){ side.kneeDir = null; side.footYaw = null; side.footPitch = 0; side.poleHint = null; side.footSet = false; side.movW = 0; }
+  // la schiena e il collo tornano a riposo (fuori dalle movenze si piega solo Spine02)
+  rig.spine01.bone.quaternion.copy(rig.spine01.q); rig.spine.bone.quaternion.copy(rig.spine.q); rig.neck.bone.quaternion.copy(rig.neck.q);
+  if (rig.stroke) rig.stroke.set = false;
+}
+export const MOVENZE_RIG = Object.freeze({ bacinoSu: 0.6, testa: 0.3, caviglia: 0.09, bracciaMax: 0.93 });
+function poseMovenzeBody(rig, actor, dt){
+  const mv = actor.natpfMov, root = actor.root;
+  if (!mv?.attivo || !rig.profile.knees || !rig.right.fist || !actor.racketMesh?.parent) return false;
+  // esultanza, applauso, tristezza di fine punto: come prima (le fa il motore)
+  if (actor.rig?.reaction?.active) return false;
+  const S = rig.scale, mirrored = root.scale.x < 0, m = mirrored ? -1 : 1, k = 1/S, J = mv.J;
+  const M = rig.mov || (rig.mov = nuovoMov());
+  rig.passi = actor.natpfPassi === true; rig.mirrored = mirrored;
+  rig.group.scale.set(mirrored ? -S : S, S, S);
+  root.updateMatrixWorld(true);
+  rig.rootInv.copy(root.matrixWorld).invert();
+  const P = (out, g) => out.set(m*J[g*3]*k, J[g*3 + 1]*k, J[g*3 + 2]*k);
+  // lato della racchetta (canonico: destro) e lato libero nel modello
+  const sideA = mirrored ? rig.left : rig.right, sideB = mirrored ? rig.right : rig.left;
+  // --- bacino
+  P(_mvA, MG.lhip); P(_mvB, MG.rhip); _mvX.subVectors(_mvA, _mvB).multiplyScalar(m).normalize();
+  P(_mvA, MG.pelvis); P(_mvB, MG.chest); _mvC.subVectors(_mvB, _mvA).normalize();                       // verso del busto
+  _mvY.set(0, 1, 0).lerp(_mvC, MOVENZE_RIG.bacinoSu).normalize();
+  _mvZ.crossVectors(_mvX, _mvY).normalize(); _mvY.crossVectors(_mvZ, _mvX).normalize();
+  rig.torsoQ.setFromRotationMatrix(_mvM.makeBasis(_mvX, _mvY, _mvZ));
+  // l'osso Hips sta sopra il punto a metà tra le anche (riposo): segue il bacino girato; quota: la caviglia del modello
+  // non è alta come quella del riferimento
+  const cavRif = MOVENZE_RIG.caviglia*mv.scala*k, dy = sideA.ankleH - cavRif;
+  _mvB.copy(rig.left.upleg.wp).add(rig.right.upleg.wp).multiplyScalar(0.5);
+  rig.hipsP.copy(rig.hips.wp).sub(_mvB).applyQuaternion(rig.torsoQ).add(_mvA); rig.hipsP.y += dy;
+  rig.hipsQ.multiplyQuaternions(rig.torsoQ, rig.hips.wq);
+  rig.hips.bone.position.copy(rig.hipsP); rig.hips.bone.quaternion.copy(rig.hipsQ);
+  // --- schiena: dalle anche alle spalle
+  P(_mvA, MG.lsh); P(_mvB, MG.rsh); _mvX.subVectors(_mvA, _mvB).multiplyScalar(m).normalize();
+  _mvZ.crossVectors(_mvX, _mvC).normalize(); _mvY.crossVectors(_mvZ, _mvX).normalize();
+  _mvQc.setFromRotationMatrix(_mvM.makeBasis(_mvX, _mvY, _mvZ));                                       // petto nel modello
+  // prima la schiena punta dove sta il petto della posa (dal «su» del bacino al verso del busto: così le spalle sono al
+  // posto giusto, per esempio piegate verso la rete dopo il servizio), poi il giro che resta (quasi tutto intorno al busto)
+  // metà a Spine01 e tutto a Spine
+  _mvY.set(0, 1, 0).applyQuaternion(rig.torsoQ);
+  _mvT.setFromUnitVectors(_mvY, _mvC);                                                                 // mira della schiena
+  _mvD.copy(_mvQc).multiply(_qi.copy(rig.torsoQ).invert()).multiply(_q2.copy(_mvT).invert());          // giro che resta, dopo la mira
+  _q.multiplyQuaternions(rig.hipsQ, rig.spine02.q).premultiply(_mvT);
+  rig.spine02.bone.quaternion.copy(_qi.copy(rig.hipsQ).invert()).multiply(_q);
+  _p.copy(rig.spine02.t).applyQuaternion(rig.hipsQ).add(rig.hipsP);
+  _mvQ.copy(_q);
+  _mvT.identity().slerp(_mvD, 0.5);
+  _p.add(_v.copy(rig.spine01.t).applyQuaternion(_q)); _q.multiply(rig.spine01.q).premultiply(_mvT);
+  rig.spine01.bone.quaternion.copy(_qi.copy(_mvQ).invert()).multiply(_q); _mvQ.copy(_q);
+  _p.add(_v.copy(rig.spine.t).applyQuaternion(_q)); _q.multiply(rig.spine.q).premultiply(_mvT);
+  rig.spine.bone.quaternion.copy(_qi.copy(_mvQ).invert()).multiply(_q);
+  rig.spineP.copy(_p); rig.spineQ.copy(_q);
+  _q.multiply(rig.neck.q);
+  rig.neck.bone.quaternion.copy(rig.neck.q);
+  // --- testa: verso la palla (imbardata dello sguardo), con un po' del giro delle spalle e un filo in avanti
+  _mvE.set(0.06, 0, 0, 'YXZ'); _mvE.y = m*(mv.sguardo || 0);
+  _q2.setFromEuler(_mvE).slerp(_mvQc, MOVENZE_RIG.testa).multiply(rig.head.wq);
+  rig.head.bone.quaternion.copy(_qi.copy(_q).invert()).multiply(_q2);
+  // --- gambe
+  for (const [side, ank, toe, kn] of [[sideA, MG.rank, MG.rtoe, M.kneeA], [sideB, MG.lank, MG.ltoe, M.kneeB]]){
+    P(_mvA, ank); P(_mvB, toe);
+    const su = Math.max(0, _mvA.y - cavRif);
+    // tallone su quando la caviglia sale e la punta resta giù
+    const piede = Math.hypot(_mvB.x - _mvA.x, _mvB.z - _mvA.z) || 0.1, giu = Math.min(0.9, Math.max(0, Math.atan2(su - Math.max(0, _mvB.y - 0.02*mv.scala*k - 0.01), piede)));
+    side.foot.set(_mvA.x, su, _mvA.z); side.footSet = true;
+    side.footYaw = Math.atan2(_mvB.x - _mvA.x, _mvB.z - _mvA.z); side.footPitch = giu*0.8;
+    _v.set(0, 0, 1).applyQuaternion(rig.torsoQ); kn.set(Math.sin(side.footYaw), 0, Math.cos(side.footYaw)).add(_v).normalize(); side.kneeDir = kn;
+    legKnee(rig, side);
+  }
+  // --- braccia: bersagli per poseStrokeArms (pugno della racchetta e palmo libero nel sistema del modello)
+  const braccio = (side, sh, el, wr, out, pole, palmo = false) => {
+    _qSh.multiplyQuaternions(rig.spineQ, side.shoulder.q);
+    _S.copy(side.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(side.arm.t).applyQuaternion(_qSh));
+    P(_mvA, sh); P(_mvB, wr); P(_mvC, el);
+    const tot = (side.a + side.bw), rif = (mv.braccio || 0.42)*mv.scala*k, rho = tot/rif;
+    // (il braccio più disteso del riferimento arriva dove il braccio del modello comincia a tendersi: il gomito resta piegato)
+    out.subVectors(_mvB, _mvA).multiplyScalar(rho*MOVENZE_RIG.bracciaMax);
+    // gomito: dal lato del riferimento
+    _mvC.sub(_mvA); _mvX.copy(out).normalize(); _mvC.addScaledVector(_mvX, -_mvC.dot(_mvX));
+    if (pole){ if (_mvC.lengthSq() > 0.0016*rif*rif){ pole.copy(_mvC).normalize(); side.poleHint = pole; } else side.poleHint = null; }
+    // polso (mano della racchetta: solveFist con side.movW) oppure palmo, poco oltre il polso lungo l'avambraccio (mano libera)
+    out.add(_S);
+    if (palmo){ P(_mvC, el); _mvY.subVectors(_mvB, _mvC).normalize(); out.addScaledVector(_mvY, 0.055*rig.u); }
+    return out;
+  };
+  braccio(sideA, MG.rsh, MG.rel, MG.rwr, M.fistA, mv.dueMani ? null : M.poleA); if (mv.dueMani) sideA.poleHint = null;
+  braccio(sideB, MG.lsh, MG.lel, MG.lwr, M.palmB, M.poleB, true);
+  // rovescio a due mani: la clip (dritto specchiato) guida la mano sinistra; la destra tiene il fondo del manico, cioè
+  // sta più indietro lungo la racchetta di quanto distano le due mani sul manico
+  const rs = (actor.racketMesh.scale?.y || 1.22)*k;
+  _mvDir.set(m*mv.dir[0], mv.dir[1], mv.dir[2]).normalize();
+  if (mv.dueMani){
+    M.fistA.copy(M.palmB).addScaledVector(_mvDir, -(RACKET_POINTS_THROAT - RACKET_GRIP_Y)*rs);
+    // ... e resta alla portata del braccio destro un po' piegato (la sinistra segue: tiene la racchetta)
+    _qSh.multiplyQuaternions(rig.spineQ, sideA.shoulder.q);
+    _S.copy(sideA.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(sideA.arm.t).applyQuaternion(_qSh));
+    const mx = (sideA.a + sideA.bw + sideA.fist.length())*0.94, d = M.fistA.distanceTo(_S);
+    if (d > mx) M.fistA.sub(_S).multiplyScalar(mx/d).add(_S);
+  }
+  // --- mira: di quanto spostare il percorso della mano perché all'impatto il centro delle corde sia sulla palla prevista
+  M.miraW = 0;
+  if (mv.mira.w > 1e-3 && mv.contatto){
+    const C = mv.contatto, Lg = RACKET_GRIP_Y*rs, R = (sideA.a + sideA.bw + sideA.fist.length())*rig.profile.armMaxStretch*0.97;
+    _mvA.set(m*C.sh[0]*k, C.sh[1]*k + dy, C.sh[2]*k);                                    // spalla all'impatto (clip)
+    _mvB.set(m*mv.mira.x*k, mv.mira.y*k, mv.mira.z*k);                                   // palla prevista
+    if (mv.mira.x > 0.05) _mvC.set(m*C.petto[0]*k, C.petto[1]*k + dy, C.petto[2]*k + 0.07*k); else _mvC.copy(_mvA);
+    posaInLinea(_mvA, _mvB, CONTATTO.center*rs, Lg, R, _mvG, _mvX, _mvC);
+    _mvG.addScaledVector(_mvX, Lg);                                                      // pugno voluto all'impatto
+    // pugno della clip all'impatto: come in braccio(), dalla spalla
+    { const tot = sideA.a + sideA.bw, rho = tot/((mv.braccio || 0.42)*mv.scala*k);
+      _mvC.set(m*(C.wr[0] - C.sh[0])*k, (C.wr[1] - C.sh[1])*k, (C.wr[2] - C.sh[2])*k).multiplyScalar(rho*MOVENZE_RIG.bracciaMax);
+      _mvY.set(m*(C.wr[0] - C.el[0]), C.wr[1] - C.el[1], C.wr[2] - C.el[2]).normalize();
+      _mvC.add(_mvA).addScaledVector(_mvY, sideA.fist.length()); }
+    M.miraDelta.subVectors(_mvG, _mvC); M.miraW = mv.mira.w;
+    const dl = M.miraDelta.length(); if (dl > 0.75*k) M.miraDelta.multiplyScalar(0.75*k/dl);
+  }
+  // --- stato del colpo per poseStrokeArms (racchetta nel pugno, mano libera, contatto)
+  const st = rig.stroke || (rig.stroke = { pose: newPose(), cur: newPose(), set: false, l: 0, active: false, kind: null, toss: 0 });
+  const rk = actor.racketKinematics, active = !!rk?.swingActive;
+  st.active = active; st.kind = active ? strokeKind(rk) : null; st.toss = 0; st.set = true;
+  st.l = active ? Math.min(1, Math.max(0, ((rk.swingElapsed || 0) + (rk.natpfAnticipo || 0))/Math.max(1e-3, rk.swingDuration || 0.33))) : 0;
+  const c = st.cur;
+  c.dir[0] = mv.dir[0]; c.dir[1] = mv.dir[1]; c.dir[2] = mv.dir[2]; c.face[0] = mv.face[0]; c.face[1] = mv.face[1]; c.face[2] = mv.face[2];
+  c.freeW = mv.freeW; c.turn = 0; c.lean = 0;
+  M.on = true; M.dueMani = !!mv.dueMani;
+  rig.group.updateMatrixWorld(true);
+  return true;
+}
 function poseLeg(rig, side, foot, rest, k, dt){
   if (!foot) return;
   readPart(rig, foot, _F, null);
   // spostamento del piede dal suo riposo (nel sistema del modello la x del riposo segue il lato)
   const rx = rig.mirrored ? -rest[0] : rest[0];
   const Pr = rig.profile, M = rig.footLiftMax, lift = Math.max(0, _F.y - rest[1] - FOOT_LIFT_DEAD)*Pr.footLiftGain*k;
-  _F.set((_F.x - rx)*Pr.footGain*k, M*Math.tanh(lift/M), (_F.z - rest[2])*Pr.footGain*k).add(side.sole);
+  // B86 (generico, passi piantati della persona: rig.passi): il passo del motore tale e quale, così il piede a terra resta
+  // fermo sul campo (con footGain sarebbe più lungo del dovuto)
+  const fg = rig.passi && Pr.knees ? k : Pr.footGain*k;
+  _F.set((_F.x - rx)*fg, M*Math.tanh(lift/M), (_F.z - rest[2])*fg).add(side.sole);
   // il piede insegue il suo bersaglio a velocità limitata: quando il tennista cambia passo di colpo (cambio di
   // direzione, punto nuovo) la gamba della mascotte non scatta, e il passo normale non si accorcia. Senza tempo
   // (scene ferme, prove) ci va subito.
   if (side.footSet && dt > 0 && dt <= 0.25){
     _d.subVectors(_F, side.foot);
-    const l = _d.length(), m = FOOT_SPEED*rig.u*dt;
+    const l = _d.length(), m = FOOT_SPEED*rig.u*dt*(rig.passi && rig.profile.knees ? 3 : 1);   // B86: passi piantati più rapidi
     if (l > m) side.foot.addScaledVector(_d, m/l); else side.foot.copy(_F);
   } else { side.foot.copy(_F); side.footSet = true; }
   if (rig.profile.knees) legKnee(rig, side); else legTo(rig, side);
@@ -429,7 +586,9 @@ function legKnee(rig, side){
   const a = side.thighLen, b = side.shinLen;
   d = Math.min(Math.max(d, Math.abs(a - b) + 1e-4), (a + b)*0.9995);
   const x = (a*a - b*b + d*d)/(2*d), h = Math.sqrt(Math.max(0, a*a - x*x));
-  _fw.set(0, 0, 1).applyQuaternion(rig.torsoQ); _fw.addScaledVector(_ax, -_fw.dot(_ax));
+  // (B86 movenze: side.kneeDir, se c'è, dice dove va il ginocchio: tra dove guarda il bacino e dove punta il piede)
+  if (side.kneeDir) _fw.copy(side.kneeDir); else _fw.set(0, 0, 1).applyQuaternion(rig.torsoQ);
+  _fw.addScaledVector(_ax, -_fw.dot(_ax));
   if (_fw.lengthSq() < 1e-8) _fw.set(0, 0, 1).addScaledVector(_ax, -_ax.z);
   _fw.normalize();
   _E.copy(_H).addScaledVector(_ax, x).addScaledVector(_fw, h);                         // ginocchio
@@ -445,7 +604,10 @@ function legKnee(rig, side){
   side.leg.bone.position.copy(side.leg.t);
   // piede piatto, girato come il bacino intorno alla verticale
   _fw.set(0, 0, 1).applyQuaternion(rig.torsoQ);
-  _qy.setFromAxisAngle(UP, Math.atan2(_fw.x, _fw.z)).multiply(side.ankle.wq);
+  // (B86 movenze: side.footYaw, se c'è, è il verso del piede piantato, che non gira col bacino; side.footPitch alza il tallone)
+  _qy.setFromAxisAngle(UP, side.footYaw != null ? side.footYaw : Math.atan2(_fw.x, _fw.z));
+  if (side.footPitch) _qy.multiply(_q2.setFromAxisAngle(_v.set(1, 0, 0), side.footPitch));
+  _qy.multiply(side.ankle.wq);
   side.ankle.bone.quaternion.copy(_qi.copy(_qS).invert()).multiply(_qy);
 }
 
@@ -506,7 +668,7 @@ function personaStroke(rig, actor, dt){
   st.active = active;
   if (active){
     st.kind = strokeKind(rk);
-    st.l = Math.min(1, Math.max(0, (rk.swingElapsed || 0)/Math.max(1e-3, rk.swingDuration || 0.33)));
+    st.l = Math.min(1, Math.max(0, ((rk.swingElapsed || 0) + (rk.natpfAnticipo || 0))/Math.max(1e-3, rk.swingDuration || 0.33)));   // (B86: natpfAnticipo solo nel generico)
     strokePose(STROKES[st.kind] || IDLE_KEYS, st.l, st.pose);
     st.toss = 0;
   } else {
@@ -537,6 +699,7 @@ function personaStroke(rig, actor, dt){
 const _sH = new THREE.Vector3(), _sD = new THREE.Vector3(), _sF = new THREE.Vector3(), _sW = new THREE.Vector3(), _sB = new THREE.Vector3();
 const _sx = new THREE.Vector3(), _sy = new THREE.Vector3(), _sz = new THREE.Vector3(), _sQ = new THREE.Quaternion(), _sQ2 = new THREE.Quaternion();
 const _sM = new THREE.Matrix4(), _sR = new THREE.Matrix4(), _sQw = new THREE.Quaternion(), _sC = new THREE.Vector3(), _sT = new THREE.Vector3();
+const _cvB = new THREE.Vector3(), _cvO = new THREE.Vector3(), _cvG = new THREE.Vector3(), _cvD = new THREE.Vector3();
 function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   const rm = actor?.racketMesh, st = rig.stroke, c = st.cur, m = rig.mirrored ? -1 : 1, k = 1/rig.scale;
   if (!rm?.parent || !actor.racketPivot) return false;
@@ -545,12 +708,39 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   if (st.active){ const w = contactWeight(st.l); if (w > 1e-3) _sH.lerp(actor.racketPivot.position, w); }
   _sH.set(m*_sH.x*k, _sH.y*k, _sH.z*k);
   _sD.set(m*c.dir[0], c.dir[1], c.dir[2]).normalize();
-  _sF.set(m*c.face[0], c.face[1], c.face[2]); _sF.addScaledVector(_sD, -_sF.dot(_sD));
-  if (_sF.lengthSq() < 1e-8) _sF.set(0, 0, 1).addScaledVector(_sD, -_sD.z);
-  _sF.normalize();
   // spalla
   _qSh.multiplyQuaternions(rig.spineQ, side.shoulder.q);
   _S.copy(side.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(side.arm.t).applyQuaternion(_qSh));
+  // B86 movenze: il pugno dove lo mette la clip (rispetto alla spalla vera del modello); vicino all'impatto, come prima,
+  // dove lo mette il motore
+  const MV = rig.mov?.on ? rig.mov : null;
+  if (MV){
+    _sH.copy(MV.fistA);
+    if (st.active){ const w = contactWeight(st.l); if (w > 1e-3) _sH.lerp(_v.set(m*actor.racketPivot.position.x*k, actor.racketPivot.position.y*k, actor.racketPivot.position.z*k), w); }
+  }
+  // B86 (generico, natpf_contatto_visivo.js): intorno all'impatto pugno e racchetta nella posa in linea verso il punto
+  // d'impatto, con le spalle vere del modello (dritto: dalla spalla; rovescio: dal centro del petto) e il pugno alla
+  // portata del braccio; cv.w è 0 nella fiera e fuori dai colpi
+  const cv = actor.natpfContatto, cw = st.active && cv?.w > 1e-3 ? cv.w : 0;
+  // (B86 movenze: prima dello swing del motore il percorso della mano si sposta verso il punto in cui arriverà la palla)
+  if (MV && !cw && MV.miraW > 1e-3) _sH.addScaledVector(MV.miraDelta, MV.miraW);
+  side.movW = MV && !MV.dueMani ? Math.max(0, 1 - Math.max(cw, st.active ? contactWeight(st.l)/0.85 : 0)) : 0;
+  if (cw){
+    _cvB.set(m*cv.bl.x*k, cv.bl.y*k, cv.bl.z*k);
+    const rs = (rm.scale?.y || 1.22)*k, Lg = RACKET_GRIP_Y*rs, R = (side.a + side.bw + side.fist.length())*rig.profile.armMaxStretch*0.97;
+    if (cv.bl.x > 0.05){
+      _qSh.multiplyQuaternions(rig.spineQ, other.shoulder.q);
+      _cvO.copy(other.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(other.arm.t).applyQuaternion(_qSh)).add(_S).multiplyScalar(0.5);
+      _cvO.add(_v.set(0, 0, 0.07*k).applyQuaternion(rig.spineQ));
+      _qSh.multiplyQuaternions(rig.spineQ, side.shoulder.q);
+    } else _cvO.copy(_S);
+    posaInLinea(_S, _cvB, CONTATTO.center*rs, Lg, R, _cvG, _cvD, _cvO);
+    _sH.lerp(_cvG.addScaledVector(_cvD, Lg), cw);
+    _sD.lerp(_cvD, cw).normalize();
+  }
+  _sF.set(m*c.face[0], c.face[1], c.face[2]); _sF.addScaledVector(_sD, -_sF.dot(_sD));
+  if (_sF.lengthSq() < 1e-8) _sF.set(0, 0, 1).addScaledVector(_sD, -_sD.z);
+  _sF.normalize();
   // mano: la presa più naturale per il polso (verso del palmo)
   const sg = bestFist(rig, side, _S, _sH, _sD, _sF, dt, true);
   // racchetta nel pugno, orientata come la mano
@@ -559,6 +749,12 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   _sQw.setFromRotationMatrix(_sR.extractRotation(Hw));
   _ry.set(0, 0, side.handleZ).applyQuaternion(_sQw).normalize();
   _rz.set(sg, 0, 0).applyQuaternion(_sQw).normalize();
+  // B86 (generico): all'impatto il manico gira nel pugno verso la palla quanto il polso limitato non concede (fino a
+  // 40–50° nel servizio e nei colpi alti), così il centro delle corde va sul punto d'impatto
+  if (cw){
+    _cvD.copy(_sD).transformDirection(rig.group.matrixWorld);
+    _ry.lerp(_cvD, cw).normalize(); _rz.addScaledVector(_ry, -_rz.dot(_ry)).normalize();
+  }
   _rx.crossVectors(_ry, _rz); if (rig.mirrored) _rx.negate();
   _sC.copy(side.fist).applyMatrix4(Hw);
   _mR.makeBasis(_rx.multiplyScalar(s), _ry.multiplyScalar(s), _rz.multiplyScalar(s));
@@ -567,6 +763,7 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   // mano libera
   const w = clap ? 0 : c.freeW;
   _T.set(m*c.free[0]*k, c.free[1]*k, c.free[2]*k);
+  if (MV) _T.copy(MV.palmB);
   if (st.toss > 0 && handB){ readPart(rig, handB, _sT, null); _T.lerp(_sT.multiplyScalar(k), st.toss); }
   if (clap && handB){ readPart(rig, handB, _T, null); _T.multiplyScalar(k); }
   if (w > 1e-3){
@@ -615,18 +812,23 @@ function solveArmTo(rig, side, S, W, Q, dt){
 // Pugno (centro: side.fist) sul punto P con la mano orientata come Q: polso, braccio; con il polso limitato la mano non
 // arriva sempre a Q, quindi una seconda passata rifà il polso con l'orientamento che la mano ha davvero
 const _gq = new THREE.Quaternion(), _gw = new THREE.Vector3();
+// (B86 movenze: side.movW, tra 0 e 1, dice quanto P è il POLSO invece del centro del pugno: la clip dà il polso del
+// riferimento, così il gomito resta piegato come il suo; all'impatto torna 0 e il pugno va sul punto esatto)
 function solveFist(rig, side, S, P, Q, dt){
-  _gw.copy(side.fist).applyQuaternion(Q); _gw.subVectors(P, _gw);
+  const fw = 1 - (side.movW || 0);
+  _gw.copy(side.fist).applyQuaternion(Q).multiplyScalar(fw); _gw.subVectors(P, _gw);
   solveArmTo(rig, side, S, _gw, Q, dt);
   if (!rig.profile.wrist) return;
   _gq.copy(_qArm).multiply(side.fore.bone.quaternion).multiply(side.hand.bone.quaternion);   // mano nel modello
-  _gw.copy(side.fist).applyQuaternion(_gq); _gw.subVectors(P, _gw);
+  _gw.copy(side.fist).applyQuaternion(_gq).multiplyScalar(fw); _gw.subVectors(P, _gw);
   solveArmTo(rig, side, S, _gw, _gq.clone(), 0);
 }
 // Errore del pugno dopo solveFist (metri del modello): dove è finito il centro del pugno rispetto a P
-function fistError(side, P){
+function fistError(side, P, Q = null){
   _gq.copy(_qArm).multiply(side.fore.bone.quaternion).multiply(side.hand.bone.quaternion);
-  return _gw.copy(side.fist).applyQuaternion(_gq).add(side.wrist).distanceTo(P);
+  const mw = side.movW || 0, d = _gw.copy(side.fist).applyQuaternion(_gq).multiplyScalar(1 - mw).add(side.wrist).distanceTo(P);
+  // (B86 movenze: con il polso come bersaglio le prese arrivano tutte: vince quella che il polso limitato regge meglio)
+  return mw > 0 && Q ? d + mw*0.08*2*Math.acos(Math.min(1, Math.abs(_gq.dot(Q)))) : d;
 }
 // Presa sul manico (verso D, piatto F) con la scelta più naturale per il polso: tra i versi possibili (manico e palmo)
 // quello con il pugno più vicino a P; con sola = true il verso del manico resta quello di riposo (mano della racchetta:
@@ -639,7 +841,7 @@ function bestFist(rig, side, S, P, D, F, dt, sola){
     _sz.copy(D).multiplyScalar(hz); _sx.copy(F).multiplyScalar(g); _sy.crossVectors(_sz, _sx);
     _cQ.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
     solveFist(rig, side, S, _cP, _cQ, 0);
-    const e = fistError(side, _cP);
+    const e = fistError(side, _cP, _cQ);
     if (e < best - 1e-6){ best = e; sg = g*hz*side.handleZ; _cB.copy(_cQ); }
   }
   solveFist(rig, side, S, _cP, _cB, dt);

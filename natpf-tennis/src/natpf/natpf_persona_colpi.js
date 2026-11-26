@@ -66,7 +66,8 @@ export function strokeKind(rk){
   if (!rk) return null;
   const shot = String(rk.swingShotType || ''), side = rk.swingSide === 'backhand' ? 'backhand' : 'forehand';
   if (rk.isServe || shot === 'serve' || shot === 'smash' || rk.swingSide === 'overhead') return 'serve';
-  if (shot === 'volley') return side === 'backhand' ? 'volleyB' : 'volleyF';
+  // (B86: natpfVolee lo mette solo il generico, natpf_contatto_visivo.js, per la palla presa al volo nello scambio)
+  if (shot === 'volley' || rk.natpfVolee === true) return side === 'backhand' ? 'volleyB' : 'volleyF';
   return side;
 }
 // Quanto la mano va dove la mette il motore, intorno all'impatto (l = 0,34): così la palla tocca la racchetta

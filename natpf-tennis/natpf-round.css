@@ -566,6 +566,220 @@ body.natpf-split .natpf-scoreboard {
 .natpf-training .pl-side-opponent {
   visibility: hidden;
 }
+/* =====================================================================================================================
+   B86 · TABELLONE A STRISCIA di «Super Shot» (il gioco generico; stile «Sticker pop» approvato, evoluto per Super Shot).
+   Solo dove il pacchetto dell'edizione lo chiede (tabellone: 'striscia', radice <html> con data-ed-striscia,
+   natpf_edition.segniRadice: oggi il generico); la fiera tiene il riquadro qui sopra, identico. Stesso HTML di sempre
+   (natpf_scoreboard.scoreboardHtml), solo un altro disegno: una striscia orizzontale in alto al centro, da sinistra
+     [linguetta][pallina di chi serve][SIGLA][game][punti] [etichetta] [punti][game][SIGLA][pallina][linguetta]
+   La riga di chi guarda (sb-me: «Tu», il P1 nello stesso schermo, il proprio lato nella sfida tra due computer) sta a
+   sinistra, l'altra (sb-them) a destra con gli stessi pezzi a specchio (row-reverse). Le due metà sono larghe uguali
+   (griglia 1fr auto 1fr): l'etichetta del formato o del momento («1 game», «Al meglio di 3», «Parità», «Vantaggio»,
+   «Punto decisivo») sta sempre nel mezzo dello schermo. Fascia nera, game su grigio scuro, punti su crema con il bordo
+   nero, etichetta gialla con il bordo nero (rosa al punto decisivo), sigle bianche in Barlow Condensed 800 corsivo
+   maiuscolo, ombra piena spostata (niente sfocatura né vetro). Al vantaggio la casella «AD» diventa gialla.
+   Misure: unità --ss-u = 1 cqh (cifre dei punti 4,6 cqh, striscia alta 6,6 cqh, 3 cqh sotto il bordo alto); più
+   piccola solo se la striscia più larga (sigle di 6 lettere e «Punto decisivo»: 84 unità) non sta tra il pulsante della
+   pausa in alto a destra e il suo specchio a sinistra (la striscia è centrata). Aree più alte che larghe (telefono in
+   verticale, max-aspect-ratio 9/10): la striscia scende sotto la pausa e prende tutta la larghezza, e l'etichetta pende
+   sotto il mezzo della striscia. Stesso schermo: UNA striscia sola a cavallo delle due metà (il P1 a sinistra, sopra la
+   sua metà; il P2 a destra), della stessa misura dello schermo intero: natpf_ui.onScore lascia vuota la copia del P2.
+   --ss-fine è il bordo basso della striscia, ombra ed etichetta comprese: lì sotto vanno «Scambio caldo», le istruzioni
+   del servizio, «In attesa di Player 2», il segnale del momento giusto e «Telefono in pausa» (prima sotto il riquadro).
+   ===================================================================================================================== */
+html[data-ed-striscia] :is(#hud-root, .natpf-cue-hint, .natpf-phone-hold) {
+  --ss-pausa: calc(18px + clamp(52px, 7cqh, 96px) + 1.2cqh);   /* bordo, pulsante della pausa, aria */
+  --ss-u: min(1cqh, calc((100cqw - 2 * var(--ss-pausa)) / 84));
+  --ss-top: 3cqh;
+  --ss-coda: 0px;                                              /* etichetta che pende sotto (solo in verticale) */
+  --ss-fine: calc(var(--ss-top) + 7.2 * var(--ss-u) + var(--ss-coda));   /* 6,6 di striscia + 0,6 di ombra */
+}
+@container natpf (max-aspect-ratio: 9/10) {
+  html[data-ed-striscia] :is(#hud-root, .natpf-cue-hint, .natpf-phone-hold) {
+    --ss-u: min(1cqh, calc((100cqw - 32px) / 64));
+    --ss-top: calc(18px + clamp(52px, 7cqh, 96px) + 1.2cqh);
+    --ss-coda: max(20px, 4.2 * var(--ss-u));
+  }
+}
+html[data-ed-striscia] #top-hud-bar {
+  top: var(--ss-top);
+  left: 0;
+  right: 0;
+  justify-content: center;
+}
+html[data-ed-striscia] .natpf-scoreboard,
+html[data-ed-striscia] body.natpf-split .natpf-scoreboard {
+  align-items: center;
+  gap: 0;
+  max-width: none;
+  color: #fff;
+  font: italic 800 calc(3.6 * var(--ss-u)) / 1 "Barlow Condensed", var(--lb-font);
+}
+html[data-ed-striscia] #natpf-scoreboard-p2 {
+  display: none;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-box {
+  grid-template-columns: 1fr auto 1fr;
+  grid-template-rows: calc(6.6 * var(--ss-u));
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  filter: drop-shadow(calc(0.6 * var(--ss-u)) calc(0.6 * var(--ss-u)) 0 rgba(18, 18, 18, 0.9));
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-row {
+  display: flex;
+  grid-row: 1;
+  grid-column: 1;
+  align-items: center;
+  height: auto;
+  overflow: hidden;
+  border-radius: calc(1.2 * var(--ss-u)) 0 0 calc(1.2 * var(--ss-u));
+  background: #121212;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-them {
+  grid-column: 3;
+  flex-direction: row-reverse;
+  border-radius: 0 calc(1.2 * var(--ss-u)) calc(1.2 * var(--ss-u)) 0;
+}
+/* linguetta: il bordo colorato all'esterno (gialla e rosa; il colore del personaggio o della mascotte con le regole sopra) */
+html[data-ed-striscia] .natpf-scoreboard .sb-tab {
+  align-self: stretch;
+  flex: none;
+  width: calc(1.2 * var(--ss-u));
+  margin: 0 calc(2 * var(--ss-u)) 0 0;
+  border-radius: 0;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-them .sb-tab {
+  margin: 0 0 0 calc(2 * var(--ss-u));
+}
+html[data-ed-striscia] .sb-me .sb-tab {
+  background: #ffd23f;
+}
+html[data-ed-striscia] .sb-them .sb-tab {
+  background: #ff5da2;
+}
+/* pallina di chi serve accanto alla sigla (il posto resta anche quando batte l'altro: la striscia non si muove) */
+html[data-ed-striscia] .natpf-scoreboard .sb-serve {
+  flex: none;
+  width: calc(1.8 * var(--ss-u));
+  height: calc(1.8 * var(--ss-u));
+  margin: 0 calc(1.2 * var(--ss-u)) 0 auto;
+  background: #ffd23f;
+  box-shadow: inset calc(-0.4 * var(--ss-u)) calc(-0.4 * var(--ss-u)) 0 rgba(0, 0, 0, 0.25);
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-them .sb-serve {
+  margin: 0 auto 0 calc(1.2 * var(--ss-u));
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-name {
+  max-width: none;
+  margin: 0 calc(2 * var(--ss-u)) 0 0;
+  padding: 0;
+  overflow: visible;
+  letter-spacing: 0.02em;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-them .sb-name {
+  margin: 0 0 0 calc(2 * var(--ss-u));
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-games {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  flex: none;
+  width: calc(5.4 * var(--ss-u));
+  background: #2a2a2a;
+  font-size: calc(3.8 * var(--ss-u));
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-points {
+  align-self: stretch;
+  flex: none;
+  box-sizing: border-box;
+  width: calc(7 * var(--ss-u));
+  height: auto;
+  border-block: calc(0.42 * var(--ss-u)) solid #121212;
+  border-radius: 0;
+  background: #fff6e0;
+  color: #121212;
+  font-size: calc(4.6 * var(--ss-u));
+  font-weight: 800;
+  letter-spacing: 0;
+}
+html[data-ed-striscia] .natpf-scoreboard .adv .sb-points {
+  background: #ffd23f;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-tag,
+html[data-ed-striscia] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] {
+  display: flex;
+  grid-row: 1;
+  grid-column: 2;
+  align-items: center;
+  justify-content: center;
+  justify-self: stretch;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0 calc(1.6 * var(--ss-u));
+  border: calc(0.42 * var(--ss-u)) solid #121212;
+  border-radius: 0;
+  background: #ffd23f;
+  box-shadow: none;
+  color: #121212;
+  font-size: max(12px, 2.6 * var(--ss-u));
+  letter-spacing: 0.01em;
+  text-transform: none;
+}
+html[data-ed-striscia] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] {
+  background: #ff5da2;
+}
+/* in verticale: le due metà si toccano nel mezzo (filo nero tra le due caselle dei punti) e l'etichetta pende sotto */
+@container natpf (max-aspect-ratio: 9/10) {
+  html[data-ed-striscia] .natpf-scoreboard .sb-box {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: calc(6.6 * var(--ss-u)) var(--ss-coda);
+  }
+  html[data-ed-striscia] .natpf-scoreboard .sb-them {
+    grid-column: 2;
+  }
+  html[data-ed-striscia] .natpf-scoreboard .sb-me .sb-points {
+    border-right: calc(0.42 * var(--ss-u)) solid #121212;
+  }
+  html[data-ed-striscia] .natpf-scoreboard .sb-tag,
+  html[data-ed-striscia] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    justify-self: center;
+    padding: 0 calc(1.4 * var(--ss-u));
+    border-top: 0;
+    border-radius: 0 0 var(--ss-u) var(--ss-u);
+  }
+}
+/* scritte che stavano sotto il riquadro: sotto la striscia, al centro */
+html[data-ed-striscia] .natpf-serve-coach {
+  top: max(64px, 15cqh, calc(var(--ss-fine) + 1.2cqh));
+}
+html[data-ed-striscia] .natpf-hot-rally,
+html[data-ed-striscia] .natpf-serve-coach[data-side="left"],
+html[data-ed-striscia] .natpf-serve-coach[data-side="right"],
+html[data-ed-striscia] .natpf-serve-coach[data-call] {
+  top: calc(var(--ss-fine) + 1.2cqh);
+}
+html[data-ed-striscia] #hud-root .opponent-presence-pill {
+  top: calc(var(--ss-fine) + 1.2cqh);
+  left: 0;
+  right: 0;
+  width: fit-content;
+  margin-inline: auto;
+  transform-origin: center top;
+}
+html[data-ed-striscia] .natpf-cue-hint {
+  top: max(clamp(48px, 14cqh, 170px), calc(var(--ss-fine) + 1.2cqh));
+}
+html[data-ed-striscia] .natpf-phone-hold {
+  top: max(22cqh, calc(var(--ss-fine) + 1.2cqh));
+}
+html[data-ed-striscia] .natpf-phone-hold.with-qr {
+  top: calc(var(--ss-fine) + 1.2cqh);
+}
 .nt-timing-popup,
 .nt-server-tag,
 .nt-replay-badge,

@@ -616,7 +616,7 @@ export class PlayerFacialFXController {
         y = 1.5 + Math.random() * 0.08,
         f = 0.04 + (Math.random() - 0.5) * 0.08,
         v = e.x + M * p + f * i,
-        T = e.y + y,
+        T = e.y + y * (Math.abs(s.root?.scale?.y || 1) || 1), // B86: all'altezza della testa con la scala dei personaggi (1 nella fiera)
         x = e.z - M * i + f * p;
       (h.active = !0), (h.age = 0), (h.maxAge = 0.48 + Math.random() * 0.22), h.mesh.position.set(v, T, x);
       const P = 1.45 + Math.random() * 0.95,
@@ -658,7 +658,7 @@ export class PlayerFacialFXController {
           (a.age = 0),
           (a.maxAge = 1.05),
           (a.anchorActor = s),
-          a.localOffset.set(Math.cos(h) * m, 1.96 + (i % 2) * 0.08, Math.sin(h) * m),
+          a.localOffset.set(Math.cos(h) * m, (1.96 + (i % 2) * 0.08) * (Math.abs(s.root?.scale?.y || 1) || 1), Math.sin(h) * m), // B86: scala dei personaggi
           a.vel.set(Math.cos(h) * 0.25, 0.55 + Math.random() * 0.25, Math.sin(h) * 0.25),
           (a.spinSpeed = (i % 2 === 0 ? 1 : -1) * 4.2);
         const M = s.root ? s.root.position : s.pos;
@@ -682,7 +682,7 @@ export class PlayerFacialFXController {
           (l.age = 0),
           (l.maxAge = 0.68),
           (l.anchorActor = s),
-          l.localOffset.set(a * 0.34, 1.78, 0.08),
+          l.localOffset.set(a * 0.34, 1.78 * (Math.abs(s.root?.scale?.y || 1) || 1), 0.08), // B86: scala dei personaggi
           l.vel.set(a * 0.35, 0.45, 0),
           (l.spinSpeed = 0);
         const h = s.root ? s.root.position : s.pos;

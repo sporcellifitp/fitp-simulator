@@ -1,0 +1,110 @@
+// B86 · Movenze sui personaggi costruiti nel codice (testa grande, sei parti: busto, testa, due mani, due piedi; le
+// braccia e le gambe le disegna natpf_character.updateNatpfActorLimbs tra il busto e mani e piedi). Solo generico.
+// La posa di natpf_movenze.js (clip di un giocatore vero) si riporta sui perni del tennista del motore, per quanto le
+// sue parti permettono:
+//   busto (un pezzo solo): posizione dal bacino della posa, giro = media tra anche e spalle, inclinazione dal busto;
+//   testa: resta verso la palla (contro-gira rispetto al busto);
+//   piedi: dove li mette la posa (appoggi piantati, passi, alzata) e girati come la punta;
+//   mano della racchetta e racchetta: polso della posa rispetto alla spalla, in proporzione al braccio; verso e piatto
+//   della racchetta dalle chiavi della clip; intorno all'impatto vale la posa del motore con la racchetta sulla palla
+//   (natpf_contatto_visivo.js), come prima; mano libera: polso sinistro della posa.
+//   NON si trasferiscono: anche e spalle separate (il busto è rigido), gomiti e ginocchia del riferimento (li decide il
+//   disegno degli arti), il tallone che si alza.
+// È solo disegno e non lascia tracce nel motore: prima di scrivere si salvano i perni così come li ha lasciati il motore
+// e al passo successivo del motore si rimettono (ripristinaToy, chiamata da racket_kinematics.update e da
+// player_body_animation.updatePlayerBodyAnimation), così le sue molle e le sue sfumature ripartono dai loro valori.
+import * as THREE from 'three';
+import { G, movenzeAttive, posaPronta } from './natpf_movenze.js';
+import { CONTATTO, pesoContatto, frazioneVista, posaInLinea } from './natpf_contatto_visivo.js';
+
+// gamba del tennista del motore (anca–caviglia, metri della radice): la scala delle clip per lui
+// braccio: metri della radice per metro di braccio del riferimento (braccio del riferimento 0,42 m → 0,52 m: il braccio del
+// tennista del motore, che si allunga)
+export const TOY = Object.freeze({ gamba: 0.42, braccio: 1.24, spalla: Object.freeze([-0.25, 1.2, 0.05]), spallaS: Object.freeze([0.25, 1.2, 0.05]), anca: 0.56, torso: 0.62, modello: 1.16, piega: 0.4 });
+const NOMI = ['hipPivot', 'neckPivot', 'footLPivot', 'footRPivot', 'handLPivot', 'handRPivot'];
+const nuovo = () => ({ on: false, p: NOMI.map(() => new THREE.Vector3()), r: NOMI.map(() => new THREE.Euler()), rp: new THREE.Vector3(), rr: new THREE.Euler() });
+
+// Rimette i perni come li aveva lasciati il motore (se il disegno li aveva spostati). Niente se le movenze non hanno toccato l'attore.
+export function ripristinaToy(actor){
+  const S = actor?.natpfMovToy;
+  if (!S?.on) return false;
+  const R = actor.rig;
+  if (R) NOMI.forEach((n, i) => { const o = R[n]; if (o){ o.position.copy(S.p[i]); o.rotation.copy(S.r[i]); } });
+  if (actor.racketPivot){ actor.racketPivot.position.copy(S.rp); actor.racketPivot.rotation.copy(S.rr); }
+  S.on = false;
+  return true;
+}
+const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _g = new THREE.Vector3(), _o = new THREE.Vector3();
+const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _e = new THREE.Euler();
+const yaw = (J, a, b) => Math.atan2(-(J[a*3 + 2] - J[b*3 + 2]), J[a*3] - J[b*3]);
+
+// Scrive la posa sui perni del tennista del motore. Da chiamare nel disegno, dopo aggiornaMovenze(engine, actor, dt,
+// TOY.gamba/gamba della clip) e prima di updateNatpfActorLimbs. Restituisce true se ha scritto.
+export function applicaMovenzeToy(actor){
+  const mv = actor?.natpfMov, R = actor?.rig;
+  if (!mv?.attivo || !R?.initialized || !movenzeAttive() || R.reaction?.active) return false;
+  const S = actor.natpfMovToy || (actor.natpfMovToy = nuovo());
+  if (!S.on){
+    NOMI.forEach((n, i) => { const o = R[n]; if (o){ S.p[i].copy(o.position); S.r[i].copy(o.rotation); } });
+    if (actor.racketPivot){ S.rp.copy(actor.racketPivot.position); S.rr.copy(actor.racketPivot.rotation); }
+    S.on = true;
+  }
+  const J = mv.J, k = mv.scala, u = 1/TOY.modello, P0 = posaPronta();
+  // --- busto: bacino della posa rispetto all'attesa, giro medio tra anche e spalle, inclinazione del busto
+  const yb = yaw(J, G.lhip, G.rhip), ys = yaw(J, G.lsh, G.rsh), giro = yb + 0.5*Math.atan2(Math.sin(ys - yb), Math.cos(ys - yb));
+  const tx = J[G.chest*3] - J[0], ty = J[G.chest*3 + 1] - J[1], tz = J[G.chest*3 + 2] - J[2];
+  const cg = Math.cos(giro), sg = Math.sin(giro), avanti = tx*sg + tz*cg, fianco = tx*cg - tz*sg;
+  const hip = R.hipPivot;
+  hip.position.set(J[0]*u, TOY.anca + (J[1] - P0[1]*k)*u, J[2]*u);
+  // (inclinazione al più TOY.piega: con la testa grande un busto rigido piegato come quello di una persona sembra cadere)
+  const lim = a => Math.max(-TOY.piega, Math.min(TOY.piega, a*0.8));
+  hip.rotation.set(lim(Math.atan2(avanti, ty)), giro, -lim(Math.atan2(fianco, ty)), 'YXZ');
+  // --- testa: verso la palla (contro il giro del busto)
+  const neck = R.neckPivot; neck.rotation.set(0.04, (mv.sguardo || 0) - giro*0.85, 0, 'YXZ');
+  // --- piedi (lato della racchetta: perno FootL, il destro della posa)
+  for (const [piv, ank, toe, rx] of [[R.footLPivot, G.rank, G.rtoe, -0.105], [R.footRPivot, G.lank, G.ltoe, 0.105]]){
+    if (!piv) continue;
+    piv.position.set(J[ank*3]*u, 0.08 + Math.max(0, J[ank*3 + 1] - 0.09*k)*u*1.6, J[ank*3 + 2]*u + 0.01);
+    piv.rotation.set(0, Math.atan2(J[toe*3] - J[ank*3], J[toe*3 + 2] - J[ank*3 + 2]), 0);
+    void rx;
+  }
+  // --- mani: polso della posa rispetto alla spalla, dalla spalla del tennista (che gira col busto intorno all'anca)
+  const spalla = (out, s) => { const x = s[0], y = s[1] - TOY.anca*TOY.modello, z = s[2]; out.set(x*cg + z*sg, y, -x*sg + z*cg); out.x += hip.position.x*TOY.modello; out.y += hip.position.y*TOY.modello; out.z += hip.position.z*TOY.modello; return out; };
+  const mano = (out, s, sh, wr) => spalla(out, s).add(_o.set(J[wr*3] - J[sh*3], J[wr*3 + 1] - J[sh*3 + 1], J[wr*3 + 2] - J[sh*3 + 2]).multiplyScalar(TOY.braccio/Math.max(0.2, k)));
+  mano(_a, TOY.spalla, G.rsh, G.rwr);                    // pugno della racchetta (metri della radice)
+  mano(_b, TOY.spallaS, G.lsh, G.lwr);                   // mano libera
+  _d.set(mv.dir[0], mv.dir[1], mv.dir[2]).normalize();
+  const piv = actor.racketPivot, rm = actor.racketMesh;
+  if (piv && rm){
+    const rs = rm.scale?.y || 1.22, Lg = CONTATTO.grip*rs;
+    if (mv.dueMani) _a.copy(_b).addScaledVector(_d, -0.17*rs);
+    // mira: il percorso della mano si sposta verso il punto in cui arriverà la palla
+    if (mv.mira.w > 1e-3 && mv.contatto){
+      const C = mv.contatto, sc = TOY.braccio/Math.max(0.2, k);
+      spalla(_c, TOY.spalla); _g.set(mv.mira.x, mv.mira.y, mv.mira.z);
+      posaInLinea(_c, _g, CONTATTO.center*rs, Lg, CONTATTO.braccio.toy, _x, _y, _c);
+      _x.addScaledVector(_y, Lg);                                                   // pugno voluto all'impatto
+      _z.set(TOY.spalla[0], TOY.spalla[1], TOY.spalla[2]).add(_o.set(C.wr[0] - C.sh[0], C.wr[1] - C.sh[1], C.wr[2] - C.sh[2]).multiplyScalar(sc));
+      _x.sub(_z); const dl = _x.length(); if (dl > 0.6) _x.multiplyScalar(0.6/dl);
+      _a.addScaledVector(_x, mv.mira.w);
+    }
+    // racchetta: nel pugno, col verso e il piatto della clip
+    _y.copy(_d); _z.set(mv.face[0], mv.face[1], mv.face[2]); _z.addScaledVector(_y, -_z.dot(_y));
+    if (_z.lengthSq() < 1e-6) _z.set(0, 0, 1).addScaledVector(_y, -_y.z);
+    _z.normalize(); _x.crossVectors(_y, _z);
+    _q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
+    _g.copy(_a).addScaledVector(_d, -Lg);                                           // fondello
+    // intorno all'impatto vale la posa del motore (racchetta sulla palla), poi si torna alla clip
+    const rk = actor.racketKinematics, we = rk?.swingActive ? pesoContatto(frazioneVista(rk), actor.natpfContatto?.volee) : 0;
+    if (we > 1e-3){ _g.lerp(S.rp, we); _q0.setFromEuler(S.rr); _q.slerp(_q0, we); _a.copy(_g).addScaledVector(_y.set(0, 1, 0).applyQuaternion(_q), Lg); }
+    piv.position.copy(_g); piv.rotation.copy(_e.setFromQuaternion(_q, piv.rotation.order));
+  }
+  // perni delle mani (nel modello: metri della radice / scala del modello)
+  if (R.handRPivot){ R.handRPivot.position.set(_a.x*u, _a.y*u, _a.z*u); }
+  if (R.handLPivot){
+    // mano libera sulla racchetta (attesa, rovescio a due mani): sul cuore della racchetta
+    if (mv.freeW > 1e-3 && piv){ _c.set(0, 0.27*(rm?.scale?.y || 1.22), 0).applyEuler(piv.rotation).add(piv.position); _b.lerp(_c, mv.freeW); }
+    R.handLPivot.position.set(_b.x*u, _b.y*u, _b.z*u);
+  }
+  return true;
+}

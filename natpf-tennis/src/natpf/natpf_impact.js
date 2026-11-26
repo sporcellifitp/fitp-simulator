@@ -81,6 +81,8 @@ export const RUN_MARGIN = .04;
 export function predictBall(b, { maxT = 2.8, dt = PHYS.DT, stopZ = 14.5, real = b?.realBounce === true } = {}){
   let x = finite(b.pos.x), y = finite(b.pos.y), z = finite(b.pos.z), vx = finite(b.vel.x), vy = finite(b.vel.y), vz = finite(b.vel.z);
   const sx = finite(b.spin?.x), sy = finite(b.spin?.y), bs = bounceSpin(sx), rf = real ? realBounceFactors(sx) : null, out = [];
+  // B86 (generico): primo rimbalzo del servizio battuto dal lancio più basso, come nel motore (natpf_skill.serveBounceK)
+  const kS = b.natpfRimbalzoServizio && b.rallyStrokeCount === 1 && !b.bounceCountOnCurrentSide ? b.natpfRimbalzoServizio : 0;
   let bounces = 0;
   for (let t = dt; t <= maxT; t += dt){
     const d = Math.max(0, 1 - PHYS.AIR_DRAG*Math.hypot(vx, vy, vz)*dt);
@@ -90,6 +92,7 @@ export function predictBall(b, { maxT = 2.8, dt = PHYS.DT, stopZ = 14.5, real = 
       y = .075;
       if (rf){ vy = -vy*rf.up; vx *= rf.along; vz *= rf.along; }   // stesse operazioni di natpf_rimbalzo.applyBounce
       else { vy = -vy*PHYS.BOUNCE*bs.up; vx *= PHYS.FRICTION; vz *= PHYS.FRICTION*bs.along; }
+      if (kS && !bounces) vy *= kS;
       bounces++;
     }
     out.push({ t, x, y, z, vy, bounces });

@@ -25,7 +25,7 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
-import { edizione, standAcceso } from './natpf_edition.js';   // B79
+import { edizione, standAcceso, tabelloneStriscia } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -154,12 +154,19 @@ export class NatpfUi {
     this._bindStart();
     this.onboarding = new NatpfOnboarding({ getController: () => this.controller, onPractice: () => this.lobby.startPractice(), onOpen: () => this._syncPause(), onClose: () => this._syncPause() });
     this.lobby = this.flow = new NatpfLobby(engine, this, this.onboarding);
-    // B85.11–B85.13 · menu nuovo «Campo base» (natpf_campo_base.js): acceso di base, stile B scelto dall'utente (26/11);
-    // ?menu=vecchio rimette il menu di prima, ?menu=nuovo-a lo stile A. Solo nel browser vero (non nelle prove in node)
-    if (globalThis.window && globalThis.document?.body) import('./natpf_campo_base.js').then(m => {
-      const stile = m.campoBaseDaIndirizzo(globalThis.location?.search || '', { auto: !!globalThis.navigator?.webdriver });
-      if (stile) setTimeout(() => m.avviaCampoBase(engine, { stile }), 400);
-    }).catch(err => console.warn('[natpf-campo-base]', err));
+    // B86 · Super Shot (natpf_super_shot.js): l'interfaccia nuova dell'edizione generica, accesa di base (?menu=vecchio
+    // rimette il menu di prima); la fiera resta con la pagina dello stand. Il Campo base del B85 solo con ?menu=campobase.
+    // Solo nel browser vero (non nelle prove in node)
+    if (globalThis.window && globalThis.document?.body){
+      const cerca = globalThis.location?.search || '', auto = !!globalThis.navigator?.webdriver;
+      import('./natpf_super_shot.js').then(m => {
+        if (m.superShotDaIndirizzo(cerca, { auto })) setTimeout(() => m.avviaSuperShot(engine), 400);
+      }).catch(err => console.warn('[natpf-super-shot]', err));
+      import('./natpf_campo_base.js').then(m => {
+        const stile = m.campoBaseDaIndirizzo(cerca);
+        if (stile) setTimeout(() => m.avviaCampoBase(engine, { stile }), 400);
+      }).catch(err => console.warn('[natpf-campo-base]', err));
+    }
     this.pause = new NatpfPause(engine, this);
     // volumi separati di musica, effetti e voci (Opzioni e Pausa)
     this.syncVolumes = bindAudioSliders(engine.audioEngine);
@@ -340,11 +347,15 @@ export class NatpfUi {
       myName: this.events?.nickname || '' });            // B54: contro la CPU il nome di chi gioca al posto di «Tu»
     // B72: nella lingua di chi guarda quel tabellone (a una vista chi gioca qui; nello stesso schermo ogni copia nella lingua
     // della sua metà: è il tabellone di quel giocatore)
-    const l1 = this.lang?.at('left') || 'it', l2 = this.lang?.at('right') || 'it';
+    // B86: con il tabellone a striscia del generico (tabelloneStriscia) nello stesso schermo c'è UNA striscia sola, in alto al
+    // centro a cavallo delle due metà (il P1 a sinistra sopra la sua metà, il P2 a destra): è un testo a tutta larghezza, nella
+    // lingua dei testi a tutta larghezza (EN solo se tutti e due hanno scelto EN), e la copia del P2 resta vuota
+    const split = !!E.natpfSplit?.active, shared = split && tabelloneStriscia();
+    const l1 = this.lang?.at(shared ? 'center' : 'left') || 'it', l2 = this.lang?.at('right') || 'it';
     const html = scoreboardHtml(localizeBoard(v, l1), { serving: servingNote(l1) });
     if (this._sbHtml !== html || !el.firstChild){ this._sbHtml = html; el.innerHTML = html; }
     // stesso schermo (B17.3): la stessa tabella anche in alto a sinistra della metà del Player 2; vuota altrimenti
-    const el2 = $('natpf-scoreboard-p2'), html2 = E.natpfSplit?.active ? (l2 === l1 ? html : scoreboardHtml(localizeBoard(v, l2), { serving: servingNote(l2) })) : '';
+    const el2 = $('natpf-scoreboard-p2'), html2 = split && !shared ? (l2 === l1 ? html : scoreboardHtml(localizeBoard(v, l2), { serving: servingNote(l2) })) : '';
     if (el2 && (this._sbHtml2 !== html2 || !!el2.firstChild !== !!html2)){ this._sbHtml2 = html2; el2.innerHTML = html2; }
   }
   // «Nuovo giocatore»: azzera nome, mano, tutorial, calibrazione e colpi imparati senza scollegare il telefono, e porta chi

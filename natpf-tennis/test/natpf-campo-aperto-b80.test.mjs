@@ -75,7 +75,7 @@ test('B80 generico: si costruisce solo il campo all\'aperto, di giorno, con il s
   const A = con('generico', () => installNatpfArena(E, { costruttori }));
   assert.equal(costruttori.aperto.chiamate.length, 1); assert.equal(costruttori.palazzetto.chiamate.length, 0);
   assert.equal(A.ambiente, 'aperto');
-  assert.equal(costruttori.aperto.chiamate[0].nome, 'Tennis Simulator', 'il nome sui cartelloni è quello dell\'edizione');
+  assert.equal(costruttori.aperto.chiamate[0].nome, 'Super Shot', 'il nome sui cartelloni è quello dell\'edizione');
   assert.ok(luminanza(E.scene.background.getHex()) > .4, 'sfondo chiaro, di giorno');
   assert.ok(E.scene.fog.near >= 60 && luminanza(E.scene.fog.color.getHex()) > .5, 'foschia chiara e lontana');
   assert.deepEqual(E.sunLight.position.toArray(), [...SOLE_APERTO], 'le ombre vengono dal sole disegnato nel cielo');

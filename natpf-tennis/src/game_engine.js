@@ -65,6 +65,9 @@ import { NatpfSplit } from "./natpf/natpf_split.js";
 import { relayPhoneFeedback } from "./natpf/natpf_shot_feedback.js";
 import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
+import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
+import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from "./natpf/natpf_edition.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 // NATPF B15 (mancini): lato di un colpo senza «side» nell'evento, preso dal verso del gesto (dirX) o dalla palla con la
 // regola del destro: per il mancino si scambia (il suo dritto è a sinistra). Con il lato nell'evento (telefono, webcam
 // e mouse del P1 passati da NatpfHand.leftySide, P2 della webcam per due) non cambia niente, né per il destro
@@ -383,6 +386,7 @@ export class NatpfTennisEngine {
       (this.bounceRings = []),
       (this.starParticles = []),
       (this.racketKinematics = new Z()),
+      NV.installaContattoVisivo(this), // B86: swing legato al colpo (solo nel generico; nella fiera non fa niente)
       (this.bodyAnimator = new Q()),
       (this.facialFX = new J(this.scene)),
       (this.swingVfx = new ee(this.scene)),
@@ -1615,7 +1619,7 @@ export class NatpfTennisEngine {
         this._executeServeHit(this.player, { ...e, natpfServeTau: tau });
         return;
       }
-      if (this.ball.pos.y >= 1.45 && this.ball.pos.y < 2.25 && this.ball.vel.y > 0.5) {
+      if (this._natpfTossRising()) { // B86: altezze del lancio della fiera − lancioScarto
         this.pendingServeSwing = {
           actor: this.player,
           evt: { ...e, speed: Math.max(1.22, Number(e.speed || 1.22)) },
@@ -1715,7 +1719,7 @@ export class NatpfTennisEngine {
     }
     if (this.phase === "SERVE_TOSS" && this.score.server === "player") {
       if (this.phaseTimer < 0.16) return;
-      if (this.ball.pos.y >= 1.45 && this.ball.pos.y < 2.25 && this.ball.vel.y > 0.5) {
+      if (this._natpfTossRising()) { // B86: altezze del lancio della fiera − lancioScarto
         this.pendingServeSwing = { actor: this.player, evt: { ...e, speed: Math.max(1.22, Number(e.speed || 1.22)) } };
         return;
       }
@@ -1844,7 +1848,7 @@ export class NatpfTennisEngine {
         this._executeServeHit(this.opponent, { ...e, natpfServeTau: tau });
         return;
       }
-      if (this.ball.pos.y >= 1.45 && this.ball.pos.y < 2.25 && this.ball.vel.y > 0.5) {
+      if (this._natpfTossRising()) { // B86: altezze del lancio della fiera − lancioScarto
         this.pendingServeSwing = {
           actor: this.opponent,
           evt: { ...e, speed: Math.max(1.22, Number(e.speed || 1.22)) },
@@ -1938,15 +1942,26 @@ export class NatpfTennisEngine {
     (this.phase = "SERVE_TOSS"), (this.phaseTimer = 0), (this.pendingServeSwing = null), (this.natpfWeakServe = null), (this.natpfWeakServeP2 = null);
     (this.natpfAutoLive = auto), auto || (this.natpfAutoMisses = 0);
     const t = e.sideSign > 0 ? -0.32 : 0.32;
+    // B86: velocità del lancio dal pacchetto (fiera 6,32 m/s, colmo a 3,39 m; generico 5,4 m/s, colmo a 2,8 m). Le soglie in
+    // altezza del lancio scritte per la fiera scendono di lancioScarto (natpf_edition.js): stessi secondi dal colmo
     this.ball.pos.set(e.pos.x + t, 1.18, e.pos.z - e.sideSign * 0.22),
-      this.ball.vel.set(0, 6.32, 0),
+      this.ball.vel.set(0, lancioVy(), 0),
       (this.ball.inPlay = !1),
       this.facialFX && this.facialFX.setExpression(e, "focused_squint", 1.4),
       this.audioEngine && this.audioEngine.playServeToss();
   }
+  // Palla del lancio nel primo tratto della salita (webcam «argon», Player 2 senza telefono, dimostrazione): lo swing aspetta
+  // che salga (pendingServeSwing). B86: le altezze della fiera (1,45–2,25 m) meno lancioScarto, come le altre del lancio
+  _natpfTossRising() {
+    const dh = lancioScarto(),
+      y = this.ball.pos.y;
+    return y >= 1.45 - dh && y < 2.25 - dh && this.ball.vel.y > 0.5;
+  }
   _executeServeHit(e, t = {}) {
-    const i = this.ball.pos.y;
-    if (i < 1.25) return;
+    // B86: altezze del lancio della fiera abbassate di lancioScarto (0 nella fiera): stessi secondi dal colmo
+    const i = this.ball.pos.y,
+      dh = lancioScarto();
+    if (i < 1.25 - dh) return;
     this.pendingServeSwing = null;
     // NATPF racchetta virtuale: servizio dal gesto (natpf_stroke_outcome.serveOutcome), senza caso
     // … nel riferimento di chi batte: il Player 2 guarda verso +z (la sua destra è −x), quadrato, angolo ed effetto
@@ -1965,8 +1980,8 @@ export class NatpfTennisEngine {
     natpfServe0 && !t.natpfAuto && natpfRef.learn(natpfIntent, natpfServe0); // (B25: il servizio automatico non è di chi batte)
     (this.natpfAutoLive = null), (this.natpfAutoMisses = 0);
     const a = o.MathUtils.clamp(Number(t.speed || 1.18), 0.78, 1.68),
-      s = natpfServe ? natpfServe.grade === "POWER SERVE!" : i >= 2.05 && i <= 3.55,
-      n = natpfServe ? natpfServe.grade === "EARLY SERVE" : i < 1.72;
+      s = natpfServe ? natpfServe.grade === "POWER SERVE!" : i >= 2.05 - dh && i <= 3.55 - dh,
+      n = natpfServe ? natpfServe.grade === "EARLY SERVE" : i < 1.72 - dh;
     (e.swingType = "serve"),
       (e.swingDuration = 0.38),
       (e.swingTimer = 0.38),
@@ -2037,6 +2052,9 @@ export class NatpfTennisEngine {
     // NATPF (diagnostiche del 30/10, C4): il servizio dal gesto cade alla profondità voluta, con l'aria come gli altri
     // colpi (prima 0,9–1,4 m più corto), e passa sopra la rete anche con l'aria
     natpfServe && NS.fixAirServe(this.ball, { from: u, to: { x: natpfServe.x, z: y }, topspin: m, sidespin: d, gravity: L.GRAVITY, drag: L.AIR_DRAG, netY: S.NET_HEIGHT_CENTER });
+    // B86: battuta più bassa del lancio del pacchetto (dh > 0, il generico): il primo rimbalzo del servizio rimanda la palla
+    // su come nella fiera (NS.serveBounceK; lo stesso fattore nella previsione dei piani). Nella fiera niente (dh 0)
+    dh > 0 && (this.ball.natpfRimbalzoServizio = NS.serveBounceK({ from: u, vel: this.ball.vel, topspin: m, sidespin: d, dh, gravity: L.GRAVITY, drag: L.AIR_DRAG }));
     // NATPF B18: servizio della CPU (con il formato in fiera la CPU batte anche a 1 game): velocità vera della palla come
     // per il servizio dal gesto, non più 194 km/h fissi (audit B16, punto 17)
     const cpuServe = e.role === "opponent" && !this.isMultiplayer;
@@ -2094,7 +2112,7 @@ export class NatpfTennisEngine {
       const _ = e.role === "player" ? "p1" : "p2",
         T = natpfServe ? natpfServe.grade : s ? "POWER SERVE!" : n ? "EARLY SERVE" : "GOOD SERVE",
         M = `${w} KM/H \u2022 ${s ? "SWEET SPOT APEX" : n ? "LOW CONTACT" : "SERVICE BOX"}`,
-        R = this._projectToScreen(e.pos.clone().add(new o.Vector3(0, 2.35, 0)));
+        R = this._projectToScreen(e.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0)));
       // NATPF B10: servizio del Player 2 con «P2» come i colpi dello scambio (lato della scritta, «avversario», dentro/fuori)
       this.hud.showTimingPopup({ grade: (e === this.opponent ? "P2 " : "") + T, detail: M, screenPos: R }),
         this.natpfStats?.shot(this, { role: _, grade: T, kmh: w, serve: !0 }), // NATPF B33: servizio per la schermata finale
@@ -2203,7 +2221,7 @@ export class NatpfTennisEngine {
         p.swingCooldown = 0.16;
         this.natpfLastWhiff = { side: "player", stroke: this.ball.rallyStrokeCount }; // B20: banner «Colpo a vuoto di …» nello stesso schermo
         const A = "TOO LATE! \u2022 WHIFF",
-          G = this._projectToScreen(p.pos.clone().add(new o.Vector3(0, 2.35, 0)));
+          G = this._projectToScreen(p.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0)));
         this.hud.showTimingPopup({ grade: A, detail: "BALL PASSED", screenPos: G, durationMs: 750 }),
           this.hud.updateTimingGauge({
             cursorNormalized: 0.92,
@@ -2393,7 +2411,7 @@ export class NatpfTennisEngine {
               ? `${H} LINE`
               : `${H} ${T}`;
     if (!this.autoPlayMode) {
-      const A = this._projectToScreen(p.pos.clone().add(new o.Vector3(0, 2.35, 0)));
+      const A = this._projectToScreen(p.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0)));
       // NATPF: «Smash» detto solo quando la scritta del colpo lo dice (prima: da swingType, anche sotto «Volée» o «Super!»)
       /\bSMASH\b/.test(X) && this.audioEngine && this.audioEngine.playVoiceCallout("smash");
       this.hud.showTimingPopup({ grade: `${u} \u2022 ${X}!`, detail: `${F} KM/H`, screenPos: A, partner: p === this.playerPartner }), // NATPF B10: colpo del compagno (il tuo gesto)
@@ -2778,7 +2796,7 @@ export class NatpfTennisEngine {
           : u === "LATE" || u === "VERY LATE"
             ? "DOWN THE LINE"
             : `SWEET SPOT ${m}`,
-      I = this._projectToScreen(l.pos.clone().add(new o.Vector3(0, 2.35, 0)));
+      I = this._projectToScreen(l.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0)));
     return (
       this.hud.showTimingPopup({ grade: `P2 ${u} \u2022 ${N}!`, detail: `${O} KM/H`, screenPos: I, partner: l === this.opponentPartner }),
       this.natpfStats?.shot(this, { role: "p2", grade: u, kmh: O, superShot: !!p2Racket?.super, failed: !!p2Racket?.out?.failed }), // NATPF B33: come per il P1
@@ -2808,7 +2826,7 @@ export class NatpfTennisEngine {
   _executeOpponentReturn(e = this.opponent) {
     const t = e === this.opponentPartner,
       i = !["pro", "leggenda"].includes(this.matchConfig.difficulty),
-      a = Math.abs(this.ball.pos.x - e.pos.x),
+      a = NS.cpuLettura(this, e)?.dx ?? Math.abs(this.ball.pos.x - e.pos.x), // B86: allungo della lettura della palla (generico), altrimenti all'impatto
       s = !!this.ball.isPowerShot,
       h = NS.cpuDefensive(this.matchConfig.difficulty, a, s), // NATPF B18 (D9): soglie per livello (natpf_skill.CPU_DEFENSE)
       r = this.ball.pos.x > e.pos.x + 0.05;
@@ -2895,6 +2913,11 @@ export class NatpfTennisEngine {
     }
 
     f *= NS.cpuFlightFactor(this, y); // NATPF B18.2 gruppo 3: al livello Bambini la palla della CPU arriva più lenta (× 1 esatto negli altri)
+    // B86: colpita più vicino della fiera (lettura della palla, generico), la palla parte 0,6 m più lontano dal bersaglio: il
+    // volo si allunga di metà del tratto in più (NS.cpuFlightStretch: senza, a Pro e Leggenda la palla della CPU andava fino
+    // al 7% più veloce e chi gioca vinceva 2 punti su 100 in meno; con tutto il tratto 2 in più)
+    const natpfLett = NS.cpuLettura(this, e);
+    natpfLett && (f *= NS.cpuFlightStretch({ from: d, read: natpfLett, to: { x: g, z: c } }));
     this._launchBallToTarget(d, new o.Vector3(g, 0, c), f, {
         topspin: natpfSpin,
         sidespin: 0,
@@ -2940,7 +2963,7 @@ export class NatpfTennisEngine {
       NP.cpuRecover(this, e, { plan: natpfPlan, net: natpfNet, landingX: g }) ||
         this.opponent.targetPos.set(o.MathUtils.clamp(-g * 0.25, -1.6, 1.6), 0, -S.BASELINE_Z + 0.35 + NS.dropForward(this)),
       // … e la palla corta della CPU si dichiara (scritta vicino alla CPU)
-      natpfDropC && this.hud.showTimingPopup({ grade: "CPU DROP SHOT", detail: "", screenPos: this._projectToScreen(e.pos.clone().add(new o.Vector3(0, 2.35, 0))), durationMs: 1100 }),
+      natpfDropC && this.hud.showTimingPopup({ grade: "CPU DROP SHOT", detail: "", screenPos: this._projectToScreen(e.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0))), durationMs: 1100 }),
       natpfLeg && NL.legendRecover(this, e, g, c), // NATPF Leggenda: recupero sulla bisettrice degli angoli possibili
       this._natpfPlanPlayer();
   }
@@ -3003,6 +3026,7 @@ export class NatpfTennisEngine {
   // NATPF: minFlight, volo minimo (0,45 s come nel motore base; la schiacciata scende sotto, OUTCOME.smashFlight)
   // netClear: altezza minima sopra il nastro al centro (m); più bassa solo per il colpo super potente (NO.SUPER.netGap)
   _launchBallToTarget(e, t, i, { topspin: a = 14, sidespin: s = 0, allowNetFault: n = !1, minFlight: mf = 0.45, netClear: nc = 0.34 } = {}) {
+    NV.notaLancio(this, e); // B86: punto d'impatto per il disegno del colpo (non cambia niente della palla)
     this.ball.natpfSuper = null; // NATPF: colpo super potente, lo rimette chi lancia (dopo il lancio)
     const h = Math.max(mf, i),
       r = t.x - e.x,
@@ -3237,14 +3261,17 @@ export class NatpfTennisEngine {
       this.phase === "SERVE_TOSS")
     ) {
       this.ball.pos.addScaledVector(this.ball.vel, e), (this.ball.vel.y -= L.GRAVITY * e);
-      const t = o.MathUtils.clamp((this.ball.pos.y - 1.15) / (3.35 - 1.15), 0, 1);
+      // B86: le altezze del lancio (colmo 3,35 m e le soglie sotto) sono quelle della fiera meno lancioScarto (0 nella fiera):
+      // con il lancio più basso del generico restano agli stessi secondi dal colmo
+      const dh = lancioScarto(),
+        t = o.MathUtils.clamp((this.ball.pos.y - 1.15) / (3.35 - dh - 1.15), 0, 1);
       if (
         (this.hud.updateTimingGauge({
           cursorNormalized: t * 0.52,
           modeTitle: "SERVE APEX TIMING",
-          speedText: this.ball.pos.y >= 2.05 ? "SWEET SPOT!" : "RISING...", // NATPF B34: niente km/h finti (scheda nascosta)
+          speedText: this.ball.pos.y >= 2.05 - dh ? "SWEET SPOT!" : "RISING...", // NATPF B34: niente km/h finti (scheda nascosta)
         }),
-        this.pendingServeSwing && (this.ball.pos.y >= 2.68 || this.ball.vel.y <= 0.35))
+        this.pendingServeSwing && (this.ball.pos.y >= 2.68 - dh || this.ball.vel.y <= 0.35))
       ) {
         const { actor: i, evt: a } = this.pendingServeSwing;
         (this.pendingServeSwing = null), this._executeServeHit(i, a);
@@ -3265,7 +3292,7 @@ export class NatpfTennisEngine {
       if (
         ((this.score.server === "opponent" && !this.isMultiplayer) || this.autoPlayMode) &&
         this.ball.vel.y <= 0.25 &&
-        this.ball.pos.y >= 2.75
+        this.ball.pos.y >= 2.75 - dh
       ) {
         const i = this.score.server === "player" ? this.player : this.opponent;
         // NATPF: servizio vario della CPU (Leggenda: natpf_legend.js; Pro: natpf_skill.cpuServeEvent)
@@ -3273,15 +3300,16 @@ export class NatpfTennisEngine {
         return;
       }
       // B25: servizio automatico (dopo due lanci automatici a vuoto di fila): al colmo batte il gioco, morbido e in campo
-      if (this.natpfAutoLive === "serve" && this.ball.vel.y <= 0.25 && this.ball.pos.y >= 2.75) {
+      if (this.natpfAutoLive === "serve" && this.ball.vel.y <= 0.25 && this.ball.pos.y >= 2.75 - dh) {
         const sv = this.score.server === "player" ? this.player : this.opponent;
         this._executeServeHit(sv, ND.autoServeEvent(sv === this.opponent ? this.natpfP2Hand || "right" : "right"));
         return;
       }
       // lancio senza battuta: la palla ricade e si torna al servizio. NATPF B18: la palla torna nella mano di chi serve
       // (prima restava ferma a mezz'aria, 0,95 m, dove era scesa); il messaggio lo danno il grande schermo e il telefono
-      // (natpf_serve_coach.js), poi si rilancia
-      if (this.ball.pos.y <= 0.95 && this.ball.vel.y < 0) {
+      // (natpf_serve_coach.js), poi si rilancia. B86: 0,95 m − lancioScarto, lo stesso istante dopo il colmo (nel generico la
+      // palla scende fino a 0,36 m: la finestra della battuta in ritardo resta quella della fiera)
+      if (this.ball.pos.y <= 0.95 - dh && this.ball.vel.y < 0) {
         const sv = this.score.server === "player" ? this.player : this.opponent;
         (this.phase = "SERVE_STANCE"),
           (this.phaseTimer = 0),
@@ -3365,6 +3393,10 @@ export class NatpfTennisEngine {
             : ((this.ball.vel.y = -this.ball.vel.y * L.BOUNCE_RESTITUTION * NS.bounceSpin(this.ball.spin.x).up), // NATPF varietà: il top spin salta, il tagliato resta basso
               (this.ball.vel.x *= L.SURFACE_FRICTION),
               (this.ball.vel.z *= L.SURFACE_FRICTION * NS.bounceSpin(this.ball.spin.x).along)),
+          // B86 (generico): primo rimbalzo del servizio battuto dal lancio più basso, alto come nella fiera (NS.serveBounceK)
+          this.ball.natpfRimbalzoServizio &&
+            (this.ball.rallyStrokeCount === 1 && this.ball.bounceCountOnCurrentSide === 0 && (this.ball.vel.y *= this.ball.natpfRimbalzoServizio),
+            (this.ball.natpfRimbalzoServizio = null)),
           this._spawnBounceRing(this.ball.pos.x, this.ball.pos.z),
           this.swingVfx && this.swingVfx.spawnTurfBounce(this.ball.pos.x, this.ball.pos.z, this.ball, s),
           this.audioEngine && this.audioEngine.playBallBounce(Math.min(1.2, s / 5));
@@ -3440,44 +3472,33 @@ export class NatpfTennisEngine {
           const s = !["pro", "leggenda"].includes(this.matchConfig.difficulty),
             n = s ? 0.85 : 1.3,
             h = NP.smashReach(this, NS.cpuReach(this, s ? 1.8 : 2.34) * NP.cpuNetReach(this)); // NATPF skill gap: portata reale della CPU (B31: più lunga a rete, volée in allungo)
-          if (
-            this.isDoubles &&
-            !this.ball.isPowerShot &&
-            this.ball.shotType !== "LOB" &&
-            this.ball.rallyStrokeCount > 2 &&
-            Math.abs(this.ball.pos.z - this.opponentPartner.pos.z) < 0.88 &&
-            Math.abs(this.ball.pos.x - this.opponentPartner.pos.x) < n &&
-            this.ball.pos.y < 1.78 &&
-            (!s || Math.random() < 0.55)
-          ) {
-            this._executeOpponentReturn(this.opponentPartner);
-            return;
-          }
-          const r = Math.abs(this.ball.pos.z - this.opponent.pos.z),
-            l = Math.abs(this.ball.pos.x - this.opponent.pos.x);
-          if (r < 1.32 && this.ball.pos.y < NP.cpuReachY(this, this.ball.shotType === "LOB" ? 3.1 : 2.05) && !NP.smashTooLow(this)) { // B31: più in alto solo con la schiacciata pianificata; la schiacciata appena rimbalzata no // NATPF: la CPU risponde anche al pallonetto (sopra 2,05 m non colpiva mai)
-            if (l <= h) NL.legendLetGo(this) || this._executeOpponentReturn(this.opponent); // NATPF Leggenda: le palle che vede fuori le lascia passare
-            else if (l <= 3.45 && this.opponent.swingTimer <= 0) {
-              const p = this.ball.pos.x < this.opponent.pos.x ? "backhand" : "forehand";
-              (this.opponent.swingType = p),
-                (this.opponent.swingDuration = 0.36),
-                (this.opponent.swingTimer = 0.36),
-                (this.opponent.arcVisibleTimer = 0.32),
-                this.racketKinematics &&
-                  this.racketKinematics.triggerSwing(this.opponent, {
-                    shotType: "slice",
-                    side: p,
-                    speed: 1.2,
-                    timing: "late",
-                  }),
-                this.facialFX &&
-                  (this.facialFX.setExpression(this.opponent, "wide_eyed_panic", 0.9),
-                  this.facialFX.spawnSweatDrops(this.opponent, 5)),
-                this.audioEngine && this.audioEngine.playSwingWhoosh(0.95);
+          // B86: con l'impatto del pacchetto più vicino di quello della fiera (il generico) la CPU legge la palla dove la
+          // colpiva nella fiera e la colpisce più vicino (_natpfCpuImpatto); nella fiera il codice di sempre
+          if (cpuImpatto() < GIOCO_FIERA.cpuImpatto) {
+            if (this._natpfCpuImpatto(s, n, h)) return;
+          } else {
+            if (
+              this.isDoubles &&
+              !this.ball.isPowerShot &&
+              this.ball.shotType !== "LOB" &&
+              this.ball.rallyStrokeCount > 2 &&
+              Math.abs(this.ball.pos.z - this.opponentPartner.pos.z) < 0.88 &&
+              Math.abs(this.ball.pos.x - this.opponentPartner.pos.x) < n &&
+              this.ball.pos.y < 1.78 &&
+              (!s || Math.random() < 0.55)
+            ) {
+              this._executeOpponentReturn(this.opponentPartner);
+              return;
             }
-          } else if (this.ball.pos.z < -15.2) {
-            this._awardPoint("player", "Nice Shot!");
-            return;
+            const r = Math.abs(this.ball.pos.z - this.opponent.pos.z),
+              l = Math.abs(this.ball.pos.x - this.opponent.pos.x);
+            if (r < cpuImpatto() && this.ball.pos.y < NP.cpuReachY(this, this.ball.shotType === "LOB" ? 3.1 : 2.05) && !NP.smashTooLow(this)) { // B31: più in alto solo con la schiacciata pianificata; la schiacciata appena rimbalzata no // NATPF: la CPU risponde anche al pallonetto (sopra 2,05 m non colpiva mai)
+              if (l <= h) NL.legendLetGo(this) || this._executeOpponentReturn(this.opponent); // NATPF Leggenda: le palle che vede fuori le lascia passare
+              else if (l <= 3.45 && this.opponent.swingTimer <= 0) this._natpfCpuSwingVuoto();
+            } else if (this.ball.pos.z < -15.2) {
+              this._awardPoint("player", "Nice Shot!");
+              return;
+            }
           }
         }
       if (this.ball.lastHitter === "opponent" && this.ball.pos.z > 2) {
@@ -3551,6 +3572,67 @@ export class NatpfTennisEngine {
       }
     }
   }
+  // Swing a vuoto della CPU con la palla fuori portata (taglio in ritardo, faccia di panico, gocce)
+  _natpfCpuSwingVuoto() {
+    const p = this.ball.pos.x < this.opponent.pos.x ? "backhand" : "forehand";
+    (this.opponent.swingType = p),
+      (this.opponent.swingDuration = 0.36),
+      (this.opponent.swingTimer = 0.36),
+      (this.opponent.arcVisibleTimer = 0.32),
+      this.racketKinematics &&
+        this.racketKinematics.triggerSwing(this.opponent, {
+          shotType: "slice",
+          side: p,
+          speed: 1.2,
+          timing: "late",
+        }),
+      this.facialFX &&
+        (this.facialFX.setExpression(this.opponent, "wide_eyed_panic", 0.9),
+        this.facialFX.spawnSweatDrops(this.opponent, 5)),
+      this.audioEngine && this.audioEngine.playSwingWhoosh(0.95);
+  }
+  // B86 · CPU (e compagno della CPU nel doppio) con l'impatto del pacchetto più vicino di quello della fiera (generico 0,7 m;
+  // fiera 1,32 m, e 0,88 m il compagno a rete). La CPU «legge» la palla dove nella fiera la colpiva, con le condizioni di
+  // sempre (distanza della fiera, altezza, portata, Leggenda che lascia passare le palle fuori, sorteggio del compagno,
+  // swing a vuoto), e la colpisce quando arriva a cpuImpatto() m, o subito se le è già passata accanto. Gli errori usano
+  // allungo e corsa della lettura (natpf_skill.cpuLettura; la volée o la schiacciata della CPU l'altezza e il rimbalzo della
+  // lettura, natpf_net_play.cpuNetShot). Così prende le stesse palle della fiera: con il solo controllo
+  // all'impatto, la portata misurata 0,03 s dopo lasciava passare i servizi larghi (a Casual gli ace del servizio esterno
+  // perfetto da 6% a 70%, docs/b86/cpu-servizio.md). s: livello facile; n: portata del compagno; h: portata della CPU.
+  // true: il passo finisce qui (colpo o attesa del compagno, punto assegnato)
+  _natpfCpuImpatto(s, n, h) {
+    const b = this.ball, cpu = this.opponent, mate = this.opponentPartner, rc = cpuImpatto();
+    let P = this.natpfCpuPresa;
+    if (P && (P.stroke !== b.rallyStrokeCount || this.elapsedTime - P.at > 0.6)) P = this.natpfCpuPresa = null;
+    const dz = a => Math.abs(b.pos.z - a.pos.z),
+      passata = a => (b.pos.z - a.pos.z) * a.sideSign > 0, // la palla è già dietro di lui (va verso il fondo)
+      lettura = a => ({ actor: a, stroke: b.rallyStrokeCount, at: this.elapsedTime, dx: Math.abs(b.pos.x - a.pos.x), run: a.vel.length(), x: b.pos.x, y: b.pos.y, z: b.pos.z, rimbalzi: b.bounceCountOnCurrentSide }),
+      colpisci = a => (this._executeOpponentReturn(a), (this.natpfCpuPresa = null));
+    // compagno a rete: le condizioni di sempre alla sua distanza della fiera (0,88 m), colpo a min(0,88, cpuImpatto) m
+    if (
+      !P &&
+      this.isDoubles &&
+      !b.isPowerShot &&
+      b.shotType !== "LOB" &&
+      b.rallyStrokeCount > 2 &&
+      dz(mate) < 0.88 &&
+      Math.abs(b.pos.x - mate.pos.x) < n &&
+      b.pos.y < 1.78 &&
+      (!s || Math.random() < 0.55)
+    )
+      P = this.natpfCpuPresa = lettura(mate);
+    if (P && P.actor === mate) return (dz(mate) < Math.min(0.88, rc) || passata(mate)) && colpisci(mate), !0;
+    const r = dz(cpu),
+      l = Math.abs(b.pos.x - cpu.pos.x),
+      zona = r < GIOCO_FIERA.cpuImpatto && b.pos.y < NP.cpuReachY(this, b.shotType === "LOB" ? 3.1 : 2.05) && !NP.smashTooLow(this);
+    if (!P && zona) {
+      if (l <= h) NL.legendLetGo(this) || (P = this.natpfCpuPresa = lettura(cpu)); // NATPF Leggenda: le palle che vede fuori le lascia passare
+      else if (l <= 3.45 && cpu.swingTimer <= 0) this._natpfCpuSwingVuoto();
+    }
+    if (P) return (r < rc || passata(cpu)) && colpisci(cpu), !1;
+    if (!zona && b.pos.z < -15.2) return this._awardPoint("player", "Nice Shot!"), !0;
+    return !1;
+  }
   // NATPF: swing a vuoto di un gesto troppo in anticipo (lo swing in attesa è scaduto prima che arrivasse la palla)
   _natpfEarlyWhiff(ps) {
     const a = ps.actor || this.player, ev = ps.evt || {}, p2 = a === this.opponent || a === this.opponentPartner; // NATPF: anche il Player 2 (C2)
@@ -3562,7 +3644,7 @@ export class NatpfTennisEngine {
       this.racketKinematics.triggerSwing(a, { shotType: String(ev.shotType || "topspin").toLowerCase(), side: ev.side, speed: Number(ev.speed || 1.15), timing: "early", dirX: Number(ev.dirX || 0) });
     // NATPF racchetta virtuale: perché è a vuoto (troppo presto, troppo tardi, palla fuori portata)
     const why = ps.natpfWhy, grade = (p2 ? "P2 " : "") + (why === "tardi" ? "TOO LATE! \u2022 WHIFF" : why === "portata" ? "OUT OF REACH \u2022 WHIFF" : "VERY EARLY \u2022 WHIFF"),
-      G = this._projectToScreen(a.pos.clone().add(new o.Vector3(0, 2.35, 0)));
+      G = this._projectToScreen(a.pos.clone().add(new o.Vector3(0, PRO.sopraTesta(2.35), 0)));
     this.hud.showTimingPopup({ grade, detail: why === "tardi" ? "TOO LATE" : why === "portata" ? "BALL TOO FAR" : "TOO EARLY", screenPos: G, durationMs: 750 }),
       this.motionController &&
         this.motionController.triggerHapticFeedback &&
@@ -4153,6 +4235,7 @@ export class NatpfTennisEngine {
       });
     }
     NL.legendReachPose(this, e, t); // NATPF Leggenda: racchetta, braccio e corpo verso la palla lontana (prima del corpo, che fa seguire la mano)
+    NV.posaContatto(this, e); // B86: braccio e racchetta verso il punto d'impatto intorno al colpo (solo il disegno, generico)
     this.bodyAnimator
       ? this.bodyAnimator.updatePlayerBodyAnimation(e, t, this)
       : e.root.position.set(e.pos.x, e.pos.y, e.pos.z),

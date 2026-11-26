@@ -49,9 +49,9 @@ test('B79: i pacchetti hanno le stesse voci del generico (un pacchetto nuovo non
   for (const [id, ed] of Object.entries(EDIZIONI)){ assert.equal(ed.id, id); assert.equal(forma(ed), forma(EDIZIONI.generico), id); assert.ok(Object.isFrozen(ed)); }
 });
 
-test('B79 generico: Tennis Simulator, niente evento, niente stand, Classici e basta', () => con('generico', () => {
+test('B79 generico: Super Shot (prima Tennis Simulator), niente evento, niente stand, Classici e basta', () => con('generico', () => {
   const ed = edizione();
-  assert.equal(ed.nome, 'Tennis Simulator'); assert.equal(ed.evento, null); assert.equal(ed.partner, null);
+  assert.equal(ed.nome, 'Super Shot'); assert.deepEqual({ ...ed.titolo }, { forte: 'Super', leggero: 'Shot' }); assert.equal(ed.evento, null); assert.equal(ed.partner, null);
   assert.ok(!standAcceso() && !sceltaPersonaggi() && !mascotteAccese() && !graficheArena() && !trailerEvento());
   assert.doesNotMatch(JSON.stringify(ed), /NATPF|Nitto|ATP|Torino|Lob|Drop|FITP/i, 'nessun marchio di evento nei testi del generico');
   // personaggi: né l'indirizzo né il valore salvato né la scelta portano le mascotte in campo
@@ -84,8 +84,8 @@ test('B79 fiera: con il pacchetto di Torino i valori di sempre', () => con('tori
 }));
 
 test('B79: index.html porta il generico; nessun marchio di evento nei testi in vista senza il pacchetto', () => {
-  assert.match(HTML, /<html lang="it" data-edizione="generico">/);
-  assert.match(HTML, /<title data-ed="nome">Tennis Simulator<\/title>/);
+  assert.match(HTML, /<html lang="it" data-edizione="generico" data-ed-striscia>/);   // B86: tabellone a striscia del generico
+  assert.match(HTML, /<title data-ed="nome">Super Shot<\/title>/);
   assert.equal(applicaHtml(HTML, EDIZIONI.generico), HTML, 'applicare il generico al file non cambia niente');
   assert.doesNotMatch(HTML, /nitto-atp-finals-white\.png|Nitto ATP Finals di Torino|<b[^>]*>NATPF<\/b>/);
 });
@@ -120,6 +120,6 @@ test('B79: applicaDocumento fa sulla pagina quello che applicaHtml fa sul file, 
   assert.equal(t.textContent, 'NATPF'); assert.equal(a.attrs['aria-label'], 'Arena NATPF in 3D'); assert.match(p.innerHTML, /nitto-atp-finals-white\.png/);
   assert.deepEqual([root.attrs['data-edizione'], 'data-ed-stand' in root.attrs, 'data-ed-personaggi' in root.attrs, 'data-ed-partner' in root.attrs], ['torino-2026', true, true, true]);
   assert.equal(applicaDocumento(doc, EDIZIONI.generico), true);
-  assert.deepEqual([t.textContent, p.innerHTML, 'data-ed-stand' in root.attrs], ['Tennis', '', false]);
-  assert.deepEqual(segniRadice(EDIZIONI.generico), { 'data-edizione': 'generico', 'data-ed-stand': false, 'data-ed-personaggi': false, 'data-ed-partner': false });
+  assert.deepEqual([t.textContent, p.innerHTML, 'data-ed-stand' in root.attrs], ['Super', '', false]);
+  assert.deepEqual(segniRadice(EDIZIONI.generico), { 'data-edizione': 'generico', 'data-ed-stand': false, 'data-ed-personaggi': false, 'data-ed-partner': false, 'data-ed-striscia': true });
 });

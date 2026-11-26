@@ -12,6 +12,16 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 
 ## STATO ATTUALE (26/11/2026)
 
+- **B86 · Super Shot (26/11, sera), commit locale senza versione nuova né pacchetti** (l'utente ha chiesto il commit; push e
+  pacchetti non ancora chiesti per questo blocco). Edizione generica rinominata «Super Shot»: menu nuovo a tre schermate
+  (`natpf_super_shot.js`, `natpf-super-shot.css`), tabellone a striscia, Aura shot solo sul colpo super, cosmetici
+  (Spogliatoio), proporzioni e movenze da riprese reali (`natpf_movenze*.js`), CPU che colpisce a 0,7 m e lancio del
+  servizio a 2,8 m (solo generico). Fiera invariata. Prove: gioco 2167/2167, sito 347/347, build ok. Documenti: `docs/b86/`.
+  [~] Rovescio a due mani: 2 video di riferimento Higgsfield in generazione (progetto temporaneo «B86 movenze riferimento»,
+  da cancellare a fine lavoro). [ ] Animazioni del servizio da allineare al lancio più basso. [ ] Campi (task in coda,
+  analisi in `scratchpad`, da portare in `docs/`). [ ] Verifica finale nel browser e riepilogo.
+
+
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il
   menu di prima): commit `e493ce4a`, **pubblicata e verificata**: workflow `natpf-windows.yml` run 88 riuscito (4 min 28 s);
   `windows/latest.json` = 2026-11-26.1, installer dal link fisso 134.742.216 B, sha256
