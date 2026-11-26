@@ -65,3 +65,6 @@ Prove: `campo-base-flusso.mjs` casa 1280×720 17/17 OK, fiera 1024×600 14/14 OK
 prima, da guardare a parte). Non visto: telefono vero, due telefoni veri, partita a distanza vera, GPU vera, ledwall.
 
 ![due qui](img/b-due-qui-qr.jpg) ![distanza](img/b-distanza.jpg) ![fiera 1024](img/b-fiera-1024.jpg)
+
+Senza personaggi 3D (zip Cloudflare 2026-11-26.1 estratto, `?menu=nuovo`): nastro nascosto, tennisti di sempre, nomi
+«Tu» / «Avversario» (etichette piccole tolte, erano doppie). ![web](img/b-web-senza-3d.jpg)

@@ -11,6 +11,7 @@
 // intero aprono le pagine di oggi, e tornando al menu principale il Campo base ricompare).
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { standAcceso } from './natpf_edition.js';
+import { OPPONENT_NAME } from './natpf_who.js';
 
 export const CAMPO_BASE_PARAM = 'menu';
 // stile chiesto dall'indirizzo: 'a' | 'b' | null (spento)
@@ -89,8 +90,10 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
     if (p3) setPersonaggi3d([...P]);   // i personaggi 3D in campo, come con ?personaggi3d=
     const modo = sceltaModo(L?.mode), versus = modo !== 'solo';
     testo('[data-cb-io]', p3 ? PERSONAGGI_3D[P[0]]?.nome || '' : ui?.events?.nickname || (versus ? 'Player 1' : 'Tu'));
-    testo('[data-cb-lui]', p3 ? PERSONAGGI_3D[P[1]]?.nome || '' : versus ? 'Player 2' : 'CPU');
-    testo('[data-cb-chi-io]', versus ? 'Player 1' : 'Tu'); testo('[data-cb-chi-lui]', versus ? 'Player 2' : 'Avversario');
+    testo('[data-cb-lui]', p3 ? PERSONAGGI_3D[P[1]]?.nome || '' : versus ? 'Player 2' : OPPONENT_NAME);
+    testo('[data-cb-chi-io]', versus ? 'Player 1' : 'Tu'); testo('[data-cb-chi-lui]', versus ? 'Player 2' : OPPONENT_NAME);
+    // senza personaggi 3D il nome grande dice già chi è: le etichette piccole sopra sarebbero doppie
+    for (const n of el.querySelectorAll('[data-cb-chi-io], [data-cb-chi-lui]')) n.classList.toggle('cb-nascosto', !p3);
     for (const b of el.querySelectorAll('[data-cb-pers]')){ const on = b.dataset.cbPers === io; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); }
     const giochi = doc.querySelector('#match-length-group .selected')?.dataset?.games || '1';
     const cur = { modo, velocita: sceltaVelocita(engine.hud?.selectedDifficulty) || (versus ? null : 'veloce'), durata: giochi };
