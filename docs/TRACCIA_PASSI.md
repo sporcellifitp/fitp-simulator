@@ -535,3 +535,7 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
       2108/2108, build ok, 8 foto senza errori. Stile scelto dall'utente il 26/11: **B · Sticker pop**.
 - [x] **B85.12** Campo base Sticker pop collegato (scelte = lobby, QR e telefono veri, Gioca, Altro, ritorno al menu) dietro
       `?menu=nuovo`; prova nel browser 11/11 (casa e fiera); gioco 2108/2108, sito 347/347, build ok.
+- [x] **B85.13** Campo base completato e **acceso di base** al posto del menu (scelta dell'utente «Completa e accendi»):
+      due QR con «In due qui», invito con «A distanza», telecomando dello staff, anche senza personaggi 3D; `?menu=vecchio`
+      per il menu di prima. Prove: gioco 2112/2112, sito 347/347, build ok, browser 17/17 e 14/14. Prossimo: versione
+      **2026-11-26.1** (pacchetti), poi le altre schermate nello stesso stile.

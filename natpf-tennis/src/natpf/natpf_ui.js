@@ -154,9 +154,10 @@ export class NatpfUi {
     this._bindStart();
     this.onboarding = new NatpfOnboarding({ getController: () => this.controller, onPractice: () => this.lobby.startPractice(), onOpen: () => this._syncPause(), onClose: () => this._syncPause() });
     this.lobby = this.flow = new NatpfLobby(engine, this, this.onboarding);
-    // B85.11 · PROTOTIPO del menu nuovo («Campo base», natpf_campo_base.js): solo con ?menu=nuovo, nuovo-a o nuovo-b
-    if (/[?&]menu=nuovo/i.test(globalThis.location?.search || '')) import('./natpf_campo_base.js').then(m => {
-      const stile = m.campoBaseDaIndirizzo(globalThis.location.search);
+    // B85.11–B85.13 · menu nuovo «Campo base» (natpf_campo_base.js): acceso di base, stile B scelto dall'utente (26/11);
+    // ?menu=vecchio rimette il menu di prima, ?menu=nuovo-a lo stile A. Solo nel browser vero (non nelle prove in node)
+    if (globalThis.window && globalThis.document?.body) import('./natpf_campo_base.js').then(m => {
+      const stile = m.campoBaseDaIndirizzo(globalThis.location?.search || '', { auto: !!globalThis.navigator?.webdriver });
       if (stile) setTimeout(() => m.avviaCampoBase(engine, { stile }), 400);
     }).catch(err => console.warn('[natpf-campo-base]', err));
     this.pause = new NatpfPause(engine, this);

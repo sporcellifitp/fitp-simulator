@@ -97,3 +97,15 @@
 .cb .cb-telefoni li.ko i { background: #E5342B; }
 .cb .cb-gioca.cb-attesa { opacity: 0.55; }
 .cb-b .cb-istruzione { max-width: 46cqw; text-align: right; font-weight: 700; }
+/* B85.13 · racchetta per modalità: «In due qui» con due QR piccoli, «A distanza» con QR dell'invito e codice */
+.cb .cb-racc { display: contents; }
+.cb .cb-due { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqh; width: 100%; }
+.cb .cb-uno { display: flex; flex-direction: column; align-items: center; gap: 0.8cqh; text-align: center; }
+.cb .cb-uno b { font-size: 2.4cqh; }
+.cb .cb-uno span { font-size: 1.8cqh; line-height: 1.2; min-height: 2.2cqh; }
+.cb .cb-qr.cb-qr-piccolo svg, .cb .cb-qr.cb-qr-piccolo .natpf-qr-ok, .cb .cb-qr.cb-qr-piccolo .natpf-qr-wait, .cb .cb-qr.cb-qr-piccolo .natpf-qr-stand { width: 19cqh; height: 19cqh; }
+.cb .cb-qr.cb-qr-piccolo .natpf-qr-ok { font-size: 9cqh; }
+.cb .cb-qr .natpf-qr-stand { display: grid; place-items: center; text-align: center; font-size: 1.6cqh; color: #333; }
+.cb .cb-qr[data-cb-qr-invito]:empty { display: none; }
+.cb .cb-codice { margin: 0; font-size: 2.4cqh; }
+.cb .cb-codice b { font-size: 3.6cqh; letter-spacing: 0.3cqh; }

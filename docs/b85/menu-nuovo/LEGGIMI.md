@@ -42,3 +42,26 @@ Prova nel browser `campo-base-flusso.mjs` (casa e fiera): 11/11 OK, nessun error
 due qui» (due QR), «A distanza» (codice d'invito), telecomando dello staff, accenderlo di base al posto del menu.
 
 ![casa](img/b-collegato-casa.jpg) ![due qui](img/b-collegato-due-qui.jpg) ![fiera](img/b-collegato-fiera.jpg)
+
+## B85.13 · Completato e acceso di base (26/11)
+
+Scelta dell'utente: «Completa e accendi». Il Campo base ora **è il menu**, in tutte le edizioni:
+- **acceso di base** (stile B); `?menu=vecchio` rimette il menu di prima, `?menu=nuovo-a` lo stile A. Nel browser comandato
+  dalle prove automatiche (`navigator.webdriver`) senza parametro resta il menu di prima, perché le ~100 prove di
+  `tools/e2e/` passano da lì (le pagine dietro sono le stesse); il Campo base si prova con `?menu=nuovo`
+  (`campo-base-flusso.mjs`);
+- **senza personaggi 3D** (web, Cloudflare): stessa pagina, nastro nascosto, in campo i tennisti di sempre;
+- **In due qui** (casa): due QR piccoli, uno per telefono (`ui.split`, gli stessi della pagina «Collega» dello stesso
+  schermo), stato di ognuno, «Nomi, mani e aiuto ›» apre la pagina «Collega»; Gioca aspetta che siano pronti tutti e due;
+- **A distanza** (casa): QR del link d'invito, codice della stanza, stato del Player 2, «Link da mandare»; Gioca aspetta che
+  entri il Player 2;
+- **telecomando dello staff**: «Gioca» fa il Gioca del Campo base; frecce e OK (e la tastiera) passano sui suoi pulsanti
+  (`natpf_lobby._tiles`), Invio senza fuoco = Gioca;
+- il CSS è collegato in `index.html` (il modulo non importa più il foglio: si prova in node).
+
+Prove: `campo-base-flusso.mjs` casa 1280×720 17/17 OK, fiera 1024×600 14/14 OK, nessun errore di pagina; gioco
+2112/2112 (4 test nuovi in `test/natpf-b85-campo-base.test.mjs`), sito 347/347, build ok; `natpf-menu.mjs` 75/75.
+`natpf-telecomando.mjs` 2/3 **anche senza queste modifiche** (si ferma prima, aspettando il pannello dello staff: rotta da
+prima, da guardare a parte). Non visto: telefono vero, due telefoni veri, partita a distanza vera, GPU vera, ledwall.
+
+![due qui](img/b-due-qui-qr.jpg) ![distanza](img/b-distanza.jpg) ![fiera 1024](img/b-fiera-1024.jpg)

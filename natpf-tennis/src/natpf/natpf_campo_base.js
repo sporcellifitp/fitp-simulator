@@ -5,20 +5,23 @@
 // Una pagina sola al posto di menu, «Con chi giochi», «Collega» e «Pronto» (§1.1): in alto marchio e comandi; a sinistra
 // la RACCHETTA (telefono e QR, oppure in fiera chi gioca e i telefoni dello stand); a destra la SCENA con i personaggi 3D
 // veri nell'arena (natpf_personaggi3d.js), uno contro l'altro, il nastro per scegliere e le scelte della partita; in basso
-// «Altro» e l'azione principale. Si accende SOLO con ?menu=nuovo (oppure nuovo-a, nuovo-b): senza il parametro non
-// cambia niente. B85.12 (26/11): l'utente ha scelto lo stile B; la pagina è collegata davvero (modalità, velocità e durata
+// «Altro» e l'azione principale. B85.13 (26/11, «Completa e accendi»): acceso di base, ?menu=vecchio per il menu di prima
+// (vedi campoBaseDaIndirizzo). B85.12 (26/11): l'utente ha scelto lo stile B; la pagina è collegata davvero (modalità, velocità e durata
 // sono quelle della lobby; QR e stato del telefono veri; «Gioca» avvia la partita; Altro, Come si gioca, Opzioni e schermo
 // intero aprono le pagine di oggi, e tornando al menu principale il Campo base ricompare).
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { standAcceso } from './natpf_edition.js';
-import '../../natpf-campo-base.css';
 
 export const CAMPO_BASE_PARAM = 'menu';
 // stile chiesto dall'indirizzo: 'a' | 'b' | null (spento)
-export function campoBaseDaIndirizzo(search = ''){
+// B85.13: acceso di base (stile B, scelto dall'utente); ?menu=vecchio rimette il menu di prima; nuovo-a lo stile A.
+// Nel browser comandato dalle prove automatiche (auto: navigator.webdriver) senza parametro resta il menu di prima: le
+// prove di oggi passano dal menu vecchio (le pagine dietro sono le stesse); il Campo base si prova con ?menu=nuovo
+export function campoBaseDaIndirizzo(search = '', { auto = false } = {}){
   try {
     const v = String(new URLSearchParams(search || '').get(CAMPO_BASE_PARAM) || '').toLowerCase();
-    return v === 'nuovo' || v === 'nuovo-b' ? 'b' : v === 'nuovo-a' ? 'a' : null;   // B85.12: B scelto dall'utente
+    if (!v && auto) return null;
+    return v === 'vecchio' ? null : v === 'nuovo-a' ? 'a' : 'b';
   } catch { return null; }
 }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -41,7 +44,9 @@ export function campoBaseInVista(ui){
 }
 
 export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), doc = globalThis.document } = {}){
-  if (!doc?.body || !persone3dDisponibili({ evento: true })) return null;
+  if (!doc?.body) return null;
+  // personaggi 3D dove ci sono i file (programma Windows, server di sviluppo); altrove i tennisti di sempre, senza nastro
+  const p3 = persone3dDisponibili({ evento: true });
   const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
   const el = doc.createElement('div');
   el.id = 'natpf-campo-base'; el.className = `cb cb-${stile}${evento ? ' cb-evento' : ' cb-casa'}`;
@@ -51,11 +56,19 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
        <div class="cb-visitatore"><b data-cb-visitatore></b><span data-cb-nome></span></div>
        <ul class="cb-telefoni" data-cb-telefoni></ul>
        <p class="cb-nota" data-cb-nota></p>`
-    : `<h2 class="cb-titolo">La tua racchetta</h2>
+    : `<div class="cb-racc" data-cb-racc="solo"><h2 class="cb-titolo">La tua racchetta</h2>
        <div class="cb-qr" data-cb-qr></div>
        <p class="cb-testo" data-cb-tel></p>
        <a class="cb-link" data-cb-link target="_blank" rel="noopener">Apri sul telefono</a>
-       <button type="button" class="cb-secondario" data-cb-senza>Cambia racchetta ›</button>`;
+       <button type="button" class="cb-secondario" data-cb-senza>Cambia racchetta ›</button></div>
+       <div class="cb-racc" data-cb-racc="due"><h2 class="cb-titolo">Due racchette</h2>
+       <div class="cb-due">${['p1', 'p2'].map(id => `<div class="cb-uno"><b>${id === 'p1' ? 'Player 1' : 'Player 2'}</b><div class="cb-qr cb-qr-piccolo" data-cb-qr-${id}></div><span data-cb-stato-${id}></span></div>`).join('')}</div>
+       <button type="button" class="cb-secondario" data-cb-due-dettagli>Nomi, mani e aiuto ›</button></div>
+       <div class="cb-racc" data-cb-racc="distanza"><h2 class="cb-titolo">Sfida un amico</h2>
+       <div class="cb-qr" data-cb-qr-invito></div>
+       <p class="cb-codice">Codice <b data-cb-codice>…</b></p>
+       <p class="cb-testo" data-cb-invito></p>
+       <a class="cb-link" data-cb-link-invito target="_blank" rel="noopener">Link da mandare</a></div>`;
   el.innerHTML = `
     <header class="cb-alto"><div class="cb-marchio"><b>NATPF</b><span>Simulator</span></div>
       <nav class="cb-strumenti"><button type="button" data-cb-guida>Come si gioca</button><button type="button" data-cb-opzioni aria-label="Opzioni" title="Opzioni">⚙</button><button type="button" data-cb-schermo aria-label="Schermo intero" title="Schermo intero">⛶</button></nav></header>
@@ -63,7 +76,7 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
     <section class="cb-scena">
       <div class="cb-vs"><div class="cb-nome cb-io"><small data-cb-chi-io>Tu</small><b data-cb-io></b></div><div class="cb-x">VS</div><div class="cb-nome cb-lui"><small data-cb-chi-lui>Avversario</small><b data-cb-lui></b></div></div>
       <div class="cb-spazio" aria-hidden="true"></div>
-      <div class="cb-nastro" role="radiogroup" aria-label="Il tuo personaggio">${ID_PERSONAGGI_3D.map(id => `<button type="button" class="cb-scheda" data-cb-pers="${esc(id)}" role="radio" title="${esc(PERSONAGGI_3D[id].nome)}"><img src="${esc(ritratto3d(id))}" alt="" draggable="false"><span>${esc(PERSONAGGI_3D[id].nome)}</span></button>`).join('')}</div>
+      <div class="cb-nastro${p3 ? '' : ' cb-nascosto'}" role="radiogroup" aria-label="Il tuo personaggio">${ID_PERSONAGGI_3D.map(id => `<button type="button" class="cb-scheda" data-cb-pers="${esc(id)}" role="radio" title="${esc(PERSONAGGI_3D[id].nome)}"><img src="${esc(ritratto3d(id))}" alt="" draggable="false"><span>${esc(PERSONAGGI_3D[id].nome)}</span></button>`).join('')}</div>
       <div class="cb-scelte">${seg('modo')}${seg('velocita')}${seg('durata')}<button type="button" class="cb-altre" data-cb-altre>Altre scelte ›</button></div>
     </section>
     <footer class="cb-basso"><nav class="cb-altro"><span>Altro</span><button type="button" data-cb-allenamento>Allenamento</button><button type="button" data-cb-minigiochi>Minigiochi</button><button type="button" data-cb-record>Record</button></nav>
@@ -73,9 +86,10 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
   let posato = false;
   const dipingi = () => {
     const io = getPersonaggio3d(), P = listaPersonaggi3d(io);
-    setPersonaggi3d([...P]);   // i personaggi 3D in campo, come con ?personaggi3d=
+    if (p3) setPersonaggi3d([...P]);   // i personaggi 3D in campo, come con ?personaggi3d=
     const modo = sceltaModo(L?.mode), versus = modo !== 'solo';
-    testo('[data-cb-io]', PERSONAGGI_3D[P[0]]?.nome || ''); testo('[data-cb-lui]', PERSONAGGI_3D[P[1]]?.nome || '');
+    testo('[data-cb-io]', p3 ? PERSONAGGI_3D[P[0]]?.nome || '' : ui?.events?.nickname || (versus ? 'Player 1' : 'Tu'));
+    testo('[data-cb-lui]', p3 ? PERSONAGGI_3D[P[1]]?.nome || '' : versus ? 'Player 2' : 'CPU');
     testo('[data-cb-chi-io]', versus ? 'Player 1' : 'Tu'); testo('[data-cb-chi-lui]', versus ? 'Player 2' : 'Avversario');
     for (const b of el.querySelectorAll('[data-cb-pers]')){ const on = b.dataset.cbPers === io; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); }
     const giochi = doc.querySelector('#match-length-group .selected')?.dataset?.games || '1';
@@ -93,6 +107,20 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
       const lista = q('[data-cb-telefoni]'), html = slots.map(sl => { const f = fone(sl); return `<li class="${f?.ready ? 'ok' : 'ko'}"><i></i>${sl === 'p2' ? 'Telefono 2' : 'Telefono 1'} · ${esc(f?.word || 'non collegato')} <small>${esc(f?.batt || '')}</small></li>`; }).join('');
       if (lista && lista.innerHTML !== html) lista.innerHTML = html;
       testo('[data-cb-nota]', $('fiera-phones-how')?.textContent || 'Sul telefono: «Sono pronto», oppure Gioca qui sotto');
+    } else if (modo === 'due'){
+      ui?.split?.paint?.();   // fa partire i collegamenti dei due telefoni (come la pagina «Collega» dello stesso schermo)
+      for (const id of ['p1', 'p2']){
+        const ph = ui?.split?.phone?.(id); if (ph && !ui.split.webcam) ui.renderQr(q(`[data-cb-qr-${id}]`), null, null, ph);
+        testo(`[data-cb-stato-${id}]`, ui?.split?.status?.(id)?.title || '');
+      }
+      if (!ui?.split?.bothReady?.()){ pronto = false; azione = 'Sui due telefoni: «Sono pronto»'; }
+    } else if (modo === 'distanza'){
+      const url = ui?.inviteUrl || '', box = q('[data-cb-qr-invito]');
+      if (box && box.dataset.url !== url){ box.dataset.url = url; box.innerHTML = ''; if (url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
+      const a = q('[data-cb-link-invito]'); if (a){ a.href = url || '#'; a.classList.toggle('cb-nascosto', !url); }
+      testo('[data-cb-codice]', engine.roomId && engine.roomId !== 'default' ? engine.roomId : '…');
+      if (!engine.roomStatus?.p2Online){ pronto = false; azione = 'Aspetta che entri il Player 2'; }
+      testo('[data-cb-invito]', $('natpf-invite')?.querySelector?.('[data-versus-state]')?.textContent || (url ? 'Manda il link o detta il codice' : 'Creo la stanza…'));
     } else {
       if (tel){ ui?.renderQr?.(q('[data-cb-qr]'), q('[data-cb-link]')); }
       q('[data-cb-qr]')?.classList.toggle('cb-nascosto', !tel);
@@ -103,6 +131,7 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
         : linked ? 'Telefono pronto ✓' : conn ? 'Telefono collegato: sul telefono «Sono pronto»' : 'Inquadra con la fotocamera del telefono');
       if (tel && !linked){ pronto = false; azione = conn ? 'Sul telefono: «Sono pronto»' : 'Prima collega il telefono (QR qui a sinistra), oppure scegli Senza telefono'; }
     }
+    for (const b of el.querySelectorAll('[data-cb-racc]')) b.classList.toggle('cb-nascosto', b.dataset.cbRacc !== modo);
     testo('[data-cb-istruzione]', azione);
     q('[data-cb-gioca]')?.classList.toggle('cb-attesa', !pronto);
     if (!posato){ posa(engine, stile); posato = true; }
@@ -116,13 +145,16 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
   };
   const timer = setInterval(sincronizza, 250);
   const clicca = id => { const b = $(id); if (b) b.click(); };
+  // «Gioca»: la pagina «Pronto per la partita» di oggi fa i suoi controlli (telefoni, prova, riscaldamento) e parte
+  const gioca = () => { if (L?.step !== 'match') L?.go?.('match'); setTimeout(() => clicca('btn-start-match'), 60); };
   el.addEventListener('click', e => {
     const t = e.target, on = s => t.closest(s);
     const p = on('[data-cb-pers]'); if (p){ setPersonaggio3d(p.dataset.cbPers); posato = false; dipingi(); return; }
     const m = on('[data-cb-modo]'); if (m){ L?.setMode?.(MODO_A[m.dataset.cbModo]); posato = false; dipingi(); return; }
     const v = on('[data-cb-velocita]'); if (v){ doc.querySelector(`#difficulty-mode-group [data-difficulty="${VEL_A[v.dataset.cbVelocita]}"]`)?.click(); dipingi(); return; }
     const d = on('[data-cb-durata]'); if (d){ doc.querySelector(`#match-length-group [data-games="${d.dataset.cbDurata}"]`)?.click(); dipingi(); return; }
-    if (on('[data-cb-gioca]')){ if (L?.step !== 'match') L?.go?.('match'); setTimeout(() => clicca('btn-start-match'), 60); return; }
+    if (on('[data-cb-gioca]')){ gioca(); return; }
+    if (on('[data-cb-due-dettagli]')){ L?.go?.('connect'); return; }
     if (on('[data-cb-altre]')){ L?.go?.('match'); if (!L?.matchMore) doc.querySelector('[data-match-more]')?.click(); return; }
     if (on('[data-cb-senza]')){ L?.go?.('controller'); return; }
     if (on('[data-cb-allenamento]')){ L?.startPractice?.(); return; }
@@ -135,7 +167,7 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
   q('.cb-nastro')?.addEventListener('wheel', e => { const n = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
   globalThis.addEventListener?.('resize', () => setTimeout(() => { if (visto) posa(engine, stile); }, 60));
   const chiudi = () => { clearInterval(timer); if (engine.natpfAura) engine.natpfAura.ferma = null; setPersonaggi3d(undefined); el.remove(); $('title-modal')?.classList.remove('cb-nascosto'); engine.natpfCampoBase = null; engine.natpfBackdropDirty = true; };
-  engine.natpfCampoBase = { el, stile, dipingi, chiudi, sincronizza };
+  engine.natpfCampoBase = { el, stile, dipingi, chiudi, sincronizza, gioca, inVista: () => visto };
   sincronizza();
   return engine.natpfCampoBase;
 }

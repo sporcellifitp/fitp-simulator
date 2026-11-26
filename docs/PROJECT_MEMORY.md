@@ -1893,3 +1893,11 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   Personaggi 3D solo con `?personaggi3d=` e solo nel programma Windows (`FIERA_ONLY`). Pubblico dei personaggi: Gen Z e
   ragazzini (decisione dell'utente del 25/11), niente anziani, niente realistici seri. Con due personaggi 3D la scena fa
   ~180 chiamate di disegno contro le 314 dei tennisti di oggi.
+
+## B85.13 · Menu «Campo base» acceso di base (26/11/2026; `docs/b85/menu-nuovo/LEGGIMI.md`)
+- Il menu principale è il Campo base (`natpf_campo_base.js`, stile B scelto dall'utente), sopra la lobby di oggi che resta
+  sotto: le scelte sono quelle della lobby (niente doppioni), le altre pagine sono quelle di prima. `?menu=vecchio` lo spegne.
+- Nelle prove automatiche (`navigator.webdriver`) senza parametro resta il menu di prima; il Campo base si prova con
+  `?menu=nuovo`. Una prova nuova che passa dal menu deve scegliere quale dei due.
+- Tastiera e telecomando: `natpf_lobby._tiles` restituisce i pulsanti del Campo base quando è in vista; «Gioca» del
+  telecomando chiama `engine.natpfCampoBase.gioca()`.

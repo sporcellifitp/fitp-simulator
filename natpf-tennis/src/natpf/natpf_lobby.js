@@ -905,6 +905,9 @@ export class NatpfLobby {
     const p = previousStep(this.step, this.mode); if (p) this.go(p);
   }
   _tiles(){
+    // B85.13: Campo base (menu nuovo) in vista: frecce e Invio (tastiera e telecomando dello staff) passano sui suoi pulsanti
+    const cb = this.engine?.natpfCampoBase;
+    if (cb?.inVista?.()) return [...cb.el.querySelectorAll('button')].filter(t => t.offsetParent !== null && !t.closest('.cb-nascosto, .cb-spenta'));
     const page = `[data-page="${this.step}"]`;
     // B83: le schede scorse fuori dal nastro si saltano solo arrivando da fuori (riga Campo, «Gioca»); dentro il nastro le
     // frecce passano alla scheda accanto, che poi scorre in vista (si arriva fino a Lina)
@@ -956,7 +959,10 @@ export class NatpfLobby {
       t.focus(); if (this.step === 'match' && t.classList.contains('lobby-tile')) t.click();
     } else if (e.code === 'Enter'){
       e.preventDefault();
-      if (i >= 0 && ['menu', 'mode', 'controller', 'options', 'challenges', 'ranking', 'result'].includes(this.step)) tiles[i].click();
+      // (B85.13: nel Campo base Invio preme il pulsante a fuoco; senza fuoco è il suo «Gioca»)
+      const cb = this.engine?.natpfCampoBase;
+      if (cb?.inVista?.()){ if (i >= 0) tiles[i].click(); else cb.gioca(); }
+      else if (i >= 0 && ['menu', 'mode', 'controller', 'options', 'challenges', 'ranking', 'result'].includes(this.step)) tiles[i].click();
       // pagina «Partita»: Invio su «Altre impostazioni» le apre o le chiude; altrove si gioca
       else if (i >= 0 && this.step === 'match' && tiles[i].matches('[data-match-more]')) tiles[i].click();
       // (B41.5, pagina della fiera: Invio su 1 o 2 giocatori, fasce e mani le sceglie, non fa partire la partita)

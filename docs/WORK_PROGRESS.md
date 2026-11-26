@@ -677,3 +677,13 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Verifiche: prova nel browser `docs/b85/menu-nuovo/campo-base-flusso.mjs` 11/11 OK (casa e fiera), gioco 2108/2108, sito
   347/347, build ok.
 - Da fare: due telefoni (In due qui), A distanza, telecomando dello staff, accensione di base.
+
+## B85.13 · Campo base completato e acceso di base (26/11/2026) · [x]
+- Scelta dell'utente: «Completa e accendi». File: `natpf_campo_base.js` (acceso di base, `?menu=vecchio`; senza personaggi
+  3D; In due qui con due QR; A distanza con invito e codice; `gioca`, `inVista`), `natpf_ui.js` (sempre nel browser),
+  `natpf_lobby.js` (frecce e Invio sui pulsanti del Campo base), `natpf_remote.js` (Gioca dal telecomando),
+  `natpf-campo-base.css`, `index.html` (foglio collegato), `test/natpf-b85-campo-base.test.mjs` (nuovo),
+  `docs/b85/menu-nuovo/campo-base-flusso.mjs`.
+- Verifiche: gioco 2112/2112, sito 347/347, build ok; browser casa 17/17, fiera 1024×600 14/14, `natpf-menu.mjs` 75/75.
+- `natpf-telecomando.mjs` 2/3 uguale senza le modifiche (rotta da prima). Prove automatiche: menu vecchio senza parametro.
+- Non verificato: telefoni veri, partita a distanza vera, Windows vero, ledwall.
