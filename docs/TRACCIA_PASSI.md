@@ -27,9 +27,12 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
   personaggi 3D 14,9 → 6,4; split-step al servizio 0/24 → 24/24). [ ] Giudizio dell'utente sui video prima/dopo.
   [x] `9752fdc` verso dei personaggi: uscendo dal menu Super Shot (e Campo base) tornano a guardare la rete (prima chi
   giocava restava girato verso la camera per tutta la partita).
-  [~] **Trailer di 30 s di Super Shot** (27/11): pacchetto per Claude consegnato (scratchpad `b86/trailer/`, fuori dal
-  repository). Prossimo: registrare le clip di gioco G01–G22 (`b86/trailer/risposte-claude/03-lista-di-montaggio.md`)
-  con lo stato di adesso; l'utente gira le riprese dal vero e sceglie musica e riga finale.
+  [x] **Trailer di 30 s di Super Shot** (27/11): consegnato all'utente **un solo ZIP** `trailer-super-shot-TUTTO.zip`
+  (387 MB, scratchpad `b86/trailer/`, fuori dal repository) per montarlo lui su Higgsfield: 27 clip vere del gioco
+  G01–G22 (1080p 30 fps, `-it`/`-en` per quelle con l'interfaccia), titoli PNG 16:9 e 9:16, musica e voce «Aura shot!»
+  generate (9,41 crediti, progetto Higgsfield «Trailer Super Shot»), voci del gioco, riferimenti, testi e guida
+  `00-LEGGIMI-PRIMA.md`. Slogan «PHONE UP. GAME ON.», riga «Disponibile su PC Windows da dicembre 2026». Lasciata fuori
+  la copia di riserva `G02-2x` (limite di 400 MB). [ ] Riprese dal vero e montaggio: l'utente.
 
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il

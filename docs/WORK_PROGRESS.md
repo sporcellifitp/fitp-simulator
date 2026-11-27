@@ -767,3 +767,22 @@ a 120 BPM, regole (immagini del gioco e gesti solo veri, niente fiera né marchi
 1920×1080, guida e messaggio per Claude; risposte di prova ai passi 1–4 del brief (`b86/trailer/risposte-claude/`: 28
 tagli, 22 clip di gioco G01–G22). Prossimo: registrare le clip di gioco dopo il giro sulle movenze.
 
+## Trailer di Super Shot: kit per Higgsfield con le clip di gioco (27/11/2026) · [x] fuori dal repository
+
+Richieste dell'utente: il trailer lo monta lui su Higgsfield («dammi tutto il materiale necessario»), riga «Disponibile su
+PC Windows da dicembre 2026», tutto in un'unica consegna. Scelte dell'utente: slogan «PHONE UP. GAME ON.» / «TELEFONO IN
+MANO. SI GIOCA.», musica e voce «Aura shot!» generate con l'IA (9,41 crediti, con il suo sì).
+- Consegnato `trailer-super-shot-TUTTO.zip` (387 MB, scratchpad `b86/trailer/`): `01-clip-di-gioco/` 27 MP4 1920×1080
+  30 fps CRF 13 senza audio (G01–G22, `-it`/`-en` per G03, G14, G15, G16, G19; `ELENCO-CLIP.md`, `fogli/`),
+  `02-titoli-png/` 57 PNG trasparenti 16:9 e 9:16 (caratteri Barlow OFL), `03-audio/` musica A/B, 3 voci «Aura shot!» e 7
+  voci del gioco, `04-riferimenti/`, `05-testi/` (lista di montaggio, stile dei titoli, riprese, prompt), `06-pacchetto-per-claude/`,
+  guida `00-LEGGIMI-PRIMA.md` con i fotogrammi da usare per ogni taglio.
+- Clip registrate fotogramma per fotogramma da una copia privata di `d1e847b` (edizione generica, grafica Alta, nessun
+  file del gioco cambiato). Messo in scena: match point 40-30 (G14–G21, stesso punto da 8 camere, colpi controllati
+  negli stessi passi), nomi LEO · OMAR scritti nel tabellone (contro il computer il gioco scrive TU/AVV), segnale del
+  momento giusto spento. Riepiloghi delle clip guardati: G01, G02, G08, G10, G14-en, G15-it, G18.
+- Limiti: niente audio nelle clip (si registra a parte); «MOVIOLA» e «SCAMBIO CALDO» restano in italiano nelle `-en`;
+  G15 torna alla camera di gioco dal fotogramma 264; G02 (moviola) larga, con LEO piccolo; copia `G02-2x` lasciata fuori
+  per il limite di 400 MB dell'invio. Musica generata senza lo stop a 21,5 s chiesto: si fa nel montaggio.
+- Non verificato: musica e voci non ascoltate da me; clip disegnate senza scheda video (SwiftShader).
+
