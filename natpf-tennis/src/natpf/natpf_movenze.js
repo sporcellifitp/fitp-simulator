@@ -12,6 +12,9 @@
 //   · dopo l'impatto la clip continua col suo tempo (accompagnamento), poi si torna alla posizione d'attesa.
 // Tra un colpo e l'altro: posizione d'attesa del riferimento, passi piantati nel mondo (passi laterali, passo incrociato
 // e corsa secondo la velocità rispetto a dove guarda il corpo), saltello (split-step) al colpo dell'avversario.
+// B86 fluidità (27/11, docs/b86/movenze.md §8): tempo della preparazione a tratti e gesto compatto con poco tempo, una clip
+// che entra mentre l'altra esce, molla per i salti di posa, attesa viva, servizio con il lancio che parte con la palla,
+// chi risponde largo e basso con lo split-step poco prima del colpo.
 // Tutto è posa: giunti nel sistema della radice dell'attore (metri, +z verso la rete, +x la sinistra del giocatore,
 // destro: racchetta a x < 0; per i mancini specchia chi disegna, come per le parti del motore). Niente di quello che
 // legge la partita cambia: non si scrive mai su palla, attori, swing, tempi, né si usa Math.random.
@@ -76,12 +79,41 @@ export function campiona(clip, t, out){
   for (let k = 0; k < S; k++) out[k] = cr(J[i0*S + k], J[i1*S + k], J[i2*S + k], J[i3*S + k], u);
   return out;
 }
-// Verso e piatto della racchetta al tempo t (chiavi lette sui fotogrammi del riferimento)
+// Tratti in cui la clip si legge mediata su ±1 fotogramma (B86 fluidità), con il peso che entra e esce piano:
+//   servizio: il trofeo, che nel riferimento è stato accorciato tenendo un fotogramma su tre o quattro (§2.1 di
+//   docs/b86/movenze.md) e che con il lancio basso del gioco si guarda ancora più in fretta (fuori, nello swing, com'era);
+//   rovescio: la cucitura dei due video subito prima e dopo l'impatto (§2.1), dove busto e testa passano da un video all'altro
+const _cs = new Float32Array(NG*3), _cs2 = new Float32Array(NG*3);
+export const LISCIO = Object.freeze({ servizio: Object.freeze([0.45, 0.6, 0.98, 1.1]), rovescio: Object.freeze([1.96, 2.04, 2.22, 2.32]) });
+export function campionaClip(clip, t, out){
+  campiona(clip, t, out);
+  const L = LISCIO[clip.nome];
+  if (!L || clip.dueMani) return out;
+  const w = t <= L[0] || t >= L[3] ? 0 : t < L[1] ? (t - L[0])/(L[1] - L[0]) : t > L[2] ? (L[3] - t)/(L[3] - L[2]) : 1;
+  if (w <= 0) return out;
+  const d = 1/clip.fps, a = w*w*(3 - 2*w)*0.5;
+  campiona(clip, t - d, _cs); campiona(clip, t + d, _cs2);
+  for (let i = 0; i < NG*3; i++) out[i] += a*(0.5*(_cs[i] + _cs2[i]) - out[i]);
+  return out;
+}
+// Verso e piatto della racchetta al tempo t (chiavi lette sui fotogrammi del riferimento). B86 fluidità: curva di Hermite
+// nel tempo con le tangenti dalle chiavi vicine (ferme dove la racchetta sta ferma), invece di una sfumatura che si fermava
+// a ogni chiave e girava di colpo a metà strada: la racchetta gira con continuità
+const tangente = (K, i, q) => {
+  if (i <= 0 || i >= K.length - 1) return 0;
+  const a = K[i - 1], b = K[i], c = K[i + 1], d0 = b[q] - a[q], d1 = c[q] - b[q];
+  if (d0*d1 <= 0) return 0;                                    // inversione o tratto fermo: tangente nulla (niente rimbalzi)
+  return 0.5*(d0/Math.max(1e-4, b[0] - a[0]) + d1/Math.max(1e-4, c[0] - b[0]));
+};
 export function racchettaClip(clip, t, dir, face){
   const K = clip.racchetta; let i = 0;
   while (i < K.length - 2 && t > K[i + 1][0]) i++;
-  const a = K[i], b = K[Math.min(K.length - 1, i + 1)], u0 = Math.min(1, Math.max(0, (t - a[0])/Math.max(1e-6, b[0] - a[0]))), u = u0*u0*(3 - 2*u0);
-  for (let k = 0; k < 3; k++){ dir[k] = a[1 + k] + (b[1 + k] - a[1 + k])*u; face[k] = a[4 + k] + (b[4 + k] - a[4 + k])*u; }
+  const j = Math.min(K.length - 1, i + 1), a = K[i], b = K[j], h = Math.max(1e-6, b[0] - a[0]), u = Math.min(1, Math.max(0, (t - a[0])/h));
+  const u2 = u*u, u3 = u2*u, h00 = 2*u3 - 3*u2 + 1, h10 = u3 - 2*u2 + u, h01 = -2*u3 + 3*u2, h11 = u3 - u2;
+  for (let k = 0; k < 3; k++){
+    dir[k] = h00*a[1 + k] + h01*b[1 + k] + (h10*tangente(K, i, 1 + k) + h11*tangente(K, j, 1 + k))*h;
+    face[k] = h00*a[4 + k] + h01*b[4 + k] + (h10*tangente(K, i, 4 + k) + h11*tangente(K, j, 4 + k))*h;
+  }
   const l = Math.hypot(dir[0], dir[1], dir[2]) || 1; dir[0] /= l; dir[1] /= l; dir[2] /= l;
   return dir;
 }
@@ -98,17 +130,52 @@ export const MOV = Object.freeze({
   impattoGiocatore: 0.3,   // m lungo il campo tra chi gioca e la palla quando colpisce (misura: 0,2–0,5; la CPU: cpuImpatto())
   latoDritto: 0.05,        // m: la palla oltre questo dalla parte del rovescio si prende di rovescio (come sceglie il motore)
   entra: 7, esce: 4.5,     // 1/s: quanto in fretta la clip prende e lascia il corpo
-  recupero: 2.6,           // la clip rincorre il suo tempo al più a questa velocità (volte il tempo vero)
   abbandono: 0.25,         // s oltre l'arrivo previsto senza swing: la preparazione si lascia
-  inerzia: 0.2,            // s in cui si assorbe un salto di posa (cambio di clip, colpo fuori tempo)
-  salto: 22,               // m/s: oltre, il movimento di un giunto tra due fotogrammi è un salto di posa
   voleeZ: 5,               // m dalla rete: più vicino il colpo è corto (volée)
   mira: 0.2,               // s prima dell'arrivo previsto in cui la mano comincia ad andare verso la palla
   arretraMax: 0.34,        // m (del riferimento): di quanto al più il corpo si disegna dietro la posizione del motore perché l'impatto sia davanti
   cambioLato: 0.06,        // s: da quanto la previsione deve dire l'altro lato perché la preparazione cambi clip
   portata: 3.8,            // m di lato: la palla più lontana di così non si prepara (non ci si arriva; nel doppio la prende il compagno)
+  // B86 fluidità (27/11, docs/b86/movenze.md §8). Tempo della PREPARAZIONE: la clip va dall'inizio del giro all'impatto con
+  // velocità diverse nei tre tratti (giro delle spalle, ricciolo della racchetta dietro, swing in avanti: il ricciolo si
+  // accorcia di più, lo swing quasi niente), al più rateMax volte il tempo vero; con poco tempo si parte più avanti nel giro
+  // e il gesto è più corto (ampiezza: verso la posizione d'attesa, piena all'impatto), come la risposta compatta di un
+  // giocatore vero. Prima la clip rincorreva il suo tempo fino a 2,6 volte (e ripartiva da capo a ogni cambio).
+  profilo: Object.freeze([1, 1.5, 0.9]),
+  rateMax: 1.5,
+  attesaImpatto: 0.015,    // s di clip prima dell'impatto in cui la preparazione aspetta lo swing del motore (= tempoColpo a 0,3: niente salto)
+  compatto: Object.freeze([0.45, 1.3]),   // s di tempo: sotto il primo il gesto più corto, sopra il secondo quello pieno
+  ampiezza: 0.6,           // ampiezza più corta della preparazione (frazione della clip rispetto all'attesa)
+  schiaccia: 1.95,         // m: palla prevista più alta di così senza rimbalzo → preparazione della schiacciata (clip del servizio)
+  // SERVIZIO: tratti della clip dall'attesa all'impatto (attesa → rilascio della palla, braccio del lancio, trofeo, spinta e
+  // swing) e loro velocità; il tempo della clip arriva all'impatto quando la palla arriva al colmo, al più lancioMax volte il
+  // tempo vero; la CPU (e chi gioca nella dimostrazione) lancia a un istante noto dal motore: lì il movimento che precede il
+  // lancio parte prima (preLancio s), così il braccio sale con la palla
+  profiloServizio: Object.freeze([2.4, 1.5, 1.6, 1]),
+  lancioMax: 2.1,
+  colpoServizio: 0.027,    // s prima del colmo in cui la CPU batte (vel.y ≤ 0,25 m/s nel motore)
+  colpoUmano: 0.1,         // ... e in cui di solito batte chi gioca (il gesto non si può prevedere: giocatore simulato delle prove, 0,1–0,15 s)
+  preLancio: 0.45,
+  lancioCpu: 1.25, lancioAuto: 1.4,   // s di attesa prima del lancio: CPU, chi gioca nella dimostrazione (game_engine, fase SERVE_STANCE)
+  rituale: 0.09, ritualeT: 2.2,       // attesa del servizio: dondolio del peso (s di clip, periodo in s)
+  // ATTESA viva: il peso che va da un piede all'altro e il respiro (metri del riferimento, hertz); chi risponde al servizio
+  // sta più largo e più basso, molleggia, entra di un passo mentre la palla sale e fa lo split-step al colpo
+  vita: Object.freeze({ dondolo: 0.012, fDondolo: 0.42, respiro: 0.005, fRespiro: 0.27 }),
+  risposta: Object.freeze({ largo: 0.16, giu: 0.05, avanti: 0.06, passo: 0.12, molla: 0.012, fMolla: 1.5, dondolo: 0.02 }),
+  splitAnticipo: 0.1,      // s: lo split-step parte così prima del colpo previsto dell'avversario (servizio: dal colmo del lancio)
+  // CONTINUITÀ. Un'altra clip entra mentre la precedente esce (sfuma s): la nuova pesa poco finché la vecchia pesa ancora,
+  // così non si mescolano due pose girate dalle parti opposte (le spalle si accorcerebbero e i personaggi 3D girerebbero di
+  // colpo). I salti di posa (colpo fuori tempo, lancio di chi gioca, ...) si assorbono con una molla criticamente smorzata
+  // su posizione e velocità (molla, 1/s): la posa continua per la sua strada e raggiunge quella nuova senza scatti.
+  sfuma: 0.2,
+  molla: 20,
+  mollaForte: 30,          // ... per i salti voluti (il lancio di chi gioca, lo swing che arriva prima): si raggiunge la posa in 0,15 s
+  saltoAcc: 190,           // m/s² (del riferimento): un giunto del corpo che accelera di più tra due fotogrammi è un salto di posa
+  salto: 22,               // (compatibilità: vecchia soglia in m/s)
+  inerzia: 0.2,            // (compatibilità)
+  recupero: 2.6,           // (compatibilità: velocità di prima)
 });
-const _pv = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, ok: false };
+const _pv = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, ok: false, alto: false };
 export function previsione(engine, actor, out = _pv){
   out.ok = false;
   const b = engine?.ball;
@@ -128,6 +195,7 @@ export function previsione(engine, actor, out = _pv){
   out.z = d;
   // altezza: volo con la gravità; se nel frattempo tocca terra, un rimbalzo approssimato
   let y = b.pos.y + b.vel.y*t - 0.5*LANCIO.g*t*t;
+  out.alto = y > MOV.schiaccia;
   if (y < 0.05){ const disc = b.vel.y*b.vel.y + 2*LANCIO.g*b.pos.y, tr = (b.vel.y + Math.sqrt(Math.max(0, disc)))/LANCIO.g, vu = 0.72*Math.sqrt(Math.max(0, disc)), u = Math.max(0, t - tr); y = Math.max(0.2, vu*u - 0.5*LANCIO.g*u*u); }
   out.y = Math.min(2.2, Math.max(0.2, y));
   // lato: quello che il motore della racchetta sta già preparando (racket_kinematics tiene anticipationSide mentre la palla
@@ -156,6 +224,7 @@ export const PASSI = Object.freeze({
   giro: 1.05,             // rad: quanto gira il bacino nella corsa di lato
   giroSpalle: 0.45,       // ... e le spalle (lo sguardo resta alla palla)
   splitT: 0.26, splitGiu: 0.07,   // split-step: durata del volo, quanto scende il bacino all'atterraggio
+  splitAlza: 0.06, splitSu: 0.065, // ... quanto si alzano i piedi e il bacino nel volo (B86 fluidità: il saltello è tutto qui, la radice non salta più)
 });
 const nuovoPiede = () => ({ x: 0, z: 0, y: 0, ok: false, aria: false, u: 0, T: 0.2, h: 0.05, fx: 0, fz: 0, tx: 0, tz: 0 });
 const liscio = u => u*u*(3 - 2*u);
@@ -163,7 +232,7 @@ const liscio = u => u*u*(3 - 2*u);
 // giro della radice; kx, kz: scala della radice (kx col segno del mancino); gamba: scala della clip (gambe corte = passi
 // corti); nomi[i] = [x, z] posto del piede i nel sistema
 // della radice; vx, vz: velocità nel mondo. Lascia in S.loc[i] = [x, y, z] il piede nel sistema della radice.
-function passi(S, ax, az, cs, sn, kx, kz, nomi, vx, vz, dt, split, gamba = 1){
+function passi(S, ax, az, cs, sn, kx, kz, nomi, vx, vz, dt, split, gamba = 1, soglia = PASSI.soglia){
   const v = Math.hypot(vx, vz), forte = Math.min(1, v/4.5), K = Math.abs(kz);
   const T = PASSI.volo[0] + (PASSI.volo[1] - PASSI.volo[0])*forte, H = (PASSI.alza[0] + (PASSI.alza[1] - PASSI.alza[0])*forte)*K;
   // metà del tratto d'appoggio: il piede atterra avanti di tanto e riparte quando è indietro di tanto
@@ -178,22 +247,25 @@ function passi(S, ax, az, cs, sn, kx, kz, nomi, vx, vz, dt, split, gamba = 1){
     const p = S.p[i];
     if (!p.ok || !(dt > 0) || dt > 0.25){ p.x = W[i][0]; p.z = W[i][1]; p.y = 0; p.aria = false; p.ok = true; }
   }
-  if (split){ for (let i = 0; i < 2; i++){ const p = S.p[i]; p.aria = true; p.u = 0; p.T = PASSI.splitT; p.h = 0.045*K; p.fx = p.x; p.fz = p.z; } }
+  if (split){ for (let i = 0; i < 2; i++){ const p = S.p[i]; p.aria = true; p.u = 0; p.T = PASSI.splitT; p.h = PASSI.splitAlza*K; p.fx = p.x; p.fz = p.z; } }
   // quale piede parte: quello più indietro rispetto al suo posto (in movimento), o più lontano (da fermo)
   let parte = -1, peggio = -1;
   for (let i = 0; i < 2; i++){
     const p = S.p[i], o = S.p[1 - i];
     if (p.aria) continue;
     const ex = W[i][0] - p.x, ez = W[i][1] - p.z, dietro = ex*ux + ez*uz, lontano = Math.hypot(ex, ez);
-    const muove = v > 0.35, serve = muove ? dietro > meta || lontano > meta + 0.22*K*gamba : lontano > PASSI.soglia*K*gamba;
+    const muove = v > 0.35, serve = muove ? dietro > meta || lontano > meta + 0.22*K*gamba : lontano > soglia*K*gamba;
     if (!serve) continue;
-    // passi alternati: l'altro piede deve essere a terra (in corsa: almeno a metà del suo volo)
-    if (o.aria && (v <= PASSI.corsa || o.u < 0.5)) continue;
+    // passi alternati: l'altro piede deve essere a terra (in corsa: almeno a metà del suo volo); un piede rimasto molto
+    // indietro (partenza da ferma dopo un colpo, con l'altro piede già in aria) parte lo stesso (B86 fluidità: prima il bacino
+    // scendeva di 30 cm per arrivarci)
+    const lascia = v > PASSI.corsa && lontano > meta + 0.3*K*gamba;
+    if (o.aria && !lascia && (v <= PASSI.corsa || o.u < 0.5)) continue;
     // a parità parte il piede dal lato verso cui si va (passo accostato: prima il piede avanti, poi l'altro chiude)
     const quanto = (muove ? dietro : lontano) + 0.03*((W[i][0] - ax)*ux + (W[i][1] - az)*uz > 0 ? 1 : 0);
     if (quanto > peggio){ peggio = quanto; parte = i; }
   }
-  if (parte >= 0){ const p = S.p[parte]; p.aria = true; p.u = 0; p.T = T; p.h = H; p.fx = p.x; p.fz = p.z; }
+  if (parte >= 0){ const p = S.p[parte], ex = W[parte][0] - p.x, ez = W[parte][1] - p.z; p.aria = true; p.u = 0; p.T = Math.hypot(ex, ez) > meta + 0.3*K*gamba ? T*0.75 : T; p.h = H; p.fx = p.x; p.fz = p.z; }
   for (let i = 0; i < 2; i++){
     const p = S.p[i];
     if (p.aria){
@@ -216,14 +288,21 @@ function piantaQui(S, ax, az, cs, sn, kx, kz, lx, lz, rx, rz){
 
 // ---------------------------------------------------------------------------------------------------------------
 // STATO dell'attore e posa del fotogramma
+const F3 = () => new Float32Array(NG*3);
 export function nuovoStato(){
   return {
-    attivo: false, fase: 'base', clip: null, t: 0, w: 0, wg: 0, corto: 0, swing: false, lato: null,
-    J: new Float32Array(NG*3), base: new Float32Array(NG*3), cl: new Float32Array(NG*3), prima: new Float32Array(NG*3), scarto: new Float32Array(NG*3), eta: 9, haPrima: false,
-    dir: [0.25, 0.7, 0.65], face: [1, 0, -0.35], freeW: 1, dueMani: false,
+    attivo: false, fase: 'base', clip: null, t: 0, w: 0, wg: 0, corto: 0, cortoV: 0, swing: false, lato: null,
+    J: F3(), base: F3(), cl: F3(), eta: 9, haPrima: false,
+    dir: [0.25, 0.7, 0.65], face: [1, 0, -0.35], freeW: 1, freeV: 0, dueMani: false,
     mira: { w: 0, x: 0, y: 1, z: 0 }, appoggi: 3, sguardo: 0, braccio: 0.42, contatto: null, cont: { sh: [0, 0, 0], el: [0, 0, 0], wr: [0, 0, 0], petto: [0, 0, 0] },
     passi: { p: [nuovoPiede(), nuovoPiede()], w: [[0, 0], [0, 0]], loc: [[0, 0, 0], [0, 0, 0]] }, nomi: [[0, 0], [0, 0]],
-    giro: 0, giu: 0, arretra: 0, cala: 0, altroLato: 0, split: 0, splitAt: -1, px: NaN, pz: NaN, vx: 0, vz: 0, tossAt: -1, ora: 0, scala: 1, servito: false,
+    giro: 0, giu: 0, arretra: 0, cala: 0, calaV: 0, altroLato: 0, split: 0, splitAt: -1, splitToss: -1, splitPalla: -1, splitIni: -9, px: NaN, pz: NaN, vx: 0, vz: 0, ora: 0, scala: 1, servito: false,
+    // B86 fluidità: clip che esce (sfuma mentre entra la nuova), ampiezza e tempo della preparazione, servizio, risposta
+    clip0: null, t0: 0, u0: 0, r0: 1, w0: 0, wu0: 0, wl0: 0, cl0: F3(), dir1: [0, 1, 0], face1: [0, 0, 1], dir0: [0, 1, 0], face0: [0, 0, 1],
+    amp: 1, mix: 0, sfumaT: 0.2, tPrep: 0, lancioT: 0, ricevi: 0, avanti: 0, wLast: 0, wuLast: 0, wlLast: 0,
+    // molla dei salti di posa: scarto e sua velocità, posa grezza dei due fotogrammi prima
+    off: F3(), offV: F3(), g1: F3(), g2: F3(), vPre: F3(), nG: 0, dt1: 1/60, dopoSalto: false, om: 20,
+    r1: new Float32Array(6), r2: new Float32Array(6), rOff: new Float32Array(6), rOffV: new Float32Array(6), rVPre: new Float32Array(6), nR: 0, rDopo: false,
   };
 }
 const ruotaY = (J, g, cx, cz, c, s) => { const x = J[g*3] - cx, z = J[g*3 + 2] - cz; J[g*3] = cx + x*c + z*s; J[g*3 + 2] = cz - x*s + z*c; };
@@ -231,6 +310,11 @@ const ALTI = [G.chest, G.head, G.nose, G.lsh, G.rsh, G.lel, G.rel, G.lwr, G.rwr]
 const BACINO = [G.lhip, G.rhip];
 // (elenchi fissi: niente oggetti nuovi a ogni fotogramma)
 const PIEDI = [[0, G.lank, G.ltoe], [1, G.rank, G.rtoe]], GAMBE = [[G.lhip, G.lank], [G.rhip, G.rank]], PUNTE = [G.lank, G.rank, G.ltoe, G.rtoe], CONT_VOCI = ['sh', 'el', 'wr', 'petto'];
+// giunti che dicono se la posa è saltata (corpo e ginocchia: le mani nello swing vanno veloci davvero)
+const RILEVA = [G.pelvis, G.chest, G.head, G.lsh, G.rsh, G.lhip, G.rhip, G.lkn, G.rkn];
+const NON_PIEDE = new Uint8Array(NG*3).fill(1);
+for (const g of PUNTE) for (let q = 0; q < 3; q++) NON_PIEDE[g*3 + q] = 0;
+const c01 = x => (x < 0 ? 0 : x > 1 ? 1 : x);
 let PRONTO = null;
 // posizione d'attesa: il primo fotogramma del dritto del riferimento, centrata sui suoi piedi
 function pronto(){
@@ -256,79 +340,221 @@ function contattoClip(clip){
   return c;
 }
 
+// ---------------------------------------------------------------------------------------------------------------
+// TEMPO DELLA CLIP a tratti (B86 fluidità). Una clip si divide in tratti con una velocità relativa ciascuno; «peso» di un
+// tratto = secondi di clip / velocità. Se dal tempo t all'arrivo il peso è W e mancano tau secondi veri, la clip va a
+// (W/tau) × velocità del tratto: arriva all'impatto quando arriva la palla, con i tratti lenti (swing) quasi al tempo vero
+// e quelli che si accorciano bene (ricciolo della racchetta, trofeo) più in fretta.
+const TRATTI = new Map();
+// preparazione: inizio del giro, carica, inizio dello swing, impatto (servizio usato per la schiacciata: lancio, trofeo, spinta, impatto)
+export function trattiPrep(c){
+  let T = TRATTI.get(c);
+  if (!T){
+    const F = c.fasi, k = c.nome === 'servizio' ? [F.lancio, F.trofeo, F.spinta, F.contatto] : [F.giro, F.carica, F.avanti, F.contatto];
+    T = Object.freeze({ k: Object.freeze(k), v: c.nome === 'servizio' ? Object.freeze([1.3, MOV.profiloServizio[2], 1]) : MOV.profilo });
+    TRATTI.set(c, T);
+  }
+  return T;
+}
+// servizio: attesa, rilascio della palla (il braccio del lancio è salto a un terzo della strada verso il trofeo), trofeo, spinta, impatto
+const TRATTI_SERVIZIO = new Map();
+export function trattiServizio(c){
+  let T = TRATTI_SERVIZIO.get(c);
+  if (!T){ const F = c.fasi; T = Object.freeze({ k: Object.freeze([F.pronto, rilascio(c), F.trofeo, F.spinta, F.contatto]), v: MOV.profiloServizio }); TRATTI_SERVIZIO.set(c, T); }
+  return T;
+}
+export const rilascio = c => c.fasi.lancio + 0.35*(c.fasi.trofeo - c.fasi.lancio);
+// (m: quanto valgono le velocità dei tratti, da 0 = tutta la clip al tempo uniforme, come il giocatore vero quando ha tempo, a 1)
+const vel = (T, i, m) => 1 + (T.v[i] - 1)*m;
+export function pesoResto(T, t, fine, m = 1){
+  const K = T.k, n = T.v.length;
+  let w = t < K[0] ? (K[0] - t)/vel(T, 0, m) : 0;
+  for (let i = 0; i < n; i++){ const a = Math.max(t, K[i]), b = Math.min(fine, K[i + 1]); if (b > a) w += (b - a)/vel(T, i, m); }
+  return w;
+}
+export const velocitaTratto = (T, t, m = 1) => { const K = T.k; let i = 0; while (i < T.v.length - 1 && t >= K[i + 1]) i++; return vel(T, i, m); };
+// il tempo da cui il peso fino a `fine` è x (all'indietro da fine; non prima dell'inizio)
+export function tempoPerPeso(T, x, fine, m = 1){
+  const K = T.k;
+  let rest = x;
+  for (let i = T.v.length - 1; i >= 0; i--){ const a = K[i], b = Math.min(fine, K[i + 1]); if (b <= a) continue; const v = vel(T, i, m), p = (b - a)/v; if (rest <= p) return b - rest*v; rest -= p; }
+  return K[0];
+}
+// quanto contano i tratti: niente se la clip ci sta al suo tempo, tutto quando dovrebbe andare 1,5 volte più in fretta
+export const mixTratti = (T, t, fine, tau) => c01((pesoResto(T, t, fine, 0)/Math.max(0.02, tau) - 1)/0.5);
+// ampiezza della preparazione con `tau` secondi davanti (1 = gesto pieno)
+export const ampiezzaPer = tau => MOV.ampiezza + (1 - MOV.ampiezza)*liscio(c01((tau - MOV.compatto[0])/(MOV.compatto[1] - MOV.compatto[0])));
+// passo del tempo della clip verso `fine` con tau secondi veri davanti (velocità di base al più vmax; frena negli ultimi 0,06 s di clip)
+function avanza(T, t, fine, tau, vmax, dt, m = 1){
+  if (!(t < fine)) return fine;
+  // (frena solo se il colpo è già dovuto e la clip è all'impatto: se il colpo arriva in tempo la clip ci arriva in velocità)
+  const b = Math.min(vmax, pesoResto(T, t, fine, m)/Math.max(0.02, tau)), freno = tau > 0.04 ? 1 : liscio(c01((fine - t)/0.06));
+  return Math.min(fine, t + b*velocitaTratto(T, t, m)*Math.max(0.12, freno)*dt);
+}
+// chi batte è la CPU (o chi gioca nella dimostrazione): batte al colmo del lancio, a un istante noto dal motore
+export const lancioNoto = (engine, actor) => !engine?.isMultiplayer && ((engine?.score?.server === 'opponent' && actor === engine.opponent) || (!!engine?.autoPlayMode && engine?.score?.server === 'player' && actor === engine.player));
+// fra quanti secondi chi batte lancerà la palla, se il motore lo fa a un istante noto (CPU, dimostrazione); altrimenti -1
+export function lancioPrevisto(engine, actor){
+  if (!engine || engine.phase !== 'SERVE_STANCE' || engine.persistentStateLock || engine.isMultiplayer) return -1;
+  const pt = engine.phaseTimer || 0;
+  if (engine.score?.server === 'opponent' && actor === engine.opponent) return Math.max(0, MOV.lancioCpu - pt);
+  if (engine.autoPlayMode && engine.score?.server === 'player' && actor === engine.player) return Math.max(0, MOV.lancioAuto - pt);
+  return -1;
+}
+// La clip attiva lascia il posto a un'altra: se si vede ancora, diventa quella che esce (sfuma mentre l'altra entra)
+// (anche la stessa clip ripresa da un altro tempo, per esempio la preparazione del colpo dopo nella stessa clip)
+function passaA(st, c, t){
+  if (st.clip && (st.clip !== c || Math.abs(t - st.t) > 0.08) && st.wLast > 0.02){
+    st.clip0 = st.clip; st.t0 = st.t; st.u0 = 0; st.w0 = st.wLast; st.wu0 = st.wuLast; st.wl0 = st.wlLast;
+    st.r0 = st.t > st.clip.fasi.contatto ? 1 : 0.35;   // accompagnamento: continua; preparazione lasciata: piano
+    st.w = 0; st.wg = 0;
+  } else if (st.clip !== c){ st.w = Math.min(st.w, 0.02); }
+  st.clip = c; st.t = t; st.amp = 1; st.sfumaT = MOV.sfuma;
+}
+
+const _pvA = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, ok: false, alto: false };
+// verso tra a e b (versori) per rotazione nel loro piano, u da 0 a 1 (out può essere a)
+const _vd = [0, 1, 0], _vf = [0, 0, 1], _vr = [0, 0, 0], _vr6 = new Float32Array(6);
+function normalizza(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; }
+function ruotaVerso(a, b, u, out){
+  const la = Math.hypot(a[0], a[1], a[2]) || 1, lb = Math.hypot(b[0], b[1], b[2]) || 1;
+  const c = Math.max(-1, Math.min(1, (a[0]*b[0] + a[1]*b[1] + a[2]*b[2])/(la*lb))), th = Math.acos(c), s = Math.sin(th);
+  if (s < 1e-3){ for (let i = 0; i < 3; i++) _vr[i] = a[i]/la + (b[i]/lb - a[i]/la)*u; }
+  else { const ka = Math.sin((1 - u)*th)/s/la, kb = Math.sin(u*th)/s/lb; for (let i = 0; i < 3; i++) _vr[i] = a[i]*ka + b[i]*kb; }
+  out[0] = _vr[0]; out[1] = _vr[1]; out[2] = _vr[2];
+  return normalizza(out);
+}
+// inizio della preparazione (o cambio di lato): con poco tempo si parte più avanti nel giro e il gesto è più corto
+function parti(st, c, T, fine, tau0, corto){
+  const tau = Math.max(0.05, tau0);
+  st.mix = mixTratti(T, T.k[0], fine, tau);
+  passaA(st, c, Math.max(T.k[0], tempoPerPeso(T, MOV.rateMax*tau, fine, st.mix)));
+  // (cambio di lato tardi: la clip di prima esce più in fretta e la nuova entra già pesata, così all'impatto si vede quella giusta)
+  st.sfumaT = Math.max(0.08, Math.min(MOV.sfuma, 0.8*tau));
+  if (tau < 0.3) st.w = Math.max(st.w, 1 - tau/0.3);
+  st.amp = ampiezzaPer(tau);   // (passaA la rimette a 1: vale solo per la preparazione partita qui)
+  st.corto = corto; st.altroLato = 0; st.tPrep = 0;
+}
+// quanto la mano libera lascia la racchetta in una clip al tempo t (dritto: accompagna il giro, poi indica la palla; servizio: lancia)
+function libera(c, t, wu){
+  if (!c || c.dueMani || c.presa2 || wu < 1e-5) return 0;
+  const F = c.fasi, tA = c.nome === 'servizio' ? F.lancio - 0.04 : F.giro + 0.6*(F.carica - F.giro), tB = F.fine;
+  return wu*liscio(c01((t - tA)/0.16))*(1 - liscio(c01((t - (tB - 0.3))/0.3)));
+}
+// il colpo dell'altro attore è vicino (previsione in sola lettura): per lo split-step poco prima
+function colpoVicino(engine, o){
+  if (!o?.pos) return false;
+  const q = previsione(engine, o, _pvA);
+  return q.ok && q.tau > 0 && q.tau < MOV.splitAnticipo && Math.abs(q.x) < MOV.portata;
+}
+
 // Posa del fotogramma. scala: metri della radice per metro del riferimento (gamba del personaggio / gamba della clip).
 // Restituisce lo stato (actor.natpfMov) con J (giunti nel sistema della radice), dir e face della racchetta, freeW (mano
 // libera sulla racchetta), mira (punto verso cui va la mano prima dell'impatto) e appoggi; attivo = false se le movenze
 // sono spente (allora chi disegna fa come prima).
 export function aggiornaMovenze(engine, actor, dt, scala = 1){
   const st = actor.natpfMov || (actor.natpfMov = nuovoStato());
-  if (!movenzeAttive() || !actor?.pos || !actor.root || engine?.fpBodyActor === actor){ st.attivo = false; st.haPrima = false; st.passi.p[0].ok = st.passi.p[1].ok = false; return st; }
-  const C = clips(), rk = actor.racketKinematics, now = engine?.elapsedTime ?? 0, ok = dt > 0 && dt <= 0.25;
+  if (!movenzeAttive() || !actor?.pos || !actor.root || engine?.fpBodyActor === actor){ st.attivo = false; st.haPrima = false; st.nG = 0; st.passi.p[0].ok = st.passi.p[1].ok = false; return st; }
+  const C = clips(), rk = actor.racketKinematics, now = engine?.elapsedTime ?? 0, ok = dt > 0 && dt <= 0.25, h = ok ? dt : 0;
   const k = scala; st.scala = k;
   // velocità dell'attore (dalla posizione: un salto di posto non è una corsa)
-  if (ok && Number.isFinite(st.px)){ const vx = (actor.pos.x - st.px)/dt, vz = (actor.pos.z - st.pz)/dt; if (Math.hypot(vx, vz) < 14){ st.vx += (vx - st.vx)*Math.min(1, dt*14); st.vz += (vz - st.vz)*Math.min(1, dt*14); } else { st.vx = st.vz = 0; st.passi.p[0].ok = st.passi.p[1].ok = false; } }
+  if (ok && Number.isFinite(st.px)){ const vx = (actor.pos.x - st.px)/dt, vz = (actor.pos.z - st.pz)/dt; if (Math.hypot(vx, vz) < 14){ st.vx += (vx - st.vx)*Math.min(1, dt*14); st.vz += (vz - st.vz)*Math.min(1, dt*14); } else { st.vx = st.vz = 0; st.passi.p[0].ok = st.passi.p[1].ok = false; st.nG = 0; } }
   else { st.vx = st.vz = 0; }
   st.px = actor.pos.x; st.pz = actor.pos.z;
   const th = actor.root.rotation?.y || 0, cs = Math.cos(th), sn = Math.sin(th), sx = actor.root.scale?.x || 1, sz = actor.root.scale?.z || 1;
   // velocità nel sistema canonico (avanti = verso la rete)
   const lvx = (st.vx*cs - st.vz*sn)/sx, lvz = (st.vx*sn + st.vz*cs)/sz, vel = Math.hypot(st.vx, st.vz);
+  const ph = engine?.phase, b = engine?.ball;
 
   // --- quale clip e a che tempo
   const swing = !!rk?.swingActive, l = swing ? Math.min(1, Math.max(0, ((rk.swingElapsed || 0) + (rk.natpfAnticipo || 0))/Math.max(1e-3, rk.swingDuration || 0.33))) : 0;
   const servente = engine?.score?.server === 'opponent' ? engine.opponent : engine?.player, batte = actor === servente;
-  let fase = st.fase, clip = st.clip, t = st.t, salto = false;
+  // chi risponde: dall'altra parte di chi batte, mentre batte
+  const altroBatte = !!servente && !batte && Math.sign(servente.sideSign || 1) !== Math.sign(actor.sideSign || 1);
   const pv = previsione(engine, actor);
+  // schiacciata: palla prevista alta senza rimbalzo → si prepara con la clip del servizio
+  const latoPv = pv.ok && pv.alto && C.servizio ? 'servizio' : pv.lato;
+  let forza = false;   // un salto di posa che va assorbito comunque
   if (swing){
     const serve = !!rk.isServe || rk.swingShotType === 'serve' || rk.swingShotType === 'smash' || rk.swingSide === 'overhead';
     const nome = serve ? 'servizio' : rk.swingSide === 'backhand' ? 'rovescio' : 'dritto', c = C[nome] || C.dritto;
     const tt = tempoColpo(c, l, rk.swingDuration || 0.33);
-    if (fase !== 'colpo' || clip !== c || !st.swing){ if (clip !== c) salto = true; clip = c; fase = 'colpo'; t = tt; st.corto = !serve && rk.natpfVolee === true ? 1 : serve ? 0 : st.corto; }
-    else t = Math.max(t, tt);
+    if (st.fase !== 'colpo' || st.clip !== c || !st.swing){
+      // (stessa clip: la preparazione era già vicina all'impatto; se era avanti aspetta lo swing andando piano)
+      if (st.clip !== c) passaA(st, c, tt); else { forza = tt - st.t > 0.05; st.t = Math.max(tt, st.t + h*0.25); }
+      st.fase = 'colpo'; st.corto = !serve && rk.natpfVolee === true ? 1 : serve ? 0 : st.corto;
+    } else st.t = Math.max(tt, st.t + h*0.25);
     st.servito = serve;
-  } else if (fase === 'colpo' || fase === 'chiusura'){
-    fase = 'chiusura';
-    t += ok ? dt : 0;
+  } else if (st.fase === 'colpo' || st.fase === 'chiusura'){
+    st.fase = 'chiusura';
+    // verso la fine della clip il tempo rallenta (niente arresto di colpo mentre sfuma)
+    st.t = Math.min(st.clip.dur, st.t + h*Math.max(0.05, liscio(c01((st.clip.dur - st.t)/0.25))));
     // nuova palla in arrivo durante l'accompagnamento: si passa alla preparazione appena la clip ha chiuso
-    if (t >= clip.fasi.fine || (pv.ok && t > clip.fasi.chiusura - 0.05 && pv.tau < C[pv.lato].fasi.contatto - C[pv.lato].fasi.giro)) fase = 'base';
+    const cp = C[latoPv];
+    if (st.t >= Math.min(st.clip.fasi.fine, st.clip.dur - 0.12) || (pv.ok && cp && st.t > st.clip.fasi.chiusura - 0.05 && pv.tau < pesoResto(trattiPrep(cp), trattiPrep(cp).k[0], cp.fasi.contatto, 0))) st.fase = 'base';
   }
-  if (!swing && fase !== 'chiusura'){
-    if (engine?.phase === 'SERVE_STANCE' && batte && C.servizio){
-      if (clip !== C.servizio || fase !== 'battuta') salto = fase !== 'base';
-      fase = 'battuta'; clip = C.servizio; t = clip.fasi.pronto; st.tossAt = -1; st.corto = 0;
-    } else if (engine?.phase === 'SERVE_TOSS' && batte && C.servizio){
-      const c = C.servizio, b = engine.ball, T0 = Math.max(0.2, (b?.vel?.y || 0)/LANCIO.g + (engine.phaseTimer || 0));
-      if (fase !== 'lancio'){ fase = 'lancio'; clip = c; t = c.fasi.lancio; st.tossT0 = T0; }
-      // la palla sale: la clip va dal lancio all'impatto nel tempo che manca al colmo; se scende senza colpo si aspetta
-      const tau = (b?.vel?.y || 0)/LANCIO.g, tot = Math.max(0.25, st.tossT0), u = Math.min(1, Math.max(0, 1 - tau/tot));
-      const tt = Math.min(c.fasi.contatto - 0.03, c.fasi.lancio + u*(c.fasi.contatto - c.fasi.lancio));
-      t = Math.max(t, Math.min(tt, t + (ok ? dt*4 : 1)));
+  if (!swing && st.fase !== 'chiusura'){
+    if (ph === 'SERVE_STANCE' && batte && C.servizio){
+      // attesa del servizio: il peso dondola (la clip va avanti e indietro tra l'attesa e l'inizio del movimento); se il motore
+      // lancerà a un istante noto, il movimento che precede il lancio parte prima e al lancio la mano è al rilascio
+      const c = C.servizio, pt = engine.phaseTimer || 0;
+      let tr = c.fasi.pronto + MOV.rituale*(0.5 - 0.5*Math.cos(2*Math.PI*pt/MOV.ritualeT));
+      const tl = lancioPrevisto(engine, actor);
+      if (tl >= 0 && tl < MOV.preLancio) tr += (rilascio(c) - tr)*liscio(1 - tl/MOV.preLancio);
+      if (st.clip !== c) passaA(st, c, tr); else st.t = tr;
+      st.fase = 'battuta'; st.corto = 0;
+    } else if (ph === 'SERVE_TOSS' && batte && C.servizio){
+      // lancio: la clip va verso l'impatto e ci arriva quando la palla è al colmo (la CPU batte lì), a tratti (il trofeo si
+      // accorcia, lo swing quasi niente); all'inizio accelera (la palla di chi gioca parte quando la clip è ancora nell'attesa)
+      const c = C.servizio, T = trattiServizio(c), fine = c.fasi.contatto - MOV.attesaImpatto;
+      if (st.clip !== c) passaA(st, c, Math.max(c.fasi.pronto, Math.min(rilascio(c), st.t)));
+      if (st.fase !== 'lancio'){
+        st.fase = 'lancio'; st.lancioT = 0;
+        // chi gioca lancia quando vuole: invece di far correre a 4 volte il movimento che precede il lancio, la posa va al
+        // rilascio della palla con la molla (circa 0,2 s) e la clip riparte da lì
+        if (!lancioNoto(engine, actor) && st.t < rilascio(c)){ st.t = rilascio(c); forza = true; }
+      }
+      st.lancioT += h;
+      const tau = Math.max(0.03, (b?.vel?.y || 0)/LANCIO.g - (lancioNoto(engine, actor) ? MOV.colpoServizio : MOV.colpoUmano));
+      const t1 = avanza(T, st.t, fine, tau, MOV.lancioMax, h);
+      st.t += (t1 - st.t)*liscio(c01(st.lancioT/0.08 + 0.15));
       st.corto = 0;
     } else if (pv.ok && pv.tau > -MOV.abbandono && Math.abs(pv.x) < MOV.portata){
-      const c = C[pv.lato], anticipo = c.fasi.contatto - c.fasi.giro;
-      if (pv.tau < anticipo){
+      const c = C[latoPv], T = trattiPrep(c), fine = c.fasi.contatto - MOV.attesaImpatto, W0 = pesoResto(T, T.k[0], fine, 0);
+      if (pv.tau < W0){
         const corto = Math.abs(actor.pos.z) < MOV.voleeZ ? 1 : 0;
-        if (fase !== 'prepara' || clip !== c){
-          // cambio di lato a preparazione avviata (l'attore si è spostato e la palla gli arriva dall'altra parte): solo se la
-          // previsione lo dice da MOV.cambioLato secondi e c'è ancora tempo; allora si passa all'altra clip già al suo tempo
-          const cambia = fase === 'prepara' && !!clip && clip !== c;
-          if (cambia) st.altroLato += ok ? dt : 0;
-          if (!cambia){ fase = 'prepara'; clip = c; t = c.fasi.giro; st.corto = corto; st.altroLato = 0; }
-          else if (st.altroLato > MOV.cambioLato && pv.tau > 0.05){ salto = true; clip = c; t = Math.max(c.fasi.giro, Math.min(c.fasi.contatto - 0.035, c.fasi.contatto - Math.max(0, pv.tau))); st.corto = corto; st.altroLato = 0; }
+        if (st.fase !== 'prepara'){ parti(st, c, T, fine, pv.tau, corto); st.fase = 'prepara'; }
+        else if (st.clip !== c){
+          // cambio di lato a preparazione avviata: solo se la previsione lo dice da MOV.cambioLato secondi e c'è ancora tempo;
+          // la clip di prima esce mentre entra l'altra
+          st.altroLato += h;
+          if (st.altroLato > MOV.cambioLato && pv.tau > 0.05) parti(st, c, T, fine, pv.tau, corto);
+          // (intanto la clip di prima non si ferma: va avanti verso il suo impatto)
+          else if (st.clip){ const Ta = trattiPrep(st.clip); st.t = avanza(Ta, st.t, st.clip.fasi.contatto - MOV.attesaImpatto, Math.max(0, pv.tau), MOV.rateMax, h, st.mix); }
         } else st.altroLato = 0;
-        const cc = clip, tt = Math.min(cc.fasi.contatto - 0.035, cc.fasi.contatto - Math.max(0, pv.tau));
-        t = Math.max(t, Math.min(tt, t + (ok ? dt*MOV.recupero : 1)));
-      } else if (fase === 'prepara') fase = 'base';
-    } else if (fase !== 'base') fase = 'base';
+        st.tPrep += h;
+        if (st.clip === c){
+          st.mix += (mixTratti(T, st.t, fine, pv.tau) - st.mix)*Math.min(1, h*4);
+          // indietro sul tempo (la CPU va incontro alla palla, la palla arriva prima del previsto): lo swing in avanti si gioca
+          // comunque per intero; si salta (con la molla) il resto del ricciolo, dove la racchetta è già dietro
+          const sw = T.k[2], tSw = (fine - sw)/(MOV.rateMax*velocitaTratto(T, sw, st.mix));
+          if (st.t < sw - 0.02 && pv.tau < tSw + h){ st.t = sw; forza = true; }
+          st.t = avanza(T, st.t, fine, Math.max(0, pv.tau), MOV.rateMax, h, st.mix);
+        }
+      } else if (st.fase === 'prepara') st.fase = 'base';
+    } else if (st.fase !== 'base') st.fase = 'base';
   }
   st.swing = swing;
-  if (fase === 'base' && st.fase !== 'base' && st.clip){ /* la clip resta per sfumare */ }
-  st.fase = fase; st.clip = clip; st.t = t;
+  let fase = st.fase, clip = st.clip;
   const dentro = fase !== 'base' && !!clip;
   const wv = dentro ? 1 : 0, rate = dentro ? MOV.entra : MOV.esce;
   st.w = ok ? st.w + (wv - st.w)*Math.min(1, dt*rate) : wv;
   if (!dentro && st.w < 0.004){ st.w = 0; if (fase === 'base') st.clip = clip = null; }
-  // in chiusura il tempo della clip continua anche mentre sfuma (ritorno)
-  if (!dentro && clip && ok) st.t = t = Math.min(clip.dur, t + dt);
+  // dopo il colpo il tempo della clip continua anche mentre sfuma (ritorno), sempre più piano verso la fine
+  if (!dentro && clip && ok) st.t = Math.min(clip.dur, st.t + dt*Math.max(0.05, liscio(c01((clip.dur - st.t)/0.25))));
+  st.cortoV = ok ? st.cortoV + ((st.corto ? 1 : 0) - st.cortoV)*Math.min(1, dt*8) : (st.corto ? 1 : 0);
+  // la clip che esce: il suo tempo continua (piano se era una preparazione), il suo peso cala fino a zero in MOV.sfuma
+  if (st.clip0){ st.u0 += h; st.t0 = Math.min(st.clip0.dur, st.t0 + h*st.r0*Math.max(0.05, liscio(c01((st.clip0.dur - st.t0)/0.25)))); if (st.u0 >= st.sfumaT || !ok) st.clip0 = null; }
 
   // --- posa di base: attesa del riferimento, bacino che gira nella corsa di lato, piedi piantati nel mondo
   const B = st.base, P0 = pronto();
@@ -342,131 +568,211 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
     for (const g of BACINO) ruotaY(B, g, cx, cz, c1, s1);
     for (const g of ALTI) ruotaY(B, g, cx, cz, c2, s2);
   }
-  // split-step: al colpo di chi sta dall'altra parte (natpf_contatto_visivo.notaLancio lo annota; qui solo si legge)
+  // chi risponde al servizio: più largo, più basso, busto avanti; mentre la palla del lancio sale entra di un passo
+  const RS = MOV.risposta, riV = (ph === 'SERVE_STANCE' || ph === 'SERVE_TOSS') && altroBatte ? 1 : 0;
+  st.ricevi = ok ? st.ricevi + (riV - st.ricevi)*Math.min(1, dt*(riV ? 2.5 : 2)) : riV;
+  const avV = ph === 'SERVE_TOSS' && altroBatte ? RS.passo*liscio(c01((engine.phaseTimer || 0)/0.45)) : 0;
+  st.avanti = ok ? st.avanti + (avV - st.avanti)*Math.min(1, dt*(avV > st.avanti ? 8 : 1.5)) : avV;
+  const ri = st.ricevi, fi = actor.sideSign > 0 ? 0 : 2.1;
+  // split-step: al colpo di chi sta dall'altra parte (natpf_contatto_visivo.notaLancio lo annota; qui solo si legge) e, se il
+  // colpo si può prevedere, poco prima: il servizio dal colmo del lancio, nello scambio dall'arrivo della palla all'altro
   const L = engine?.natpfLancio, chi = L?.bound;
+  const puoSplit = fase === 'base' || fase === 'chiusura' || (fase === 'prepara' && st.tPrep < 0.2), recente = now - st.splitIni < 0.45;
   let split = false;
-  if (engine?.phase === 'RALLY' && chi && chi !== actor && L.at !== st.splitAt && Math.sign(chi.sideSign || 1) !== Math.sign(actor.sideSign || 1) && now - L.at < 0.12){ st.splitAt = L.at; split = fase === 'base' || fase === 'chiusura'; if (split) st.split = PASSI.splitT + 0.22; }
+  if (ph === 'RALLY' && chi && chi !== actor && L.at !== st.splitAt && Math.sign(chi.sideSign || 1) !== Math.sign(actor.sideSign || 1) && now - L.at < 0.12){ st.splitAt = L.at; split = puoSplit && !recente; }
+  if (ph === 'SERVE_TOSS' && altroBatte && b?.vel && b.vel.y/LANCIO.g < MOV.splitAnticipo + (lancioNoto(engine, servente) ? MOV.colpoServizio : MOV.colpoUmano)){
+    const id = now - (engine.phaseTimer || 0);
+    if (Math.abs(id - st.splitToss) > 0.05){ st.splitToss = id; split = split || !recente; }
+  }
+  if (ph === 'RALLY' && b?.inPlay !== false && L && L.at !== st.splitPalla){
+    const su = actor.sideSign > 0;
+    if (colpoVicino(engine, su ? engine.opponent : engine.player) || (engine.isDoubles && colpoVicino(engine, su ? engine.opponentPartner : engine.playerPartner))){ st.splitPalla = L.at; split = split || (puoSplit && !recente); }
+  }
+  if (split){ st.split = PASSI.splitT + 0.22; st.splitIni = now; }
   if (st.split > 0 && ok) st.split = Math.max(0, st.split - dt);
   // dopo il volo dello split il bacino scende (ginocchia) e risale
   const dopo = st.split > 0 && st.split < 0.22 ? Math.sin(Math.PI*(1 - st.split/0.22)) : 0;
-  const largo = PASSI.larghezza + (st.split > 0 ? PASSI.largoSplit : 0) + (PASSI.larghezzaCorsa - PASSI.larghezza)*Math.max(corsaLato, Math.min(1, Math.abs(lvz)/3.5));
+  const largo = PASSI.larghezza + RS.largo*ri + (st.split > 0 ? PASSI.largoSplit : 0) + (PASSI.larghezzaCorsa - PASSI.larghezza)*Math.max(corsaLato, Math.min(1, Math.abs(lvz)/3.5));
   // posti dei piedi nel sistema della radice: sulla linea delle anche (girata col bacino), larghi `largo`
   const cg = Math.cos(st.giro), sg = Math.sin(st.giro), kk = k;
-  st.nomi[0][0] = (B[0] + cg*largo/2)*kk; st.nomi[0][1] = (B[2] - sg*largo/2 - 0.02)*kk;
-  st.nomi[1][0] = (B[0] - cg*largo/2)*kk; st.nomi[1][1] = (B[2] + sg*largo/2 - 0.02)*kk;
-  // peso dei piedi della clip: pieno da fermi, niente in corsa (allora le gambe corrono e il busto prepara il colpo)
+  st.nomi[0][0] = (B[0] + cg*largo/2)*kk; st.nomi[0][1] = (B[2] - sg*largo/2 - 0.02 + st.avanti)*kk;
+  st.nomi[1][0] = (B[0] - cg*largo/2)*kk; st.nomi[1][1] = (B[2] + sg*largo/2 - 0.02 + st.avanti)*kk;
+  // peso dei piedi della clip: pieno da fermi, niente in corsa (allora le gambe corrono e il busto prepara il colpo); all'inizio
+  // della preparazione le gambe restano quelle dei passi (split-step, primo passo)
   const fermo = 1 - Math.min(1, Math.max(0, (vel - 0.5)/1.3));
-  const wgV = st.w*fermo*(fase === 'prepara' && clip && t < clip.fasi.giro + 0.05 ? 0 : 1);
+  const wgV = st.w*fermo*(fase === 'prepara' && (st.tPrep < 0.12 || st.split > 0.22) ? 0 : 1);
   st.wg = ok ? st.wg + (wgV - st.wg)*Math.min(1, dt*9) : wgV;
   const ax = actor.pos.x, az = actor.pos.z;
-  passi(st.passi, ax, az, cs, sn, sx, sz, st.nomi, st.vx, st.vz, ok ? dt : 0, split, Math.min(1.3, k));   // (gambe corte: passi più corti)
-  // bacino della base: più basso in corsa e dopo lo split, ondeggia con i passi
+  // (gambe corte: passi più corti; chi risponde al servizio sposta i piedi anche di poco, per allargarsi e per entrare)
+  passi(st.passi, ax, az, cs, sn, sx, sz, st.nomi, st.vx, st.vz, h, split, Math.min(1.3, k), PASSI.soglia*(1 - 0.6*ri));
+  // bacino della base: più basso in corsa, dopo lo split e in risposta (con un molleggio), ondeggia con i passi
   const aria = (st.passi.p[0].aria ? Math.sin(Math.PI*st.passi.p[0].u) : 0) + (st.passi.p[1].aria ? Math.sin(Math.PI*st.passi.p[1].u) : 0);
-  const giu = 0.075*corsa + PASSI.splitGiu*dopo - (st.split > 0.22 ? 0.05*Math.sin(Math.PI*(st.split - 0.22)/PASSI.splitT) : 0) - 0.012*aria*corsa;
+  const molla = RS.molla*ri*(0.5 - 0.5*Math.cos(2*Math.PI*RS.fMolla*now + fi))*(1 - c01(st.avanti/RS.passo));
+  const giu = 0.075*corsa + PASSI.splitGiu*dopo - (st.split > 0.22 ? PASSI.splitSu*Math.sin(Math.PI*(st.split - 0.22)/PASSI.splitT) : 0) - 0.012*aria*corsa + RS.giu*ri + molla;
   st.giu = giu;
-  for (let g = 0; g < NG; g++){ if (g === G.lank || g === G.rank || g === G.ltoe || g === G.rtoe || g === G.lkn || g === G.rkn) continue; B[g*3 + 1] -= giu; }
-  // busto in avanti nella corsa verso la rete, indietro all'indietro (poco)
-  if (Math.abs(lvz) > 0.5){ const a = Math.max(-0.08, Math.min(0.14, lvz*0.03)); for (const g of ALTI) B[g*3 + 2] += a*(B[g*3 + 1] - B[1]); }
+  for (let g = 0; g < NG; g++){ if (g === G.lank || g === G.rank || g === G.ltoe || g === G.rtoe || g === G.lkn || g === G.rkn) continue; B[g*3 + 1] -= giu; B[g*3 + 2] += st.avanti; }
+  // busto in avanti nella corsa verso la rete, indietro all'indietro (poco); in risposta più avanti
+  { const a = Math.abs(lvz) > 0.5 ? Math.max(-0.08, Math.min(0.14, lvz*0.03)) : 0, ar = a + RS.avanti*ri; if (ar) for (const g of ALTI) B[g*3 + 2] += ar*(B[g*3 + 1] - B[1]); }
 
-  // --- clip
-  const J = st.J, Cl = st.cl, w = liscio(Math.min(1, Math.max(0, st.w)));
-  let wCorto = 1;
+  // --- clip: quella attiva e quella che esce
+  const J = st.J, Cl = st.cl, C0 = st.cl0, clip0 = st.clip0;
+  const fade0 = clip0 ? 1 - liscio(c01(st.u0/st.sfumaT)) : 0, w0e = st.w0*fade0;
+  // la nuova pesa poco finché la vecchia pesa ancora (niente pose opposte mescolate a metà)
+  const cap = liscio(c01(1 - 2.5*w0e));
+  let f1 = 1;
   if (clip){
-    campiona(clip, st.t, Cl);
+    campionaClip(clip, st.t, Cl);
     // impatto DAVANTI al corpo. Nella clip le corde incontrano la palla a `avantiClip` m davanti all'origine; il motore fa
     // colpire chi gioca con la palla a soli 0,2–0,5 m davanti a sé (la CPU a cpuImpatto()): il corpo si disegna più indietro
-    // di quanto manca (al più MOV.arretraMax), deciso all'inizio della preparazione, così la palla non si colpisce di fianco
-    {
-      const avantiClip = contattoClip(clip).wr[2] + 0.13, vuole = clip.nome === 'servizio' || !pv.ok ? null : Math.max(-MOV.arretraMax, Math.min(0, pv.z/Math.abs(sz)/k - avantiClip));
-      if (vuole != null && fase === 'prepara') st.arretra = st.w < 0.15 || !ok ? vuole : st.arretra + (vuole - st.arretra)*Math.min(1, dt*5);
-      if (clip.nome === 'servizio' || fase === 'base' && st.w < 0.02) st.arretra = clip.nome === 'servizio' ? 0 : st.arretra;
-      if (st.arretra) for (let g = 0; g < NG; g++) Cl[g*3 + 2] += st.arretra;
-    }
-    racchettaClip(clip, st.t, st.dir, st.face);
-    st.appoggi = appoggiClip(clip, st.t);
-    // colpo corto (volée): la clip pesa meno lontano dall'impatto (niente apertura ampia né chiusura sopra la spalla)
-    if (st.corto){ const d = Math.abs(st.t - clip.fasi.contatto); wCorto = 0.42 + 0.4*Math.max(0, 1 - d/0.16); }
-    st.dueMani = clip.dueMani;
-  } else { st.dir[0] = 0.25; st.dir[1] = 0.7; st.dir[2] = 0.65; st.face[0] = 1; st.face[1] = 0; st.face[2] = -0.35; st.appoggi = 3; st.dueMani = false; }
-  const wu = clip ? w*wCorto : 0, wl = clip ? liscio(Math.min(1, Math.max(0, st.wg)))*wCorto : 0;
+    // di quanto manca (al più MOV.arretraMax), deciso nella preparazione e raggiunto con continuità
+    const avantiClip = contattoClip(clip).wr[2] + 0.13, vuole = clip.nome === 'servizio' ? 0 : !pv.ok || fase !== 'prepara' ? null : Math.max(-MOV.arretraMax, Math.min(0, pv.z/Math.abs(sz)/k - avantiClip));
+    if (vuole != null) st.arretra = !ok ? vuole : st.arretra + (vuole - st.arretra)*Math.min(1, dt*(st.wLast < 0.15 ? 12 : 5));
+    racchettaClip(clip, st.t, st.dir1, st.face1);
+    // colpo corto (volée): la clip pesa meno lontano dall'impatto; preparazione con poco tempo: gesto più corto, pieno all'impatto
+    const F = clip.fasi, d = st.t - F.contatto, fc = 1 + (0.42 + 0.4*Math.exp(-(d/0.12)*(d/0.12)) - 1)*st.cortoV;
+    const K = trattiPrep(clip).k, fa = st.amp + (1 - st.amp)*liscio(c01((st.t - K[2] + 0.1)/(K[3] - K[2] + 0.1)));
+    f1 = Math.min(fc, fa);
+  }
+  if (!clip && !clip0) st.arretra = ok ? st.arretra*Math.max(0, 1 - dt*5) : 0;
+  if (st.arretra) for (let g = 0; g < NG; g++) Cl[g*3 + 2] += st.arretra;
+  if (clip0){ campionaClip(clip0, st.t0, C0); racchettaClip(clip0, st.t0, st.dir0, st.face0); if (st.arretra) for (let g = 0; g < NG; g++) C0[g*3 + 2] += st.arretra; }
+  const wc = clip ? liscio(c01(st.w))*cap : 0;
+  const wu1 = wc*f1, wl1 = clip ? liscio(c01(st.wg))*cap*(0.5 + 0.5*f1) : 0;
+  const wu0 = clip0 ? st.wu0*fade0 : 0, wl0 = clip0 ? st.wl0*fade0 : 0;
+  st.wLast = wc + w0e; st.wuLast = wu1 + wu0; st.wlLast = wl1 + wl0;
   // bacino: posizione con il peso dei piedi (wl), tutto il resto riferito al bacino con il peso della clip (wu)
   const bx = B[0], by = B[1], bz = B[2];
-  let px = bx, py = by, pz = bz;
-  if (clip){ px = bx + (Cl[0] - bx)*wl; py = by + (Cl[1] - by)*Math.max(wl, wu*0.6); pz = bz + (Cl[2] - bz)*wl; }
+  const px = bx + (Cl[0] - bx)*wl1 + (C0[0] - bx)*wl0, pz = bz + (Cl[2] - bz)*wl1 + (C0[2] - bz)*wl0;
+  const py = by + (Cl[1] - by)*Math.max(wl1, wu1*0.6) + (clip0 ? (C0[1] - by)*Math.max(wl0, wu0*0.6) : 0);
   for (let g = 0; g < NG; g++){
     const o = g*3;
-    if (clip){ J[o] = px + (B[o] - bx) + ((Cl[o] - Cl[0]) - (B[o] - bx))*wu; J[o + 1] = py + (B[o + 1] - by) + ((Cl[o + 1] - Cl[1]) - (B[o + 1] - by))*wu; J[o + 2] = pz + (B[o + 2] - bz) + ((Cl[o + 2] - Cl[2]) - (B[o + 2] - bz))*wu; }
-    else { J[o] = B[o]; J[o + 1] = B[o + 1]; J[o + 2] = B[o + 2]; }
+    for (let q = 0; q < 3; q++){
+      const rb = B[o + q] - B[q];
+      J[o + q] = (q === 0 ? px : q === 1 ? py : pz) + rb + (clip ? ((Cl[o + q] - Cl[q]) - rb)*wu1 : 0) + (clip0 ? ((C0[o + q] - C0[q]) - rb)*wu0 : 0);
+    }
   }
   for (let i = 0; i < NG*3; i++) J[i] *= k;
-  // piedi: quelli dei passi (mondo) e quelli della clip, con il peso dei piedi; in mezzo un filo di alzata
-  const S = st.passi.loc, mezzo = Math.sin(Math.PI*wl);
+  // piedi: quelli dei passi (mondo) e quelli delle clip, con il peso dei piedi; in mezzo un filo di alzata
+  const S = st.passi.loc, wl = wl1 + wl0, mezzo = Math.sin(Math.PI*c01(wl));
   for (const [i, ank, toe] of PIEDI){
-    const cxk = clip ? Cl[ank*3]*k : 0, cyk = clip ? Cl[ank*3 + 1]*k : 0, czk = clip ? Cl[ank*3 + 2]*k : 0;
+    let cxk = 0, cyk = 0, czk = 0, tdx = 0, tdz = 0;
+    if (wl > 1e-6){
+      const a1 = wl1/wl, a0 = wl0/wl;
+      cxk = ((clip ? Cl[ank*3]*a1 : 0) + (clip0 ? C0[ank*3]*a0 : 0))*k; cyk = ((clip ? Cl[ank*3 + 1]*a1 : 0) + (clip0 ? C0[ank*3 + 1]*a0 : 0))*k; czk = ((clip ? Cl[ank*3 + 2]*a1 : 0) + (clip0 ? C0[ank*3 + 2]*a0 : 0))*k;
+      tdx = ((clip ? (Cl[toe*3] - Cl[ank*3])*a1 : 0) + (clip0 ? (C0[toe*3] - C0[ank*3])*a0 : 0))*k; tdz = ((clip ? (Cl[toe*3 + 2] - Cl[ank*3 + 2])*a1 : 0) + (clip0 ? (C0[toe*3 + 2] - C0[ank*3 + 2])*a0 : 0))*k;
+    }
     const qy = P0[ank*3 + 1]*k + S[i][1];
-    const fx = S[i][0] + (cxk - S[i][0])*wl, fz = S[i][2] + (czk - S[i][2])*wl, dist = clip ? Math.hypot(cxk - S[i][0], czk - S[i][2]) : 0;
+    const fx = S[i][0] + (cxk - S[i][0])*wl, fz = S[i][2] + (czk - S[i][2])*wl, dist = wl > 1e-6 ? Math.hypot(cxk - S[i][0], czk - S[i][2]) : 0;
     const fy = qy + (cyk - qy)*wl + Math.min(0.07, dist*0.35)*mezzo;
     // punta: quella della clip (verso del piede) o, nei passi, avanti dove guarda il bacino
-    const tdx = clip ? (Cl[toe*3] - Cl[ank*3])*k : 0, tdz = clip ? (Cl[toe*3 + 2] - Cl[ank*3 + 2])*k : 0, lp = (P0[toe*3 + 2] - P0[ank*3 + 2])*k || 0.12*k;
+    const lp = (P0[toe*3 + 2] - P0[ank*3 + 2])*k || 0.12*k;
     const bdx = (P0[toe*3] - P0[ank*3])*k*Math.cos(st.giro) + lp*Math.sin(st.giro), bdz = lp*Math.cos(st.giro) - (P0[toe*3] - P0[ank*3])*k*Math.sin(st.giro);
     J[ank*3] = fx; J[ank*3 + 1] = fy; J[ank*3 + 2] = fz;
     J[toe*3] = fx + bdx + (tdx - bdx)*wl; J[toe*3 + 1] = Math.max(0.02*k, fy - P0[ank*3 + 1]*k + P0[toe*3 + 1]*k); J[toe*3 + 2] = fz + bdz + (tdz - bdz)*wl;
   }
-  // gambe alla portata: se una caviglia è più lontana dall'anca della gamba (passo lungo, corsa) il bacino scende di
-  // quanto serve (subito) e risale piano: le ginocchia si piegano invece di tendersi
-  { const Lg = C.dritto.gamba*k*0.975; let serve = 0;
-    for (const [h, a] of GAMBE){
-      const dx = Math.hypot(J[a*3] - J[h*3], J[a*3 + 2] - J[h*3 + 2]), dy = J[h*3 + 1] - J[a*3 + 1];
+  // gambe alla portata: se una caviglia è più lontana dall'anca della gamba (passo lungo, corsa) il bacino scende. Prima
+  // scendeva di colpo di quanto serve: ora una molla lo porta giù un poco prima (con un margine) e il limite vero vale solo
+  // se la molla non è arrivata
+  { const Lg = C.dritto.gamba*k*0.975, Lm = Lg*0.96; let serve = 0, vuole = 0;
+    for (const [hp, a] of GAMBE){
+      const dx = Math.hypot(J[a*3] - J[hp*3], J[a*3 + 2] - J[hp*3 + 2]), dy = J[hp*3 + 1] - J[a*3 + 1];
       if (dx*dx + dy*dy > Lg*Lg) serve = Math.max(serve, dy - Math.sqrt(Math.max(0, Lg*Lg - dx*dx)));
+      if (dx*dx + dy*dy > Lm*Lm) vuole = Math.max(vuole, dy - Math.sqrt(Math.max(0, Lm*Lm - dx*dx)));
     }
-    serve = Math.min(serve, 0.3*k);
-    st.cala = serve > (st.cala || 0) ? serve : ok ? Math.max(serve, (st.cala || 0) - dt*0.6*k) : serve;
+    serve = Math.min(serve, 0.18*k); vuole = Math.min(vuole, 0.15*k);
+    if (ok){ const om = 28, e = Math.exp(-om*dt), j0 = st.cala - vuole, j1 = st.calaV + om*j0; st.cala = vuole + e*(j0 + j1*dt); st.calaV = e*(st.calaV - j1*om*dt); }
+    else { st.cala = vuole; st.calaV = 0; }
+    if (st.cala < serve){ st.cala = serve; st.calaV = Math.max(0, st.calaV); }
     if (st.cala > 1e-4) for (let g = 0; g < NG; g++){ if (g === G.lank || g === G.rank || g === G.ltoe || g === G.rtoe) continue; J[g*3 + 1] -= st.cala; }
   }
-  // finché comandano i piedi della clip, i passi ripartono da lì (niente scatto quando la clip lascia)
-  if (wl > 0.6) piantaQui(st.passi, ax, az, cs, sn, sx, sz, J[G.lank*3], J[G.lank*3 + 2], J[G.rank*3], J[G.rank*3 + 2]);
-
-  // --- salti di posa assorbiti (cambio di clip, colpo arrivato fuori tempo): lo scarto dalla posa di prima si spegne
-  const Pr = st.prima, Sc = st.scarto;
-  if (st.haPrima && ok){
-    let mx = 0;
-    for (const g of ALTI){ const o = g*3, d = Math.hypot(J[o] + scartoAt(st, o) - Pr[o], J[o + 1] + scartoAt(st, o + 1) - Pr[o + 1], J[o + 2] + scartoAt(st, o + 2) - Pr[o + 2]); if (d > mx) mx = d; }
-    if (salto || mx > MOV.salto*k*dt){
-      for (let i = 0; i < NG*3; i++) Sc[i] = Pr[i] - J[i];
-      // i piedi no: restano dove sono piantati
-      for (const g of PUNTE) for (let q = 0; q < 3; q++) Sc[g*3 + q] = 0;
-      st.eta = 0;
+  // finché comandano i piedi della clip, i passi ripartono da lì (niente scatto quando la clip lascia). B86 fluidità: solo
+  // quando comandano del tutto: a metà (prima da 0,6) ripiantare i passi sul piede mescolato lo faceva saltare verso la clip
+  if (wl > 0.97) piantaQui(st.passi, ax, az, cs, sn, sx, sz, J[G.lank*3], J[G.lank*3 + 2], J[G.rank*3], J[G.rank*3 + 2]);
+  // attesa viva: il peso che va da un piede all'altro e il respiro (più in risposta), da fermi e fuori dai colpi
+  { const V = MOV.vita, vw = fermo*(fase === 'base' || fase === 'battuta' ? 1 : 1 - liscio(c01(st.w)))*k;
+    if (vw > 1e-4){
+      const dx = (V.dondolo + RS.dondolo*ri)*Math.sin(2*Math.PI*V.fDondolo*now + fi)*vw, dy = V.respiro*Math.sin(2*Math.PI*V.fRespiro*now + 1.3 + fi)*vw;
+      for (let g = 0; g < NG; g++){ if (!NON_PIEDE[g*3] || g === G.lkn || g === G.rkn) continue; J[g*3] += dx; }
+      for (const g of ALTI) J[g*3 + 1] += dy;
     }
   }
+
+  // --- salti di posa assorbiti con una molla (B86 fluidità). Se la posa grezza accelera troppo tra due fotogrammi (cambio
+  // di tempo della clip, colpo fuori tempo, lancio di chi gioca) lo scarto da dove sarebbe andata va nella molla: la posa
+  // continua con la sua velocità e raggiunge quella nuova in circa 0,2 s, senza scatti né di posizione né di velocità.
+  // I piedi no: restano dove sono piantati.
+  let assorbito = false;
+  { const O = st.off, V = st.offV, G1 = st.g1, G2 = st.g2;
+    if (!ok || !st.haPrima || st.nG === 0){ O.fill(0); V.fill(0); st.nG = 0; st.dopoSalto = false; }
+    else {
+      const om = st.om, e = Math.exp(-om*dt);
+      for (let i = 0; i < NG*3; i++){ const j0 = O[i], j1 = V[i] + om*j0; O[i] = e*(j0 + j1*dt); V[i] = e*(V[i] - j1*om*dt); }
+    }
+    if (ok && st.nG >= 2 && st.dopoSalto){
+      // il fotogramma dopo il salto: ora si sa la velocità della posa nuova; la molla parte dalla velocità di prima
+      for (let i = 0; i < NG*3; i++) V[i] -= (J[i] - G1[i])/dt - st.vPre[i];
+      st.dopoSalto = false;
+    } else if (ok && st.nG >= 2){
+      const r = dt/st.dt1, lim = MOV.saltoAcc*k*(fase === 'colpo' ? 2 : 1)*dt*dt;
+      let mx = 0;
+      for (const g of RILEVA){ const o = g*3; const d = Math.hypot(J[o] - G1[o] - (G1[o] - G2[o])*r, J[o + 1] - G1[o + 1] - (G1[o + 1] - G2[o + 1])*r, J[o + 2] - G1[o + 2] - (G1[o + 2] - G2[o + 2])*r); if (d > mx) mx = d; }
+      if (forza || mx > lim){
+        for (let i = 0; i < NG*3; i++){ const d = J[i] - G1[i] - (G1[i] - G2[i])*r; O[i] -= d; st.vPre[i] = (G1[i] - G2[i])/st.dt1; }
+        st.eta = 0; st.dopoSalto = true; st.om = forza ? MOV.mollaForte : MOV.molla; assorbito = forza;
+      }
+    }
+    G2.set(G1); G1.set(J); st.nG++; if (ok) st.dt1 = dt;
+    // (piedi: solo per la parte che viene dalle clip; quelli dei passi sono piantati)
+    for (let i = 0; i < NG*3; i++) J[i] += NON_PIEDE[i] ? O[i] : O[i]*wl;
+  }
   if (ok) st.eta += dt;
-  const dec = decadi(st.eta);
-  if (dec > 0) for (let i = 0; i < NG*3; i++) J[i] += Sc[i]*dec;
-  Pr.set(J); st.haPrima = true;
+  st.haPrima = true;
 
   // --- mira: la mano va verso il punto in cui arriverà la palla nell'ultimo tratto della preparazione
   const M = st.mira;
   if (fase === 'prepara' && pv.ok && pv.tau < MOV.mira){ M.w = liscio(Math.min(1, Math.max(0, 1 - pv.tau/MOV.mira))); M.x = pv.x/Math.abs(sx); M.y = pv.y/Math.abs(actor.root.scale?.y || 1); M.z = pv.z/Math.abs(sz); }
   else if (fase !== 'colpo') M.w = ok ? Math.max(0, M.w - dt*8) : 0;
-  if (clip){ const c = contattoClip(clip), o = st.cont; for (const q of CONT_VOCI){ for (let i = 0; i < 3; i++) o[q][i] = c[q][i]*k; o[q][2] += st.arretra*k; } st.contatto = o; st.braccio = clip.braccio; }
+  const cc = clip || clip0;
+  if (cc){ const c = contattoClip(cc), o = st.cont; for (const q of CONT_VOCI){ for (let i = 0; i < 3; i++) o[q][i] = c[q][i]*k; o[q][2] += st.arretra*k; } st.contatto = o; st.braccio = cc.braccio; }
   else { st.contatto = null; st.braccio = C.dritto.braccio; }
+  // racchetta: verso e piatto della posa d'attesa e delle clip, con i loro pesi
+  // (per rotazione, non sommando i versi: due versi quasi opposti sommati si annullano e la racchetta girava di colpo)
+  { const D = st.dir, Fc = st.face, wc1 = clip ? wu1 : 0, wc0 = clip0 ? wu0 : 0, wcl = Math.min(1, wc1 + wc0);
+    D[0] = 0.25; D[1] = 0.7; D[2] = 0.65; normalizza(D); Fc[0] = 1; Fc[1] = 0; Fc[2] = -0.35; normalizza(Fc);
+    if (wcl > 1e-5){
+      const a = wc1 + wc0 > 1e-9 ? wc1/(wc1 + wc0) : 1;
+      if (clip && clip0){ ruotaVerso(st.dir0, st.dir1, a, _vd); ruotaVerso(st.face0, st.face1, a, _vf); }
+      else if (clip){ _vd[0] = st.dir1[0]; _vd[1] = st.dir1[1]; _vd[2] = st.dir1[2]; _vf[0] = st.face1[0]; _vf[1] = st.face1[1]; _vf[2] = st.face1[2]; }
+      else { _vd[0] = st.dir0[0]; _vd[1] = st.dir0[1]; _vd[2] = st.dir0[2]; _vf[0] = st.face0[0]; _vf[1] = st.face0[1]; _vf[2] = st.face0[2]; }
+      ruotaVerso(D, _vd, wcl, D); ruotaVerso(Fc, _vf, wcl, Fc);
+    }
+    // ... e nei salti voluti (lancio di chi gioca, swing che arriva prima, cambio di tempo della clip) anche il verso della
+    // racchetta raggiunge il nuovo con la stessa molla
+    const Rr = st.r1, R2 = st.r2, O = st.rOff, V = st.rOffV;
+    if (!ok || st.nR === 0){ O.fill(0); V.fill(0); st.nR = 0; st.rDopo = false; }
+    else { const om = st.om, e = Math.exp(-om*dt); for (let i = 0; i < 6; i++){ const j0 = O[i], j1 = V[i] + om*j0; O[i] = e*(j0 + j1*dt); V[i] = e*(V[i] - j1*om*dt); } }
+    for (let i = 0; i < 3; i++){ _vr6[i] = D[i]; _vr6[i + 3] = Fc[i]; }
+    if (ok && st.nR >= 2 && st.rDopo){ for (let i = 0; i < 6; i++) V[i] -= (_vr6[i] - Rr[i])/dt - st.rVPre[i]; st.rDopo = false; }
+    else if (ok && st.nR >= 2 && assorbito){ const r = dt/st.dt1; for (let i = 0; i < 6; i++){ O[i] -= _vr6[i] - Rr[i] - (Rr[i] - R2[i])*r; st.rVPre[i] = (Rr[i] - R2[i])/st.dt1; } st.rDopo = true; }
+    R2.set(Rr); Rr.set(_vr6); st.nR++;
+    for (let i = 0; i < 3; i++){ D[i] += O[i]; Fc[i] += O[i + 3]; }
+    normalizza(D); normalizza(Fc);
+  }
+  st.appoggi = clip && wl1 >= wl0 ? appoggiClip(clip, st.t) : clip0 ? appoggiClip(clip0, st.t0) : clip ? appoggiClip(clip, st.t) : 3;
+  st.dueMani = clip && wu1 >= wu0 ? clip.dueMani : clip0 ? clip0.dueMani : false;
   // sguardo: la testa resta verso la palla (imbardata nel sistema canonico, limitata)
-  { const b = engine?.ball; let sgv = 0;
-    if (b?.pos && engine.phase === 'RALLY'){ const dx = b.pos.x - ax, dz = b.pos.z - az, lx = (dx*cs - dz*sn)/sx, lz = (dx*sn + dz*cs)/sz; if (lz > 0.3) sgv = Math.max(-0.9, Math.min(0.9, Math.atan2(lx, lz))); }
+  { let sgv = 0;
+    if (b?.pos && ph === 'RALLY'){ const dx = b.pos.x - ax, dz = b.pos.z - az, lx = (dx*cs - dz*sn)/sx, lz = (dx*sn + dz*cs)/sz; if (lz > 0.3) sgv = Math.max(-0.9, Math.min(0.9, Math.atan2(lx, lz))); }
     st.sguardo = ok ? st.sguardo + (sgv - st.sguardo)*Math.min(1, dt*9) : sgv; }
   // mano libera sulla racchetta: in attesa e nel rovescio a due mani (clip.presa2, o il ripiego clip.dueMani); libera nel dritto e nel servizio
   // (dritto: la sinistra accompagna la racchetta nel giro delle spalle, poi si stacca e indica la palla; servizio: lancia)
-  let libera = 1;
-  if (clip && !clip.dueMani && !clip.presa2){
-    const F = clip.fasi, tA = clip.nome === 'servizio' ? F.lancio - 0.04 : F.giro + 0.6*(F.carica - F.giro), tB = F.fine;
-    const a = Math.min(1, Math.max(0, (st.t - tA)/0.16)), b = Math.min(1, Math.max(0, (st.t - (tB - 0.3))/0.3));
-    libera = 1 - wu*liscio(a)*(1 - liscio(b));
-  }
-  st.freeW = libera;
-  st.ora = now; st.attivo = true; st.lato = clip ? clip.nome : null;
+  // (con una molla: quando il tempo della clip salta, per esempio al lancio di chi gioca, la mano libera non salta con lui)
+  { const fv = Math.max(0, 1 - libera(clip, st.t, wu1) - libera(clip0, st.t0, wu0));
+    if (ok && st.attivo){ const om = 18, e = Math.exp(-om*dt), j0 = st.freeW - fv, j1 = st.freeV + om*j0; st.freeW = Math.min(1, Math.max(0, fv + e*(j0 + j1*dt))); st.freeV = e*(st.freeV - j1*om*dt); }
+    else { st.freeW = fv; st.freeV = 0; } }
+  st.ora = now; st.attivo = true; st.lato = clip ? clip.nome : clip0 ? clip0.nome : null;
   return st;
 }
-const decadi = eta => { const u = eta/MOV.inerzia; return u >= 1 ? 0 : (1 - u)*(1 - u)*(1 + 2*u); };
-const scartoAt = (st, i) => st.scarto[i]*decadi(st.eta + 0);
 
 // ---------------------------------------------------------------------------------------------------------------
 // MISURE di una posa (per le prove): imbardata di bacino e spalle (radianti; 0 = guarda la rete, > 0 verso la sua sinistra)

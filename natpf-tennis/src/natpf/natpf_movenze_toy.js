@@ -22,7 +22,10 @@ import { CONTATTO, pesoContatto, frazioneVista, posaInLinea } from './natpf_cont
 // tennista del motore, che si allunga)
 export const TOY = Object.freeze({ gamba: 0.42, braccio: 1.24, spalla: Object.freeze([-0.25, 1.2, 0.05]), spallaS: Object.freeze([0.25, 1.2, 0.05]), anca: 0.56, torso: 0.62, modello: 1.16, piega: 0.4 });
 const NOMI = ['hipPivot', 'neckPivot', 'footLPivot', 'footRPivot', 'handLPivot', 'handRPivot'];
-const nuovo = () => ({ on: false, p: NOMI.map(() => new THREE.Vector3()), r: NOMI.map(() => new THREE.Euler()), rp: new THREE.Vector3(), rr: new THREE.Euler() });
+const nuovo = () => ({ on: false, p: NOMI.map(() => new THREE.Vector3()), r: NOMI.map(() => new THREE.Euler()), rp: new THREE.Vector3(), rr: new THREE.Euler(),
+  // B86 fluidità: ultima posa scritta dalle movenze (per passare all'esultanza di fine punto senza scatto)
+  ultima: false, uscita: 9, mp: NOMI.map(() => new THREE.Vector3()), mq: NOMI.map(() => new THREE.Quaternion()), mrp: new THREE.Vector3(), mrq: new THREE.Quaternion() });
+export const USCITA_TOY = 0.3;
 
 // Rimette i perni come li aveva lasciati il motore (se il disegno li aveva spostati). Niente se le movenze non hanno toccato l'attore.
 export function ripristinaToy(actor){
@@ -40,15 +43,34 @@ const yaw = (J, a, b) => Math.atan2(-(J[a*3 + 2] - J[b*3 + 2]), J[a*3] - J[b*3])
 
 // Scrive la posa sui perni del tennista del motore. Da chiamare nel disegno, dopo aggiornaMovenze(engine, actor, dt,
 // TOY.gamba/gamba della clip) e prima di updateNatpfActorLimbs. Restituisce true se ha scritto.
-export function applicaMovenzeToy(actor){
-  const mv = actor?.natpfMov, R = actor?.rig;
-  if (!mv?.attivo || !R?.initialized || !movenzeAttive() || R.reaction?.active) return false;
-  const S = actor.natpfMovToy || (actor.natpfMovToy = nuovo());
-  if (!S.on){
-    NOMI.forEach((n, i) => { const o = R[n]; if (o){ S.p[i].copy(o.position); S.r[i].copy(o.rotation); } });
-    if (actor.racketPivot){ S.rp.copy(actor.racketPivot.position); S.rr.copy(actor.racketPivot.rotation); }
-    S.on = true;
+// (salva i perni del motore, che ripristinaToy rimette prima del suo passo)
+function salvaMotore(actor, S, R){
+  if (S.on) return;
+  for (let i = 0; i < NOMI.length; i++){ const o = R[NOMI[i]]; if (o){ S.p[i].copy(o.position); S.r[i].copy(o.rotation); } }
+  if (actor.racketPivot){ S.rp.copy(actor.racketPivot.position); S.rr.copy(actor.racketPivot.rotation); }
+  S.on = true;
+}
+// Esultanza di fine punto (la fa il motore): nei primi USCITA_TOY s i perni passano dall'ultima posa delle movenze alla sua
+function uscitaToy(actor, S, R, dt){
+  if (!S.ultima || !(S.uscita < USCITA_TOY)) return false;
+  salvaMotore(actor, S, R);
+  const u = Math.min(1, S.uscita/USCITA_TOY), w = u*u*(3 - 2*u);
+  for (let i = 0; i < NOMI.length; i++){
+    const o = R[NOMI[i]]; if (!o) continue;
+    o.position.lerpVectors(S.mp[i], o.position, w);
+    _q.setFromEuler(o.rotation); _q0.copy(S.mq[i]).slerp(_q, w); o.rotation.setFromQuaternion(_q0, o.rotation.order);
   }
+  const piv = actor.racketPivot;
+  if (piv){ piv.position.lerpVectors(S.mrp, piv.position, w); _q.setFromEuler(piv.rotation); _q0.copy(S.mrq).slerp(_q, w); piv.rotation.setFromQuaternion(_q0, piv.rotation.order); }
+  S.uscita = dt > 0 && dt <= 0.25 ? S.uscita + dt : USCITA_TOY;
+  return true;
+}
+export function applicaMovenzeToy(actor, dt = 0){
+  const mv = actor?.natpfMov, R = actor?.rig;
+  if (!mv?.attivo || !R?.initialized || !movenzeAttive()) return false;
+  const S = actor.natpfMovToy || (actor.natpfMovToy = nuovo());
+  if (R.reaction?.active) return uscitaToy(actor, S, R, dt);
+  salvaMotore(actor, S, R);
   const J = mv.J, k = mv.scala, u = 1/TOY.modello, P0 = posaPronta();
   // --- busto: bacino della posa rispetto all'attesa, giro medio tra anche e spalle, inclinazione del busto
   const yb = yaw(J, G.lhip, G.rhip), ys = yaw(J, G.lsh, G.rsh), giro = yb + 0.5*Math.atan2(Math.sin(ys - yb), Math.cos(ys - yb));
@@ -95,7 +117,7 @@ export function applicaMovenzeToy(actor){
     _q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
     _g.copy(_a).addScaledVector(_d, -Lg);                                           // fondello
     // intorno all'impatto vale la posa del motore (racchetta sulla palla), poi si torna alla clip
-    const rk = actor.racketKinematics, we = rk?.swingActive ? pesoContatto(frazioneVista(rk), actor.natpfContatto?.volee) : 0;
+    const rk = actor.racketKinematics, we = rk?.swingActive ? pesoContatto(frazioneVista(rk), actor.natpfContatto?.volee, true) : 0;
     if (we > 1e-3){ _g.lerp(S.rp, we); _q0.setFromEuler(S.rr); _q.slerp(_q0, we); _a.copy(_g).addScaledVector(_y.set(0, 1, 0).applyQuaternion(_q), Lg); }
     piv.position.copy(_g); piv.rotation.copy(_e.setFromQuaternion(_q, piv.rotation.order));
   }
@@ -106,5 +128,9 @@ export function applicaMovenzeToy(actor){
     if (mv.freeW > 1e-3 && piv){ _c.set(0, 0.27*(rm?.scale?.y || 1.22), 0).applyEuler(piv.rotation).add(piv.position); _b.lerp(_c, mv.freeW); }
     R.handLPivot.position.set(_b.x*u, _b.y*u, _b.z*u);
   }
+  // ultima posa delle movenze (per l'uscita verso l'esultanza)
+  for (let i = 0; i < NOMI.length; i++){ const o = R[NOMI[i]]; if (o){ S.mp[i].copy(o.position); S.mq[i].setFromEuler(o.rotation); } }
+  if (piv){ S.mrp.copy(piv.position); S.mrq.setFromEuler(piv.rotation); }
+  S.ultima = true; S.uscita = 0;
   return true;
 }

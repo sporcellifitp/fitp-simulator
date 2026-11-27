@@ -25,6 +25,7 @@ export const CONTATTO = Object.freeze({
   lc: 0.34,           // impatto nelle pose del motore e dei personaggi 3D
   dopo: 0.2,          // tratto dello swing (frazione) in cui si torna allo swing del motore dopo l'impatto
   dopoVolee: 0.5,     // ... nella volée (la racchetta resta avanti)
+  lento: 1.4,         // ... con le movenze (pesoContatto)
   vita: 0.6,          // s: dopo il colpo il legame non vale più
   center: 0.545,      // centro delle corde lungo il manico (sistema della racchetta, prima della sua scala)
   grip: 0.1,          // dove sta il pugno lungo il manico
@@ -127,8 +128,10 @@ export function saltoServizio(engine, actor){
   }
   const c = actor.natpfContatto, now = engine.elapsedTime ?? 0, age = now - (c?.at ?? -1);
   if (c?.servizio && age >= 0 && age < CONTATTO.saltoDopo) return c.salto0*Math.cos(age/CONTATTO.saltoDopo*Math.PI/2);
-  // split-step: un saltello quando colpisce chi sta dall'altra parte (nello scambio), come i tennisti veri
+  // split-step: un saltello quando colpisce chi sta dall'altra parte (nello scambio), come i tennisti veri. Con le movenze
+  // (natpf_movenze.js, solo generico) lo split-step lo fa la posa, con i suoi tempi (anche poco prima del colpo): la radice no
   const L = engine.natpfLancio, chi = L?.bound;
+  if (actor.natpfMov?.attivo) return 0;
   if (engine.phase === 'RALLY' && chi && chi !== actor && Math.sign(chi.sideSign || 1) !== Math.sign(actor.sideSign || 1)){
     const t = now - L.at;
     if (t >= 0 && t < CONTATTO.splitT) return CONTATTO.split*Math.sin(Math.PI*t/CONTATTO.splitT);
@@ -136,11 +139,13 @@ export function saltoServizio(engine, actor){
   return 0;
 }
 
-// Peso dell'allungo nello swing (l: frazione dello swing): pieno fino all'impatto, poi si torna allo swing del motore
-export function pesoContatto(l, volee = false){
+// Peso dell'allungo nello swing (l: frazione dello swing): pieno fino all'impatto, poi si torna allo swing del motore.
+// lento: con le movenze (natpf_movenze.js, solo generico) chi disegna torna alla posa della clip in CONTATTO.lento volte il
+// tempo (B86 fluidità: in 0,07 s il pugno saltava dalla posa in linea all'accompagnamento della clip); il perno qui no
+export function pesoContatto(l, volee = false, lento = false){
   if (!(l >= 0)) return 0;
   if (l <= CONTATTO.lc) return 1;
-  const t = Math.min(1, (l - CONTATTO.lc)/(volee ? CONTATTO.dopoVolee : CONTATTO.dopo));
+  const t = Math.min(1, (l - CONTATTO.lc)/((volee ? CONTATTO.dopoVolee : CONTATTO.dopo)*(lento ? CONTATTO.lento : 1)));
   return 1 - t*t*(3 - 2*t);
 }
 
@@ -178,7 +183,8 @@ export function quatRacchetta(dir, out, aperta = 0){
 // Punto del mondo nel sistema della radice dell'attore (posizione del motore, giro intorno alla verticale, scala con il
 // segno del mancino), senza aspettare la matrice del fotogramma (la radice si sposta dopo, nel corpo)
 export function nellaRadice(actor, P, out){
-  const r = actor.root, hop = (actor.rig?.verticalHopOffset || 0) + (actor.natpfSalto || 0);
+  // (con le movenze, che in prima persona sono spente, la radice non fa il saltello della corsa: natpf_character.js)
+  const r = actor.root, hop = (actor.natpfMov?.attivo ? 0 : actor.rig?.verticalHopOffset || 0) + (actor.natpfSalto || 0);
   out.set(P.x - actor.pos.x, P.y - actor.pos.y - hop, P.z - actor.pos.z).applyAxisAngle(UP, -(r?.rotation?.y || 0));
   const s = r?.scale;
   if (s){ out.x /= s.x || 1; out.y /= s.y || 1; out.z /= s.z || 1; }

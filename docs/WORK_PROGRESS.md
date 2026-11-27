@@ -725,3 +725,45 @@ Prodotto: entrambi (solo repository). Vecchio sito, immagini dei blocchi, rami, 
 - Non verificato: GPU vera (SwiftShader dà immagini fedeli ma tempi senza senso), Electron, telefoni, ledwall, tremolio in
   movimento, WebGL1. Le soglie automatiche dei livelli sono ragionate, non misurate.
 
+## B86 · Fluidità dei movimenti: servizio e risposte (27/11/2026) · [x] senza versione
+
+Richiesta dell'utente: «Fai nuovo giro sui movimenti per far sì che siano fluidi e naturali, soprattutto durante il
+servizio e le varie risposte». Solo generico (Super Shot), solo l'aspetto, niente video nuovi.
+- File: `natpf-tennis/src/natpf/natpf_movenze.js` (tempo della clip a tratti e gesto compatto, clip che entra mentre
+  l'altra esce, molla per i salti di posa e per il verso della racchetta, servizio con attesa viva e lancio noto della CPU,
+  chi risponde largo e basso con passo avanti e split-step 0,1 s prima del colpo, attesa viva, bacino con una molla,
+  racchetta per rotazione e chiavi con Hermite), `natpf_mascot_rig.js` (solo con le movenze: ginocchio, presa con
+  isteresi e passaggio, polso continuo, gomito, presa vicino all'impatto, mira, esultanza sfumata), `natpf_movenze_toy.js`
+  (esultanza sfumata), `natpf_character.js` (radice senza il saltello della corsa con le movenze), `natpf_contatto_visivo.js`
+  (split-step della posa, `nellaRadice`, `pesoContatto(…, lento)`), `scripts/movenze/fluidita.mjs` (nuovo),
+  `test/natpf-b86-movenze.test.mjs` (7 prove nuove), `docs/b86/movenze.md` §8.
+- Verifiche: misura senza browser su 24 punti «casual» e 16 «pro», personaggi 3D e del codice, prima (copia di `327d3f9`)
+  e dopo: scatti al secondo posa 6,0 → 1,4, 3D 14,9 → 6,4, codice 6,4 → 2,8; posa ferma 18% → 0% (chi risponde 100% →
+  0%); split-step al servizio 0/24 → 24/24, nello scambio 27/141 → 141/141; tempo della preparazione p95 2,6 → 1,8–2,2.
+  Impronta `b86-scala` identica accese e spente (con e senza viso) e uguale a prima. Gioco 2195/2195, sito 347/347, build
+  generica e della fiera ok. Ricontrollo prima del commit, insieme a `9752fdc`: gioco 2199/2199, sito 347/347, build
+  generica e della fiera ok, impronta `b86 6` con traiettoria `8bee32e7a0888ded` (uguale). Video prima/dopo e fogli nello scratchpad (`b86/fluidita/consegna/`).
+- Non verificato: telefono vero, GPU vera, ledwall, mancini nel browser, doppio, prima persona, moviola. Restano (§8.6):
+  un piccolo scatto del braccio sinistro dei personaggi 3D a metà dell'attesa del servizio, la mano libera all'inizio
+  dell'esultanza, schiacciata non misurata (nessuna nelle partite).
+
+## B86 · Verso dei personaggi uscendo dal menu Super Shot (27/11/2026) · [x] `9752fdc`, senza versione
+
+Difetto trovato facendo le foto per il trailer: partita avviata dal menu Super Shot (Gioca → Avanti → durata) con il
+giocatore vicino girato verso la camera per tutta la partita (radice a 0,18 rad, la posa di «Pronti a giocare», invece di
+π): servizio e colpi «al contrario», ritratto di fine partita di spalle. Solo personaggi disegnati nel codice (web).
+- File: `natpf-tennis/src/natpf/natpf_verso_di_gioco.js` (nuovo: verso del motore alla creazione, π dal lato sideSign > 0),
+  `natpf_super_shot.js` e `natpf_campo_base.js` (uscendo di vista rimettono il verso), `test/natpf-b86-verso.test.mjs` (4).
+- Verifiche (copia pulita di `327d3f9` + correzione): gioco 2191/2192 (1 saltato: LAN senza npm ci), sito 347/347, build
+  generica e della fiera ok. Nel browser dal percorso vero (Gioca → Avanti → 1 game): radice a π in partita (prima 0,18),
+  avversario 0 (prima −0,22); Allenamento e Minigiochi dal menu: π. Foto prima/dopo nello scratchpad (`b86/verso/`).
+- Non verificato: telefono vero, GPU vera, programma Windows con i personaggi 3D (là il difetto non si vedeva).
+
+## Trailer di Super Shot: pacchetto per Claude (27/11/2026) · [x] fuori dal repository
+
+Richiesta dell'utente: trailer di 30 s di Super Shot come gioco nuovo, con tutte le reference da dare a Claude e una
+guida passo passo. Pacchetto nello scratchpad (`b86/trailer/`, niente nel repository): brief con storyboard di 15 battute
+a 120 BPM, regole (immagini del gioco e gesti solo veri, niente fiera né marchi), riprese dal vero, 17 schermate vere
+1920×1080, guida e messaggio per Claude; risposte di prova ai passi 1–4 del brief (`b86/trailer/risposte-claude/`: 28
+tagli, 22 clip di gioco G01–G22). Prossimo: registrare le clip di gioco dopo il giro sulle movenze.
+

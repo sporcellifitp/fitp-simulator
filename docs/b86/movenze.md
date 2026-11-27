@@ -30,6 +30,10 @@ sessione; i nomi dei file sono al §7. I video di riferimento non entrano nel gi
   non «girano via» come in un dritto (+9° a 250 ms, riferimento +8°; il dritto specchiato andava a −51°).
 - **Lancio più basso del generico**: le sfumature dell'animazione del lancio (braccio, busto, racchetta, sguardo in prima
   persona) ora seguono la salita in proporzione (§2.6); nella fiera sono identiche.
+- **Fluidità** (27/11, §8): tempo della clip a tratti con il gesto compatto quando il tempo è poco, una clip che entra
+  mentre l'altra esce, molla per i salti di posa, servizio con l'attesa viva e il lancio che parte con la palla, chi
+  risponde largo e basso con lo split-step 0,1 s prima del colpo (prima 0 servizi su 24), esultanza sfumata, rig 3D senza
+  salti di ginocchio, presa e polso. Scatti al secondo nella partita: posa 6,0 → 1,4, personaggi 3D 14,9 → 6,4.
 
 ## 1. Analisi
 
@@ -261,6 +265,9 @@ indietro sulla punta.
   il colpo (`presa2`), come nell'attesa.
 
 ### 2.2 Tempo: la clip legata al gioco senza toccarlo
+
+(Com'era alla prima consegna; dal 27/11 il tempo della preparazione e del lancio, i passaggi tra le clip e i salti di posa
+funzionano come al §8.3.)
 
 Misurato sul gioco: lo swing del motore diventa attivo nel fotogramma del colpo, già a 0,29–0,35 della sua durata, sia
 per chi gioca sia per la CPU. Il motore quindi non dà nessun preavviso: tutto quello che si vede prima dell'impatto deve
@@ -531,3 +538,190 @@ scheletro 3D non si può usare.
 - fotogrammi del gioco dei fogli: `gioco3/` (prima e dopo, 3D e personaggi del codice).
 
 Per rifare le clip: `node scripts/movenze/costruisci-clip.mjs <cartella con scheletri/ e scheletri24/>`.
+
+## 8. Fluidità: servizio e risposte (27/11/2026)
+
+Richiesta dell'utente: «Fai nuovo giro sui movimenti per far sì che siano fluidi e naturali, soprattutto durante il
+servizio e le varie risposte». Prodotto **ONLINE** (generico, «Super Shot»); la fiera resta identica (`aspetto.movenze`
+spento, prove al §8.5). Nessun video nuovo: solo le clip che c'erano e il codice. **Solo l'aspetto**: palla, fisica,
+punti, CPU, comandi e tempi del colpo non cambiano (impronta identica, §8.5).
+
+### 8.1 Come si misura
+
+`scripts/movenze/fluidita.mjs` (nuovo): la partita di `scripts/audit/b86-scala.mjs` (giocatore simulato contro la CPU,
+caso fissato, fisica a 120 Hz e disegno a 60 Hz come nel gioco), senza browser, con i personaggi 3D veri (modelli GLB letti
+senza browser) o con quelli del codice. A ogni fotogramma legge la **posa** delle movenze (18 giunti portati nel mondo
+con la radice) e il **disegno** (ossa dei personaggi 3D, parti dei personaggi del codice, centro delle corde), più fase,
+tempo della clip, pesi e split-step. Misure, separate per situazione (servizio di chi batte, risposta, colpi con poco
+tempo, passaggi, fine punto):
+
+- **accelerazione** dei giunti riferiti all'attore (i piedi nel mondo: quello a terra deve stare fermo), percentili e
+  **scatti**: fotogrammi oltre circa 1,5 volte il massimo delle clip del giocatore vero campionate a 60 Hz al loro tempo
+  (corpo 150 m/s², braccia 450, polso e racchetta 700, ginocchia 220, piedi 280); strappo (derivata terza);
+- **tempo della clip**: secondi di clip per secondo vero (p95, massimo, quota sopra 2 volte);
+- **posa ferma**: tutti i giunti (piedi esclusi) sotto 1 cm/s per almeno 0,25 s, nel sistema della radice (senza il
+  saltello che il motore dà alla radice);
+- **split-step**: per ogni colpo dell'altra parte (servizio e scambio), se il saltello parte e quanto prima o dopo.
+
+Partite: 24 punti a livello «casual» con il profilo «medio» (566 s di disegno, due attori) e 16 punti a «pro» con
+«preciso» (palle più veloci, volée), personaggi 3D e del codice. Tabelle complete, JSON e strumenti nello scratchpad
+(`b86/fluidita/consegna/`, §8.6).
+
+### 8.2 Cosa non andava (numeri di prima, personaggi 3D, «casual»)
+
+**Chi batte.** Nell'attesa la posa era ferma sul primo fotogramma della clip (posa ferma il 33% del tempo, il resto era il
+passaggio d'entrata); la vita la dava solo il saltello della radice del motore, a cuspide (`|sin|`). Al lancio la clip
+saltava dall'attesa al lancio (bacino di 10 cm in un fotogramma: 616 m/s² al corpo); nel lancio andava a 1,7 volte
+uniforme (il trofeo, che nel riferimento è già accorciato tenendo un fotogramma su tre o quattro, scattava), con salti del
+tempo della clip fino a 14 volte; allo swing fino a 25 volte. All'atterraggio il ginocchio dei personaggi 3D saltava di
+lato (25 cm in un fotogramma: il verso del ginocchio era la somma di quelli del piede e del bacino, quasi opposti dopo il
+servizio). Al rientro la clip del servizio, ancora visibile mentre sfumava, veniva **sostituita in un fotogramma** da
+quella della preparazione (606 m/s²).
+
+**Chi risponde.** Posa ferma il **98–100%** del tempo nell'attesa e nel lancio dell'avversario. **Split-step al servizio:
+0 su 24**: la preparazione partiva nello stesso fotogramma del colpo e lo split-step valeva solo in attesa. Nello scambio
+27 colpi su 141. Preparazione della risposta rincorsa fino a 2,6 volte il tempo vero.
+
+**Poco tempo (palle veloci, volée).** La preparazione partiva sempre dall'inizio del giro e rincorreva a 2,6 volte: il 51%
+dei fotogrammi delle palle veloci e il 79% delle volée sopra 2 volte; colpo fuori tempo con la clip che saltava fino a 55
+volte. Schiacciata: nessuna preparazione (nelle 40 partite misurate non ce n'è stata nessuna).
+
+**Passaggi.** Attesa → preparazione 671 m/s² (p99, corpo), accompagnamento → attesa 616: la clip che sfumava veniva
+sostituita di colpo, oppure la stessa clip ripartiva da un altro tempo. Cambio di lato: le due pose girate dalle parti
+opposte si mescolavano per posizione (spalle accorciate a metà, la schiena dei personaggi 3D girava di colpo). Fine punto:
+l'esultanza del motore prendeva il corpo in un fotogramma (1.756 m/s² nei personaggi 3D). In più: bacino che scendeva di
+colpo fino a 30 cm quando un piede restava indietro in partenza; racchetta con il verso mescolato per somma (due versi
+quasi opposti si annullavano e giravano di colpo), chiavi della racchetta che si fermavano a ogni chiave, presa e polso
+dei personaggi 3D che saltavano tra due soluzioni (la racchetta girava intorno al pugno).
+
+### 8.3 Cosa è cambiato
+
+| File | Cosa |
+|---|---|
+| `src/natpf/natpf_movenze.js` | **Tempo della preparazione a tratti** (giro, ricciolo della racchetta, swing; con tempo tutto al passo della clip, con poco tempo il ricciolo si accorcia di più, lo swing quasi niente), al più 1,5 volte; con poco tempo si parte più avanti nel giro e il **gesto è più corto** (verso la posizione d'attesa, pieno all'impatto: risposta compatta); se la palla arriva prima del previsto lo swing in avanti si gioca comunque per intero. La clip arriva all'impatto quando arriva la palla e frena solo se lo swing è in ritardo. **Una clip entra mentre l'altra esce** (anche la stessa clip ripresa da un altro tempo): la nuova pesa poco finché la vecchia pesa ancora, così non si mescolano pose opposte; il cambio di lato vale fino a 0,05 s dall'impatto (all'ultimo la vecchia esce in fretta e la nuova entra già pesata) e mentre si aspetta la conferma la clip non si ferma. **Molla criticamente smorzata** per i salti di posa (colpo fuori tempo, lancio di chi gioca, swing in anticipo): prima la posizione, al fotogramma dopo la velocità; anche per il verso della racchetta nei salti voluti. **Servizio**: attesa con il peso che dondola; se il lancio è noto (CPU, dimostrazione: 1,25 e 1,4 s nel motore) il movimento che precede il lancio parte prima e al lancio la mano è al rilascio; lancio a tratti (rilascio, trofeo, spinta, swing) con lo swing quasi al tempo vero; trofeo del servizio e cucitura del rovescio letti mediati su ±1 fotogramma. **Risposta**: più largo, più basso, busto avanti, molleggio, un passo avanti mentre la palla sale; **split-step 0,1 s prima del colpo** (servizio: dal colmo del lancio; scambio: dalla previsione dell'arrivo della palla all'avversario) e anche nei primi 0,2 s della preparazione. **Attesa viva**: peso da un piede all'altro e respiro. Bacino che scende con una molla (al più 15–18 cm) e piede rimasto indietro che parte anche con l'altro in aria; i passi ripartono dai piedi della clip solo quando comandano del tutto. Verso della racchetta per rotazione e chiavi della racchetta con curve di Hermite. Mano libera con una molla. |
+| `src/natpf/natpf_mascot_rig.js` (solo con le movenze) | Verso del ginocchio dal ginocchio del riferimento quando i piedi sono della clip, mai la somma di due versi opposti, con inerzia; presa con isteresi di 6 cm e, quando cambia, la mano passa da un orientamento all'altro in 0,25 s; rotazione del polso continua (resta dalla parte da cui arriva, limite morbido, al più 0,3 rad per fotogramma, stato scritto solo dalla soluzione scelta); verso del gomito che non torna al riposo quando il braccio è quasi teso; presa del motore vicino all'impatto più larga (±0,05 s invece di ±0,025 s) e la posa in linea lascia il pugno più piano; la mira pesa quanto manca alla posa in linea (prima entrava tutta di colpo); **esultanza**: il corpo, le braccia, la racchetta e la presa della mano libera passano dall'ultima posa delle movenze a quella del motore in 0,3 s. Nella fiera il rig non cambia (tutto è sotto `rig.mov`). |
+| `src/natpf/natpf_movenze_toy.js` | Esultanza sfumata in 0,3 s anche per i personaggi del codice (i perni del motore si rimettono come prima); presa del motore che lascia la mano più piano. |
+| `src/natpf/natpf_character.js` | Con le movenze la radice non fa il saltello della corsa del motore (`verticalHopOffset`, a cuspide: faceva ballare anche i piedi piantati); passa `dt` ai personaggi del codice. |
+| `src/natpf/natpf_contatto_visivo.js` | Con le movenze lo split-step lo fa la posa (con i suoi tempi), non la radice; `nellaRadice` sa che la radice non salta; `pesoContatto(l, volee, lento)` per chi disegna (il perno del motore e l'impronta restano quelli di prima). |
+| `scripts/movenze/fluidita.mjs` (nuovo) | La misura del §8.1 (si usa anche nelle prove). |
+| `test/natpf-b86-movenze.test.mjs` | 7 prove nuove (§8.5). |
+
+### 8.4 Numeri prima → dopo (stessa partita, stessi colpi)
+
+Personaggi 3D, 24 punti «casual» (566 s di disegno, due attori). «Posa»: le movenze; «3D»: le ossa disegnate e il centro
+delle corde. Tutte le tabelle (anche «pro» e personaggi del codice) in `b86/fluidita/consegna/tabella-*.md`.
+
+| situazione | scatti/s posa | corpo p99 posa (m/s²) | scatti/s 3D | polso+racchetta p99 3D | posa ferma % | tempo clip p95 / max |
+|---|---|---|---|---|---|---|
+| servizio · attesa | 1,1 → 0,1 | 512 → 31 | 3,2 → 3,7 | 1.702 → 1.365 | 33 → 0 | 0,0 / 0,0 → 1,0 / 1,0 |
+| servizio · lancio | 11,8 → 2,2 | 595 → 270 | 32,8 → 21,8 | 4.783 → 3.971 | 0 → 0 | 1,7 / 14,2 → 2,2 / 20,6* |
+| servizio · colpo | 8,4 → 3,1 | 376 → 191 | 28,1 → 23,9 | 4.943 → 3.534 | 0 → 0 | 3,4 / 24,6 → 2,1 / 11,5 |
+| servizio · atterraggio e accompagnamento | 4,3 → 0 | 304 → 103 | 23,8 → 2,6 | 2.280 → 1.040 | 0 → 0 | 1,0 / 1,0 → 1,0 / 1,0 |
+| servizio · rientro nello scambio | 5,3 → 0,3 | 606 → 95 | 6,9 → 0,6 | 1.054 → 421 | 0 → 0 | 2,6 / 2,6 → 1,2 / 1,3 |
+| risposta · attesa dell'avversario | 0 → 0 | 12 → 2 | 0 → 0 | 12 → 57 | **98 → 0** | – |
+| risposta · lancio dell'avversario | 0 → 0,2 | 40 → 51 | 0 → 0,2 | 212 → 129 | **100 → 0** | – |
+| risposta · preparazione | 7,3 → 2 | 333 → 163 | 18,8 → 8,6 | 2.293 → 2.375 | 0 → 0 | 2,6 / 2,6 → 2,2 / 4,3 |
+| risposta · colpo | 8,2 → 2 | 308 → 213 | 28,7 → 17,4 | 3.817 → 3.827 | 0 → 0 | 1,0 / 2,4 → 1,0 / 3,0 |
+| risposta · accompagnamento e rientro | 9,8 → 3,3 | 367 → 207 | 21,7 → 8,9 | 2.369 → 695 | 0 → 0 | 2,6 / 2,6 → 1,4 / 2,0 |
+| volée · preparazione*** | 5,8 → 9,7 | 627 → 223 | 25,2 → 17,4 | 3.270 → 3.119 | 0 → 0 | 2,6 / 2,6 → 2,1 / 2,1 |
+| palla veloce · preparazione | 12,6 → 3,2 | 413 → 199 | 23 → 9,4 | 2.245 → 3.666** | 0 → 0 | 2,6 / 2,6 → 2,0 / 8,0 |
+| palla veloce · colpo | 12,2 → 3,2 | 420 → 215 | 27,9 → 11,2 | 3.869 → 2.735 | 0 → 0 | 1,0 / 55,0 → 1,0 / 2,5 |
+| attesa → preparazione | 9,8 → 1,7 | 671 → 152 | 23,1 → 3,9 | 1.758 → 645 | 4 → 0 | 2,6 / 55,0 → 1,5 / 8,0 |
+| accompagnamento → attesa | 5,8 → 0,8 | 616 → 109 | 15 → 2,8 | 2.185 → 464 | 0 → 0 | 2,6 / 2,6 → 1,4 / 2,1 |
+| cambio di lato nella preparazione | 10,3 → 5,7 | 311 → 407 | 31 → 16,9 | 3.633 → 3.199 | 0 → 0 | 2,6 / 2,6 → 2,2 / 4,0 |
+| colpo fuori tempo | 12,1 → 3,1 | 441 → 208 | 32,5 → 29,2 | 4.902 → 4.445 | 0 → 0 | 2,6 / 55,0 → 1,4 / 11,5 |
+| fine punto · inizio dell'esultanza | 3,6 → 0,9 | 303 → 98 | 8 → 11,1 | 4.050 → 1.949 | 13 → 0 | – |
+| attesa → lancio | 3,2 → 0 | 616 → 116 | 8,6 → 5,4 | 3.650 → 2.073 | **58 → 0** | 12,5 / 14,2 → 2,2 / 20,6* |
+| tra un colpo e l'altro | 4 → 0,6 | 378 → 96 | 8,8 → 1,7 | 1.639 → 384 | 2 → 0 | 1,0 / 2,0 → 1,0 / 2,0 |
+| **tutta la partita** | 6 → 1,4 | 345 → 156 | 14,9 → 6,4 | 2.748 → 2.532 | **18 → 0** | 2,6 / 55,0 → 1,8 / 30,0 |
+
+(*) il massimo è il fotogramma in cui chi gioca lancia: la clip va al rilascio della palla e la molla porta la posa (non
+c'è un salto visibile: «attesa → lancio» 0 scatti al secondo). (**) la preparazione ora contiene lo swing in avanti della
+clip (prima si saltava allo swing del motore): la testa della racchetta in quei fotogrammi è veloce davvero; prima dello
+swing in avanti gli scatti della racchetta sono passati dal 2,6% allo 0,1% dei fotogrammi (sotto). (***) a «casual» le
+volée sono 0,5 s in tutto (un colpo con il cambio di lato all'ultimo); a «pro», 13 s di preparazione delle volée: 14,8 → 2,9
+scatti al secondo, corpo p99 491 → 251, tempo della clip p95 2,6 → 2,1.
+
+Altre misure (personaggi 3D, «casual»):
+
+- **split-step**: servizio **0 su 24 → 24 su 24**, mediana **92 ms prima** del colpo (CPU che batte: 92–117 ms prima;
+  chi gioca: dal colmo atteso); scambio **27 su 141 → 141 su 141**. A «pro»: 0/16 → 16/16, 31/101 → 101/101.
+- **posa propria nell'attesa** (senza la radice): chi risponde ferma il 100% → 0%, velocità mediana 0,006 → 0,07 m/s
+  (lancio dell'avversario 0,27: il passo avanti); chi batte ferma il 29% → 0%.
+- **racchetta, fotogrammi con la testa oltre 1.500 m/s²**: attesa del servizio 1,8% → 0%, lancio 22,6% → 8,2%, spinta
+  e swing del servizio 32,3% → 24,0%, colpo 14,9% → 8,2%, accompagnamento 5,2% → 0,2%, attesa e corsa 0,6% → 0,3%,
+  preparazione prima dello swing in avanti 2,6% → 0,1%, swing in avanti della preparazione 10,3% → 10,9%.
+- «pro» (palle più veloci, volée), tutta la partita: posa 7,5 → 2,4 scatti al secondo, 3D 16,9 → 8,5, posa ferma 18% → 0%;
+  palla veloce, preparazione 14,9 → 4,3 e colpo 13,6 → 3,9.
+- **personaggi del codice** («casual», disegno: busto, testa, mani, piedi, racchetta): 6,4 → 2,8 scatti al secondo,
+  corpo massimo 1.521 → 530 m/s², polso e racchetta p99 2.255 → 1.702; posa 4,8 → 0,7.
+
+### 8.5 Prove
+
+- `test/natpf-b86-movenze.test.mjs`: **21 prove** (14 di prima, tutte verdi senza ritocchi, e 7 nuove): tempo della
+  preparazione a tratti e gesto compatto (con 0,7 s parte più avanti nel giro, al più 2,25 volte nel ricciolo, ampiezza
+  ridotta, impatto a tempo); clip che esce mentre entra l'altra (dritto in chiusura → rovescio subito dopo: spalle mai
+  sotto il 60% della larghezza, accelerazione del corpo sotto 253 m/s²) e colpo fuori tempo assorbito dalla molla (il
+  tempo del colpo resta quello del motore); servizio (attesa mai ferma, CPU con la mano al rilascio quando parte la palla,
+  costanti 1,25 e 1,4 s lette dal sorgente del motore, nessuno scatto dall'attesa al colpo, impatto a tempo); chi
+  risponde (più largo, più basso, molleggio, passo avanti, split-step 60–140 ms prima del colpo della CPU, una volta
+  sola); radice senza saltello con le movenze e con il saltello senza; personaggi 3D (ginocchia sotto 6 cm per
+  fotogramma, racchetta fuori dallo swing sotto 1.400 m/s² e al più 8 fotogrammi oltre 400, prima 2.111 e 13; esultanza
+  con busto, testa e mano sotto 5 cm per fotogramma); partita vera con il motore (3D e codice: stessa traiettoria con e
+  senza movenze, split-step a ogni servizio, ≥ 90% nello scambio, ≤ 3 scatti al secondo nella posa, mai fermi
+  nell'attesa, tempo della preparazione p95 ≤ 2,3).
+- Suite del gioco **2195 su 2195** (2188 + 7), sito e telefono **347 su 347**; `npm run build` e
+  `NATPF_EDIZIONE=torino-2026 npm run build` riusciti.
+- **Nel browser vero** (`scripts/movenze/misura-gioco.mjs --movenze 0|1`, 60 s, 3.600 passi, 47 colpi): palla,
+  posizioni, fasi, swing e colpi identici passo per passo con le movenze accese e spente, con i personaggi 3D e con quelli
+  del codice (cambia solo l'istante d'inizio, che dipende dal caricamento della pagina).
+- **Impronta** (`scripts/audit/b86-scala.mjs b86 6`): identica con le movenze accese e spente, senza il viso
+  (`84dde08e…`) e con il viso (`0710c2ba…`), e uguale a quella del codice di prima (stessi valori nella copia del commit
+  `327d3f9`). Nella misura senza browser la traiettoria è la stessa prima e dopo in tutte e quattro le partite.
+- Nessun `Math.random` nelle movenze; niente oggetti nuovi a ogni fotogramma (vettori e quaternioni del rig creati una
+  volta, la prima volta che servono). La fiera: `aspetto.movenze` spento, la posa non si calcola, il rig e i personaggi del
+  codice fanno come prima (prove di sempre).
+
+### 8.6 Cose non verificate e limiti
+
+- **Non verificati**: telefono vero (il lancio e il gesto di chi gioca arrivano quando vuole: la clip va al rilascio con la
+  molla e lo swing anticipato si assorbe), GPU vera e prestazioni (il disegno qui è software), ledwall, **mancini nel
+  browser** (solo nelle prove senza browser), **doppio** (lo stato di chi risponde vale per tutti e due i giocatori
+  dall'altra parte), prima persona (le movenze sono spente per chi guarda in prima persona), moviola, Player 2 su un altro
+  computer.
+- **Servizio di chi gioca**: con il lancio basso del generico (0,59 s al colmo) il movimento di un giocatore vero (1,6 s)
+  non ci sta al suo tempo: dal rilascio all'impatto la clip va in media 1,4–2,2 volte; quando chi gioca batte molto
+  prima o molto dopo il colmo la clip salta (assorbito dalla molla in circa 0,15 s).
+- **Personaggi 3D, attesa del servizio**: resta un piccolo scatto del braccio sinistro e della racchetta a metà
+  dell'attesa, uno per servizio (3,7 scatti al secondo contro 3,2 di prima, quando però la posa era ferma), con gli
+  ingressi del braccio fermi: nasce nella soluzione del braccio del rig, non ancora capito.
+- **Preparazione in ritardo**: se la palla arriva molto prima del previsto (la CPU va incontro alla palla) la clip salta al
+  punto in cui comincia lo swing in avanti (molla) e lo swing si gioca per intero, al più 1,35 volte il tempo vero.
+- **Personaggi 3D, inizio dell'esultanza**: corpo e mano della racchetta passano piano; la mano libera fa ancora un salto
+  nei primi fotogrammi (scatti al secondo 8,0 → 11,1 nella finestra, polso e racchetta p99 4.050 → 1.949).
+- **Cambio di lato all'ultimo** (la previsione cambia lato a meno di 0,3 s dall'impatto): la clip di prima esce in fretta e
+  la nuova entra già pesata, così all'impatto si vede il lato giusto, ma il passaggio è veloce (finestra «cambio di lato»:
+  10,3 → 5,7 scatti al secondo, corpo p99 311 → 407 m/s²).
+- **Rovescio dopo l'impatto**: con la posa in linea che lascia il pugno più piano, nei 5 fotogrammi dopo l'impatto la
+  racchetta punta verso il basso più spesso (palla bassa: 32 rovesci su 79 contro 11), per al più 3 fotogrammi.
+- **Schiacciata**: la preparazione con la clip del servizio parte quando la previsione dice palla sopra 1,95 m senza
+  rimbalzo, ma nelle partite misurate non c'è stata nessuna schiacciata: non misurata. Le volée usano la clip intera
+  con il peso ridotto (non c'è una clip della volée).
+- La soglia degli scatti è quella del giocatore vero a 60 Hz; le clip sono a 24 fps e filtrate, quindi sottostimano i
+  picchi veri (§1.2). Il giudizio «fluido e naturale» resta dell'utente: i video e i fogli sono stati guardati da me a
+  bassa risoluzione.
+
+### 8.7 File di lavoro e consegna (scratchpad della sessione, `b86/fluidita/`)
+
+- `consegna/fluidita-prima-dopo-tutti.mp4` (20 s, 1440×1080: righe prima/dopo dei personaggi 3D e del codice; colonne:
+  camera del gioco, chi gioca vicino di lato, CPU vicino di lato), `fluidita-3d-prima-dopo.mp4`,
+  `fluidita-codice-prima-dopo.mp4`; fogli `foglio-servizio-3d.jpg`, `foglio-servizio-codice.jpg` (un fotogramma ogni 0,1
+  s dalla fine dell'attesa al rientro), `foglio-risposta-3d.jpg`, `foglio-risposta-codice.jpg` (attesa, lancio
+  dell'avversario, split-step, preparazione del rovescio, colpo, rientro);
+- `consegna/tabella-*.md` (per situazione, posa e disegno, quattro partite), `consegna/prima-*.json`, `dopo-*.json`,
+  `tabella-sintesi.md`, `racchetta-*.json`, `vita-*.txt`;
+- `strumenti/` (video di confronto, tabelle, fogli, tracce dei singoli fotogrammi), `prima/natpf-tennis/` (copia del
+  commit `327d3f9` per le misure e i video di prima).
+- Per rifare le misure: `node --import ./test/register.mjs scripts/movenze/fluidita.mjs --personaggi 3d|codice
+  --punti 24 [--livello pro --profilo preciso] --out misura.json [--fotogrammi fotogrammi.json]`; `FLUIDITA_DBG=da,a,attore`
+  stampa lo stato delle movenze di quei fotogrammi.

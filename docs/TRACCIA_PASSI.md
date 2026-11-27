@@ -10,7 +10,7 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (26/11/2026)
+## STATO ATTUALE (27/11/2026)
 
 - **B86 · Super Shot (26/11, sera), su GitHub, senza versione nuova né pacchetti** (una versione nuova pubblica
   l'aggiornamento automatico della fiera: si fa solo quando l'utente lo chiede). Edizione generica rinominata «Super Shot»:
@@ -21,6 +21,15 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
   [x] campi del generico rifatti (livelli Alta/Media/Bassa, superfici, righe, rete, cielo, ombre, riflessi; `docs/b86/campi.md`;
   fiera identica al pixel). [ ] Verifica finale nel browser e riepilogo per area. [ ] Cancellare il progetto Higgsfield
   temporaneo «B86 movenze riferimento» a fine lavoro sulle movenze (serve l'ok dell'utente).
+  [x] **Fluidità dei movimenti** (27/11, richiesta dell'utente «fluidi e naturali, soprattutto durante il servizio e le
+  varie risposte»; solo generico, fiera identica, impronta identica), su GitHub senza versione. Misura
+  `scripts/movenze/fluidita.mjs`, numeri e limiti in `docs/b86/movenze.md` §8 (scatti al secondo posa 6,0 → 1,4,
+  personaggi 3D 14,9 → 6,4; split-step al servizio 0/24 → 24/24). [ ] Giudizio dell'utente sui video prima/dopo.
+  [x] `9752fdc` verso dei personaggi: uscendo dal menu Super Shot (e Campo base) tornano a guardare la rete (prima chi
+  giocava restava girato verso la camera per tutta la partita).
+  [~] **Trailer di 30 s di Super Shot** (27/11): pacchetto per Claude consegnato (scratchpad `b86/trailer/`, fuori dal
+  repository). Prossimo: registrare le clip di gioco G01–G22 (`b86/trailer/risposte-claude/03-lista-di-montaggio.md`)
+  con lo stato di adesso; l'utente gira le riprese dal vero e sceglie musica e riga finale.
 
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il

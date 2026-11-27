@@ -458,7 +458,11 @@ export function updateNatpfCharacters(engine){
     actor.natpfPassi = passi;
     // B86: salto del servizio (natpf_contatto_visivo.saltoServizio, solo nel generico): la radice sale sopra la posizione
     // del motore (valore assoluto: chiamare due volte nello stesso fotogramma non lo somma)
-    if (actor.natpfSalto > 0 && actor.pos && engine.fpBodyActor !== actor) actor.root.position.y = actor.pos.y + (actor.rig?.verticalHopOffset || 0) + actor.natpfSalto;
+    // B86 fluidità: con le movenze (solo generico) i passi, il molleggio e lo split-step sono nella posa, con i piedi piantati
+    // nel mondo: la radice non fa il saltello della corsa del tennista del motore (verticalHopOffset, a cuspide, che faceva
+    // ballare anche i piedi a terra). Senza movenze (fiera) come prima
+    const hopMov = actor.natpfMov?.attivo && engine.fpBodyActor !== actor;
+    if ((actor.natpfSalto > 0 || hopMov) && actor.pos && engine.fpBodyActor !== actor) actor.root.position.y = actor.pos.y + (hopMov ? 0 : actor.rig?.verticalHopOffset || 0) + (actor.natpfSalto || 0);
     // testa grande (mascotte): la racchetta si scosta dalla testa quanto serve, la mano la segue; con il tennista
     // (natpfHeadShape assente) non si tocca niente. Unico punto in cui si chiama: vedi natpf_racket_clear.js
     // B29: se la mascotte ha il suo modello 3D pronto, le parti animate si riportano sulle sue ossa (natpf_mascot_rig.js)
@@ -487,7 +491,7 @@ export function updateNatpfCharacters(engine){
       continue;
     }
     // B86 movenze (solo generico): la stessa posa sui personaggi costruiti nel codice, per quanto le loro parti permettono
-    if (movenzeAttive()){ aggiornaMovenze(engine, actor, dt, scalaGamba(MOVENZE_TOY.gamba)); applicaMovenzeToy(actor); }
+    if (movenzeAttive()){ aggiornaMovenze(engine, actor, dt, scalaGamba(MOVENZE_TOY.gamba)); applicaMovenzeToy(actor, dt); }
     else if (actor.natpfMov) actor.natpfMov.attivo = false;
     actor.natpfRacketPush = keepRacketClear(actor, actor.natpfHeadShape || null, dt, engine.ball);
     updateNatpfActorLimbs(actor);

@@ -13,7 +13,10 @@ import * as THREE from 'three';
 import { impostaEdizione, EDIZIONI, lancioVy, LANCIO, GIOCO_FIERA } from '../src/natpf/natpf_edition.js';
 import { quotaLancio, LANCIO_DA } from '../src/natpf/natpf_contatto_visivo.js';
 import { CLIP_DATI } from '../src/natpf/natpf_movenze_dati.js';
-import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, impostaRovescioSpecchiato, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta } from '../src/natpf/natpf_movenze.js';
+import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, impostaRovescioSpecchiato, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta,
+  trattiPrep, trattiServizio, pesoResto, tempoPerPeso, mixTratti, ampiezzaPer, rilascio, lancioPrevisto } from '../src/natpf/natpf_movenze.js';
+import { nellaRadice } from '../src/natpf/natpf_contatto_visivo.js';
+import { cattura, riassunto } from '../scripts/movenze/fluidita.mjs';
 import { applicaMovenzeToy, ripristinaToy, TOY } from '../src/natpf/natpf_movenze_toy.js';
 import { setCast, resetCast } from '../src/natpf/natpf_personaggi.js';
 import { setPersonaggi3d, personaggio3dFile } from '../src/natpf/natpf_personaggi3d.js';
@@ -434,5 +437,219 @@ test('SOLO L\'ASPETTO: lo scambio ha la stessa impronta con le movenze accese e 
     assert.ok(on.mosse > 2000 && on.colpi > 200, `movenze davvero accese: ${on.mosse} fotogrammi fuori dall'attesa, ${on.colpi} nei colpi`);
     assert.equal(off.mosse, 0);
     assert.deepEqual(on.impronta, off.impronta, `stessa traiettoria e stesso esito (viso ${viso ? 'acceso' : 'spento'})`);
+  }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// B86 · FLUIDITÀ (27/11/2026, docs/b86/movenze.md §8): «Fai nuovo giro sui movimenti per far sì che siano fluidi e
+// naturali, soprattutto durante il servizio e le varie risposte». Misure: scripts/movenze/fluidita.mjs.
+const sotto = (J, g) => [J[g*3], J[g*3 + 1], J[g*3 + 2]];
+const CORPO = [G.pelvis, G.chest, G.head, G.lsh, G.rsh, G.lhip, G.rhip];
+// accelerazione più alta dei giunti del corpo tra tre pose di fila (m/s², sistema della radice)
+const accMax = (a, b, c, dt) => Math.max(...CORPO.map(g => Math.hypot(...[0, 1, 2].map(q => (c[g*3 + q] - 2*b[g*3 + q] + a[g*3 + q])/(dt*dt)))));
+const spostMax = (a, b) => Math.max(...CORPO.map(g => Math.hypot(...[0, 1, 2].map(q => b[g*3 + q] - a[g*3 + q]))));
+
+test('fluidità · tempo della preparazione a tratti: con tempo la clip va al suo passo; con poco tempo parte più avanti nel giro, al più 1,5 volte, con il gesto più corto; impatto a tempo', () => {
+  impostaMovenze(true);
+  const c = clips().dritto, T = trattiPrep(c), fine = c.fasi.contatto - MOV.attesaImpatto;
+  // il peso a velocità uniforme è il tempo della clip; tempoPerPeso è l'inversa di pesoResto
+  assert.ok(Math.abs(pesoResto(T, T.k[0], fine, 0) - (fine - T.k[0])) < 1e-9);
+  for (const m of [0, 0.5, 1]) for (const x of [0.1, 0.4, 0.9]) assert.ok(Math.abs(pesoResto(T, tempoPerPeso(T, x, fine, m), fine, m) - x) < 1e-9, `m ${m}, peso ${x}`);
+  assert.equal(mixTratti(T, T.k[0], fine, 2), 0, 'con tempo: nessuna velocità diversa tra i tratti');
+  assert.equal(mixTratti(T, T.k[0], fine, 0.5), 1);
+  assert.equal(ampiezzaPer(0.3), MOV.ampiezza); assert.equal(ampiezzaPer(2), 1); assert.ok(ampiezzaPer(0.7) > MOV.ampiezza && ampiezzaPer(0.7) < 1);
+  // palla veloce: arriva tra 0,7 s
+  const { actor, engine } = scena(), b = engine.ball, rk = actor.racketKinematics, dt = 1/60, sg = actor.sideSign;
+  b.pos.x = 0.9; b.pos.z = actor.pos.z - (0.7*26 + MOV.impattoGiocatore); b.vel.z = 26;
+  let st, inizio = null, rmax = 0, tPrima = 0, giroMax = 0, colpo = -1, ferma = 0;
+  for (let i = 0; i < 80; i++){
+    engine.elapsedTime += dt; b.pos.z += b.vel.z*dt;
+    if (colpo < 0 && Math.abs(actor.pos.z - b.pos.z) < MOV.impattoGiocatore + 26*dt){
+      colpo = i; tPrima = st.t; Object.assign(rk, { swingActive: true, swingElapsed: 0.3*0.33, swingDuration: 0.33, swingSide: 'forehand', swingShotType: 'topspin' });
+      b.vel.z = -b.vel.z; b.lastHitter = sg > 0 ? 'player' : 'opponent';
+    } else if (rk.swingActive){ rk.swingElapsed += dt; if (rk.swingElapsed >= rk.swingDuration) rk.swingActive = false; }
+    const t0 = st?.t, f0 = st?.fase;
+    st = aggiornaMovenze(engine, actor, dt, 1.15);
+    if (st.fase === 'prepara' && inizio == null) inizio = { t: st.t, amp: st.amp };
+    if (st.fase === 'prepara' && f0 === 'prepara'){ const r = (st.t - t0)/dt; rmax = Math.max(rmax, r); if (r < 0.05) ferma++; }
+    if (colpo < 0) giroMax = Math.max(giroMax, -gradi(imbardataSpalle(st.J)));
+  }
+  assert.ok(colpo > 30, 'la palla è arrivata');
+  assert.ok(inizio && inizio.t > c.fasi.giro + 0.1, `con 0,7 s la preparazione parte più avanti nel giro (${inizio?.t.toFixed(2)} s di clip)`);
+  assert.ok(inizio.amp < 0.95 && Math.abs(inizio.amp - ampiezzaPer(0.7)) < 0.05, `gesto più corto: ampiezza ${inizio.amp.toFixed(2)}`);
+  assert.ok(rmax <= MOV.rateMax*Math.max(...MOV.profilo) + 1e-6, `tempo della clip al più ${MOV.rateMax*Math.max(...MOV.profilo)} volte: ${rmax.toFixed(2)} (prima fino a ${MOV.recupero})`);
+  assert.ok(ferma <= 2, `la preparazione non si ferma (${ferma} fotogrammi fermi)`);
+  assert.ok(giroMax > 45 && giroMax < 95, `giro delle spalle compatto: ${giroMax.toFixed(0)}°`);
+  assert.ok(c.fasi.contatto - tPrima < 0.08 && c.fasi.contatto - tPrima >= 0, `al colpo la clip era a ${(c.fasi.contatto - tPrima).toFixed(3)} s dall'impatto`);
+  impostaMovenze(null);
+});
+
+test('fluidità · una clip lascia il posto all\'altra senza salti: dritto in chiusura → rovescio subito dopo, spalle mai accorciate; colpo fuori tempo assorbito dalla molla', () => {
+  impostaMovenze(true);
+  const { actor, engine } = scena(), b = engine.ball, rk = actor.racketKinematics, dt = 1/60, k = 1.15, sg = actor.sideSign;
+  const largo = Math.hypot(posaPronta()[G.lsh*3] - posaPronta()[G.rsh*3], posaPronta()[G.lsh*3 + 2] - posaPronta()[G.rsh*3 + 2])*k;
+  const P = []; let st, colpi = 0, prossima = -1, spalleMin = Infinity, aMax = 0, uscite = 0;
+  b.pos.x = 0.9;
+  for (let i = 0; i < 260; i++){
+    engine.elapsedTime += dt; b.pos.z += b.vel.z*dt;
+    if (b.vel.z*sg > 0 && Math.abs(actor.pos.z - b.pos.z) < MOV.impattoGiocatore + Math.abs(b.vel.z)*dt){
+      colpi++; Object.assign(rk, { swingActive: true, swingElapsed: 0.3*0.33, swingDuration: 0.33, swingSide: colpi === 1 ? 'forehand' : 'backhand', swingShotType: 'topspin' });
+      b.vel.z = -b.vel.z; b.lastHitter = sg > 0 ? 'player' : 'opponent'; prossima = i + 30;
+    } else if (rk.swingActive){ rk.swingElapsed += dt; if (rk.swingElapsed >= rk.swingDuration) rk.swingActive = false; }
+    // durante l'accompagnamento del dritto l'altra parte rimanda una palla veloce sul rovescio
+    if (i === prossima && colpi === 1){ Object.assign(b.pos, { x: -0.9, y: 1, z: actor.pos.z - 26*0.85 }); Object.assign(b.vel, { x: 0, y: 0, z: 26*sg }); b.lastHitter = sg > 0 ? 'opponent' : 'player'; }
+    st = aggiornaMovenze(engine, actor, dt, k);
+    if (st.clip0) uscite++;
+    P.push(Float32Array.from(st.J));
+    if (P.length >= 3) aMax = Math.max(aMax, accMax(P.at(-3), P.at(-2), P.at(-1), dt));
+    const J = st.J; spalleMin = Math.min(spalleMin, Math.hypot(J[G.lsh*3] - J[G.rsh*3], J[G.lsh*3 + 2] - J[G.rsh*3 + 2]));
+  }
+  assert.equal(colpi, 2);
+  assert.ok(uscite > 5, 'il dritto esce mentre entra il rovescio');
+  assert.ok(spalleMin > 0.6*largo, `spalle mai accorciate: al più corte ${spalleMin.toFixed(2)} m su ${largo.toFixed(2)}`);
+  assert.ok(aMax < 220*k, `nessun salto del corpo: accelerazione massima ${aMax.toFixed(0)} m/s²`);
+  // colpo fuori tempo: lo swing del motore arriva quando la preparazione è appena partita (la clip salta all'impatto)
+  { const { actor: a, engine: e } = scena(), r = a.racketKinematics; e.ball.pos.x = 0.9; let s, prima = null, salto = 0, acc = 0; const Q = [];
+    for (let i = 0; i < 70; i++){
+      e.elapsedTime += dt; e.ball.pos.z += e.ball.vel.z*dt;
+      if (i === 40){ prima = s.t; Object.assign(r, { swingActive: true, swingElapsed: 0.3*0.33, swingDuration: 0.33, swingSide: 'forehand', swingShotType: 'topspin' }); }
+      else if (r.swingActive) r.swingElapsed += dt;
+      s = aggiornaMovenze(e, a, dt, k); Q.push(Float32Array.from(s.J));
+      if (i === 40) assert.ok(Math.abs(s.t - tempoColpo(clips().dritto, 0.3, 0.33)) < 1e-9 && s.t - prima > 0.3, 'il tempo del colpo resta quello del motore (salto della clip)');
+      if (i === 40 || i === 41) salto = Math.max(salto, spostMax(Q.at(-2), Q.at(-1)));
+      if (Q.length >= 3 && i >= 38 && i <= 52) acc = Math.max(acc, accMax(Q.at(-3), Q.at(-2), Q.at(-1), dt));
+    }
+    assert.ok(salto < 0.08*k, `la posa non salta: ${(salto*100).toFixed(1)} cm allo swing (la clip salta di ${'0,7'} s)`);
+    assert.ok(acc < 350*k, `... e non cambia velocità di colpo: ${acc.toFixed(0)} m/s²`);
+  }
+  impostaMovenze(null);
+});
+
+test('fluidità · servizio: chi batte non è mai fermo nell\'attesa; se il lancio è noto (CPU) il movimento parte prima e la mano è al rilascio quando parte la palla; chi gioca: niente salto al lancio', () => {
+  impostaMovenze(true);
+  assert.ok(/this\.score\.server === "opponent" && !this\.isMultiplayer && this\.phaseTimer > 1\.25/.test(fs.readFileSync(path.join(CARTELLA, 'src/game_engine.js'), 'utf8')) && MOV.lancioCpu === 1.25, 'lancio della CPU dopo 1,25 s, come nel motore');
+  assert.ok(/this\.score\.server === "player" &&\s+this\.phaseTimer > 1\.4/.test(fs.readFileSync(path.join(CARTELLA, 'src/game_engine.js'), 'utf8')) && MOV.lancioAuto === 1.4, '... e chi gioca nella dimostrazione dopo 1,4 s');
+  const c = clips().servizio, dt = 1/60, k = 1.15;
+  for (const cpu of [true, false]){
+    const { actor, engine } = scena({ z: cpu ? -11.5 : 11.5 }), b = engine.ball, rk = actor.racketKinematics;
+    engine.score.server = cpu ? 'opponent' : 'player'; engine.phase = 'SERVE_STANCE'; b.inPlay = false;
+    const Q = []; let st, ferma = 0, corsa = 0, tLancio = null, salto = 0, tMax = 0;
+    for (let i = 0; i < 75; i++){ engine.elapsedTime += dt; engine.phaseTimer += dt; st = aggiornaMovenze(engine, actor, dt, k); Q.push(Float32Array.from(st.J)); if (i > 25){ const v = spostMax(Q.at(-2), Q.at(-1))/dt; if (v < 0.01){ corsa++; ferma = Math.max(ferma, corsa); } else corsa = 0; } }
+    assert.equal(st.fase, 'battuta');
+    assert.ok(ferma*dt < 0.25, `${cpu ? 'CPU' : 'chi gioca'}: nell'attesa mai fermo per più di ${(ferma*dt).toFixed(2)} s`);
+    if (cpu) assert.ok(lancioPrevisto(engine, actor) === 0 && Math.abs(st.t - rilascio(c)) < 0.02, `al lancio la clip è al rilascio della palla (${st.t.toFixed(3)} su ${rilascio(c).toFixed(3)})`);
+    else assert.equal(lancioPrevisto(engine, actor), -1, 'il lancio di chi gioca non si prevede');
+    engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: actor.pos.x, y: 1.18, z: actor.pos.z }); Object.assign(b.vel, { x: 0, y: 5.4, z: 0 });
+    for (let i = 0; i < 40; i++){
+      engine.elapsedTime += dt; engine.phaseTimer += dt; b.vel.y -= 9.15*dt; b.pos.y += b.vel.y*dt;
+      if (!rk.swingActive && (cpu ? b.vel.y <= 0.25 : i === 27)){ Object.assign(rk, { swingActive: true, swingElapsed: 0.3*0.38, swingDuration: 0.38, swingSide: 'overhead', swingShotType: 'serve', isServe: true }); engine.phase = 'RALLY'; }
+      else if (rk.swingActive) rk.swingElapsed += dt;
+      const t0 = st.t; st = aggiornaMovenze(engine, actor, dt, k); Q.push(Float32Array.from(st.J));
+      if (tLancio == null) tLancio = st.t;
+      if (st.fase === 'lancio' && i > 0) tMax = Math.max(tMax, (st.t - t0)/dt);
+      salto = Math.max(salto, accMax(Q.at(-3), Q.at(-2), Q.at(-1), dt));
+      if (st.fase === 'colpo' && rk.swingElapsed/rk.swingDuration >= IMPATTO - 1e-9 && rk.swingElapsed/rk.swingDuration < IMPATTO + dt/0.38) assert.ok(Math.abs(st.t - tempoColpo(c, (rk.swingElapsed + 0)/0.38, 0.38)) < 1e-6, 'impatto a tempo');
+    }
+    assert.equal(st.fase, 'colpo');
+    if (cpu){ assert.ok(tLancio >= rilascio(c) - 1e-6, 'il lancio della CPU parte dal rilascio'); assert.ok(tMax < 2.6, `CPU: tempo della clip nel lancio al più ${tMax.toFixed(2)} volte (prima 1,7 uniforme con salti fino a 14)`); }
+    assert.ok(salto < 260*k, `${cpu ? 'CPU' : 'chi gioca'}: nessuno scatto del corpo dall'attesa al colpo (accelerazione al più ${salto.toFixed(0)} m/s²; prima fino a 600)`);
+  }
+  // tratti del lancio: attesa → rilascio → trofeo → spinta → impatto, in ordine
+  const T = trattiServizio(c); for (let i = 1; i < T.k.length; i++) assert.ok(T.k[i] > T.k[i - 1]);
+  impostaMovenze(null);
+});
+
+test('fluidità · chi risponde al servizio: più largo e basso, molleggia, entra di un passo mentre la palla sale e fa lo split-step poco prima del colpo (una volta sola)', () => {
+  impostaMovenze(true);
+  const { actor, engine, altro } = scena(), b = engine.ball, dt = 1/60, k = 1.15;
+  const base = (() => { const s = scena(); s.engine.ball.inPlay = false; let x; for (let i = 0; i < 60; i++){ s.engine.elapsedTime += dt; x = aggiornaMovenze(s.engine, s.actor, dt, k); } return { largo: Math.abs(x.J[G.lank*3] - x.J[G.rank*3]), y: x.J[1], z: x.J[2] }; })();
+  engine.score.server = 'opponent'; engine.phase = 'SERVE_STANCE'; b.inPlay = false;
+  let st, ymin = Infinity, ymax = -Infinity;
+  for (let i = 0; i < 75; i++){ engine.elapsedTime += dt; engine.phaseTimer += dt; st = aggiornaMovenze(engine, actor, dt, k); if (i > 45){ ymin = Math.min(ymin, st.J[1]); ymax = Math.max(ymax, st.J[1]); } }
+  const largo = Math.abs(st.J[G.lank*3] - st.J[G.rank*3]);
+  assert.ok(largo > base.largo + 0.1*k, `più largo: ${largo.toFixed(2)} m invece di ${base.largo.toFixed(2)}`);
+  assert.ok(ymax < base.y - 0.02*k, `più basso: bacino a ${ymax.toFixed(2)} m invece di ${base.y.toFixed(2)}`);
+  assert.ok(ymax - ymin > 0.004*k, `molleggia (${((ymax - ymin)*1000).toFixed(0)} mm)`);
+  engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: altro.pos.x, y: 1.18, z: altro.pos.z }); Object.assign(b.vel, { x: 0, y: 5.4, z: 0 });
+  const z0 = st.J[2]; let splitA = null, zMax = -Infinity;
+  for (let i = 0; i < 34 && b.vel.y > 0.25; i++){
+    engine.elapsedTime += dt; engine.phaseTimer += dt; b.vel.y -= 9.15*dt; b.pos.y += b.vel.y*dt;
+    st = aggiornaMovenze(engine, actor, dt, k); zMax = Math.max(zMax, st.J[2]);
+    if (splitA == null && st.split > 0) splitA = b.vel.y/9.15 - MOV.colpoServizio;
+  }
+  assert.ok(zMax > z0 + 0.06*k, `entra di un passo mentre la palla sale (bacino avanti di ${((zMax - z0)*100).toFixed(0)} cm)`);
+  assert.ok(splitA != null && splitA > 0.06 && splitA < 0.14, `split-step ${(splitA*1000).toFixed(0)} ms prima del colpo della CPU`);
+  // il colpo: niente secondo saltello
+  const s0 = st.split; engine.phase = 'RALLY'; engine.natpfLancio = { at: engine.elapsedTime, bound: altro, p: altro.pos };
+  Object.assign(b.vel, { x: 0, y: -2, z: 22 }); b.inPlay = true; b.lastHitter = 'opponent';
+  engine.elapsedTime += dt; st = aggiornaMovenze(engine, actor, dt, k);
+  assert.ok(st.split < s0, 'una volta sola');
+  impostaMovenze(null);
+});
+
+test('fluidità · con le movenze la radice non fa il saltello della corsa del motore (i piedi a terra restano a terra); senza, come prima', () => {
+  impostaEdizione('generico');
+  for (const on of [true, false]){
+    impostaMovenze(on);
+    const E = engineOf(), a = E.player, v = new THREE.Vector3(); let hop = 0, diff = 0;
+    E.phase = 'RALLY'; E.score = { server: 'nessuno' };
+    for (let f = 0; f < 80; f++){ a.pos.x += 5/60; a.vel.set(5, 0, 0); E.step(1/60); hop = Math.max(hop, a.rig.verticalHopOffset || 0); if (f > 2) diff = Math.max(diff, Math.abs(a.root.position.y - a.pos.y - (on ? 0 : a.rig.verticalHopOffset || 0))); }
+    assert.ok(hop > 0.02, 'il motore fa il suo saltello della corsa');
+    assert.ok(diff < 1e-9, on ? 'con le movenze la radice resta sulla posizione del motore' : 'senza: radice con il saltello, come prima');
+    // il punto d'impatto nel sistema della radice lo sa (natpf_contatto_visivo.nellaRadice)
+    nellaRadice(a, new THREE.Vector3(a.pos.x, 1.2, a.pos.z), v);
+    assert.ok(Math.abs(v.y*a.root.scale.y - (1.2 - a.pos.y - (on ? 0 : a.rig.verticalHopOffset || 0))) < 1e-9);
+  }
+  impostaMovenze(null); impostaEdizione(null);
+});
+
+test('fluidità · personaggi 3D: ginocchia, presa e polso continui; all\'esultanza il corpo passa alla posa del motore senza scatti', () => {
+  impostaEdizione('generico'); impostaMovenze(true);
+  const fileOf = id => path.join(CARTELLA, 'public', personaggio3dFile(id).replace(/^\.\//, ''));
+  resetMascotModels(); setMascotMode('3d'); resetCast(); setCast('sempre', { storage: mem() }); setPersonaggi3d(['fulmine', 'aura']);
+  for (const id of ['fulmine', 'aura']) adoptMascotModel(id, buildMascotScene(fileOf(id)).scene);
+  const E = engineOf(); E.step(1/60);
+  E.phase = 'RALLY'; E.score = { server: 'nessuno' };
+  const a = E.player, rig = a.natpfMascot3d, rc = new THREE.Vector3(), prec = {}, R = []; let ginocchio = 0, racchetta = 0, oltre = 0, corpo = 0;
+  const misura = (fuoriColpo, uscita) => {
+    for (const n of ['LeftLeg', 'RightLeg', 'Spine', 'Head', 'RightHand']){ const p = world(rig.bones[n]); if (prec[n]){ const d = p.distanceTo(prec[n]); if (n.endsWith('Leg')) ginocchio = Math.max(ginocchio, d); else if (uscita) corpo = Math.max(corpo, d); } prec[n] = p; }
+    // centro delle corde: accelerazione fuori dallo swing (cambi di presa, polso al limite)
+    a.root.updateMatrixWorld(true); rc.set(0, 0.545, 0).applyMatrix4(a.racketMesh.matrixWorld); R.push([rc.clone(), fuoriColpo]);
+    if (R.length >= 3 && R.at(-1)[1] && R.at(-2)[1] && R.at(-3)[1]){ const [A, B, C] = R.slice(-3).map(r => r[0]), acc = Math.hypot(C.x - 2*B.x + A.x, C.y - 2*B.y + A.y, C.z - 2*B.z + A.z)*3600; racchetta = Math.max(racchetta, acc); if (acc > 400) oltre++; }
+  };
+  for (const [lato, x] of [['forehand', 1.0], ['backhand', -1.0]]){
+    E.ball = { pos: new THREE.Vector3(x, 1, -11), vel: new THREE.Vector3(0, 0, 16), inPlay: true, lastHitter: 'opponent' };
+    for (let f = 0; f < 140; f++){
+      E.ball.pos.z += E.ball.vel.z/60;
+      if (f === 82){ swing(E, 'player', lato); E.ball.vel.z = -16; E.ball.lastHitter = 'player'; }
+      E.step(1/60, { ball: E.ball });
+      // (fuori dallo swing: né lo swing del motore né quello in avanti della clip)
+      const mv = a.natpfMov, F = mv.clip?.fasi;
+      misura(f > 5 && !a.racketKinematics.swingActive && !(mv.fase === 'prepara' && F && mv.t > (F.avanti ?? F.spinta) - 0.05), false);
+    }
+  }
+  assert.ok(ginocchio < 0.06, `ginocchia continue: al più ${(ginocchio*100).toFixed(1)} cm tra due fotogrammi`);
+  assert.ok(racchetta < 1400 && oltre <= 8, `racchetta fuori dallo swing: accelerazione al più ${racchetta.toFixed(0)} m/s², ${oltre} fotogrammi oltre 400 (prima 2.111 e 13)`);
+  // esultanza di fine punto: la fa il motore; prima il corpo passava alla sua posa in un fotogramma
+  E.step(1/60, { phase: 'POINT_OVER', lastPointWinner: 'player' });
+  assert.equal(a.rig.reaction.active, true); assert.equal(rig.mov.on, false);
+  for (let f = 0; f < 20; f++){ E.step(1/60, { phase: 'POINT_OVER', lastPointWinner: 'player' }); misura(false, true); }
+  assert.ok(corpo < 0.05, `esultanza sfumata: busto, testa e mano al più ${(corpo*100).toFixed(1)} cm tra due fotogrammi`);
+  impostaMovenze(null); impostaEdizione(null); setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast();
+});
+
+test('fluidità in partita (motore vero, personaggi 3D e del codice): split-step a ogni servizio e quasi a ogni colpo, mai fermi, pochi scatti, tempo della clip sotto controllo; la partita è la stessa', () => {
+  const senza = cattura({ personaggi: 'codice', punti: 4, movenze: false });
+  for (const personaggi of ['3d', 'codice']){
+    const C = cattura({ personaggi, punti: 4 }), P = riassunto(C.F, [0, 1], 'posa'), D = riassunto(C.F, [0, 1], 'disegno');
+    assert.equal(C.traiettoria, senza.traiettoria, 'stessa partita con le movenze e senza');
+    assert.ok(P.split.servizio.colpi >= 4 && P.split.servizio.split === P.split.servizio.colpi, `split-step a ogni servizio: ${P.split.servizio.split} su ${P.split.servizio.colpi}`);
+    const rit = [...P.split.servizio.ritardi].sort((x, y) => x - y)[P.split.servizio.ritardi.length >> 1];
+    assert.ok(rit >= -150 && rit <= 30, `... poco prima del colpo (mediana ${rit} ms)`);
+    assert.ok(P.split.scambio.split >= 0.9*P.split.scambio.colpi, `nello scambio: ${P.split.scambio.split} su ${P.split.scambio.colpi} (prima circa uno su cinque)`);
+    assert.ok(P.tutto.scattiAlSecondo <= 3, `${personaggi}, posa: ${P.tutto.scattiAlSecondo} scatti al secondo (prima circa 6)`);
+    assert.ok(D.tutto.scattiAlSecondo <= (personaggi === '3d' ? 9.5 : 4), `${personaggi}, disegno: ${D.tutto.scattiAlSecondo} scatti al secondo (prima ${personaggi === '3d' ? '15' : '6,4'})`);
+    for (const k of ['a1 servizio · attesa', "b1 risposta · attesa dell'avversario"]) assert.equal(P[k].fermi, 0, `${k}: mai fermi`);
+    assert.ok(P['c4 scambio · preparazione'].velocitaClip.p95 <= 2.3, `preparazione: tempo della clip al più ${P['c4 scambio · preparazione'].velocitaClip.p95} volte (p95; prima 2,6)`);
   }
 });
