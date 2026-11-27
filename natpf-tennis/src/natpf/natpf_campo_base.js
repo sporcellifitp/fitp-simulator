@@ -12,6 +12,7 @@
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { standAcceso } from './natpf_edition.js';
 import { OPPONENT_NAME } from './natpf_who.js';
+import { rimettiVersoDiGioco } from './natpf_verso_di_gioco.js';
 
 export const CAMPO_BASE_PARAM = 'menu';
 // stile chiesto dall'indirizzo: 'a' | 'b' | null (spento)
@@ -142,7 +143,7 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
   let visto = false;
   const sincronizza = () => {
     const v = campoBaseInVista(ui);
-    if (v !== visto){ visto = v; el.classList.toggle('cb-via', !v); $('title-modal')?.classList.toggle('cb-nascosto', v); if (v){ posato = false; } }
+    if (v !== visto){ visto = v; el.classList.toggle('cb-via', !v); $('title-modal')?.classList.toggle('cb-nascosto', v); if (v){ posato = false; } else rimettiVersoDiGioco(engine); }
     if (v) dipingi();
   };
   const timer = setInterval(sincronizza, 250);

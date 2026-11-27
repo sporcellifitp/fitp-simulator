@@ -16,6 +16,7 @@ import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, persona
 import { natpfPortraitSVG } from './natpf_portrait.js';
 import { OPPONENT_NAME } from './natpf_who.js';
 import { CATALOGO, PARTI, NOMI_PARTI, cosmeticiSalvati, mostraAnteprima, confermaCosmetici, annullaAnteprima, uguali } from './natpf_cosmetici.js';
+import { rimettiVersoDiGioco } from './natpf_verso_di_gioco.js';
 
 export const SS_PARAM = 'menu';
 export const SS_CHIAVE = 'supershot.partita';
@@ -430,7 +431,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (v && L?.step === 'menu' && (interna === 'giocatore' || interna === 'pronti')) interna = 'menu';
     if (v !== visto){
       visto = v; el.classList.toggle('ss-via', !v); $('title-modal')?.classList.toggle('ss-coperto', v);
-      if (v){ posato = ''; setTimeout(fuocoIniziale, 30); }
+      // uscendo dal menu i personaggi tornano nel verso di gioco (la posa li gira verso la camera)
+      if (v){ posato = ''; setTimeout(fuocoIniziale, 30); } else rimettiVersoDiGioco(engine);
     }
     if (!v) return;
     // scambi di prova finiti con la partita già chiesta da qui: si parte (le scelte sono già fatte, una visita in campo)
