@@ -86,7 +86,7 @@ d'indirizzo lì non si può dare).
 
 Gioco (fisica, punti, CPU, controlli) della fiera uguale tra 26.1, HEAD e HEAD + B88 (impronte del §5).
 
-## 7. Pubblicare la correzione (solo con l'ok dell'utente)
+## 7. Pubblicare la correzione (scritto prima della decisione dell'utente; com'è andata: §8)
 
 Una versione nuova pubblica l'aggiornamento automatico della fiera: decide l'utente. Servirebbe: scegliere prima cosa
 tenere (§6: per esempio `personaggi.persone3d: false` in `edizioni/torino-2026.js` per la fiera semplice), poi versione
@@ -99,3 +99,31 @@ fermare quel workflow (da decidere). Con la versione la fiera riceve anche, risp
 dello stand al posto del Campo base, verso corretto; il resto del B86 resta spento in fiera. Zip Cloudflare con `scripts/pacchetto-cloudflare.mjs`
 (`docs/PIANO_LAVORI.md` §6). Prima della pubblicazione, nel programma già installato: Opzioni → Aggiornamenti →
 «Torna alla versione …» rimette la versione di prima (B55, `docs/GUIDA_STAND.md` §8.10).
+
+## 8. Versione 2026-11-28.1 solo per la fiera (decisione dell'utente del 28/11)
+
+Decisione: pubblicare la correzione del verso **solo per la fiera** (NATPF Simulator); il programma generico «Super Shot»
+(Tennis Simulator) **trattenuto**; personaggi 3D in fiera **come oggi** (`persone3d` invariato). La fiera riceve, rispetto
+alla 26.1: menu di prima e pagina dello stand (Campo base spento in fiera), verso corretto; niente altro di Super Shot.
+
+- Versione **2026-11-28.1** nei quattro file (`site/js/tennis/version.js`, `site/tennis/build.json`,
+  `natpf-tennis/lan/LEGGIMI.txt`, `natpf-desktop/novita.txt`: «Personaggi di nuovo girati verso la rete; torna il menu di
+  prima.»).
+- **Tennis Simulator trattenuto**: in testa a `.github/workflows/tennis-simulator-windows.yml` la voce
+  `TENNIS_SIMULATOR_CANALE: trattenuto`. Un lavoro piccolo («Canale di Tennis Simulator») la legge; il lavoro
+  dell'installer ha `needs: canale` e parte solo con `aperto`: con «trattenuto» risulta **saltato** (niente installer,
+  niente Artifact, niente su R2, i PC con Tennis Simulator restano alla 2026-11-26.1 del loro canale). Il workflow della
+  fiera non ne dipende. Prova: `natpf-desktop/test/prodotto.test.mjs` («B88 workflow»).
+- **Come riaprire il canale generico**: in `.github/workflows/tennis-simulator-windows.yml` scrivere
+  `TENNIS_SIMULATOR_CANALE: aperto`, commit e push su `natpf-simulator`. Quel push cambia il workflow e lo fa partire: si
+  costruisce e si pubblica in `tennis-simulator/` la versione di quel momento, se è più nuova di quella del canale (oggi
+  2026-11-26.1). In alternativa, dopo il commit, Actions → «Tennis Simulator eseguibili Windows» → Run workflow. Da sapere:
+  con il canale aperto ogni versione nuova della fiera pubblica anche Super Shot (stesso `version.js`).
+- Prove prima del push: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65 (uno nuovo), build generica e della fiera
+  ok; build della fiera nel browser (servita con `vite preview`, come il programma senza prove automatiche): menu di prima,
+  niente Campo base anche con `?stand=fiera`, versione 2026-11-28.1, radici π / 0, partita con Lob & Drop e Classici π / 0,
+  nessun errore della pagina. Zip Cloudflare 24.164.183 B, sha256
+  `18acdc6c9e0d38adc349a81b664401fa37046db862771e1eec27e4fae3376c4f` (sopra l'avviso dei 24.000.000 come la 26.1, sotto il
+  limite di 25.000.000), provato estratto su un server statico: fiera, 2026-11-28.1, niente Campo base, partita con Lob &
+  Drop π / 0; 404 attesi solo per i servizi che lo zip non ha (`/api/match/state`, `/natpf/registro.json`, `/lan/status`).
+

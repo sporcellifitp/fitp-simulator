@@ -827,3 +827,21 @@ Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop al servizio girato verso
 - Non verificato: programma Windows vero, GPU vera, telefoni veri e telefoni dello stand abbinati (nella prova dello stand
   il «Gioca» è partito con mouse e tastiera di prova), ledwall. Nella prova della rivincita i punti li dà la sonda
   (`_awardPoint`), la fine partita e la rivincita sono quelle del gioco.
+
+## B88 · Versione 2026-11-28.1 solo per la fiera, Tennis Simulator trattenuto (28/11/2026) · [~] in pubblicazione
+
+Decisione dell'utente: pubblicare la correzione del verso solo per NATPF Simulator; il programma generico «Super Shot» non
+pubblica niente con questa versione; personaggi 3D in fiera come oggi.
+- File: `.github/workflows/tennis-simulator-windows.yml` (voce `TENNIS_SIMULATOR_CANALE: trattenuto`, lavoro «canale»,
+  `windows-exe` con `needs: canale` e `if` sul canale aperto), `natpf-desktop/test/prodotto.test.mjs` (test «B88
+  workflow»), versione in `site/js/tennis/version.js`, `site/tennis/build.json`, `natpf-tennis/lan/LEGGIMI.txt`, riga in
+  `natpf-desktop/novita.txt`; documenti (`docs/b88/LEGGIMI.md` §8 con come riaprire il canale generico).
+- Verifiche prima del push: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65, build generica («Super Shot») e della
+  fiera ok. Build della fiera con `vite preview` nel browser, senza il segnale delle prove automatiche: menu di prima, niente
+  Campo base (anche con `?stand=fiera`), versione 2026-11-28.1, radici π / 0; partita dal menu di prima con Lob & Drop e
+  Classici π / 0; nessun errore della pagina. Zip Cloudflare `natpf-simulator-cloudflare-2026-11-28.1.zip` 24.164.183 B,
+  sha256 `18acdc6c9e0d38adc349a81b664401fa37046db862771e1eec27e4fae3376c4f` (scratchpad `b88/pacchetti/zip/`), estratto e
+  servito da un server statico: fiera, 2026-11-28.1, niente Campo base, partita con Lob & Drop π / 0, 404 attesi
+  (`/api/match/state`, `/natpf/registro.json`, `/lan/status`).
+- Stato del canale generico prima del push (pubblico): `tennis-simulator/latest.json` = 2026-11-26.1, sha256 `dad13bdc…5648`.
+

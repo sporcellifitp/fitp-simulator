@@ -33,9 +33,40 @@ concurrency:
   group: tennis-simulator-windows-${{ github.ref }}
   cancel-in-progress: false
 
+# B88 (28/11/2026, decisione dell'utente: versione nuova «solo per la fiera»): canale di Tennis Simulator TRATTENUTO.
+# Con «trattenuto» il lavoro dell'installer non parte (nell'esecuzione risulta saltato): niente installer, niente
+# Artifact, niente su R2; i PC con Tennis Simulator restano alla versione che hanno. Il canale non si rompe: si riapre
+# mettendo qui sotto «aperto», poi commit e push su natpf-simulator. Quel push cambia questo file, quindi fa partire il
+# workflow, che costruisce e pubblica la versione di quel momento (solo se è più nuova di quella del canale); in
+# alternativa, dopo il commit, Actions → «Tennis Simulator eseguibili Windows» → Run workflow.
+# docs/b88/LEGGIMI.md §8
+env:
+  TENNIS_SIMULATOR_CANALE: trattenuto
+
 jobs:
+  canale:
+    name: Canale di Tennis Simulator (aperto o trattenuto)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      aperto: ${{ steps.stato.outputs.aperto }}
+    steps:
+      - name: Stato del canale
+        id: stato
+        run: |
+          if [ "$TENNIS_SIMULATOR_CANALE" = "aperto" ]; then
+            echo "aperto=true" >> "$GITHUB_OUTPUT"
+            echo "Canale di Tennis Simulator aperto: installer costruito e pubblicato se la versione è nuova."
+          else
+            echo "aperto=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Tennis Simulator trattenuto::Canale trattenuto (TENNIS_SIMULATOR_CANALE=$TENNIS_SIMULATOR_CANALE): nessun installer, niente su R2. Per riaprirlo: TENNIS_SIMULATOR_CANALE: aperto in questo workflow (docs/b88/LEGGIMI.md)."
+            echo "Canale di Tennis Simulator **trattenuto**: nessun installer e niente pubblicato su R2 (docs/b88/LEGGIMI.md)." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   windows-exe:
     name: Installer di Tennis Simulator (.exe) e aggiornamenti
+    needs: canale
+    if: needs.canale.outputs.aperto == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

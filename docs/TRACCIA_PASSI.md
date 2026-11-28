@@ -611,3 +611,11 @@ deve restare invariato.» Foto: Drop al servizio girato verso la camera. Documen
       pubblicare: Opzioni → Aggiornamenti → «Torna alla versione …» nel programma (`docs/GUIDA_STAND.md` §8.10).
 - Non verificato: programma Windows vero, GPU vera, telefoni veri e dello stand, ledwall (rivincita e ritorno al Campo
   base provati nel browser: 26.1 0,18, correzione π).
+- [~] **Versione 2026-11-28.1 solo per la fiera** (decisione dell'utente del 28/11: pubblicare la correzione del verso;
+      Tennis Simulator «Super Shot» trattenuto; personaggi 3D in fiera come oggi). Voce `TENNIS_SIMULATOR_CANALE:
+      trattenuto` in `.github/workflows/tennis-simulator-windows.yml` (il lavoro dell'installer generico risulta saltato;
+      si riapre con «aperto», `docs/b88/LEGGIMI.md` §8). Prove: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65,
+      build generica e della fiera ok, build della fiera nel browser (menu di prima, π / 0). Zip Cloudflare 24.164.183 B,
+      sha256 `18acdc6c9e0d38adc349a81b664401fa37046db862771e1eec27e4fae3376c4f`, provato estratto (scratchpad
+      `b88/pacchetti/zip/`). **In corso**: push del commit di versione e controllo dei due workflow (la fiera pubblica, il
+      generico salta).

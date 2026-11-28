@@ -202,3 +202,19 @@ test('B79.6 workflow: la fiera pubblica in windows/ con il pacchetto di Torino, 
   // il repository è pubblico: nessun indirizzo, chiave o e-mail scritti nel workflow
   assert.doesNotMatch(gen, /https?:\/\/(?!\$\{acct\})[a-z0-9]|@[a-z0-9-]+\.[a-z]{2,}|[0-9a-f]{32}/i);
 });
+
+test('B88 workflow: il canale di Tennis Simulator si trattiene o si apre con una voce sola, la fiera non ne dipende', () => {
+  const fiera = fs.readFileSync(new URL('../../.github/workflows/natpf-windows.yml', import.meta.url), 'utf8');
+  const gen = fs.readFileSync(new URL('../../.github/workflows/tennis-simulator-windows.yml', import.meta.url), 'utf8');
+  const voce = /^env:\n {2}TENNIS_SIMULATOR_CANALE: (aperto|trattenuto)\n/m.exec(gen);
+  assert.ok(voce, 'voce TENNIS_SIMULATOR_CANALE (aperto | trattenuto) in testa al workflow');
+  // il lavoro dell'installer parte solo con il canale aperto: trattenuto = niente installer, niente Artifact, niente R2
+  assert.match(gen, /\n {2}canale:\n[\s\S]*?aperto: \$\{\{ steps\.stato\.outputs\.aperto \}\}/);
+  assert.match(gen, /if \[ "\$TENNIS_SIMULATOR_CANALE" = "aperto" \]; then\n\s*echo "aperto=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(gen, /\n {2}windows-exe:\n {4}name: [^\n]+\n {4}needs: canale\n {4}if: needs\.canale\.outputs\.aperto == 'true'\n/);
+  // la pubblicazione sta tutta dentro quel lavoro (nessun altro lavoro scrive su R2)
+  assert.equal([...gen.matchAll(/aws s3 cp/g)].length > 0, true);
+  assert.ok(gen.indexOf('aws s3') > gen.indexOf('\n  windows-exe:'), 'R2 solo nel lavoro dell\'installer');
+  // la fiera non ha la voce e pubblica come sempre
+  assert.doesNotMatch(fiera, /TENNIS_SIMULATOR_CANALE|needs: canale/);
+});

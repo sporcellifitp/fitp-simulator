@@ -89,3 +89,4 @@
 2026-11-24.4: In Tennis Simulator le frecce della tastiera scorrono tutti i personaggi, fino all'ultimo. Nessuna novità nella versione della fiera.
 2026-11-25.1: Nella partita si possono scegliere i Personaggi 3D, accanto a Classici e Lob & Drop: undici ragazzi e ragazze, ognuno con il suo stile. Tengono la racchetta come veri tennisti, con il rovescio a due mani, e nei colpi più forti si accende l'aura.
 2026-11-26.1: Menu nuovo «Campo base»: personaggio, modalità, velocità e durata in una pagina sola, con il telefono (o i due telefoni, o l'invito a distanza) a sinistra e Gioca in basso.
+2026-11-28.1: Personaggi di nuovo girati verso la rete; torna il menu di prima.

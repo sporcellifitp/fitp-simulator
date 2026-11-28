@@ -23,24 +23,21 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 28/11/2026 (B88, verso dei personaggi in fiera).** Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop
-al servizio girato verso la camera; «NATPF Simulator deve restare semplice e legato alla modalità fiera»). Il programma
-dell'utente gira la **2026-11-26.1** (`e493ce4`, manifesto pubblico `windows/latest.json`). Causa: il Campo base, acceso di
-base nella 26.1 anche in fiera, gira i personaggi verso la camera e nessuno li rimetteva. Correzione B88 nel motore (`9da3e9d`;
-`game_engine.js`: uscita dal menu e ogni servizio; `natpf_verso_di_gioco.js` con i compagni), test
-`natpf-b88-verso-fiera` (10; 5 falliscono senza correzione). Prove: gioco 2214/2214, sito 347/347, build generica e della
-fiera ok, impronte identiche (`b86-scala b86 6` `8bee32e7a0888ded…`, fiera `afbcac23abc18ad4` e `fine-partita` uguale alla
-26.1); nel browser 26.1 0,18 / -0,22 rad, correzione π / 0 con Classici, Lob & Drop, personaggi 3D, menu di base e modalità
-fiera dello stand. Su GitHub **senza versione nuova né pacchetti**. Documento `docs/b88/LEGGIMI.md` (inventario delle novità
-per la fiera dalla 24.4 a HEAD, §6).
-**Prossima azione esatta (28/11):** aspettare la scelta dell'utente sull'inventario del `docs/b88/LEGGIMI.md` §6 (cosa tenere
-in fiera: personaggi 3D sì/no con `personaggi.persone3d` del pacchetto `edizioni/torino-2026.js`; il Campo base a HEAD è già
-spento in fiera) e il suo ok a pubblicare: poi versione nuova (`version.js`, `build.json`, `natpf-desktop/novita.txt`),
-push, workflow `natpf-windows.yml`, zip Cloudflare (§6). Intanto l'utente può tornare alla versione di prima dal programma
-(Opzioni → Aggiornamenti → «Torna alla versione …», `docs/GUIDA_STAND.md` §8.10). Restano aperti dal B86: verifica finale nel
-browser e riepilogo per area (`docs/b86/LEGGIMI.md`), giudizio dell'utente sui video delle movenze, wireframe della nuova UI di
-Super Shot (scratchpad `b87/`). Versione nuova e pacchetti solo quando l'utente li chiede (pubblicano l'aggiornamento della
-fiera). Il nome del gioco commerciale di riferimento non si scrive mai.
+**Checkpoint del 28/11/2026, versione 2026-11-28.1 (B88) in pubblicazione, solo fiera.** Decisione dell'utente: pubblicare
+la correzione del verso (`9da3e9d`) solo per NATPF Simulator; Tennis Simulator «Super Shot» trattenuto; personaggi 3D in
+fiera come oggi. Fatto: voce `TENNIS_SIMULATOR_CANALE: trattenuto` in `.github/workflows/tennis-simulator-windows.yml` (il
+lavoro dell'installer generico risulta saltato; si riapre con `aperto`, `docs/b88/LEGGIMI.md` §8), versione 2026-11-28.1 nei
+quattro file. Prove: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65, build generica e della fiera ok, build della
+fiera provata nel browser (menu di prima, π / 0), zip Cloudflare 24.164.183 B sha256 `18acdc6c…376c4f` provato estratto
+(scratchpad `b88/pacchetti/`).
+**Prossima azione esatta (28/11):** dopo il push del commit di versione, controllare su GitHub che «NATPF eseguibili
+Windows» riesca e pubblichi `windows/latest.json` = 2026-11-28.1 (controllo pubblico:
+`<indirizzo di natpf-desktop/aggiornamenti.json>/windows/latest.json`, link fisso `windows/NATPF-Simulator-Setup.exe` con lo
+stesso sha256) e che in «Tennis Simulator eseguibili Windows» il lavoro dell'installer risulti saltato (`tennis-simulator/latest.json`
+resta 2026-11-26.1). Se un workflow fallisce: fermarsi e riferire, niente esecuzioni rifatte a forza. Poi documenti
+(registro §4, TRACCIA, WORK_PROGRESS) con i numeri dell'installer. Restano aperti dal B86: verifica finale nel browser e
+riepilogo per area, giudizio dell'utente sui video delle movenze, wireframe della nuova UI di Super Shot (scratchpad `b87/`).
+Il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

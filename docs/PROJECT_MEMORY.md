@@ -1913,3 +1913,8 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
 - Stato dei menu: il Campo base (B85.13) era acceso di base nella 2026-11-26.1, anche in fiera; dal B86 è spento di base in
   tutte e due le edizioni (solo `?menu=campobase`). Il programma Windows apre sempre `/?lan=1`: un parametro d'indirizzo lì
   non si può dare, una scelta per la sola fiera va nel pacchetto `edizioni/torino-2026.js`.
+- Canale di Tennis Simulator (28/11, decisione dell'utente): **trattenuto** con `TENNIS_SIMULATOR_CANALE: trattenuto` in
+  `.github/workflows/tennis-simulator-windows.yml`; con «trattenuto» il lavoro dell'installer generico è saltato a ogni
+  versione. Si riapre con `aperto` (commit e push: quel push pubblica la versione di quel momento nel canale
+  `tennis-simulator/`). La fiera (`natpf-windows.yml`) non ne dipende.
+
