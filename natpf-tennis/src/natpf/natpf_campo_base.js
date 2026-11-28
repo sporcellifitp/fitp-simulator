@@ -179,7 +179,7 @@ export function avviaCampoBase(engine, { stile = 'b', evento = standAcceso(), do
 // camera ferma. Con lo stile «neon» l'aura accesa sul personaggio di chi gioca. Solo lo sfondo fermo del menu: al
 // prossimo disegno del motore (natpfBackdropDirty) si vede.
 export const POSA = Object.freeze({ io: [1.05, 0, 6.2], lui: [2.35, 0, 6.0], camera: [0.6, 1.55, 11.6], guarda: [0.85, 1.12, 6.1], fov: 31 });
-function posa(engine, stile){
+export function posa(engine, stile){
   const E = engine, metti = (a, p, ry) => { if (!a?.root) return; a.pos?.set(p[0], p[1], p[2]); a.root.position.set(p[0], p[1], p[2]); a.root.rotation.y = ry; a.swingTimer = 0; if (a.racketKinematics) a.racketKinematics.swingActive = false; };
   metti(E.player, POSA.io, 0.18); metti(E.opponent, POSA.lui, -0.22);
   if (E.ball){ E.ball.inPlay = false; E.ball.pos?.set(0, -5, 0); }

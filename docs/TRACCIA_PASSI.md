@@ -10,7 +10,13 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (27/11/2026)
+## STATO ATTUALE (28/11/2026)
+
+- **B88 · verso dei personaggi in fiera (28/11), su GitHub senza versione nuova**: l'utente gira la 2026-11-26.1, dove dopo
+  il Campo base (acceso di base anche in fiera) i personaggi restavano girati verso la camera. Corretto nel motore; inventario
+  delle novità per la fiera e cosa serve per pubblicare in `docs/b88/LEGGIMI.md`. **Aspetta l'utente** (scelta e ok a
+  pubblicare). Dettagli nella sezione del 28/11 in fondo.
+
 
 - **B86 · Super Shot (26/11, sera), su GitHub, senza versione nuova né pacchetti** (una versione nuova pubblica
   l'aggiornamento automatico della fiera: si fa solo quando l'utente lo chiede). Edizione generica rinominata «Super Shot»:
@@ -583,3 +589,25 @@ repository di cose vecchie inerenti Foro Italico, lascia una sola repository». 
 - [x] **Versione 2026-11-26.1 pubblicata** (B85.13, menu nuovo acceso di base): installer verificato dal link fisso,
       zip Cloudflare provato estratto (numeri in STATO ATTUALE). Prossimo: osservazioni dell'utente sul menu nuovo, poi
       le altre schermate nello stesso stile; `natpf-telecomando.mjs` 2/3 da guardare (rotta da prima).
+
+## 28/11 · B88 verso dei personaggi in fiera (segnalazione dell'utente sulla 2026-11-26.1) · FIERA
+
+«Ho aggiornato NATPF Simulator e si è aggiornato tutto; inoltre il verso dei personaggi è completamente sbagliato. NATPF
+Simulator deve restare semplice e legato alla modalità fiera; […] tutto il resto della personalizzazione (personaggi ecc.)
+deve restare invariato.» Foto: Drop al servizio girato verso la camera. Documento: `docs/b88/LEGGIMI.md`.
+- [x] Programma dell'utente: **2026-11-26.1** (`e493ce4`, fiera), dal manifesto pubblico `windows/latest.json`; dopo non
+      è uscito niente.
+- [x] Causa: il Campo base, acceso di base nella 26.1 anche in fiera, gira i personaggi verso la camera (0,18 / -0,22 rad)
+      e nessuno li rimetteva (il motore gira la radice solo creandoli). Riprodotto nel browser sulla 26.1 (Drop al
+      servizio girato, come nella foto).
+- [x] Correzione B88 nel motore (`game_engine.js`: il verso di gioco si rimette quando il menu esce di vista e a ogni
+      servizio; `natpf_verso_di_gioco.js` con i compagni del doppio), test `natpf-b88-verso-fiera` (10; senza correzione 5
+      falliscono). Gioco 2214/2214, sito 347/347, build generica e della fiera ok, impronte identiche (`b86-scala b86 6`
+      `8bee32e7a0888ded…`; fiera `afbcac23abc18ad4`; `fine-partita` uguale anche alla 26.1). Nel browser: 26.1 0,18 / -0,22
+      rad con Classici, Lob & Drop, personaggi 3D e nella modalità fiera dello stand; correzione π / 0 ovunque. Su GitHub
+      **senza versione nuova né pacchetti**.
+- [ ] **Scelta dell'utente** sull'inventario (`docs/b88/LEGGIMI.md` §6: personaggi 3D in fiera sì/no; il Campo base a HEAD
+      è già spento in fiera) e **ok a pubblicare** (versione nuova = aggiornamento automatico della fiera). Subito, senza
+      pubblicare: Opzioni → Aggiornamenti → «Torna alla versione …» nel programma (`docs/GUIDA_STAND.md` §8.10).
+- Non verificato: programma Windows vero, GPU vera, telefoni veri e dello stand, ledwall (rivincita e ritorno al Campo
+  base provati nel browser: 26.1 0,18, correzione π).

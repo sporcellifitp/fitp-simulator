@@ -23,18 +23,24 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 19/11/2026, sera (B71 + B72 uniti in `natpf-simulator`, versione 2026-11-19.1).**
-B71 (correzioni dai registri della fiera del 18 e 19/11: calibrazione giocando, dritto e rovescio, sensori dell'app 1.0.5,
-registro formato 4; `docs/b71/unione.md`, `docs/b71/revisione.md`) e B72 (richieste dell'utente del 19/11, FIERA: casella
-«Al servizio» che lampeggia e alone dopo 3 s nell'area di chi batte, «Avversario» al posto di «CPU», lingua IT/EN scelta
-dal telefono per giocatore; `docs/b72/*.md`) uniti senza conflitti (a2937f1f); revisione degli incroci e del percorso dello
-stand in IT/EN con verifica avversaria: quattro rilievi corretti (fine partita in inglese, fascia Adult/Child/Teen, «Colpo
-letto» negli scambi di prova, scritta del segnale nascosta negli scambi di prova; `docs/b72/unione.md` §6). Prove sul
-codice finale: gioco 1915/1915, sito 322/322, LAN 13/13, desktop 56/56, build ok, 30 prove nel browser verdi (dopo il
-controllo B51 di `natpf-fiera-telefoni.mjs` aggiornato al selettore della lingua: 66/66). Versione **2026-11-19.1** nei
-quattro file, **pubblicata** (`c3adeae1`): installer dal link fisso verificato (sha256 `0f1b11ea…ee72`), APK 1.0.5 su
-R2 (sha256 `e5a34907…983b`), zip Cloudflare provato estratto (sha256 `a87fb88d…e3ed`); numeri in `docs/TRACCIA_PASSI.md`.
-**Prossima azione esatta (27/11, B86 Super Shot):** su GitHub `f1f542a` (Super Shot), `9b55ea3` (rovescio a due mani, servizio), `327d3f9` (campi del generico), `9752fdc` (verso dei personaggi uscendo dal menu) e il giro sulla fluidità dei movimenti (`docs/b86/movenze.md` §8; gioco 2199/2199, sito 347/347, build ok, impronta uguale). Trailer di Super Shot consegnato all'utente (materiale nel progetto Higgsfield «Trailer Super Shot», riferimenti per MAGI-2): lo monta l'utente. Fatti i tre difetti piccoli di Super Shot (livello a fine partita, pallino del telefono, nomi sul tabellone; gioco 2204/2204, sito 347/347). In corso: wireframe della nuova UI di Super Shot (metodo «team-ui», canvas Design nello scratchpad `b87/`) e brand identity (3 concept non piaciuti, A come base). Subito: giudizio dell'utente sui video delle movenze. Il commit dei campi del generico (`docs/b86/campi.md`: livelli di qualità Alta/Media/Bassa con `?grafica=` e pagina `?prova=grafica`, superfici calcolate, righe mai sotto il pixel, rete vera, cielo calcolato, ombre e riflessi; fiera identica al pixel). Prossimo: verifica finale nel browser del B86 e riepilogo per area (`docs/b86/LEGGIMI.md`); poi misure con `?prova=grafica` su macchine vere (PC della fiera, portatile, Android). Versione nuova e pacchetti solo quando l'utente li chiede (pubblicano l'aggiornamento della fiera). Il nome del gioco commerciale di riferimento non si scrive mai.
+**Checkpoint del 28/11/2026 (B88, verso dei personaggi in fiera).** Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop
+al servizio girato verso la camera; «NATPF Simulator deve restare semplice e legato alla modalità fiera»). Il programma
+dell'utente gira la **2026-11-26.1** (`e493ce4`, manifesto pubblico `windows/latest.json`). Causa: il Campo base, acceso di
+base nella 26.1 anche in fiera, gira i personaggi verso la camera e nessuno li rimetteva. Correzione B88 nel motore
+(`game_engine.js`: uscita dal menu e ogni servizio; `natpf_verso_di_gioco.js` con i compagni), test
+`natpf-b88-verso-fiera` (10; 5 falliscono senza correzione). Prove: gioco 2214/2214, sito 347/347, build generica e della
+fiera ok, impronte identiche (`b86-scala b86 6` `8bee32e7a0888ded…`, fiera `afbcac23abc18ad4` e `fine-partita` uguale alla
+26.1); nel browser 26.1 0,18 / -0,22 rad, correzione π / 0 con Classici, Lob & Drop, personaggi 3D, menu di base e modalità
+fiera dello stand. Su GitHub **senza versione nuova né pacchetti**. Documento `docs/b88/LEGGIMI.md` (inventario delle novità
+per la fiera dalla 24.4 a HEAD, §6).
+**Prossima azione esatta (28/11):** aspettare la scelta dell'utente sull'inventario del `docs/b88/LEGGIMI.md` §6 (cosa tenere
+in fiera: personaggi 3D sì/no con `personaggi.persone3d` del pacchetto `edizioni/torino-2026.js`; il Campo base a HEAD è già
+spento in fiera) e il suo ok a pubblicare: poi versione nuova (`version.js`, `build.json`, `natpf-desktop/novita.txt`),
+push, workflow `natpf-windows.yml`, zip Cloudflare (§6). Intanto l'utente può tornare alla versione di prima dal programma
+(Opzioni → Aggiornamenti → «Torna alla versione …», `docs/GUIDA_STAND.md` §8.10). Restano aperti dal B86: verifica finale nel
+browser e riepilogo per area (`docs/b86/LEGGIMI.md`), giudizio dell'utente sui video delle movenze, wireframe della nuova UI di
+Super Shot (scratchpad `b87/`). Versione nuova e pacchetti solo quando l'utente li chiede (pubblicano l'aggiornamento della
+fiera). Il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -118,6 +124,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B27 Postazione dello staff | [x] | programma Windows: domanda «Su quale schermo mostro il gioco?» all'avvio e voce «Schermo del gioco» nel pannello dello stand; telefono dello staff come telecomando (abbinamento confermato sul computer, ripresa da solo); revisione indipendente con 12 difetti corretti; guida `docs/GUIDA_TELECOMANDO.md`, matrice `docs/b27/telecomando.md` | vedi WORK_PROGRESS B27 | 2026-11-12.3 |
 | B28 Calibrazione giocando | [x] | scambi di prova di circa 10 s al posto dei gesti a ogni «Gioca» (profilo da capo a ogni partita), tutorial ed esercizi senza blocco, opzione dello stand «Calibrazione: Giocando · Con i gesti · Nessuna»; due revisioni indipendenti; punti aperti in WORK_PROGRESS B28; documento `docs/b28/calibrazione-giocando.md` | vedi WORK_PROGRESS B28 | 2026-11-12.5 |
 | B67+B69 Mascotte 3D e balletti | [x] | pose del B67 approvate e accese di base con «Lob & Drop» (Windows e web), 6 balletti di vittoria e 2 sconfitte nuove, scelta senza ripetere; `docs/b69/balletti-mascotte.md` | `9ef4774`…`fdbf965` | 2026-11-18.2 |
+| B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md` | B88 | nessuna (aspetta l'utente) |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

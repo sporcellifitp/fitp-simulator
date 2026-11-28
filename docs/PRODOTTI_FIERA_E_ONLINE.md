@@ -90,6 +90,7 @@ Registro delle richieste in §3.
 | 25/11 | Progetto futuro: carte legate ai personaggi, da sbustare per ottenere racchette o oggetti nel gioco | da decidere quando si inizia | in roadmap (`PIANO_LAVORI` §5, CARTE) |
 | 28/11 | Super Shot: tre difetti piccoli (livello «Bambini» a fine partita invece di «Lenta», pallino rosso con «Telefono collegato», TU/AVV sul tabellone con Leo e Omar in campo) | ONLINE (Super Shot; la fiera resta identica) | fatto, su GitHub senza versione nuova |
 | 28/11 | Super Shot: wireframe nuovo e completamente rinnovato di ogni schermata (metodo «team-ui») e 3 concept di logo e brand identity con Higgsfield | ONLINE (Super Shot) | in corso: concept non piaciuti, la A («Pop Arcade») solo come punto di partenza |
+| 28/11 | Dopo l'aggiornamento alla 2026-11-26.1 il verso dei personaggi è sbagliato (girati verso la camera); NATPF Simulator deve restare semplice e legato alla fiera, Lob & Drop sì, il resto della personalizzazione (personaggi ecc.) invariato (B88) | FIERA | verso corretto su GitHub senza versione; inventario delle novità per la scelta dell'utente in `docs/b88/LEGGIMI.md` §6; pubblicazione da decidere |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

@@ -68,6 +68,7 @@ import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
 import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from "./natpf/natpf_edition.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
+import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
 // NATPF B15 (mancini): lato di un colpo senza «side» nell'evento, preso dal verso del gesto (dirX) o dalla palla con la
 // regola del destro: per il mancino si scambia (il suo dritto è a sinistra). Con il lato nell'evento (telefono, webcam
 // e mouse del P1 passati da NatpfHand.leftySide, P2 della webcam per due) non cambia niente, né per il destro
@@ -1365,6 +1366,11 @@ export class NatpfTennisEngine {
       this.opponentPartner.targetPos.copy(this.opponentPartner.pos),
       this._applyMatchFormat(),
       this._natpfStandStill(!0), // NATPF B18.2 (D11): i quattro personaggi partono fermi a ogni servizio
+      // NATPF B88 (28/11, fiera 2026-11-26.1: «il verso dei personaggi è completamente sbagliato»): ogni servizio parte con
+      // i personaggi girati verso la rete. Il motore gira la radice solo quando crea il personaggio (_createActor); i menu
+      // che li mettono in posa (Campo base, Super Shot) e la moviola di riserva (_resetReplayNetExchangePose) la cambiano.
+      // Nel gioco normale non cambia niente (è già così); solo il disegno: posizioni, fisica e colpi non la usano
+      rimettiVersoDiGioco(this),
       this.ball.vel.set(0, 0, 0),
       this.ball.spin.set(0, 0, 0),
       (this.ball.inPlay = !1),
@@ -4525,6 +4531,9 @@ export class NatpfTennisEngine {
     if (want !== !!this.natpfBackdrop) {
       this.natpfBackdrop = want;
       want && (this._natpfBackdropPose(), (this.natpfBackdropDirty = !0), (this.natpfBackdropSince = now), (this.natpfBackdropTick = 0));
+      // B88: uscendo dal menu (partita, scambi di prova, allenamento, minigiochi) i personaggi tornano nel verso di gioco
+      // prima del primo fotogramma, qualunque menu li abbia messi in posa (natpf_verso_di_gioco.js)
+      want || rimettiVersoDiGioco(this);
     }
     if (!want) return !1;
     this.elapsedTime += dt;

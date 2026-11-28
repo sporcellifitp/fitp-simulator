@@ -1901,3 +1901,15 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   `?menu=nuovo`. Una prova nuova che passa dal menu deve scegliere quale dei due.
 - Tastiera e telecomando: `natpf_lobby._tiles` restituisce i pulsanti del Campo base quando è in vista; «Gioca» del
   telecomando chiama `engine.natpfCampoBase.gioca()`.
+
+## B88 · Verso di gioco dei personaggi (28/11/2026; `docs/b88/LEGGIMI.md`)
+
+- Il motore gira la radice dei personaggi una volta sola (`_createActor`: π dal lato `sideSign > 0`, 0 dall'altro); i
+  menu che li mettono in posa nella scena (Campo base, Super Shot) e la moviola di riserva la cambiano. Regola: il verso di
+  gioco lo rimette il **motore** (`natpf_verso_di_gioco.rimettiVersoDiGioco`, quattro attori) quando il menu esce di vista
+  (`_natpfBackdropFrame`) e a ogni servizio (`_setupPointServe`). Un menu nuovo che mette in posa i personaggi non deve
+  fare altro; i personaggi (Classici, Lob & Drop, personaggi 3D) sono figli della radice e la seguono.
+- Solo disegno: fisica e colpi non leggono `root.rotation.y` (le impronte non cambiano).
+- Stato dei menu: il Campo base (B85.13) era acceso di base nella 2026-11-26.1, anche in fiera; dal B86 è spento di base in
+  tutte e due le edizioni (solo `?menu=campobase`). Il programma Windows apre sempre `/?lan=1`: un parametro d'indirizzo lì
+  non si può dare, una scelta per la sola fiera va nel pacchetto `edizioni/torino-2026.js`.

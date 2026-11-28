@@ -800,3 +800,30 @@ Scelta dell'utente («3 difetti piccoli»), trovati facendo il trailer. Solo il 
   telefono simulato in pagina). Schermate nello scratchpad `b87/verifica/`.
 - Non verificato: telefono vero, GPU vera.
 
+
+## B88 · Verso dei personaggi in fiera (28/11/2026) · [x] su GitHub, senza versione
+
+Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop al servizio girato verso la camera). Documento `docs/b88/LEGGIMI.md`
+(come si è aggiornato il programma, causa, correzione, inventario delle novità per la fiera, cosa serve per pubblicare).
+- Versione dell'utente: **2026-11-26.1** (`e493ce4`, fiera): manifesto pubblico `windows/latest.json` letto il 28/11
+  (134.742.216 B, sha256 `69b4e789…d8b4`); nessun commit dopo tocca `version.js` o `natpf-desktop/`.
+- Causa: Campo base acceso di base nella 26.1 anche in fiera; `posa()` gira le radici a 0,18 / -0,22 rad e il motore le
+  gira solo in `_createActor`. A HEAD `9752fdc` le rimetteva solo quando il Campo base esce di vista (ogni 250 ms).
+- File: `natpf-tennis/src/game_engine.js` (`rimettiVersoDiGioco` all'uscita dal menu in `_natpfBackdropFrame` e a ogni
+  servizio in `_setupPointServe`), `src/natpf/natpf_verso_di_gioco.js` (anche i compagni del doppio),
+  `src/natpf/natpf_campo_base.js` (`posa` esportata, stesso codice), test `test/natpf-b88-verso-fiera.test.mjs` (10).
+- Verifiche: test nuovo 10/10, senza la correzione 5/10 (Campo base → partita e rivincita, pose di Super Shot, uscita dal
+  menu, moviola di riserva, controllo del codice); gioco **2214/2214**, sito **347/347**, build generica e della fiera ok.
+  Impronte identiche prima/dopo: `b86-scala b86 6` traiettoria `8bee32e7a0888ded…`; `b86-cpu-servizio --impronta` fiera
+  `afbcac23abc18ad4`, generico `9d17975be709ea66`; `fine-partita --impronte` (fiera) `9bf8cfa8d4da57f7`,
+  `6c34ceb3678b6896`, `ed05dbe833424db2`, uguali anche sulla 26.1 (`e493ce4`).
+- Nel browser (Chromium con SwiftShader, 1280×720, edizione fiera, server di sviluppo come il programma Windows: modelli 3D
+  delle mascotte e personaggi 3D presenti), radice di chi gioca / avversario al servizio:
+  26.1 Campo base → partita: Classici 0,18 / -0,22 (e in campo i personaggi 3D, non i Classici), Lob & Drop 0,18 / -0,22
+  (come nella foto), Personaggi 3D 0,18 / -0,22; modalità fiera dello stand (`?stand=fiera`, Campo base al posto della
+  pagina della fiera) 0,18 / -0,22; fine partita → «Rivincita» 0,18; «Menu» → di nuovo «Gioca» 0,18. Menu di prima
+  (`?menu=vecchio`): π / 0. Correzione: π / 0 in tutti questi percorsi (Campo base con i tre personaggi, rivincita, partita
+  dopo il ritorno al Campo base, menu di base, modalità fiera dello stand). Schermate e registri nello scratchpad `b88/foto/`, `b88/log/`; foglio `b88/foto/foglio-prima-dopo.jpg`.
+- Non verificato: programma Windows vero, GPU vera, telefoni veri e telefoni dello stand abbinati (nella prova dello stand
+  il «Gioca» è partito con mouse e tastiera di prova), ledwall. Nella prova della rivincita i punti li dà la sonda
+  (`_awardPoint`), la fine partita e la rivincita sono quelle del gioco.
