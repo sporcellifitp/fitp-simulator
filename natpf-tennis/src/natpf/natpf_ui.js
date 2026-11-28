@@ -634,7 +634,11 @@ export class NatpfUi {
       if (mode !== 'friend' && !warmed && !fresh && this.trial.due({ split: false })){
         e.stopImmediatePropagation(); this.wipe('Scambi di prova');
         // (B41.5: in fiera no: «Gioca» o «Sono pronto» sono già la partita, dopo gli scambi di prova si gioca)
-        if (mode === 'cpu' && !fair && this.lobby?._pageTrial?.({ force: true })) return;
+        // (B90, D3 della verifica di Super Shot: nemmeno con Super Shot in vista, dove durata scelta e «Sono pronto» sul
+        // telefono sono già la partita: prima con «Sono pronto» si tornava a «Pronti a giocare», il telefono richiedeva il
+        // nome e serviva un secondo «Sono pronto». this.superShot c'è solo nell'edizione generica: in fiera niente cambia)
+        const ss = !!this.superShot?.inVista?.();
+        if (mode === 'cpu' && !fair && !ss && this.lobby?._pageTrial?.({ force: true })) return;
         this.trialSkipOnce = false;
         this.trial.start({ split: false, then: () => this._startMatchNow() }); return;
       }

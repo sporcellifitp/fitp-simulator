@@ -22,8 +22,8 @@ export default Object.freeze({
   arena: Object.freeze({ grafiche: true, ambiente: 'palazzetto', ambienti: Object.freeze(['palazzetto']) }),   // B81: un campo solo, niente scelta nel menu
   fisica: Object.freeze({ sceltaRimbalzo: false }),   // B82.2: la fiera non ha la riga «Rimbalzo realistico» (scelta dell'utente del 24/11)
   gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
-  colpi: Object.freeze({ auraShot: false }),
-  livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
+  colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
+  livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre
   intro: Object.freeze({ trailer: true }),
   tabellone: 'riquadro',   // B86: il riquadro a due righe in alto a sinistra di sempre (la striscia è del generico)

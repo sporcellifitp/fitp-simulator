@@ -23,21 +23,23 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 28/11/2026, versione 2026-11-28.1 (B88) in pubblicazione, solo fiera.** Decisione dell'utente: pubblicare
-la correzione del verso (`9da3e9d`) solo per NATPF Simulator; Tennis Simulator «Super Shot» trattenuto; personaggi 3D in
-fiera come oggi. Fatto: voce `TENNIS_SIMULATOR_CANALE: trattenuto` in `.github/workflows/tennis-simulator-windows.yml` (il
-lavoro dell'installer generico risulta saltato; si riapre con `aperto`, `docs/b88/LEGGIMI.md` §8), versione 2026-11-28.1 nei
-quattro file. Prove: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65, build generica e della fiera ok, build della
-fiera provata nel browser (menu di prima, π / 0), zip Cloudflare 24.164.183 B sha256 `18acdc6c…376c4f` provato estratto
-(scratchpad `b88/pacchetti/`).
-**Prossima azione esatta (28/11):** dopo il push del commit di versione, controllare su GitHub che «NATPF eseguibili
-Windows» riesca e pubblichi `windows/latest.json` = 2026-11-28.1 (controllo pubblico:
-`<indirizzo di natpf-desktop/aggiornamenti.json>/windows/latest.json`, link fisso `windows/NATPF-Simulator-Setup.exe` con lo
-stesso sha256) e che in «Tennis Simulator eseguibili Windows» il lavoro dell'installer risulti saltato (`tennis-simulator/latest.json`
-resta 2026-11-26.1). Se un workflow fallisce: fermarsi e riferire, niente esecuzioni rifatte a forza. Poi documenti
-(registro §4, TRACCIA, WORK_PROGRESS) con i numeri dell'installer. Restano aperti dal B86: verifica finale nel browser e
-riepilogo per area, giudizio dell'utente sui video delle movenze, wireframe della nuova UI di Super Shot (scratchpad `b87/`).
-Il nome del gioco commerciale di riferimento non si scrive mai.
+**Checkpoint del 28/11/2026, B90: quattro difetti di Super Shot corretti, su GitHub senza versione nuova né pacchetti.**
+Commit del passo: vedi `git log` (messaggio «B90 · Super Shot: …») e la sezione B90 di `docs/TRACCIA_PASSI.md`. Solo
+edizione generica, fiera identica, canale di Tennis Simulator ancora `trattenuto` (`.github/workflows/tennis-simulator-windows.yml`).
+D1 area del ledwall (`viewport()` al posto della finestra), D2 formato 1:1 (regole del foglio che si escludono, soglia
+`SOGLIA_VERTICALE` = 21/20 come le pose «-v»), D3 «Sono pronto» sul telefono come la durata (scambi di prova e partita,
+nome una volta), D4 «Sfida un amico» con il QR del telefono di chi invita, pillola che apre il foglio del telefono, riga che
+dice cosa manca; commento della riga `colpi` di `edizioni/torino-2026.js` rimesso a posto. Prova nel browser della CI
+`natpf-training-flow.mjs` di nuovo 21/21 (rossa dal 22/11, `90bffd0`: telefono finto con l'ordine degli assi del W3C dopo
+«Corretti» di base del B77; corretto solo il telefono finto). Prove: test nuovi 7/7 (6 rossi senza le correzioni), gioco
+2221/2221, sito 347/347, build generica e della fiera ok, impronte identiche (`8bee32e7a0888ded…`, fiera `afbcac23abc18ad4`,
+generico `9d17975be709ea66`). Versione 2026-11-28.1 solo fiera **pubblicata** (`51bbc7f`, installer 134.797.472 B, sha256
+`b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato, canale fermo alla 2026-11-26.1).
+**Prossima azione esatta (28/11):** controllare su GitHub che «NATPF Simulator tests» del push B90 sia verde (anche
+«Browser NATPF training flow tests»); poi aspettare l'utente: giudizio su Super Shot dopo il B90 e ok a riaprire il canale di
+Tennis Simulator (`TENNIS_SIMULATOR_CANALE: aperto`, `docs/b88/LEGGIMI.md` §8) con una versione nuova, che pubblica anche la
+fiera. Restano aperti dal B86: giudizio dell'utente sui video delle movenze, wireframe della nuova UI di Super Shot
+(scratchpad `b87/`). Il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -121,7 +123,8 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B27 Postazione dello staff | [x] | programma Windows: domanda «Su quale schermo mostro il gioco?» all'avvio e voce «Schermo del gioco» nel pannello dello stand; telefono dello staff come telecomando (abbinamento confermato sul computer, ripresa da solo); revisione indipendente con 12 difetti corretti; guida `docs/GUIDA_TELECOMANDO.md`, matrice `docs/b27/telecomando.md` | vedi WORK_PROGRESS B27 | 2026-11-12.3 |
 | B28 Calibrazione giocando | [x] | scambi di prova di circa 10 s al posto dei gesti a ogni «Gioca» (profilo da capo a ogni partita), tutorial ed esercizi senza blocco, opzione dello stand «Calibrazione: Giocando · Con i gesti · Nessuna»; due revisioni indipendenti; punti aperti in WORK_PROGRESS B28; documento `docs/b28/calibrazione-giocando.md` | vedi WORK_PROGRESS B28 | 2026-11-12.5 |
 | B67+B69 Mascotte 3D e balletti | [x] | pose del B67 approvate e accese di base con «Lob & Drop» (Windows e web), 6 balletti di vittoria e 2 sconfitte nuove, scelta senza ripetere; `docs/b69/balletti-mascotte.md` | `9ef4774`…`fdbf965` | 2026-11-18.2 |
-| B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md` | B88 | nessuna (aspetta l'utente) |
+| B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md`; pubblicata solo per la fiera, Tennis Simulator trattenuto (installer 134.797.472 B, sha256 `b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato) | `9da3e9d`, `51bbc7f` | 2026-11-28.1 (solo fiera) |
+| B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | B90 | nessuna (generico trattenuto) |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

@@ -1918,3 +1918,20 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   versione. Si riapre con `aperto` (commit e push: quel push pubblica la versione di quel momento nel canale
   `tennis-simulator/`). La fiera (`natpf-windows.yml`) non ne dipende.
 
+
+## B90 · Super Shot: misure, soglia della colonna, partenza, sfida un amico; telefono finto delle prove (28/11/2026)
+
+- Super Shot misura solo l'area del gioco: `viewport()` di `natpf_screen.js` (finestra o area del ledwall), mai
+  `document.documentElement.clientWidth/Height` né `innerWidth/innerHeight` (le etichette sono nelle coordinate del corpo,
+  che è l'area: un riquadro letto con `getBoundingClientRect` va spostato dell'angolo dell'area).
+- Una sola soglia per la colonna: `SOGLIA_VERTICALE` = 21/20 in `natpf_super_shot.js` (pose «-v» sotto la soglia) e nel
+  foglio `natpf-super-shot.css` (`not (min-aspect-ratio: 21/20)`). Le regole del foglio che dispongono le schermate con i
+  personaggi (colonna, 4:3, striscia) si escludono; un ritocco può stare dentro una di esse solo se tocca una schermata senza
+  posa (oggi: «Pronti a giocare» su due colonne nei quadrati). Prova: `test/natpf-b90-super-shot.test.mjs`.
+- Con Super Shot in vista la partita chiesta (durata, Invio, «Sono pronto» sul telefono) passa da `natpf_ui._bindStart` e,
+  se servono, fa gli scambi di prova e poi parte (come la fiera), senza tornare a «Pronti a giocare». La fiera e il menu di
+  prima tengono il B35 (dopo gli scambi di prova si torna alla pagina e si parte con «Gioca»).
+- Prove nel browser con il telefono finto: la pagina del telefono con il nome di un Android e «Assi del giroscopio:
+  Corretti» (di base dal B77) riordina la rotazione dall'ordine di Chrome (α attorno a x, β a y, γ a z) a quello del W3C. Un
+  telefono finto Android deve quindi mandare `rotationRate` nell'ordine di Chrome (`natpf-training-flow.mjs` dal B90); quelli
+  che mandano l'ordine del W3C leggono il gesto attorno all'asse sbagliato.

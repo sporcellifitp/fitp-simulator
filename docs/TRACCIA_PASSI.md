@@ -12,10 +12,15 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 
 ## STATO ATTUALE (28/11/2026)
 
-- **B88 · verso dei personaggi in fiera (28/11), su GitHub senza versione nuova**: l'utente gira la 2026-11-26.1, dove dopo
-  il Campo base (acceso di base anche in fiera) i personaggi restavano girati verso la camera. Corretto nel motore; inventario
-  delle novità per la fiera e cosa serve per pubblicare in `docs/b88/LEGGIMI.md`. **Aspetta l'utente** (scelta e ok a
-  pubblicare). Dettagli nella sezione del 28/11 in fondo.
+- **B90 · quattro difetti di Super Shot dalla verifica nel browser (28/11), su GitHub senza versione nuova né pacchetti**
+  (solo generico; fiera identica, impronte identiche; canale di Tennis Simulator ancora `trattenuto`): D1 area del ledwall,
+  D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; più la prova nel browser
+  «training flow» della CI di nuovo verde (21/21: era il telefono finto, non il riconoscimento). Sezione B90 in fondo.
+- **Versione 2026-11-28.1 solo per la fiera: pubblicata** (`51bbc7f`): installer 134.797.472 B, sha256 `b49b7b14…3de93`,
+  run 89; Tennis Simulator run 10 con l'installer saltato (canale fermo alla 2026-11-26.1). Numeri in `docs/b88/LEGGIMI.md` §8.
+- **B88 · verso dei personaggi in fiera (28/11)**: l'utente gira la 2026-11-26.1, dove dopo il Campo base (acceso di base
+  anche in fiera) i personaggi restavano girati verso la camera. Corretto nel motore e pubblicato con la 2026-11-28.1;
+  inventario delle novità per la fiera in `docs/b88/LEGGIMI.md`. Dettagli nella sezione del 28/11 in fondo.
 
 
 - **B86 · Super Shot (26/11, sera), su GitHub, senza versione nuova né pacchetti** (una versione nuova pubblica
@@ -611,11 +616,54 @@ deve restare invariato.» Foto: Drop al servizio girato verso la camera. Documen
       pubblicare: Opzioni → Aggiornamenti → «Torna alla versione …» nel programma (`docs/GUIDA_STAND.md` §8.10).
 - Non verificato: programma Windows vero, GPU vera, telefoni veri e dello stand, ledwall (rivincita e ritorno al Campo
   base provati nel browser: 26.1 0,18, correzione π).
-- [~] **Versione 2026-11-28.1 solo per la fiera** (decisione dell'utente del 28/11: pubblicare la correzione del verso;
+- [x] **Versione 2026-11-28.1 solo per la fiera** (decisione dell'utente del 28/11: pubblicare la correzione del verso;
       Tennis Simulator «Super Shot» trattenuto; personaggi 3D in fiera come oggi). Voce `TENNIS_SIMULATOR_CANALE:
       trattenuto` in `.github/workflows/tennis-simulator-windows.yml` (il lavoro dell'installer generico risulta saltato;
       si riapre con «aperto», `docs/b88/LEGGIMI.md` §8). Prove: gioco 2214/2214, sito 347/347, LAN 15/15, desktop 65/65,
       build generica e della fiera ok, build della fiera nel browser (menu di prima, π / 0). Zip Cloudflare 24.164.183 B,
       sha256 `18acdc6c9e0d38adc349a81b664401fa37046db862771e1eec27e4fae3376c4f`, provato estratto (scratchpad
-      `b88/pacchetti/zip/`). **In corso**: push del commit di versione e controllo dei due workflow (la fiera pubblica, il
-      generico salta).
+      `b88/pacchetti/zip/`), consegnato all'utente. **Pubblicata** (`51bbc7f`): `windows/latest.json` = 2026-11-28.1,
+      `NATPF-Simulator-Setup-2026-11-28.1.exe` 134.797.472 B, sha256
+      `b49b7b1445344fd8579bee577a35fec5985b44e42bb3f02aa7c87eb7f143de93`, 2026-11-28T12:01:09Z; «NATPF eseguibili Windows»
+      run 89 riuscito, «Tennis Simulator eseguibili Windows» run 10 in 6 s con l'installer saltato (`tennis-simulator/latest.json`
+      resta 2026-11-26.1, sha256 `dad13bdc…5648`).
+
+## 28/11 · B90 quattro difetti di Super Shot dalla verifica nel browser, e la prova «training flow» della CI · GENERICO
+
+Dalla verifica finale nel browser (B87, riepilogo nello scratchpad `b87/verifica-finale/RIEPILOGO.md`). Solo Super Shot
+(edizione generica); fiera identica; niente versione nuova né pacchetti (il canale di Tennis Simulator resta `trattenuto`).
+Riprodotti prima nel browser e riprovati dopo (Playwright + Chromium con SwiftShader, server di sviluppo; foto `prima-*` e
+`dopo*-*` nello scratchpad `b90/`).
+- [x] **D1 · area del ledwall** (`?area=0,0,720,720` in una finestra 1920×1080): Super Shot misurava la finestra
+      (`document.documentElement.clientWidth/Height`) in `posizionaNomi` e `posa`; ora `viewport()` di `natpf_screen.js`
+      (anche l'angolo dell'area per le targhette sopra il nastro). Prima: menu con la posa larga e il personaggio a x 742 su
+      720; «Avversario OMAR» a x 1527. Dopo: posa «menu-v», nomi a 265 e 399.
+- [x] **D2 · formato 1:1** (Ledwall 2×2): a 1:1 valevano insieme due regole del foglio (`max-aspect-ratio: 1/1` e
+      `min-aspect-ratio: 1/1 and max-aspect-ratio: 3/2`) e il menu restava a sinistra sopra il personaggio al centro. Ora le
+      regole che dispongono le schermate si escludono e la colonna vale sotto `SOGLIA_VERTICALE` = 21/20, la soglia delle
+      pose «-v» del codice (`not (min-aspect-ratio: 21/20)`, 4:3 da 21/20 a 3/2, striscia da 2/1). «Pronti a giocare»
+      (nessuna posa «-v») resta su due colonne nei quadrati con un ritocco solo suo (se no le durate finivano sotto la piega).
+- [x] **D3 · «Sono pronto» come la durata**: con Super Shot in vista `natpf_ui._bindStart` non riporta più a «Pronti a
+      giocare» dopo gli scambi di prova (`_pageTrial` forzato): scambi di prova e poi la partita, come la fiera, per «Sono
+      pronto» sul telefono, per la durata scelta sul computer e per Invio; il nome saltato non si richiede. Tolto da Super Shot
+      il clic di ripartenza (`auto`, `ui.superShotAuto`). In fiera `this.superShot` non c'è: niente cambia (prova).
+- [x] **D4 · Sfida un amico**: chi invita con il telefono da collegare vede nella scheda due QR (l'amico e il suo telefono),
+      sotto codice e «Copia il link»; a amico entrato il QR dell'invito diventa una spunta; la pillola su «Pronti a giocare»
+      apre il foglio del telefono (prima portava a «Pronti», dove si era già); la riga sotto le durate dice cosa manca
+      (`motivoPronti`: invito, telefono, racchetta dell'amico). Telefono collegato: resta l'invito, «Telefono pronto».
+- [x] Cosmetico: in `edizioni/torino-2026.js` il commento della riga `colpi` è tornato al suo posto.
+- [x] **Prova nel browser «training flow» della CI** (`tools/e2e/natpf-training-flow.mjs`, rossa a ogni push): rossa dal
+      **22/11, commit `90bffd0`** (versione 2026-11-22.1, B77), non dal 25/11; l'ultima verde è `72de128`. Causa: il B77 ha
+      messo «Assi del giroscopio: Corretti» di base (`5d70cde`, cfg ax 1): la pagina del telefono Android riordina la
+      rotazione dall'ordine di Chrome a quello del W3C. Il telefono finto della prova (Android) mandava già l'ordine del W3C,
+      che riordinato metteva il gesto attorno all'asse sbagliato: verso sbagliato non visto, secondo gesto mai chiesto (4/21
+      KO, uguali in locale). Correzione solo nella prova: il telefono finto manda l'ordine di Chrome su Android, come un
+      telefono vero. In locale 21/21 destro e 21/21 mancino. Riconoscimento dei gesti non toccato. Altre prove nel browser
+      fuori dalla CI hanno lo stesso telefono finto (elenco nel registro): non riprovate.
+- Prove: test nuovi `natpf-b90-super-shot` 7/7 (senza le correzioni 6 falliscono; resta verde solo quella della fiera),
+  gioco **2221/2221**, sito **347/347**, build generica e della fiera ok (le condizioni `@container` restano nel CSS
+  minificato), build generica nel browser a 720×720 ok. Impronte identiche: `b86-scala b86 6` `8bee32e7a0888ded…`,
+  `b86-cpu-servizio --impronta` fiera `afbcac23abc18ad4`, generico `9d17975be709ea66`.
+- Non verificato: telefoni veri (solo sensori finti), due computer veri in rete e la partita «Sfida un amico» fino in fondo
+  (provati: amico entrato, QR, foglio del telefono, telefono di chi invita collegato), ledwall vero, GPU vera, Windows.
+

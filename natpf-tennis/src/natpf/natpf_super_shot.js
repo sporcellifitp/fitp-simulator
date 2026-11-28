@@ -6,7 +6,10 @@
 //                                         sulla scheda dell'avversario
 //   PRONTI A GIOCARE «Quanto dura?»      la racchetta (QR, telefono pronto, webcam) e le tre durate: scegliere la
 //                                         durata fa partire, come «Sono pronto» sul telefono
-// Poi il campo una volta sola (lezione la prima volta, scambi di prova, conto alla rovescia, partita). Le scelte passano
+// Poi il campo una volta sola (lezione la prima volta, scambi di prova, conto alla rovescia, partita): B90, durata scelta e
+// «Sono pronto» sono la stessa richiesta e dopo gli scambi di prova la partita parte da sola (natpf_ui._bindStart non
+// riporta a questa pagina quando Super Shot è in vista). Misure dall'area del gioco (viewport() di natpf_screen.js: la
+// finestra o l'area del ledwall), come la camera e il foglio di stile (@container natpf). Le scelte passano
 // dai controlli della lobby di sempre (natpf_lobby.js): una sola fonte, niente doppioni di logica. Le pagine secondarie
 // (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
@@ -17,6 +20,7 @@ import { natpfPortraitSVG } from './natpf_portrait.js';
 import { OPPONENT_NAME } from './natpf_who.js';
 import { CATALOGO, PARTI, NOMI_PARTI, cosmeticiSalvati, mostraAnteprima, confermaCosmetici, annullaAnteprima, uguali } from './natpf_cosmetici.js';
 import { rimettiVersoDiGioco } from './natpf_verso_di_gioco.js';
+import { viewport } from './natpf_screen.js';
 
 export const SS_PARAM = 'menu';
 export const SS_CHIAVE = 'supershot.partita';
@@ -66,12 +70,32 @@ export function leggiScelte(storage = globalThis.localStorage){
 export function salvaScelte(s, storage = globalThis.localStorage){
   try { storage?.setItem?.(SS_CHIAVE, JSON.stringify({ modo: s.modo, livello: s.livello, durata: s.durata })); return true; } catch { return false; }
 }
+// B90 (D2 della verifica di Super Shot): proporzioni sotto le quali le schermate vanno in colonna, con le pose «-v» al
+// centro. La stessa soglia nel foglio di stile (natpf-super-shot.css: «not (min-aspect-ratio: 21/20)» per la colonna,
+// «(min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2)» per il 4:3): prima a 1:1 (Ledwall 2×2) valevano insieme le due
+// regole del foglio e il pannello del menu restava a sinistra sopra il personaggio messo al centro
+export const SOGLIA_VERTICALE = 21 / 20;
+export const verticale = (W, H) => W / H < SOGLIA_VERTICALE;
 export const nomeLivello = id => LIVELLI.find(l => l.id === id)?.nome || 'Su misura';
 export const nomeDurata = id => DURATE.find(d => d[0] === String(id))?.[1] || '1 game';
 // riga sotto «Gioca»: l'ultima partita, così chi torna sa cosa parte
 export function riassunto(s){
   const k = MODI[s?.modo] ? s.modo : 'cpu', m = MODI[k];
   return k === 'cpu' ? `${m.nome} · ${nomeLivello(s.livello)} · ${nomeDurata(s.durata)}` : `${m.nome} · ${nomeDurata(s.durata)}`;
+}
+// B90 (D4): riga sotto le durate di «Pronti a giocare», cosa manca per partire. Nella sfida un amico chi invita gioca con il
+// suo telefono: prima diceva «Aspetta che il tuo amico entri» anche con l'amico entrato e il telefono da collegare
+// telefono: si gioca con il telefono; telefonoPronto: sensori attivi; amico: il Player 2 è entrato; amicoPronto: ha la racchetta
+export function motivoPronti({ modo = 'cpu', pronta = false, telefono = true, telefonoPronto = false, amico = false, amicoPronto = true, durata = '1' } = {}){
+  if (pronta) return 'Scegli quanto dura e si parte.';
+  const d = nomeDurata(durata), manca = telefono && !telefonoPronto;
+  if (modo === 'split') return 'Collega i due telefoni: quando sono pronti si parte con la durata scelta.';
+  if (modo === 'friend'){
+    if (!amico) return manca ? `Manda l'invito al tuo amico e collega il tuo telefono: poi si parte con ${d}.` : `Aspetta che il tuo amico entri: poi si parte con ${d}.`;
+    if (manca) return `Il tuo amico è entrato: collega il tuo telefono e si parte con ${d}.`;
+    return amicoPronto ? `Si parte con ${d}.` : `Il tuo amico sta preparando la racchetta: poi si parte con ${d}.`;
+  }
+  return telefono ? `Collega la racchetta: dopo «Sono pronto» sul telefono si parte con ${d}.` : 'Si parte con la durata scelta.';
 }
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
@@ -114,7 +138,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
   const p3 = persone3dDisponibili({ evento: true }) && !personaggi3dSpenti(globalThis.location?.search), gen = !p3 && personaggiAccesi();
   const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
-  let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false, auto = false;
+  let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false;
   let parteCos = 'racchetta', bozza = null, schermoPrima = null;
 
   const el = doc.createElement('div');
@@ -216,10 +240,12 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const durata = () => doc.querySelector('#match-length-group .selected')?.dataset?.games || scelte.durata;
   const telefono = () => ui?.controller === 'phone' || !ui?.controller;
   const st = () => L?.state?.() || {};
+  const amicoDentro = () => !!engine.roomStatus?.p2Online;
+  const amicoPronto = () => !ui?.versus?.hostActive || ui.versus.canStart?.() !== false;
   function racchettaPronta(){
     const m = modo();
     if (m === 'split') return !!ui?.split?.bothReady?.();
-    if (m === 'friend') return !!engine.roomStatus?.p2Online && (!ui?.versus?.hostActive || ui.versus.canStart?.() !== false) && (!telefono() || !!st().phoneLinked);
+    if (m === 'friend') return amicoDentro() && amicoPronto() && (!telefono() || !!st().phoneLinked);
     return !telefono() || !!st().phoneLinked;
   }
   // applica alla lobby le scelte ricordate (modalità, livello, durata)
@@ -256,10 +282,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const b = s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
     try { b?.focus?.({ preventScroll: true }); } catch {}
   }
+  // la durata scelta fa partire (come «Sono pronto» sul telefono): lo stesso «Gioca» della pagina; gli scambi di prova, se
+  // servono, li fa natpf_ui._bindStart e poi parte la partita (B90: prima si tornava qui e ripartiva un clic da sincronizza)
   function avvia(d){
     scelte.durata = String(d); ricorda(); applica(); dipingi();
     if (!racchettaPronta()) return false;
-    auto = true; if (ui) ui.superShotAuto = true;
     if (L?.step !== 'match') L?.go?.('match');
     setTimeout(() => clicca('#btn-start-match'), 60);
     return true;
@@ -279,13 +306,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   function dipingiRacchetta(){
     const m = modo(), corpo = q('[data-ss-racc-corpo]'), pronta = racchettaPronta();
-    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${ui?.inviteUrl}|${engine.roomStatus?.p2Online}`;
+    // B90 (D4): nella sfida un amico chi invita con il telefono ha anche il QR del suo telefono finché non è collegato
+    const telAmico = m === 'friend' && telefono() && !st().phoneLinked;
+    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${ui?.inviteUrl}|${amicoDentro()}`;
     testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');
     if (corpo && corpo.dataset.k !== chiave){
       corpo.dataset.k = chiave;
       if (m === 'split'){
         corpo.innerHTML = `<div class="ss-due">${['p1', 'p2'].map(id => `<div class="ss-uno"><b>${id === 'p1' ? 'Player 1' : 'Player 2'}</b><div class="ss-qr ss-qr-piccolo" data-ss-qr-${id}></div><span data-ss-stato-${id}></span></div>`).join('')}</div>
           <button type="button" class="ss-link" data-ss-collega>Nomi, mani e aiuto</button>`;
+      } else if (telAmico){
+        corpo.innerHTML = `<div class="ss-due amico"><div class="ss-uno"><b>Il tuo amico</b><div class="ss-qr ss-qr-piccolo" data-ss-qr-invito></div><span data-ss-invito-stato></span></div><div class="ss-uno"><b>Il tuo telefono</b><div class="ss-qr ss-qr-piccolo" data-ss-qr></div><span data-ss-tel-stato></span></div></div>
+          <p class="ss-invito-riga">Codice <b class="display" data-ss-codice-stanza>…</b><button type="button" class="ss-link" data-ss-copia>Copia il link</button></p>`;
       } else if (m === 'friend'){
         corpo.innerHTML = `<div class="ss-qr" data-ss-qr-invito></div><div class="ss-invito"><p>Codice</p><b class="display" data-ss-codice-stanza>…</b><span data-ss-invito-stato></span><button type="button" class="ss-link" data-ss-copia>Copia il link</button></div>`;
       } else if (!telefono()){
@@ -302,10 +334,12 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       ui?.split?.paint?.();
       for (const id of ['p1', 'p2']){ const ph = ui?.split?.phone?.(id); if (ph && !ui.split.webcam) ui.renderQr?.(q(`[data-ss-qr-${id}]`), null, null, ph); testo(`[data-ss-stato-${id}]`, ui?.split?.status?.(id)?.title || ''); }
     } else if (m === 'friend'){
-      const url = ui?.inviteUrl || '', box = q('[data-ss-qr-invito]');
-      if (box && box.dataset.url !== url){ box.dataset.url = url; box.innerHTML = ''; if (url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
+      // (B90: amico entrato, il codice d'invito non serve più: al suo posto la spunta)
+      const url = ui?.inviteUrl || '', box = q('[data-ss-qr-invito]'), dentro = amicoDentro(), k = dentro ? 'ok' : url;
+      if (box && box.dataset.url !== k){ box.dataset.url = k; box.innerHTML = dentro ? '<div class="natpf-qr-ok">✓</div>' : ''; if (!dentro && url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
       testo('[data-ss-codice-stanza]', engine.roomId && engine.roomId !== 'default' ? engine.roomId : '…');
-      testo('[data-ss-invito-stato]', engine.roomStatus?.p2Online ? 'Il tuo amico è entrato ✓' : url ? 'Manda il link o detta il codice' : 'Preparo la stanza…');
+      testo('[data-ss-invito-stato]', dentro ? 'Il tuo amico è entrato ✓' : url ? 'Manda il link o detta il codice' : 'Preparo la stanza…');
+      if (telAmico){ ui?.renderQr?.(q('[data-ss-qr]'), null); testo('[data-ss-tel-stato]', st().phoneConnected ? 'Collegato: attiva i sensori sul telefono' : 'Inquadra e tocca «Collega»'); }
     } else if (telefono() && !pronta) ui?.renderQr?.(q('[data-ss-qr]'), null);
     return pronta;
   }
@@ -361,7 +395,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         const on = b.dataset.ssDurata === d; b.classList.toggle('primaria', on); b.setAttribute('aria-checked', String(on));
         b.setAttribute('aria-disabled', String(!pronta)); b.querySelector('[data-ss-durata-azione]').textContent = pronta ? 'Gioca ›' : on ? 'Scelta ✓' : 'Scegli';
       }
-      testo('[data-ss-motivo]', pronta ? 'Scegli quanto dura e si parte.' : m === 'split' ? 'Collega i due telefoni: quando sono pronti si parte con la durata scelta.' : m === 'friend' ? 'Aspetta che il tuo amico entri: poi si parte con la durata scelta.' : telefono() ? `Collega la racchetta: dopo «Sono pronto» sul telefono si parte con ${nomeDurata(d)}.` : 'Si parte con la durata scelta.');
+      testo('[data-ss-motivo]', motivoPronti({ modo: m, pronta, telefono: telefono(), telefonoPronto: !!st().phoneLinked, amico: amicoDentro(), amicoPronto: amicoPronto(), durata: d }));
       q('[data-ss-durate-scelta]').hidden = regoleAperte; q('[data-ss-regole-pannello]').hidden = !regoleAperte;
       dipingiRegole();
     }
@@ -395,7 +429,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   // le etichette dei nomi seguono i personaggi in scena (proiezione dei piedi sullo schermo)
   function posizionaNomi(s){
-    const cam = engine.camera, W = doc.documentElement.clientWidth || 1, H = doc.documentElement.clientHeight || 1;
+    // (B90, D1: misure dell'area del gioco, non della finestra: in un'area di ledwall i nomi uscivano dall'area)
+    const cam = engine.camera, A = viewport(), W = A.w || 1, H = A.h || 1;
     // menu: sotto i piedi; chi gioca: appoggiati sopra il nastro dei personaggi (targhette, come nella scelta dei
     // lottatori), alla x del personaggio
     const sopra = s === 'giocatore', nastro = sopra ? q('.ss-scelta')?.getBoundingClientRect?.() : null;
@@ -406,7 +441,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       const x = (v.x + 1) / 2 * W, y = (1 - v.y) / 2 * H;
       n.classList.toggle('sopra', sopra);
       const lato = Math.min(W - 70, Math.max(70, x));
-      n.style.left = `${Math.round(lato)}px`; n.style.top = `${Math.round(sopra && nastro?.top ? nastro.top - 4 : Math.min(H * 0.86, y + 8))}px`;
+      // (il riquadro del nastro è nelle coordinate della finestra; le etichette in quelle dell'area: si toglie il suo angolo)
+      n.style.left = `${Math.round(lato)}px`; n.style.top = `${Math.round(sopra && nastro?.top ? nastro.top - (A.y || 0) - 4 : Math.min(H * 0.86, y + 8))}px`;
     };
     if (s === 'menu' || s === 'giocatore') metti('[data-ss-nome-io]', engine.player);
     if (s === 'giocatore') metti('[data-ss-nome-lui]', engine.opponent);
@@ -414,10 +450,12 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
 
   // ── la scena: i personaggi in posa e la camera, secondo la schermata e le proporzioni dello schermo ──
   function posa(s){
-    const E = engine, W = doc.documentElement.clientWidth || 16, H = doc.documentElement.clientHeight || 9, verticale = W / H < 1.05;
-    const k = `${s}|${verticale}|${Math.round(W / H * 20)}`; if (posato === k) return; posato = k;
+    // (B90, D1: proporzioni dell'area del gioco, quelle della camera; prima la finestra: in un'area 1:1 di una finestra 16:9
+    // la posa larga con la camera quadrata tagliava il personaggio)
+    const E = engine, A = viewport(), W = A.w || 16, H = A.h || 9, vert = verticale(W, H);
+    const k = `${s}|${vert}|${Math.round(W / H * 20)}`; if (posato === k) return; posato = k;
     const metti = (a, p, ry) => { if (!a?.root) return; a.pos?.set(p[0], p[1], p[2]); a.root.position.set(p[0], p[1], p[2]); a.root.rotation.y = ry; a.swingTimer = 0; if (a.racketKinematics) a.racketKinematics.swingActive = false; };
-    const P = POSE[verticale ? `${s}-v` : s] || POSE[s] || POSE.menu;
+    const P = POSE[vert ? `${s}-v` : s] || POSE[s] || POSE.menu;
     metti(E.player, P.io, P.ryIo); metti(E.opponent, P.lui, P.ryLui);
     if (E.ball){ E.ball.inPlay = false; E.ball.pos?.set(0, -5, 0); }
     const c = E.camera; if (c){ c.position.set(...P.camera); c.lookAt(...P.guarda); c.fov = P.fov; c.updateProjectionMatrix(); }
@@ -438,8 +476,6 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (v){ posato = ''; setTimeout(fuocoIniziale, 30); } else rimettiVersoDiGioco(engine);
     }
     if (!v) return;
-    // scambi di prova finiti con la partita già chiesta da qui: si parte (le scelte sono già fatte, una visita in campo)
-    if (auto && L?.step === 'match' && L?.pageTrialFresh){ auto = false; setTimeout(() => clicca('#btn-start-match'), 120); }
     dipingi(); posa(schermataDaPasso(L?.step, interna));
     const foglio = doc.querySelector('.natpf-sheet-backdrop:not(.hidden)');
     if (!foglio && !el.contains(doc.activeElement) && !/INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '')) fuocoIniziale();
@@ -460,7 +496,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-personalizza]')){ tornaA = 'giocatore'; interna = 'spogliatoio'; L?.go?.('menu'); posato = ''; sincronizza(); return; }
     if (on('[data-ss-guida]')){ clicca('#lobby-help'); return; }
     if (on('[data-ss-opzioni]')){ L?.go?.('options'); return; }
-    if (on('[data-ss-racchetta]')){ if (modo() === 'split') L?.go?.('connect'); else if (telefono() && !racchettaPronta()) vai('pronti'); else ui?.openPhone?.(); return; }
+    // pillola del telefono: da collegare → «Pronti a giocare» (lì c'è il QR); già lì, o telefono pronto → foglio del telefono
+    // (B90, D4: nella sfida un amico portava sempre a «Pronti», dove si era già, e non succedeva niente)
+    if (on('[data-ss-racchetta]')){ if (modo() === 'split') L?.go?.('connect'); else if (telefono() && !st().phoneLinked && schermataDaPasso(L?.step, interna) !== 'pronti') vai('pronti'); else ui?.openPhone?.(); return; }
     if (on('[data-ss-indietro]')){ indietro(); return; }
     if (on('[data-ss-avanti]')){ vai('pronti'); return; }
     const p = on('[data-ss-pers3d]'); if (p){ setPersonaggio3d(p.dataset.ssPers3d); posato = ''; dipingi(); return; }

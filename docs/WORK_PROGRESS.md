@@ -828,7 +828,7 @@ Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop al servizio girato verso
   il «Gioca» è partito con mouse e tastiera di prova), ledwall. Nella prova della rivincita i punti li dà la sonda
   (`_awardPoint`), la fine partita e la rivincita sono quelle del gioco.
 
-## B88 · Versione 2026-11-28.1 solo per la fiera, Tennis Simulator trattenuto (28/11/2026) · [~] in pubblicazione
+## B88 · Versione 2026-11-28.1 solo per la fiera, Tennis Simulator trattenuto (28/11/2026) · [x] pubblicata
 
 Decisione dell'utente: pubblicare la correzione del verso solo per NATPF Simulator; il programma generico «Super Shot» non
 pubblica niente con questa versione; personaggi 3D in fiera come oggi.
@@ -844,4 +844,57 @@ pubblica niente con questa versione; personaggi 3D in fiera come oggi.
   servito da un server statico: fiera, 2026-11-28.1, niente Campo base, partita con Lob & Drop π / 0, 404 attesi
   (`/api/match/state`, `/natpf/registro.json`, `/lan/status`).
 - Stato del canale generico prima del push (pubblico): `tennis-simulator/latest.json` = 2026-11-26.1, sha256 `dad13bdc…5648`.
+- Pubblicata (`51bbc7f`): `windows/latest.json` = 2026-11-28.1, `NATPF-Simulator-Setup-2026-11-28.1.exe` 134.797.472 B,
+  sha256 `b49b7b1445344fd8579bee577a35fec5985b44e42bb3f02aa7c87eb7f143de93`, 2026-11-28T12:01:09Z; «NATPF eseguibili
+  Windows» run 89 (actions/runs/46142281820) riuscito; «Tennis Simulator eseguibili Windows» run 10 (actions/runs/46142281836)
+  in 6 s con l'installer saltato, `tennis-simulator/latest.json` fermo alla 2026-11-26.1 (sha256 `dad13bdc…5648`). Zip
+  Cloudflare consegnato all'utente. Verifiche dell'agente che ha pubblicato (dati passati in questo registro dal B90).
+
+## B90 · Quattro difetti di Super Shot dalla verifica nel browser e prova «training flow» della CI (28/11/2026) · [x]
+
+Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPILOGO.md`, D1–D4). Solo edizione generica.
+- File: `natpf-tennis/src/natpf/natpf_super_shot.js` (D1: `viewport()` in `posizionaNomi` e `posa`, angolo dell'area per le
+  targhette sopra il nastro; D2: `SOGLIA_VERTICALE` = 21/20 e `verticale()`; D3: tolti `auto`/`ui.superShotAuto` e il clic di
+  ripartenza in `sincronizza`; D4: `motivoPronti()`, scheda con due QR «Il tuo amico» / «Il tuo telefono» finché il telefono
+  di chi invita non è collegato, spunta al posto del QR d'invito con l'amico entrato, chiave della scheda con `phoneLinked`,
+  pillola: «Pronti» se il telefono manca e non si è lì, altrimenti foglio del telefono), `natpf-tennis/natpf-super-shot.css`
+  (D2: colonna `not (min-aspect-ratio: 21/20)`, 4:3 `(min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2)`, ritocco dei
+  quadrati solo per «Pronti a giocare» `(min-aspect-ratio: 1/1) and (not (min-aspect-ratio: 21/20))`; D4: `.ss-invito-riga`,
+  `.ss-due.amico`), `natpf-tennis/src/natpf/natpf_ui.js` (D3: in `_bindStart` niente `_pageTrial({ force: true })` con
+  Super Shot in vista: scambi di prova e `_startMatchNow`, come la fiera; `this.superShot` c'è solo nel generico),
+  `natpf-tennis/src/natpf/edizioni/torino-2026.js` (solo il commento della riga `colpi`), test nuovo
+  `natpf-tennis/test/natpf-b90-super-shot.test.mjs` (7), `tools/e2e/natpf-training-flow.mjs` (telefono finto).
+- Nel browser, prima (server di sviluppo, Chromium con SwiftShader, sensori del telefono finti via CDP): D1 menu con la posa
+  larga, personaggio proiettato a x 742–753 in un'area di 720, Chi gioca «Tu LEO» a x 681 e «Avversario OMAR» a x 1527;
+  D2 720×720 menu a sinistra sopra il personaggio al centro (posa «menu-v»), nome nascosto; D3 «Sono pronto» → scambi di
+  prova → «Pronti a giocare», «Come ti chiami?» di nuovo, secondo «Sono pronto»; con la durata sul computer partita da sola
+  ma nome richiesto; D4 amico entrato, pillola «Telefono da collegare», nessun QR del telefono, pillola e «1 game» senza
+  effetto, «Aspetta che il tuo amico entri». Dopo: D1/D2 a 720×720 (finestra e area) e Ledwall 2×2 (1080×1080 dentro
+  1920×1080): menu in colonna con il personaggio sopra, Chi gioca con i nomi a 265 e 399, «Pronti a giocare» su due colonne
+  senza niente fuori, Spogliatoio come prima; 1280×720, 1024×768 e 720×1280 come prima. D3 «Sono pronto» e durata: scambi di
+  prova saltati dal telefono e poi la partita (SERVE_STANCE, tabellone LEO · OMAR, radici π / 0), mai di nuovo «Pronti» né
+  il nome. D4: prima dell'amico due QR e «Manda l'invito al tuo amico e collega il tuo telefono…»; amico entrato: spunta,
+  «Il tuo amico è entrato: collega il tuo telefono e si parte con 1 game.»; pillola → foglio «Collega il telefono»; «Al
+  meglio di 3» scelta senza partire; telefono di chi invita collegato dal QR della scheda: «Telefono pronto», «Il tuo amico
+  sta preparando la racchetta…» (il Player 2 di prova non ha il telefono). Nessun errore della pagina. Foto nello
+  scratchpad `b90/` (`prima-*`, `dopo-*`, `dopo2-*`, `build-*`), copioni in `b90/strumenti/`, misure in `b90/log/risultati.jsonl`.
+- Verifiche: test nuovi 7/7; senza le correzioni (sorgenti di prima) 6 su 7 falliscono, verde solo la prova della fiera
+  (D1 posa larga, D2 «rapporto 1.000: 2 regole insieme», D3 «si torna a Pronti», D4 niente QR del telefono). Gioco
+  **2221/2221**, sito **347/347**, `npm run build` e `NATPF_EDIZIONE=torino-2026 npm run build` ok, nel CSS minificato le
+  condizioni `@container` intatte; build generica servita con `vite preview` a 720×720 come il server di sviluppo. Impronte
+  identiche: `b86-scala b86 6` traiettoria `8bee32e7a0888ded…`, `b86-cpu-servizio --impronta` fiera `afbcac23abc18ad4`,
+  generico `9d17975be709ea66`.
+- Prova della CI «Browser NATPF training flow tests»: rossa a ogni push dal 22/11 (`90bffd0`, run 45075464789; ultima verde
+  `72de128`, run 45011718673), sempre le stesse 4 verifiche su 21. Causa: B77 `5d70cde` «Assi del giroscopio: Corretti» di
+  base (il gioco manda ax 1, la pagina del telefono Android riordina la rotazione da Chrome a W3C, `motion-sign.js`); il
+  telefono finto della prova ha il nome di un Android ma mandava la rotazione già nell'ordine del W3C. Prova: con l'evento
+  nell'ordine di Chrome (α = x, β = y, γ = z) la stessa prova fa 21/21 (destro) e 21/21 (`HAND=left`); in locale prima 17/21
+  con gli stessi KO della CI. Correzione nel solo telefono finto. Lo stesso telefono finto (ordine del W3C su un Android) è
+  anche in prove nel browser fuori dalla CI: natpf-diag-session, -fiera-layout, -fiera-telefoni, -flusso-tocchi,
+  -fuori-vero, -gameplay-23-10, -latency, -mano-sicura, -mira-lato, -nuovo-giocatore, -phone-blackout, -phone-keep,
+  -phone-upright-19-10, -rally, -registro-sensori, -scambi-di-prova, -servizio-lancio, -servizio-scelta, -split-ready,
+  -stesso-schermo-b20, -stesso-schermo-b25, -swing-loss, -training-reconnect, -tutorial-phone, -tutorial-relink: non
+  riprovate; quelle che leggono il verso del gesto vanno corrette allo stesso modo se fallissero.
+- Non verificato: telefoni veri, due computer veri e la partita «Sfida un amico» fino in fondo, ledwall vero, GPU vera,
+  Windows. Il risultato della CI su GitHub dopo il push va guardato.
 

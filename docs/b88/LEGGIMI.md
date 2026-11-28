@@ -127,3 +127,12 @@ alla 26.1: menu di prima e pagina dello stand (Campo base spento in fiera), vers
   limite di 25.000.000), provato estratto su un server statico: fiera, 2026-11-28.1, niente Campo base, partita con Lob &
   Drop π / 0; 404 attesi solo per i servizi che lo zip non ha (`/api/match/state`, `/natpf/registro.json`, `/lan/status`).
 
+- **Pubblicata** (28/11): commit `51bbc7f`. Manifesto pubblico `windows/latest.json`: build 2026-11-28.1, file
+  `NATPF-Simulator-Setup-2026-11-28.1.exe`, 134.797.472 B, sha256
+  `b49b7b1445344fd8579bee577a35fec5985b44e42bb3f02aa7c87eb7f143de93`, pubblicato 2026-11-28T12:01:09Z. Workflow «NATPF
+  eseguibili Windows» run 89 (https://github.com/sporcellifitp/fitp-simulator/actions/runs/46142281820) riuscito; «Tennis
+  Simulator eseguibili Windows» run 10 (https://github.com/sporcellifitp/fitp-simulator/actions/runs/46142281836) concluso
+  in 6 s con l'installer **saltato**: il canale `tennis-simulator/latest.json` resta 2026-11-26.1 (sha256 `dad13bdc…5648`).
+  Zip Cloudflare 2026-11-28.1 consegnato all'utente (24.164.183 B, sha256 `18acdc6c…376c4f`). Il workflow «NATPF Simulator
+  tests» resta rosso solo per «Browser NATPF training flow tests», rosso dal 22/11 (`90bffd0`): causa e correzione nel B90
+  (`docs/TRACCIA_PASSI.md`, sezione B90).

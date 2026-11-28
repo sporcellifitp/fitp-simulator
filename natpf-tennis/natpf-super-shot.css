@@ -158,6 +158,11 @@
 .ss-qr.ss-qr-piccolo { width: 19cqh; height: 19cqh; }
 .ss-invito { display: grid; gap: 0.6cqh; } .ss-invito p { font-size: var(--t-piccolo); font-weight: 700; } .ss-invito b { font-size: 6cqh; letter-spacing: 0.06em; }
 .ss-invito span { font-size: var(--t-piccolo); }
+/* B90 (D4): sfida un amico con il telefono da collegare, sotto i due QR (amico e telefono) il codice e «Copia il link» */
+.ss-invito-riga { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: center; flex-wrap: wrap; gap: 0.6cqh 1.6cqh; font-size: var(--t-piccolo); font-weight: 700; }
+.ss-invito-riga b { font-size: 4.2cqh; letter-spacing: 0.06em; }
+.ss-racchetta .ss-invito-riga .ss-link { grid-column: auto; }
+.ss-due.amico .ss-uno { align-content: start; }   /* i due QR alla stessa altezza anche con la scritta sotto su due righe */
 .ss-durate h2 { margin-bottom: 2cqh; font-size: var(--t-h2); }
 .ss-durata-lista { display: grid; gap: 1.6cqh; }
 .ss-durata { display: grid; grid-template-columns: 1fr auto; align-items: center; min-height: 9.6cqh; padding: 0 3cqh; background: var(--carta); color: var(--nero);
@@ -200,8 +205,11 @@
 .ss-cos-stato.ok { color: #7EE2A8; }
 .ss-cos-azioni button:disabled { opacity: 0.45; box-shadow: none; cursor: default; }
 
-/* ── schermi stretti e verticali (telefono, tablet in verticale): una colonna, la fascia diventa il fondo in basso ── */
-@container natpf (max-aspect-ratio: 1/1) {
+/* ── schermi stretti e verticali (telefono, tablet in verticale) e quadrati (Ledwall 2×2): una colonna, la fascia diventa il
+   fondo in basso. B90 (D2): le tre regole delle proporzioni si escludono a vicenda e la soglia della colonna è quella delle
+   pose «-v» di natpf_super_shot.js (SOGLIA_VERTICALE = 21/20): prima a 1:1 valevano insieme questa e quella del 4:3, e il
+   pannello del menu restava a sinistra sopra il personaggio messo al centro ── */
+@container natpf not (min-aspect-ratio: 21/20) {
   .ss { --m-x: 5cqw; --m-y: 3cqh; --t-h1: 4.2cqh; --t-testo: max(15px, 2.1cqh); --t-piccolo: max(13px, 1.8cqh); }
   .ss-fascia { inset: auto 0 0 0; width: 100%; height: 60cqh; clip-path: polygon(0 6cqh, 100% 0, 100% 100%, 0 100%); }
   .ss::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 17cqh; background: linear-gradient(rgba(18,18,18,0.92) 45%, rgba(18,18,18,0)); pointer-events: none; }
@@ -229,8 +237,15 @@
   .ss-spogliatoio { left: var(--m-x); right: var(--m-x); width: auto; top: auto; bottom: 12cqh; }
   .ss-campione i { width: 6cqh; height: 6cqh; } .ss-campioni { gap: 8px; } .ss-campione { padding: 8px 4px; }
 }
+/* quadrati (da 1:1 a 21:20 escluso, Ledwall 2×2): la colonna qui sopra vale per menu, Chi gioca e Spogliatoio (pose «-v»);
+   «Pronti a giocare» (nessuna posa «-v», i personaggi stanno dietro il velo) resta su due colonne come prima del B90, se no
+   le durate finirebbero sotto la piega. Solo le regole della pagina «Pronti a giocare» */
+@container natpf (min-aspect-ratio: 1/1) and (not (min-aspect-ratio: 21/20)) {
+  .ss-pronto { grid-template-columns: minmax(0, 44cqw) minmax(0, 1fr); gap: 3cqw; }
+  .ss-racc-corpo { justify-items: start; }
+}
 /* 4:3 e simili (tablet in orizzontale, monitor vecchi): la fascia si allarga, la legenda dei tasti va via */
-@container natpf (min-aspect-ratio: 1/1) and (max-aspect-ratio: 3/2) {
+@container natpf (min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2) {
   .ss-fascia { width: 60cqw; }
   .ss-menu { width: 48cqw; top: 20cqh; gap: 1.6cqh; } .ss-gioca { min-height: 14cqh; } .ss-gioca .display { font-size: 7.4cqh; }
   .ss-legenda { display: none; }

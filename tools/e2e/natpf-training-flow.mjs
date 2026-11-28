@@ -37,10 +37,16 @@ const up = async url => { for (let i = 0; i < 120; i++){ const ok = await new Pr
 check('gioco avviato con vite', await up(`http://127.0.0.1:${GAME_PORT}/`));
 
 // telefono in verticale (come natpf-phone-upright.mjs): gamma = rotazione attorno alla verticale (dritto/rovescio)
+// rot è nell'ordine del W3C [α attorno a z, β attorno a x, γ attorno a y]. B90: l'evento esce nell'ordine di Chrome su
+// Android (α attorno a x, β attorno a y, γ attorno a z), come un telefono vero: la pagina del telefono qui è Android (th.mjs)
+// e dal B77 il gioco le manda «Assi del giroscopio: Corretti» di base (cfg ax 1), così la pagina riordina la rotazione
+// (site/js/tennis/motion-sign.js, codeRotation). Prima l'evento usciva nell'ordine del W3C e, riordinato, il gesto finiva
+// attorno all'asse sbagliato: da 90bffd0 (22/11) 4 verifiche su 21 fallivano (verso sbagliato non visto, secondo gesto mai
+// chiesto). Il riconoscimento non cambia: cambia solo il telefono finto
 const PHONE_INIT = () => {
   const G = 9.81;
   window.__up = {
-    emit(rot, acc = [0, 0, 0]){ window.dispatchEvent(new DeviceMotionEvent('devicemotion', { rotationRate: { alpha: rot[0], beta: rot[1], gamma: rot[2] }, acceleration: { x: acc[0], y: acc[1], z: acc[2] }, accelerationIncludingGravity: { x: acc[0], y: G + acc[1], z: acc[2] }, interval: 10 })); },
+    emit(rot, acc = [0, 0, 0]){ window.dispatchEvent(new DeviceMotionEvent('devicemotion', { rotationRate: { alpha: rot[1], beta: rot[2], gamma: rot[0] }, acceleration: { x: acc[0], y: acc[1], z: acc[2] }, accelerationIncludingGravity: { x: acc[0], y: G + acc[1], z: acc[2] }, interval: 10 })); },
     run(fn, ms){ return new Promise(r => { const t0 = performance.now(); const id = setInterval(() => { const u = (performance.now() - t0)/ms; const v = fn(Math.min(1, u)); this.emit(v.rot || v, v.acc); if (u >= 1){ clearInterval(id); r(); } }, 10); }); },
     still(ms){ return this.run(() => [0.4*Math.sin(performance.now()), -0.4, 0.3], ms); },
     swing(sign, { peak = 750, dur = 240 } = {}){ return this.run(u => ({ rot: [0, 0, sign*peak*Math.sin(Math.PI*u)**2], acc: [0, 0, -4*Math.sin(Math.PI*u)] }), dur); },
