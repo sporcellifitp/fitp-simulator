@@ -19,7 +19,7 @@
 // volta). Formato intero e scritta del momento restano nel testo per chi legge con lo screen reader (role="status").
 import { viewScore, rivalOf } from './natpf_point_call.js';
 import { OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js';
-import { coloreLinguetta } from './natpf_personaggi_generici.js';   // B83: linguetta del colore del personaggio
+import { coloreLinguetta, nomePersonaggio } from './natpf_personaggi_generici.js';   // B83: linguetta del colore del personaggio; B86: nome
 
 const POINTS = ['0', '15', '30', '40'];
 
@@ -132,12 +132,19 @@ export function rowNames({ viewer = 'player', multiplayer = false, split = false
 // format e label: il formato in parole e la scritta del momento (Parità, Vantaggio di chi, Punto decisivo), dal B43 solo per
 // lo screen reader; tag: l'etichetta che si vede dentro il riquadro (scoreTag). B43: niente più riga «Formato veloce» del
 // B35 sul tabellone (l'opzione altServe non c'è più: il banner d'inizio partita lo dice una volta)
-export function scoreboardView(score = {}, { gamesToWin = 1, viewer = 'player', multiplayer = false, split = false, splitNames = null, doubles = false, hostName = '', guestName = '', looks = null, myName = '' } = {}){
+// castNames (B86, Super Shot): contro il computer, in singolo, i nomi dei personaggi in campo al posto di «Tu» (se chi gioca
+// non ha scritto un nome) e di «Avversario», interi in maiuscolo come le sigle (al più 6 lettere: LEO, OMAR, ETTORE). Prima
+// il tabellone di Super Shot diceva TU / AVV anche con Leo e Omar in campo. Senza (la fiera) tutto come prima
+export function scoreboardView(score = {}, { gamesToWin = 1, viewer = 'player', multiplayer = false, split = false, splitNames = null, doubles = false, hostName = '', guestName = '', looks = null, myName = '', castNames = false } = {}){
   const names = rowNames({ viewer, multiplayer, split, splitNames, doubles, hostName, guestName, myName });
   const pts = gamePoints(score.playerPoints, score.opponentPoints);
   const side = s => ({ games: String(Math.max(0, score[`${s}Games`] | 0)), points: pts[s], serving: (score.server || 'player') === s, adv: pts.adv === s });
   const mine = split ? 'player' : viewer === 'opponent' ? 'opponent' : 'player', theirs = mine === 'player' ? 'opponent' : 'player';
+  const cast = castNames && looks && !multiplayer && !split && !doubles ? { me: nomePersonaggio(looks[mine]), them: nomePersonaggio(looks[theirs]) } : null;
+  const castMe = !!(cast?.me && cast?.them && !String(myName || '').trim());
+  if (cast?.them){ names.them = cast.them; if (castMe) names.me = cast.me; }
   const short = shortNames(names.me, names.them);
+  if (cast?.them){ short.them = cast.them.toUpperCase(); if (castMe) short.me = cast.me.toUpperCase(); }
   const rows = [{ side: 'me', name: names.me, short: short.me, ...side(mine) }, { side: 'them', name: names.them, short: short.them, ...side(theirs) }];
   if (looks){ const mascot = l => (l === 'drop' || l === 'lob' ? l : ''); if (mascot(looks[mine])) rows[0].look = looks[mine]; if (mascot(looks[theirs])) rows[1].look = looks[theirs]; }
   // B83: con i personaggi di Tennis Simulator la linguetta prende il colore della maglia del personaggio della riga

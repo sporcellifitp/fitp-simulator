@@ -8,7 +8,7 @@
 // (B41.5) e i pulsanti non cambiano. Testi solo italiani e positivi; mai il nome di un altro visitatore.
 import { trophiesOf, cardTrophies, nextTrophy, frameOf } from './natpf_trofei.js';
 import { natpfPortraitSVG } from './natpf_portrait.js';
-import { LEVEL_NAME } from './natpf_who.js';
+import { LEVEL_NAME, levelText } from './natpf_who.js';
 import { BAND_LABEL, bandOf } from './natpf_duo_rules.js';
 import { endScreen } from './natpf_match_stats.js';
 import { knownMascot, mascotUrl, mascotOutcomeOf, mascotMove } from './natpf_mascotte.js';
@@ -52,7 +52,7 @@ export function cardModel(view, base = {}, { looks = null, bands = null } = {}){
     const band = split ? bandOf(bands?.[side === 'player' ? 'p1' : 'p2']) : null;
     const frame = frameOf({ mode: view.mode, level: view.level, band });
     const name = split ? c.name : String(view.nick || '').trim() || String(base.rows?.[0]?.name || '').trim() || 'Tu';
-    const sub = split ? BAND_LABEL[band] : view.mode === 'cpu' && LEVEL_NAME[view.level] ? `Livello ${LEVEL_NAME[view.level]}` : view.mode === 'versus' ? 'Sfida a due' : '';
+    const sub = split ? BAND_LABEL[band] : view.mode === 'cpu' && LEVEL_NAME[view.level] ? levelText(view.level, { cap: true }) : view.mode === 'versus' ? 'Sfida a due' : '';
     return { side, name, sub, frame, art: ART_BG[frame] || ART_BG.evento, won, badge: won ? BADGE_WON : BADGE_LOST, crown: split && won,
       look: L[side] || 'p1', trophies: shown, record: recordLine(view.record, side, { split }), next: next ? (split ? next.short : next.text) : null,
       tiles: split ? S?.players?.[i]?.tiles || [] : null };

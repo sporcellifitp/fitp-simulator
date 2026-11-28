@@ -88,6 +88,8 @@ Registro delle richieste in §3.
 | 25/11 | Scelta del personaggio 3D in fiera (con il mouse) ed effetti «aura» nei colpi forti (B85.8–B85.9) | FIERA | fatto, versione 2026-11-25.1 pubblicata |
 | 25/11 | Redesign del menu del gioco (B85.11): prototipo del «Campo base» nel gioco, due stili | ENTRAMBI | stile scelto: **B · Sticker pop** (26/11); completato e acceso di base (B85.13, `?menu=vecchio` per il menu di prima) |
 | 25/11 | Progetto futuro: carte legate ai personaggi, da sbustare per ottenere racchette o oggetti nel gioco | da decidere quando si inizia | in roadmap (`PIANO_LAVORI` §5, CARTE) |
+| 28/11 | Super Shot: tre difetti piccoli (livello «Bambini» a fine partita invece di «Lenta», pallino rosso con «Telefono collegato», TU/AVV sul tabellone con Leo e Omar in campo) | ONLINE (Super Shot; la fiera resta identica) | fatto, su GitHub senza versione nuova |
+| 28/11 | Super Shot: wireframe nuovo e completamente rinnovato di ogni schermata (metodo «team-ui») e 3 concept di logo e brand identity con Higgsfield | ONLINE (Super Shot) | in corso: concept non piaciuti, la A («Pop Arcade») solo come punto di partenza |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

@@ -32,7 +32,15 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
   G01–G22 (1080p 30 fps, `-it`/`-en` per quelle con l'interfaccia), titoli PNG 16:9 e 9:16, musica e voce «Aura shot!»
   generate (9,41 crediti, progetto Higgsfield «Trailer Super Shot»), voci del gioco, riferimenti, testi e guida
   `00-LEGGIMI-PRIMA.md`. Slogan «PHONE UP. GAME ON.», riga «Disponibile su PC Windows da dicembre 2026». Lasciata fuori
-  la copia di riserva `G02-2x` (limite di 400 MB). [ ] Riprese dal vero e montaggio: l'utente.
+  la copia di riserva `G02-2x` (limite di 400 MB). [ ] Riprese dal vero e montaggio: l'utente (su Higgsfield: tutto il
+  materiale caricato nel progetto «Trailer Super Shot»; riferimenti per MAGI-2 consegnati, 28/11).
+  [x] **Tre difetti piccoli di Super Shot** (28/11, solo generico, fiera identica): fine partita con i nomi dei livelli del
+  menu («Livello «Lenta»», non «Livello Bambini»; `natpf_who.levelText`, `edizioni/*.js` livelli.nomi), pallino ambra per
+  «Telefono collegato» (rosso solo «da collegare»), tabellone e fine partita con i nomi dei personaggi (LEO · OMAR) senza
+  soprannome. Test `natpf-b86-difetti` (5), prova nel browser.
+  [~] **Nuova UI di Super Shot** (28/11, richiesta dell'utente): wireframe di ogni schermata con il metodo «team-ui» (agente in
+  corso, canvas https://claude.ai/artifact/4kKTYZMkesZ46HMnGhhtpd, file nello scratchpad `b87/`); 3 concept di brand su
+  Higgsfield (progetto «Super Shot · brand identity», 13,5 crediti): all'utente non piacciono, la A solo come base.
 
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il

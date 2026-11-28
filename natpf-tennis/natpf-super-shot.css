@@ -7,7 +7,7 @@
    il contenitore è il corpo della pagina (@container natpf); margini del 5 % per TV e ledwall. */
 .ss {
   --nero: #121212; --grafite: #262626; --grafite-2: #333333; --carta: #FFF6E0; --giallo: #FFD23F; --rosa: #FF5DA2; --blu: #3D7BFF;
-  --verde: #13A35A; --rosso: #E5342B; --bianco: #FFFFFF; --fumo: rgba(255, 255, 255, 0.72);
+  --verde: #13A35A; --rosso: #E5342B; --ambra: #D98E00; --bianco: #FFFFFF; --fumo: rgba(255, 255, 255, 0.72);
   --m-x: 4.2cqw; --m-y: 5cqh;
   --t-logo: 10.5cqh; --t-h1: 6.2cqh; --t-h2: 3.6cqh; --t-testo: max(15px, 2.8cqh); --t-piccolo: max(13px, 2.4cqh);
   --b: 0.42cqh; --ombra: 0.8cqh;
@@ -65,6 +65,8 @@
   border: var(--b) solid var(--nero); box-shadow: 0.5cqh 0.5cqh 0 var(--nero); font-size: var(--t-piccolo); font-weight: 700; white-space: nowrap; }
 .ss-stato i { flex: none; width: 1.8cqh; height: 1.8cqh; border-radius: 50%; background: var(--rosso); box-shadow: 0 0 0 0.35cqh rgba(229, 52, 43, 0.25); }
 .ss-stato.ok i { background: var(--verde); box-shadow: 0 0 0 0.35cqh rgba(19, 163, 90, 0.25); }
+/* B86: collegato ma non ancora pronto («Telefono collegato»): ambra scuro, leggibile sul fondo carta */
+.ss-stato.mezzo i { background: var(--ambra); box-shadow: 0 0 0 0.35cqh rgba(217, 142, 0, 0.28); }
 
 /* ── menu principale ── */
 .ss-menu { position: absolute; left: var(--m-x); top: 23cqh; width: 36cqw; display: grid; gap: 2cqh; }

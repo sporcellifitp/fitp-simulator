@@ -17,7 +17,7 @@
 // non li riceve.
 // Funzioni pure in alto (le provano i test), poi la classe collegata al motore.
 import { finePunto } from './registro/registro_formato.js';
-import { CPU_LEVELS, LEVEL_NAME, OPPONENT_NAME, OPPONENT_REF, OPPONENTS_REF } from './natpf_who.js';
+import { CPU_LEVELS, LEVEL_NAME, OPPONENT_NAME, OPPONENT_REF, OPPONENTS_REF, levelText } from './natpf_who.js';
 import { gameWinner } from './natpf_fair_format.js';
 import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
@@ -200,7 +200,7 @@ export function tipsOf(sum, { mode = 'cpu', level = null, guest = false } = {}){
   else if (!guest && sum.errors.net >= 3 && sum.errors.net >= sum.errors.out) fix = `Tante palle in rete (${sum.errors.net}): colpisci un po’ più in alto.`;
   else if (!guest && sum.errors.out >= 3) fix = `Tante palle fuori (${sum.errors.out}): colpisci un po’ più piano.`;
   else if (mode === 'cpu' && sum.won && level && CPU_LEVELS.indexOf(level) >= 0 && CPU_LEVELS.indexOf(level) < CPU_LEVELS.length - 1)
-    fix = `Prossima sfida: prova il livello ${LEVEL_NAME[CPU_LEVELS[CPU_LEVELS.indexOf(level) + 1]]}.`;
+    fix = `Prossima sfida: prova il ${levelText(CPU_LEVELS[CPU_LEVELS.indexOf(level) + 1])}.`;   // B86: nomi dell'edizione
   else if (sum.longest < 4) fix = 'Prova a tenere la palla in campo più a lungo.';
   else fix = 'Continua ad allenare il tempo del colpo: punta al verde!';
   return { good, fix };
@@ -286,7 +286,7 @@ export function cpuPill({ won = false, level = null, rank = null } = {}){
     return '';
   }
   const i = CPU_LEVELS.indexOf(level);
-  return i > 0 ? `Prossima volta prova il livello ${LEVEL_NAME[CPU_LEVELS[i - 1]]}` : 'Prossima volta andrà ancora meglio!';
+  return i > 0 ? `Prossima volta prova il ${levelText(CPU_LEVELS[i - 1])}` : 'Prossima volta andrà ancora meglio!';
 }
 
 // Modello della schermata finale (funzione pura, la provano i test). base: natpf_point_call.matchEndView (titolo, righe
@@ -313,7 +313,7 @@ export function endScreen(base = {}, v = null){
   // «La CPU ha vinto»)
   const who = v.doubles ? (cpu ? `Hanno vinto ${OPPONENTS_REF.who}` : `Hanno vinto ${rival}`) : cpu ? `Ha vinto ${OPPONENT_REF.who}` : `Ha vinto ${rival}`;
   const sub = won ? '' : `${who} questa volta. Ecco cosa ti è venuto meglio:`;
-  return { mode: v.mode, won, kicker: cpu && v.level && LEVEL_NAME[v.level] ? `Fine partita · livello ${LEVEL_NAME[v.level]}` : 'Fine partita', title, sub,
+  return { mode: v.mode, won, kicker: cpu && v.level && LEVEL_NAME[v.level] ? `Fine partita · ${levelText(v.level)}` : 'Fine partita', title, sub,
     games: { mine: nWon, theirs: nLost }, tiles: bestOf(s, { limit: 3, guest: !!v.guest, vsCpu: cpu, doubles: !!v.doubles }),
     pill: cpu && !v.doubles ? cpuPill({ won, level: v.level, rank: v.rank }) : rally, again: won && cpu ? 'Gioca ancora' : 'Rivincita' };
 }

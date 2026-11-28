@@ -333,7 +333,10 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const pronta = racchettaPronta();
     const stato = m === 'split' ? (pronta ? 'Due telefoni pronti' : 'Telefoni da collegare') : !telefono() ? (ui?.controller === 'webcam' ? 'Webcam' : 'Mouse e tastiera') : st().phoneLinked ? 'Telefono pronto' : st().phoneConnected ? 'Telefono collegato' : 'Telefono da collegare';
     testo('[data-ss-racchetta-testo]', stato);
-    q('[data-ss-racchetta]')?.classList.toggle('ok', m === 'split' ? pronta : !telefono() || !!st().phoneLinked);
+    const okR = m === 'split' ? pronta : !telefono() || !!st().phoneLinked;
+    q('[data-ss-racchetta]')?.classList.toggle('ok', okR);
+    // B86: telefono collegato ma non ancora «Sono pronto»: pallino giallo, non rosso (rosso solo «da collegare»)
+    q('[data-ss-racchetta]')?.classList.toggle('mezzo', !okR && m !== 'split' && telefono() && !!st().phoneConnected);
     for (const li of qa('[data-ss-passo]')) li.classList.toggle('on', li.dataset.ssPasso === s);
     if (s === 'giocatore'){ testo('[data-ss-kicker]', (MODI[m] || MODI.cpu).nome.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
     if (s === 'pronti'){ testo('[data-ss-kicker]', `${(MODI[m] || MODI.cpu).nome} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }

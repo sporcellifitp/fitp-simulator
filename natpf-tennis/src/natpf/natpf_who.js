@@ -10,6 +10,8 @@
 // Nello stesso schermo e nella sfida tra due computer non cambia niente: lì le tessere non ci sono.
 // Funzioni pure (le provano i test); le usa natpf_lobby.js.
 
+import { edizione } from './natpf_edition.js';   // B86: nomi dei livelli dell'edizione (levelName)
+
 export const WHO = Object.freeze(['bambino', 'ragazzo', 'adulto']);
 export const WHO_LEVEL = Object.freeze({ bambino: 'bambini', ragazzo: 'casual', adulto: 'evento' });
 export const WHO_DEFAULT = 'adulto';
@@ -38,6 +40,18 @@ export const withPartner = name => `${name} + ${PARTNER_NAME}`;
 export const opponentLevelName = level => `${OPPONENT_NAME} ${level === 'leggenda' ? LEVEL_NAME.leggenda : String(LEVEL_NAME[level] || '').toLowerCase()}`.trim();
 
 export const isCpuLevel = level => CPU_LEVELS.includes(level);
+
+// B86 · nome del livello nei testi della fine partita, secondo l'edizione: in Super Shot quelli del suo menu (Lenta, Media,
+// Su misura, Esperto, Leggenda: edizioni/generico.js, livelli.nomi); nella fiera (nomi null) quelli di sempre. Prima Super
+// Shot scriveva «Livello Bambini» dopo una partita giocata a «Lenta». '' per un livello che non c'è
+export const levelName = (level, ed = edizione()) => (LEVEL_NAME[level] ? ed?.livelli?.nomi?.[level] || LEVEL_NAME[level] : '');
+// «livello Esperto» nelle frasi (cap: «Livello Esperto»). Con i nomi di Super Shot il nome va fra virgolette: «livello Media»
+// o «livello Su misura» non si leggono come nomi, «livello «Media»» sì. Nella fiera il testo resta quello di sempre
+export function levelText(level, { cap = false, ed = edizione() } = {}){
+  const n = levelName(level, ed);
+  if (!n) return '';
+  return `${cap ? 'Livello' : 'livello'} ${ed?.livelli?.nomi ? `«${n}»` : n}`;
+}
 export const whoOfLevel = level => WHO.find(w => WHO_LEVEL[w] === level) || null;
 // livello chiesto dall'indirizzo (come hud_ui e game_engine: ?mode= o ?difficulty=), o null
 export function urlLevel(search = ''){

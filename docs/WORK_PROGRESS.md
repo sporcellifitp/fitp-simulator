@@ -786,3 +786,17 @@ MANO. SI GIOCA.», musica e voce «Aura shot!» generate con l'IA (9,41 crediti,
   per il limite di 400 MB dell'invio. Musica generata senza lo stop a 21,5 s chiesto: si fa nel montaggio.
 - Non verificato: musica e voci non ascoltate da me; clip disegnate senza scheda video (SwiftShader).
 
+## B86 · Super Shot: tre difetti piccoli (28/11/2026) · [x] su GitHub, senza versione
+
+Scelta dell'utente («3 difetti piccoli»), trovati facendo il trailer. Solo il generico: la fiera resta identica.
+- File: `edizioni/generico.js` e `torino-2026.js` (voce `livelli.nomi`: Super Shot Lenta/Media/Su misura/Esperto/Leggenda, la
+  fiera null), `natpf_who.js` (`levelName`, `levelText`), `natpf_match_stats.js` e `natpf_end_card.js` (kicker, card,
+  suggerimenti), `natpf_lang.js` (in inglese Slow/Medium/Adaptive), `natpf_super_shot.js` e `natpf-super-shot.css` (classe
+  `mezzo`, `--ambra`), `natpf_scoreboard.js`, `natpf_point_call.js`, `natpf_ui.js`, `game_engine.js` (castNames: nomi dei
+  personaggi in singolo contro il computer, il soprannome vince), test `natpf-b86-difetti.test.mjs` (5).
+- Verifiche: gioco 2204/2204, sito 347/347, build generica e della fiera ok, impronta `b86 6` uguale (traiettoria
+  `8bee32e7a0888ded`). Nel browser (Chromium senza scheda video): partita intera a «Lenta» → «FINE PARTITA · LIVELLO «LENTA»»,
+  card «LEO · Livello «Lenta»»; tabellone in partita «GIADA … VIOLA»; pallino rosso/ambra/verde nei tre stati (stato del
+  telefono simulato in pagina). Schermate nello scratchpad `b87/verifica/`.
+- Non verificato: telefono vero, GPU vera.
+

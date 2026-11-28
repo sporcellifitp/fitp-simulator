@@ -38,7 +38,9 @@ export function screenLangs({ split = false, p1 = 'it', p2 = 'it', local = 'it' 
 const OPP = "(?:la CPU|l[’']avversario|il gioco)", OPPS = "(?:le CPU|gli avversari|le due CPU)";
 const OPP_OF = "(?:della CPU|dell[’']avversario)", OPPS_OF = "(?:degli avversari|delle CPU)";
 const BAND = { Bambino: 'Child', Ragazzo: 'Teen', Adulto: 'Adult', 'Sì': 'Yes' };
-const LEVEL = { Bambini: 'Kids', Facile: 'Easy', Evento: 'Event', Esperta: 'Expert', Esperto: 'Expert', Leggenda: 'Legend', Pro: 'Pro' };
+// (B86: più i nomi del menu di Super Shot, Lenta, Media e Su misura, che natpf_who.levelText scrive fra virgolette: «Lenta»)
+const LEVEL = { Bambini: 'Kids', Facile: 'Easy', Evento: 'Event', Esperta: 'Expert', Esperto: 'Expert', Leggenda: 'Legend', Pro: 'Pro', Lenta: 'Slow', Media: 'Medium', 'Su misura': 'Adaptive' };
+const lvEn = s => LEVEL[String(s).replace(/^«(.*)»$/, '$1')] || s;
 // «di Giulia», «del Player 2», «della CPU», «dell'avversario», «degli avversari» → di chi, in inglese
 function ofWho(s){
   if (new RegExp(`^${OPP_OF}$`).test(s)) return "Opponent's";
@@ -183,7 +185,7 @@ export const GAME_TEMPLATES = [
   [/^Ricollega il telefono (?:di|del) (.+)$/, m => `Reconnect ${ofName(m[1])} phone`],
   [/^Telefono (?:di|del) (.+): inquadra questo QR$/, m => `${ofName(m[1])} phone: scan this QR code`],
   // scheda finale
-  [/^Fine partita · livello (.+)$/, m => `Match over · ${LEVEL[m[1]] || m[1]} level`],
+  [/^Fine partita · livello (.+)$/, m => `Match over · ${lvEn(m[1])} level`],
   [/^Fine partita · (\d+) game a (\d+)$/, m => `Match over · ${m[1]} game${m[1] === '1' ? '' : 's'} to ${m[2]}`],
   [/^Bella sfida, (.+)!$/, m => `Great match, ${m[1]}!`],
   [new RegExp(`^(La CPU ha vinto|L[’']avversario ha vinto|Hanno vinto le CPU|Hanno vinto gli avversari|Ha vinto (.+)|Hanno vinto (.+)) questa volta\\. Ecco cosa ti è venuto meglio:$`), m => {
@@ -197,10 +199,10 @@ export const GAME_TEMPLATES = [
   [/^(\d+)° posto nella classifica di oggi$/, m => `${m[1]}${ord(+m[1])} place in today’s ranking`],
   [/^(\d+) punti nella partita di oggi$/, m => `${m[1]} points in today’s match`],
   [/^(\d+) punti$/, m => `${m[1]} points`],
-  [/^Prossima volta prova il livello (.+)$/, m => `Next time try the ${LEVEL[m[1]] || m[1]} level`],
+  [/^Prossima volta prova il livello (.+)$/, m => `Next time try the ${lvEn(m[1])} level`],
   [/^(.+) vuole la rivincita$/, m => `${m[1]} wants a rematch`],
   // card: livello, trofei, record, riquadri dei numeri
-  [/^Livello (.+)$/, m => `${LEVEL[m[1]] || m[1]} level`],
+  [/^Livello (.+)$/, m => `${lvEn(m[1])} level`],
   [/^(\d+) (colpo Perfetto|colpi Perfetti)$/, m => `${m[1]} Perfect shot${m[1] === '1' ? '' : 's'}`],
   [/^(colpo Perfetto|colpi Perfetti)$/, m => `Perfect shot${m[1] === 'colpo Perfetto' ? '' : 's'}`],
   [/^scambio di (\d+) colpi$/, m => `rally of ${m[1]} shots`],

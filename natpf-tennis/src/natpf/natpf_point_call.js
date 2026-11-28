@@ -104,7 +104,9 @@ export function gameCall({ winner = 'player', viewer = 'player', rival = rivalOf
 // → { title, won (titolo da festa: giallo; false = rosa, ha vinto l'avversario di chi guarda), rows: [{ name, games, win }]
 //    (prima la riga di chi guarda; stesso schermo: Player 1 sopra), score ('1-0' dal lato della prima riga), voice }
 export const MATCH_VOICE = 'Game Set and Match';
-export function matchEndView({ winner = 'player', games = { player: 0, opponent: 0 }, viewer = 'player', rival = rivalOf({ viewer }), sharedNames = null, nickname = '', multiplayer = false, doubles = false } = {}){
+// castNames (B86, Super Shot): { player, opponent } nomi dei personaggi in campo, contro il computer in singolo: le righe
+// del risultato e la card dicono «Leo» e «Omar» invece di «Tu» e «Avversario» (i titoli restano «Hai vinto!» e simili)
+export function matchEndView({ winner = 'player', games = { player: 0, opponent: 0 }, viewer = 'player', rival = rivalOf({ viewer }), sharedNames = null, nickname = '', multiplayer = false, doubles = false, castNames = null } = {}){
   const g = { player: Math.max(0, games?.player | 0), opponent: Math.max(0, games?.opponent | 0) }, other = s => (s === 'player' ? 'opponent' : 'player');
   if (sharedNames){
     const rows = ['player', 'opponent'].map(s => ({ name: sharedNames[s], games: g[s], win: s === winner }));
@@ -113,7 +115,8 @@ export function matchEndView({ winner = 'player', games = { player: 0, opponent:
   const me = viewer === 'opponent' ? 'opponent' : 'player', mine = winner === me, nick = String(nickname || '').trim();
   // doppio in rete: ciascuno con il suo compagno guidato dal gioco, come la pagina «Partita» («Amico + compagno», revisione
   // B18). B72: contro il gioco «Avversario» / «Avversari», «Vince l'avversario», «Vincono gli avversari» (prima «CPU»)
-  const myName = nick || 'Tu', rivalName = !multiplayer ? (doubles ? OPPONENTS_NAME : OPPONENT_NAME) : doubles ? withPartner(rival.who) : rival.who;
+  const cast = !multiplayer && !doubles && castNames?.[me] && castNames?.[other(me)] ? castNames : null;
+  const myName = nick || cast?.[me] || 'Tu', rivalName = cast ? cast[other(me)] : !multiplayer ? (doubles ? OPPONENTS_NAME : OPPONENT_NAME) : doubles ? withPartner(rival.who) : rival.who;
   const title = mine ? (nick ? `Vince ${nick}!` : doubles ? 'Avete vinto!' : 'Hai vinto!') : !multiplayer ? (doubles ? `Vincono ${OPPONENTS_REF.who}` : `Vince ${OPPONENT_REF.who}`) : `Vince ${rival.who}!`;
   const rows = [{ name: doubles ? withPartner(myName) : myName, games: g[me], win: mine }, { name: rivalName, games: g[other(me)], win: !mine }];
   return { title, won: mine, rows, score: `${g[me]}-${g[other(me)]}`, voice: MATCH_VOICE };

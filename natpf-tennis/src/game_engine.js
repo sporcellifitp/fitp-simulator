@@ -3826,6 +3826,7 @@ export class NatpfTennisEngine {
       nickname: this.natpfUi?.events?.nickname || "",
       multiplayer: !!this.isMultiplayer && !this.natpfSplit?.active,
       doubles: !!this.isDoubles,
+      castNames: this.natpfUi?.castNames?.() || null, // B86: Super Shot, «Leo» e «Omar» invece di «Tu» e «Avversario»
     });
   }
   _recordBannerBroadcast(e, t = "style-score", i = "", call = null) {

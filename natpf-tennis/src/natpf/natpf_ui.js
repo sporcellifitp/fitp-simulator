@@ -47,6 +47,7 @@ import { NatpfScreen } from './natpf_screen.js';
 import { NatpfCalibra } from './natpf_calibra.js';
 import { scoreboardView, scoreboardHtml } from './natpf_scoreboard.js';
 import { castLooks, getCast } from './natpf_personaggi.js';
+import { personaggiAccesi, nomePersonaggio } from './natpf_personaggi_generici.js';   // B86: nomi dei personaggi su tabellone e fine partita
 import { NatpfUpdates } from './natpf_updates.js';
 import { resetVisitor } from './natpf_new_player.js';
 import { NatpfTrial } from './natpf_trial.js';
@@ -338,13 +339,22 @@ export class NatpfUi {
   // tabellone della partita (natpf_scoreboard.js): una riga per giocatore o squadra con chi serve, nome, game e punti,
   // più il formato in una piccola etichetta dentro il riquadro (B43: prima un sottotitolo e la riga «Formato veloce» del
   // B35 sotto il riquadro). Prima ancora «30 - 15» tra due ritratti e sotto «Game 1 – 0 · game secco» (B10, 06/11)
+  // B86 · Super Shot: { player, opponent } nomi dei personaggi in campo per la fine partita (natpf_point_call.matchEndView),
+  // solo con i personaggi del generico, contro il computer, in singolo; null altrove (la fiera: come prima)
+  castNames(){
+    const E = this.engine;
+    if (!personaggiAccesi() || E?.isMultiplayer || E?.natpfSplit?.active || E?.isDoubles) return null;
+    const L = castLooks(getCast(), false, false), player = nomePersonaggio(L?.player), opponent = nomePersonaggio(L?.opponent);
+    return player && opponent ? { player, opponent } : null;
+  }
   onScore(score, gamesToWin){
     const el = $('natpf-scoreboard'); if (!el || !score) return;
     const E = this.engine, rs = E.roomStatus || {};
     const v = scoreboardView(score, { gamesToWin, viewer: E.playerRole === 'p2' ? 'opponent' : 'player', multiplayer: !!E.isMultiplayer,
       split: !!E.natpfSplit?.active, splitNames: E.natpfSplitNames, doubles: !!E.isDoubles, hostName: rs.hostName, guestName: rs.guestName,
       looks: castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2'),   // B24: linguette del colore di Drop e di Lob (B83: e dei personaggi del generico)
-      myName: this.events?.nickname || '' });            // B54: contro la CPU il nome di chi gioca al posto di «Tu»
+      myName: this.events?.nickname || '',               // B54: contro la CPU il nome di chi gioca al posto di «Tu»
+      castNames: personaggiAccesi() });                  // B86: Super Shot, i nomi dei personaggi al posto di TU / AVV
     // B72: nella lingua di chi guarda quel tabellone (a una vista chi gioca qui; nello stesso schermo ogni copia nella lingua
     // della sua metà: è il tabellone di quel giocatore)
     // B86: con il tabellone a striscia del generico (tabelloneStriscia) nello stesso schermo c'è UNA striscia sola, in alto al
