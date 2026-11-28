@@ -600,7 +600,7 @@ deve restare invariato.» Foto: Drop al servizio girato verso la camera. Documen
 - [x] Causa: il Campo base, acceso di base nella 26.1 anche in fiera, gira i personaggi verso la camera (0,18 / -0,22 rad)
       e nessuno li rimetteva (il motore gira la radice solo creandoli). Riprodotto nel browser sulla 26.1 (Drop al
       servizio girato, come nella foto).
-- [x] Correzione B88 nel motore (`game_engine.js`: il verso di gioco si rimette quando il menu esce di vista e a ogni
+- [x] `9da3e9d` correzione B88 nel motore (`game_engine.js`: il verso di gioco si rimette quando il menu esce di vista e a ogni
       servizio; `natpf_verso_di_gioco.js` con i compagni del doppio), test `natpf-b88-verso-fiera` (10; senza correzione 5
       falliscono). Gioco 2214/2214, sito 347/347, build generica e della fiera ok, impronte identiche (`b86-scala b86 6`
       `8bee32e7a0888ded…`; fiera `afbcac23abc18ad4`; `fine-partita` uguale anche alla 26.1). Nel browser: 26.1 0,18 / -0,22

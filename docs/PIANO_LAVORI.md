@@ -26,8 +26,8 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 **Checkpoint del 28/11/2026 (B88, verso dei personaggi in fiera).** Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop
 al servizio girato verso la camera; «NATPF Simulator deve restare semplice e legato alla modalità fiera»). Il programma
 dell'utente gira la **2026-11-26.1** (`e493ce4`, manifesto pubblico `windows/latest.json`). Causa: il Campo base, acceso di
-base nella 26.1 anche in fiera, gira i personaggi verso la camera e nessuno li rimetteva. Correzione B88 nel motore
-(`game_engine.js`: uscita dal menu e ogni servizio; `natpf_verso_di_gioco.js` con i compagni), test
+base nella 26.1 anche in fiera, gira i personaggi verso la camera e nessuno li rimetteva. Correzione B88 nel motore (`9da3e9d`;
+`game_engine.js`: uscita dal menu e ogni servizio; `natpf_verso_di_gioco.js` con i compagni), test
 `natpf-b88-verso-fiera` (10; 5 falliscono senza correzione). Prove: gioco 2214/2214, sito 347/347, build generica e della
 fiera ok, impronte identiche (`b86-scala b86 6` `8bee32e7a0888ded…`, fiera `afbcac23abc18ad4` e `fine-partita` uguale alla
 26.1); nel browser 26.1 0,18 / -0,22 rad, correzione π / 0 con Classici, Lob & Drop, personaggi 3D, menu di base e modalità

@@ -801,7 +801,7 @@ Scelta dell'utente («3 difetti piccoli»), trovati facendo il trailer. Solo il 
 - Non verificato: telefono vero, GPU vera.
 
 
-## B88 · Verso dei personaggi in fiera (28/11/2026) · [x] su GitHub, senza versione
+## B88 · Verso dei personaggi in fiera (28/11/2026) · [x] `9da3e9d` su GitHub, senza versione
 
 Segnalazione dell'utente sulla 2026-11-26.1 (foto: Drop al servizio girato verso la camera). Documento `docs/b88/LEGGIMI.md`
 (come si è aggiornato il programma, causa, correzione, inventario delle novità per la fiera, cosa serve per pubblicare).
