@@ -24,7 +24,7 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
 **Checkpoint del 28/11/2026, B90: quattro difetti di Super Shot corretti, su GitHub senza versione nuova né pacchetti.**
-Commit del passo: vedi `git log` (messaggio «B90 · Super Shot: …») e la sezione B90 di `docs/TRACCIA_PASSI.md`. Solo
+Commit `db98cfb` (su GitHub); sezione B90 di `docs/TRACCIA_PASSI.md`. Solo
 edizione generica, fiera identica, canale di Tennis Simulator ancora `trattenuto` (`.github/workflows/tennis-simulator-windows.yml`).
 D1 area del ledwall (`viewport()` al posto della finestra), D2 formato 1:1 (regole del foglio che si escludono, soglia
 `SOGLIA_VERTICALE` = 21/20 come le pose «-v»), D3 «Sono pronto» sul telefono come la durata (scambi di prova e partita,
@@ -124,7 +124,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B28 Calibrazione giocando | [x] | scambi di prova di circa 10 s al posto dei gesti a ogni «Gioca» (profilo da capo a ogni partita), tutorial ed esercizi senza blocco, opzione dello stand «Calibrazione: Giocando · Con i gesti · Nessuna»; due revisioni indipendenti; punti aperti in WORK_PROGRESS B28; documento `docs/b28/calibrazione-giocando.md` | vedi WORK_PROGRESS B28 | 2026-11-12.5 |
 | B67+B69 Mascotte 3D e balletti | [x] | pose del B67 approvate e accese di base con «Lob & Drop» (Windows e web), 6 balletti di vittoria e 2 sconfitte nuove, scelta senza ripetere; `docs/b69/balletti-mascotte.md` | `9ef4774`…`fdbf965` | 2026-11-18.2 |
 | B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md`; pubblicata solo per la fiera, Tennis Simulator trattenuto (installer 134.797.472 B, sha256 `b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato) | `9da3e9d`, `51bbc7f` | 2026-11-28.1 (solo fiera) |
-| B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | B90 | nessuna (generico trattenuto) |
+| B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | `db98cfb` | nessuna (generico trattenuto) |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

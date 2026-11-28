@@ -852,6 +852,8 @@ pubblica niente con questa versione; personaggi 3D in fiera come oggi.
 
 ## B90 · Quattro difetti di Super Shot dalla verifica nel browser e prova «training flow» della CI (28/11/2026) · [x]
 
+Commit `db98cfb` (su GitHub, senza versione nuova né pacchetti).
+
 Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPILOGO.md`, D1–D4). Solo edizione generica.
 - File: `natpf-tennis/src/natpf/natpf_super_shot.js` (D1: `viewport()` in `posizionaNomi` e `posa`, angolo dell'area per le
   targhette sopra il nastro; D2: `SOGLIA_VERTICALE` = 21/20 e `verticale()`; D3: tolti `auto`/`ui.superShotAuto` e il clic di

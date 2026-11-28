@@ -12,7 +12,7 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
 
 ## STATO ATTUALE (28/11/2026)
 
-- **B90 · quattro difetti di Super Shot dalla verifica nel browser (28/11), su GitHub senza versione nuova né pacchetti**
+- **B90 · quattro difetti di Super Shot dalla verifica nel browser (28/11), `db98cfb` su GitHub senza versione nuova né pacchetti**
   (solo generico; fiera identica, impronte identiche; canale di Tennis Simulator ancora `trattenuto`): D1 area del ledwall,
   D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; più la prova nel browser
   «training flow» della CI di nuovo verde (21/21: era il telefono finto, non il riconoscimento). Sezione B90 in fondo.
@@ -660,6 +660,7 @@ Riprodotti prima nel browser e riprovati dopo (Playwright + Chromium con SwiftSh
       KO, uguali in locale). Correzione solo nella prova: il telefono finto manda l'ordine di Chrome su Android, come un
       telefono vero. In locale 21/21 destro e 21/21 mancino. Riconoscimento dei gesti non toccato. Altre prove nel browser
       fuori dalla CI hanno lo stesso telefono finto (elenco nel registro): non riprovate.
+- [x] Commit `db98cfb`, su GitHub (push lineare dopo `51bbc7f`).
 - Prove: test nuovi `natpf-b90-super-shot` 7/7 (senza le correzioni 6 falliscono; resta verde solo quella della fiera),
   gioco **2221/2221**, sito **347/347**, build generica e della fiera ok (le condizioni `@container` restano nel CSS
   minificato), build generica nel browser a 720×720 ok. Impronte identiche: `b86-scala b86 6` `8bee32e7a0888ded…`,
