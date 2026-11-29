@@ -31,7 +31,9 @@ const css = /* css */`
 .dir-b .view[data-schermata="intro"]::before { background: radial-gradient(80% 70% at 50% 55%, rgba(7,8,11,.55), rgba(7,8,11,0) 70%); }
 .dir-b .view[data-schermata="partita"]::before { background: radial-gradient(60% 45% at 0% 100%, rgba(7,8,11,.8), rgba(7,8,11,0) 70%),
   radial-gradient(40% 30% at 100% 0%, rgba(7,8,11,.55), rgba(7,8,11,0) 70%); }
-.dir-b .view[data-schermata="fine"]::before { background: radial-gradient(70% 70% at 0% 100%, rgba(7,8,11,.92), rgba(7,8,11,0) 62%),
+.dir-b .view[data-schermata="fine"]::before { background: linear-gradient(90deg, rgba(7,8,11,.9) 0%, rgba(7,8,11,.82) 40%, rgba(7,8,11,0) 52%),
+  radial-gradient(22% 30% at 61% 57%, rgba(7,8,11,.82), rgba(7,8,11,0) 100%),
+  radial-gradient(70% 70% at 0% 100%, rgba(7,8,11,.92), rgba(7,8,11,0) 62%),
   radial-gradient(60% 40% at 50% 0%, rgba(7,8,11,.75), rgba(7,8,11,0) 70%), radial-gradient(40% 70% at 100% 40%, rgba(7,8,11,.85), rgba(7,8,11,0) 70%); }
 
 /* tipografia: titoli larghi e leggeri, testi normali */

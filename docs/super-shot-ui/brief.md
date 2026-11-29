@@ -83,14 +83,14 @@ sulla stessa TV ci sono due cursori da distinguere per forma, non solo per color
 
 ## Features
 
-- [ ] Guscio comune dei prototipi: schermate collegate, puntatore (col mouse e con un telefono simulato a lato), cambio
+- [x] Guscio comune dei prototipi: schermate collegate, puntatore (col mouse e con un telefono simulato a lato), cambio
       di direzione A/B/C al volo
-- [ ] Primo avvio e collegamento del telefono (QR, Attiva, Punta e tocca)
-- [ ] Menu principale e scelta del modo (contro il computer, In due qui, Sfida un amico)
-- [ ] Scelta del personaggio e lobby «Pronti» (invito, stato del telefono, durata)
-- [ ] In partita: tabellone, chi serve, colpo speciale, pausa
-- [ ] Fine partita e rivincita
-- [ ] Pagina del telefono: telecomando e racchetta
+- [x] Primo avvio e collegamento del telefono (QR, Attiva, Punta e tocca)
+- [x] Menu principale e scelta del modo (contro il computer, In due qui, Sfida un amico)
+- [x] Scelta del personaggio e lobby «Pronti» (invito, stato del telefono, durata)
+- [x] In partita: tabellone, chi serve, colpo speciale, pausa
+- [x] Fine partita e rivincita
+- [x] Pagina del telefono: telecomando e racchetta (simulata)
 
 ## Your systems
 

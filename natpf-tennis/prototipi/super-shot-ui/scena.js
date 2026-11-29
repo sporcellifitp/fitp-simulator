@@ -148,8 +148,17 @@ export function creaScena(canvas){
     if (cfg.ambiente){ try { ambiente = cfg.ambiente(THREE, { scene: gruppoDir, renderer, camera, LUNGO, LARGO, bagliore }) || null; } catch (e) { console.error('ambiente', e); } }
   }
 
+  // I modelli sono GLB; dove il sito non serve i .glb (la pagina pubblicata come artifact) ci sono le copie in base64
+  // `media/<id>.glb.txt` e il file `media/formato.txt` con scritto «txt».
+  let formato = null;
+  const formatoModelli = () => (formato ??= fetch('media/formato.txt').then(r => (r.ok ? r.text() : 'glb')).then(t => (t.trim() === 'txt' ? 'txt' : 'glb')).catch(() => 'glb'));
   function caricaModello(id){
-    if (!modelli.has(id)) modelli.set(id, loader.loadAsync(`media/${id}.glb`).then(g => g.scene));
+    if (!modelli.has(id)) modelli.set(id, formatoModelli().then(async f => {
+      if (f === 'glb') return (await loader.loadAsync(`media/${id}.glb`)).scene;
+      const testo = await (await fetch(`media/${id}.glb.txt`)).text();
+      const bin = Uint8Array.from(atob(testo.trim()), c => c.charCodeAt(0));
+      return (await loader.parseAsync(bin.buffer, '')).scene;
+    }));
     return modelli.get(id);
   }
 
