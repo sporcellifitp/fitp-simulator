@@ -24,6 +24,7 @@ export default Object.freeze({
   gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
   colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
+  regole: Object.freeze({ battuta: null }),   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
   livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre
   intro: Object.freeze({ trailer: true }),

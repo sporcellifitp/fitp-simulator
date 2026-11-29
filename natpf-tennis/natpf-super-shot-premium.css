@@ -96,9 +96,10 @@
 
 /* ── 2 · il menu che si apre: una striscia di vetro sul bordo sinistro (solo le icone), che passandoci sopra o con il fuoco
    diventa una scheda con le voci numerate (MagpUI «Vertical Pill Scrubber Menu») ── */
+/* B95.6 (29/11, «troppa sensibilità del cursore»): si apre con .sopra (il mouse resta fermo sopra 0,25 s), non con :hover */
 .ssp-striscia { position: absolute; left: var(--m-x); top: 50%; transform: translateY(-50%); width: 9.4cqh; padding: 1.2cqh; border-radius: 99cqh; overflow: hidden;
   transition: width 420ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 420ms cubic-bezier(0.32, 0.72, 0, 1); z-index: 2; }
-.ssp-striscia:is(:hover, :focus-within, .aperta) { width: 50cqh; border-radius: 2.8cqh; }
+.ssp-striscia:is(.sopra, :focus-within, .aperta) { width: 50cqh; border-radius: 2.8cqh; }
 .ssp-voci { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqh; }
 .ssp-voce { display: flex; align-items: center; gap: 1.8cqh; width: 100%; height: 7cqh; padding: 0 1.7cqh; border-radius: 99cqh; color: var(--ink); white-space: nowrap;
   transition: background-color 160ms, color 160ms; }
@@ -108,12 +109,12 @@
 .ssp-ico svg { width: 100%; height: 100%; }
 .ssp-testo { display: grid; grid-template-columns: 3.6cqh auto; grid-template-rows: auto auto; column-gap: 0.6cqh; align-items: baseline; min-width: 0;
   opacity: 0; transform: translateX(-1.2cqh); transition: opacity 160ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
-.ssp-striscia:is(:hover, :focus-within, .aperta) .ssp-testo { opacity: 1; transform: none; transition-delay: 120ms; }
+.ssp-striscia:is(.sopra, :focus-within, .aperta) .ssp-testo { opacity: 1; transform: none; transition-delay: 120ms; }
 .ssp-testo i { grid-row: 1 / span 2; font: 700 1.7cqh/1 ui-monospace, "SFMono-Regular", Menlo, monospace; font-style: normal; color: var(--ink-2); }
 .ssp-testo b { font-size: 2.7cqh; font-weight: 700; line-height: 1.1; }
 .ssp-testo small { grid-column: 2; font-size: 1.85cqh; font-weight: 600; color: var(--ink-2); }
 .ssp-piede { display: grid; gap: 0.8cqh; margin-top: 1.2cqh; padding: 1.2cqh 1.4cqh 0.4cqh; border-top: 0.15cqh solid var(--vetro-linea); }
-.ssp-striscia:not(:hover):not(:focus-within):not(.aperta) .ssp-piede { display: none; }
+.ssp-striscia:not(.sopra):not(:focus-within):not(.aperta) .ssp-piede { display: none; }
 .ss-premium .ssp-piede .ss-link { color: var(--ink); white-space: nowrap; }
 .ss-premium .ssp-piede .ss-link:hover { color: var(--ink-2); }
 .ss-premium .ssp-piede .ss-codice label { color: var(--ink-2); }
@@ -168,7 +169,7 @@
   .ss-premium .ss-marchio { font-size: 7.4cqw; }
   .ss-premium .ss-marchio::after { width: 6cqw; height: 6cqw; }
   .ssp-striscia { left: var(--m-x); right: var(--m-x); top: auto; bottom: 3cqh; transform: none; width: auto; height: auto; padding: 0.8cqh; border-radius: 99cqh; }
-  .ssp-striscia:is(:hover, :focus-within, .aperta) { width: auto; border-radius: 99cqh; }
+  .ssp-striscia:is(.sopra, :focus-within, .aperta) { width: auto; border-radius: 99cqh; }
   .ssp-voci { display: flex; justify-content: space-between; }
   .ssp-voce { width: auto; height: 6.4cqh; padding: 0 1.4cqh; }
   .ssp-testo, .ssp-piede { display: none !important; }

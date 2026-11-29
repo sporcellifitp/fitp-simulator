@@ -123,3 +123,20 @@ test('B95.4 pagine della lobby in Super Shot: niente Ledwall, «Nuovo giocatore�
   assert.match(ss, /doc\.documentElement\.classList\.add\('con-super-shot'\);\n\s+testiSenzaFiera\(doc\);/);
   assert.match(ss, /if \(pausa\) pausa\.title = 'Pausa \(Esc\)';/);
 });
+
+test('B95.6 striscia premium meno sensibile: si apre con il mouse fermo 0,25 s, si chiude dopo 0,35 s, anteprime dopo 0,4 s', async () => {
+  const { STRISCIA } = await import('../src/natpf/natpf_super_shot.js');
+  assert.deepEqual({ ...STRISCIA }, { apri: 250, chiudi: 350, anteprima: 400 });
+  const css = src('../natpf-super-shot-premium.css');
+  assert.ok(!/ssp-striscia:is\(:hover/.test(css) && !/:not\(:hover\)/.test(css), 'niente apertura con :hover');
+  assert.match(css, /\.ssp-striscia:is\(\.sopra, :focus-within, \.aperta\) \{ width: 50cqh;/);
+  const ss = src('../src/natpf/natpf_super_shot.js');
+  assert.match(ss, /striscia\.classList\.toggle\('sopra', on\), on \? STRISCIA\.apri : STRISCIA\.chiudi\)/);
+  assert.match(ss, /if \(v && striscia\.classList\.contains\('sopra'\)\) anteprima\(v\.dataset\.sspVoce\);/);
+});
+
+test('B95.7 servizio alternato game per game nel generico; nella fiera «Sempre lo stesso» come sempre', async () => {
+  // la lettura per edizione la prova natpf-generico-b79 (B79.9): generico «alternata», fiera il valore di base «fissa»
+  assert.equal(G.regole.battuta, 'alternata'); assert.equal(F.regole.battuta, null);
+  assert.match(src('../src/natpf/natpf_battuta.js'), /const b = edizione\(\)\?\.regole\?\.battuta; return SERVE_RULES\.includes\(b\) \? b : SERVE_RULE_DEFAULT;/);
+});

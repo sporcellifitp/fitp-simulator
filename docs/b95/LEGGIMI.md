@@ -56,6 +56,22 @@ valori: la pagina della fiera è identica (schermate prima e dopo a 390×844 con
 differenza). Test `tools/test/b95-telefono.test.mjs` (2). Non provato su un telefono vero. Il carattere resta quello di
 sistema (Barlow non è nella pagina del telefono); il disegno del telefono nella guida ha ancora la freccia lime.
 
+## B95.6 · Striscia del menu premium meno sensibile (richiesta dell'utente del 29/11)
+
+«C'è troppa sensibilità del cursore quando finisco su queste finestre del menu»: la striscia laterale si apriva e chiudeva a
+ogni passaggio del mouse (`:hover`) e ogni voce sfiorata muoveva la telecamera dopo 90 ms. Ora (`STRISCIA` in
+`natpf_super_shot.js`, classe `.sopra` in `natpf-super-shot-premium.css`): si apre se il mouse resta sopra 0,25 s, si chiude
+0,35 s dopo l'uscita, l'anteprima nella scena parte dopo 0,4 s fermi su una voce e solo a striscia aperta; un tocco la apre
+subito; con la tastiera si apre con il fuoco come prima.
+
+## B95.7 · Servizio alternato game per game (richiesta dell'utente del 29/11)
+
+«Quando ci sono i diversi game, il servizio deve essere alternato»: il generico ereditava la regola dello stand «Sempre lo
+stesso» (B47: contro il computer batteva sempre chi gioca). Ora il pacchetto ha `regole.battuta`: generico `'alternata'`
+(un battitore per game), fiera `null` (valore di base «Sempre lo stesso», identica). `readServeRule` usa il valore del
+pacchetto quando non c'è una scelta salvata; `?battuta=fissa` resta per le prove. Impronte delle partite identiche (il
+banco usa già «Alternata»). Non provato giocando una partita a più game nel browser.
+
 ## Prove
 
 - `test/natpf-b95-identita.test.mjs` (11); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,

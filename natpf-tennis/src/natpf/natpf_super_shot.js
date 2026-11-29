@@ -140,6 +140,9 @@ export function vicinoInDirezione(rects, da, dir){
   return best;
 }
 
+// B95.6: tempi della striscia premium (ms): apertura con il mouse fermo sopra, chiusura dopo l'uscita, anteprima della voce
+// nella scena (la telecamera si muove solo se il mouse resta su una voce; prima 90 ms, a ogni voce sfiorata)
+export const STRISCIA = Object.freeze({ apri: 250, chiudi: 350, anteprima: 400 });
 export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   if (!doc?.body) return null;
   const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
@@ -543,7 +546,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (nuovo === anteprimaId) return;
       anteprimaId = nuovo; el.classList.toggle('anteprima', !!nuovo);
       vaiCamera(nuovo ? ANTEPRIME[nuovo] : posaPremium('menu'), TEMPI.anteprima * lento);
-    }, 90);
+    }, STRISCIA.anteprima);
   }
   // pallina che salta sulla voce a fuoco (o su quella sotto il mouse)
   let pallinaSu = null, pallinaQui = null, sottoMouse = null;
@@ -680,8 +683,14 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   // premium: anteprima nella scena passando sulle voci (mouse o fuoco), la pallina segue il mouse e il fuoco
   if (premium){
     const striscia = q('[data-ssp-striscia]');
-    striscia?.addEventListener('pointerover', e => { const v = e.target.closest?.('[data-ssp-voce]'); if (v) anteprima(v.dataset.sspVoce); });
-    striscia?.addEventListener('pointerleave', () => { if (!striscia.contains(doc.activeElement)) anteprima(null); });
+    // B95.6 (29/11, «troppa sensibilità del cursore»): la striscia si apre solo se il mouse resta sopra STRISCIA.apri ms e si
+    // chiude STRISCIA.chiudi ms dopo che è uscito (prima: si apriva e chiudeva a ogni passaggio, con :hover)
+    let sopraTimer = 0;
+    const sopra = on => { clearTimeout(sopraTimer); sopraTimer = setTimeout(() => striscia.classList.toggle('sopra', on), on ? STRISCIA.apri : STRISCIA.chiudi); };
+    striscia?.addEventListener('pointerenter', e => { if (e.pointerType !== 'touch') sopra(true); });
+    striscia?.addEventListener('pointerleave', () => { sopra(false); if (!striscia.contains(doc.activeElement)) anteprima(null); });
+    striscia?.addEventListener('pointerdown', () => { clearTimeout(sopraTimer); striscia.classList.add('sopra'); });
+    striscia?.addEventListener('pointerover', e => { const v = e.target.closest?.('[data-ssp-voce]'); if (v && striscia.classList.contains('sopra')) anteprima(v.dataset.sspVoce); });
     el.addEventListener('focusin', e => { const v = e.target.closest?.('[data-ssp-voce]'); anteprima(v ? v.dataset.sspVoce : null); pallina(); setTimeout(pallina, 440); });
     el.addEventListener('pointerover', e => { const b = e.target.closest?.('button'); if (b && b !== sottoMouse){ sottoMouse = b; pallina(); setTimeout(pallina, 440); } });
     el.addEventListener('pointerout', e => { if (sottoMouse && !el.contains(e.relatedTarget)){ sottoMouse = null; pallina(); } });

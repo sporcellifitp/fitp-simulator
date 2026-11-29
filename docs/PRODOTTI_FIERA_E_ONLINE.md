@@ -97,6 +97,7 @@ Registro delle richieste in §3.
 | 29/11 | Pallina sproporzionata e lancio del servizio staccato dal corpo: proporzioni, palla che parte dalla mano, fluidità, parabola, sincronizzazione (B94) | ONLINE (Super Shot; la fiera resta identica) | fatto, su GitHub senza versione nuova (`docs/b94/LEGGIMI.md`) |
 | 29/11 | Versione Cloudflare di Super Shot e istruzioni per un sito nuovo che non tocchi Tennis Simulator | ONLINE (Super Shot) | zip e guida consegnati (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`), si aspetta l'indirizzo |
 | 29/11 | Audit completo dell'identità visiva (solo analisi), poi «Si» al blocco 1: personaggi classici che compaiono, nomi, primo fotogramma, testi della fiera, pagina del telefono (B95) | ONLINE (Super Shot; la fiera resta identica) | blocco 1 fatto, su GitHub senza versione nuova (`docs/b95/LEGGIMI.md`) |
+| 29/11 | Striscia del menu troppo sensibile al cursore; servizio alternato tra i game; Spogliatoio storto e personaggi fermi; webcam da togliere per il consumatore; sfondi blu e scritte NATPF (B95.6-9) | ONLINE (Super Shot; la fiera resta identica) | B95.6 e B95.7 fatti; webcam e Spogliatoio in corso; sfondi nel blocco 2 dell'audit |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

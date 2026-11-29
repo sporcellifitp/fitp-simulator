@@ -1038,3 +1038,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: sito 349/349, gioco 2250/2250, build generica e della fiera ok; schermate della pagina della fiera prima e dopo
   (390×844) identiche pixel per pixel; pagina di Super Shot vista. Non provato su un telefono vero.
 
+## 29/11/2026 · B95.6 striscia premium meno sensibile, B95.7 servizio alternato nel generico
+
+- File: `natpf_super_shot.js` (`STRISCIA`, apertura con il mouse fermo), `natpf-super-shot-premium.css` (`.sopra` al posto di
+  `:hover`), `natpf_battuta.js` (valore di base dal pacchetto), `edizioni/generico.js` e `torino-2026.js` (`regole.battuta`),
+  test `natpf-b95-identita` (13) e `natpf-generico-b79` (battuta del generico), `docs/b95`.
+- Verifiche: gioco 2252/2252, sito 349/349, build ok, impronte identiche (fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb`).
+- Installer di prova con B95.1-5: esecuzione 17, `prove/Super-Shot-Setup-2026-11-28.1-prova-17.exe`; zip Cloudflare
+  `super-shot-cloudflare-2026-11-28.1-b95.zip` (24.174.885 byte, sha256 `1bd65b04…a3d9`) consegnato.
+

@@ -46,7 +46,9 @@ test('B79.9 generico: le regolazioni dello staff valgono i valori di base anche 
     compagno: PARTNER_DEFAULT, tastiera: 'auto', direzione: DIR_DEFAULT, assi: AXES_DEFAULT });
   const fiera = con('torino-2026', () => leggi(FIERA()));
   for (const k of Object.keys(base)) assert.notDeepEqual(fiera[k], base[k], `in fiera la taratura salvata «${k}» si legge`);
-  assert.deepEqual(con('generico', () => leggi(FIERA())), base);
+  // B95.7: nel generico la battuta di base è alternata (un battitore per game), il resto come i valori di base
+  assert.deepEqual(con('generico', () => leggi(FIERA())), { ...base, battuta: 'alternata' });
+  assert.equal(con('generico', () => leggi(mem())).battuta, 'alternata');
 });
 
 test('B79.9 generico: niente si scrive sopra le tarature della fiera (restano per quando si riaccende il pacchetto)', () => {
