@@ -69,3 +69,23 @@ test('B96.5 invitato di Super Shot: parole di chi gioca, «Unisciti alla partita
   assert.match(v, /data-ss-unisciti>Unisciti alla partita<\/button><button type="button" class="lobby-ghost" data-ss-ospite-home>Torna alla home<\/button>/);
   assert.match(src('../natpf-super-shot.css'), /#natpf-guest-modal\.ss-ospite:not\(\.ss-entrato\) :is\(\.natpf-setup, \.sheet-desc, \.sheet-actions, \[data-versus-board\]\) \{ display: none !important; \}/);
 });
+
+test('B96.6 telefono che apre Super Shot: si gioca sul computer o sulla TV; TV, computer e tablet giocano', async () => {
+  const { eTelefono, linkPerComputer, SOLO_PC } = await import('../src/natpf/natpf_solo_pc.js');
+  const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1';
+  const ANDROID = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
+  const TABLET = 'Mozilla/5.0 (Linux; Android 14; SM-X710) AppleWebKit/537.36 Chrome/120 Safari/537.36';
+  const ANDROID_TV = 'Mozilla/5.0 (Linux; Android 12; BRAVIA 4K VH2 Build/STT1.211025.001.Z4) AppleWebKit/537.36 Chrome/120 Mobile Safari/537.36';
+  const TIZEN = 'Mozilla/5.0 (SMART-TV; Linux; Tizen 7.0) AppleWebKit/537.36 SamsungBrowser/4.0 TV Safari/537.36';
+  const PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120 Safari/537.36';
+  assert.equal(eTelefono({ ua: IPHONE, coarse: true }), true);
+  assert.equal(eTelefono({ ua: ANDROID, coarse: true }), true);
+  for (const ua of [TABLET, ANDROID_TV, TIZEN, PC]) assert.equal(eTelefono({ ua, coarse: true }), false, ua);
+  assert.equal(eTelefono({ ua: ANDROID, coarse: false }), false, 'con un mouse non è un telefono');
+  assert.equal(linkPerComputer('https://x.dev/gioco/?intro=0#a'), 'https://x.dev/gioco/');
+  assert.equal(linkPerComputer('https://x.dev/?room=AT-K3ZQ&role=p2&net=p2p'), 'https://x.dev/?room=AT-K3ZQ&role=p2&net=p2p', 'l\'invito resta intero');
+  assert.match(SOLO_PC.titolo, /computer o sulla smart TV/);
+  const ui = src('../src/natpf/natpf_ui.js');
+  assert.match(ui, /if \(globalThis\.window && globalThis\.document\?\.body\) this\.soloPc = avviaSoloPc\(\);/);
+  assert.match(src('../src/natpf/natpf_solo_pc.js'), /if \(ed\?\.id !== 'generico' \|\| desktop \|\| !doc\?\.body \|\| nav\?\.webdriver\) return null;/);
+});

@@ -389,3 +389,20 @@ html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 #natpf-guest-modal.ss-ospite .natpf-setup > .lobby-label:first-child,
 #natpf-guest-modal.ss-ospite .natpf-setup > .lobby-tiles:first-of-type { display: none; }
 #natpf-guest-modal.ss-ospite [data-ready-slot="p2"] [data-ready-you] { display: none; }   /* (B96.5) il nome è già «Tu» */
+
+/* B96.6 · Super Shot aperto dal telefono: si gioca sul computer o sulla TV (natpf_solo_pc.js). Sopra tutto, anche l'intro */
+html.ss-solo-pc-su #natpf-intro { display: none !important; }
+.ss-solo-pc { position: fixed; inset: 0; z-index: 400; display: grid; place-items: center; padding: 20px 16px; box-sizing: border-box; overflow: auto; background: #121212; color: #fff; font-family: "Barlow", system-ui, sans-serif; }
+.ss-solo-pc-carta { width: 100%; max-width: 460px; display: grid; gap: 14px; }
+.ss-solo-pc-marchio { margin: 0; display: flex; align-items: center; gap: 10px; font: italic 900 22px/1 "Barlow Condensed", system-ui, sans-serif; letter-spacing: 0.02em; text-transform: uppercase; }
+.ss-solo-pc-marchio i { width: 22px; height: 22px; border-radius: 50%; background: #FFD23F; }
+.ss-solo-pc h1 { margin: 4px 0 0; font: italic 900 32px/1.05 "Barlow Condensed", system-ui, sans-serif; text-transform: uppercase; }
+.ss-solo-pc p { margin: 0; font-size: 17px; line-height: 1.4; color: #e9e4d8; }
+.ss-solo-pc .ss-solo-pc-invito { padding: 10px 12px; border-left: 4px solid #FFD23F; background: #262626; color: #fff; font-weight: 700; }
+.ss-solo-pc-link { width: 100%; box-sizing: border-box; min-height: 48px; padding: 0 12px; border: 2px solid #FFD23F; border-radius: 12px; background: #fff; color: #121212; font: 600 14px/1 ui-monospace, Menlo, monospace; }
+.ss-solo-pc-azioni { display: flex; gap: 10px; flex-wrap: wrap; }
+.ss-solo-pc-azioni button { min-height: 52px; padding: 0 22px; border-radius: 14px; font: 800 17px/1 "Barlow", system-ui, sans-serif; cursor: pointer; }
+.ss-solo-pc-copia { background: #FFD23F; color: #121212; border: 2px solid #FFD23F; }
+.ss-solo-pc-condividi { background: transparent; color: #fff; border: 2px solid #fff; }
+.ss-solo-pc .ss-solo-pc-nota { font-size: 14px; color: #bdb5a3; }
+

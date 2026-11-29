@@ -48,7 +48,8 @@ import { NatpfCalibra } from './natpf_calibra.js';
 import { scoreboardView, scoreboardHtml } from './natpf_scoreboard.js';
 import { castLooks, getCast } from './natpf_personaggi.js';
 import { personaggiAccesi, nomePersonaggio } from './natpf_personaggi_generici.js';   // B86: nomi dei personaggi su tabellone e fine partita
-import { nomi3dInCampo } from './natpf_personaggi3d.js';   // B95: nomi dei personaggi 3D in campo
+import { nomi3dInCampo } from './natpf_personaggi3d.js';
+import { avviaSoloPc } from './natpf_solo_pc.js';   // B96.6   // B95: nomi dei personaggi 3D in campo
 import { NatpfUpdates } from './natpf_updates.js';
 import { resetVisitor } from './natpf_new_player.js';
 import { NatpfTrial } from './natpf_trial.js';
@@ -121,6 +122,8 @@ export class NatpfUi {
     // resto: l'apertura automatica dello schermo intero ascolta il primo tasto in cattura prima del menu, che lo ferma
     this.screen = new NatpfScreen(engine);
     this.screen.onHint = t => this.toast(t);
+    // B96.6: Super Shot aperto dal telefono: si gioca sul computer o sulla TV (il telefono è la racchetta)
+    if (globalThis.window && globalThis.document?.body) this.soloPc = avviaSoloPc();
     // B38: tastiera a schermo per i campi di testo (stand con il solo mouse). Presto, così Esc e i tasti veri la vedono
     // prima del menu e dei fogli
     this.tastiera = new NatpfTastiera();

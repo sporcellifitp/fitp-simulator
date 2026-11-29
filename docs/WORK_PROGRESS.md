@@ -1090,3 +1090,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   non c'è: «Cerco la partita del tuo amico…», poi dopo 20 s «La partita del tuo amico non risponde…», «Unisciti alla
   partita» e «Torna alla home». Non provato: due computer veri nella stessa partita (in programma nel B96.9).
 
+## 29/11/2026 · B96.6 Super Shot aperto dal telefono
+
+- File: `natpf_solo_pc.js` (nuovo: `eTelefono`, `linkPerComputer`, `avviaSoloPc`), `natpf_ui.js` (avvio), `natpf-super-shot.css`,
+  test `natpf-b96-ux`. Telefono = iPhone/iPod/Windows Phone o Android con «Mobile» e tocco; le smart TV (Android TV, Tizen,
+  webOS…), i tablet e i computer giocano. Schermata sopra tutto (anche l'intro): «Si gioca sul computer o sulla smart TV»,
+  link da aprire sul computer (con l'invito: lo stesso link), Copia il link, Condividi dove c'è.
+- Verifiche: gioco 2258/2258, sito 349/349, build ok, impronta della fiera identica; iPhone 13 emulato in Chromium: sito e
+  invito. Non provato: telefoni e TV veri; il gioco dietro la schermata si carica comunque (peso e batteria non misurati).
+
