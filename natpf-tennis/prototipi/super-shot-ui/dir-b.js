@@ -19,6 +19,8 @@ const css = /* css */`
 .tv.dir-b::after { bottom: 0; }
 .tv.dir-b[data-schermata="partita"] { --barra: 0px; }
 .tv.dir-b.b-cine { --barra: 150px; }
+.tv.dir-b[data-schermata="partita"]:has(.overlay.attiva) { --barra: 72px; }
+.tv.dir-b:has(.overlay.attiva) .view .b-pausa, .tv.dir-b:has(.overlay.attiva) .view .b-super, .tv.dir-b:has(.overlay.attiva) .view .b-msg { opacity: 0; }
 .tv.dir-b.ridotto::before, .tv.dir-b.ridotto::after { transition: none; }
 
 /* sfumature sotto le parole (mai un riquadro) */
@@ -112,6 +114,7 @@ const css = /* css */`
 .dir-b .toast { left: 50%; bottom: 112px; transform: translate(-50%, 10px); font: 500 38px/1.2 var(--font); color: var(--bianco); text-align: center;
   text-shadow: 0 2px 4px #000, 0 0 24px rgba(0,0,0,.9); transition: opacity .4s, transform .5s cubic-bezier(.2,.8,.2,1); white-space: nowrap; }
 .dir-b .toast.vista { transform: translate(-50%, 0); }
+.tv.dir-b[data-schermata="partita"] .toast { bottom: 250px; }
 
 /* entrata: titoli di un film (lettere che si stringono, dissolvenza lenta) */
 .dir-b .view.entering .parola, .dir-b .view.entering .b-logo { animation: b-titolo 1.1s cubic-bezier(.2,.8,.2,1) both; }
@@ -209,7 +212,7 @@ const css = /* css */`
 .dir-b .b-tab .nota { grid-column: 2 / -1; font: 600 28px var(--font); letter-spacing: .26em; text-transform: uppercase; color: var(--ambra); }
 .dir-b .b-pausa { position: absolute; right: 96px; top: 64px; }
 .dir-b .b-pausa.titolo { font-size: 34px; color: var(--bianco); }
-.dir-b .b-super { position: absolute; right: 96px; bottom: 74px; width: 560px; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; text-shadow: 0 2px 12px #000; }
+.dir-b .b-super { position: absolute; right: 96px; bottom: 74px; width: 640px; white-space: nowrap; display: flex; flex-direction: column; gap: 14px; align-items: flex-end; text-shadow: 0 2px 12px #000; }
 .dir-b .b-super span { font: 600 28px var(--font); letter-spacing: .28em; text-transform: uppercase; color: var(--muto); }
 .dir-b .b-super .linea { width: 100%; height: 3px; background: rgba(245,239,230,.18); }
 .dir-b .b-super .linea i { display: block; height: 100%; background: var(--ambra); box-shadow: 0 0 16px rgba(255,181,71,.9); transition: width .6s cubic-bezier(.2,.8,.2,1); }
@@ -238,8 +241,8 @@ const css = /* css */`
 .dir-b .b-fine .b-alto { position: absolute; left: 96px; right: 96px; top: 110px; }
 .dir-b .b-fine .parola { font-size: 200px; margin-top: 18px; }
 .dir-b .b-fine.perso .parola { color: var(--bianco); }
-.dir-b .b-fine .b-col { top: 470px; width: 760px; gap: 26px; }
-.dir-b .b-ris { display: flex; align-items: baseline; gap: 24px; font: 200 120px/1 var(--font); font-stretch: 125%; font-variation-settings: "wdth" 125; font-variant-numeric: tabular-nums; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
+.dir-b .b-fine .b-col { top: 450px; width: 840px; gap: 24px; }
+.dir-b .b-ris { display: flex; align-items: baseline; gap: 24px; font: 200 104px/1 var(--font); font-stretch: 125%; font-variation-settings: "wdth" 125; font-variant-numeric: tabular-nums; text-shadow: 0 4px 30px rgba(0,0,0,.8); }
 .dir-b .b-ris i { font-style: normal; color: var(--fioco); }
 .dir-b .b-stat { margin: 0; font: 400 40px/1.25 var(--font); color: var(--bianco); text-shadow: 0 2px 14px #000; }
 .dir-b .b-stat b { font-weight: 600; color: var(--ambra); }
@@ -250,9 +253,9 @@ const css = /* css */`
 .dir-b .b-xp b { color: var(--ambra); font-size: 36px; letter-spacing: .06em; }
 @keyframes b-xp { from { width: var(--da); } to { width: var(--a); } }
 .dir-b .b-azioni { display: flex; align-items: center; gap: 56px; margin-top: 4px; }
-.dir-b .b-azioni .voce.primaria { font-size: 120px; min-height: 140px; }
-.dir-b .b-classifica { position: absolute; right: 96px; top: 440px; width: 400px; text-shadow: 0 2px 14px #000; }
-.dir-b .b-classifica .etic { display: block; font: 600 28px/1 var(--font); letter-spacing: .28em; text-transform: uppercase; color: var(--muto); margin-bottom: 20px; }
+.dir-b .b-azioni .voce.primaria { font-size: 104px; min-height: 140px; }
+.dir-b .b-classifica { position: absolute; left: 990px; top: 460px; width: 360px; text-shadow: 0 2px 14px #000; }
+.dir-b .b-classifica .etic { display: block; white-space: nowrap; font: 600 28px/1 var(--font); letter-spacing: .2em; text-transform: uppercase; color: var(--muto); margin-bottom: 20px; }
 .dir-b .b-classifica ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .dir-b .b-classifica li { display: grid; grid-template-columns: 50px 1fr auto; align-items: baseline; font: 400 34px/1.2 var(--font); color: var(--muto); }
 .dir-b .b-classifica li .n { font-weight: 200; font-size: 34px; color: var(--fioco); font-variant-numeric: tabular-nums; }
@@ -422,7 +425,7 @@ const views = {
         ${nota ? `<span></span><span class="nota">${nota}</span>` : ''}
       </div>
       <button class="titolo b-pausa" data-t="pausa" data-act="pausa">${v.icona('pausa')} Pausa</button>
-      <div class="b-super ${pronto ? 'pronto' : ''}"><span>${pronto ? 'Super Shot pronto · colpisci forte' : 'Super Shot'}</span><div class="linea"><i style="width:${Math.round((pronto ? 1 : m.super)*100)}%"></i></div></div>
+      <div class="b-super ${pronto ? 'pronto' : ''}"><span>${pronto ? 'Super Shot pronto · colpisci' : 'Super Shot'}</span><div class="linea"><i style="width:${Math.round((pronto ? 1 : m.super)*100)}%"></i></div></div>
       ${m.messaggio ? `<div class="b-msg ${m.messaggio.tipo}">${v.esc(m.messaggio.testo)}</div>` : ''}
     </section>`;
   },
@@ -473,7 +476,7 @@ const views = {
     ${logo}${statoTel()}
     <div class="b-col">
       <span class="kick">Prossimamente</span>
-      <h1 class="parola">${v.esc(v.altro.titolo)}</h1>
+      <h1 class="parola" style="font-size:${v.altro.titolo.length > 9 ? 112 : 150}px">${v.esc(v.altro.titolo)}</h1>
       <p class="frase">${v.esc(v.altro.testo)}</p>
       <button class="voce" data-t="indietro" data-act="menu" data-primo>${v.icona('indietro')} Indietro</button>
     </div>
@@ -575,7 +578,7 @@ function ambiente(THREE, { scene, bagliore }){
     const s = add(new THREE.Sprite(new THREE.SpriteMaterial({ map: bagliore('#ffc986'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false })));
     s.position.copy(pan.position); s.scale.setScalar(16);
     const lungo = Math.hypot(x, 24.5, z);
-    const cono = add(new THREE.Mesh(new THREE.CylinderGeometry(7, 0.8, lungo, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: .045, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })));
+    const cono = add(new THREE.Mesh(new THREE.CylinderGeometry(7, 0.8, lungo, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#ffb547', transparent: true, opacity: .03, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false })));
     cono.position.set(x/2, 24.5/2, z/2);
     cono.lookAt(0, 0, 0); cono.rotateX(Math.PI/2);
     fasci.push(cono);
@@ -594,7 +597,7 @@ function ambiente(THREE, { scene, bagliore }){
       const a = geo.attributes.position.array;
       for (let i = 0; i < N2; i++){ a[i*3 + 1] += dt*0.12; a[i*3] += Math.sin(t*0.3 + i)*dt*0.05; if (a[i*3 + 1] > 9) a[i*3 + 1] = 0; }
       geo.attributes.position.needsUpdate = true;
-      fasci.forEach((f, i) => { f.material.opacity = 0.04 + Math.sin(t*0.6 + i*1.7)*0.012; });
+      fasci.forEach((f, i) => { f.material.opacity = 0.028 + Math.sin(t*0.6 + i*1.7)*0.008; });
     },
     dispose(){ oggetti.forEach(o => o.removeFromParent()); },
   };
@@ -617,7 +620,7 @@ export default {
       personaggio: { pos: [-0.1, 1.2, 9.1], look: [0.24, 0.8, 3.6], fov: 30 },
       pronti: { pos: [-0.6, 1.0, 9.6], look: [0.3, 1.15, 3.6], fov: 32 },
       partita: { pos: [0, 3.9, 19.5], look: [0, 0.6, -2], fov: 42 },
-      fine: { pos: [0.2, 1.0, 9.0], look: [1.4, 1.3, 3.6], fov: 30 },
+      fine: { pos: [-0.9, 1.6, 11.8], look: [-0.74, 1.55, 3.6], fov: 30 },
       altro: { pos: [-1.0, 2.2, 10.5], look: [0.0, 1.4, 3.6], fov: 34 },
     },
     attori: {

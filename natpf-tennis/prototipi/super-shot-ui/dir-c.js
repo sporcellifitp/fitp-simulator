@@ -80,6 +80,7 @@ const css = /* css */`
 .dir-c .toast { left: 50%; top: 56px; translate: -50% -160px; background: var(--bianco); color: var(--ink); font: 700 40px/1 var(--disp); padding: 20px 38px;
   border-radius: 44px; white-space: nowrap; box-shadow: 0 10px 0 var(--bianco-d), 0 22px 26px rgba(28,35,64,.2); transition: translate .5s var(--molla), opacity .15s; }
 .dir-c .toast.vista { translate: -50% 0; }
+.dir-c .view[data-schermata="partita"] ~ .toast { top: 290px; }
 
 /* avvio */
 .dir-c .c-intro .c-marchio { position: absolute; left: 0; right: 0; top: 120px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
@@ -91,7 +92,7 @@ const css = /* css */`
 .dir-c .c-righe { display: flex; gap: 46px; align-items: flex-end; }
 .dir-c .c-pillola { display: inline-block; background: var(--bianco); color: var(--ink); font: 800 36px/1 var(--testo); padding: 20px 34px; border-radius: 40px;
   box-shadow: 0 10px 0 var(--bianco-d), 0 20px 22px rgba(28,35,64,.14); }
-.dir-c .c-intro .tocca { position: absolute; left: 0; right: 0; bottom: 64px; text-align: center; font: 800 30px var(--testo); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); }
+.dir-c .c-intro .tocca { font: 800 30px var(--testo); letter-spacing: .14em; text-transform: uppercase; color: var(--ink2); margin-top: 6px; }
 .dir-c .c-intro .tocca .c-svg { display: inline-block; width: 34px; height: 34px; vertical-align: -6px; margin-right: 12px; animation: c-saltella 1.1s ease-in-out infinite; }
 @keyframes c-saltella { 0%, 100% { translate: 0 0; } 45% { translate: 0 -14px; } 60% { translate: 0 0; scale: 1.15 .85; } }
 .dir-c.ridotto .c-intro .tocca .c-svg { animation: none; }
@@ -184,11 +185,11 @@ const css = /* css */`
 .dir-c .c-targa .attesa { color: var(--corallo-d); }
 .dir-c .c-targa.me { left: 1010px; }
 .dir-c .c-targa.loro { left: 1440px; }
-.dir-c .c-invito { display: flex; flex-direction: column; gap: 22px; padding: 28px 32px 30px; border-radius: 40px; background: var(--bianco); box-shadow: 0 12px 0 var(--bianco-d), 0 22px 24px rgba(28,35,64,.14); }
+.dir-c .c-invito { display: flex; flex-direction: column; gap: 16px; padding: 24px 28px 26px; border-radius: 40px; background: var(--bianco); box-shadow: 0 12px 0 var(--bianco-d), 0 22px 24px rgba(28,35,64,.14); }
 .dir-c .c-invito .etic { margin: 0; }
-.dir-c .c-invito .link { font: 700 52px/1 var(--disp); color: var(--blu); }
+.dir-c .c-invito .link { font: 700 48px/1 var(--disp); color: var(--blu); }
 .dir-c .c-invito .riga { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
-.dir-c .c-invito .cb { background: var(--crema2); --d: var(--crema3); height: 100px; font-size: 40px; }
+.dir-c .c-invito .cb { --c: var(--crema2); --d: var(--crema3); height: 100px; font-size: 38px; padding: 0 28px; }
 .dir-c .c-invito .codice { font: 800 30px var(--testo); color: var(--ink2); }
 .dir-c .c-invito .codice b { color: var(--ink); letter-spacing: .08em; }
 .dir-c .c-amico { display: flex; align-items: center; gap: 14px; font: 800 32px var(--testo); color: var(--corallo-d); }
@@ -222,7 +223,7 @@ const css = /* css */`
 .dir-c .c-tubo .corpo { display: flex; gap: 12px; align-items: center; height: 104px; padding: 0 22px; border-radius: 52px; background: var(--bianco);
   box-shadow: inset 0 -10px 0 var(--crema2), 0 0 0 5px var(--ink), 0 14px 0 5px var(--ink), 0 26px 24px rgba(28,35,64,.2); }
 .dir-c .c-tubo .posto { width: 70px; height: 70px; border-radius: 50%; background: var(--crema2); box-shadow: inset 0 6px 0 var(--crema3); }
-.dir-c .c-tubo .posto .c-svg { width: 70px; height: 70px; animation: c-cade .45s var(--molla) both; }
+.dir-c .c-tubo .posto .c-svg { width: 70px; height: 70px; }
 .dir-c .c-tubo .tappo { width: 26px; height: 84px; border-radius: 13px; background: var(--blu); box-shadow: 0 6px 0 var(--blu-d); margin-left: 6px; }
 .dir-c .c-tubo.pronto .corpo { box-shadow: inset 0 -10px 0 var(--crema2), 0 0 0 5px var(--ink), 0 14px 0 5px var(--ink), 0 0 0 22px rgba(233,242,59,.55), 0 26px 24px rgba(28,35,64,.2); animation: c-pulsa .7s ease-in-out infinite; }
 .dir-c .c-tubo .msg { font: 700 42px/1 var(--disp); color: var(--ink); background: var(--giallo); padding: 14px 24px; border-radius: 26px; box-shadow: 0 8px 0 var(--giallo-d); }
@@ -399,8 +400,8 @@ const views = {
         <div class="c-parola cor"><span class="c-in" style="--i:5">S</span><span class="c-in" style="--i:6">h</span><span class="c-in" style="--i:7">${palla()}</span><span class="c-in" style="--i:8">t</span></div>
       </div>
       <span class="c-pillola c-in" style="--i:10">Il tennis si gioca col telefono</span>
+      <span class="tocca">${palla()}Tocca per iniziare</span>
     </div>
-    <span class="tocca">${palla()}Tocca per iniziare</span>
   </section>`,
 
   collega: v => {
@@ -670,7 +671,7 @@ export default {
       menu: { pos: [-3.0, 2.6, 9.8], look: [-2.7, 1.3, 3.6], fov: 38 },
       personaggio: { pos: [-1.3, 1.9, 8.4], look: [-1.1, 0.65, 3.6], fov: 34 },
       pronti: { pos: [-2.7, 2.3, 10.0], look: [-2.4, 1.25, 3.6], fov: 36 },
-      partita: { pos: [0, 6.0, 20.2], look: [0, 0.2, -1.2], fov: 42 },
+      partita: { pos: [0, 7.0, 22.5], look: [0, 0.0, -0.5], fov: 40 },
       fine: { pos: [0.2, 2.2, 10.0], look: [0.2, 1.2, 3.6], fov: 30 },
       altro: { pos: [-3.0, 2.6, 9.8], look: [-2.7, 1.3, 3.6], fov: 38 },
     },

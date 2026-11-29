@@ -128,7 +128,7 @@ const scena = creaScena($('#scena'));
 let D = DIREZIONI[s.dir];
 let k = 1;                                   // scala della TV
 const raw = { x: 960, y: 640 }, pos = { x: 960, y: 640 };
-let bersagli = [], hot = null, hotId = null, usaMouse = false, ultimoMovimento = 0, entrataTimer = 0;
+let bersagli = [], hot = null, hotId = null, usaMouse = false, ultimoMovimento = 0, entrataTimer = 0, primoPendente = false, primoT = 0, ultimaMisura = 0;
 
 function stileDirezione(){
   let st = $('#stile-dir'); if (!st){ st = document.createElement('style'); st.id = 'stile-dir'; document.head.appendChild(st); }
@@ -189,7 +189,14 @@ function render({ entrata = false } = {}){
   overlayEl.classList.toggle('attiva', !!overlayEl.innerHTML);
   if (entrata){
     viewEl.classList.remove('entering'); void viewEl.offsetWidth; viewEl.classList.add('entering');
-    clearTimeout(entrataTimer); entrataTimer = setTimeout(() => viewEl.classList.remove('entering'), D.tempi?.entrata ?? 900);
+    clearTimeout(entrataTimer); entrataTimer = setTimeout(() => {
+      viewEl.classList.remove('entering');
+      // a entrata finita i bersagli sono al loro posto: si rimisurano e, se il puntatore non si è mosso, si torna
+      // sull'azione principale
+      misuraBersagli();
+      if (primoPendente && ultimoMovimento <= primoT) fuocoPrimo();
+      primoPendente = false;
+    }, D.tempi?.entrata ?? 900);
   }
   renderTelefono();
   misuraBersagli();
@@ -272,6 +279,8 @@ function aggiornaCursore(){
   curEl.classList.toggle('dormi', performance.now() - ultimoMovimento > 7000);
 }
 function tick(){
+  // i bersagli si muovono (entrate, rimbalzi): si rimisurano spesso, costa poco
+  if (performance.now() - ultimaMisura > 200){ misuraBersagli(); ultimaMisura = performance.now(); }
   const b = cursoreVisibile() ? trovaBersaglio(raw.x, raw.y) : null;
   if ((b?.el || null) !== hot) setHot(b);
   let tx = raw.x, ty = raw.y;
@@ -343,7 +352,7 @@ function vai(nome){
   scena.vai(nome);
   if (nome === 'fine') setTimeout(() => { scena.stato('me', s.fine?.vinto ? 'esulta' : 'triste'); scena.stato('cpu', s.fine?.vinto ? 'triste' : 'esulta'); }, 30);
   render({ entrata: prima !== nome });
-  if (prima !== nome) fuocoPrimo();
+  if (prima !== nome){ fuocoPrimo(); primoPendente = true; primoT = performance.now(); }
   try { history.replaceState(null, '', `#${s.dir}-${nome}`); } catch { /* indirizzo fermo: va bene */ }
   $('#vai-a').value = nome;
 }
