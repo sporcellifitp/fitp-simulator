@@ -26,7 +26,7 @@ test('B79.7: con «ed=generico» titolo, anello e testo del certificato senza il
   assert.equal(edizioneTelefono('?ed=generico'), 'generico'); assert.equal(edizioneTelefono('?lan=1&ed=generico'), 'generico');
   const big = { textContent: 'NATPF' }, doc = { title: TESTI_TELEFONO.fiera.titolo, getElementById: id => (id === 'big' ? big : null) };
   assert.equal(applicaEdizioneTelefono(doc, '?lan=1&ed=generico'), true);
-  assert.equal(doc.title, 'Super Shot · controller smartphone'); assert.equal(big.textContent, 'TENNIS');
+  assert.equal(doc.title, 'Super Shot · controller smartphone'); assert.equal(big.textContent, 'SUPER SHOT');
   // una scritta già cambiata dalla pagina (stato del collegamento) non si tocca
   const poi = { textContent: 'Collegato' }; applicaEdizioneTelefono({ title: '', getElementById: () => poi }, '?ed=generico'); assert.equal(poi.textContent, 'Collegato');
   for (const v of Object.values(TESTI_TELEFONO.generico)) assert.doesNotMatch(v, /NATPF|Nitto|ATP|Torino|FITP/i);

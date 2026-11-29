@@ -1030,3 +1030,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   partita, rivincita, titolo della pausa. Il primo tentativo nascondeva anche la riga «Schermo» (stessa classe): corretto con
   `:has([data-natpf-screen])` prima del commit.
 
+## 29/11/2026 · B95.5 pagina del telefono con l'identità di Super Shot
+
+- File: `site/tennis/racchetta.html` (colori scritti a mano → variabili con gli stessi valori; regole `html[data-ed="generico"]`),
+  `site/js/tennis/edizione-telefono.js` (scritta «SUPER SHOT», `data-ed`, colore della barra e icona: `TEMA_GENERICO`),
+  `tools/test/b79-telefono.test.mjs` (scritta), `tools/test/b95-telefono.test.mjs` (nuovo, 2), `docs/b95`.
+- Verifiche: sito 349/349, gioco 2250/2250, build generica e della fiera ok; schermate della pagina della fiera prima e dopo
+  (390×844) identiche pixel per pixel; pagina di Super Shot vista. Non provato su un telefono vero.
+

@@ -749,7 +749,7 @@ Richiesta: zip Cloudflare di Super Shot e istruzioni per un sito nuovo che non t
 - [ ] L'utente crea il progetto `super-shot` e manda l'indirizzo; facoltativo: TURN suo (`supershot-turn`), indicizzazione.
 
 
-## 29/11 · B95 identità di Super Shot, blocco 1 dell'audit · GENERICO · in corso
+## 29/11 · B95 identità di Super Shot, blocco 1 dell'audit · GENERICO · fatto, si aspetta il giudizio
 
 Richiesta dell'utente (29/11, dopo l'audit «AUDIT COMPLETO DEL GIOCO»): «Si» al blocco 1. La fiera resta identica.
 - [x] B95.1 Personaggi: lista 3D accesa da subito, modelli precaricati, niente personaggio del codice mentre il 3D carica,
@@ -758,5 +758,6 @@ Richiesta dell'utente (29/11, dopo l'audit «AUDIT COMPLETO DEL GIOCO»): «Si»
 - [x] B95.3 Primo fotogramma: niente lobby vecchia prima del menu di Super Shot (`natpf_ui.js:160-164`).
 - [x] B95.4 Testi della fiera nascosti nel generico: Ledwall e calibrazione, «pannello dello stand», «Nuovo giocatore»,
       Bambino/Ragazzo/Adulto nella rivincita e nel suggerimento.
-- [ ] B95.5 Pagina del telefono con nome, colori e icona di Super Shot (`site/tennis/racchetta.html`, `edizione-telefono.js`).
+- [x] B95.5 Pagina del telefono con nome, colori e icona di Super Shot (`site/tennis/racchetta.html`, `edizione-telefono.js`).
 Prove dopo ogni passo: gioco, sito, build, impronta della fiera `afbcac23abc18ad4`; commit e push.
+- [ ] Giudizio dell'utente; installer di prova nuovo (workflow «prova») se lo vuole; poi blocco 2 dell'audit (grafica).

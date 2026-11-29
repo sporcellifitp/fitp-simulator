@@ -25,10 +25,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 
 **Checkpoint del 29/11/2026, B95: identità di Super Shot, blocco 1 dell'audit** (audit nella chat; l'utente: «Si» al blocco
 1). Fatti B95.1 (niente tennisti del codice mentre arrivano i personaggi 3D, modelli precaricati), B95.2 (nomi dei 3D su
-tabellone e fine partita) B95.3 (velo al primo avvio al posto della lobby vecchia) e B95.4 (testi e comandi della fiera tolti: Ledwall, «Nuovo
-giocatore», Diagnostica, pannello dello stand, livelli Bambino/Ragazzo/Adulto), solo nel generico; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
-Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2250/2250, sito 347/347, build ok.
-**Prossima azione esatta (29/11):** B95.5 pagina del telefono con l'identità di Super Shot. Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
+tabellone e fine partita) B95.3 (velo al primo avvio al posto della lobby vecchia) B95.4 (testi e comandi della fiera tolti: Ledwall, «Nuovo
+giocatore», Diagnostica, pannello dello stand, livelli Bambino/Ragazzo/Adulto) e B95.5 (pagina del telefono con colori,
+scritta e icona di Super Shot), solo nel generico: blocco 1 finito; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
+Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2250/2250, sito 349/349, build ok.
+**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul blocco 1; se vuole provarlo, installer di prova
+con il workflow «Tennis Simulator eseguibili Windows» e la voce «prova»; poi blocco 2 dell'audit (grafica: fine partita
+nuova con il ritratto alla risoluzione giusta, intro, sfondi del tutorial e clip della guida nel campo nuovo). Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
 senza richiesta. Restano aperti: giudizio sul lancio (B94) e sul menu premium, indirizzo del sito Cloudflare, canale di
 Tennis Simulator trattenuto, progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento non
 si scrive mai.
@@ -122,7 +125,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B92 Nuova UI di Super Shot: direzione visiva | [~] | wireframe, brand, direzioni radicali, party game e menu puliti respinti; concept art con GPT Image 2.6: scelto «7 · Minimal premium», da decidere il menu in basso, a sinistra o a destra; immagini su Higgsfield («Menu · scelti») | solo documenti | nessuna |
 | B93 Prototipo del menu «Minimal premium» | [x] | idee MagpUI (pallina che salta, menu che si apre con anteprima, luce dell'ora, ingresso in campo) nel gioco con `?menu=premium`; `docs/b93/LEGGIMI.md` | (questo commit) | nessuna |
 | B94 Pallina e lancio del servizio | [x] | palla in proporzione, palla nella mano, carica del lancio, braccio del lancio (solo generico); `docs/b94/LEGGIMI.md` | (questo commit) | nessuna |
-| B95 Identità di Super Shot (blocco 1 dell'audit) | in corso | B95.1 personaggi 3D senza i classici, B95.2 nomi dei 3D; `docs/b95/LEGGIMI.md` | (questo commit) | nessuna |
+| B95 Identità di Super Shot (blocco 1 dell'audit) | [x] | B95.1 personaggi 3D senza i classici, B95.2 nomi dei 3D, B95.3 primo avvio, B95.4 testi della fiera, B95.5 pagina del telefono; `docs/b95/LEGGIMI.md` | (questo commit) | nessuna |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

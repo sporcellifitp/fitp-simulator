@@ -14,9 +14,14 @@ export const TESTI_TELEFONO = Object.freeze({
   }),
   generico: Object.freeze({
     titolo: 'Super Shot · controller smartphone',
-    marchio: 'TENNIS',
+    marchio: 'SUPER SHOT',
     certificato: 'I sensori vogliono una pagina https. In LAN serve il certificato del gioco sul telefono.',
   }),
+});
+// B95.5: colore della barra del browser e icona (pallina gialla su fondo scuro, come il marchio del menu di Super Shot)
+export const TEMA_GENERICO = Object.freeze({
+  colore: '#121212',
+  icona: "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23121212'/%3E%3Ccircle cx='32' cy='32' r='20' fill='%23FFD23F'/%3E%3Cpath d='M15 26c9 2 14 8 14 16M49 38c-9-2-14-8-14-16' stroke='%23121212' stroke-width='3' fill='none'/%3E%3C/svg%3E",
 });
 // edizione della pagina dall'indirizzo: 'generico' solo con ed=generico, altrimenti quella di sempre
 export function edizioneTelefono(search = ''){
@@ -37,5 +42,11 @@ export function applicaEdizioneTelefono(doc = globalThis.document, search = glob
   doc.title = t.titolo;
   const big = doc.getElementById?.('big');
   if (big && big.textContent === TESTI_TELEFONO.fiera.marchio) big.textContent = t.marchio;
+  // B95.5 (audit del 29/11): colori (racchetta.html, html[data-ed="generico"]), colore della barra e icona di Super Shot
+  if (doc.documentElement?.setAttribute) doc.documentElement.setAttribute('data-ed', ED_GENERICO);
+  const meta = doc.querySelector?.('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', TEMA_GENERICO.colore);
+  const icona = doc.querySelector?.('link[rel="icon"]');
+  if (icona) icona.setAttribute('href', TEMA_GENERICO.icona);
   return true;
 }

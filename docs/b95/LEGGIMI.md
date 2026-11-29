@@ -46,6 +46,16 @@ Visto: programma Windows simulato e web, nessun fotogramma della lobby; nel web 
 - Segnale del momento giusto (`natpf_timing_cue.js`, `cueLivelliDiBase`): «acceso con «Lenta» e «Su misura»» nel generico.
 Visto nel browser: Opzioni (Schermo sì, Area no), fine partita con «Menu» e «Gioca ancora», rivincita con i cinque livelli.
 
+## B95.5 · Pagina del telefono con l'identità di Super Shot
+
+Con `ed=generico` (il QR del gioco generico lo aggiunge da sempre) la pagina `site/tennis/racchetta.html` ora prende i
+colori di Super Shot (fondo `#121212`, giallo `#FFD23F`, anello giallo, scritta in corsivo), la scritta «SUPER SHOT»
+nell'anello (prima «TENNIS»), il colore della barra del browser e l'icona (pallina gialla su fondo scuro)
+(`edizione-telefono.js`, `TEMA_GENERICO`). I colori scritti a mano nella pagina sono diventati variabili con gli stessi
+valori: la pagina della fiera è identica (schermate prima e dopo a 390×844 confrontate pixel per pixel: nessuna
+differenza). Test `tools/test/b95-telefono.test.mjs` (2). Non provato su un telefono vero. Il carattere resta quello di
+sistema (Barlow non è nella pagina del telefono); il disegno del telefono nella guida ha ancora la freccia lime.
+
 ## Prove
 
 - `test/natpf-b95-identita.test.mjs` (11); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,
