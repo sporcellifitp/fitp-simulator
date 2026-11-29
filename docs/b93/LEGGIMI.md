@@ -96,3 +96,12 @@ cd natpf-desktop && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci && NATPF_PRODOTTO=gen
 - Non verificato: installazione ed esecuzione su Windows, accanto a NATPF Simulator; firma del codice (non c'è, come per la
   fiera: SmartScreen avvisa alla prima apertura).
 
+### Link per scaricarlo (29/11)
+
+Dall'app l'installer non si scaricava. Scelta dell'utente: «link diretto su Cloudflare». Nel workflow
+`tennis-simulator-windows.yml` c'è il lavoro **`prova-exe`**: parte solo a mano (Actions → «Tennis Simulator eseguibili
+Windows» → Run workflow con la voce **prova**). Costruisce lo stesso programma «Super Shot» con `VITE_SS_MENU=premium` e
+carica **solo** `prove/Super-Shot-Setup-<versione>-prova-<esecuzione>.exe` sul bucket pubblico; il link è nel riepilogo
+dell'esecuzione. Non legge e non scrive `tennis-simulator/` né `windows/`: nessun programma installato si aggiorna da lì e il
+canale resta trattenuto. Prova: `natpf-desktop/test/prodotto.test.mjs` («B93 workflow»).
+

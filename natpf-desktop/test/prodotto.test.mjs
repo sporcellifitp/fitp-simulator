@@ -218,3 +218,18 @@ test('B88 workflow: il canale di Tennis Simulator si trattiene o si apre con una
   // la fiera non ha la voce e pubblica come sempre
   assert.doesNotMatch(fiera, /TENNIS_SIMULATOR_CANALE|needs: canale/);
 });
+
+test('B93 workflow: l\'installer di prova di Super Shot va solo in prove/, a mano, senza toccare canali e manifesti', () => {
+  const gen = fs.readFileSync(new URL('../../.github/workflows/tennis-simulator-windows.yml', import.meta.url), 'utf8');
+  assert.match(gen, /workflow_dispatch:\n(?:\s*#.*\n)*\s+inputs:\n\s+prova:\n[\s\S]*?type: boolean\n\s+default: false/);
+  const i = gen.indexOf('\n  prova-exe:'); assert.ok(i > gen.indexOf('\n  windows-exe:'), 'lavoro a parte, dopo quello del canale');
+  const job = gen.slice(i);
+  assert.match(job, /if: github\.event_name == 'workflow_dispatch' && inputs\.prova\n/);
+  assert.match(job, /VITE_SS_MENU: premium/); assert.match(job, /NATPF_PRODOTTO: generico/);
+  // scrive solo prove/<file>: mai i canali (tennis-simulator/, windows/), mai latest.json o versioni.json
+  const scritture = [...job.matchAll(/aws s3 cp [^\n]*/g)].map(m => m[0]);
+  assert.equal(scritture.length, 1); assert.match(scritture[0], /"s3:\/\/\$R2_BUCKET\/prove\/\$prova"/);
+  assert.doesNotMatch(job.replace(/#.*\n/g, '\n'), /tennis-simulator\/|windows\/|latest\.json|versioni\.json/);
+  // il lavoro del canale resta com'era (parte solo con il canale aperto)
+  assert.match(gen, /\n {2}windows-exe:\n {4}name: [^\n]+\n {4}needs: canale\n {4}if: needs\.canale\.outputs\.aperto == 'true'\n/);
+});

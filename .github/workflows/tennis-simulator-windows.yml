@@ -24,6 +24,13 @@ on:
       - '!natpf-desktop/**/*.md'
       - '.github/workflows/tennis-simulator-windows.yml'
   workflow_dispatch:
+    # B93 (29/11/2026): installer di PROVA di Super Shot per l'utente (lavoro «prova-exe» in fondo): menu premium acceso,
+    # caricato solo in prove/ sul bucket con un link da scaricare. Canale, manifesti e fiera non si toccano
+    inputs:
+      prova:
+        description: 'Solo un installer di prova di Super Shot (menu premium acceso) in prove/ sul bucket: canale e manifesti non si toccano'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -299,3 +306,108 @@ jobs:
           else
             echo "::warning title=Manifesto pubblico non raggiungibile::$base/tennis-simulator/latest.json (accesso pubblico del bucket attivo?)"
           fi
+
+  # B93 (29/11/2026, richiesta dell'utente: l'installer di Super Shot non si scaricava dall'app; scelta: «link diretto su
+  # Cloudflare»). Solo a mano, con la voce «prova»: stesso programma generico «Super Shot» del lavoro qui sopra, ma con il
+  # menu premium acceso dalla build (VITE_SS_MENU=premium) e caricato SOLO in prove/<nome>-prova-<esecuzione>.exe sul
+  # bucket pubblico. Non legge e non scrive tennis-simulator/ né windows/: nessun programma installato si aggiorna da qui
+  # e il canale resta com'è (anche «trattenuto»). Niente versione nuova: la versione è quella di site/js/tennis/version.js
+  prova-exe:
+    name: Installer di prova di Super Shot (prove/ sul bucket, senza canale)
+    if: github.event_name == 'workflow_dispatch' && inputs.prova
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Versione del gioco
+        id: v
+        run: |
+          build=$(grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]+" site/js/tennis/version.js | head -1)
+          test -n "$build"
+          echo "build=$build" >> "$GITHUB_OUTPUT"
+      - name: Gioco generico con il menu premium acceso
+        working-directory: natpf-tennis
+        env:
+          VITE_SS_MENU: premium
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          test "$(node -p "require('./dist/edizione.json').edizione")" = "generico"
+          grep -lq 'return"premium".toLowerCase()' dist/assets/*.js
+      - name: Server LAN (dipendenze)
+        run: npm ci --prefix tools/lan --no-audit --no-fund
+      - name: Programma Windows (dipendenze e prove)
+        working-directory: natpf-desktop
+        env:
+          ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+        run: |
+          npm ci --no-audit --no-fund
+          npm test
+      - name: Costruzione dell'installer di prova
+        working-directory: natpf-desktop
+        env:
+          NATPF_PRODOTTO: generico
+          NATPF_AGGIORNAMENTI_URL: ${{ vars.NATPF_AGGIORNAMENTI_URL }}
+        run: npm run costruisci
+      - name: Controlli e nome di prova
+        id: file
+        working-directory: natpf-desktop/dist
+        run: |
+          build='${{ steps.v.outputs.build }}'
+          f="Tennis-Simulator-Setup-$build.exe"
+          test -s "$f" && test "$(stat -c %s "$f")" -gt 50000000
+          test "$(node -p "require('../app/package.json').productName")" = "Super Shot"
+          test "$(node -p "require('../app/package.json').natpfProdotto")" = "generico"
+          prova="Super-Shot-Setup-$build-prova-${{ github.run_number }}.exe"
+          cp "$f" "$prova"
+          sha256sum "$prova" | tee SHA256SUMS-prova.txt
+          echo "prova=$prova" >> "$GITHUB_OUTPUT"
+      - name: Caricamento in prove/ (solo questo file)
+        working-directory: natpf-desktop/dist
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+          AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+          BASE: ${{ vars.NATPF_AGGIORNAMENTI_URL }}
+        run: |
+          set -euo pipefail
+          prova='${{ steps.file.outputs.prova }}'
+          [ -n "$R2_ACCESS_KEY_ID$R2_SECRET_ACCESS_KEY" ] 2>/dev/null || true
+          if [ -z "$AWS_ACCESS_KEY_ID" ] || [ -z "$AWS_SECRET_ACCESS_KEY" ] || [ -z "$R2_ACCOUNT_ID" ] || [ -z "$R2_BUCKET" ]; then
+            echo "::error title=Segreti R2 mancanti::Servono R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_ACCOUNT_ID e R2_BUCKET (docs/GUIDA_AGGIORNAMENTI_R2.md)."
+            exit 1
+          fi
+          # stessa pulizia dei segreti del lavoro del canale (spazi, a capo, virgolette, indirizzo intero al posto dell'ID)
+          raw="$(printf '%s' "$R2_ACCOUNT_ID" | tr -d '[:space:]"'"'"'')"
+          acct="$(printf '%s' "$raw" | tr 'A-F' 'a-f' | grep -oE '[0-9a-f]{32}' | head -n 1 || true)"
+          [ -n "$acct" ] || { echo "::error title=R2_ACCOUNT_ID non valido::nessun Account ID di 32 caratteri"; exit 1; }
+          R2_BUCKET="$(printf '%s' "$R2_BUCKET" | tr -d '[:space:]"'"'"'' | sed -E 's#^s3://##; s#/.*$##')"
+          AWS_ACCESS_KEY_ID="$(printf '%s' "$AWS_ACCESS_KEY_ID" | tr -d '[:space:]"'"'"'')"
+          AWS_SECRET_ACCESS_KEY="$(printf '%s' "$AWS_SECRET_ACCESS_KEY" | tr -d '[:space:]"'"'"'')"
+          export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+          ep="https://${acct}.r2.cloudflarestorage.com"
+          if ! aws s3api list-objects-v2 --endpoint-url "$ep" --bucket "$R2_BUCKET" --max-items 1 >/dev/null 2>&1; then
+            ep="https://${acct}.eu.r2.cloudflarestorage.com"
+            aws s3api list-objects-v2 --endpoint-url "$ep" --bucket "$R2_BUCKET" --max-items 1 >/dev/null
+          fi
+          # SOLO prove/: mai tennis-simulator/ né windows/ (manifesti e installer dei canali restano come sono)
+          aws s3 cp --endpoint-url "$ep" "$prova" "s3://$R2_BUCKET/prove/$prova" --only-show-errors \
+            --content-type application/octet-stream --cache-control "no-store"
+          peso="$(stat -c %s "$prova")"
+          remoto="$(aws s3api head-object --endpoint-url "$ep" --bucket "$R2_BUCKET" --key "prove/$prova" --query ContentLength --output text)"
+          [ "$remoto" = "$peso" ] || { echo "::error title=Caricamento incompleto::prove/$prova pesa $remoto byte invece di $peso"; exit 1; }
+          [ -n "$BASE" ] || BASE="$(node -p "require('../aggiornamenti.json').base")"
+          url="${BASE%/}/prove/$prova"
+          echo "::notice title=Installer di prova di Super Shot::$url"
+          { echo "### Installer di prova di Super Shot"; echo; echo "$url"; echo; echo "sha256: \`$(cut -d' ' -f1 SHA256SUMS-prova.txt)\` · $peso byte"; } >> "$GITHUB_STEP_SUMMARY"
+          curl -fsSI "$url" | grep -i '^content-length' || echo "::warning title=Link pubblico non ancora raggiungibile::$url"
+
