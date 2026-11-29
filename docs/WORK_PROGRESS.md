@@ -990,3 +990,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: PC con scheda video, telefono vero (lancio 0,3 s dopo il gesto), mancini nel browser, schermo condiviso e
   sfida tra due computer nel browser.
 
+## 29/11/2026 · Super Shot online: zip Cloudflare e guida per un progetto nuovo
+
+- File: `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` (nuovo), documenti. Nessun cambiamento al codice.
+- Zip: `VITE_SS_MENU=premium npm run build` (generico) e `pacchetto-cloudflare.mjs --edizione=generico`: 24.172.961 byte,
+  151 file, sha256 `01697a2538443a7f21496a42124ea8192bf41274cd631f12b0b79ec5a0a15112`, senza `natpf/turn.json`.
+- Prova: zip estratto, server statico, Chromium (SwiftShader) con `navigator.webdriver` falso: `#natpf-ss` con `ss-premium`,
+  titolo «Super Shot», nessun errore della pagina, pagina del telefono senza errori; 404 solo delle prove di rete locale e
+  TURN (`/api/match/state`, `/lan/status`, `/natpf/turn.json`), come nello zip della fiera.
+- Non verificato: caricamento su Cloudflare, telefono vero via internet.
+

@@ -15,7 +15,7 @@ Che cosa c'è in `docs/` e cosa si legge per primo. Regole permanenti: `CLAUDE.m
 | `PASSAGGIO_CONSEGNE.md` | passaggio di consegne fino all'08/11 (storia, ancora citato da CLAUDE.md) |
 
 Guide operative (citate dal codice o dai workflow): `COLLAUDO_WINDOWS.md` (copiato accanto all'installer dal workflow
-Windows), `DESKTOP_WINDOWS.md`, `GUIDA_AGGIORNAMENTI_R2.md`, `GUIDA_REGISTRO_CLOUDFLARE.md`, `GUIDA_TURN_CLOUDFLARE.md`,
+Windows), `DESKTOP_WINDOWS.md`, `GUIDA_AGGIORNAMENTI_R2.md`, `GUIDA_REGISTRO_CLOUDFLARE.md`, `GUIDA_TURN_CLOUDFLARE.md`, `GUIDA_SUPER_SHOT_CLOUDFLARE.md`,
 `GUIDA_TELECOMANDO.md`, `GUIDA_MISURA_MIRA.md`, `NATPF_DIAGNOSTICA.md`, `NATPF_LEGGENDA.md`.
 `NATPF_PLAYABILITY_2026-10-16.md` lo legge `tools/package-natpf.py`: non spostarlo senza cambiare lo script.
 

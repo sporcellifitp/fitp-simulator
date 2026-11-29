@@ -95,6 +95,7 @@ Registro delle richieste in §3.
 | 29/11 | Super Shot: non ancora convinto della posizione del menu; usare MagpUI per curare di nuovo la parte visiva; scelte tutte e quattro le idee (pallina che salta, menu che si apre, luce dell'ora, ingresso in campo) e prototipo nel gioco (B93) | ONLINE (Super Shot; la fiera resta identica) | prototipo con `?menu=premium`, si aspetta il giudizio |
 | 29/11 | Installer Windows di Super Shot da installare accanto a NATPF Simulator (nome «Super Shot», menu premium acceso, solo il file) | ONLINE (Super Shot; la fiera resta identica) | consegnato il file, canale ancora trattenuto (`docs/b93/LEGGIMI.md`) |
 | 29/11 | Pallina sproporzionata e lancio del servizio staccato dal corpo: proporzioni, palla che parte dalla mano, fluidità, parabola, sincronizzazione (B94) | ONLINE (Super Shot; la fiera resta identica) | fatto, su GitHub senza versione nuova (`docs/b94/LEGGIMI.md`) |
+| 29/11 | Versione Cloudflare di Super Shot e istruzioni per un sito nuovo che non tocchi Tennis Simulator | ONLINE (Super Shot) | zip e guida consegnati (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`), si aspetta l'indirizzo |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

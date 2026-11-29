@@ -739,3 +739,12 @@ dal corpo». Documento: `docs/b94/LEGGIMI.md` (misure prima e dopo, cosa cambia,
 - [x] Installer di prova con il B94 (esecuzione 16 del workflow, c38366f): `prove/Super-Shot-Setup-2026-11-28.1-prova-16.exe`
       sul bucket, link dato all'utente insieme ai video.
 - [ ] Giudizio dell'utente; prova su un PC con scheda video e con il telefono vero.
+
+## 29/11 · Super Shot online su Cloudflare, progetto nuovo · ONLINE · fatto, si aspetta la pubblicazione dell'utente
+
+Richiesta: zip Cloudflare di Super Shot e istruzioni per un sito nuovo che non tocchi Tennis Simulator.
+- [x] Zip `super-shot-cloudflare-2026-11-28.1.zip` (generico, menu premium, B94; 24.172.961 byte; sha256 `01697a25…5112`),
+      provato estratto su un server locale (menu premium, pagina del telefono, nessun errore). Consegnato all'utente.
+- [x] Guida `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` (Pages con il trascinamento, versioni nuove, dominio, limiti).
+- [ ] L'utente crea il progetto `super-shot` e manda l'indirizzo; facoltativo: TURN suo (`supershot-turn`), indicizzazione.
+
