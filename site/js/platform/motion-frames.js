@@ -7,8 +7,11 @@
 //   Velocità angolare ω_D = [ωx, ωy, ωz] in °/s, positiva in senso antiorario guardando dall'estremo positivo dell'asse.
 //   Accelerazione in m/s² con il segno di Android: a telefono fermo accelG punta in ALTO (+9,81 sull'asse verso il cielo).
 //   Il riferimento non dipende dall'orientamento dello schermo: devicemotion è sempre nel riferimento del dispositivo.
-// Riferimento del GIOCATORE (P): x = destra di chi gioca, y = alto, z = avanti (verso lo schermo del gioco). Si costruisce
-//   dalla gravità e da una direzione «avanti» misurate nella posa neutra (playerBasis).
+// Riferimento del GIOCATORE (P): x = destra di chi gioca, y = alto, z = INDIETRO (verso chi gioca; l'avanti, verso lo
+//   schermo del gioco, è −z). Terna destrorsa come quella del dispositivo e di three.js: nella posa neutra con lo schermo
+//   del telefono verso chi gioca e la cima in alto, P coincide con D. (La terna «destra, alto, avanti» è sinistrorsa:
+//   una prima versione la imponeva destrorsa e così la destra veniva rovesciata; trovato dalla revisione del 29/11.)
+//   Si costruisce dalla gravità e da una direzione «avanti» misurate nella posa neutra (playerBasis).
 // Mano: il mancino è UNA riflessione esplicita del piano sagittale di chi gioca (x → −x nel riferimento P), applicata ai
 //   vettori polari (accelerazione, direzioni) come M·v e ai vettori assiali (velocità angolare) come det(M)·M·ω = −M·ω.
 //   Nessuna inversione di segno sparsa: chi ha bisogno del verso «da destrorso» chiama forHand una volta sola.
@@ -67,18 +70,19 @@ export function forHand(v, hand = 'right', kind = 'polar'){
 // Il dorso del telefono (−z) proiettato in orizzontale è l'«avanti» quando lo schermo guarda chi gioca (posa neutra del
 // tennis: site/js/tennis/face-tracker.js). Ogni sport può dare un altro asse (golf: la cima del telefono verso la palla).
 export const REST_FORWARD = Object.freeze([0, 0, -1]);
-// gravityDevice: accelG medio da fermo (punta in alto). Torna { right, up, forward } in coordinate D, ortonormali e
-// destrorsi (right × up = forward), oppure null se «avanti» è quasi parallelo alla verticale (telefono steso: serve
-// un'altra direzione di riferimento).
+// gravityDevice: accelG medio da fermo (punta in alto). Torna { right, up, back, forward } in coordinate D, ortonormali,
+// con (right, up, back) destrorsa (right × up = back) e forward = −back, oppure null se «avanti» è quasi parallelo alla
+// verticale (telefono steso: serve un'altra direzione di riferimento).
 export function playerBasis(gravityDevice, forwardDevice = REST_FORWARD, { minHorizontal = .2 } = {}){
   if (!isVec3(gravityDevice) || !isVec3(forwardDevice) || len(gravityDevice) < 1e-6) return null;
   const up = unit(gravityDevice), f = sub(forwardDevice, scale(up, dot(forwardDevice, up)));
   if (len(f) < minHorizontal*len(forwardDevice)) return null;
-  const forward = unit(f), right = cross(up, forward);
-  return { right, up, forward };
+  const forward = unit(f), right = cross(forward, up), back = scale(forward, -1);
+  return { right, up, back, forward };
 }
-export const toPlayer = (v, B) => (isVec3(v) && B ? [dot(v, B.right), dot(v, B.up), dot(v, B.forward)] : null);
-export const fromPlayer = (p, B) => (isVec3(p) && B ? add(add(scale(B.right, p[0]), scale(B.up, p[1])), scale(B.forward, p[2])) : null);
+// coordinate P = [destra, alto, indietro]
+export const toPlayer = (v, B) => (isVec3(v) && B ? [dot(v, B.right), dot(v, B.up), dot(v, B.back)] : null);
+export const fromPlayer = (p, B) => (isVec3(p) && B ? add(add(scale(B.right, p[0]), scale(B.up, p[1])), scale(B.back, p[2])) : null);
 
 // ── quaternioni [w, x, y, z]: q porta un vettore dal dispositivo al mondo (v_W = q v_D q*) ──
 export const QI = Object.freeze([1, 0, 0, 0]);

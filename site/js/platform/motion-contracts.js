@@ -24,8 +24,15 @@ export const QUALITY = Object.freeze({
 });
 export const SOURCES = Object.freeze(['browser', 'app', 'replay', 'synthetic']);
 
-const vec = v => (isVec3(v) ? [v[0], v[1], v[2]] : null);
 const finite = x => Number.isFinite(x);
+// copia congelata in profondità (array e oggetti semplici): i contratti non si possono cambiare dopo la creazione,
+// nemmeno nei vettori o nei dati annidati (revisione del 29/11: prima il congelamento era solo in superficie)
+export function frozenCopy(x){
+  if (Array.isArray(x)) return Object.freeze(x.map(frozenCopy));
+  if (x && typeof x === 'object' && Object.getPrototypeOf(x) === Object.prototype) return Object.freeze(Object.fromEntries(Object.entries(x).map(([k, v]) => [k, frozenCopy(v)])));
+  return x;
+}
+const vec = v => (isVec3(v) ? Object.freeze([v[0], v[1], v[2]]) : null);
 
 /**
  * SensorFrame: un campione del telefono nel riferimento del DISPOSITIVO (motion-frames.js).
@@ -55,8 +62,11 @@ export function checkSensorFrame(f){
   if (!Number.isInteger(f.quality) || f.quality < 0 || f.quality > 63) e.push('quality non valido');
   return e;
 }
+// dalla qualità d'ingresso si tengono solo i bit che il campione non può ricalcolare (buco prima, istante stimato); gli
+// altri (giroscopio o lineare assenti, saturazione) si ricalcolano sempre dai vettori
+const KEPT_QUALITY = QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED;
 export function makeSensorFrame({ t, seq = 0, gyro = null, accel = null, accelG = null, source = 'browser', quality = 0 } = {}){
-  const f = { v: MOTION_CONTRACT_VERSION, t, seq, gyro: vec(gyro), accel: vec(accel), accelG: vec(accelG), source, quality: quality | 0 };
+  const f = { v: MOTION_CONTRACT_VERSION, t, seq, gyro: vec(gyro), accel: vec(accel), accelG: vec(accelG), source, quality: (quality | 0) & KEPT_QUALITY };
   if (f.gyro == null) f.quality |= QUALITY.NO_GYRO;
   if (f.accel == null && f.accelG != null) f.quality |= QUALITY.NO_LINEAR;
   f.quality |= saturationFlags(f);
@@ -129,7 +139,7 @@ export function makeGestureCandidate({ kind, phase = 'peak', t, confidence = 0, 
   const c = { v: MOTION_CONTRACT_VERSION, kind, phase, t, confidence: Math.round(confidence*1000)/1000, reasons: [...reasons], data: { ...data } };
   const e = checkGestureCandidate(c);
   if (e.length) throw new TypeError(`GestureCandidate non valido: ${e.join('; ')}`);
-  return Object.freeze(c);
+  return frozenCopy(c);
 }
 
 // ── azione dello sport ──
@@ -158,7 +168,7 @@ export function makeSportAction({ sport, type, t, params = {}, source = 'motion'
   const a = { v: MOTION_CONTRACT_VERSION, sport, type, t, params: { ...params }, source, confidence, reasons: [...reasons], candidates: [...candidates] };
   const e = checkSportAction(a);
   if (e.length) throw new TypeError(`SportAction non valida: ${e.join('; ')}`);
-  return Object.freeze(a);
+  return frozenCopy(a);
 }
 
 // ── ritorno al telefono ──
@@ -172,7 +182,7 @@ export function makeControllerFeedback({ kind = 'status', code, text = '', hapti
   if (haptic != null && (!Array.isArray(haptic) || haptic.length > HAPTIC.maxPulses || !haptic.every(x => Number.isInteger(x) && x >= 0 && x <= HAPTIC.maxPulseMs))) e.push('haptic non valido');
   if (e.length) throw new TypeError(`ControllerFeedback non valido: ${e.join('; ')}`);
   // la vibrazione non è mai l'unico segnale (iPhone non la offre nel browser): text o code bastano da soli
-  return Object.freeze({ v: MOTION_CONTRACT_VERSION, kind, code, text, haptic: haptic ? [...haptic] : null });
+  return frozenCopy({ v: MOTION_CONTRACT_VERSION, kind, code, text, haptic: haptic ? [...haptic] : null });
 }
 
 // ── profilo di calibrazione ──
@@ -194,8 +204,7 @@ export function makeCalibrationProfile({ hand = 'right', grip = 'libera', gravit
   if (!finite(sensitivity) || sensitivity < .5 || sensitivity > 2) e.push('sensitivity fuori da 0,5…2');
   if (!sports || typeof sports !== 'object' || Object.keys(sports).some(s => !SPORTS.includes(s))) e.push('sports con uno sport sconosciuto');
   if (e.length) throw new TypeError(`CalibrationProfile non valido: ${e.join('; ')}`);
-  const copy = Object.fromEntries(Object.entries(sports).map(([s, o]) => [s, Object.freeze({ ...o })]));
-  return Object.freeze({ v: MOTION_CONTRACT_VERSION, hand, grip, gravity: vec(gravity), forward: vec(forward), gyroBias: vec(gyroBias), noiseDps, amplitude, sensitivity, simplified: !!simplified, sports: Object.freeze(copy) });
+  return frozenCopy({ v: MOTION_CONTRACT_VERSION, hand, grip, gravity: vec(gravity), forward: vec(forward), gyroBias: vec(gyroBias), noiseDps, amplitude, sensitivity, simplified: !!simplified, sports });
 }
 // nuova versione del profilo con l'estensione di UN solo sport cambiata: gli altri sport restano identici
 export function withSportCalibration(profile, sport, values){
@@ -207,13 +216,19 @@ export function withSportCalibration(profile, sport, values){
 // Mai dati personali né grezzi nel registro di sessione (stesse regole del registro dello stand,
 // natpf-tennis/src/natpf/registro/registro_formato.js): elenco chiuso di campi per tipo di riga, campi vietati sempre tolti.
 export const TELEMETRY_FORBIDDEN = Object.freeze(['nome', 'name', 'email', 'ip', 'ua', 'userAgent', 'token', 'id', 'sessione', 'video', 'audio', 'campioni', 'samples', 'rot', 'acc', 'accG', 'url', 'ssid', 'bssid']);
+// Valori ammessi in una riga: numeri finiti, sì/no, stringhe brevi senza aspetto di dati personali, elenchi corti di
+// numeri (es. la forma di un gesto). Oggetti annidati e altri tipi si tolgono sempre (revisione del 29/11: prima un
+// oggetto annidato con nome, email e indirizzo passava intero).
+const TELEMETRY_LIST_MAX = 16;
+const personalLike = x => x.length > 64 || /@|https?:\/\/|\b\d{1,3}(\.\d{1,3}){3}\b/.test(x);
+const telemetryValueOk = x => (typeof x === 'number' && finite(x)) || typeof x === 'boolean' || (typeof x === 'string' && !personalLike(x))
+  || (Array.isArray(x) && x.length <= TELEMETRY_LIST_MAX && x.every(v => typeof v === 'number' && finite(v)));
 export function sanitizeTelemetry(event, allowed = []){
   if (!event || typeof event.k !== 'string' || !finite(event.t)) return null;
   const keep = new Set(['k', 't', 'sport', ...allowed]), out = {}, dropped = [];
   for (const [k, x] of Object.entries(event)){
-    if (TELEMETRY_FORBIDDEN.includes(k) || !keep.has(k)){ dropped.push(k); continue; }
-    if (typeof x === 'string' && (x.length > 64 || /@|https?:\/\/|\b\d{1,3}(\.\d{1,3}){3}\b/.test(x))){ dropped.push(k); continue; }
-    out[k] = x;
+    if (TELEMETRY_FORBIDDEN.includes(k) || !keep.has(k) || !telemetryValueOk(x)){ dropped.push(k); continue; }
+    out[k] = Array.isArray(x) ? [...x] : x;
   }
   return { row: out, dropped };
 }

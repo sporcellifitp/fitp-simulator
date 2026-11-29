@@ -78,6 +78,7 @@ test('caratterizzazione sui campioni VERI del 28/10: ogni colpo del rilevatore d
     const prim = peaks(runDetector(rowsToFrames(rows, { t0: 1000 }), createAngularPeakDetector({ on: 180, minPeak: 283, minAngle: 38 })));
     const m = matchEvents(swings.map(s => ({ t: s.peakT })), prim, { toleranceMs: 1 });
     assert.equal(m.fn, 0, `${name}: colpi del tennis senza picco generico`);
+    assert.equal(m.fp, 0, `${name}: picchi generici in più`);
     for (const p of m.pairs){
       const sw = swings.find(s => s.peakT === p.expected.t);
       assert.ok(Math.abs(p.got.data.smoothPeakDps - sw.peak)/sw.peak < .01, `${name}: picco ${p.got.data.smoothPeakDps} contro ${sw.peak}`);
@@ -110,8 +111,8 @@ test('inversione: un pendolo da ±40° a 0,8 Hz dà un\'inversione per apice, al
   const m = matchEvents(want.map(t => ({ t })), out, { toleranceMs: 10 });
   assert.equal(m.tp, want.length, JSON.stringify(out.map(c => c.t)));
   assert.equal(m.fp, 0);
-  // il primo apice viene dal centro (40°), gli altri da un apice all'altro (80°)
-  assert.ok(Math.abs(out[0].data.angleBeforeDeg - 40) < 2 && out.slice(1).every(c => Math.abs(c.data.angleBeforeDeg - 80) < 3), JSON.stringify(out.map(c => c.data.angleBeforeDeg)));
+  // il primo apice viene dal centro (40°, meno il primo campione), gli altri da un apice all'altro (80°)
+  assert.ok(Math.abs(out[0].data.angleBeforeDeg - 40) < 4 && out.slice(1).every(c => Math.abs(c.data.angleBeforeDeg - 80) < 3), JSON.stringify(out.map(c => c.data.angleBeforeDeg)));
 });
 
 test('runPrimitives: più primitive sullo stesso flusso, con il nome della sorgente', () => {
@@ -119,4 +120,68 @@ test('runPrimitives: più primitive sullo stesso flusso, con il nome della sorge
   const out = runPrimitives(frames, { still: createStillDetector(), peak: createAngularPeakDetector() });
   assert.deepEqual(out.map(c => c.source), ['still', 'peak']);
   assert.equal(PEAK_DEFAULTS.on, 140);
+});
+
+// ── revisione indipendente del 29/11: una prova per rilievo ──
+
+test('revisione: un buco del SOLO giroscopio (accelerometro presente) annulla il gesto come un buco vero', () => {
+  const frames = simulate({ durationMs: 1400, omega: bell({ peakDps: 900, tp: 500, sigmaMs: 60 }) })
+    .map(f => (f.t > 1500 && f.t < 1900 ? makeSensorFrame({ ...f, gyro: null }) : f));
+  const out = runDetector(frames, createAngularPeakDetector());
+  assert.ok(out.some(c => c.phase === 'cancel' && c.reasons[0] === 'gap'), JSON.stringify(out.map(c => [c.phase, c.reasons[0], Math.round(c.t)])));
+  assert.ok(peaks(out).every(c => c.t < 1470 || c.t > 1900));
+});
+
+test('revisione: dopo un picco debole già emesso, un gesto molto più forte nello stesso verso è un gesto nuovo (come il tennis)', () => {
+  const omega = sum(t => (t >= 250 && t <= 1100 ? [0, 110, 0] : [0, 0, 0]), bell({ peakDps: 260, tp: 400, sigmaMs: 40 }), bell({ peakDps: 900, tp: 750, sigmaMs: 40 }));
+  const frames = simulate({ durationMs: 1300, omega });
+  const p = peaks(runDetector(frames, createAngularPeakDetector()));
+  assert.equal(p.length, 2, JSON.stringify(p.map(c => [Math.round(c.t), c.data.peakDps])));
+  assert.ok(p[1].data.peakDps > 850);
+  // stesso esito del rilevatore del tennis sugli stessi campioni
+  const det = createSwingDetector(), sw = [];
+  det.setProfile({ bias: [0, 0, 0], axis: null, ref: 600, on: 140, minPeak: 230, minAngle: 18, sens: 1, noise: 5 }); det.run(); det.setContext('serve');
+  det.on('swing', s => sw.push(s));
+  for (const f of frames) det.feed({ t: f.t, rot: deviceToGyro(f.gyro, 'zxy'), acc: f.accel, accG: f.accelG });
+  assert.equal(sw.length, 2);
+});
+
+test('revisione: dopo un buco il primo campione vale un passo nominale; reset() dà di nuovo le stesse uscite', () => {
+  const short = [400, 420, 100].map((v, i) => makeSensorFrame({ t: 1180 + i*16.7, gyro: [0, v, 0], accelG: [0, 9.8, 0] }));
+  const frames = [makeSensorFrame({ t: 1000, gyro: [0, 0, 0], accelG: [0, 9.8, 0] }), ...short];
+  const out = runDetector(frames, createAngularPeakDetector({ minAngle: 18 }));
+  assert.equal(peaks(out).length, 0, JSON.stringify(out));       // 15° in tre campioni: sotto l'ampiezza minima
+  const d = createAngularPeakDetector(), rec = simulate({ durationMs: 1000, omega: bell({ peakDps: 900, tp: 500 }) });
+  const a = runDetector(rec, d); d.reset(); const b = runDetector(rec, d);
+  assert.deepEqual(b, a);
+});
+
+test('revisione: la pausa vuole abbastanza campioni e nessun buco nella finestra', () => {
+  const two = [0, 580].map(t => makeSensorFrame({ t: 1000 + t, gyro: [0, 0, 0], accelG: [0, 9.81, 0] }));
+  assert.equal(runDetector(two, createStillDetector()).length, 0);
+  const holed = simulate({ durationMs: 900 }).filter(f => f.t < 1300 || f.t > 1500);
+  const out = runDetector(holed, createStillDetector());
+  assert.ok(out.length === 0 || out[0].t - out[0].data.holdMs >= 1500, JSON.stringify(out.map(c => [c.t, c.data.holdMs])));
+});
+
+test('revisione: inversione con isteresi: tremolio dopo un gesto e esitazione nel backswing non sono inversioni', () => {
+  // A: campana di 300 °/s attorno a x, poi telefono fermo con tremolio: nessuna inversione
+  for (let seed = 1; seed <= 20; seed++){
+    const frames = simulate({ durationMs: 2000, omega: bell({ axis: [1, 0, 0], peakDps: 300, tp: 400, sigmaMs: 80 }), noise: 3, seed });
+    assert.equal(runDetector(frames, createReversalDetector({ axis: [1, 0, 0] })).length, 0, `seme ${seed}`);
+  }
+  // B: backswing con un'esitazione a 3 ± 4 °/s, poi il downswing: UNA inversione con tutto l'angolo del backswing
+  const back = t => (t < 600 ? [-120*Math.sin(Math.PI*t/600), 0, 0] : t < 900 ? [-3, 0, 0] : t < 1300 ? [-120*Math.sin(Math.PI*(t - 900)/400)*.5, 0, 0] : t < 1700 ? [300*Math.sin(Math.PI*(t - 1300)/400), 0, 0] : [0, 0, 0]);
+  const frames = simulate({ durationMs: 2000, omega: back, noise: 4, seed: 9 });
+  const out = runDetector(frames, createReversalDetector({ axis: [1, 0, 0] }));
+  assert.equal(out.length, 1, JSON.stringify(out.map(c => [Math.round(c.t), c.data.angleBeforeDeg])));
+  assert.ok(out[0].data.angleBeforeDeg > 55, JSON.stringify(out[0].data));
+  assert.ok(Math.abs(out[0].t - 2300) < 25, `istante ${out[0].t}`);
+});
+
+test('revisione: l\'asse dell\'inversione si controlla e reset() ricorda l\'asse fisso', () => {
+  assert.throws(() => createReversalDetector({ axis: [0, 0, 0] }), RangeError);
+  assert.throws(() => createReversalDetector({ axis: 'x' }), RangeError);
+  const d = createReversalDetector({ axis: [1, 0, 0] }); d.reset();
+  assert.deepEqual(d.axis, [1, 0, 0]);
 });

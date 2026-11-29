@@ -16,7 +16,7 @@ test('flusso: abbinamento → calibrazione → pronto → in gioco → fine (si 
 
 test('flusso: le transizioni non ammesse si rifiutano e restano nella storia con il motivo', () => {
   const s = createControllerSession();
-  assert.equal(s.send('start'), false);
+  assert.equal(s.send('start', { t: 0 }), false);
   assert.equal(s.state, 'unpaired');
   assert.deepEqual(s.history.at(-1), { t: 0, event: 'start', from: 'unpaired', to: 'unpaired', ok: false, reason: 'non ammesso' });
   assert.ok(SESSION_EVENTS.includes('profile-kept') && SESSION_STATES.length === 10);
@@ -76,7 +76,43 @@ test('caduta durante il gioco: l\'azione interrotta resta segnata finché lo spo
   toActive(s);
   for (let t = 0; t <= 10000; t += 500) s.observe({ t, linkUp: false });
   assert.equal(s.state, 'lost');
-  assert.deepEqual(s.interrupted, { from: 'paused', t: 10000 });   // prima la pausa (sensori), poi la caduta
-  assert.deepEqual(s.consumeInterrupted(), { from: 'paused', t: 10000 });
+  // l'azione interrotta è quella del gioco (uscita da «active» con la pausa a 500 ms), non la caduta che arriva dopo
+  const want = { from: 'active', t: 500, event: 'pause', reason: 'collegamento debole' };
+  assert.deepEqual(s.interrupted, want);
+  assert.deepEqual(s.consumeInterrupted(), want);
   assert.equal(s.interrupted, null);
+});
+
+test('revisione del 29/11: t obbligatorio, «profile-kept» solo con un profilo, silenzio contato solo da collegati', () => {
+  const s = createControllerSession();
+  assert.throws(() => s.send('pair'), TypeError);
+  s.send('pair', { t: 0 }); s.send('paired', { t: 0 });
+  assert.equal(s.send('profile-kept', { t: 0 }), false);       // nessuna calibrazione: nessun profilo da tenere
+  assert.equal(s.history.at(-1).reason, 'nessun profilo');
+  // silenzio prima del collegamento: non conta
+  const u = createControllerSession();
+  u.observe({ t: 0, linkUp: false });
+  u.send('pair', { t: 0 });
+  u.observe({ t: 12000, linkUp: false });
+  u.send('paired', { t: 12000 });
+  u.observe({ t: 12016, linkUp: false });
+  assert.equal(u.state, 'connected');
+  u.observe({ t: 22016, linkUp: false });
+  assert.equal(u.state, 'lost');
+});
+
+test('revisione del 29/11: un nuovo inizio azzera l\'azione interrotta; la pagina nascosta la registra; off() due volte non toglie gli altri', () => {
+  const s = createControllerSession(); toActive(s);
+  s.observe({ t: 100, visible: false });
+  assert.deepEqual(s.interrupted, { from: 'active', t: 100, event: 'pause', reason: 'pagina nascosta' });
+  s.send('end', { t: 200 });
+  assert.equal(s.interrupted, null);
+  s.send('start', { t: 300 });
+  assert.equal(s.interrupted, null);
+  const seen = { a: 0, b: 0 };
+  const offA = s.on(() => seen.a++), offB = s.on(() => seen.b++);
+  offA(); offA();
+  s.send('end', { t: 400 });
+  assert.deepEqual(seen, { a: 0, b: 1 });
+  offB();
 });

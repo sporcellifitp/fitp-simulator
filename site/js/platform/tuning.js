@@ -1,14 +1,18 @@
 // Piattaforma multisport · parametri a strati (docs/multisport/MULTISPORT_ARCHITECTURE.md §7).
 // Oggi nel tennis le soglie sono decine di Object.freeze sparsi più interruttori in localStorage (docs/multisport/audit/A2_host_gesti.md §3): per i
 // nuovi sport ogni parametro ha UNO schema (valore di base, limiti, unità) e si risolve da strati con precedenza fissa:
-//   defaults < device < player < sport < difficulty < session
+//   defaults < sport < device < player < player.sports[sportId] < difficulty < session
+// - sport: valori di base della disciplina (sopra i valori dello schema, sotto tutto ciò che è misurato o personale);
 // - device: valori del modello di telefono (frequenza, fondo scala, ritardo misurato);
-// - player: profilo della persona, con le estensioni per sport in player.sports[sportId] (le altre non si leggono mai:
-//   la calibrazione del golf non tocca quella del bowling);
-// - sport: valori di base della disciplina; difficulty: livello scelto; session: ritocchi temporanei (staff, prove).
-// Le chiavi che lo schema non conosce si scartano con un avviso; i numeri fuori limite si riportano nei limiti con un avviso.
+// - player: profilo della persona; player.sports[sportId]: la sua estensione per lo sport attivo (le altre non si leggono
+//   mai: la calibrazione del golf non tocca quella del bowling);
+// - difficulty: livello scelto; session: ritocchi temporanei (staff, prove).
+// Revisione del 29/11: prima «sport» stava sopra device e player e cancellava in silenzio la calibrazione personale.
+// Le chiavi che lo schema non conosce si scartano con un avviso (tranne «v», la versione di un contratto); i numeri fuori
+// limite si riportano nei limiti con un avviso.
 
-export const LAYERS = Object.freeze(['defaults', 'device', 'player', 'sport', 'difficulty', 'session']);
+export const LAYERS = Object.freeze(['defaults', 'sport', 'device', 'player', 'player.sports', 'difficulty', 'session']);
+const SILENT = new Set(['v']);
 
 /**
  * schema: { chiave: { value, min?, max?, unit?, values? (elenco ammesso) } }
@@ -23,12 +27,12 @@ export function resolveTuning(schema, layers = {}, sportId = null){
   const player = layers.player ? { ...layers.player } : null;
   const perSport = player?.sports && sportId ? player.sports[sportId] : null;
   if (player) delete player.sports;
-  const ordered = [['device', layers.device], ['player', player], ['player', perSport], ['sport', layers.sport], ['difficulty', layers.difficulty], ['session', layers.session]];
+  const ordered = [['sport', layers.sport], ['device', layers.device], ['player', player], ['player.sports', perSport], ['difficulty', layers.difficulty], ['session', layers.session]];
   for (const [name, layer] of ordered){
     if (!layer) continue;
     for (const [k, x] of Object.entries(layer)){
       const s = schema[k];
-      if (!s){ warnings.push(`${name}: chiave sconosciuta «${k}» scartata`); continue; }
+      if (!s){ if (!SILENT.has(k)) warnings.push(`${name}: chiave sconosciuta «${k}» scartata`); continue; }
       const v = check(k, s, x, name, warnings);
       if (v !== undefined){ values[k] = v; sources[k] = name; }
     }

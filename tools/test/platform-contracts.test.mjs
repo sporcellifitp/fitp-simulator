@@ -92,3 +92,35 @@ test('telemetria: campi fuori elenco, vietati o con aspetto di dati personali si
   assert.deepEqual(dropped.sort(), ['nome', 'note', 'ua']);
   assert.equal(sanitizeTelemetry({ t: 1 }), null);
 });
+
+test('contratti congelati in profondità: vettori, motivi, dati, parametri e profili non si cambiano dopo la creazione', () => {
+  // revisione del 29/11: prima il congelamento era solo in superficie
+  const f = makeSensorFrame({ t: 1, gyro: [1, 2, 3], accelG: [0, 9.8, 0] });
+  assert.throws(() => { f.gyro[0] = 1e9; }, TypeError);
+  const axis = [0, 1, 0];
+  const c = makeGestureCandidate({ kind: 'angular-peak', t: 1, reasons: ['x'], data: { axis } });
+  assert.throws(() => { c.reasons.push('y'); }, TypeError);
+  assert.throws(() => { c.data.peakDps = -5; }, TypeError);
+  axis[1] = 99; assert.equal(c.data.axis[1], 1);            // copia, non lo stesso array del chiamante
+  const a = makeSportAction({ sport: 'golf', type: 'swing', t: 1, params: { face: [1, 2] } });
+  assert.throws(() => { a.params.face[0] = 0; }, TypeError);
+  const p = makeCalibrationProfile({ gravity: [0, 1, 0], sports: { golf: { backswingDeg: 100 } } });
+  assert.throws(() => { p.gravity[1] = 50; }, TypeError);
+  assert.throws(() => { p.gyroBias[0] = 999; }, TypeError);
+  assert.throws(() => { p.sports.golf.backswingDeg = 1; }, TypeError);
+});
+
+test('SensorFrame: la qualità si ricalcola dai vettori; dall\'ingresso restano solo buco e istante stimato', () => {
+  const noGyro = makeSensorFrame({ t: 1, accelG: [0, 9.8, 0] });
+  const withGyro = makeSensorFrame({ ...noGyro, gyro: [1, 2, 3] });
+  assert.equal(withGyro.quality & QUALITY.NO_GYRO, 0);
+  const kept = makeSensorFrame({ t: 1, gyro: [0, 0, 0], quality: QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED | QUALITY.SAT_GYRO });
+  assert.equal(kept.quality, QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED);
+  assert.equal(kept.quality & QUALITY.SAT_GYRO, 0);           // la saturazione dichiarata non c'è nei valori
+});
+
+test('telemetria: oggetti annidati e valori non semplici si tolgono anche se il campo è ammesso', () => {
+  const { row, dropped } = sanitizeTelemetry({ k: 'colpo', t: 1, meta: { nome: 'Mario', email: 'm@x.it', ip: '10.0.0.7' }, trace: [[1, 2, 3]], sh: [0.1, -0.2, 0.3], ok: true }, ['meta', 'trace', 'sh', 'ok']);
+  assert.deepEqual(row, { k: 'colpo', t: 1, sh: [0.1, -0.2, 0.3], ok: true });
+  assert.deepEqual(dropped.sort(), ['meta', 'trace']);
+});

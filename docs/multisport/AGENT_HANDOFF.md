@@ -35,7 +35,7 @@ Nessun file esistente è stato modificato. File nuovi:
 | `site/js/platform/tuning.js` | parametri a strati |
 | `site/js/platform/replay.js` | replay, abbinamento con etichette, confronto di configurazioni |
 | `site/js/platform/README.md` | guida del modulo |
-| `tools/test/platform-{frames,contracts,tuning,primitives,session,replay}.test.mjs`, `tools/test/platform-sim.mjs` | 40 prove e generatore sintetico |
+| `tools/test/platform-{frames,contracts,tuning,primitives,session,replay}.test.mjs`, `tools/test/platform-sim.mjs` | 54 prove e generatore sintetico |
 | `docs/multisport/*.md` | i 12 documenti richiesti, il backlog, l'indice |
 | `docs/multisport/audit/` | i sei rapporti di audit e lo script di misura |
 

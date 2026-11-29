@@ -19,6 +19,9 @@ test('matchEvents: veri positivi, falsi positivi, falsi negativi e scarto medio'
   assert.equal(m.tp, 2); assert.equal(m.fp, 1); assert.equal(m.fn, 1);
   assert.equal(m.meanAbsDtMs, 15);
   assert.equal(m.precision, 2/3); assert.equal(m.recall, 2/3);
+  // abbinamento massimo (revisione del 29/11): attesi 100 e 115, trovati 112 e 80, tolleranza 20 → 2 veri positivi
+  const best = matchEvents([{ t: 100 }, { t: 115 }], [{ t: 112 }, { t: 80 }], { toleranceMs: 20 });
+  assert.deepEqual([best.tp, best.fp, best.fn], [2, 0, 0]);
   // con il tipo, un evento di un altro tipo non conta
   assert.equal(matchEvents([{ t: 100, kind: 'still' }], [{ t: 100, kind: 'angular-peak' }]).tp, 0);
 });

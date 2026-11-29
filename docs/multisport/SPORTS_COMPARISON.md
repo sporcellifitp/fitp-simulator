@@ -10,7 +10,7 @@ sport sono **proposte** dai documenti di game design (`TABLE_TENNIS_GAME_DESIGN.
 | Dimensione | Tennis (riferimento) | Tennis tavolo | Pickleball | Golf | Bowling |
 |---|---|---|---|---|---|
 | Postura iniziale | in piedi, di fronte allo schermo, telefono davanti | in piedi vicino allo schermo, telefono all'altezza del busto | in piedi, posizione di prontezza | address: busto inclinato, telefono verso il basso tra le mani | in piedi, telefono all'altezza del busto o braccio rilassato |
-| Impugnatura | «racchetta» (telefono in verticale nel pugno) [F] | stretta di mano: schermo = faccia del dritto | paddle nel pugno, schermo = faccia | due mani come la mazza, base verso la palla, schermo verso il bersaglio | una mano come la palla, schermo in avanti nel punto basso |
+| Impugnatura | «racchetta» (telefono in verticale nel pugno) [F] | stretta di mano: schermo = faccia del dritto, dalla parte del palmo (rischio di tocchi sullo schermo: domanda aperta) | paddle nel pugno, schermo = faccia del dritto (verso la TV in posa pronta) | due mani come la mazza, base verso la palla, schermo verso il bersaglio | una mano come la palla, schermo in avanti nel punto basso |
 | Ampiezza del movimento | ampia (braccio intero) | piccola (polso e avambraccio) | da piccola (dink) a media (drive) | ampia (mezzo swing di base, pieno in modalità immersiva) | ampia ma lenta (pendolo del braccio) |
 | Velocità tipica del gesto | picchi 383–1.869 °/s nei 6 colpi veri del 28/10 (media mobile; un solo giocatore) [M] | rapida e breve (durata 80–150 ms) [I, DA MISURARE] | lenta nel dink, rapida nel drive [I] | molto alta nel downswing, possibile saturazione del giroscopio (CDD garantisce 1.000 °/s) [U/I] | bassa-media, picco nell'oscillazione in avanti [I] |
 | Importanza dell'orientamento | bassa (direzione dalla cima ±58°, inaffidabile) [M] | alta: apertura della faccia = top spin / push | media: faccia aperta = drop/lob | **molto alta**: faccia all'impatto | media: rotazione del polso = effetto |
@@ -21,7 +21,7 @@ sport sono **proposte** dai documenti di game design (`TABLE_TENNIS_GAME_DESIGN.
 | Fasi del gesto | preparazione, colpo, rientro | preparazione, colpo | preparazione, colpo; servizio ad arco | address, takeaway, backswing, transizione, downswing, impatto, follow-through, finish | posizione, preparazione, backswing, apice, avanti, rilascio, follow-through |
 | Tempo di reazione richiesto | 0,6–1,2 s tra i colpi [I] | il più breve: palla che attraversa il tavolo in pochi decimi di secondo [I] | ~0,2 s negli scambi veloci a rete (45 mph a 14 ft) [S], lungo nei dink | nessuno (a ritmo proprio) | nessuno (a ritmo proprio) |
 | Tolleranza al rumore | media | bassa (gesti piccoli vicini al tremolio) | media | media (gesto grande) ma bassa sulla faccia | alta sul pendolo, bassa sull'effetto |
-| Complessità della calibrazione | rapida + giocando [F] | bassa (posa + 1 dritto + 1 rovescio) | bassa | **alta** (address, swing di prova, spazio, sicurezza) | media (posa, oscillazione di prova) |
+| Complessità della calibrazione | rapida + giocando [F] | bassa (posa ≤ 3 s, poi calibrazione giocando con 5 scambi col robot, nessun colpo di calibrazione) | bassa (posa pronta, colpi tipici di dink e drive imparati giocando) | **alta** (address, swing di prova, spazio, sicurezza) | media (posa, oscillazione di prova) |
 | Rischio di falsi positivi | alto (preparazione letta come colpo, 5 episodi) [M] | **molto alto** (gesti corti e ravvicinati) | alto (tocco contro preparazione) | medio (prove di swing, «waggle») | medio (oscillazioni di prova, doppio trigger) |
 | Complessità della fisica | media (arcade, senza Magnus) [F] | alta (spin forte, rimbalzo con attrito) | media | media (volo con portanza, rotolamento) | **alta** (birilli: urti tra corpi rigidi) |
 | Sensibilità alla latenza | alta | **la più alta** | alta (volée) | bassa | bassa |
@@ -37,7 +37,7 @@ golf pericoloso e un bowling casuale.
 | Grandezza grezza | Tennis | Tennis tavolo | Pickleball | Golf | Bowling |
 |---|---|---|---|---|---|
 | Picco di ‖ω‖ | istante dell'impatto e forza [F] | istante e intensità (blocco ↔ drive) | intensità (dink ↔ drive) insieme all'ampiezza | velocità della testa stimata (× leva) | velocità della palla stimata (× braccio) |
-| Verso di ω attorno alla verticale | dritto o rovescio [F] | dritto o rovescio | dritto o rovescio | direzione dello swing (percorso, debole) | deviazione del piano del pendolo |
+| Verso di ω attorno alla verticale | dritto o rovescio [F] | uno di due indizi del lato (l'altro: la faccia che avanza); in disaccordo decide la palla | **non usato per il lato**: con la presa nel pugno non è leggibile (`docs/b74/verifica-assi.md:196-199`), il lato viene dalla palla | direzione dello swing (percorso, debole) | deviazione del piano del pendolo |
 | Normale dello schermo | piatto (poco affidabile) [M] | apertura della faccia → spin | apertura → alzata | faccia della mazza (con la rotazione sul manico) | — |
 | Rotazione sull'asse lungo | misurata e non usata [F] | spin laterale (rimandato) | — | apertura/chiusura della faccia | effetto (rev rate e asse) |
 | Inversione del verso | rientro della mano | — | — | fine del backswing | apice del pendolo |
@@ -89,7 +89,12 @@ Letture che i totali nascondono:
   (60 Hz contro 200 Hz dell'app) e ha il rischio di sicurezza più alto. Ottimo per il playtest (swing singoli
   etichettabili).
 - **Pickleball: il più vicino al tennis** (riuso massimo, regole già quasi pronte in `site/js/match/rules.js`), ma la sua
-  identità dipende dalla kitchen, che va resa giocabile senza misurare il corpo.
+  identità dipende dalla kitchen, che va resa giocabile senza misurare il corpo (proposta del GDD: profondità scelta
+  inclinando il telefono, inerzia simulata dopo la volée).
+- **Lato del colpo (dritto o rovescio)**: i GDD degli sport di racchetta non si fidano del solo verso del gesto. Nel
+  tennis, con il telefono dritto nel pugno, l'asse del colpo è quasi orizzontale e il lato dal gesto era giusto nell'83%
+  dei colpi anche con gli assi corretti [M]. Il tennis tavolo vota tra due indizi, il pickleball prende il lato dalla
+  palla. Va misurato nella fase 3 (MS-P3-11) prima di scegliere.
 - **Bowling: il più adatto a validare la piattaforma** (primitive nuove `still`, `reversal`, `pendulum`, `release`,
   insensibile alla latenza, etichette facili), con due rischi: la fisica dei birilli e la sicurezza del gesto di rilascio.
 

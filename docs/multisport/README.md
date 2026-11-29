@@ -2,7 +2,7 @@
 
 Prima consegna del 29/11/2026: audit del simulatore di tennis, piattaforma condivisa, specifiche di tennis tavolo,
 pickleball, golf e bowling, organizzazione del lavoro. **Il tennis non è stato modificato.** L'unico codice nuovo è la
-base comune in `site/js/platform/` (non collegata al gioco), con 40 prove in `tools/test/platform-*.test.mjs`.
+base comune in `site/js/platform/` (non collegata al gioco), con 54 prove in `tools/test/platform-*.test.mjs`.
 
 Per riprendere il lavoro: leggere prima `AGENT_HANDOFF.md`.
 

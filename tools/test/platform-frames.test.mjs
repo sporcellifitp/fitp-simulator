@@ -48,21 +48,41 @@ test('mano: la riflessione è esplicita, applicata due volte è l\'identità, e 
   assert.throws(() => forHand([1, 2, 3], 'ambidestro'), RangeError);
 });
 
-test('giocatore: la base dalla posa neutra è ortonormale e destrorsa; avanti parallelo all\'alto = null', () => {
+test('giocatore: la base dalla posa neutra è ortonormale e destrorsa (destra, alto, indietro); avanti parallelo all\'alto = null', () => {
   const g = [0.29931459178254477, 0.9427317252129058, 0.14719942059378804].map(x => x*G);  // posa del 28/10 (profilo vero)
   const B = playerBasis(g);
-  for (const [a, b] of [['right', 'up'], ['up', 'forward'], ['right', 'forward']]) assert.ok(Math.abs(dot(B[a], B[b])) < 1e-12);
-  for (const k of ['right', 'up', 'forward']) assert.ok(Math.abs(len(B[k]) - 1) < 1e-12);
-  near(cross(B.right, B.up), B.forward, 1e-12);
+  for (const [a, b] of [['right', 'up'], ['up', 'back'], ['right', 'back']]) assert.ok(Math.abs(dot(B[a], B[b])) < 1e-12);
+  for (const k of ['right', 'up', 'back']) assert.ok(Math.abs(len(B[k]) - 1) < 1e-12);
+  near(cross(B.right, B.up), B.back, 1e-12);
+  near(B.forward, B.back.map(x => -x), 0);
   near(toPlayer(g, B), [0, len(g), 0], 1e-9);
   near(fromPlayer(toPlayer([3, -1, 2], B), B), [3, -1, 2], 1e-12);
   assert.equal(playerBasis([0, 0, 9.81], [0, 0, -1]), null);   // telefono steso: il dorso guarda in basso
+});
+
+test('giocatore: nella posa neutra (schermo verso chi gioca, cima in alto) P coincide con D e la destra è la destra', () => {
+  // revisione del 29/11: la prima versione imponeva destra × alto = avanti e rovesciava la destra
+  const B = playerBasis([0, 9.81, 0]);
+  near(B.right, [1, 0, 0], 1e-12); near(B.up, [0, 1, 0], 1e-12); near(B.back, [0, 0, 1], 1e-12); near(B.forward, [0, 0, -1], 1e-12);
+  // un'accelerazione verso la destra di chi gioca (+x del telefono) resta a destra
+  near(toPlayer([3, 0, 0], B), [3, 0, 0], 1e-12);
+  // telefono ruotato di 90° attorno alla verticale (schermo verso la destra di chi gioca): il dorso guarda a sinistra
+  const R = playerBasis([0, 9.81, 0], [1, 0, 0]);
+  near(R.right, [0, 0, 1], 1e-12);       // la destra di chi gioca è dove esce lo schermo
 });
 
 test('quaternioni: 90 °/s attorno a y per 1 s a 60 Hz portano z su x', () => {
   let q = [...QI];
   for (let i = 0; i < 60; i++) q = integrateGyro(q, [0, 90, 0], 1000/60);
   assert.ok(angleDeg(quatRotate(q, [0, 0, 1]), [1, 0, 0]) < .01);
+});
+
+test('quaternioni: l\'integrazione è nel riferimento del corpo (90° su x poi 90° su y ≠ ordine inverso)', () => {
+  // nel riferimento del corpo q = qx ⊗ qy: z va su x; nell'ordine sbagliato (qy ⊗ qx) andrebbe su −y
+  let q = [...QI];
+  for (let i = 0; i < 60; i++) q = integrateGyro(q, [90, 0, 0], 1000/60);
+  for (let i = 0; i < 60; i++) q = integrateGyro(q, [0, 90, 0], 1000/60);
+  assert.ok(angleDeg(quatRotate(q, [0, 0, 1]), [1, 0, 0]) < .01, JSON.stringify(quatRotate(q, [0, 0, 1])));
 });
 
 test('orientamento: da un\'inclinazione sbagliata il filtro torna sulla gravità vera in meno di 3 s, telefono fermo', () => {

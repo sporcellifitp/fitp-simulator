@@ -61,14 +61,16 @@ flowchart LR
 |---|---|---|
 | D · dispositivo | x verso la destra dello schermo, y verso la cima, z fuori dallo schermo. ω in °/s, positiva antioraria guardando dall'estremo positivo (regola della mano destra). Accelerazione col segno di Android: a riposo `accelG` punta in **alto** | `motion-frames.js` (FATTO ORA) |
 | H · mano/attrezzo | come si tiene il telefono nello sport: asse lungo del telefono = manico (racchette, mazza), normale dello schermo = faccia | per sport (GDD §2) |
-| P · giocatore | x = destra di chi gioca, y = alto (opposto alla gravità), z = avanti (verso il grande schermo) | `playerBasis(gravità, avanti)` (FATTO ORA) |
+| P · giocatore | x = destra di chi gioca, y = alto (opposto alla gravità), z = **indietro** (verso chi gioca; l'avanti, verso il grande schermo, è −z). Terna destrorsa come D e come three.js: nella posa neutra con lo schermo verso chi gioca e la cima in alto P coincide con D | `playerBasis(gravità, avanti)` → `{ right, up, back, forward }` (FATTO ORA) |
 | W · mondo del gioco | metri, y in alto, assi della scena dello sport | per sport |
 | S · sport | piano dello swing, linea di tiro, pista | per sport |
 
 Proprietà verificate dalle prove (`tools/test/platform-frames.test.mjs`):
 
-- la base del giocatore è ortonormale e destrorsa (`right × up = forward`), con la gravità sull'asse y; se «avanti» è
-  quasi parallelo alla verticale (telefono steso) la base non esiste e si chiede un'altra posa;
+- la base del giocatore è ortonormale e destrorsa (`right × up = back`), con la gravità sull'asse y, e nella posa neutra
+  la destra di chi gioca è +x del telefono; se «avanti» è quasi parallelo alla verticale (telefono steso) la base non
+  esiste e si chiede un'altra posa. Nota: la terna «destra, alto, avanti» è sinistrorsa; la prima versione la imponeva
+  destrorsa e rovesciava la destra: l'ha trovato la revisione indipendente del 29/11 ed è coperto da una prova;
 - l'orientamento dello schermo non entra: `devicemotion` è sempre nel riferimento del dispositivo [U];
 - **mano**: il mancino è una riflessione del piano sagittale (x → −x nel riferimento P). Vettori polari: `M·v`;
   velocità angolare (vettore assiale): `det(M)·M·ω = (ωx, −ωy, −ωz)`. Applicata due volte è l'identità; rispetta

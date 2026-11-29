@@ -89,7 +89,7 @@ natpf-sport/                   PROPOSTA · app sorella (Vite, package, test prop
   src/sports/index.js          registro statico dei manifest
   src/sports/<id>/             adapter.js, physics.js, rules.js, scene.js, hud.js, tutorial.js, ai.js, tuning.v1.js, test/
   tools/motion-debugger/, tools/replay-lab/, tools/calibration-lab/
-tools/test/platform-*.test.mjs FATTO ORA · 40 prove della base comune
+tools/test/platform-*.test.mjs FATTO ORA · 54 prove della base comune
 docs/multisport/               FATTO ORA · questo pacchetto di documenti
 ```
 
@@ -206,7 +206,7 @@ definito con dato mancante.
 |---|---|---|---|
 | `ControllerSession` | FATTO ORA (`controller-session.js`) | stato, `since`, storia con motivi, `interrupted`, `profileKept` | eventi non ammessi rifiutati e registrati |
 | `SensorFrame` | FATTO ORA (`makeSensorFrame`) | `t` ms (orologio monotono del telefono), `seq`, `gyro` [x,y,z] °/s nel riferimento del dispositivo, `accel` e `accelG` m/s² (segno di Android), `source`, `quality` (bit: saturazione, buco, istante stimato, giroscopio o lineare assenti) | vettore assente = `null` + bit di qualità; campione senza vettori rifiutato |
-| `NormalizedMotion` | FATTO ORA in parte (`playerBasis`, `toPlayer`, `forHand`, `createOrientationFilter`) | riferimento del giocatore (destra, alto, avanti) dalla posa neutra; orientamento q dispositivo→mondo; vettori «come destrorso» con la riflessione esplicita | senza gravità valida: nessuna base (null), lo sport chiede la posa neutra |
+| `NormalizedMotion` | FATTO ORA in parte (`playerBasis`, `toPlayer`, `forHand`, `createOrientationFilter`) | riferimento del giocatore (destra, alto, indietro; avanti = −z) dalla posa neutra; orientamento q dispositivo→mondo; vettori «come destrorso» con la riflessione esplicita | senza gravità valida: nessuna base (null), lo sport chiede la posa neutra |
 | `CalibrationProfile` | FATTO ORA (`makeCalibrationProfile`) | mano, presa, gravità e avanti unitari, deriva ≤ 5 °/s, rumore p90 0–60 °/s, ampiezza 0,2–3, sensibilità 0,5–2, modalità semplificata, `sports[id]` isolati | valori fuori limite rifiutati; un altro sport non si tocca (`withSportCalibration`) |
 | `MotionFeatures` | FATTO ORA come `data` dei candidati | `peakDps`, `smoothPeakDps`, `angleDeg`, `durMs`, `detectMs`, `axis`, `meanAxis`, `biasDps`, `noiseDps`, `gravity`… | campi assenti, mai zeri inventati |
 | `GestureCandidate` | FATTO ORA | `kind` (una delle 10 primitive), `phase` (start/peak/end/cancel), `t`, `confidence` 0–1, `reasons` (sempre almeno uno), `data` | un rifiuto è un candidato `cancel` con il motivo |
@@ -239,15 +239,18 @@ si vedono solo gli sport `pronto`. Nessuna modifica al menu del tennis finché l
 
 ## 7. Configurazione e taratura
 
-`tuning.js` (FATTO ORA) risolve i parametri da cinque strati con precedenza fissa:
-`defaults < device < player < sport < difficulty < session`.
+`tuning.js` (FATTO ORA) risolve i parametri da strati con precedenza fissa:
+`defaults < sport < device < player < player.sports[sport] < difficulty < session`. I valori di base dello sport stanno
+**sotto** tutto ciò che è misurato o personale (una prima versione li metteva sopra e cancellavano in silenzio la
+calibrazione personale: trovato dalla revisione indipendente).
 
 | Strato | Contenuto | Dove si salva (PROPOSTA) | Vita |
 |---|---|---|---|
 | defaults | schema dello sport: valore, limiti, unità | `sports/<id>/tuning.v1.js` (versionato nel repository) | versione del gioco |
+| sport | valori di base della disciplina (es. per evento o modalità) | file dello sport | versione |
 | device | frequenza misurata, fondo scala, ritardo dello schermo, segno e ordine degli assi verificati | memoria del computer per classe di dispositivo («Android NN · Chrome NN», app sì/no) | finché non cambia |
-| player | mano, presa, ampiezza, sensibilità, estensioni per sport (`sports[id]`) | sessione; in fiera ogni visitatore riparte da zero (decisione B28) | sessione |
-| sport | valori di base della disciplina | come defaults | versione |
+| player | mano, presa, ampiezza, sensibilità | sessione; in fiera ogni visitatore riparte da zero (decisione B28) | sessione |
+| player.sports[sport] | estensione del profilo per lo sport attivo (le altre non si leggono) | come player | sessione |
 | difficulty | livello scelto: finestre di tempo, aiuti, tolleranze | file dello sport | versione |
 | session | ritocchi dello staff, prove | pannello dello staff, mai salvati per il visitatore dopo | sessione |
 

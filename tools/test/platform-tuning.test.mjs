@@ -11,13 +11,13 @@ const SCHEMA = {
   backswingDeg: { value: 90, min: 20, max: 200, unit: '°' },
 };
 
-test('strati: la precedenza è fissa (defaults < device < player < sport < difficulty < session) e si sa da dove viene ogni valore', () => {
+test('strati: la precedenza è fissa (defaults < sport < device < player < player.sports < difficulty < session) e si sa da dove viene ogni valore', () => {
   const r = resolveTuning(SCHEMA, {
-    device: { minPeak: 200 }, player: { minPeak: 180, refractory: 150 }, sport: { refractory: 120 },
+    sport: { refractory: 120, minPeak: 300, backswingDeg: 100 }, device: { minPeak: 200 }, player: { minPeak: 180 },
     difficulty: { timingWindow: 'larga' }, session: { assist: true },
   });
-  assert.deepEqual(r.values, { minPeak: 180, refractory: 120, assist: true, timingWindow: 'larga', backswingDeg: 90 });
-  assert.deepEqual(r.sources, { minPeak: 'player', refractory: 'sport', assist: 'session', timingWindow: 'difficulty', backswingDeg: 'defaults' });
+  assert.deepEqual(r.values, { minPeak: 180, refractory: 120, assist: true, timingWindow: 'larga', backswingDeg: 100 });
+  assert.deepEqual(r.sources, { minPeak: 'player', refractory: 'sport', assist: 'session', timingWindow: 'difficulty', backswingDeg: 'sport' });
   assert.ok(Object.isFrozen(r.values));
   assert.deepEqual(r.warnings, []);
 });
@@ -42,4 +42,11 @@ test('strati: chiavi sconosciute scartate, numeri riportati nei limiti, tipi sba
 test('confronto: diffTuning dice cosa cambia tra due configurazioni e da quale strato', () => {
   const a = resolveTuning(SCHEMA, {}), b = resolveTuning(SCHEMA, { sport: { minPeak: 400 } });
   assert.deepEqual(diffTuning(a, b), [{ key: 'minPeak', a: 230, b: 400, from: ['defaults', 'sport'] }]);
+});
+
+test('strati: i valori di base dello sport non cancellano la calibrazione personale (revisione del 29/11)', () => {
+  const r = resolveTuning(SCHEMA, { sport: { backswingDeg: 100 }, player: { v: 1, sports: { golf: { backswingDeg: 140 } } } }, 'golf');
+  assert.equal(r.values.backswingDeg, 140);
+  assert.equal(r.sources.backswingDeg, 'player.sports');
+  assert.deepEqual(r.warnings, []);                            // «v» di un contratto si ignora in silenzio
 });

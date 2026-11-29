@@ -22,18 +22,20 @@ export function runDetector(frames, detector){
   for (const f of frames) out.push(...detector.feed(f));
   return out;
 }
-// Abbina eventi attesi e trovati per tempo (il più vicino entro toleranceMs, in ordine; ogni evento al più una volta).
-// expected/got: [{ t, kind? }]; con kind presente deve coincidere.
+// Abbina eventi attesi e trovati per tempo, massimizzando i veri positivi: con le finestre tutte larghe uguali
+// (±toleranceMs), scorrendo gli attesi in ordine di tempo e dando a ciascuno il PRIMO trovato libero dentro la sua
+// finestra si ottiene l'abbinamento massimo (revisione del 29/11: la versione «al più vicino» poteva perdere un vero
+// positivo). expected/got: [{ t, kind? }]; con kind presente su tutti e due deve coincidere.
 export function matchEvents(expected, got, { toleranceMs = 50 } = {}){
   const used = new Set(), pairs = [];
+  const order = got.map((g, i) => i).sort((a, b) => got[a].t - got[b].t);
   for (const e of [...expected].sort((a, b) => a.t - b.t)){
-    let best = -1, bestDt = Infinity;
-    got.forEach((g, i) => {
-      if (used.has(i) || (e.kind && g.kind && e.kind !== g.kind)) return;
-      const d = Math.abs(g.t - e.t);
-      if (d <= toleranceMs && d < bestDt){ best = i; bestDt = d; }
-    });
-    if (best >= 0){ used.add(best); pairs.push({ expected: e, got: got[best], dtMs: got[best].t - e.t }); }
+    for (const i of order){
+      const g = got[i];
+      if (used.has(i) || (e.kind && g.kind && e.kind !== g.kind) || g.t < e.t - toleranceMs) continue;
+      if (g.t > e.t + toleranceMs) break;
+      used.add(i); pairs.push({ expected: e, got: g, dtMs: g.t - e.t }); break;
+    }
   }
   const tp = pairs.length, fp = got.length - tp, fn = expected.length - tp;
   const mean = a => (a.length ? a.reduce((s, x) => s + x, 0)/a.length : null);
