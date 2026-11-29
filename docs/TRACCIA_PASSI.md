@@ -724,24 +724,16 @@ gioco**. Documento: `docs/b93/LEGGIMI.md` (idee, pezzi di MagpUI usati come rife
 - [ ] Giudizio dell'utente sul prototipo e sulla posizione del menu. Poi: pagine della lobby e fine partita nello stesso stile.
 Non verificato: PC con scheda video (fluidità), Windows, schermi verticali e quadrati nel browser, telefono vero.
 
-## 29/11 · B94 pallina e lancio del servizio di Super Shot · GENERICO · [~] IN CORSO
+## 29/11 · B94 pallina e lancio del servizio di Super Shot · GENERICO · fatto, si aspetta il giudizio
 
-Richiesta dell'utente (29/11, con una foto del servizio di un personaggio 3D): pallina troppo grande rispetto al corpo;
-lancio poco convincente, «come se la pallina si muovesse indipendentemente dal corpo». Rivedere tutto il lancio:
-proporzioni, coordinazione corpo-pallina (la palla parte davvero dalla mano), fluidità (rilascio, salita, impatto), fisica
-e traiettoria credibili, sincronizzazione con busto, spalle, braccio e gambe, senza rovinare le animazioni che funzionano.
-Prodotto: ONLINE (Super Shot); la fiera resta identica.
-Stato di partenza (letto nel codice): palla disegnata con raggio 0,065 m × scala 1,65 = 0,107 m (vera 0,033 m: 3,2 volte);
-il lancio nasce a 1,18 m, 0,32 m di lato e 0,22 m davanti a chi batte, già in salita a 5,4 m/s (colmo 2,77 m, gravità
-9,15 m/s²), mentre la mano libera (`actor.parts.handL`, mossa dalle movenze B86, seguita dallo scheletro dei personaggi 3D)
-sta altrove: la palla non nasce nella mano.
-Piano (solo il generico, dietro una voce del pacchetto dell'edizione):
-- [ ] Misura «prima»: per ogni fotogramma del lancio, distanza mano libera–palla e altezze (chi gioca e CPU); foto in fila.
-- [ ] Palla in proporzione: grandezza vera vicino alla telecamera, mai sotto una grandezza minima sullo schermo da lontano
-      (si vede come oggi a fondo campo); ombra in proporzione. Solo disegno.
-- [ ] Palla nella mano libera nell'attesa del servizio; nel lancio la mano la porta su e la lascia; dopo il rilascio la
-      palla disegnata raggiunge quella del gioco senza salti. Mano del lancio che accompagna la palla, poi braccio teso.
-- [ ] Fisica: valutare con le misure se partenza e velocità del lancio vanno riviste (impronta del generico che cambia
-      solo se serve; fiera identica).
-- [ ] Prove, misura «dopo», video, documenti, commit.
-
+Richiesta dell'utente (29/11, con una foto): pallina sproporzionata; lancio «come se la pallina si muovesse indipendentemente
+dal corpo». Documento: `docs/b94/LEGGIMI.md` (misure prima e dopo, cosa cambia, impronte). Solo il generico, fiera identica.
+- [x] Misura «prima»: palla 3,2 volte quella vera; lancio da 1,18 m lontano dalla mano; braccio del lancio dei personaggi 3D
+      fermo a 1,1 m mentre la palla sale a 2,8 m (clip del servizio che riabbassa il polso nel trofeo).
+- [x] Palla in proporzione (vera vicino, minima sullo schermo da lontano), palla nella mano nell'attesa, carica del lancio di
+      0,3 s con la palla nella mano, rilascio a 1,6 m davanti alla spalla con la velocità per il colmo di sempre, braccio del
+      lancio che tiene la palla, si tende e lascia allo swing (personaggi 3D e del codice). `?lancio=prima` per il confronto.
+- [x] Prove: `natpf-b94-lancio` 8/8, gioco **2239/2239**, sito 347/347, build generica e della fiera ok. Impronte: fiera
+      `afbcac23abc18ad4` identica, generico senza carica `9d17975be709ea66` identico, generico con la carica `62f5d8e1fff28dfb`.
+- [x] Video prima/dopo a velocità vera (orologio finto a 30 al secondo) e rallentato.
+- [ ] Giudizio dell'utente; prova su un PC con scheda video e con il telefono vero.

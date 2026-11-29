@@ -23,21 +23,19 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 29/11/2026, B93: prototipo del menu «Minimal premium» di Super Shot con le idee di MagpUI.**
-Stile scelto dall'utente: «7 · Minimal premium» (B92). Idee della galleria MagpUI scelte dall'utente (tutte e quattro):
-pallina che salta sulla voce scelta, menu che si apre con anteprima nella scena, luce che segue l'ora (giorno terra rossa e
-verde-giallo, sera cemento e oro), ingresso in campo senza stacchi. Prototipo vero nel gioco, solo nel generico e solo con
-`?menu=premium` (Super Shot di sempre e fiera invariati); documento `docs/b93/LEGGIMI.md`. Commit `a08ee4e` su GitHub. CI del B90 (run 237) verde dopo la sospensione. Prove: `natpf-b93-premium` 10/10,
-gioco 2230/2231 (1 saltato come prima), sito 347/347, build generica e della fiera ok, impronte identiche. Niente versione
-nuova né pacchetti. GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11 (remoto `sporcellifitp/fitp-simulator`).
-Installer Windows di prova di **Super Shot** (nome nuovo del programma generico, menu premium acceso, accanto a NATPF
-Simulator) costruito qui e consegnato come file (sha256 `302b2f15…0523`), niente canale né versione nuova.
-**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul prototipo (installer, video e foto consegnati) e
-sulla posizione del menu, anche dalla prova su un PC Windows con scheda video; poi portare nello stesso stile le pagine della lobby (Classifiche, Minigiochi, Opzioni, Collega) e la
-fine partita, e provare su un PC con scheda video. Prima di ogni generazione Higgsfield chiedere il modello (§2 punto 7).
-Restano aperti: giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator, cancellazione del progetto Higgsfield
-«B86 movenze riferimento» (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D (visto in sviluppo, c'era già:
-`docs/b93/LEGGIMI.md`). Il nome del gioco commerciale di riferimento non si scrive mai.
+**Checkpoint del 29/11/2026, B94: pallina e lancio del servizio di Super Shot.** Palla in proporzione (vera vicino alla
+telecamera, mai più piccola di un minimo sullo schermo), palla nella mano nell'attesa, carica del lancio di 0,3 s con la
+palla nella mano, rilascio davanti alla spalla con la velocità per il colmo di sempre, braccio del lancio che la segue e si
+tende fino allo swing (personaggi 3D e del codice). Solo il generico (`lancio` nel pacchetto), fiera identica
+(`afbcac23abc18ad4`); generico senza carica identico al B86 (`9d17975be709ea66`), con la carica `62f5d8e1fff28dfb`.
+Documento `docs/b94/LEGGIMI.md`. Prove: gioco 2239/2239, sito 347/347, LAN 15/15, desktop 66/66, build ok. B93 (menu
+premium, installer di prova «Super Shot» con il lavoro `prova-exe` del workflow, link in `prove/` sul bucket) prima.
+**Prossima azione esatta (29/11):** dare all'utente il link dell'installer di prova con anche il B94 (Run workflow «Tennis
+Simulator eseguibili Windows» con la voce «prova» dopo il push) e i video prima/dopo del lancio; aspettare il giudizio su
+menu premium e lancio (meglio su un PC con scheda video e con il telefono). Prima di ogni generazione Higgsfield chiedere
+il modello (§2 punto 7). Restano aperti: giudizio sulle movenze, canale di Tennis Simulator trattenuto, progetto Higgsfield
+«B86 movenze riferimento» da cancellare (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D. Il nome del gioco
+commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -127,6 +125,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | `db98cfb` | nessuna (generico trattenuto) |
 | B92 Nuova UI di Super Shot: direzione visiva | [~] | wireframe, brand, direzioni radicali, party game e menu puliti respinti; concept art con GPT Image 2.6: scelto «7 · Minimal premium», da decidere il menu in basso, a sinistra o a destra; immagini su Higgsfield («Menu · scelti») | solo documenti | nessuna |
 | B93 Prototipo del menu «Minimal premium» | [x] | idee MagpUI (pallina che salta, menu che si apre con anteprima, luce dell'ora, ingresso in campo) nel gioco con `?menu=premium`; `docs/b93/LEGGIMI.md` | (questo commit) | nessuna |
+| B94 Pallina e lancio del servizio | [x] | palla in proporzione, palla nella mano, carica del lancio, braccio del lancio (solo generico); `docs/b94/LEGGIMI.md` | (questo commit) | nessuna |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

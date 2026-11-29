@@ -70,6 +70,8 @@ export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 });
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
 const giocoVal = (k, ed) => { const f = giocoForzato?.[k], v = ed?.gioco?.[k]; return Number.isFinite(f) ? f : Number.isFinite(v) ? v : GIOCO_FIERA[k]; };
+// valore forzato per le prove e i banchi, o null (B94: «carica» del lancio con la palla nella mano, 0 = spenta)
+export const giocoForzatoVal = k => (Number.isFinite(giocoForzato?.[k]) ? giocoForzato[k] : null);
 export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
 export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 // Le soglie in altezza del lancio scritte per la fiera (colmo 3,35 m, «palla alta» 2,05, battuta della CPU 2,75, palla

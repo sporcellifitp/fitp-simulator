@@ -125,8 +125,12 @@ export function applicaMovenzeToy(actor, dt = 0){
   if (R.handRPivot){ R.handRPivot.position.set(_a.x*u, _a.y*u, _a.z*u); }
   if (R.handLPivot){
     // mano libera sulla racchetta (attesa, rovescio a due mani): sul cuore della racchetta
-    if (mv.freeW > 1e-3 && piv){ _c.set(0, 0.27*(rm?.scale?.y || 1.22), 0).applyEuler(piv.rotation).add(piv.position); _b.lerp(_c, mv.freeW); }
+    // (B94, generico: con la palla nella mano del lancio la mano libera lascia la racchetta)
+    const ML = actor.natpfManoLancio, wl = ML?.w || 0;
+    if (mv.freeW > 1e-3 && piv){ _c.set(0, 0.27*(rm?.scale?.y || 1.22), 0).applyEuler(piv.rotation).add(piv.position); _b.lerp(_c, mv.freeW*(1 - wl)); }
     R.handLPivot.position.set(_b.x*u, _b.y*u, _b.z*u);
+    // B94 (generico, natpf_lancio_mano.js): mano del lancio, con la palla nella carica e a braccio teso dopo il rilascio
+    if (wl > 1e-3 && R.handLPivot.parent){ R.handLPivot.parent.updateWorldMatrix(true, false); _c.copy(ML.p); R.handLPivot.parent.worldToLocal(_c); R.handLPivot.position.lerp(_c, wl); }
   }
   // ultima posa delle movenze (per l'uscita verso l'esultanza)
   for (let i = 0; i < NOMI.length; i++){ const o = R[NOMI[i]]; if (o){ S.mp[i].copy(o.position); S.mq[i].setFromEuler(o.rotation); } }

@@ -36,6 +36,10 @@ export default Object.freeze({
   // misure in docs/b86/cpu-servizio.md): la CPU colpisce la palla a 0,7 m davanti a sé (fiera 1,32) e il lancio del servizio
   // sale a 2,8 m (5,4 m/s; fiera 6,32 m/s, 3,39 m). Le finestre del servizio rispetto al colmo restano quelle della fiera
   gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4 }),
+  // B94 (29/11/2026): lancio con la palla nella mano (carica in s, rilascio [lato, altezza, avanti] in m da chi batte, braccio
+  // teso sopra il rilascio in m) e palla in proporzione (diametro minimo rispetto all'altezza dello schermo, scala massima
+  // del modello della palla): natpf_lancio_mano.js
+  lancio: Object.freeze({ carica: 0.3, rilascio: Object.freeze([0.24, 1.6, 0.3]), braccio: 0.3, pallaVera: Object.freeze({ schermo: 0.0095, massimo: 1.65 }) }),
   // B86 · «Aura shot» (richiesta dell'utente del 26/11): il colpo super di sempre (natpf_stroke_outcome.superShot) a schermo
   // si chiama «Aura shot» (scritta del colpo, barra della potenza, fine partita) e SOLO lui accende l'aura intorno a chi
   // l'ha fatto, con ogni personaggio (natpf_aura_campo.js). Solo l'aspetto: gioco, fisica, punti e CPU non cambiano.

@@ -825,11 +825,15 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   placeRacket(actor, _mR);
   // mano libera
   // (appena lasciate le movenze anche la presa della mano libera passa piano a quella del motore)
-  const w = clap ? 0 : MV || !wU ? c.freeW : c.freeW + (rig.mov.liberaFin - c.freeW)*wU;
+  // (B94, generico: con la palla nella mano del lancio la mano libera lascia la racchetta)
+  const ML = actor.natpfManoLancio, wl = clap ? 0 : ML?.w || 0;
+  const w = (clap ? 0 : MV || !wU ? c.freeW : c.freeW + (rig.mov.liberaFin - c.freeW)*wU)*(1 - wl);
   if (MV) MV.liberaFin = c.freeW;
   _T.set(m*c.free[0]*k, c.free[1]*k, c.free[2]*k);
   if (MV) _T.copy(MV.palmB); else if (wU) _T.lerp(rig.mov.palmB, wU);
   if (st.toss > 0 && handB){ readPart(rig, handB, _sT, null); _T.lerp(_sT.multiplyScalar(k), st.toss); }
+  // B94 (generico, natpf_lancio_mano.js): mano del lancio (bersaglio nel mondo → sistema del modello)
+  if (wl > 1e-3 && rig.group){ rig.group.updateWorldMatrix(true, false); _sT.copy(ML.p); rig.group.worldToLocal(_sT); _T.lerp(_sT, wl); }
   if (clap && handB){ readPart(rig, handB, _T, null); _T.multiplyScalar(k); }
   if (w > 1e-3){
     rm.updateWorldMatrix(true, false);

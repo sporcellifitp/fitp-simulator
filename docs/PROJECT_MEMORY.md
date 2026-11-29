@@ -1968,3 +1968,16 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   quelli di «Tennis Simulator» per gli aggiornamenti dei programmi già installati. `VITE_SS_MENU=premium` nella build del gioco
   accende il menu premium di base (installer di prova); senza, il menu di oggi.
 
+## B94 · Lancio del servizio con la palla nella mano (29/11/2026; `docs/b94/LEGGIMI.md`)
+
+- Solo dove il pacchetto ha `lancio` (generico). `lancioMano()` null nella fiera, con `impostaGioco({ carica: 0 })` (prove e
+  banchi) e con `?lancio=prima` (confronto nel browser).
+- La carica del lancio sta in SERVE_STANCE (`engine.natpfCarica`); `_natpfLancioParte(e, auto, pos, vy)` è il lancio di
+  sempre (senza pos e vy: la partenza della fiera). Il rilascio arriva al colmo di sempre: le soglie del servizio, scritte
+  rispetto al colmo, non cambiano.
+- La mano libera segue `actor.natpfManoLancio` ({ w, p } nel mondo): i personaggi 3D nel sistema del modello
+  (`rig.group.worldToLocal`), quelli del codice nel sistema del genitore del perno della mano. Con il peso la presa a due
+  mani sulla racchetta molla.
+- `_natpfBallDrawPos()` può restituire la palla del gioco stessa: per disegnare la palla altrove si usa un vettore a parte.
+- Prove a velocità vera nel browser senza scheda video: orologio finto (requestAnimationFrame comandato dalla prova).
+

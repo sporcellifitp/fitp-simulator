@@ -67,7 +67,9 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from "./natpf/natpf_edition.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from "./natpf/natpf_edition.js";
+// B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
+import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
 // NATPF B15 (mancini): lato di un colpo senza «side» nell'evento, preso dal verso del gesto (dirX) o dalla palla con la
 // regola del destro: per il mancino si scambia (il suo dritto è a sinistra). Con il lato nell'evento (telefono, webcam
@@ -1945,13 +1947,29 @@ export class NatpfTennisEngine {
   // auto (B25, lancio automatico): 'toss' il gioco lancia per chi è fermo, 'serve' lancia e poi batte lui; null: lancio di
   // chi gioca (che azzera il conto dei lanci automatici a vuoto «di fila»)
   _startServeToss(e, auto = null) {
+    // B94 (generico, natpf_lancio_mano.js): prima la CARICA, con la palla nella mano che la porta su; la palla parte dal
+    // rilascio quando la carica finisce (_natpfCaricaPasso → _natpfLancioParte). Nella fiera lancioMano() è null: come sempre
+    const LM = lancioMano();
+    if (LM) {
+      if (this.natpfCarica) return;
+      const R = puntoRilascio(e, LM, new o.Vector3()),
+        H = this.natpfPallaMano && this.natpfPallaMano.actor === e ? this.natpfPallaMano.p.clone() : puntoAttesa(e, new o.Vector3());
+      (this.natpfCarica = { actor: e, auto, t: 0, dur: LM.carica, da: H, a: R, vy: velocitaRilascio(R.y) }), (this.pendingServeSwing = null);
+      this.ball.pos.copy(H), this.ball.vel.set(0, 0, 0), (this.ball.inPlay = !1);
+      this.facialFX && this.facialFX.setExpression(e, "focused_squint", 1.4);
+      return;
+    }
+    this._natpfLancioParte(e, auto);
+  }
+  // il lancio vero e proprio (fase SERVE_TOSS). Senza pos: la partenza di sempre (fiera); con pos e vy: dal rilascio (B94)
+  _natpfLancioParte(e, auto = null, pos = null, vy = null) {
     (this.phase = "SERVE_TOSS"), (this.phaseTimer = 0), (this.pendingServeSwing = null), (this.natpfWeakServe = null), (this.natpfWeakServeP2 = null);
     (this.natpfAutoLive = auto), auto || (this.natpfAutoMisses = 0);
     const t = e.sideSign > 0 ? -0.32 : 0.32;
     // B86: velocità del lancio dal pacchetto (fiera 6,32 m/s, colmo a 3,39 m; generico 5,4 m/s, colmo a 2,8 m). Le soglie in
     // altezza del lancio scritte per la fiera scendono di lancioScarto (natpf_edition.js): stessi secondi dal colmo
-    this.ball.pos.set(e.pos.x + t, 1.18, e.pos.z - e.sideSign * 0.22),
-      this.ball.vel.set(0, lancioVy(), 0),
+    pos ? this.ball.pos.copy(pos) : this.ball.pos.set(e.pos.x + t, 1.18, e.pos.z - e.sideSign * 0.22),
+      this.ball.vel.set(0, vy != null ? vy : lancioVy(), 0),
       (this.ball.inPlay = !1),
       this.facialFX && this.facialFX.setExpression(e, "focused_squint", 1.4),
       this.audioEngine && this.audioEngine.playServeToss();
@@ -1961,7 +1979,22 @@ export class NatpfTennisEngine {
   _natpfTossRising() {
     const dh = lancioScarto(),
       y = this.ball.pos.y;
-    return y >= 1.45 - dh && y < 2.25 - dh && this.ball.vel.y > 0.5;
+    // (B94: con la palla nella mano il lancio parte dal rilascio, più in alto: conta dalla partenza)
+    return y >= (lancioMano() ? 0 : 1.45 - dh) && y < 2.25 - dh && this.ball.vel.y > 0.5;
+  }
+  // B94: un passo della carica del lancio (palla nella mano, fase SERVE_STANCE): la palla segue il percorso della mano;
+  // finita la carica parte dal rilascio verso il colmo di sempre. true finché la carica è in corso
+  _natpfCaricaPasso(dt) {
+    const C = this.natpfCarica;
+    if (!C) return !1;
+    if (this.phase !== "SERVE_STANCE" || (this.score.server === "opponent" ? this.opponent : this.player) !== C.actor) return (this.natpfCarica = null), !1;
+    C.t += dt;
+    const u = Math.min(1, C.t / C.dur);
+    percorsoCarica(C.da, C.a, C.vy, C.dur, u, this.ball.pos, this.ball.vel);
+    if (u < 1) return !0;
+    this.natpfCarica = null;
+    this._natpfLancioParte(C.actor, C.auto, C.a, C.vy);
+    return !0;
   }
   _executeServeHit(e, t = {}) {
     // B86: altezze del lancio della fiera abbassate di lancioScarto (0 nella fiera): stessi secondi dal colmo
@@ -3249,6 +3282,12 @@ export class NatpfTennisEngine {
         this.phaseTimer > 1.45 && (this.hud.setReplayMode(!1), this._setupPointServe({ showBanner: !0 }));
       return;
     }
+    // B94 (generico): mano del lancio dei due battitori possibili e carica del lancio in corso (la palla è nella mano)
+    const LM94 = lancioMano();
+    if (LM94) {
+      aggiornaManoLancio(this, this.player, e, LM94), aggiornaManoLancio(this, this.opponent, e, LM94);
+      if (this.natpfCarica && this._natpfCaricaPasso(e)) return;
+    }
     // B25: lancio automatico (opzione dello staff, natpf_duo_rules.js). Nello stesso schermo chi deve battere e resta fermo
     // 30 s si vede lanciare la palla dal gioco; dopo due lanci automatici a vuoto di fila il gioco lancia e batte per lui
     if (this.phase === "SERVE_STANCE" && this.natpfDuo?.autoToss && this.natpfSplit?.active && !this.autoPlayMode) {
@@ -4349,15 +4388,31 @@ export class NatpfTennisEngine {
   }
   _updateEffects(e) {
     // NATPF 1v1: palla e ombra dove si disegna la palla (sul P2 la fisica dell'host più lo scarto che decade)
-    const bp = this._natpfBallDrawPos();
+    let bp = this._natpfBallDrawPos();
     // NATPF B22: scia luminosa dietro la palla in gioco (solo disegno; nella moviola la palla non ha velocità: null)
     if (this.natpfBallGlow) {
       const rp = !!this.natpfReplay?.playing;
       this.natpfBallGlow.frame(bp, rp ? null : this.ball.vel.length(), e, rp || (this.phase === "RALLY" && this.ball.inPlay), !!this.ballTrail.power);
     }
+    // B94 (generico): nell'attesa del servizio la palla si disegna nel palmo della mano libera di chi batte (la palla del gioco
+    // non serve; la carica del lancio parte da lì) e la palla ha la grandezza vera vicino alla telecamera
+    const LMd = lancioMano();
+    if (LMd && this.ball.mesh) {
+      const sv = this.score && (this.score.server === "opponent" ? this.opponent : this.player),
+        tieni = this.phase === "SERVE_STANCE" && !this.natpfCarica && sv && !this.natpfReplay?.playing,
+        P = tieni ? palmoLibero(sv, this._natpfPalmo || (this._natpfPalmo = new o.Vector3())) : null;
+      if (P) {
+        P.y += 0.045;
+        // (vettore a parte: _natpfBallDrawPos può restituire la palla del gioco stessa, che qui non si tocca)
+        bp = (this._natpfBpMano || (this._natpfBpMano = new o.Vector3())).copy(P);
+        (this.natpfPallaMano || (this.natpfPallaMano = { actor: null, p: new o.Vector3() })).p.copy(P), (this.natpfPallaMano.actor = sv);
+      } else if (!this.natpfCarica) this.natpfPallaMano && (this.natpfPallaMano.actor = null);
+      const sc = this.camera ? scalaPalla(this.camera.position.distanceTo(bp), this.camera.fov, LMd) : null;
+      sc && this.ball.mesh.scale.setScalar(sc);
+    }
     if ((this.ball.mesh && this.ball.mesh.position.copy(bp), this.ballShadowBlob)) {
       (this.ballShadowBlob.position.x = bp.x), (this.ballShadowBlob.position.z = bp.z);
-      const t = o.MathUtils.clamp(1.15 - bp.y * 0.16, 0.45, 1.15);
+      const t = o.MathUtils.clamp(1.15 - bp.y * 0.16, 0.45, 1.15) * (LMd && this.ball.mesh ? this.ball.mesh.scale.x / 1.65 : 1);
       this.ballShadowBlob.scale.setScalar(t),
         (this.ballShadowBlob.material.opacity = o.MathUtils.clamp(0.88 - bp.y * 0.14, 0.28, 0.88));
     }

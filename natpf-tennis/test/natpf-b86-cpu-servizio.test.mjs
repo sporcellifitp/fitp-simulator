@@ -42,11 +42,12 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
 });
 
 test('B86 fiera identica: la partita fissa ha l\'impronta del gioco di prima; il generico con i valori della fiera è la stessa partita', () => {
-  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32');
+  // (B94: la carica del lancio con la palla nella mano è la terza regola del generico: carica=0 la spegne)
+  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0');
   assert.equal(fiera.edizione, 'torino-2026');
   assert.equal(fiera.hash, IMPRONTA_FIERA, JSON.stringify(fiera));
   assert.equal(forzato.edizione, 'generico');
-  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le due regole del pacchetto sono le sole differenze di gioco tra generico e fiera');
+  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio) sono le sole differenze di gioco tra generico e fiera');
   // la CPU della fiera colpisce sempre entro 1,32 m, quasi sempre vicino al limite
   assert.ok(fiera.dzMax < 1.32 && fiera.dzMediana > 1.15, JSON.stringify(fiera));
   assert.ok(fiera.battutaMediana > 3.3, `battuta nella fiera a ${fiera.battutaMediana} m`);
@@ -85,7 +86,8 @@ function lancio(server = 'player'){
 test('B86 lancio: colmo a 2,8 m nel generico (3,39 m nella fiera), finestre uguali rispetto al colmo', t => {
   conEdizione(t, 'torino-2026');
   const fiera = lancio(), fieraCpu = lancio('opponent');
-  impostaEdizione('generico');
+  // (le regole del B86, senza la carica del lancio del B94: natpf-b94-lancio.test.mjs)
+  impostaEdizione('generico'); impostaGioco({ carica: 0 });
   const gen = lancio(), genCpu = lancio('opponent');
   assert.equal(fiera.vy0, 6.32); assert.equal(gen.vy0, 5.4);
   assert.ok(Math.abs(fiera.colmo - 3.39) < 0.03, `fiera ${fiera.colmo}`);
@@ -120,7 +122,7 @@ test('B86 servizio dal telefono: allo stesso istante rispetto al colmo stesso vo
   conEdizione(t, 'torino-2026');
   const TAU = [.4, .15, 0, -.15, -.3, -.5];
   const fiera = TAU.map(x => servizio(x));
-  impostaEdizione('generico');
+  impostaEdizione('generico'); impostaGioco({ carica: 0 });   // (B86, senza la carica del B94)
   const gen = TAU.map(x => servizio(x));
   TAU.forEach((x, i) => {
     const a = fiera[i], b = gen[i];

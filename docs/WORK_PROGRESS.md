@@ -972,3 +972,21 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: installazione ed esecuzione su Windows, convivenza reale con NATPF Simulator installato, fluidità su una
   scheda video vera.
 
+## 29/11/2026 · B94 pallina e lancio del servizio di Super Shot
+
+- File toccati: `natpf-tennis/src/natpf/natpf_lancio_mano.js` (nuovo), `natpf-tennis/src/game_engine.js` (carica del lancio,
+  `_natpfLancioParte`, mano del lancio a ogni passo, palla disegnata in mano e in proporzione), `natpf_movenze.js`
+  (`lancioPrevisto` nella carica), `natpf_mascot_rig.js` e `natpf_movenze_toy.js` (mano libera verso il bersaglio del lancio),
+  `natpf_edition.js` (`giocoForzatoVal`), `edizioni/generico.js` e `edizioni/torino-2026.js` (`lancio`), test nuovo
+  `natpf-b94-lancio.test.mjs` (8), `natpf-b86-cpu-servizio.test.mjs` (carica spenta per le regole del B86), documenti.
+- Intervento e misure: `docs/b94/LEGGIMI.md`. Misure nel browser (Chromium con SwiftShader, `?grafica=medio`, il motore a
+  passi di 0,08 s): mano 3D a 0,04–0,06 m dalla palla nell'attesa (prima 0,52), 0,06–0,17 m nella carica, rilascio a 1,67 m
+  con la mano a 0,13 m, braccio teso a 1,75 m nel trofeo (prima 1,11), colmo 2,79 m come prima; personaggi del codice
+  (`?personaggi3d=0`) uguali (0,06–0,08 m nella carica, braccio a 1,855 m). Video a velocità vera con un orologio finto
+  (requestAnimationFrame comandato dalla prova, 1/30 s a fotogramma), prima (`?lancio=prima`) e dopo.
+- Verifiche: `natpf-b94-lancio` 8/8, gioco 2239/2239, sito 347/347, build generica e della fiera ok. Impronte: fiera
+  `afbcac23abc18ad4` (identica), generico con `--gioco=carica=0` `9d17975be709ea66` (identica al B86), generico
+  `62f5d8e1fff28dfb` (nuova, battuta della CPU a 2,75 m di mediana), `b86-scala b86 6` `cf11b7daa8717c15` (generico).
+- Non verificato: PC con scheda video, telefono vero (lancio 0,3 s dopo il gesto), mancini nel browser, schermo condiviso e
+  sfida tra due computer nel browser.
+
