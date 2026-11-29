@@ -92,6 +92,7 @@ Registro delle richieste in §3.
 | 28/11 | Super Shot: wireframe nuovo e completamente rinnovato di ogni schermata (metodo «team-ui») e 3 concept di logo e brand identity con Higgsfield | ONLINE (Super Shot) | in corso: concept non piaciuti, la A («Pop Arcade») solo come punto di partenza |
 | 28/11 | Dopo l'aggiornamento alla 2026-11-26.1 il verso dei personaggi è sbagliato (girati verso la camera); NATPF Simulator deve restare semplice e legato alla fiera, Lob & Drop sì, il resto della personalizzazione (personaggi ecc.) invariato (B88) | FIERA | verso corretto su GitHub senza versione; inventario delle novità per la scelta dell'utente in `docs/b88/LEGGIMI.md` §6; pubblicazione da decidere |
 | 28/11 | Pubblicare la correzione del verso solo per la fiera; Tennis Simulator «Super Shot» trattenuto; personaggi 3D in fiera come oggi (B88) | FIERA (ONLINE trattenuto) | versione 2026-11-28.1 in pubblicazione; canale generico trattenuto (`TENNIS_SIMULATOR_CANALE`) |
+| 29/11 | Super Shot: non ancora convinto della posizione del menu; usare MagpUI per curare di nuovo la parte visiva; scelte tutte e quattro le idee (pallina che salta, menu che si apre, luce dell'ora, ingresso in campo) e prototipo nel gioco (B93) | ONLINE (Super Shot; la fiera resta identica) | prototipo con `?menu=premium`, si aspetta il giudizio |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

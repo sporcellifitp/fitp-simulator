@@ -1,0 +1,183 @@
+/* B93 · SUPER SHOT «Minimal premium» (prototipo, solo con ?menu=premium nell'edizione generica; src/natpf/natpf_ss_premium.js).
+   Stile scelto dall'utente (B92, concept «7 · Minimal premium»): il campo vero è la scena, l'interfaccia è vetro smerigliato con
+   un solo accento; di giorno vetro chiaro e verde-giallo, di sera (data-fascia="sera") vetro scuro e oro, come «Serata di gala».
+   Idee dalla galleria MagpUI: pallina che salta sulla voce scelta, menu che si apre sul bordo, luce che segue l'ora.
+   Tutto sotto .ss.ss-premium: senza ?menu=premium queste regole non valgono e Super Shot resta com'è; la fiera non le vede mai.
+   Misure legate all'area del gioco (cqh, cqw, @container natpf), come natpf-super-shot.css. La sfocatura del vetro solo con
+   .vetro (grafica Alta o Media: natpf_ss_premium.movimentoConsentito); senza, il vetro è più pieno e si legge lo stesso. */
+.ss.ss-premium {
+  --vetro-pieno: rgba(250, 251, 247, 0.9); --vetro-chiaro: rgba(255, 255, 255, 0.58); --vetro-bordo: rgba(255, 255, 255, 0.82);
+  --vetro-linea: rgba(17, 22, 26, 0.09); --ink: #12171B; --ink-2: rgba(18, 23, 27, 0.62);
+  --acc: #C8F03A; --acc-alto: #DEFF6A; --acc-scuro: #9DC41C; --acc-ink: #10140A; --acc-luce: rgba(150, 195, 10, 0.38);
+  --ok: #2FA866; --ombra-v: 0 1.4cqh 4cqh rgba(16, 28, 40, 0.16), 0 0.2cqh 0.6cqh rgba(16, 28, 40, 0.08);
+  --testo-scena: #FFFFFF; --ombra-scena: 0 0.3cqh 1.6cqh rgba(0, 0, 0, 0.35);
+  --r: 2.2cqh; --sfoca: none; --vetro: var(--vetro-pieno);
+  color: var(--ink);
+}
+.ss.ss-premium[data-fascia="sera"] {
+  --vetro-pieno: rgba(16, 19, 32, 0.9); --vetro-chiaro: rgba(18, 22, 38, 0.55); --vetro-bordo: rgba(255, 255, 255, 0.16);
+  --vetro-linea: rgba(255, 255, 255, 0.1); --ink: #F7F1E3; --ink-2: rgba(247, 241, 227, 0.68);
+  --acc: #E9C46A; --acc-alto: #F6DC97; --acc-scuro: #C79B3F; --acc-ink: #1B1408; --acc-luce: rgba(233, 196, 106, 0.34);
+  --ok: #6FD49B; --ombra-v: 0 1.6cqh 5cqh rgba(0, 0, 0, 0.45), 0 0.2cqh 0.6cqh rgba(0, 0, 0, 0.3);
+}
+.ss.ss-premium.vetro { --sfoca: blur(1.8cqh) saturate(1.35); --vetro: var(--vetro-chiaro); }
+
+/* ── il vetro: pannelli, pulsanti e targhette ── */
+.ss-premium :is(.ss-tondo, .ss-stato, .ss-titolo, .ss-passi, .ss-indietro, .ss-modo, .ss-durata, .ss-secondario, .ss-campione,
+  .ss-racchetta, .ss-durate, .ss-spogliatoio, .ss-seg button, .ss-parti button, .ss-sel button.f, .ss-faccia, .ssp-striscia,
+  .ssp-vs, .ss-nome small, .ss-nome b, .ss-livello, .ss-esito) {
+  background: var(--vetro); color: var(--ink); border: 0.18cqh solid var(--vetro-bordo); box-shadow: var(--ombra-v);
+  -webkit-backdrop-filter: var(--sfoca); backdrop-filter: var(--sfoca);
+}
+.ss-premium :is(.ss-modo, .ss-durata, .ss-secondario, .ss-campione, .ss-seg button, .ss-parti button, .ss-indietro, .ss-tondo, .ss-stato, .ss-sel button.f) {
+  transition: transform 140ms ease-out, background-color 160ms, box-shadow 160ms;
+}
+.ss-premium :is(.ss-modo, .ss-durata, .ss-secondario, .ss-campione, .ss-seg button, .ss-parti button, .ss-indietro, .ss-tondo, .ss-stato):hover { background: var(--vetro-pieno); }
+.ss-premium :is(.ss-gioca, .ss-modo, .ss-avanti, .ss-durata, .ss-pieno, .ss-secondario, .ss-campione, .ssp-voce):active { transform: scale(0.97); box-shadow: var(--ombra-v); }
+.ss-premium :focus-visible { outline: 0.45cqh solid var(--acc-scuro); outline-offset: 0.55cqh; }
+/* l'azione: pillola piena nell'accento (una per schermata) */
+.ss-premium :is(.ss-gioca, .ss-avanti, .ss-pieno, .ss-durata.primaria, .ss-seg button.scelta, .ss-parti button.scelta, .ss-campione.scelta) {
+  background: linear-gradient(180deg, var(--acc-alto), var(--acc)); color: var(--acc-ink); border: 0.18cqh solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 1.2cqh 3.2cqh var(--acc-luce), inset 0 0.3cqh 0 rgba(255, 255, 255, 0.55); transform: none;
+}
+.ss-premium :is(.ss-gioca, .ss-avanti, .ss-pieno, .ss-durata.primaria):hover { background: linear-gradient(180deg, var(--acc-alto), var(--acc-alto)); }
+.ss-premium .display { font-style: italic; }
+
+/* ── barra in alto: il logo al centro, gli strumenti a destra ── */
+.ss-premium .ss-alto { justify-content: flex-end; }
+.ss-premium .ss-marchio { position: absolute; left: 50%; top: 0; transform: translateX(-50%); align-items: center; gap: 1.6cqh; font-size: 9cqh; }
+.ss-premium .ss-marchio :is(b, span) { color: var(--testo-scena); text-shadow: var(--ombra-scena); }
+.ss-premium .ss-marchio::after { order: -1; width: 6.4cqh; height: 6.4cqh; margin: 0; align-self: center; box-shadow: 0 0.6cqh 1.6cqh rgba(0, 0, 0, 0.25);
+  background: radial-gradient(circle at 34% 30%, #F4FFA8 0 10%, #D6F542 36%, #A9CF1F 78%, #86A812 100%); }
+.ss-premium .ss-titolo { position: absolute; left: 0; top: 0; padding: 1.2cqh 2.6cqh 1.4cqh; border-radius: var(--r); }
+.ss-premium .ss-titolo small { color: var(--ink-2); }
+.ss-premium .ss-titolo h1 { color: var(--ink); }
+.ss-premium .ss-passi { padding: 0 2cqh; height: max(44px, 6.4cqh); border-radius: 99cqh; color: var(--ink-2); }
+.ss-premium .ss-passi li.on { color: var(--ink); }
+.ss-premium .ss-passi li + li::before { background: var(--vetro-linea); }
+.ss-premium :is(.ss-tondo, .ss-stato) { border-radius: 99cqh; }
+.ss-premium .ss-stato i { box-shadow: 0 0 0 0.35cqh rgba(229, 52, 43, 0.2); }
+.ss-premium .ss-stato.ok i { background: var(--ok); }
+/* nel menu: niente fascia, niente modi e voci secondarie (stanno nel menu che si apre), niente ingranaggio (è tra le voci) */
+.ss-premium :is(.ss-fascia, .ss-modi, .ss-altro, .ss-legenda) { display: none !important; }
+.ss-premium[data-schermo="menu"] .ss-strumenti [data-ss-opzioni] { display: none; }
+/* la pillola del telefono, nel menu, sotto «Gioca» (dentro la barra in alto, che è il suo riferimento) */
+.ss-premium[data-schermo="menu"] .ss-stato { position: absolute; left: 50%; top: calc(100cqh - 2 * var(--m-y) - 6.4cqh - 3cqh); transform: translateX(-50%); }
+
+/* ── menu: «Gioca» grande al centro, in basso, tra i personaggi ── */
+.ss-premium .ss-menu { left: 50%; top: auto; bottom: 21cqh; width: auto; transform: translateX(-50%); justify-items: center; gap: 1.4cqh; }
+.ss-premium .ss-gioca { display: inline-flex; align-items: center; justify-content: center; gap: 2cqh; height: 12cqh; min-height: 0; padding: 0 6.4cqh 0 5.4cqh; border-radius: 99cqh; }
+.ss-premium .ss-gioca .display { font-size: 7.2cqh; letter-spacing: 0.02em; }
+.ss-premium .ss-gioca .freccia { display: none; }
+.ss-premium .ssp-play svg { width: 5cqh; height: 5cqh; display: block; }
+.ss-premium .ss-gioca small { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 1.4cqh); margin: 0; font-size: var(--t-piccolo); font-weight: 700;
+  color: var(--testo-scena); text-shadow: var(--ombra-scena); white-space: nowrap; pointer-events: none; }
+.ss-premium .ss-esito { padding: 0.8cqh 2cqh; border-radius: 99cqh; margin-top: 4.6cqh; }
+@keyframes ssp-su { from { transform: translateY(3cqh); opacity: 0; } }
+.ss-premium:not(.ss-via) :is(.ss-gioca, .ssp-striscia, .ssp-vs, .ss-nome) { animation: ssp-su 420ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.ss-premium:not(.ss-via) .ssp-striscia { animation-delay: 80ms; }
+.ss-premium:not(.ss-via) .ssp-vs { animation-delay: 140ms; }
+
+/* ── targhette dei nomi sopra la testa (TU · nome, AVVERSARIO · nome) e il VS tra i due ── */
+.ss-premium .ss-nome { gap: 0; }
+.ss-premium .ss-nome small { position: relative; z-index: 1; margin-bottom: -0.9cqh; padding: 0.35cqh 1.6cqh; border-radius: 99cqh; font-size: 1.9cqh; font-weight: 800;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); }
+.ss-premium .ss-nome b { min-width: 19cqh; padding: 1.1cqh 3.2cqh 0.9cqh; border-radius: 1.8cqh; text-align: center; font-size: 5.4cqh;
+  color: var(--ink); -webkit-text-stroke: 0; text-shadow: none; }
+.ss-premium .ss-nome.lui b { color: var(--ink); }
+.ss-premium .ss-nome.sopra { transform: translate(-50%, calc(-100% - 1cqh)); }
+.ssp-vs { position: absolute; transform: translate(-50%, -50%); padding: 0.9cqh 2.6cqh 0.7cqh; border-radius: 1.8cqh; font-size: 5cqh; line-height: 1; }
+.ssp-vs::before, .ssp-vs::after { content: ""; position: absolute; top: 18%; bottom: 18%; width: 0.7cqh; border-radius: 1cqh; background: var(--acc); transform: skewX(-18deg); }
+.ssp-vs::before { left: -2cqh; } .ssp-vs::after { right: -2cqh; }
+.ssp-vs[hidden] { display: none; }
+/* durante l'anteprima di una voce la telecamera va altrove: targhette e VS si fanno da parte */
+.ss-premium :is(.ss-nome, .ssp-vs) { transition: opacity 220ms; }
+.ss-premium.anteprima :is(.ss-nome, .ssp-vs) { opacity: 0; }
+
+/* ── 2 · il menu che si apre: una striscia di vetro sul bordo sinistro (solo le icone), che passandoci sopra o con il fuoco
+   diventa una scheda con le voci numerate (MagpUI «Vertical Pill Scrubber Menu») ── */
+.ssp-striscia { position: absolute; left: var(--m-x); top: 50%; transform: translateY(-50%); width: 9.4cqh; padding: 1.2cqh; border-radius: 99cqh; overflow: hidden;
+  transition: width 420ms cubic-bezier(0.32, 0.72, 0, 1), border-radius 420ms cubic-bezier(0.32, 0.72, 0, 1); z-index: 2; }
+.ssp-striscia:is(:hover, :focus-within, .aperta) { width: 50cqh; border-radius: 2.8cqh; }
+.ssp-voci { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6cqh; }
+.ssp-voce { display: flex; align-items: center; gap: 1.8cqh; width: 100%; height: 7cqh; padding: 0 1.7cqh; border-radius: 99cqh; color: var(--ink); white-space: nowrap;
+  transition: background-color 160ms, color 160ms; }
+.ssp-voce:hover, .ssp-voce:focus-visible { background: var(--vetro-linea); }
+.ssp-voce:focus-visible { outline-offset: -0.3cqh; }
+.ssp-ico { flex: none; width: 3.6cqh; height: 3.6cqh; display: grid; place-items: center; }
+.ssp-ico svg { width: 100%; height: 100%; }
+.ssp-testo { display: grid; grid-template-columns: 3.6cqh auto; grid-template-rows: auto auto; column-gap: 0.6cqh; align-items: baseline; min-width: 0;
+  opacity: 0; transform: translateX(-1.2cqh); transition: opacity 160ms, transform 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ssp-striscia:is(:hover, :focus-within, .aperta) .ssp-testo { opacity: 1; transform: none; transition-delay: 120ms; }
+.ssp-testo i { grid-row: 1 / span 2; font: 700 1.7cqh/1 ui-monospace, "SFMono-Regular", Menlo, monospace; font-style: normal; color: var(--ink-2); }
+.ssp-testo b { font-size: 2.7cqh; font-weight: 700; line-height: 1.1; }
+.ssp-testo small { grid-column: 2; font-size: 1.85cqh; font-weight: 600; color: var(--ink-2); }
+.ssp-piede { display: grid; gap: 0.8cqh; margin-top: 1.2cqh; padding: 1.2cqh 1.4cqh 0.4cqh; border-top: 0.15cqh solid var(--vetro-linea); }
+.ssp-striscia:not(:hover):not(:focus-within):not(.aperta) .ssp-piede { display: none; }
+.ss-premium .ssp-piede .ss-link { color: var(--ink); white-space: nowrap; }
+.ss-premium .ssp-piede .ss-link:hover { color: var(--ink-2); }
+.ss-premium .ssp-piede .ss-codice label { color: var(--ink-2); }
+.ss-premium .ssp-piede .ss-codice input { background: var(--vetro-pieno); color: var(--ink); border: 0.18cqh solid var(--vetro-linea); border-radius: 99cqh; }
+.ss-premium .ssp-piede .ss-errore { color: #D8473C; }
+
+/* ── 1 · la pallina che salta sulla voce scelta (posizione e salto dal JS; qui l'aspetto e il respiro da ferma) ── */
+.ssp-pallina { position: absolute; left: 0; top: 0; width: 3cqh; height: 3cqh; z-index: 4; pointer-events: none; opacity: 0; transition: opacity 220ms; will-change: transform; }
+.ssp-pallina.on { opacity: 1; }
+.ssp-pallina i { position: relative; display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden;
+  background: radial-gradient(circle at 32% 28%, #F4FFA8 0 12%, #D6F542 38%, #A9CF1F 78%, #86A812 100%); box-shadow: 0 0.5cqh 1.1cqh rgba(0, 0, 0, 0.3);
+  animation: ssp-respira 2.6s ease-in-out infinite; }
+.ssp-pallina i::before, .ssp-pallina i::after { content: ""; position: absolute; top: 0; width: 100%; height: 100%; border-radius: 50%; border: 0.26cqh solid rgba(255, 255, 255, 0.9); box-sizing: border-box; }
+.ssp-pallina i::before { left: -64%; } .ssp-pallina i::after { left: 64%; }
+@keyframes ssp-respira { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-0.4cqh); } }
+
+/* ── le altre schermate con lo stesso vetro ── */
+.ss-premium .ss-velo { background: linear-gradient(90deg, rgba(10, 14, 20, 0.42), rgba(10, 14, 20, 0.12) 70%); }
+.ss-premium[data-fascia="sera"] .ss-velo { background: linear-gradient(90deg, rgba(4, 6, 14, 0.62), rgba(4, 6, 14, 0.3) 70%); }
+.ss-premium .ss-fondo-basso { height: 34cqh; background: linear-gradient(to top, rgba(10, 14, 20, 0.36), rgba(10, 14, 20, 0)); }
+.ss-premium .ss-faccia { border-radius: 1.6cqh; padding: 0; }
+.ss-premium .ss-faccia.scelta { outline: 0.5cqh solid var(--acc); }
+.ss-premium .ss-faccia.scelta::after { background: var(--acc); color: var(--acc-ink); border: 0; }
+.ss-premium .ss-livello { padding: 1.6cqh 2.4cqh; border-radius: var(--r); }
+.ss-premium :is(.ss-livello small, .ss-sel-desc) { color: var(--ink-2); }
+.ss-premium .ss-sel b { color: var(--ink); }
+.ss-premium .ss-sel button.f { border-radius: 50%; }
+.ss-premium .ss-sel button.f:disabled { opacity: 0.4; border-style: solid; }
+.ss-premium :is(.ss-indietro, .ss-secondario, .ss-avanti, .ss-pieno, .ss-modo, .ss-durata, .ss-seg button, .ss-parti button) { border-radius: 99cqh; }
+.ss-premium .ss-avanti { font-size: 4cqh; }
+.ss-premium :is(.ss-racchetta, .ss-durate, .ss-spogliatoio) { border-radius: 2.8cqh; padding: 3cqh; }
+.ss-premium .ss-durate { align-self: start; }
+.ss-premium :is(.ss-durate h2, .ss-racchetta h2) { color: var(--ink); }
+.ss-premium .ss-durata { padding: 0 3.2cqh; }
+.ss-premium .ss-durata[aria-disabled="true"]:not(.primaria) { background: var(--vetro); color: var(--ink-2); border-style: dashed; border-color: var(--vetro-linea); }
+.ss-premium .ss-motivo { color: var(--ink); }
+.ss-premium .ss-regole { color: var(--ink-2); }
+.ss-premium :is(.ss-racchetta, .ss-durate, .ss-spogliatoio) .ss-link { color: var(--ink); }
+.ss-premium .ss-passo li::before { background: var(--ink); color: var(--acc); }
+.ss-premium .ss-passo li.fatto::before { background: var(--ok); color: #fff; }
+.ss-premium .ss-nota { color: var(--ink-2); }
+.ss-premium .ss-riga > span { color: var(--ink); }
+.ss-premium .ss-seg button:hover { border-color: var(--acc-scuro); }
+.ss-premium .ss-parti button:disabled { opacity: 0.45; }
+.ss-premium :is(.ss-cos-nota, .ss-cos-stato) { color: var(--ink-2); }
+.ss-premium .ss-cos-stato.ok { color: var(--ok); }
+.ss-premium .ss-campione i { border: 0.25cqh solid var(--vetro-bordo); }
+.ss-premium .ss-qr { border: 0; }
+
+/* ── schermi stretti e verticali, quadrati: le voci in una fila in basso (solo icone), «Gioca» sopra ── */
+@container natpf not (min-aspect-ratio: 21/20) {
+  .ss-premium .ss-marchio { font-size: 7.4cqw; }
+  .ss-premium .ss-marchio::after { width: 6cqw; height: 6cqw; }
+  .ssp-striscia { left: var(--m-x); right: var(--m-x); top: auto; bottom: 3cqh; transform: none; width: auto; height: auto; padding: 0.8cqh; border-radius: 99cqh; }
+  .ssp-striscia:is(:hover, :focus-within, .aperta) { width: auto; border-radius: 99cqh; }
+  .ssp-voci { display: flex; justify-content: space-between; }
+  .ssp-voce { width: auto; height: 6.4cqh; padding: 0 1.4cqh; }
+  .ssp-testo, .ssp-piede { display: none !important; }
+  .ss-premium .ss-menu { bottom: 15cqh; }
+  .ss-premium .ss-gioca { height: 9cqh; } .ss-premium .ss-gioca .display { font-size: 5.6cqh; }
+  .ss-premium .ss-gioca small { display: none; }
+  .ss-premium[data-schermo="menu"] .ss-stato { position: static; transform: none; }
+  .ssp-vs { display: none; }
+  .ss-premium[data-schermo="menu"] .ss-nome { display: grid; }
+  .ss-premium .ss-nome b { font-size: 3.6cqh; min-width: 0; padding: 0.8cqh 2cqh; }
+}
+@media (prefers-reduced-motion: reduce) { .ss-premium * { animation: none !important; transition: none !important; } }

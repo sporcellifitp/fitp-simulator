@@ -4534,6 +4534,8 @@ export class NatpfTennisEngine {
       // B88: uscendo dal menu (partita, scambi di prova, allenamento, minigiochi) i personaggi tornano nel verso di gioco
       // prima del primo fotogramma, qualunque menu li abbia messi in posa (natpf_verso_di_gioco.js)
       want || rimettiVersoDiGioco(this);
+      // B93: ingresso in campo senza stacchi (solo Super Shot «premium» lo accende; in fiera natpfIngresso non c'è)
+      want || this.natpfIngresso?.parti?.(this.camera, now);
     }
     if (!want) return !1;
     this.elapsedTime += dt;
@@ -4582,6 +4584,8 @@ export class NatpfTennisEngine {
     const R = this.natpfUi?.ritratti;
     R && R.frame(now);
     if (R && R.frozen()) return this.natpfBackdropDirty && ((this.natpfBackdropDirty = !1), this.render()), "card";
+    // B93: nei primi fotogrammi dopo il menu il disegno scivola dall'inquadratura del menu a quella del gioco (natpf_ingresso.js)
+    this.natpfIngresso?.applica?.(this.camera, now);
     this.render();
     return "play";
   }

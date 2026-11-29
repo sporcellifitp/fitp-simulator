@@ -23,19 +23,19 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 29/11/2026, B92: nuova UI di Super Shot, ricerca della direzione visiva (solo immagini, niente codice).**
-L'utente ha scelto lo stile **7 · Minimal premium** (GPT Image 2.6, progetto Higgsfield «Super Shot · brand identity»,
-cartella «Menu · scelti», con 1 · Adesivo 2.0 e 4 · Serata di gala scelti prima); generate le versioni con il menu a
-sinistra e a destra (4 crediti) da confrontare con quella in basso. Regola nuova dell'utente: **su Higgsfield chiedere prima
-quale modello usare** (§2 punto 7). GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11; remoto
-`sporcellifitp/fitp-simulator`. Codice fermo a `db4dd8e` (B90, gioco 2221/2221, sito 347/347); questo è un commit di soli
-documenti. Versione 2026-11-28.1 solo fiera pubblicata (`51bbc7f`); canale di Tennis Simulator ancora `trattenuto`.
-**Prossima azione esatta (29/11):** B93 in corso: prototipo vero del menu «Minimal premium» in Super Shot con le 4 idee
-scelte dall'utente dalla galleria MagpUI (pallina che salta, menu che si apre con anteprima nella scena, luce che segue
-l'ora, ingresso in campo senza stacchi), acceso solo con `?menu=premium` nel generico; piano e passi in
-`docs/TRACCIA_PASSI.md` sezione B93 (riprendere dal primo `[ ]`). Poi video e schermate all'utente. Restano aperti: CI del push B90 da guardare, giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator,
-cancellazione del progetto Higgsfield «B86 movenze riferimento» (serve l'ok). Il nome del gioco commerciale di riferimento
-non si scrive mai.
+**Checkpoint del 29/11/2026, B93: prototipo del menu «Minimal premium» di Super Shot con le idee di MagpUI.**
+Stile scelto dall'utente: «7 · Minimal premium» (B92). Idee della galleria MagpUI scelte dall'utente (tutte e quattro):
+pallina che salta sulla voce scelta, menu che si apre con anteprima nella scena, luce che segue l'ora (giorno terra rossa e
+verde-giallo, sera cemento e oro), ingresso in campo senza stacchi. Prototipo vero nel gioco, solo nel generico e solo con
+`?menu=premium` (Super Shot di sempre e fiera invariati); documento `docs/b93/LEGGIMI.md`. Prove: `natpf-b93-premium` 10/10,
+gioco 2230/2231 (1 saltato come prima), sito 347/347, build generica e della fiera ok, impronte identiche. Niente versione
+nuova né pacchetti. GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11 (remoto `sporcellifitp/fitp-simulator`).
+**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul prototipo (video e foto consegnati) e sulla
+posizione del menu; poi portare nello stesso stile le pagine della lobby (Classifiche, Minigiochi, Opzioni, Collega) e la
+fine partita, e provare su un PC con scheda video. Prima di ogni generazione Higgsfield chiedere il modello (§2 punto 7).
+Restano aperti: giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator, cancellazione del progetto Higgsfield
+«B86 movenze riferimento» (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D (visto in sviluppo, c'era già:
+`docs/b93/LEGGIMI.md`). Il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -124,6 +124,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md`; pubblicata solo per la fiera, Tennis Simulator trattenuto (installer 134.797.472 B, sha256 `b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato) | `9da3e9d`, `51bbc7f` | 2026-11-28.1 (solo fiera) |
 | B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | `db98cfb` | nessuna (generico trattenuto) |
 | B92 Nuova UI di Super Shot: direzione visiva | [~] | wireframe, brand, direzioni radicali, party game e menu puliti respinti; concept art con GPT Image 2.6: scelto «7 · Minimal premium», da decidere il menu in basso, a sinistra o a destra; immagini su Higgsfield («Menu · scelti») | solo documenti | nessuna |
+| B93 Prototipo del menu «Minimal premium» | [x] | idee MagpUI (pallina che salta, menu che si apre con anteprima, luce dell'ora, ingresso in campo) nel gioco con `?menu=premium`; `docs/b93/LEGGIMI.md` | (questo commit) | nessuna |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

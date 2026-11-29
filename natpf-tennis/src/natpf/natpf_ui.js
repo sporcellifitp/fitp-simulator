@@ -661,6 +661,9 @@ export class NatpfUi {
   }
   // passaggio dal menu al campo: una fascia con il marchio attraversa lo schermo e copre il cambio di scena
   wipe(text = 'Si gioca'){
+    // B93: Super Shot «premium» con il movimento acceso entra in campo con la telecamera (natpf_ingresso.js), senza la fascia
+    // che copre il cambio di scena; in fiera e nel Super Shot di sempre superShot.premium non c'è
+    if (this.superShot?.premium && this.superShot.movimento?.()) return;
     const w = $('natpf-wipe'); if (!w) return;
     const t = $('natpf-wipe-text'); if (t) t.textContent = text;
     w.classList.remove('run'); void w.offsetWidth; w.classList.add('run');

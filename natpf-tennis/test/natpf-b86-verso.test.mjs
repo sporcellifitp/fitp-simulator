@@ -41,7 +41,8 @@ test('senza personaggi o senza radice non fa nulla e non si rompe', () => {
 
 test('Super Shot e Campo base rimettono il verso quando il menu esce di vista', () => {
   const ss = read('../src/natpf/natpf_super_shot.js'), cb = read('../src/natpf/natpf_campo_base.js');
-  assert.match(ss, /if \(v\)\{ posato = ''; setTimeout\(fuocoIniziale, 30\); \} else rimettiVersoDiGioco\(engine\);/);
+  // (B93: nel premium, entrando nel menu, si spengono anche gli effetti fermi nella scena: il verso si rimette come prima)
+  assert.match(ss, /if \(v\)\{ posato = ''; setTimeout\(fuocoIniziale, 30\);(?: if \(premium\) pulisciEffetti\(\);)? \} else rimettiVersoDiGioco\(engine\);/);
   assert.match(cb, /if \(v\)\{ posato = false; \} else rimettiVersoDiGioco\(engine\);/);
   for (const s of [ss, cb]) assert.match(s, /import \{ rimettiVersoDiGioco \} from '\.\/natpf_verso_di_gioco\.js';/);
 });

@@ -1950,3 +1950,17 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
 - Lo scratchpad non è un posto sicuro: il riavvio del contenitore lo cancella (29/11). Ciò che serve dopo va su Higgsfield,
   nel repository o consegnato all'utente.
 
+## B93 · Menu «Minimal premium» (prototipo, 29/11/2026; `docs/b93/LEGGIMI.md`)
+
+- Solo nel generico e solo con `?menu=premium` (`natpf_ss_premium.stileDaIndirizzo`). Tutto il comportamento nuovo di
+  `natpf_super_shot.js` sta sotto `if (premium)`; il foglio `natpf-super-shot-premium.css` vale solo sotto `.ss-premium` o per
+  gli elementi `ssp-*` (la prova `natpf-b93-premium` controlla ogni selettore).
+- Nel premium i personaggi stanno fermi sul campo (tu a −1,1 m, l'avversario a +1,1 m) e cambia solo la telecamera
+  (`POSE_PREMIUM`, `ANTEPRIME`). Movimento solo con grafica Alta o Media e senza «riduci movimento» (`movimentoConsentito`).
+- Ingresso in campo: `engine.natpfIngresso` (lo mette solo Super Shot premium) e due chiamate con `?.` nel motore. Cambia
+  solo il disegno dei primi fotogrammi: la telecamera del gioco la ricalcola il motore a ogni fotogramma.
+- Luce dell'ora: giorno (7–18) terra rossa, sera cemento; il campo segue l'ora finché chi gioca non ne sceglie uno dalle
+  regole (marca `supershot.campo-ora` nella memoria locale).
+- MagpUI: galleria di riferimenti di UI. Si usa per scegliere l'idea e il movimento, poi si rifà nel codice del gioco senza
+  librerie nuove (i pezzi sono per React). Dire sempre all'utente quale pezzo è servito da riferimento.
+

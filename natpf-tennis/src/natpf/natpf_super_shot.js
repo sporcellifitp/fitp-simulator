@@ -21,6 +21,11 @@ import { OPPONENT_NAME } from './natpf_who.js';
 import { CATALOGO, PARTI, NOMI_PARTI, cosmeticiSalvati, mostraAnteprima, confermaCosmetici, annullaAnteprima, uguali } from './natpf_cosmetici.js';
 import { rimettiVersoDiGioco } from './natpf_verso_di_gioco.js';
 import { viewport } from './natpf_screen.js';
+// B93 · stile «Minimal premium» (prototipo, solo con ?menu=premium nel generico): natpf_ss_premium.js, natpf_ingresso.js,
+// natpf-super-shot-premium.css. Senza ?menu=premium niente di quello che segue cambia
+import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
+import { creaIngresso } from './natpf_ingresso.js';
+import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
 export const SS_CHIAVE = 'supershot.partita';
@@ -140,9 +145,25 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
   let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false;
   let parteCos = 'racchetta', bozza = null, schermoPrima = null;
+  // B93 · «Minimal premium»: stile, fascia dell'ora e movimento (telecamera, pallina, ingresso) solo dove il disegno ce la fa
+  const cerca = globalThis.location?.search || '';
+  const premium = stileDaIndirizzo(cerca, { ed }) === 'premium';
+  let fascia = premium ? fasciaOraria(new Date(), cerca) : null;
+  const ridotto = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
+  const moto = () => premium && movimentoConsentito({ livello: engine.natpfArena?.qualita?.livello ?? null, ridotto: ridotto(), search: cerca });
 
   const el = doc.createElement('div');
-  el.id = 'natpf-ss'; el.className = 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
+  el.id = 'natpf-ss'; el.className = premium ? 'ss ss-premium' : 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
+  if (premium){ el.dataset.fascia = fascia; el.classList.toggle('vetro', moto()); }
+  const vistaLui = premium ? 'menu giocatore' : 'giocatore';
+  // la striscia di vetro con le voci (si apre passandoci sopra o con il fuoco), il VS tra i personaggi e la pallina
+  const extraPremium = !premium ? '' : `
+    <div class="ssp-vs display" data-ssp-vs data-ss-vista="menu" aria-hidden="true"><span>VS</span></div>
+    <nav class="ssp-striscia" data-ssp-striscia data-ss-vista="menu" aria-label="Altre attività">
+      <ol class="ssp-voci">${VOCI.map((v, i) => `<li><button type="button" class="ssp-voce" data-ssp-voce="${esc(v.id)}" ${v.attr} aria-label="${esc(`${v.nome}: ${v.sotto}`)}"><span class="ssp-ico">${ICONE[v.id]}</span><span class="ssp-testo"><i>${String(i + 1).padStart(2, '0')}</i><b>${esc(v.nome)}</b><small>${esc(v.sotto)}</small></span></button></li>`).join('')}</ol>
+      <div class="ssp-piede" data-ssp-piede></div>
+    </nav>
+    <div class="ssp-pallina" data-ssp-pallina aria-hidden="true"><i></i></div>`;
   const facce = p3
     ? ID_PERSONAGGI_3D.map(id => `<button type="button" class="ss-faccia" data-ss-pers3d="${esc(id)}" role="radio" aria-label="${esc(PERSONAGGI_3D[id].nome)}"><img src="${esc(ritratto3d(id))}" alt="" draggable="false"></button>`).join('')
     : gen ? PERSONAGGI_GENERICI.map(p => `<button type="button" class="ss-faccia" data-ss-pers="${esc(p.id)}" role="radio" aria-label="${esc(p.nome)}">${natpfPortraitSVG(p.id, { uid: `ss-${p.id}`, className: 'ss-faccia-svg' })}</button>`).join('') : '';
@@ -162,7 +183,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     </header>
 
     <main class="ss-menu" data-ss-vista="menu">
-      <button type="button" class="ss-gioca" data-ss-gioca><span class="display">Gioca</span><small data-ss-riassunto></small><span class="freccia" aria-hidden="true">›</span></button>
+      <button type="button" class="ss-gioca" data-ss-gioca>${premium ? `<span class="ssp-play">${ICONE.gioca}</span>` : ''}<span class="display">Gioca</span><small data-ss-riassunto></small><span class="freccia" aria-hidden="true">›</span></button>
       <div class="ss-modi">
         <button type="button" class="ss-modo" data-ss-modo="split"><b>${esc(MODI.split.nome)}</b><small>${esc(MODI.split.sotto)}</small></button>
         <button type="button" class="ss-modo" data-ss-modo="friend"><b>${esc(MODI.friend.nome)}</b><small>${esc(MODI.friend.sotto)}</small></button>
@@ -219,7 +240,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     </section>
 
     <div class="ss-nome io" data-ss-nome-io data-ss-vista="menu giocatore"><small data-ss-chi-io></small><b class="display" data-ss-io></b></div>
-    <div class="ss-nome lui" data-ss-nome-lui data-ss-vista="giocatore"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></div>
+    <div class="ss-nome lui" data-ss-nome-lui data-ss-vista="${vistaLui}"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></div>
 
     <footer class="ss-basso">
       <button type="button" class="ss-indietro" data-ss-indietro data-ss-vista="giocatore pronti spogliatoio">‹ Indietro</button>
@@ -228,9 +249,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         <button type="button" class="ss-secondario" data-ss-personalizza data-ss-vista="giocatore">Personalizza</button>
         <button type="button" class="ss-avanti display" data-ss-avanti data-ss-vista="giocatore">Avanti ›</button>
       </div>
-    </footer>`;
+    </footer>${extraPremium}`;
   doc.body.appendChild(el);
   const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
+  // premium: il codice ricevuto da un amico sta in fondo al menu che si apre (stessi elementi, stessi gestori)
+  if (premium){ const piede = q('[data-ssp-piede]'); for (const s of ['[data-ss-codice]', '[data-ss-codice-form]']){ const n = q(s); if (n && piede) piede.appendChild(n); } }
   const testo = (s, t) => { const n = q(s); if (n && n.textContent !== t) n.textContent = t; };
   const clicca = sel => { const b = doc.querySelector(sel); if (b){ b.click(); return true; } return false; };
 
@@ -300,7 +323,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     else if (gen){ const id = getPersonaggio(); io = nomePersonaggio(id); lui = m === 'friend' ? 'Amico' : nomePersonaggio(rivaleDi(id)); }
     else { io = ui?.events?.nickname || 'Tu'; lui = versus ? (m === 'friend' ? 'Amico' : 'Player 2') : OPPONENT_NAME; }
     testo('[data-ss-io]', io || 'Tu'); testo('[data-ss-lui]', lui || OPPONENT_NAME);
-    testo('[data-ss-chi-io]', interna === 'menu' ? 'Il tuo giocatore' : versus ? 'Player 1' : 'Tu');
+    testo('[data-ss-chi-io]', interna === 'menu' && !premium ? 'Il tuo giocatore' : versus ? 'Player 1' : 'Tu');
     testo('[data-ss-chi-lui]', m === 'cpu' ? 'Avversario' : m === 'friend' ? 'A distanza' : 'Player 2');
     return { io, lui };
   }
@@ -444,6 +467,16 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       // (il riquadro del nastro è nelle coordinate della finestra; le etichette in quelle dell'area: si toglie il suo angolo)
       n.style.left = `${Math.round(lato)}px`; n.style.top = `${Math.round(sopra && nastro?.top ? nastro.top - (A.y || 0) - 4 : Math.min(H * 0.86, y + 8))}px`;
     };
+    // premium, menu: targhette sopra la testa dei due personaggi (TU · nome, AVVERSARIO · nome) e il VS tra loro
+    if (premium && s === 'menu'){
+      cam?.updateMatrixWorld?.();
+      const proietta = (a, y) => { const v = a?.root?.position?.clone?.(); if (!v) return null; v.y = y; v.project(cam); return { x: (v.x + 1) / 2 * W, y: (1 - v.y) / 2 * H }; };
+      const testa = (sel, a) => { const n = q(sel), p = proietta(a, 2.08); if (!n || !p) return; n.classList.add('sopra'); n.style.left = `${Math.round(Math.min(W - 70, Math.max(70, p.x)))}px`; n.style.top = `${Math.round(Math.max(H * 0.14, p.y))}px`; };
+      testa('[data-ss-nome-io]', engine.player); testa('[data-ss-nome-lui]', engine.opponent);
+      const a = proietta(engine.player, 1.2), b = proietta(engine.opponent, 1.2), vs = q('[data-ssp-vs]');
+      if (a && b && vs){ vs.style.left = `${Math.round((a.x + b.x) / 2)}px`; vs.style.top = `${Math.round((a.y + b.y) / 2)}px`; }
+      return;
+    }
     if (s === 'menu' || s === 'giocatore') metti('[data-ss-nome-io]', engine.player);
     if (s === 'giocatore') metti('[data-ss-nome-lui]', engine.opponent);
   }
@@ -455,12 +488,106 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const E = engine, A = viewport(), W = A.w || 16, H = A.h || 9, vert = verticale(W, H);
     const k = `${s}|${vert}|${Math.round(W / H * 20)}`; if (posato === k) return; posato = k;
     const metti = (a, p, ry) => { if (!a?.root) return; a.pos?.set(p[0], p[1], p[2]); a.root.position.set(p[0], p[1], p[2]); a.root.rotation.y = ry; a.swingTimer = 0; if (a.racketKinematics) a.racketKinematics.swingActive = false; };
-    const P = POSE[vert ? `${s}-v` : s] || POSE[s] || POSE.menu;
+    const P = premium ? posaPremium(s, vert) : POSE[vert ? `${s}-v` : s] || POSE[s] || POSE.menu;
     metti(E.player, P.io, P.ryIo); metti(E.opponent, P.lui, P.ryLui);
     if (E.ball){ E.ball.inPlay = false; E.ball.pos?.set(0, -5, 0); }
+    // premium: i personaggi restano dove sono e la telecamera scorre fino all'inquadratura della schermata
+    // (anche il disegno della palla e la sua ombra sotto il campo: il menu non fa avanzare il gioco, che li sposterebbe, e con
+    // l'inquadratura larga la palla si vedeva ferma in aria accanto al logo)
+    if (premium){ E.ball?.mesh?.position?.set(0, -5, 0); E.ballShadowBlob?.position?.set?.(0, -5, 0); pulisciEffetti(); anteprimaId = null; el.classList.remove('anteprima'); vaiCamera(P, TEMPI.camera); return; }
     const c = E.camera; if (c){ c.position.set(...P.camera); c.lookAt(...P.guarda); c.fov = P.fov; c.updateProjectionMatrix(); }
     if (E.natpfAura){ E.natpfAura.ferma = null; }
     E.natpfBackdropDirty = true;
+  }
+
+  // ── B93 · premium: telecamera che scorre, anteprima delle voci, pallina che salta, luce dell'ora ──
+  const posaPremium = (s, vert = verticale(viewport().w || 16, viewport().h || 9)) => POSE_PREMIUM[vert ? `${s}-v` : s] || POSE_PREMIUM[s] || POSE_PREMIUM.menu;
+  // subito: dopo un ridimensionamento (il motore rimette la sua inquadratura) si torna a quella del menu di colpo, senza volo
+  let guardaOra = [0, 1, 6.2], corsa = 0, subito = false;
+  function mettiCamera(c, Q){ c.position.set(...Q.camera); c.lookAt(...Q.guarda); c.fov = Q.fov; c.updateProjectionMatrix(); c.updateMatrixWorld(); guardaOra = [...Q.guarda]; }
+  // un movimento alla volta: quello nuovo parte da dove è arrivato il precedente. Senza movimento: inquadratura di colpo
+  function vaiCamera(P, ms){
+    const c = engine.camera; if (!c) return;
+    const mio = ++corsa, A = posaDaCamera(c, guardaOra);
+    if (engine.natpfAura) engine.natpfAura.ferma = null;
+    const fine = () => { engine.natpfBackdropDirty = true; posizionaNomi(schermataDaPasso(L?.step, interna)); pallina(); };
+    if (subito || !moto() || !A || !globalThis.requestAnimationFrame){ subito = false; mettiCamera(c, P); fine(); return; }
+    const t0 = globalThis.performance?.now?.() ?? Date.now();
+    const passo = now => {
+      if (mio !== corsa || !visto) return;            // un altro movimento è partito, o il menu non si vede più
+      const t = Math.min(1, (now - t0) / ms);
+      mettiCamera(c, interpolaPosa(A, P, facilita(t))); fine();
+      if (t < 1) globalThis.requestAnimationFrame(passo);
+    };
+    globalThis.requestAnimationFrame(passo);
+  }
+  // anteprima nella scena passando su una voce del menu che si apre (null: si torna all'inquadratura del menu)
+  let anteprimaId = null, anteprimaTimer = 0;
+  function anteprima(id){
+    if (!premium || !moto() || schermataDaPasso(L?.step, interna) !== 'menu') return;
+    clearTimeout(anteprimaTimer);
+    anteprimaTimer = setTimeout(() => {
+      const nuovo = ANTEPRIME[id] ? id : null;
+      if (nuovo === anteprimaId) return;
+      anteprimaId = nuovo; el.classList.toggle('anteprima', !!nuovo);
+      vaiCamera(nuovo ? ANTEPRIME[nuovo] : posaPremium('menu'), TEMPI.anteprima);
+    }, 90);
+  }
+  // pallina che salta sulla voce a fuoco (o su quella sotto il mouse)
+  let pallinaSu = null, pallinaQui = null, sottoMouse = null;
+  function bersaglio(){
+    const a = doc.activeElement, ok = b => b && el.contains(b) && b.tagName === 'BUTTON' && b.offsetParent !== null && !b.closest('[hidden]');
+    return ok(sottoMouse) ? sottoMouse : ok(a) ? a : null;
+  }
+  function pallina(){
+    if (!premium) return;
+    const p = q('[data-ssp-pallina]'), b = visto ? bersaglio() : null;
+    if (!p) return;
+    p.classList.toggle('on', !!b);
+    if (!b) return;
+    const d = p.offsetWidth || 20, base = el.getBoundingClientRect(), r = b.getBoundingClientRect();
+    const dove = posaPallina({ left: r.left - base.left, top: r.top - base.top, width: r.width, height: r.height }, d);
+    if (!dove) return;
+    if (pallinaSu === b && pallinaQui && Math.hypot(dove.x - pallinaQui.x, dove.y - pallinaQui.y) < 2) return;
+    const tr = k => `translate(${(k.x - d / 2).toFixed(1)}px, ${(k.y - d / 2).toFixed(1)}px) scale(${k.sx}, ${k.sy})`;
+    const salto = pallinaSu !== b && pallinaQui && moto() && p.animate;
+    if (salto){
+      const kf = arcoSalto(pallinaQui, dove, d);
+      p.animate(kf.map(k => ({ transform: tr(k), offset: k.offset })), { duration: TEMPI.salto, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
+    }
+    p.style.transform = tr({ ...dove, sx: 1, sy: 1 });
+    pallinaSu = b; pallinaQui = dove;
+  }
+  // premium: le stelline e i lampi dei colpi restano fermi nella scena dietro il menu (il menu non fa avanzare il gioco): con
+  // l'inquadratura larga si vedevano a mezz'aria. Entrando nel menu si spengono (al primo colpo il gioco li riaccende)
+  function pulisciEffetti(){
+    for (const s of engine.starParticles || []){ s.active = false; if (s.mesh) s.mesh.visible = false; }
+    try { engine.swingVfx?.update?.(30); } catch {}
+    // anche l'aura (fiammelle e scintille della card, anello a terra) messa in posa ferma da un menu di prima
+    const S = engine.natpfAura;
+    if (S){ S.ferma = null; for (const k of Object.keys(S.t || {})) delete S.t[k]; for (const fx of Object.values(S.fx || {})) if (fx?.group) fx.group.visible = false; for (const a of Object.values(S.anello || {})) if (a) a.visible = false; }
+    engine.natpfBackdropDirty = true;
+  }
+  // la luce dell'ora: colori del vetro e, finché chi gioca non ne ha scelto uno, il campo (terra rossa di giorno, cemento la sera)
+  function applicaOra(){
+    if (!premium) return;
+    el.dataset.fascia = fascia;
+    let salvato = null, marca = null;
+    try { salvato = globalThis.localStorage?.getItem(CAMPO_KEY) ?? null; marca = globalThis.localStorage?.getItem(MARCA_CAMPO) ?? null; } catch {}
+    const c = campoDaUsare({ fascia, salvato, marca, lista: campiDaScegliere(ed) });
+    if (!c) return;
+    salvaCampo(c, { ed }); try { globalThis.localStorage?.setItem(MARCA_CAMPO, '1'); } catch {}
+    if (engine.natpfArena?.ambiente !== c && engine.natpfArena?.cambiaAmbiente?.(c)) engine.natpfBackdropDirty = true;
+    L?.paint?.();
+  }
+  let oraTimer = 0;
+  if (premium){
+    applicaOra();
+    // ogni minuto: se cambia la fascia (le 7, le 18) e si è nel menu, cambiano luce e campo
+    oraTimer = setInterval(() => { const f = fasciaOraria(new Date(), cerca); if (f !== fascia && visto){ fascia = f; applicaOra(); } }, 60000);
+    // ingresso in campo senza stacchi: il motore lo chiama uscendo dal menu e nei primi fotogrammi del gioco
+    const ing = creaIngresso({ durata: TEMPI.ingresso, facilita });
+    engine.natpfIngresso = { parti: (c, now) => (moto() ? ing.parti(c, now) : false), applica: (c, now) => ing.applica(c, now), get attivo(){ return ing.attivo; } };
   }
 
   // ── sincronizzazione con il passo della lobby (si vede solo con il menu della lobby o la sua pagina «Partita») ──
@@ -473,13 +600,14 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (v !== visto){
       visto = v; el.classList.toggle('ss-via', !v); $('title-modal')?.classList.toggle('ss-coperto', v);
       // uscendo dal menu i personaggi tornano nel verso di gioco (la posa li gira verso la camera)
-      if (v){ posato = ''; setTimeout(fuocoIniziale, 30); } else rimettiVersoDiGioco(engine);
+      if (v){ posato = ''; setTimeout(fuocoIniziale, 30); if (premium) pulisciEffetti(); } else rimettiVersoDiGioco(engine);
     }
     if (!v) return;
     dipingi(); posa(schermataDaPasso(L?.step, interna));
     const foglio = doc.querySelector('.natpf-sheet-backdrop:not(.hidden)');
     if (!foglio && !el.contains(doc.activeElement) && !/INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '')) fuocoIniziale();
     el.dataset.codice = codiceAperto ? '1' : '';
+    if (premium){ q('[data-ssp-striscia]')?.classList.toggle('aperta', codiceAperto); el.classList.toggle('vetro', moto()); pallina(); }
   }
   const timer = setInterval(sincronizza, 250);
 
@@ -507,7 +635,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const d = on('[data-ss-durata]'); if (d){ avvia(d.dataset.ssDurata); return; }
     if (on('[data-ss-regole]')){ regoleAperte = true; dipingi(); setTimeout(() => q('[data-ss-righe] button')?.focus(), 30); return; }
     if (on('[data-ss-regole-fatto]')){ regoleAperte = false; dipingi(); fuocoIniziale(); return; }
-    const r = on('[data-ss-regola]'); if (r){ const sel = r.dataset.ssRegola, v = r.dataset.ssRegolaV, a = r.dataset.ssRegolaAttr; if (sel.includes('data-natpf-view')) L?.ui?.engine?.setViewMode?.(v); clicca(`${sel.replace(/\[[^\]]*\]$/, '')}[${a}="${v}"]`); delete q('[data-ss-righe]').dataset.h; dipingi(); return; }
+    const r = on('[data-ss-regola]'); if (r){ const sel = r.dataset.ssRegola, v = r.dataset.ssRegolaV, a = r.dataset.ssRegolaAttr; if (sel.includes('data-natpf-view')) L?.ui?.engine?.setViewMode?.(v);
+      // premium: chi sceglie un campo lo tiene (il campo non segue più l'ora)
+      if (premium && a === 'data-campo') try { globalThis.localStorage?.removeItem(MARCA_CAMPO); } catch {} clicca(`${sel.replace(/\[[^\]]*\]$/, '')}[${a}="${v}"]`); delete q('[data-ss-righe]').dataset.h; dipingi(); return; }
     if (on('[data-ss-riscalda]')){ L?.warmupFirst?.(); return; }
     if (on('[data-ss-collega]')){ L?.go?.('connect'); return; }
     if (on('[data-ss-webcam]')){ ui?.selectController?.('webcam', { open: false }); L?.go?.('connect'); return; }
@@ -527,8 +657,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     inp.value = v; form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
     setTimeout(() => { const w = $('join-warn'); testo('[data-ss-codice-errore]', w && !w.classList.contains('hidden') ? w.textContent : ''); }, 80);
   });
+  // premium: anteprima nella scena passando sulle voci (mouse o fuoco), la pallina segue il mouse e il fuoco
+  if (premium){
+    const striscia = q('[data-ssp-striscia]');
+    striscia?.addEventListener('pointerover', e => { const v = e.target.closest?.('[data-ssp-voce]'); if (v) anteprima(v.dataset.sspVoce); });
+    striscia?.addEventListener('pointerleave', () => { if (!striscia.contains(doc.activeElement)) anteprima(null); });
+    el.addEventListener('focusin', e => { const v = e.target.closest?.('[data-ssp-voce]'); anteprima(v ? v.dataset.sspVoce : null); pallina(); setTimeout(pallina, 440); });
+    el.addEventListener('pointerover', e => { const b = e.target.closest?.('button'); if (b && b !== sottoMouse){ sottoMouse = b; pallina(); setTimeout(pallina, 440); } });
+    el.addEventListener('pointerout', e => { if (sottoMouse && !el.contains(e.relatedTarget)){ sottoMouse = null; pallina(); } });
+    striscia?.addEventListener('transitionend', () => pallina());
+  }
   q('.ss-nastro')?.addEventListener('wheel', e => { const n = e.currentTarget; if (Math.abs(e.deltaY) > Math.abs(e.deltaX)){ n.scrollLeft += e.deltaY; e.preventDefault(); } }, { passive: false });
-  globalThis.addEventListener?.('resize', () => { posato = ''; });
+  globalThis.addEventListener?.('resize', () => { posato = ''; subito = true; });
   // fine partita: «Rivincita» (o «Gioca ancora») già a fuoco, Invio o OK del telecomando la premono; Menu resta a sinistra
   const aFineMatch = () => setTimeout(() => { const b = $('btn-play-again'), m = $('victory-modal'); if (b && m && !m.classList.contains('hidden') && !b.classList.contains('hidden')) try { b.focus({ preventScroll: true }); } catch {} }, 600);
   globalThis.addEventListener?.('natpf:victory', aFineMatch);
@@ -546,6 +686,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (j >= 0) bott[j].focus();
       return true;
     }
+    // premium: Esc nel menu che si apre lo chiude e torna su «Gioca»
+    if (premium && e.code === 'Escape' && q('[data-ssp-striscia]')?.contains(doc.activeElement)){ try { q('[data-ss-gioca]')?.focus({ preventScroll: true }); } catch {} return true; }
     if (e.code === 'Escape' || e.code === 'Backspace'){ if (!e.repeat) indietro(); return true; }
     if (e.code === 'Enter'){
       if (bottoneAFuoco()){ if (!e.repeat) doc.activeElement.click(); return true; }   // il pulsante a fuoco
@@ -557,8 +699,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   const bottoneAFuoco = () => !!doc.activeElement && el.contains(doc.activeElement) && doc.activeElement.tagName === 'BUTTON';
 
-  const chiudi = () => { clearInterval(timer); globalThis.removeEventListener?.('natpf:victory', aFineMatch); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
-  const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }) };
+  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
+  const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }),
+    premium, fascia: () => fascia, movimento: () => moto(), anteprima: id => anteprima(id) };
   engine.natpfSuperShot = api; if (ui) ui.superShot = api;
   doc.documentElement.classList.add('con-super-shot');
   sincronizza();

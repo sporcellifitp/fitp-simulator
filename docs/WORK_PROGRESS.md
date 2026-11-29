@@ -921,3 +921,26 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: nessun test da rifare (solo documenti).
 - Non verificato: come le direzioni rendono nel gioco vero (sono immagini, non schermate del gioco).
 
+## 29/11/2026 · B93 prototipo del menu «Minimal premium» di Super Shot con le idee di MagpUI
+
+- File toccati: `natpf-tennis/src/natpf/natpf_ss_premium.js` (nuovo), `natpf-tennis/src/natpf/natpf_ingresso.js` (nuovo),
+  `natpf-tennis/src/natpf/natpf_super_shot.js`, `natpf-tennis/src/natpf/natpf_ui.js` (`wipe`), `natpf-tennis/src/game_engine.js`
+  (due chiamate facoltative), `natpf-tennis/natpf-super-shot-premium.css` (nuovo), `natpf-tennis/index.html`,
+  `natpf-tennis/test/natpf-b93-premium.test.mjs` (nuovo), `natpf-tennis/test/natpf-b86-verso.test.mjs` (riga attesa),
+  documenti (`docs/b93/LEGGIMI.md` nuovo).
+- Intervento: con il connettore MagpUI (`recommend` per navigazione, eroe, pulsante, transizioni; `get_item` dei quattro
+  pezzi, immagini di riferimento guardate) quattro idee proposte all'utente e scelte tutte; prototipo vero con `?menu=premium`
+  nel generico. Dettagli in `docs/b93/LEGGIMI.md`.
+- Verifiche: test nuovi 10/10; gioco 2231 test, 2230 passati, 1 saltato (come prima), 0 falliti; sito 347/347; `npm run build`
+  e `NATPF_EDIZIONE=torino-2026 npm run build` ok (il foglio premium nel CSS generico); impronte `b86-scala b86 6` traiettoria
+  `8bee32e7a0888ded…`, `b86-cpu-servizio --impronta` fiera `afbcac23abc18ad4`, generico `9d17975be709ea66` (identiche).
+  Nel browser (Playwright, Chromium con SwiftShader, 1920×1080 e 1280×720, `?grafica=medio`): menu giorno e sera, menu aperto
+  con anteprima (Classifiche), fuoco da tastiera sulle voci, Chi gioca, Pronti, video del percorso fino all'ingresso in campo.
+  Difetti trovati e corretti nel browser: targhette sopra il logo (inquadratura del menu più larga, personaggi a ±1,1 m),
+  targhette e VS in mezzo durante l'anteprima (nascosti), palla ferma a mezz'aria accanto al logo (disegno della palla sotto
+  il campo), stelline e scintille dell'aura ferme nella scena (spente entrando nel menu), fascia «Si gioca» che copriva
+  l'ingresso in campo (saltata nel premium con il movimento).
+- Non verificato: PC con scheda video (fluidità vera; con SwiftShader i movimenti vanno a scatti), Windows, schermi verticali
+  e quadrati nel browser, telefono vero. Visto e non toccato (c'era già): in sviluppo menu con Fulmine e Aura (personaggi 3D),
+  tabellone della partita con LEO · OMAR.
+

@@ -697,26 +697,19 @@ Riprodotti prima nel browser e riprovati dopo (Playwright + Chromium con SwiftSh
   riavvio del contenitore ha cancellato i due commit di documenti non pubblicati (`d347882`, `b58053a`): riscritti qui.
   Promemoria per l'utente: i segreti delle Actions (R2, chiave di firma Android) stanno solo su GitHub, tenerne una copia.
 
-## 29/11 · B93 prototipo del menu «Minimal premium» con le idee di MagpUI · GENERICO · [~] IN CORSO
+## 29/11 · B93 prototipo del menu «Minimal premium» con le idee di MagpUI · GENERICO · prototipo pronto, si aspetta il giudizio
 
 Richiesta dell'utente (29/11): non è ancora convinto della posizione del menu; usare il connettore **MagpUI** (galleria di
-UI) per curare di nuovo la parte visiva. Pezzi di MagpUI scelti dall'utente (tutti e quattro) e **prototipo vero nel gioco**:
-1. **Pallina che salta sul menu** (da «Navbar with a peeking mascot»): una pallina da tennis sta sulla voce a fuoco e salta
-   sulla voce nuova (mouse, tastiera, telefono).
-2. **Menu che si apre** (da «Vertical Pill Scrubber Menu»): di base solo campo, personaggi e «GIOCA»; le altre voci in una
-   striscia di vetro sul bordo che si apre in una scheda; passando su una voce la scena dietro ne mostra un'anteprima.
-3. **Luce che segue l'ora** (da «Editorial Portfolio That Follows the Clock»): di giorno Minimal premium (vetro chiaro,
-   verde-giallo, terra rossa), di sera Serata di gala (vetro scuro, oro, cemento di sera).
-4. **Ingresso in campo** (da «Portfolio cube flip into case study»): telecamera che scorre tra le schermate e dal menu al
-   campo, senza stacchi.
-Come (piano): solo con `?menu=premium` nell'edizione generica (Super Shot di oggi invariato, fiera invariata).
-- [ ] `src/natpf/natpf_ss_premium.js`: funzioni pure (stile dall'indirizzo, fascia oraria con `?ora=giorno|sera`, campo
-      della fascia, voci, arco del salto, interpolazione delle pose della camera, movimento solo con grafica Alta/Media e
-      senza «riduci movimento»).
-- [ ] `src/natpf/natpf_ingresso.js` + due chiamate facoltative nel motore (`engine.natpfIngresso`, che la fiera non mette mai).
-- [ ] `natpf_super_shot.js`: struttura e comportamento del menu premium; `natpf-super-shot-premium.css` (cqw/cqh, @container).
-- [ ] Test `test/natpf-b93-premium.test.mjs`; gioco, sito, build generica e della fiera; impronte identiche.
-- [ ] Prova nel browser: schermate giorno/sera, scheda aperta, video (SwiftShader: a scatti, la fluidità vera va vista su un
-      PC con scheda video). Niente versione nuova né pacchetti.
-Ripresa: se il lavoro si interrompe, guardare `git status` (file nuovi sopra) e riprendere dal primo `[ ]`.
-
+UI) per curare di nuovo la parte visiva. Scelte dell'utente: tutte e quattro le idee proposte e un **prototipo vero nel
+gioco**. Documento: `docs/b93/LEGGIMI.md` (idee, pezzi di MagpUI usati come riferimento, file, limiti).
+- [x] `natpf_ss_premium.js` (funzioni pure), `natpf_ingresso.js`, due chiamate facoltative nel motore, il premium in
+      `natpf_super_shot.js` (tutto sotto `if (premium)`), `natpf-super-shot-premium.css`, `wipe()` senza fascia nel premium.
+      Acceso solo con `?menu=premium` nel generico; `&ora=giorno|sera`, `&movimento=1|0`.
+- [x] Prove: test nuovi `natpf-b93-premium` 10/10; gioco **2230/2231** (1 saltato, come prima), sito **347/347**; build
+      generica e della fiera ok; impronte identiche (`8bee32e7a0888ded…`, fiera `afbcac23abc18ad4`, generico
+      `9d17975be709ea66`). Un test di prima (`natpf-b86-verso`) leggeva la riga toccata: aggiornato, stesso controllo.
+- [x] Nel browser (Chromium con SwiftShader, `?grafica=medio`): schermate giorno e sera, menu aperto con anteprima, Chi gioca,
+      Pronti, video del percorso. Corretti strada facendo: inquadratura del menu (targhette sopra il logo), targhette e VS
+      nascosti durante l'anteprima, palla e scintille dell'aura ferme a mezz'aria nella scena.
+- [ ] Giudizio dell'utente sul prototipo e sulla posizione del menu. Poi: pagine della lobby e fine partita nello stesso stile.
+Non verificato: PC con scheda video (fluidità), Windows, schermi verticali e quadrati nel browser, telefono vero.
