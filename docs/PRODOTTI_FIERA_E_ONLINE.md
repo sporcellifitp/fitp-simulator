@@ -96,6 +96,7 @@ Registro delle richieste in §3.
 | 29/11 | Installer Windows di Super Shot da installare accanto a NATPF Simulator (nome «Super Shot», menu premium acceso, solo il file) | ONLINE (Super Shot; la fiera resta identica) | consegnato il file, canale ancora trattenuto (`docs/b93/LEGGIMI.md`) |
 | 29/11 | Pallina sproporzionata e lancio del servizio staccato dal corpo: proporzioni, palla che parte dalla mano, fluidità, parabola, sincronizzazione (B94) | ONLINE (Super Shot; la fiera resta identica) | fatto, su GitHub senza versione nuova (`docs/b94/LEGGIMI.md`) |
 | 29/11 | Versione Cloudflare di Super Shot e istruzioni per un sito nuovo che non tocchi Tennis Simulator | ONLINE (Super Shot) | zip e guida consegnati (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`), si aspetta l'indirizzo |
+| 29/11 | Audit completo dell'identità visiva (solo analisi), poi «Si» al blocco 1: personaggi classici che compaiono, nomi, primo fotogramma, testi della fiera, pagina del telefono (B95) | ONLINE (Super Shot; la fiera resta identica) | in corso: B95.1 e B95.2 fatti (`docs/b95/LEGGIMI.md`) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

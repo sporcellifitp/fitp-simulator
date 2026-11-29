@@ -1981,3 +1981,11 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
 - `_natpfBallDrawPos()` può restituire la palla del gioco stessa: per disegnare la palla altrove si usa un vettore a parte.
 - Prove a velocità vera nel browser senza scheda video: orologio finto (requestAnimationFrame comandato dalla prova).
 
+## B95 · Personaggi 3D nel generico (29/11/2026; `docs/b95/LEGGIMI.md`)
+
+- `personaggi.attesa3d: 'nascosto'` (generico): mentre il modello di un personaggio 3D arriva in campo non c'è nessuno (né il
+  tennista del codice né la racchetta, `actor.natpfAttesa3d`); se il modello fallisce torna il tennista. Fiera: `null`.
+- Super Shot accende la lista 3D da subito e precarica tutti i modelli (`precaricaModelli`, uno alla volta).
+- Nomi in campo con i 3D: `nomi3dInCampo()`; il tabellone (`scoreboardView`, `nomi3d`) e la fine partita (`castNames`) li
+  preferiscono ai nomi dei tennisti del codice.
+

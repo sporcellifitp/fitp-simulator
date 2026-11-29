@@ -1,0 +1,65 @@
+// B95 · Identità di Super Shot, blocco 1 dell'audit del 29/11/2026 (docs/b95/LEGGIMI.md): personaggi 3D senza i tennisti
+// del codice mentre arrivano, modelli precaricati, nomi dei 3D su tabellone e fine partita. La fiera resta com'è.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import G from '../src/natpf/edizioni/generico.js';
+import F from '../src/natpf/edizioni/torino-2026.js';
+import { nomi3dInCampo, setPersonaggi3d, listaPersonaggi3d } from '../src/natpf/natpf_personaggi3d.js';
+import { scoreboardView } from '../src/natpf/natpf_scoreboard.js';
+import { precaricaModelli } from '../src/natpf/natpf_mascot_models.js';
+
+const src = f => fs.readFileSync(new URL(f, import.meta.url), 'utf8');
+
+test('B95.1 pacchetti: nel generico i 3D in arrivo restano nascosti, nella fiera come sempre', () => {
+  assert.equal(G.personaggi.attesa3d, 'nascosto');
+  assert.equal(F.personaggi.attesa3d, null);
+});
+
+test('B95.1 personaggi: in attesa del modello 3D il tennista del codice non si mostra (solo generico), se fallisce torna', () => {
+  const c = src('../src/natpf/natpf_character.js');
+  assert.match(c, /const attesa = want && !on && !actor\.natpfMascot && attesa3dNascosta\(\) && \/\^\(idle\|loading\)\$\/\.test\(mascotModelStatus\(key\)\);/);
+  assert.match(c, /const via = on \|\| attesa;\n\s+if \(actor\.model && actor\.model\.visible === via\)\{ actor\.model\.visible = !via; actor\.natpfLimbs\.container\.visible = !via; \}/);
+  assert.match(c, /if \(attesa !== !!actor\.natpfAttesa3d\)\{\n\s+actor\.natpfAttesa3d = attesa;\n\s+if \(actor\.racketPivot\) actor\.racketPivot\.visible = !attesa;/, 'anche la racchetta');
+  assert.match(c, /loadMascotModel\(key\)\.then\(ok => \{ if \(ok && engine && attesa3dNascosta\(\)\) engine\.natpfBackdropDirty = true; \}\)/);
+  // Super Shot: lista in campo da subito e precaricamento, prima i due in campo
+  const ss = src('../src/natpf/natpf_super_shot.js');
+  assert.match(ss, /if \(p3\)\{\n\s+const P = listaPersonaggi3d\(getPersonaggio3d\(\)\);\n\s+setPersonaggi3d\(\[\.\.\.P\]\);\n\s+precaricaModelli\(\[\.\.\.P, \.\.\.ID_PERSONAGGI_3D\]/);
+});
+
+test('B95.1 precaricaModelli: uno dopo l\'altro, nell\'ordine, senza doppioni, avvisa a ogni modello', async () => {
+  const visti = [];
+  // chiavi sconosciute: loadMascotModel risponde false subito (nessun file chiesto)
+  await precaricaModelli(['x', 'y', 'x'], (k, ok) => visti.push([k, ok]));
+  assert.deepEqual(visti, [['x', false], ['y', false]]);
+});
+
+test('B95.2 nomi dei personaggi 3D in campo', () => {
+  setPersonaggi3d(['fulmine', 'aura']);
+  assert.deepEqual({ ...nomi3dInCampo() }, { player: 'Fulmine', opponent: 'Aura' });
+  setPersonaggi3d(null);
+  assert.equal(nomi3dInCampo(), null, 'senza 3D in campo: null');
+  assert.deepEqual({ ...nomi3dInCampo(listaPersonaggi3d('gamer')) }, { player: 'Gamer', opponent: 'Codini' });
+  setPersonaggi3d(undefined);
+});
+
+test('B95.2 tabellone: con i 3D i loro nomi (non LEO e OMAR) e niente linguetta della maglia del codice', () => {
+  const score = { playerPoints: 0, opponentPoints: 0, playerGames: 0, opponentGames: 0, server: 'player' };
+  const looks = { player: 'leo', opponent: 'omar' };
+  const v = scoreboardView(score, { looks, castNames: true, nomi3d: { player: 'Fulmine', opponent: 'Aura' } });
+  assert.deepEqual(v.rows.map(r => r.short), ['FULMINE', 'AURA']);
+  assert.ok(v.rows.every(r => !r.tab), 'nessuna linguetta del personaggio del codice');
+  const prima = scoreboardView(score, { looks, castNames: true });
+  assert.notDeepEqual(prima.rows.map(r => r.short), ['FULMINE', 'AURA'], 'senza nomi3d come prima');
+  const fiera = scoreboardView(score, { looks, castNames: false, nomi3d: { player: 'Fulmine', opponent: 'Aura' } });
+  assert.deepEqual(fiera.rows.map(r => r.short), prima.rows.map(() => fiera.rows[0].short).length ? fiera.rows.map(r => r.short) : [], 'senza castNames (fiera) i nomi3d non contano');
+  assert.ok(!fiera.rows.some(r => /FULMINE|AURA/.test(r.short)));
+  const nickname = scoreboardView(score, { looks, castNames: true, myName: 'Bea', nomi3d: { player: 'Fulmine', opponent: 'Aura' } });
+  assert.equal(nickname.rows[1].short, 'AURA');
+  assert.notEqual(nickname.rows[0].short, 'FULMINE', 'chi ha scritto il suo nome resta con il suo nome');
+});
+
+test('B95.2 fine partita: castNames() dà i nomi dei 3D quando ci sono', () => {
+  const ui = src('../src/natpf/natpf_ui.js');
+  assert.match(ui, /const tre = nomi3dInCampo\(\);   \/\/ B95: con i personaggi 3D in campo, i loro nomi\n\s+if \(tre\) return \{ player: tre\.player, opponent: tre\.opponent \};/);
+});

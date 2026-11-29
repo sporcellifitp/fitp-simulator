@@ -23,20 +23,18 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 29/11/2026, B94: pallina e lancio del servizio di Super Shot.** Palla in proporzione (vera vicino alla
-telecamera, mai più piccola di un minimo sullo schermo), palla nella mano nell'attesa, carica del lancio di 0,3 s con la
-palla nella mano, rilascio davanti alla spalla con la velocità per il colmo di sempre, braccio del lancio che la segue e si
-tende fino allo swing (personaggi 3D e del codice). Solo il generico (`lancio` nel pacchetto), fiera identica
-(`afbcac23abc18ad4`); generico senza carica identico al B86 (`9d17975be709ea66`), con la carica `62f5d8e1fff28dfb`.
-Documento `docs/b94/LEGGIMI.md`. Prove: gioco 2239/2239, sito 347/347, LAN 15/15, desktop 66/66, build ok. B93 (menu
-premium, installer di prova «Super Shot» con il lavoro `prova-exe` del workflow, link in `prove/` sul bucket) prima.
-**Prossima azione esatta (29/11):** zip Cloudflare di Super Shot (`super-shot-cloudflare-2026-11-28.1.zip`) e guida
-`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` dati all'utente per un progetto Pages nuovo `super-shot` (non tocca Tennis Simulator):
-aspettare l'indirizzo del sito. Link dell'installer di prova con il B94 dato (esecuzione 16). Aspettare il giudizio su
-menu premium e lancio (meglio su un PC con scheda video e con il telefono). Prima di ogni generazione Higgsfield chiedere
-il modello (§2 punto 7). Restano aperti: giudizio sulle movenze, canale di Tennis Simulator trattenuto, progetto Higgsfield
-«B86 movenze riferimento» da cancellare (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D. Il nome del gioco
-commerciale di riferimento non si scrive mai.
+**Checkpoint del 29/11/2026, B95: identità di Super Shot, blocco 1 dell'audit** (audit nella chat; l'utente: «Si» al blocco
+1). Fatti B95.1 (niente tennisti del codice mentre arrivano i personaggi 3D, modelli precaricati) e B95.2 (nomi dei 3D su
+tabellone e fine partita), solo nel generico; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
+Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2245/2245, sito 347/347, build ok.
+**Prossima azione esatta (29/11):** B95.3 primo fotogramma senza la lobby vecchia (`natpf_ui.js:160-164`: Super Shot
+caricato e avviato senza il timer di 400 ms nel generico, attenzione alle prove con `navigator.webdriver`), poi B95.4 testi
+della fiera nascosti nel generico (Ledwall e calibrazione nelle Opzioni, «pannello dello stand» nella pausa e nella
+diagnostica, «Nuovo giocatore» a fine partita, Bambino/Ragazzo/Adulto in `natpf_rematch.js` e `natpf_timing_cue.js`), poi
+B95.5 pagina del telefono con l'identità di Super Shot. Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
+senza richiesta. Restano aperti: giudizio sul lancio (B94) e sul menu premium, indirizzo del sito Cloudflare, canale di
+Tennis Simulator trattenuto, progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento non
+si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -127,6 +125,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B92 Nuova UI di Super Shot: direzione visiva | [~] | wireframe, brand, direzioni radicali, party game e menu puliti respinti; concept art con GPT Image 2.6: scelto «7 · Minimal premium», da decidere il menu in basso, a sinistra o a destra; immagini su Higgsfield («Menu · scelti») | solo documenti | nessuna |
 | B93 Prototipo del menu «Minimal premium» | [x] | idee MagpUI (pallina che salta, menu che si apre con anteprima, luce dell'ora, ingresso in campo) nel gioco con `?menu=premium`; `docs/b93/LEGGIMI.md` | (questo commit) | nessuna |
 | B94 Pallina e lancio del servizio | [x] | palla in proporzione, palla nella mano, carica del lancio, braccio del lancio (solo generico); `docs/b94/LEGGIMI.md` | (questo commit) | nessuna |
+| B95 Identità di Super Shot (blocco 1 dell'audit) | in corso | B95.1 personaggi 3D senza i classici, B95.2 nomi dei 3D; `docs/b95/LEGGIMI.md` | (questo commit) | nessuna |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

@@ -1000,3 +1000,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   TURN (`/api/match/state`, `/lan/status`, `/natpf/turn.json`), come nello zip della fiera.
 - Non verificato: caricamento su Cloudflare, telefono vero via internet.
 
+## 29/11/2026 · B95.1 e B95.2 personaggi 3D senza i «classici» e con i loro nomi (Super Shot)
+
+- File: `natpf_character.js` (attesa del modello 3D senza tennista né racchetta, ridisegno all'arrivo), `natpf_mascot_models.js`
+  (`precaricaModelli`), `natpf_super_shot.js` (lista e precaricamento da subito), `natpf_personaggi3d.js` (`nomi3dInCampo`),
+  `natpf_scoreboard.js` (`nomi3d`), `natpf_ui.js` (`castNames`, tabellone), `natpf_edition.js` (`attesa3dNascosta`),
+  `edizioni/generico.js` (`attesa3d: 'nascosto'`), `edizioni/torino-2026.js` (`attesa3d: null`), test `natpf-b95-identita`
+  (6) e `natpf-b86-difetti`, `docs/b95/LEGGIMI.md`.
+- Verifiche: gioco 2245/2245 (una volta un test B90 «D4» è fallito nella suite intera ed è passato da solo e nella suite
+  rifatta: instabile sotto carico, non toccato), sito 347/347, build generica e della fiera ok, impronte identiche
+  (fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb`); browser come in `docs/b95/LEGGIMI.md`.
+- Non verificato: programma Windows vero, PC con scheda video.
+

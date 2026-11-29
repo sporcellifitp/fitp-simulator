@@ -105,6 +105,15 @@ export function loadMascotModel(key, opts = {}){
   });
   return st.promise;
 }
+// B95 (audit del 29/11): precarica i modelli, uno dopo l'altro e nell'ordine dato (prima quelli in campo), così scegliere
+// un personaggio non lo fa aspettare. dopo(key, ok) a ogni modello. Restituisce la promessa dell'ultimo
+export function precaricaModelli(keys, dopo = null){
+  let catena = Promise.resolve();
+  for (const key of [...new Set(keys || [])]){
+    catena = catena.then(() => loadMascotModel(key)).then(ok => { try { dopo?.(key, ok); } catch {} return ok; });
+  }
+  return catena;
+}
 // Per le prove senza browser: adotta una scena già costruita come se fosse stata caricata
 export function adoptMascotModel(key, scene){
   const st = stateOf(key);

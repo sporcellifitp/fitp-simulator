@@ -50,6 +50,16 @@ export function personaggio3dPer(chiave, list = getPersonaggi3d()){
   return list[ORDINE[chiave] % list.length];
 }
 
+// B95 (audit del 29/11): nomi dei personaggi 3D in campo per lato del motore ({ player, opponent }), oppure null se in
+// campo non ci sono personaggi 3D. Il tabellone e la fine partita di Super Shot li usano al posto dei nomi dei tennisti
+// del codice (prima: LEO e OMAR sul tabellone con Fulmine e Aura in campo)
+export function nomi3dInCampo(list = getPersonaggi3d()){
+  if (!list?.length) return null;
+  const nome = k => PERSONAGGI_3D[personaggio3dPer(k, list)]?.nome || '';
+  const player = nome('player'), opponent = nome('opponent');
+  return player && opponent ? Object.freeze({ player, opponent }) : null;
+}
+
 // B85.8 · Scelta in fiera (richiesta dell'utente del 25/11: «Scelta in fiera + aura»): nella riga «Personaggi» di «Pronto
 // per la partita» la voce «3D» (natpf_personaggi.js, cast 'persone3d') e il nastro con i ritratti (natpf_lobby.js). Solo
 // dove ci sono i file (programma Windows) e nel server di sviluppo per le prove, e solo se l'edizione la accende

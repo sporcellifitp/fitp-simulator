@@ -48,6 +48,7 @@ import { NatpfCalibra } from './natpf_calibra.js';
 import { scoreboardView, scoreboardHtml } from './natpf_scoreboard.js';
 import { castLooks, getCast } from './natpf_personaggi.js';
 import { personaggiAccesi, nomePersonaggio } from './natpf_personaggi_generici.js';   // B86: nomi dei personaggi su tabellone e fine partita
+import { nomi3dInCampo } from './natpf_personaggi3d.js';   // B95: nomi dei personaggi 3D in campo
 import { NatpfUpdates } from './natpf_updates.js';
 import { resetVisitor } from './natpf_new_player.js';
 import { NatpfTrial } from './natpf_trial.js';
@@ -344,6 +345,8 @@ export class NatpfUi {
   castNames(){
     const E = this.engine;
     if (!personaggiAccesi() || E?.isMultiplayer || E?.natpfSplit?.active || E?.isDoubles) return null;
+    const tre = nomi3dInCampo();   // B95: con i personaggi 3D in campo, i loro nomi
+    if (tre) return { player: tre.player, opponent: tre.opponent };
     const L = castLooks(getCast(), false, false), player = nomePersonaggio(L?.player), opponent = nomePersonaggio(L?.opponent);
     return player && opponent ? { player, opponent } : null;
   }
@@ -354,7 +357,7 @@ export class NatpfUi {
       split: !!E.natpfSplit?.active, splitNames: E.natpfSplitNames, doubles: !!E.isDoubles, hostName: rs.hostName, guestName: rs.guestName,
       looks: castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2'),   // B24: linguette del colore di Drop e di Lob (B83: e dei personaggi del generico)
       myName: this.events?.nickname || '',               // B54: contro la CPU il nome di chi gioca al posto di «Tu»
-      castNames: personaggiAccesi() });                  // B86: Super Shot, i nomi dei personaggi al posto di TU / AVV
+      castNames: personaggiAccesi(), nomi3d: personaggiAccesi() ? nomi3dInCampo() : null });                  // B86: Super Shot, i nomi dei personaggi al posto di TU / AVV
     // B72: nella lingua di chi guarda quel tabellone (a una vista chi gioca qui; nello stesso schermo ogni copia nella lingua
     // della sua metà: è il tabellone di quel giocatore)
     // B86: con il tabellone a striscia del generico (tabelloneStriscia) nello stesso schermo c'è UNA striscia sola, in alto al

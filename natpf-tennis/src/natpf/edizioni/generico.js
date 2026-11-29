@@ -16,6 +16,9 @@ export default Object.freeze({
     persone3d: false,       // B85.8: personaggi 3D (natpf_personaggi3d.js) nella riga «Personaggi», solo programma Windows
     generici: true,         // B83: i personaggi inventati di Tennis Simulator (natpf_personaggi_generici.js), scelti nella
                             // pagina «Pronto per la partita» e ricordati (chiave tennis-simulator.personaggio)
+    // B95 (audit del 29/11): mentre il modello di un personaggio 3D arriva, in campo non c'è nessuno ('nascosto') invece
+    // del tennista disegnato nel codice (i personaggi «classici» che si vedevano per qualche secondo); null = come sempre
+    attesa3d: 'nascosto',
   }),
   // B86 · aspetto dei personaggi in campo (solo il disegno, natpf_proporzioni.js e natpf_contatto_visivo.js):
   // scalaPersonaggi: scala di tutto il personaggio con la racchetta (1 = come nella fiera); contattoVisivo: la racchetta va

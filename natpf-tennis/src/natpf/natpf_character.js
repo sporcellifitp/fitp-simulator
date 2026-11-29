@@ -16,7 +16,7 @@ import { getMascotMode, setMascotMode, loadMascotModel, mascotModelStatus, masco
 import { createMascotRig, poseMascotBody, poseMascotArms, mascotModelHeadShape, poseMascotCard, RIG_PROFILES } from './natpf_mascot_rig.js';
 import { getPersonaggi3d, personaggio3dPer, listaPersonaggi3d } from './natpf_personaggi3d.js';
 import { updateAuraCampo } from './natpf_aura_campo.js';
-import { auraShot } from './natpf_edition.js';
+import { auraShot, attesa3dNascosta } from './natpf_edition.js';
 import { ensureSadFace } from './natpf_mascot_face.js';
 // B83: personaggi inventati di Tennis Simulator (dati in natpf_personaggi_generici.js, pezzi in natpf_personaggi_modello.js)
 import { personaggioNoto } from './natpf_personaggi_generici.js';
@@ -415,7 +415,8 @@ function mascotModelFor(actor, engine){
   const want = !!key && actor.root.visible && getMascotMode() === '3d' && engine?.fpBodyActor !== actor;
   if (want && (!rig || rig.key !== key)){
     const status = mascotModelStatus(key);
-    if (status === 'idle') loadMascotModel(key);
+    // B95: nel generico, quando il modello arriva si ridisegna subito (il menu ridisegna solo se qualcosa cambia)
+    if (status === 'idle') loadMascotModel(key).then(ok => { if (ok && engine && attesa3dNascosta()) engine.natpfBackdropDirty = true; });
     else if (status === 'ready'){
       if (rig?.group) actor.root.remove(rig.group);
       const copy = mascotModelInstance(key);
@@ -427,7 +428,16 @@ function mascotModelFor(actor, engine){
   }
   const on = want && !!rig?.group && rig.key === key;
   if (rig?.group && rig.group.visible !== on) rig.group.visible = on;
-  if (actor.model && actor.model.visible === on){ actor.model.visible = !on; actor.natpfLimbs.container.visible = !on; }
+  // B95 (audit del 29/11): nel generico, mentre arriva il modello di un personaggio 3D (non le mascotte), in campo non c'è
+  // nessuno invece del tennista del codice; se il modello non arriva (errore) torna il tennista, come prima
+  const attesa = want && !on && !actor.natpfMascot && attesa3dNascosta() && /^(idle|loading)$/.test(mascotModelStatus(key));
+  const via = on || attesa;
+  if (actor.model && actor.model.visible === via){ actor.model.visible = !via; actor.natpfLimbs.container.visible = !via; }
+  // in attesa anche la racchetta (altrimenti resta sospesa in aria): si rimette solo se l'aveva tolta questa attesa
+  if (attesa !== !!actor.natpfAttesa3d){
+    actor.natpfAttesa3d = attesa;
+    if (actor.racketPivot) actor.racketPivot.visible = !attesa;
+  }
   actor.natpfMascot3dOn = on;
   return on ? rig : null;
 }

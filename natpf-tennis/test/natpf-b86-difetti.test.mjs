@@ -103,7 +103,7 @@ test('B86 difetto 3: fine partita con i nomi dei personaggi (righe e card), tito
   assert.equal(cardModel(v, won).cards[0].name, 'Leo', 'la card dice il nome del personaggio');
   // chi passa i nomi: l'interfaccia (solo con i personaggi del generico, in singolo contro il computer) e il motore
   const ui = src('../src/natpf/natpf_ui.js'), eng = src('../src/game_engine.js');
-  assert.match(ui, /castNames: personaggiAccesi\(\) \}\);/);
+  assert.match(ui, /castNames: personaggiAccesi\(\), nomi3d: personaggiAccesi\(\) \? nomi3dInCampo\(\) : null \}\);/);   // B95: e i nomi dei 3D
   assert.match(ui, /castNames\(\)\{\n\s+const E = this\.engine;\n\s+if \(!personaggiAccesi\(\) \|\| E\?\.isMultiplayer \|\| E\?\.natpfSplit\?\.active \|\| E\?\.isDoubles\) return null;/);
   assert.match(eng, /castNames: this\.natpfUi\?\.castNames\?\.\(\) \|\| null,/);
   assert.equal(F.personaggi.generici, false, 'nella fiera personaggiAccesi() è falso: niente nomi');
