@@ -24,9 +24,19 @@ Prima: in campo Fulmine e Aura, sul tabellone e nella fine partita LEO e OMAR (n
 linguetta del colore della maglia del codice) e `NatpfUi.castNames()` li usano. Stesse regole di prima: solo nel generico,
 contro il computer, in singolo; chi ha scritto il suo nome resta con il suo nome.
 
+## B95.3 · Primo fotogramma senza la lobby di prima
+
+Prima (visto nel browser con `?intro=0`): per circa mezzo secondo la lobby vecchia (logo «Super SHOT», riquadri GIOCA,
+ALLENAMENTO, MINIGIOCHI), il campo blu e un tennista del codice, poi il menu di Super Shot (Super Shot partiva dopo un import
+e 400 ms). Ora `coperturaSuperShot` (`natpf_ui.js`): nel generico, nel browser vero (non con `navigator.webdriver`, non con
+`?menu=vecchio|campobase`) un velo `#121212` sopra la lobby e sotto l'intro (z-index 150 contro 200) fino al menu disegnato e
+ai due personaggi in campo (`engine.natpfPrimiPersonaggi`, al più 2,5 s), poi dissolvenza di 0,28 s; via comunque dopo 6 s.
+Visto: programma Windows simulato e web, nessun fotogramma della lobby; nel web restano i personaggi del codice (scelta del
+16/11: i 3D solo nel programma Windows).
+
 ## Prove
 
-- `test/natpf-b95-identita.test.mjs` (6); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,
+- `test/natpf-b95-identita.test.mjs` (8); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,
   build generica e della fiera ok. Impronte: fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb` (identiche).
 - Browser (Chromium senza scheda video, programma Windows simulato con un finto `window.natpfDesktop`): menu con Fulmine e
   Aura senza tennisti prima; in «Chi gioca» un personaggio non ancora arrivato lascia il posto vuoto (niente tennista, niente

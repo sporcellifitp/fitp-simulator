@@ -324,3 +324,8 @@ html.con-super-shot .natpf-sheet { background: #161616; border: 3px solid #000; 
 html.con-super-shot #title-modal .tile-name { font-size: clamp(20px, 3.2cqh, 40px); }
 html.con-super-shot #title-modal .tile-desc { font-size: clamp(14px, 1.9cqh, 22px); line-height: 1.25; color: var(--text-2); }
 html.con-super-shot #title-modal .lobby-tile.selected .tile-desc { color: rgba(18, 18, 18, 0.75); }
+
+/* B95.3 · copertura del primo avvio (natpf_ui.coperturaSuperShot): sopra la lobby di prima, sotto l'intro (200) */
+.ss-copertura { position: fixed; inset: 0; z-index: 150; background: #121212; pointer-events: none; opacity: 1; transition: opacity 0.28s ease; }
+.ss-copertura.via { opacity: 0; }
+

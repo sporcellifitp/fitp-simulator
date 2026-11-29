@@ -63,3 +63,36 @@ test('B95.2 fine partita: castNames() dà i nomi dei 3D quando ci sono', () => {
   const ui = src('../src/natpf/natpf_ui.js');
   assert.match(ui, /const tre = nomi3dInCampo\(\);   \/\/ B95: con i personaggi 3D in campo, i loro nomi\n\s+if \(tre\) return \{ player: tre\.player, opponent: tre\.opponent \};/);
 });
+
+// documento finto quanto basta per la copertura (createElement, body.appendChild, classList, remove)
+function docFinto(){
+  const body = { figli: [], appendChild(el){ this.figli.push(el); el.parentNode = this; } };
+  return { body, createElement(){ const cl = new Set(); const el = { id: '', className: '', attr: {}, setAttribute(k, v){ this.attr[k] = v; }, classList: { add: c => cl.add(c), has: c => cl.has(c) }, remove(){ body.figli = body.figli.filter(x => x !== el); } }; return el; } };
+}
+
+test('B95.3 copertura del primo avvio: solo generico, nel browser vero, non con ?menu=vecchio|campobase', async () => {
+  const { coperturaSuperShot, COPERTURA_ID } = await import('../src/natpf/natpf_ui.js');
+  const d1 = docFinto(), c = coperturaSuperShot('', { doc: d1, ed: G });
+  assert.equal(c.el?.id, COPERTURA_ID); assert.equal(c.el.className, 'ss-copertura'); assert.equal(d1.body.figli.length, 1);
+  for (const [cerca, op] of [['?menu=vecchio', {}], ['?menu=campobase', {}], ['', { auto: true }], ['', { ed: F }]]){
+    const d = docFinto(), x = coperturaSuperShot(cerca, { doc: d, ed: G, ...op });
+    assert.equal(x.el, null, `${cerca} ${JSON.stringify(op)}`); assert.equal(d.body.figli.length, 0); x.togli();
+  }
+  // togli: dissolvenza dopo tre fotogrammi, poi via (qui i fotogrammi sono timer)
+  c.togli(); c.togli();
+  await new Promise(r => setTimeout(r, 120));
+  assert.ok(c.el.classList.has('via'));
+  await new Promise(r => setTimeout(r, 450));
+  assert.equal(d1.body.figli.length, 0);
+});
+
+test('B95.3 la copertura sta sotto l\'intro e se ne va dopo il menu e i due personaggi in campo (al più 2,5 s)', () => {
+  const css = src('../natpf-super-shot.css');
+  assert.match(css, /\.ss-copertura \{ position: fixed; inset: 0; z-index: 150;/);
+  assert.match(src('../natpf-ui.css'), /\.natpf-intro \{\n\s+position: fixed;\n\s+inset: 0;\n\s+z-index: 200;/, 'intro sopra (200)');
+  const ui = src('../src/natpf/natpf_ui.js');
+  assert.match(ui, /const copertura = coperturaSuperShot\(cerca, \{ auto \}\);/);
+  assert.match(ui, /Promise\.race\(\[engine\.natpfPrimiPersonaggi \|\| Promise\.resolve\(\), new Promise\(r => setTimeout\(r, 2500\)\)\]\)/);
+  assert.match(ui, /else copertura\.togli\(\);/);
+  assert.match(src('../src/natpf/natpf_super_shot.js'), /engine\.natpfPrimiPersonaggi = Promise\.all\(P\.slice\(0, 2\)\.map\(k => loadMascotModel\(k\)\)\);/);
+});

@@ -755,7 +755,7 @@ Richiesta dell'utente (29/11, dopo l'audit «AUDIT COMPLETO DEL GIOCO»): «Si»
 - [x] B95.1 Personaggi: lista 3D accesa da subito, modelli precaricati, niente personaggio del codice mentre il 3D carica,
       ridisegno quando arriva (`natpf_character.js`, `natpf_personaggi3d.js`, `natpf_super_shot.js`, `game_engine.js`).
 - [x] B95.2 Nomi: tabellone, fine partita e rivincita con i nomi dei personaggi 3D (oggi LEO/OMAR) (`natpf_ui.js:345-357`).
-- [ ] B95.3 Primo fotogramma: niente lobby vecchia prima del menu di Super Shot (`natpf_ui.js:160-164`).
+- [x] B95.3 Primo fotogramma: niente lobby vecchia prima del menu di Super Shot (`natpf_ui.js:160-164`).
 - [ ] B95.4 Testi della fiera nascosti nel generico: Ledwall e calibrazione, «pannello dello stand», «Nuovo giocatore»,
       Bambino/Ragazzo/Adulto nella rivincita e nel suggerimento.
 - [ ] B95.5 Pagina del telefono con nome, colori e icona di Super Shot (`site/tennis/racchetta.html`, `edizione-telefono.js`).

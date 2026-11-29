@@ -91,6 +91,29 @@ const REVIEW_FAIL = {
   squilibrio: 'Un gesto era molto più debole dell’altro. Rifai i due con la stessa forza, come colpi veri.',
 };
 
+// B95.3 · copertura del primo avvio di Super Shot (solo generico, nel browser vero, salvo ?menu=vecchio|campobase): un velo
+// del colore di Super Shot sopra la lobby e sotto l'intro. togli(): dissolvenza dopo tre fotogrammi (il menu e il suo campo
+// sono disegnati), poi via. Per sicurezza se ne va comunque dopo 6 s
+export const COPERTURA_ID = 'ss-copertura';
+export function coperturaSuperShot(search = '', { auto = false, doc = globalThis.document, ed = edizione() } = {}){
+  const niente = { el: null, togli(){} };
+  try {
+    const menu = String(new URLSearchParams(search || '').get('menu') || '').toLowerCase();
+    if (ed?.id !== 'generico' || auto || menu === 'vecchio' || menu.startsWith('campobase') || !doc?.body) return niente;
+    const el = doc.createElement('div');
+    el.id = COPERTURA_ID; el.className = 'ss-copertura'; el.setAttribute('aria-hidden', 'true');
+    doc.body.appendChild(el);
+    let via = false;
+    const togli = () => {
+      if (via) return; via = true;
+      const raf = globalThis.requestAnimationFrame || (f => setTimeout(f, 16));
+      raf(() => raf(() => raf(() => { el.classList.add('via'); setTimeout(() => el.remove(), 400); })));
+    };
+    setTimeout(togli, 6000);
+    return { el, togli };
+  } catch { return niente; }
+}
+
 export class NatpfUi {
   constructor(engine){
     this.engine = engine;
@@ -161,9 +184,17 @@ export class NatpfUi {
     // Solo nel browser vero (non nelle prove in node)
     if (globalThis.window && globalThis.document?.body){
       const cerca = globalThis.location?.search || '', auto = !!globalThis.navigator?.webdriver;
+      // B95.3 (audit del 29/11): nel generico, finché il menu di Super Shot non è disegnato, una copertura scura (sotto
+      // l'intro) nasconde la lobby di prima, il suo campo e i suoi personaggi, che si vedevano per mezzo secondo
+      const copertura = coperturaSuperShot(cerca, { auto });
       import('./natpf_super_shot.js').then(m => {
-        if (m.superShotDaIndirizzo(cerca, { auto })) setTimeout(() => m.avviaSuperShot(engine), 400);
-      }).catch(err => console.warn('[natpf-super-shot]', err));
+        if (m.superShotDaIndirizzo(cerca, { auto })) setTimeout(() => {
+          try { m.avviaSuperShot(engine); } catch (err) { copertura.togli(); throw err; }
+          // con i personaggi 3D si aspettano i due in campo (al più 2,5 s), così il menu non compare con il campo vuoto
+          Promise.race([engine.natpfPrimiPersonaggi || Promise.resolve(), new Promise(r => setTimeout(r, 2500))]).then(() => copertura.togli(), () => copertura.togli());
+        }, 400);
+        else copertura.togli();
+      }).catch(err => { copertura.togli(); console.warn('[natpf-super-shot]', err); });
       import('./natpf_campo_base.js').then(m => {
         const stile = m.campoBaseDaIndirizzo(cerca);
         if (stile) setTimeout(() => m.avviaCampoBase(engine, { stile }), 400);

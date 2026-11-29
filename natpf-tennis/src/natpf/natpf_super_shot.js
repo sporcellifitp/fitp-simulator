@@ -13,7 +13,7 @@
 // dai controlli della lobby di sempre (natpf_lobby.js): una sola fonte, niente doppioni di logica. Le pagine secondarie
 // (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
-import { precaricaModelli } from './natpf_mascot_models.js';
+import { precaricaModelli, loadMascotModel } from './natpf_mascot_models.js';
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { edizione } from './natpf_edition.js';
 import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, personaggiAccesi } from './natpf_personaggi_generici.js';
@@ -149,6 +149,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const P = listaPersonaggi3d(getPersonaggio3d());
     setPersonaggi3d([...P]);
     precaricaModelli([...P, ...ID_PERSONAGGI_3D], () => { engine.natpfBackdropDirty = true; });
+    // i due in campo (stesse promesse del precaricamento): la copertura del primo avvio li aspetta (natpf_ui, B95.3)
+    engine.natpfPrimiPersonaggi = Promise.all(P.slice(0, 2).map(k => loadMascotModel(k)));
   }
   const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
   let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false;

@@ -1012,3 +1012,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   (fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb`); browser come in `docs/b95/LEGGIMI.md`.
 - Non verificato: programma Windows vero, PC con scheda video.
 
+## 29/11/2026 · B95.3 primo fotogramma di Super Shot senza la lobby di prima
+
+- File: `natpf_ui.js` (`coperturaSuperShot`, attesa del menu e dei due personaggi in campo), `natpf_super_shot.js`
+  (`engine.natpfPrimiPersonaggi`), `natpf-super-shot.css` (`.ss-copertura`), test `natpf-b95-identita` (8), `docs/b95`.
+- Verifiche: gioco 2247/2247, sito 347/347, build generica e della fiera ok, impronte identiche; browser a passi di 0,3 s
+  (programma Windows simulato e web): nessun fotogramma della lobby vecchia. Un primo tentativo con `@media` nel CSS è stato
+  tolto (test B90: niente `@media` nel CSS di Super Shot).
+- Non verificato: programma Windows vero.
+
