@@ -102,7 +102,7 @@ const css = /* css */`
 
 /* avvio */
 .dir-a .a-intro { display: flex; flex-direction: column; justify-content: center; padding-left: 120px; gap: 40px; }
-.dir-a .a-logo { transform: skewX(-8deg) rotate(-4deg); transform-origin: left center; width: max-content; }
+.dir-a .a-logo { transform: skewX(-8deg) rotate(-4deg); transform-origin: left center; width: max-content; text-transform: uppercase; }
 .dir-a .a-logo .l1 { display: block; font: 900 270px/.8 var(--disp); color: transparent; -webkit-text-stroke: 5px var(--lime); text-shadow: 0 0 40px rgba(200,255,46,.5); }
 .dir-a .a-logo .l2 { display: block; font: 900 330px/.8 var(--disp); color: var(--gesso); text-shadow: 8px 8px 0 var(--mag); margin-top: 6px; }
 .dir-a .a-logo .tubo { display: block; height: 14px; width: 86%; margin-top: 26px; border-radius: 7px; background: var(--mag); box-shadow: 0 0 26px var(--mag), 0 0 6px #fff inset; }
@@ -202,7 +202,7 @@ const css = /* css */`
   background: rgba(13,14,18,.7); font: 700 28px var(--testo); letter-spacing: .12em; text-transform: uppercase; transform: skewX(var(--sk)); }
 .dir-a .a-pausa > * { transform: skewX(12deg); }
 .dir-a .a-pausa .ico { width: 32px; height: 32px; stroke-width: 3; }
-.dir-a .a-super { position: absolute; left: 50%; bottom: 58px; width: 760px; margin-left: -380px; display: grid; grid-template-columns: auto 1fr; gap: 10px 22px; align-items: center; }
+.dir-a .a-super { position: absolute; right: 96px; bottom: 58px; width: 640px; display: grid; grid-template-columns: auto 1fr; gap: 10px 22px; align-items: center; }
 .dir-a .a-super .etic { margin: 0; color: var(--gesso); }
 .dir-a .a-super .tubo { height: 26px; border-radius: 13px; background: rgba(242,242,238,.1); border: 2px solid rgba(242,242,238,.18); overflow: hidden; }
 .dir-a .a-super .tubo i { display: block; height: 100%; background: var(--lime); box-shadow: 0 0 18px var(--lime); border-radius: 13px; transition: width .4s; }
@@ -544,10 +544,10 @@ function ambiente(THREE, { scene, bagliore }){
   })();
   const mRete = (w, h) => { const t = rete.clone(); t.needsUpdate = true; t.repeat.set(w/0.6, h/0.6); return new THREE.MeshBasicMaterial({ map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }); };
   const H = 4.2;
-  const recinto = [[0, -16, 22, 0], [0, 16, 22, Math.PI], [-11, 0, 32, Math.PI/2], [11, 0, 32, -Math.PI/2]];
+  const recinto = [[0, -16, 22, 0], [-11, -2, 28, Math.PI/2], [11, -2, 28, -Math.PI/2]];
   for (const [x, z, w, ry] of recinto){ const m = new THREE.Mesh(new THREE.PlaneGeometry(w, H), mRete(w, H)); m.position.set(x, H/2, z); m.rotation.y = ry; scene.add(m); }
   const palo = new THREE.MeshStandardMaterial({ color: '#2a2d36', metalness: .6, roughness: .4 });
-  for (let x = -11; x <= 11; x += 5.5) for (const z of [-16, 16]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, H, 8), palo); p.position.set(x, H/2, z); scene.add(p); }
+  for (let x = -11; x <= 11; x += 5.5) for (const z of [-16]){ const p = new THREE.Mesh(new THREE.CylinderGeometry(.05, .05, H, 8), palo); p.position.set(x, H/2, z); scene.add(p); }
   // insegna al neon sul fondo
   const insegna = (() => {
     const c = document.createElement('canvas'); c.width = 1024; c.height = 256; const g = c.getContext('2d');

@@ -352,7 +352,7 @@ function simulaAmico(){
   amicoTimer.forEach(clearTimeout);
   amicoTimer = [
     setTimeout(() => { s.amico = 'entrato'; if (s.screen === 'pronti') { render(); toast('Giuli_10 è entrata nella partita'); } }, 3500),
-    setTimeout(() => { s.amico = 'pronto'; if (s.screen === 'pronti') { render(); toast('Il tuo amico è pronto'); } }, 7000),
+    setTimeout(() => { s.amico = 'pronto'; if (s.screen === 'pronti') { render(); if (!hot) fuocoPrimo(); toast('Il tuo amico è pronto'); } }, 7000),
   ];
 }
 let toastT = 0;
@@ -602,7 +602,7 @@ function salta(nome){
   if (nome === 'partita' || nome === 'pausa'){
     s.m = nuovaPartita(); s.m.punti = [2, 1]; s.m.game = [0, 0]; s.m.super = 0.7;
     vai('partita');
-    if (nome === 'pausa'){ s.pausa = true; render(); scena.servizio('me'); }
+    if (nome === 'pausa'){ s.pausa = true; render(); fuocoPrimo(); scena.servizio('me'); }
     else { const id = ++partitaId; setTimeout(() => giocaPunti(id), 600); }
     return;
   }
