@@ -337,3 +337,9 @@ html.con-super-shot :is(.lobby-row-screen:has([data-natpf-screen]), #screen-note
    «Senza telefono? Usa la webcam», «Una webcam per due» nello stesso schermo, pulsante della webcam nell'HUD */
 html.con-super-shot :is([data-natpf-controller="webcam"], #connect-other, [data-split-input="webcam"], #btn-webcam-toggle) { display: none !important; }
 
+/* B96.2 · pulsante dello schermo intero in campo (solo Super Shot, accanto alla pausa); fuori da Super Shot non c'è */
+.ss-fs-campo { right: calc(18px + 52px + 10px) !important; }
+.ss-fs-campo .fs-ico { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.ss-fs-campo .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
+

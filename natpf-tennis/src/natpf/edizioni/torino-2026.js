@@ -25,7 +25,8 @@ export default Object.freeze({
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
   colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
   regole: Object.freeze({ battuta: null }),
-  controlli: Object.freeze({ webcam: null }),   // B95.8: la webcam si sceglie come sempre   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
+  controlli: Object.freeze({ webcam: null }),   // B95.8: la webcam si sceglie come sempre
+  schermo: Object.freeze({ interoAutomatico: null }),   // B96.2: schermo intero al primo input, come sempre   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
   livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre
   intro: Object.freeze({ trailer: true }),

@@ -25,7 +25,7 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
-import { edizione, standAcceso, tabelloneStriscia } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
+import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -468,6 +468,10 @@ export class NatpfUi {
     if (E.playerRole === 'p2' && this.versus?.p2){ this.versus.leave(); return; }
     if (fair && step === 'menu' && this.fiera?.on && this.fieraPage){ this.backToMenu('menu', { fair: false }); this.fieraPage.next({ causa: 'menu' }); return; }
     this.versus?.clearCheckpoint?.();     // tornare al menu chiude la partita: il punteggio salvato serve solo a un ricaricamento
+    // B96.2: nel generico lo schermo intero serve solo in campo: tornando al menu si torna alla finestra del browser (per
+    // condividere il link, cambiare scheda, uscire). Non nel programma Windows, che è sempre a schermo intero
+    const FS = this.screen?.fullscreen;
+    if (!schermoInteroAutomatico() && FS && !FS.desktop && FS.frameless) { try { FS.exit(); } catch {} }
     // B43: la diagnostica aperta dalla pausa di questa partita, chiusa dopo, non riapre la pausa nella partita di un altro
     if (this.diag) this.diag._back = null;
     this.prematch?.cancel();   // B47: il conto alla rovescia grande non fa partire niente dopo il ritorno al menu

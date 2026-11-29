@@ -35,6 +35,7 @@
 // (vince su tutto) > ?schermo= nell'indirizzo (i bordi salvati valgono lo stesso) > calibrazione salvata
 // ('natpf-tennis.screen.cal', JSON {v:1, preset, margins}) > scelta salvata del menu ('natpf-tennis.screen', di prima).
 import { keepScreenAwake } from './natpf_wake_lock.js';
+import { schermoInteroAutomatico } from './natpf_edition.js';   // B96.2
 export const SCREEN_KEY = 'natpf-tennis.screen';
 export const CAL_KEY = 'natpf-tennis.screen.cal';
 // formati: id (anche quelli di prima full/2x2/3x2), nome breve (calibrazione) e nome lungo, proporzione (null = intero)
@@ -162,7 +163,7 @@ const NO_GESTURE_KEYS = new Set(['Escape', 'Esc', 'Shift', 'Control', 'Alt', 'Al
 // come riserva
 export const AUTO_EVENTS = Object.freeze(['keydown', 'pointerdown', 'pointerup', 'click']);
 // comandi dello schermo intero (pulsanti, voce della pausa, scelta all'avvio): l'apertura automatica non li anticipa
-const FS_CONTROLS = '#lobby-fullscreen, #natpf-fullscreen, [data-pause="fullscreen"], [data-natpf-fs]';
+const FS_CONTROLS = '#lobby-fullscreen, #natpf-fullscreen, #ss-fs-campo, [data-pause="fullscreen"], [data-natpf-fs]';
 // L'input è un gesto con cui il browser concede lo schermo intero?
 export function fullscreenGesture(e){
   // eventi creati dal codice (el.click() del menu all'avvio): non sono un gesto, il browser rifiuterebbe
@@ -297,10 +298,11 @@ export class NatpfScreen {
     // schermo intero: creato prima del menu (natpf_ui), così l'apertura automatica vede il primo tasto prima che il menu
     // lo fermi
     this.fullscreen = new NatpfFullscreen({ onChange: () => { this.paintFullscreen(); this.apply(); }, onHint: t => this._hint(t) });
-    this.fullscreen.armAuto();
+    // B96.2: nel generico niente apertura automatica (solo comandi espliciti: pulsante in campo, F, pausa, Opzioni)
+    if (schermoInteroAutomatico()) this.fullscreen.armAuto();
     globalThis.addEventListener?.('resize', () => this.apply());
-    // pulsanti: in alto nel menu (accanto a «Come si gioca») e in Opzioni → Schermo; la pausa ha la sua voce
-    for (const id of ['lobby-fullscreen', 'natpf-fullscreen']){
+    // pulsanti: in alto nel menu (accanto a «Come si gioca») e in Opzioni → Schermo; la pausa ha la sua voce; B96.2 in campo
+    for (const id of ['lobby-fullscreen', 'natpf-fullscreen', 'ss-fs-campo']){
       globalThis.document?.getElementById?.(id)?.addEventListener('click', e => { e.stopPropagation(); this.fullscreen.toggle(); });
     }
     this.apply();
@@ -359,7 +361,7 @@ export class NatpfScreen {
   paintFullscreen(){
     const d = globalThis.document, fs = this.fullscreen; if (!d || !fs) return;
     const on = fs.frameless, label = fs.label;
-    for (const id of ['lobby-fullscreen', 'natpf-fullscreen']){
+    for (const id of ['lobby-fullscreen', 'natpf-fullscreen', 'ss-fs-campo']){
       const b = d.getElementById?.(id); if (!b) continue;
       const t = b.querySelector?.('.fs-label') || b;
       if (t.textContent !== label) t.textContent = label;

@@ -57,6 +57,10 @@ export default Object.freeze({
   // essere utilizzata dal consumer finale»): webcam false = nessuna scelta né scritta della webcam nell'interfaccia (la
   // funzione resta nel codice, per esempio per le prove); null = come sempre
   controlli: Object.freeze({ webcam: false }),
+  // B96.2 (revisione UX del 29/11: «il fullscreen non deve essere imposto durante la navigazione»): niente schermo intero
+  // automatico al primo tasto; si apre solo con un comando esplicito (pulsante in campo, F, pausa) e si chiude tornando
+  // al menu. null = come sempre (la fiera: schermo intero al primo input)
+  schermo: Object.freeze({ interoAutomatico: false }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

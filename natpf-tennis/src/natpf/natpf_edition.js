@@ -53,6 +53,8 @@ export const persone3dAccese = () => edizione().personaggi?.persone3d === true; 
 export const attesa3dNascosta = () => edizione().personaggi?.attesa3d === 'nascosto';
 // B95.8: la webcam si offre a chi gioca (scelte, link, guida)? Nel generico no (la funzione resta)
 export const webcamPerTutti = () => edizione().controlli?.webcam !== false;
+// B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
+export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;
 // B82.2 · riga «Rimbalzo realistico» nelle Opzioni: solo dove il pacchetto la accende (il generico); la fiera no
 export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo === true;
