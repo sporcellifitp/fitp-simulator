@@ -762,6 +762,20 @@ Richiesta dell'utente (29/11, dopo l'audit «AUDIT COMPLETO DEL GIOCO»): «Si»
 Prove dopo ogni passo: gioco, sito, build, impronta della fiera `afbcac23abc18ad4`; commit e push.
 - [x] B95.6 striscia del menu premium meno sensibile; B95.7 servizio alternato game per game (richieste del 29/11).
 - [x] B95.8 webcam tolta dall'interfaccia di Super Shot (funzione tenuta).
-- [ ] B95.9 Spogliatoio: personaggio intero, dritto,
+- [ ] (in coda) B95.9 Spogliatoio: personaggio intero, dritto,
       animato e rivolto alla telecamera; personaggi animati anche nelle altre schermate (richieste del 29/11).
 - [ ] Giudizio dell'utente; installer di prova nuovo (workflow «prova») se lo vuole; poi blocco 2 dell'audit (grafica).
+- Decisione dell'utente (29/11): colpi e fisica di Super Shot **restano come sono** (lancio più basso, carica del B94,
+  impatto della CPU a 0,7 m); una prova di allineamento alla fiera è stata scartata senza commit.
+
+## 29/11 · B96 revisione UX e navigazione di Super Shot (prima, durante e dopo la partita) · GENERICO · in corso
+
+Richiesta dell'utente (29/11, prompt «REVISIONE COMPLETA DELLA UX, DELLA NAVIGAZIONE E DELLA USER STORY MAP»): audit dei
+percorsi, user story map, nuova architettura di navigazione e **implementazione**: niente schermo intero imposto, invito con
+«Copia link» nella lobby, link che porta l'amico direttamente alla partita, lobby come centro (giocatori, telefono,
+calibrazione, avvio), calibrazione dopo il collegamento e solo la prima volta, uscite chiare a ogni livello, tasto indietro
+del browser, errori comprensibili; dal telefono il sito non si gioca (il telefono è solo il controller). Gameplay invariato.
+- [ ] B96.0 Audit (tre analisi del codice: amico e invito, telefono e calibrazione, schermo intero e navigazione).
+- [ ] B96.1 Documento `docs/b96/LEGGIMI.md`: audit, user story map, architettura, piano a passi.
+- [ ] Passi di implementazione (dal piano), ognuno con test, commit e push.
+
