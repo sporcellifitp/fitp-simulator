@@ -59,3 +59,40 @@ con `?menu=premium` nell'indirizzo. Senza quella chiave Super Shot è quello di 
 - Prove nel browser solo con Chromium senza scheda video (SwiftShader): la fluidità vera va vista su un PC con scheda video.
 - Visto nelle prove e **non toccato** (c'era già prima): in sviluppo (`npm run dev`) il menu mostra i personaggi 3D (Fulmine,
   Aura) ma in partita il tabellone dice LEO · OMAR. Da controllare nel programma Windows, dove i personaggi 3D sono accesi.
+
+## Installer Windows di prova di «Super Shot» (29/11/2026)
+
+Richiesta dell'utente: «un installer windows per super shot da installare in parallelo a natpf simulator». Scelte
+dell'utente: nome **Super Shot**, menu premium **acceso di base** in questo installer, consegna **solo del file** (niente
+canale aperto, niente su Cloudflare, nessuna versione nuova: la fiera non riceve niente).
+
+- **Nome** (`natpf-desktop/src/prodotto.mjs`, prodotto `generico`): cambia quello che si vede: programma ed eseguibile
+  «Super Shot.exe», cartella `Programmi\Super Shot`, voce di disinstallazione, collegamenti, `Download\Super Shot`, regola del
+  firewall «Super Shot», menu; grafica dell'installer rifatta (`scripts/grafica-generico.py`: SUPER / SHOT). Restano quelli di
+  «Tennis Simulator» identificativo (`app.tennissimulator.desktop`), cartella dei dati (`%LOCALAPPDATA%\TennisSimulator`),
+  prefisso dell'installer (`Tennis-Simulator-Setup-…`), agente e canale (`tennis-simulator/`): i programmi già installati con
+  il nome di prima continuano ad accettare gli aggiornamenti del canale quando si riaprirà. Con NATPF Simulator non ha niente
+  in comune (nome, cartella, dati, regola, canale): si installano uno accanto all'altro.
+- **Menu premium acceso di base**: variabile della costruzione `VITE_SS_MENU=premium` (`natpf_ss_premium.STILE_BUILD`).
+  Senza la variabile (web, controlli automatici, fiera) tutto come prima; `?menu=` nell'indirizzo vince sempre.
+- **Come si rifà** (da Linux, come il workflow):
+
+```sh
+cd natpf-tennis && VITE_SS_MENU=premium npm run build && cd ..
+npm ci --prefix tools/lan
+cd natpf-desktop && ELECTRON_SKIP_BINARY_DOWNLOAD=1 npm ci && NATPF_PRODOTTO=generico npm run costruisci
+```
+
+- **Costruito il 29/11**: `Tennis-Simulator-Setup-2026-11-28.1.exe`, 132.490.409 B, sha256
+  `302b2f15cd1fae80d189b59c079645112251914f266954a9aae00df1767f0523`, consegnato all'utente con il nome
+  `Super-Shot-Setup-2026-11-28.1.exe` (stesso file: il nome del file non conta per l'installazione). Dentro: «Super Shot.exe»
+  (PE32+ x86-64), `app/package.json` productName «Super Shot», natpfProdotto «generico», gioco con edizione «generico» e
+  `VITE_SS_MENU` = premium; i testi dell'installer dicono «Super Shot», nessuna «NATPF». La build con la variabile, servita con
+  `vite preview` e senza prove automatiche, apre il menu premium senza `?menu=`, nessun errore della pagina.
+- Versione del gioco dentro: **2026-11-28.1** (quella di oggi: nessun numero nuovo, per non pubblicare l'aggiornamento della
+  fiera). Il contenuto è quello del ramo dopo il B93, non quello pubblicato il 28/11 per la fiera.
+- Il workflow `tennis-simulator-windows.yml` non è cambiato e il canale resta `trattenuto`: se si riapre, costruisce senza
+  `VITE_SS_MENU` (menu di oggi) con il nome nuovo.
+- Non verificato: installazione ed esecuzione su Windows, accanto a NATPF Simulator; firma del codice (non c'è, come per la
+  fiera: SmartScreen avvisa alla prima apertura).
+

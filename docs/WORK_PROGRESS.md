@@ -954,3 +954,21 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   Prove: `natpf-b93-premium` 10/10 (volo con il primo fotogramma lento), gioco 2231 test, 2230 passati, 1 saltato; build
   generica e della fiera ok.
 
+## 29/11/2026 · B93 installer Windows di prova di «Super Shot»
+
+- Richiesta dell'utente: installer Windows di Super Shot da installare accanto a NATPF Simulator. Scelte: nome «Super Shot»,
+  menu premium acceso di base, solo il file (niente canale né versione nuova).
+- File toccati: `natpf-desktop/src/prodotto.mjs` (generico: nome, descrizione, file salvati, regola del firewall, menu →
+  «Super Shot»; identificativo, dati, installer, agente e canale invariati), `natpf-desktop/test/prodotto.test.mjs` (nomi
+  attesi), `natpf-desktop/scripts/grafica-generico.py` e `natpf-desktop/build/generico/*.bmp` (SUPER / SHOT, carattere Inter
+  grassetto corsivo), `natpf-tennis/src/natpf/natpf_ss_premium.js` (`STILE_BUILD` da `VITE_SS_MENU`), test B93, documenti.
+- Costruzione da Linux: `VITE_SS_MENU=premium npm run build` (edizione generico), `npm ci --prefix tools/lan`,
+  `NATPF_PRODOTTO=generico npm run costruisci` (Electron 45.2.2 per Windows x64 e NSIS scaricati da electron-builder):
+  `Tennis-Simulator-Setup-2026-11-28.1.exe` 132.490.409 B, sha256 `302b2f15cd1fae80d189b59c079645112251914f266954a9aae00df1767f0523`.
+  Controlli: «Super Shot.exe» PE32+ x86-64, productName «Super Shot», natpfProdotto «generico», gioco generico con il premium
+  acceso nel bundle, testi dell'installer «Super Shot» e nessuna «NATPF». La stessa build con `vite preview` (Chromium senza
+  segno di prova automatica) apre il menu premium senza `?menu=`, nessun errore della pagina.
+- Prove: gioco 2231/2231, sito 347/347, LAN 15/15, desktop 65/65, `natpf-b93-premium` 10/10.
+- Non verificato: installazione ed esecuzione su Windows, convivenza reale con NATPF Simulator installato, fluidità su una
+  scheda video vera.
+

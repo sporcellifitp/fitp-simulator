@@ -30,8 +30,10 @@ verde-giallo, sera cemento e oro), ingresso in campo senza stacchi. Prototipo ve
 `?menu=premium` (Super Shot di sempre e fiera invariati); documento `docs/b93/LEGGIMI.md`. Commit `a08ee4e` su GitHub. CI del B90 (run 237) verde dopo la sospensione. Prove: `natpf-b93-premium` 10/10,
 gioco 2230/2231 (1 saltato come prima), sito 347/347, build generica e della fiera ok, impronte identiche. Niente versione
 nuova né pacchetti. GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11 (remoto `sporcellifitp/fitp-simulator`).
-**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul prototipo (video e foto consegnati) e sulla
-posizione del menu; poi portare nello stesso stile le pagine della lobby (Classifiche, Minigiochi, Opzioni, Collega) e la
+Installer Windows di prova di **Super Shot** (nome nuovo del programma generico, menu premium acceso, accanto a NATPF
+Simulator) costruito qui e consegnato come file (sha256 `302b2f15…0523`), niente canale né versione nuova.
+**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul prototipo (installer, video e foto consegnati) e
+sulla posizione del menu, anche dalla prova su un PC Windows con scheda video; poi portare nello stesso stile le pagine della lobby (Classifiche, Minigiochi, Opzioni, Collega) e la
 fine partita, e provare su un PC con scheda video. Prima di ogni generazione Higgsfield chiedere il modello (§2 punto 7).
 Restano aperti: giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator, cancellazione del progetto Higgsfield
 «B86 movenze riferimento» (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D (visto in sviluppo, c'era già:

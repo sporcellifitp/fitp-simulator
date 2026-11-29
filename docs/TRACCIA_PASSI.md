@@ -715,5 +715,11 @@ gioco**. Documento: `docs/b93/LEGGIMI.md` (idee, pezzi di MagpUI usati come rife
 - [x] Dopo il video di controllo (stesso giorno): schermate tolte nell'istante in cui il menu esce (coprivano il volo), volo
       contato dal primo fotogramma disegnato, `&movimento=lento` per i video, spenti anche le stelline delle emozioni e il
       pallino «chi serve» del tabellone accanto al logo. Gioco 2230/2231, build ok.
+- [x] **Installer Windows di prova di Super Shot** (richiesta dell'utente del 29/11, da installare accanto a NATPF Simulator;
+      scelte: nome «Super Shot», menu premium acceso di base, solo il file): prodotto generico rinominato in quello che si vede
+      (identificativo, dati, prefisso dell'installer e canale come «Tennis Simulator»), `VITE_SS_MENU=premium` nella build,
+      costruito qui da Linux: 132.490.409 B, sha256 `302b2f15…0523`, consegnato come `Super-Shot-Setup-2026-11-28.1.exe`. Niente
+      versione nuova, niente canale, fiera invariata. Prove: gioco 2231/2231, sito 347/347, LAN 15/15, desktop 65/65.
+      Dettagli in `docs/b93/LEGGIMI.md`. Non provato su Windows.
 - [ ] Giudizio dell'utente sul prototipo e sulla posizione del menu. Poi: pagine della lobby e fine partita nello stesso stile.
 Non verificato: PC con scheda video (fluidità), Windows, schermi verticali e quadrati nel browser, telefono vero.

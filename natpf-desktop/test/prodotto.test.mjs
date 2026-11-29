@@ -38,7 +38,7 @@ test('B79.6 fiera: il programma dello stand resta quello di sempre (nome, appId,
 test('B79.6 generico: «Tennis Simulator» ha tutto suo e convive con la fiera sullo stesso PC', () => {
   assert.equal(prodotto('generico'), G); assert.equal(prodottoDiCostruzione({ NATPF_PRODOTTO: 'Generico' }), G); assert.equal(prodottoDaPacchetto({ natpfProdotto: 'generico' }), G);
   assert.throws(() => prodotto('parigi'), /prodotto sconosciuto/);
-  assert.equal(G.nome, 'Tennis Simulator'); assert.equal(G.edizione, 'generico'); assert.equal(G.stand, false);
+  assert.equal(G.nome, 'Super Shot'); assert.equal(G.edizione, 'generico'); assert.equal(G.stand, false);
   // niente in comune con la fiera: appId, pacchetto, eseguibile, disinstallazione, dati, file salvati, firewall, installer, canale
   for (const k of ['nome', 'appId', 'pacchetto', 'dati', 'scaricati', 'regola', 'installer', 'canale', 'agente', 'edizione']) assert.notEqual(G[k], F[k], k);
   assert.notEqual(eseguibile(G), eseguibile(F)); assert.notEqual(disinstallazione(G), disinstallazione(F));
@@ -60,7 +60,7 @@ test('B79.6 prepara: ogni prodotto impacchetta solo la sua edizione del gioco', 
   assert.equal(erroreEdizione(G, { costruita: 'generico' }), null);
   assert.equal(erroreEdizione(F, { costruita: 'torino-2026', richiesta: 'torino-2026' }), null);
   assert.match(erroreEdizione(F, { costruita: 'generico' }), /è l'edizione «generico», per NATPF Simulator serve «torino-2026».*NATPF_EDIZIONE=torino-2026 npm run build/);
-  assert.match(erroreEdizione(G, { costruita: 'torino-2026' }), /è l'edizione «torino-2026», per Tennis Simulator serve «generico».*«npm run build»/);
+  assert.match(erroreEdizione(G, { costruita: 'torino-2026' }), /è l'edizione «torino-2026», per Super Shot serve «generico».*«npm run build»/);
   assert.match(erroreEdizione(F, { costruita: null }), /sconosciuta/);
   // NATPF_EDIZIONE non cambia più l'edizione di un prodotto: se dice altro ci si ferma (prima faceva un «NATPF Simulator» generico)
   assert.match(erroreEdizione(F, { costruita: 'generico', richiesta: 'generico' }), /NATPF_PRODOTTO=generico/);
@@ -111,13 +111,13 @@ test('B79.6 menu del programma: nel generico niente pannello dello stand, e il s
   // tutte le altre voci restano
   assert.deepEqual(menuCommands(sm), menuCommands(staffMenu(o)).filter(c => c !== 'pannello-stand'));
   assert.deepEqual(menuCommands(am), menuCommands(appMenu(o)).filter(c => c !== 'pannello-stand'));
-  assert.equal(am[0].label, 'Tennis Simulator'); assert.equal(appMenu(o)[0].label, 'NATPF');
+  assert.equal(am[0].label, 'Super Shot'); assert.equal(appMenu(o)[0].label, 'NATPF');
   const testi = JSON.stringify([sm, am]);
-  assert.doesNotMatch(testi, /NATPF|stand/); assert.match(testi, /Sì, chiudi Tennis Simulator/); assert.match(testi, /Download › Tennis Simulator/);
+  assert.doesNotMatch(testi, /NATPF|stand/); assert.match(testi, /Sì, chiudi Super Shot/); assert.match(testi, /Download › Super Shot/);
   assert.match(JSON.stringify(staffMenu(o)), /Sì, chiudi NATPF Simulator/); assert.match(JSON.stringify(staffMenu(o)), /Download › NATPF\)/);
   // porta occupata (i due programmi usano le stesse porte: aperti insieme, il secondo lo dice)
   const p = startupProblem('x', { port: DESKTOP.port, prodotto: G });
-  assert.match(p.detail, /^Tennis Simulator usa la porta 8443/); assert.doesNotMatch(p.detail, /NATPF/);
+  assert.match(p.detail, /^Super Shot usa la porta 8443/); assert.doesNotMatch(p.detail, /NATPF/);
   assert.deepEqual(startupProblem('x', { port: DESKTOP.port, prodotto: F }), startupProblem('x', { port: DESKTOP.port }));
   assert.match(startupProblem('x', { port: DESKTOP.port }).detail, /^NATPF Simulator usa la porta 8443.*AVVIA NATPF LAN/);
 });

@@ -11,11 +11,17 @@ import { edizione } from './natpf_edition.js';
 
 export const STILE_PARAM = 'menu';
 export const STILE_PREMIUM = 'premium';
-// stile del menu di Super Shot: 'premium' solo nel generico con ?menu=premium, altrimenti 'base' (quello di oggi)
-export function stileDaIndirizzo(search = '', { ed = edizione() } = {}){
+// stile di base della build: VITE_SS_MENU=premium nella costruzione (installer di prova di Super Shot per Windows, scelta
+// dell'utente del 29/11: «acceso di base»); senza la variabile '' e vale il menu di oggi. Nelle prove (node) non c'è
+export const STILE_BUILD = (() => { try { return String(import.meta.env?.VITE_SS_MENU || '').toLowerCase(); } catch { return ''; } })();
+// stile del menu di Super Shot, solo nel generico: ?menu=premium → 'premium'; un altro ?menu= (nuovo, vecchio…) → 'base';
+// senza ?menu= quello della build (di base 'base', il menu di oggi)
+export function stileDaIndirizzo(search = '', { ed = edizione(), predefinito = STILE_BUILD } = {}){
   try {
     if (ed?.id !== 'generico') return 'base';
-    return String(new URLSearchParams(search || '').get(STILE_PARAM) || '').toLowerCase() === STILE_PREMIUM ? 'premium' : 'base';
+    const v = String(new URLSearchParams(search || '').get(STILE_PARAM) || '').toLowerCase();
+    if (v) return v === STILE_PREMIUM ? 'premium' : 'base';
+    return predefinito === STILE_PREMIUM ? 'premium' : 'base';
   } catch { return 'base'; }
 }
 

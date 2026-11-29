@@ -21,6 +21,11 @@ test('B93 stile: premium solo nel generico e solo con ?menu=premium; Super Shot 
   assert.equal(P.stileDaIndirizzo('?menu=PREMIUM&x=1', { ed: G }), 'premium');
   for (const s of ['', '?menu=nuovo', '?menu=vecchio', '?menu=premiumx', '?ora=sera']) assert.equal(P.stileDaIndirizzo(s, { ed: G }), 'base', s);
   assert.equal(P.stileDaIndirizzo('?menu=premium', { ed: F }), 'base', 'la fiera non lo vede mai');
+  // installer di prova per Windows: VITE_SS_MENU=premium nella costruzione lo accende senza ?menu=; nelle prove non c'è
+  assert.equal(P.STILE_BUILD, '');
+  assert.equal(P.stileDaIndirizzo('', { ed: G, predefinito: 'premium' }), 'premium');
+  assert.equal(P.stileDaIndirizzo('?menu=nuovo', { ed: G, predefinito: 'premium' }), 'base', 'un altro ?menu= vince sulla build');
+  assert.equal(P.stileDaIndirizzo('', { ed: F, predefinito: 'premium' }), 'base', 'mai in fiera, neanche dalla build');
   // ?menu=premium accende Super Shot nel generico (come ?menu=nuovo, anche nelle prove automatiche), mai in fiera
   assert.equal(superShotDaIndirizzo('?menu=premium', { ed: G, auto: true }), true);
   assert.equal(superShotDaIndirizzo('?menu=premium', { ed: F }), false);

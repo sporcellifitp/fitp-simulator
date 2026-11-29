@@ -1963,4 +1963,8 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   regole (marca `supershot.campo-ora` nella memoria locale).
 - MagpUI: galleria di riferimenti di UI. Si usa per scegliere l'idea e il movimento, poi si rifà nel codice del gioco senza
   librerie nuove (i pezzi sono per React). Dire sempre all'utente quale pezzo è servito da riferimento.
+- Programma Windows generico (29/11): si chiama **«Super Shot»** (`natpf-desktop/src/prodotto.mjs`). Identificativo, cartella
+  dei dati (`TennisSimulator`), prefisso dell'installer (`Tennis-Simulator-Setup`), agente e canale (`tennis-simulator/`) restano
+  quelli di «Tennis Simulator» per gli aggiornamenti dei programmi già installati. `VITE_SS_MENU=premium` nella build del gioco
+  accende il menu premium di base (installer di prova); senza, il menu di oggi.
 

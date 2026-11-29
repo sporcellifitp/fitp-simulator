@@ -30,20 +30,25 @@ export const PRODOTTI = Object.freeze({
     grafica: '',                             // immagini dell'installer: build/<grafica>/installatore-*.bmp ('' = build/)
     soloInstallerProprio: false,             // (come sempre) il manifesto può nominare qualunque .exe del canale
   }),
+  // B93 (29/11/2026, scelta dell'utente: «installer windows per Super Shot da installare in parallelo a NATPF Simulator»,
+  // nome «Super Shot»): cambia solo quello che si vede (nome del programma, dell'eseguibile, della cartella in Programmi e
+  // della voce di disinstallazione, collegamenti, cartella dei file salvati, regola del firewall, menu). Restano quelli di
+  // «Tennis Simulator» identificativo, cartella dei dati (impostazioni e certificati non si perdono), prefisso dell'installer
+  // e canale degli aggiornamenti: i programmi già installati con quel nome continuano ad accettare gli aggiornamenti del canale
   generico: P({
     id: 'generico',
     edizione: 'generico',
-    nome: 'Tennis Simulator',
+    nome: 'Super Shot',
     pacchetto: 'tennis-simulator',
     appId: 'app.tennissimulator.desktop',
-    descrizione: 'Tennis Simulator: tennis 3D con il telefono come racchetta',
+    descrizione: 'Super Shot: tennis 3D con il telefono come racchetta',
     dati: 'TennisSimulator',
-    scaricati: 'Tennis Simulator',
-    regola: 'Tennis Simulator',
+    scaricati: 'Super Shot',
+    regola: 'Super Shot',
     installer: 'Tennis-Simulator-Setup',
     canale: 'tennis-simulator',
     agente: 'Tennis-Simulator',
-    menu: 'Tennis Simulator',
+    menu: 'Super Shot',
     reteTelefoni: 'certificato della rete del gioco',
     stand: false,
     grafica: 'generico',                     // build/generico/ (scripts/grafica-generico.py); l'icona è la stessa: una palla, senza marchi
