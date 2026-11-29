@@ -206,7 +206,7 @@ test('D4: riga sotto le durate (funzione pura): dice cosa manca, amico e telefon
   assert.equal(motivoPronti({ modo: 'split' }), 'Collega i due telefoni: quando sono pronti si parte con la durata scelta.');
 });
 
-test('D4: Sfida un amico con il telefono da collegare: QR dell\'amico e del telefono, la pillola apre il foglio del telefono', async () => {
+test('D4: Sfida un amico con il telefono da collegare: invito e QR del telefono, la pillola apre il foglio del telefono', async () => {
   impostaEdizione('generico');
   const w = await makeWorld({ controller: 'phone' }), ss = await conSuperShot(w), { E, ui, link, flush } = w;
   link.forget(); w.advance(200);                                   // telefono di chi invita non ancora collegato
@@ -215,12 +215,14 @@ test('D4: Sfida un amico con il telefono da collegare: QR dell\'amico e del tele
   assert.equal(ss.schermata(), 'pronti'); assert.equal(ui.lobby.mode, 'friend');
   const corpo = () => ss.el.querySelector('[data-ss-racc-corpo]').innerHTML, t = sel => ss.el.querySelector(sel).textContent;
   E.roomStatus.p2Online = true; w.advance(400);                    // l'amico entra
-  assert.match(corpo(), /data-ss-qr-invito/, 'l\'invito resta');
+  // B96.4: l'invito è un blocco con il link, «Copia link» e il codice (niente più QR dell'invito accanto a quello del telefono)
+  assert.match(corpo(), /data-ss-link/, 'l\'invito resta');
+  assert.match(corpo(), /data-ss-copia/);
+  assert.doesNotMatch(corpo(), /data-ss-qr-invito/, 'niente QR dell\'invito');
   assert.match(corpo(), /data-ss-qr>/, 'e c\'è il QR del telefono di chi invita');
   assert.equal(t('[data-ss-motivo]'), 'Il tuo amico è entrato: collega il tuo telefono e si parte con 1 game.');
-  assert.equal(t('[data-ss-invito-stato]'), 'Il tuo amico è entrato ✓');
+  assert.equal(t('[data-ss-invito-stato]'), 'Il tuo amico è entrato ✓ Sta collegando il suo telefono');
   assert.equal(t('[data-ss-racchetta-testo]'), 'Telefono da collegare');
-  assert.equal(ss.el.querySelector('[data-ss-qr-invito]').innerHTML, '<div class="natpf-qr-ok">✓</div>', 'invito usato: la spunta');
   // la pillola su «Pronti a giocare» apre il foglio del telefono (prima: «Pronti», dove si era già, e niente)
   assert.ok($('natpf-phone-modal').classList.contains('hidden'));
   tocca(ss, '[data-ss-racchetta]'); w.advance(100);
@@ -233,6 +235,6 @@ test('D4: Sfida un amico con il telefono da collegare: QR dell\'amico e del tele
   // telefono collegato con i sensori attivi: resta l'invito, la riga cambia
   Object.assign(link, { connected: true, L: { state: 'connected', phone: 'cal' } }); w.advance(400);
   assert.doesNotMatch(corpo(), /data-ss-qr>/, 'il QR del telefono va via');
-  assert.match(corpo(), /data-ss-qr-invito/);
+  assert.match(corpo(), /data-ss-link/, 'resta l\'invito (B96.4)');
   assert.notEqual(t('[data-ss-racchetta-testo]'), 'Telefono da collegare');
 });

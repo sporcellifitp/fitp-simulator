@@ -1071,3 +1071,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2255/2255, sito 349/349, build ok, impronta della fiera identica; schermata vista nel browser (stato
   «in attesa»). Gli altri stati del telefono provati solo con la funzione pura (niente telefono vero qui).
 
+## 29/11/2026 · B96.4 invito nella lobby della sfida
+
+- File: `natpf_super_shot.js` (`statoInvito`, `TESTO_COPIATO`, blocco con link leggibile, «Copia link» con conferma e
+  ripiego a mano, «Condividi» con `navigator.share` dove c'è, codice, stato dell'amico con il nome, errori con «Riprova»;
+  via il QR dell'invito), `natpf-super-shot.css`, test `natpf-b96-ux` e `natpf-b90-super-shot` (D4 al nuovo invito).
+- Verifiche: gioco 2256/2256, sito 349/349, build ok, impronta della fiera identica; browser: stanza creata via internet
+  (codice AT-XXXX, link), schermata vista di giorno e di sera. Non provato: copia negli appunti in un browser vero (qui
+  Chromium senza permessi), «Condividi» (non c'è su Chromium per Linux), un secondo computer che entra.
+

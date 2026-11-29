@@ -352,3 +352,27 @@ html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 [data-ss-motivo].avviso { animation: ss-avviso 0.9s ease 2; }
 @keyframes ss-avviso { 0%, 100% { transform: none; } 30% { transform: translateX(-0.6cqh); } 60% { transform: translateX(0.6cqh); } }
 
+
+/* B96.4 · invito nella lobby della sfida: link leggibile, Copia link (azione principale), Condividi, codice, stato */
+.ss-invita { display: grid; gap: 1.2cqh; }
+.ss-invita-titolo { margin: 0; font-size: var(--t-testo, 2.2cqh); font-weight: 800; }
+.ss-invita-link { width: 100%; box-sizing: border-box; min-height: 44px; padding: 0 1.4cqh; border: 0.25cqh solid var(--nero, #121212); border-radius: 1.2cqh; background: #fff; color: var(--nero, #121212); font: 600 max(14px, 1.8cqh) / 1 ui-monospace, Menlo, monospace; }
+.ss-invita-azioni { display: flex; gap: 1.2cqh; flex-wrap: wrap; }
+.ss-invita-copia { height: max(44px, 7cqh); padding: 0 3cqh; background: var(--giallo, #FFD23F); color: var(--nero, #121212); border: 0.3cqh solid var(--nero, #121212); border-radius: 1.4cqh; font-weight: 800; font-size: max(15px, 2.2cqh); cursor: pointer; }
+.ss-invita-copia:disabled, .ss-invita [data-ss-condividi]:disabled { opacity: 0.5; cursor: default; }
+.ss-invita-codice { margin: 0; font-size: var(--t-piccolo, 1.8cqh); }
+.ss-invita-codice b { font-size: 1.3em; letter-spacing: 0.06em; }
+.ss-invita-stato { margin: 0; font-weight: 700; font-size: var(--t-piccolo, 1.8cqh); }
+.ss-invita-stato[data-stato="ok"]::before { content: "● "; color: var(--verde, #2BB673); }
+.ss-invita-stato[data-stato="attesa"]::before { content: "● "; color: var(--giallo, #FFD23F); }
+.ss-invita-stato[data-stato="errore"] { color: #c62828; }
+.ss-tel-amico { margin-top: 0.6cqh; padding-top: 1.2cqh; border-top: 0.2cqh solid rgba(0, 0, 0, 0.12); display: grid; gap: 1cqh; }
+.ss-tel-amico-riga { display: grid; grid-template-columns: 13cqh minmax(0, 1fr); gap: 1.6cqh; align-items: center; }
+/* (B96.4) nella sfida il corpo del pannello è una colonna: invito sopra, telefono di chi ospita sotto */
+.ss-racc-corpo:has(> .ss-invita) { grid-template-columns: minmax(0, 1fr); align-items: start; }
+.ss-tel-amico .ss-qr { width: 13cqh; height: 13cqh; }
+.ss-tel-amico .ss-tel-riga { margin-top: 0.4cqh; }
+.ss-invita { gap: 0.9cqh; }
+.ss-tel-amico .ss-passo { gap: 0.8cqh; }
+.ss-tel-amico .ss-passo li { font-size: var(--t-piccolo, 1.8cqh); grid-template-columns: 3.2cqh 1fr; }
+.ss-tel-amico .ss-passo li::before { width: 3.2cqh; height: 3.2cqh; font-size: 1.8cqh; }

@@ -14,6 +14,8 @@
 // (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
 import { precaricaModelli, loadMascotModel } from './natpf_mascot_models.js';
+import { p2pStatusText } from './natpf_versus.js';   // B96.4
+import { ROOM_WAIT_MS } from './natpf_lobby.js';   // B96.4
 import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
 import { webcamPerTutti } from './natpf_edition.js';   // B95.8
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
@@ -115,6 +117,18 @@ export function passiTelefono({ connesso = false, sensori = false, pronto = fals
   const riga = pronto ? 'Telefono pronto' : sensori ? 'Sensori attivi: la racchetta si sta preparando…' : connesso ? 'Telefono collegato ✓ Ora tocca «Attiva i sensori» sul telefono' : 'In attesa del telefono…';
   return { passi: testi.map((testo, i) => ({ testo, stato: fatto[i] ? 'fatto' : i === ora ? 'ora' : 'dopo' })), riga };
 }
+// B96.4: stato dell'invito per chi ospita (funzione pura): { stato: 'attesa'|'ok'|'errore', testo, riprova }. Le parole sono
+// quelle di chi gioca (partita, amico), non room, host o Player 2
+export function statoInvito({ url = '', dentro = false, pronto = false, nome = '', errore = null, rete = null, fallita = false } = {}){
+  const chi = String(nome || '').trim() && !/^player\s*2$/i.test(String(nome).trim()) ? String(nome).trim() : 'Il tuo amico';
+  if (fallita && !url && !dentro) return { stato: 'errore', testo: 'La partita non è stata creata: controlla la connessione a internet e riprova.', riprova: true };
+  if (errore && !dentro) return { stato: 'errore', testo: String(p2pStatusText('host', rete, errore) || '').replace(/il Player 2/gi, 'il tuo amico').replace(/Player 2/g, 'Il tuo amico'), riprova: false };
+  if (dentro && pronto) return { stato: 'ok', testo: `${chi} è pronto ✓`, riprova: false };
+  if (dentro) return { stato: 'ok', testo: `${chi} è entrato ✓ Sta collegando il suo telefono`, riprova: false };
+  if (!url) return { stato: 'attesa', testo: 'Preparo la partita…', riprova: false };
+  return { stato: 'attesa', testo: 'In attesa del tuo amico: mandagli il link, lo apre sul suo computer o sulla sua TV.', riprova: false };
+}
+export const TESTO_COPIATO = 'Link copiato! Invialo al tuo amico per farlo entrare nella partita.';
 const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.stato === 'fatto' ? 'fatto' : p.stato === 'ora' ? 'ora' : ''}"${p.stato === 'ora' ? ' aria-current="step"' : ''}>${p.testo}</li>`).join('')}</ol><p class="ss-tel-riga" role="status">${P.riga}</p>`;
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
@@ -373,11 +387,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (m === 'split'){
         corpo.innerHTML = `<div class="ss-due">${['p1', 'p2'].map(id => `<div class="ss-uno"><b>${id === 'p1' ? 'Player 1' : 'Player 2'}</b><div class="ss-qr ss-qr-piccolo" data-ss-qr-${id}></div><span data-ss-stato-${id}></span></div>`).join('')}</div>
           <button type="button" class="ss-link" data-ss-collega>Nomi, mani e aiuto</button>`;
-      } else if (telAmico){
-        corpo.innerHTML = `<div class="ss-due amico"><div class="ss-uno"><b>Il tuo amico</b><div class="ss-qr ss-qr-piccolo" data-ss-qr-invito></div><span data-ss-invito-stato></span></div><div class="ss-uno"><b>Il tuo telefono</b><div class="ss-qr ss-qr-piccolo" data-ss-qr></div><span data-ss-tel-stato></span></div></div>
-          <p class="ss-invito-riga">Codice <b class="display" data-ss-codice-stanza>…</b><button type="button" class="ss-link" data-ss-copia>Copia il link</button></p>`;
       } else if (m === 'friend'){
-        corpo.innerHTML = `<div class="ss-qr" data-ss-qr-invito></div><div class="ss-invito"><p>Codice</p><b class="display" data-ss-codice-stanza>…</b><span data-ss-invito-stato></span><button type="button" class="ss-link" data-ss-copia>Copia il link</button></div>`;
+        // B96.4: invito per primo (link leggibile, Copia link, Condividi, codice, stato dell'amico); sotto, finché non è
+        // collegato, il telefono di chi ospita con i suoi passi. Niente QR dell'invito: inquadrato con il telefono apriva
+        // la partita dell'amico sul telefono
+        const share = typeof globalThis.navigator?.share === 'function';
+        corpo.innerHTML = `<div class="ss-invita">
+            <input class="ss-invita-link" data-ss-link readonly value="${esc(ui?.inviteUrl || '')}" aria-label="Link della partita da mandare al tuo amico" placeholder="Preparo il link…">
+            <div class="ss-invita-azioni"><button type="button" class="ss-invita-copia" data-ss-copia ${ui?.inviteUrl ? '' : 'disabled'}>Copia link</button>${share ? `<button type="button" class="ss-secondario" data-ss-condividi ${ui?.inviteUrl ? '' : 'disabled'}>Condividi</button>` : ''}</div>
+            <p class="ss-invita-codice">Oppure detta il codice <b class="display" data-ss-codice-stanza>…</b></p>
+            <p class="ss-invita-stato" role="status" data-ss-invito-stato></p>
+            <button type="button" class="ss-link" data-ss-riprova hidden>Riprova</button>
+          </div>${telAmico ? `<div class="ss-tel-amico"><b>Il tuo telefono</b><div class="ss-tel-amico-riga"><div class="ss-qr ss-qr-piccolo" data-ss-qr></div>${passiHtml(P)}</div></div>` : ''}`;
       } else if (!telefono()){
         corpo.innerHTML = `<p class="ss-istruzione">${ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce, Q ed E mirano, ↑ lancia la palla'}</p><button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono</button>`;
       } else if (pronta && telPronto){
@@ -392,12 +413,15 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       ui?.split?.paint?.();
       for (const id of ['p1', 'p2']){ const ph = ui?.split?.phone?.(id); if (ph && !ui.split.webcam) ui.renderQr?.(q(`[data-ss-qr-${id}]`), null, null, ph); testo(`[data-ss-stato-${id}]`, ui?.split?.status?.(id)?.title || ''); }
     } else if (m === 'friend'){
-      // (B90: amico entrato, il codice d'invito non serve più: al suo posto la spunta)
-      const url = ui?.inviteUrl || '', box = q('[data-ss-qr-invito]'), dentro = amicoDentro(), k = dentro ? 'ok' : url;
-      if (box && box.dataset.url !== k){ box.dataset.url = k; box.innerHTML = dentro ? '<div class="natpf-qr-ok">✓</div>' : ''; if (!dentro && url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
+      const url = ui?.inviteUrl || '', net = engine.natpfP2p || null;
+      const I = statoInvito({ url, dentro: amicoDentro(), pronto: !!engine.roomStatus?.p2Ready, nome: engine.roomStatus?.guestName,
+        errore: net?.error || null, rete: net?.status || null, fallita: !url && performance.now() - (L?.roomAskedAt || 0) > ROOM_WAIT_MS });
+      const link = q('[data-ss-link]'); if (link && link.value !== url) link.value = url;
       testo('[data-ss-codice-stanza]', engine.roomId && engine.roomId !== 'default' ? engine.roomId : '…');
-      testo('[data-ss-invito-stato]', dentro ? 'Il tuo amico è entrato ✓' : url ? 'Manda il link o detta il codice' : 'Preparo la stanza…');
-      if (telAmico){ ui?.renderQr?.(q('[data-ss-qr]'), null); testo('[data-ss-tel-stato]', P.riga); }
+      testo('[data-ss-invito-stato]', I.testo);
+      const st8 = q('[data-ss-invito-stato]'); if (st8) st8.dataset.stato = I.stato;
+      const rp = q('[data-ss-riprova]'); if (rp) rp.hidden = !I.riprova;
+      if (telAmico) ui?.renderQr?.(q('[data-ss-qr]'), null);
     } else if (telefono() && !(pronta && telPronto)) ui?.renderQr?.(q('[data-ss-qr]'), null);
     return pronta;
   }
@@ -690,7 +714,22 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const cs = on('[data-ss-cos]'); if (cs){ bozza = { ...(bozza || cosmeticiSalvati()), [parteCos]: cs.dataset.ssCos }; mostraAnteprima(bozza); engine.natpfBackdropDirty = true; dipingi(); return; }
     if (on('[data-ss-cos-salva]')){ if (bozza){ const ok = confermaCosmetici(bozza); ui?.toast?.(ok ? 'Salvato' : 'Non riesco a salvare: le scelte valgono fino alla chiusura'); bozza = { ...cosmeticiSalvati() }; engine.natpfBackdropDirty = true; dipingi(); } return; }
     if (on('[data-ss-cos-annulla]')){ bozza = { ...annullaAnteprima() }; engine.natpfBackdropDirty = true; dipingi(); return; }
-    if (on('[data-ss-copia]')){ const u = ui?.inviteUrl; if (u) globalThis.navigator?.clipboard?.writeText?.(u).then(() => ui?.toast?.('Link copiato'), () => {}); return; }
+    // B96.4: Copia link con conferma (se gli appunti non si possono usare, il link resta selezionato da copiare a mano)
+    const cp = on('[data-ss-copia]');
+    if (cp){
+      const u = ui?.inviteUrl; if (!u) return;
+      const fatto = () => { ui?.toast?.(TESTO_COPIATO); cp.textContent = 'Copiato ✓'; setTimeout(() => { cp.textContent = 'Copia link'; }, 2500); };
+      const aMano = () => { const f = q('[data-ss-link]'); try { f?.focus(); f?.select(); } catch {} ui?.toast?.('Il link è selezionato: copialo con Ctrl+C (o tieni premuto e scegli Copia)'); };
+      try { const p = globalThis.navigator?.clipboard?.writeText?.(u); p ? p.then(fatto, aMano) : aMano(); } catch { aMano(); }
+      return;
+    }
+    if (on('[data-ss-condividi]')){
+      const u = ui?.inviteUrl;
+      if (u) globalThis.navigator?.share?.({ title: `${edizione()?.nome || 'Super Shot'} · Sfida a tennis`, text: `Ti sfido a ${edizione()?.nome || 'Super Shot'}! Apri il link sul computer o sulla smart TV: il telefono ti servirà come racchetta.`, url: u })?.catch?.(() => {});
+      return;
+    }
+    if (on('[data-ss-riprova]')){ if (L) L.roomAskedAt = performance.now(); engine.createMultiplayerRoom?.(); dipingi(); return; }
+    if (on('[data-ss-link]')){ try { q('[data-ss-link]')?.select(); } catch {} return; }
   });
   // codice d'invito: lo stesso modulo della lobby (che controlla il codice e apre la pagina del Player 2)
   q('[data-ss-codice-form]').addEventListener('submit', e => {

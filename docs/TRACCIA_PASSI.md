@@ -779,7 +779,7 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 - [x] B96.1 Documento `docs/b96/LEGGIMI.md`: audit (19 problemi), user story map, architettura, piano a passi.
 - [x] B96.2 Schermo intero solo su richiesta (pulsante in campo), uscita tornando al menu (54497a8).
 - [x] B96.3 «Pronti a giocare»: passi veri del telefono, «Telefono pronto» solo a racchetta pronta, motivo se non parte.
-- [ ] B96.4 Invito nella lobby: Invita un amico (link, Copia link con conferma, Condividi), errori della stanza, amico.
+- [x] B96.4 Invito nella lobby: Invita un amico (link, Copia link con conferma, Condividi), errori della stanza, amico.
 - [ ] B96.5 Invitato: schermata «Unisciti alla partita» di Super Shot, link non valido chiaro.
 - [ ] B96.6 Sito aperto dal telefono: «si gioca su computer o TV».
 - [ ] B96.7 Navigazione: indietro del browser → pausa, avviso prima di chiudere in partita, «Lascia la partita», Esc.

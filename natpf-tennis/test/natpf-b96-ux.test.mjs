@@ -37,3 +37,18 @@ test('B96.3 passi del telefono veri, con lo stato di ciascuno; «Telefono pronto
   // sul telefono il pulsante si chiama davvero così
   assert.match(fs.readFileSync(new URL('../../site/tennis/racchetta.html', import.meta.url), 'utf8'), /Attiva i sensori/);
 });
+
+test('B96.4 stato dell\'invito con le parole di chi gioca, errori con Riprova', async () => {
+  const { statoInvito, TESTO_COPIATO } = await import('../src/natpf/natpf_super_shot.js');
+  assert.deepEqual(statoInvito({ fallita: true }), { stato: 'errore', testo: 'La partita non è stata creata: controlla la connessione a internet e riprova.', riprova: true });
+  assert.equal(statoInvito({}).testo, 'Preparo la partita…');
+  assert.match(statoInvito({ url: 'x' }).testo, /^In attesa del tuo amico: mandagli il link/);
+  assert.equal(statoInvito({ url: 'x', dentro: true, nome: 'Luca' }).testo, 'Luca è entrato ✓ Sta collegando il suo telefono');
+  assert.equal(statoInvito({ url: 'x', dentro: true, pronto: true, nome: 'Player 2' }).testo, 'Il tuo amico è pronto ✓');
+  const e = statoInvito({ url: 'x', errore: 'rete', rete: 'waiting' });
+  assert.equal(e.stato, 'errore'); assert.doesNotMatch(e.testo, /Player 2|host|room/i);
+  assert.equal(TESTO_COPIATO, 'Link copiato! Invialo al tuo amico per farlo entrare nella partita.');
+  const ss = src('../src/natpf/natpf_super_shot.js');
+  assert.match(ss, /data-ss-copia/); assert.match(ss, /data-ss-condividi/); assert.match(ss, /navigator\?\.share\?\.\(\{ title:/);
+  assert.match(ss, /if \(on\('\[data-ss-riprova\]'\)\)\{ if \(L\) L\.roomAskedAt = performance\.now\(\); engine\.createMultiplayerRoom\?\.\(\);/);
+});
