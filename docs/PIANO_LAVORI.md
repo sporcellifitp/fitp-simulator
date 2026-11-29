@@ -27,7 +27,7 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 Stile scelto dall'utente: «7 · Minimal premium» (B92). Idee della galleria MagpUI scelte dall'utente (tutte e quattro):
 pallina che salta sulla voce scelta, menu che si apre con anteprima nella scena, luce che segue l'ora (giorno terra rossa e
 verde-giallo, sera cemento e oro), ingresso in campo senza stacchi. Prototipo vero nel gioco, solo nel generico e solo con
-`?menu=premium` (Super Shot di sempre e fiera invariati); documento `docs/b93/LEGGIMI.md`. Prove: `natpf-b93-premium` 10/10,
+`?menu=premium` (Super Shot di sempre e fiera invariati); documento `docs/b93/LEGGIMI.md`. Commit `a08ee4e` su GitHub. CI del B90 (run 237) verde dopo la sospensione. Prove: `natpf-b93-premium` 10/10,
 gioco 2230/2231 (1 saltato come prima), sito 347/347, build generica e della fiera ok, impronte identiche. Niente versione
 nuova né pacchetti. GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11 (remoto `sporcellifitp/fitp-simulator`).
 **Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul prototipo (video e foto consegnati) e sulla
