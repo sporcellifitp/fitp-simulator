@@ -48,7 +48,7 @@ Comandi da `CLAUDE.md` eseguiti in questa sessione sul commit `7714fbff` (Node 2
 | Suite | Comando | Risultato in questa sessione |
 |---|---|---|
 | Gioco | `cd natpf-tennis && npm ci && npm test` | **2.219 superati su 2.221, 1 fallito, 1 saltato** (5 min 23 s). Il fallito è `natpf-rimbalzo-b82.test.mjs:185` («el.contains is not a function» in `natpf_super_shot.js:481`): eseguito da solo il file passa 12/12, quindi dipende dall'ordine dei test o da un timer (`setInterval` di 250 ms in `natpf_super_shot.js:484`) che arriva su un mondo di prova diverso. È **preesistente**: il Checkpoint del 29/11 dichiara 2221/2221. Il saltato richiede `npm ci` in `tools/lan` |
-| Sito e telefono | `node --test tools/test/*.test.mjs` | **347/347** prima; **401/401** con le 54 prove nuove di `tools/test/platform-*.test.mjs` |
+| Sito e telefono | `node --test tools/test/*.test.mjs` | **347/347** prima; **403/403** con le 56 prove nuove di `tools/test/platform-*.test.mjs` |
 | Server LAN | `cd tools/lan && npm ci && node --test test/*.test.mjs` | **15/15** |
 | Programma Windows, app Android, prove nel browser | non eseguiti in questa sessione | da eseguire nella CI (`natpf-simulator-tests.yml`, `natpf-android.yml`) |
 
@@ -288,7 +288,7 @@ finestra; ritmo personale; esito deterministico con seme. Vedi `SPORTS_COMPARISO
 ## 8. Rischi di regressione e file da non toccare nella prima fase
 
 Regola: **nessun file del tennis cambia** finché non esiste una prova di caratterizzazione che ne fissi il comportamento
-(`MULTISPORT_ARCHITECTURE.md` §7). Elenco congelato per le fasi 0–4:
+(`MULTISPORT_ARCHITECTURE.md` §8). Elenco congelato fino alla fase 6 (fasi 0–5):
 
 | File | Perché |
 |---|---|

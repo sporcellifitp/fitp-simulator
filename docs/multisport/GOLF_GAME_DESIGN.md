@@ -57,8 +57,8 @@ il rollio (ωy) può restare misurabile anche quando lo swing (ωx) satura [C, D
 presa più salda delle due mani.
 
 **Non dipende dalla presa insegnata.** La faccia è relativa all'address e l'asse dello swing si impara dal movimento
-(`MOTION_CONTROLLER_SPEC.md` §4.2). Il commento di `motion-frames.js:71` («la cima del telefono verso la palla») va
-allineato: verso la palla c'è la **base**.
+(`MOTION_CONTROLLER_SPEC.md` §4.2). Verso la palla c'è la **base** del telefono (il commento di `motion-frames.js` è
+stato allineato il 29/11).
 
 | Rischio della presa | Evidenza | Mitigazione |
 |---|---|---|
@@ -162,8 +162,8 @@ il ritorno di θ a 0 l'impatto, dove `wrist-roll` dà la faccia. `angular-peak` 
 chiude con il finish. L'orientamento viene da `createOrientationFilter`, allineato alla gravità dell'address; durante
 lo swing è pura integrazione, perché la correzione con la gravità vale solo sotto 120 °/s.
 
-**Divergenza dichiarata.** `SPORTS_COMPARISON.md` §3 usa `long-linear` per il follow-through. Qui no: l'accelerometro
-satura, e il follow-through si misura con θ.
+**Scelta riportata in `SPORTS_COMPARISON.md` §3.** Il follow-through non usa `long-linear`: l'accelerometro satura, e il
+follow-through si misura con θ.
 
 **Dove gira.** Sul **telefono**, con i moduli di `site/js/platform` e il tuning ricevuto nel `welcome` (decisione 4 di
 `AGENT_HANDOFF.md`). L'adattatore sul computer riceve i candidati `gc`. Le grandezze dell'impatto vanno calcolate sul
@@ -311,7 +311,10 @@ e ibridi, green in pendenza, mira con il corpo, analisi dello swing, più telefo
 
 ### 4.1 Stato, unità e forze
 
-**Riferimento del campo** (in metri): x a destra della linea di tiro, y in alto, z lungo la linea di tiro.
+**Riferimento del campo** (in metri): x a destra della linea di tiro, y in alto, z **indietro** lungo la linea di tiro
+(il bersaglio a z < 0): terna **destrorsa** come il riferimento del giocatore della piattaforma e come three.js
+(revisione del 29/11: «x destra, y alto, z verso il bersaglio» è sinistrorsa e rovescerebbe il verso della curva di
+Magnus ω̂ × v̂). Prova obbligatoria: lo slice di un destrorso curva verso destra (x crescente).
 
 **Stato della palla**: posizione (m), velocità (m/s), vettore di spin (rad/s) e fase, una tra `volo`, `rimbalzo`,
 `rotolamento`, `ferma`, `in buca`, `fuori`. Dentro il modello si usano unità SI; l'interfaccia mostra metri e km/h, i

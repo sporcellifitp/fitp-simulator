@@ -62,14 +62,17 @@ export function checkSensorFrame(f){
   if (!Number.isInteger(f.quality) || f.quality < 0 || f.quality > 63) e.push('quality non valido');
   return e;
 }
-// dalla qualità d'ingresso si tengono solo i bit che il campione non può ricalcolare (buco prima, istante stimato); gli
-// altri (giroscopio o lineare assenti, saturazione) si ricalcolano sempre dai vettori
-const KEPT_QUALITY = QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED;
-export function makeSensorFrame({ t, seq = 0, gyro = null, accel = null, accelG = null, source = 'browser', quality = 0 } = {}){
+// Dalla qualità d'ingresso si tengono i bit che il campione non può ricalcolare: buco prima, istante stimato e la
+// saturazione dichiarata da chi conosce il sensore (es. valori ripetuti al fondo scala, come phone-stats.js). Giroscopio
+// o lineare assenti si ricalcolano sempre dai vettori; la saturazione si ricalcola anche dai valori con il fondo scala
+// del DISPOSITIVO (fullScale, dal `caps.gyroFS` del telefono o dallo strato device del tuning): con il solo valore
+// tipico di 2000 °/s un telefono con il minimo del CDD (1000 °/s) non verrebbe mai segnato (revisione del 29/11).
+const KEPT_QUALITY = QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED | QUALITY.SAT_GYRO | QUALITY.SAT_ACCEL;
+export function makeSensorFrame({ t, seq = 0, gyro = null, accel = null, accelG = null, source = 'browser', quality = 0, fullScale = FULL_SCALE } = {}){
   const f = { v: MOTION_CONTRACT_VERSION, t, seq, gyro: vec(gyro), accel: vec(accel), accelG: vec(accelG), source, quality: (quality | 0) & KEPT_QUALITY };
   if (f.gyro == null) f.quality |= QUALITY.NO_GYRO;
   if (f.accel == null && f.accelG != null) f.quality |= QUALITY.NO_LINEAR;
-  f.quality |= saturationFlags(f);
+  f.quality |= saturationFlags(f, { fullScale: { ...FULL_SCALE, ...fullScale } });
   return checkSensorFrame(f).length ? null : Object.freeze(f);
 }
 // saturazione: valore oltre la frazione `near` del fondo scala su un asse qualunque
@@ -83,18 +86,18 @@ export function saturationFlags(f, { fullScale = FULL_SCALE, near = .98 } = {}){
 
 // ── adattatori dal tennis (nessun cambiamento al tennis: si leggono i suoi oggetti) ──
 // Campione grezzo di devicemotion o dell'app: rot nell'ordine del sensore, acc/accG col segno della piattaforma.
-export function frameFromRawMotion(raw, { seq = 0, order = 'xyz', accSign = 1, source = 'browser', quality = 0 } = {}){
+export function frameFromRawMotion(raw, { seq = 0, order = 'xyz', accSign = 1, source = 'browser', quality = 0, fullScale = FULL_SCALE } = {}){
   if (!raw) return null;
-  return makeSensorFrame({ t: raw.t, seq, gyro: gyroToDevice(raw.rot, order), accel: accelToDevice(raw.acc, accSign), accelG: accelToDevice(raw.accG, accSign), source, quality });
+  return makeSensorFrame({ t: raw.t, seq, gyro: gyroToDevice(raw.rot, order), accel: accelToDevice(raw.acc, accSign), accelG: accelToDevice(raw.accG, accSign), source, quality, fullScale });
 }
 // Campione del tennis DOPO motion-sign.normalizeSample: accelerazione già col segno di Android, rotazione nell'«ordine
 // del codice» [α(z), β(x), γ(y)] (con «Assi: Corretti» su Android è già riordinata; senza, resta quella del sensore: in quel
 // caso usare frameFromRawMotion con order 'xyz').
 export const frameFromTennisSample = (k, opts = {}) => frameFromRawMotion(k, { ...opts, order: 'zxy', accSign: 1 });
 // Pacchetto binario del tennis decodificato (sensor-packet.decodeSensor): rot già normalizzata come sopra.
-export function frameFromSensorPacket(p, { source = 'browser' } = {}){
+export function frameFromSensorPacket(p, { source = 'browser', fullScale = FULL_SCALE } = {}){
   if (!p) return null;
-  return makeSensorFrame({ t: p.t, seq: p.sequence, gyro: gyroToDevice(p.rot, 'zxy'), accel: p.acc, accelG: p.accG, source });
+  return makeSensorFrame({ t: p.t, seq: p.sequence, gyro: gyroToDevice(p.rot, 'zxy'), accel: p.acc, accelG: p.accG, source, fullScale });
 }
 
 // ── primitive e candidati ──

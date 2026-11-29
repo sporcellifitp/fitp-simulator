@@ -78,7 +78,8 @@ ampio non dà alcun vantaggio**. Niente smash, lanci o richieste di forza.
 
 Il gesto di calibrazione non rappresenta quello di gioco (dritto di calibrazione 143 °/s contro 1005 °/s in partita
 [M] A5 §5.3) e la calibrazione esplicita non regge la coda dello stand (A5 §1 p. 7). Si calibra **solo ciò che serve, senza
-chiedere colpi**: il «1 dritto + 1 rovescio» della matrice di `SPORTS_COMPARISON.md` §1 è sostituito dai 5 scambi di prova.
+chiedere colpi**: al posto di un dritto e un rovescio di calibrazione ci sono i 5 scambi di prova (scelta riportata in
+`SPORTS_COMPARISON.md` §1).
 
 | Passo | Cosa si misura | Primitiva | Durata obiettivo |
 |---|---|---|---|
@@ -101,7 +102,7 @@ chiedere colpi**: il «1 dritto + 1 rovescio» della matrice di `SPORTS_COMPARIS
 |---|---|---|
 | `still` | calibrazione e ricalibrazione passiva | esiste (`createStillDetector`) |
 | `angular-peak` | presenza del colpo, istante dell'impatto (vertice della parabola), picco, ampiezza, durata, asse | esiste (`createAngularPeakDetector`), parametri §3.8 |
-| `reversal` | fine della carica: separa preparazione e colpo (uso aggiunto qui; in `SPORTS_COMPARISON.md` §3 non era previsto) | esiste (`createReversalDetector`), asse = asse tipico (`meanAxis`), azzerato a ogni punto |
+| `reversal` | fine della carica: separa preparazione e colpo (uso aggiunto qui, riportato in `SPORTS_COMPARISON.md` §3) | esiste (`createReversalDetector`), asse = asse tipico (`meanAxis`), azzerato a ogni punto |
 | `wrist-roll` | rimandata (sidespin, flick) | non implementata |
 | `short-linear` | rimandata: rete di sicurezza per spinta e blocco se il picco angolare non basta (§12) | PROPOSTA, non implementata |
 
@@ -539,7 +540,8 @@ user agent, campioni grezzi…) si tolgono sempre. I campioni grezzi restano nel
 natpf-sport/                          app sorella (MULTISPORT_ARCHITECTURE.md §3; proposta, non esiste)
   src/shared/                         dell'orchestratore: loop a passo fisso 1/240 con accumulatore, rng, ScoreRules, camera
   src/sports/table-tennis/            unica cartella dell'assegnatario B (tennis tavolo)
-    manifest (in src/sports/index.js) id 'table-tennis', grip 'paddle', spazio 1,5 m di raggio, livelli, telemetria §11
+    manifest.js                       id 'table-tennis', grip 'paddle', spazio 1,5 m di raggio, livelli, telemetria §11
+                                      (elencato in src/sports/index.js dall'orchestratore)
     tuning.v1.js                      schema dei parametri §3.8 (valori, limiti, unità); il cfg per il telefono
     adapter.js                        gc + stato della palla → SportAction 'stroke' (finestra, trattenuta, voto del lato)   MS-TT-03
     physics.js, contact.js            palla, passo ed eventi (da site/js/match/physics.js); impulso pala-palla            MS-TT-01

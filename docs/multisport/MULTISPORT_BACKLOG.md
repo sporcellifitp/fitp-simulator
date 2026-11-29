@@ -1,238 +1,94 @@
 # Backlog tecnico multisport
 
-Data: 29/11/2026. Task atomici e ordinati. **Priorità**: P0 blocca la fase successiva, P1 serve alla fase, P2 migliora.
-**Taglia relativa** (niente durate inventate): S piccola, M media, L grande, XL da spezzare prima di iniziare.
-**Assegnatario possibile**: Orch (orchestratore), A (piattaforma e controller), B (tennis tavolo), C (pickleball),
-D (golf), E (bowling), Utente (decisione o prova con telefono vero). Incertezze dichiarate nel task.
+Data: 29/11/2026 (riscritto dopo la revisione indipendente dei documenti: ogni task ha tutti i campi e le dipendenze
+sono allineate alla roadmap). **Priorità**: P0 blocca la fase successiva, P1 serve alla fase, P2 migliora. **Taglia
+relativa** (niente durate inventate): S piccola, M media, L grande, XL da spezzare prima di iniziare. **Assegnatario
+possibile**: Orch (orchestratore), A (piattaforma: primitive, pagina del controller, strumenti), B (tennis tavolo),
+C (pickleball), D (golf), E (bowling), Utente (decisione o prova con telefono vero), T (agente del tennis su
+`natpf-simulator`). Aree di scrittura: `MULTISPORT_ARCHITECTURE.md` §9.1. Le incertezze sono dichiarate nel task.
 
-## 1. Riepilogo ordinato
+Abbreviazioni dei moduli: `PLT` = `site/js/platform/`, `CTL` = `site/js/controller/` + `site/sport/`, `NS` =
+`natpf-sport/`, `NS/<id>` = `natpf-sport/src/sports/<id>/`, `TT` = `tools/test/`.
 
-| ID | Titolo | Fase | Pri. | Taglia | Dipende da | Assegnatario |
-|---|---|---|---|---|---|---|
-| MS-D-01 | Decisioni dell'utente per partire | 2 | P0 | S | — | Utente |
-| MS-P2-01 | Protocollo v1: `hello`/`welcome` con versione e capacità | 2 | P0 | M | — | Orch |
-| MS-P2-02 | Frame binario v2 (qualità, ordine x,y,z) | 2 | P0 | S | P2-01 | A |
-| MS-P2-03 | Primitiva `orientation-hold` | 2 | P1 | S | — | A |
-| MS-P2-04 | Primitiva `wrist-roll` | 2 | P1 | M | — | A |
-| MS-P2-05 | Primitiva `pendulum` | 2 | P1 | M | — | A |
-| MS-P2-06 | Primitiva `swing-sequence` | 2 | P1 | L | P2-03 | A, D |
-| MS-P2-07 | Primitiva `release` | 2 | P1 | M | P2-05 | A, E |
-| MS-P2-08 | Primitive `short-linear` / `long-linear` (valutazione) | 2 | P2 | M | — | A |
-| MS-P2-09 | Registro statico degli sport e schema del manifest | 2 | P0 | S | — | Orch |
-| MS-P2-10 | Orientamento al picco nei dati di `angular-peak` | 2 | P1 | S | — | A |
-| MS-P3-01 | Scheletro dell'app `natpf-sport` con loop a passo fisso e rng | 3 | P0 | M | P2-09 | Orch |
-| MS-P3-02 | Pagina del controller generica | 3 | P0 | L | P2-01, P2-02 | A |
-| MS-P3-03 | Sessione unica con N posti e ripresa alla ricarica | 3 | P0 | L | P3-02 | A |
-| MS-P3-04 | Motion debugger | 3 | P0 | M | P3-02 | A |
-| MS-P3-05 | Registrazione durevole in JSON Lines | 3 | P0 | M | P3-02 | A |
-| MS-P3-06 | Replay lab | 3 | P1 | M | P3-05 | A |
-| MS-P3-07 | Calibration lab | 3 | P2 | S | P3-04 | A |
-| MS-P3-08 | Prova guidata etichettata per i 4 sport | 3 | P0 | M | P3-05 | A + B–E |
-| MS-P3-09 | Verifica dei sensori su iPhone | 3 | P0 | M | P3-02 | A + Utente |
-| MS-P3-10 | Baseline di latenza fine a fine | 3 | P0 | M | P3-04 | A + Utente |
-| MS-P3-11 | Dataset etichettato 3 × 30 per gesto chiave | 3 | P0 | L | P3-08, P3-09 | A + Utente |
-| MS-P3-12 | Decisione 60/200 Hz con l'app Android | 3 | P1 | M | P3-11 | A, D |
-| MS-P3-13 | Scelta del primo vertical slice sui dati | 3 | P0 | S | P3-11 | Orch + Utente |
-| MS-T-01 | Prova instabile `natpf-rimbalzo-b82` nella suite completa | — | P1 | S | — | agente di `natpf-simulator` |
-| MS-T-02 | CI per `natpf-sport` e per la piattaforma | 3 | P1 | S | P3-01 | Orch |
-| MS-T-03 | Telefono finto validato sui dati veri | 3 | P1 | S | P3-05 | A |
-| MS-TT-01 … 07 | Tennis tavolo (vertical slice) | 4 | P1 | L tot. | P3-13 | B |
-| MS-PB-01 … 07 | Pickleball (vertical slice) | 4 | P1 | L tot. | P3-13 | C |
-| MS-GO-01 … 07 | Golf (vertical slice) | 4 | P1 | XL tot. | P3-12, P3-13 | D |
-| MS-BO-01 … 07 | Bowling (vertical slice) | 4 | P1 | L tot. | P3-13 | E |
-| MS-PT-01 | Playtest comparativi | 5 | P0 | L | slice | Orch + Utente |
-| MS-I-01 … 03 | Consolidamento e integrazione | 6 | P1 | XL | MS-PT-01 | Orch |
+## Fase 2 · Contratti e primitive
 
-## 2. Dettaglio
+| ID | Titolo | Descrizione | Motivazione | Moduli | Dipende da | Pri. | Taglia | Accettazione | Test | Assegn. |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MS-D-01 | Decisioni dell'utente per partire | risposte alle domande di `AGENT_HANDOFF.md` §6 (unione, laccio e attacco allo stand, iPhone, telefoni e app dello stand, prese con lo schermo verso il palmo, formati della fiera, segnalazione online) | cambiano architettura, sicurezza e priorità | — | — | P0 | S | risposte scritte nel registro delle decisioni di `AGENT_HANDOFF.md` §5 | — | Utente |
+| MS-P2-01 | Protocollo v1 | `PLT/protocol.js`: `hello` con versione e capacità (`hz`, `native`, `gyroFS`, `accelFS`, `platform`), `welcome` con sport, ruolo, chiave e `cfg`, `deny version`, deduplica per `n` | oggi `hello.v` non è letto e non c'è schema (audit A3 §3.5) | PLT | — | P0 | M | tipi sconosciuti ignorati; versioni incompatibili rifiutate con motivo; campi facoltativi tollerati | prove di contratto con messaggi validi, vecchi, futuri, malformati | Orch |
+| MS-P2-02 | Frame binario v2 | 56 byte: magia, versione 2, flag, qualità, sequenza, `t`, gyro x,y,z, acc, accG; decodifica che accetta anche il v1 del tennis | il v1 esce a ~30 Hz e senza qualità (audit A1 §1.9.1) | PLT | P2-01 | P0 | S | andata e ritorno identici a meno del float32; v1 ancora letto | andata e ritorno, limiti, lunghezze sbagliate | A |
+| MS-P2-11 | Fondo scala del dispositivo nei campioni | `caps.gyroFS`/`accelFS` dal `hello` (o strato device del tuning) passati a `makeSensorFrame`/`frameFromRawMotion`/`rowsToFrames` (opzione `fullScale` già FATTA nel codice) | senza, un telefono da 1000 °/s non segna mai la saturazione (revisione dei documenti) | PLT, CTL | P2-01 | P0 | S | campioni al 98% del fondo scala del dispositivo con `SAT_GYRO`/`SAT_ACCEL` | prova con 1000 °/s e ±4 g (esiste) + prova del passaggio dal `hello` | Orch |
+| MS-T-03 | Telefono finto validato | simulatore dei test con assi e segno verificati, confrontato con registrazioni vere (`scoreGyroOrder`) | lezione B90: il telefono finto aveva gli assi sbagliati; la fase 2 lo chiede (roadmap) | TT | — | P1 | S | errore dell'ordine giusto < quello sbagliato sui dati veri; simulatore conforme | prova di contratto del simulatore | A |
+| MS-P2-03 | Primitiva `orientation-hold` | orientamento (dal filtro) entro una tolleranza per un tempo minimo, uscita con isteresi | profondità del pickleball, address del golf | PLT `motion-primitives.js` | — | P1 | S | nessuna attivazione con il tremolio (15 °/s); attivazione entro il tempo richiesto | sintetici + replay di pose vere | A |
+| MS-P2-04 | Primitiva `wrist-roll` | angolo integrato attorno all'asse lungo del telefono (y) in una finestra, con verso e confidenza | faccia del golf, effetto del bowling; nel tennis misurato e non usato (audit A2 §1.5). Incertezza: separare polso e avambraccio | PLT | — | P1 | M | errore sull'angolo noto entro una soglia fissata dopo il dataset | sintetici + dataset P3-11 | A |
+| MS-P2-05 | Primitiva `pendulum` | oscillazione attorno a un **asse passato come parametro** (destra-sinistra nel bowling, avanti-indietro nel putt): apici, passaggio dal basso, velocità | bowling, putt, servizio dal basso (v2) | PLT | — | P1 | M | apici entro 10 ms sul pendolo sintetico; passaggio dal basso entro 1 campione | sintetici con due assi + dataset | A |
+| MS-P2-06 | Primitiva `swing-sequence` | address → takeaway → backswing → inversione → downswing → impatto (ritorno all'angolo dell'address) → follow-through → finish, con timeout e annullamenti; l'impatto porta in `data` angolo, ritmo, velocità, rotazione sul manico, saturazione (richiesta del golf) | golf (`GOLF_GAME_DESIGN.md` §3.3) | PLT | P2-03, P2-04 | P1 | L | swing interrotto = nessun tiro; prove di swing non diventano tiri | sintetici, dataset, swing saturi | A (con D) |
+| MS-P2-07 | Primitiva `release` | rilascio virtuale dal pendolo: passaggio dalla verticale entro 250 ms dal picco in avanti; un rilascio per tiro armato | bowling | PLT | P2-05 | P1 | M | mai da un tocco; nessun rilascio senza backswing minimo; nessun doppio rilascio | sintetici + dataset | A (con E) |
+| MS-P2-08 | Primitive lineari (valutazione) | spostamento breve/ampio dall'accelerazione lineare integrata su finestre corte | spinta e blocco del tennis tavolo (v2). Incertezza alta: deriva e saturazione; si adotta solo con un guadagno nel replay | PLT | P3-11 | P2 | M | guadagno misurato nel replay lab | replay etichettato | A |
+| MS-P2-09 | Registro statico degli sport | `NS/src/sports/index.js` che elenca i `manifest.js` degli sport, validatore del manifest, flag `stage` e `?sport=` | `MULTISPORT_ARCHITECTURE.md` §6 | NS | P3-01 | P0 | S | uno sport «prototipo» non compare senza flag | prove del validatore | Orch |
+| MS-P2-10 | Orientamento al picco | campi facoltativi in `data` di `angular-peak`: alto del dispositivo al picco e all'inizio, normale dello schermo rispetto alla verticale | richieste di tennis tavolo e pickleball (R-PB-1) | PLT | — | P1 | S | nessun cambio di versione; valori coerenti con il filtro | sintetici con orientamento noto + campioni del 28/10 | A |
 
-### MS-D-01 · Decisioni dell'utente per partire
-- Descrizione: risposte alle domande aperte di `AGENT_HANDOFF.md` §6 (unione futura in `natpf-simulator`, laccio allo
-  stand, iPhone tra le piattaforme da supportare, regole arcade di base, segnalazione internet propria).
-- Motivazione: cambiano architettura e sicurezza. Moduli: nessuno. Accettazione: risposte scritte nel registro delle
-  decisioni (`AGENT_HANDOFF.md` §5). Test: —.
+## Fase 3 · Strumenti, dati, decisioni
 
-### MS-P2-01 · Protocollo v1 (`hello`/`welcome` con versione e capacità)
-- Descrizione: `site/js/platform/protocol.js` con costruttori e validatori dei messaggi del controller generico
-  (`MULTISPORT_ARCHITECTURE.md` §4.3), negoziazione della versione, `deny version`, deduplica per numero.
-- Motivazione: oggi `hello.v` non è letto e non c'è schema (audit A3 §3.5). Moduli: piattaforma.
-- Accettazione: messaggi sconosciuti ignorati, versioni incompatibili rifiutate con motivo, campi facoltativi tollerati.
-- Test: prove di contratto con messaggi validi, vecchi, futuri e malformati.
+| ID | Titolo | Descrizione | Motivazione | Moduli | Dipende da | Pri. | Taglia | Accettazione | Test | Assegn. |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MS-P3-01 | Scheletro di `natpf-sport` | cartella nuova: `package.json`, Vite (alias in sola lettura verso `site/js` e i moduli foglia), test, `src/shared/loop.js` (passo fisso 1/240 s con accumulatore e interpolazione del disegno), rng con seme, plugin proprio che copia la pagina del controller | il motore del tennis ha passo legato allo schermo e `Math.random` globale (audit A4) | NS | — | P0 | M | build e test verdi; nessun file del tennis cambiato | loop deterministico a 30/60/144 Hz di schermo | Orch |
+| MS-P3-02 | Pagina del controller generica | `site/sport/controller.html` + `CTL`: permessi (iOS nel tocco), acquisizione (riuso in sola lettura di `sensori-nativi.js`, `phone-keep.js`, `phone-stats.js`, `phone-touch-lock.js`, `motion-sign.js`), `SensorFrame`, primitive sul telefono con il `cfg`, calibrazione comune, ritorni `fb`, sport e ruolo a schermo | `racchetta.js` è monolitico e del tennis (audit A1 §8) | CTL, PLT | P2-01, P2-02, P2-11 | P0 | L | Android (Chrome e app) e iPhone; nessuna modifica a `racchetta.js` | prove dei moduli + prova nel browser con il telefono finto validato | A |
+| MS-P3-03 | Sessione unica con N posti | un Peer del gioco con posti p1…pN, gate e chiave di `pairing.js`, persistenza alla ricarica, `controller-session.js` per posto | oggi un Peer e un QR per telefono; la ricarica del gioco vuole un QR nuovo | CTL, NS | P3-02 | P0 | L | secondo telefono senza secondo Peer; ricarica del gioco senza QR nuovo | rete finta con buchi 3/7/12 s (come B45) | A |
+| MS-P3-04 | Motion debugger | pannello `?debug=motion` (`MOTION_CONTROLLER_SPEC.md` §9) | vedere candidati e motivi prima di tarare | NS tools | P3-02 | P0 | M | si accende senza cambiare il gioco; mostra i rifiutati con motivo | prova nel browser | A |
+| MS-P3-05 | Registrazione durevole | JSON Lines con `SensorFrame`, candidati, azioni, etichette, `anonSid`; `sanitizeTelemetry`; spazio durevole deciso con l'utente | registri del 20–21/11 persi nello scratchpad | PLT, NS tools | P3-02 | P0 | M | nessun campo personale; file rigiocabili con `rowsToFrames` | privacy e formato | A |
+| MS-P3-06 | Replay lab | interfaccia sopra `replay.compareConfigs` e `tuning.diffTuning`: velocità reale/rallentata, confronto A/B | ritarare senza rifare il gesto | NS tools | P3-05 | P1 | M | stessa registrazione → stesse uscite | prove del modulo (esistono) + prova nel browser | A |
+| MS-P3-07 | Calibration lab | posa neutra, stabilità, gesto atteso sovrapposto; parametri avanzati solo qui | nascondere i parametri tecnici all'utente finale (prompt §18.3) | NS tools | P3-04 | P2 | S | posa e stabilità leggibili; nessun parametro avanzato nella UI del gioco | prova nel browser | A |
+| MS-P3-08 | Prova guidata etichettata | il gioco chiede gesti noti e registra l'intenzione (come `diag/diag_protocol.js` del tennis) | precisione per gesto oggi non calcolabile | NS, NS/<id> | P3-05 | P0 | M | piano di 30 richieste per ogni gesto chiave dei 4 sport | prova del piano e del formato | A (con B–E) |
+| MS-P3-09 | Verifica dei sensori su iPhone | registrazioni grezze su almeno un iPhone: `scoreGyroOrder`, segno, `interval`, permesso, Wake Lock | mai fatto; il riconoscimento è tarato su Android | CTL, TT | P3-02 | P0 | M | ordine e segno dimostrati con numeri | prova automatica con i campioni veri dell'iPhone | A + Utente |
+| MS-P3-10 | Baseline di latenza fine a fine | tempi T0–T6 e prova del ritardo dello schermo; video a 240 fps se possibile | prerequisito del tennis tavolo (roadmap) | NS tools | P3-04 | P0 | M | mediana, p90, p95, peggiore per LAN e internet | script di analisi nel repository | A + Utente |
+| MS-P3-11 | Dataset etichettato | 3 persone × 30 gesti per gesto chiave, Android (Chrome e app) e iPhone | baseline per tutte le soglie | dati + TT | P3-08, P3-09 | P0 | L | dati durevoli, anonimi, rigiocabili; baseline di richiamo e falsi positivi | le registrazioni diventano prove di regressione | A + Utente |
+| MS-P3-14 | Modalità 200 Hz dell'app Android | flag o build separata dell'app NATPF Racchetta che campiona a 200 Hz (oggi `CampioniNativi.java:40`, `PERIODO_US = 16667`); costo del ponte e batteria misurati | serve a P3-12 e al golf; l'app è del prodotto tennis | `natpf-android/` | MS-D-01 | P1 | M | l'app del tennis invariata con il flag spento; 200 Hz misurati con il flag acceso | prove JUnit + misura su telefono | T (con il sì dell'utente) |
+| MS-P3-12 | Decisione 60/200 Hz | confronto degli stessi gesti a 200 Hz e decimati a 60 Hz: istante, saturazione, ripetibilità | prerequisito del golf | dati, PLT | P3-11, P3-14 | P1 | M | decisione scritta con i numeri | replay delle due frequenze | A (con D) |
+| MS-P3-13 | Scelta del primo vertical slice | `SPORTS_COMPARISON.md` §4.1 applicato ai numeri di P3-11 | il prompt chiede di decidere con i dati | docs | P3-11 | P0 | S | scelta dell'utente registrata | verifica che i numeri citati vengano dal dataset | Orch + Utente |
+| MS-T-01 | Prova instabile del gioco | `natpf-rimbalzo-b82.test.mjs:185` fallisce nella suite completa e passa da sola: isolare il timer di 250 ms di `natpf_super_shot.js` nei mondi di prova | CI affidabile (la «training flow» è rimasta rossa 6 giorni) | `natpf-tennis/test/` | — | P1 | S | suite completa verde due volte di fila | la suite stessa | T |
+| MS-T-02 | CI di `natpf-sport` | workflow nuovo per l'app (le prove `tools/test/platform-*` girano già nel job esistente) | regressioni tra sport | `.github/workflows/` | P3-01 | P1 | S | CI verde sul branch d'integrazione | — | Orch |
 
-### MS-P2-02 · Frame binario v2
-- Descrizione: 56 byte (magia, versione 2, flag, qualità, sequenza, `t`, gyro x,y,z, acc, accG), decodifica che accetta
-  anche il v1 del tennis (via `frameFromSensorPacket`).
-- Motivazione: oggi il pacchetto esce a ~30 Hz e senza qualità (audit A1 §1.9.1). Accettazione: andata e ritorno
-  identici a meno del float32; v1 ancora letto. Test: prove di andata e ritorno, limiti, lunghezze sbagliate.
+## Fase 4 · Vertical slice
 
-### MS-P2-03 · Primitiva `orientation-hold`
-- Descrizione: orientamento (dal filtro) entro una tolleranza angolare per un tempo minimo, con uscita per isteresi.
-- Motivazione: profondità del pickleball, address del golf, mira. Accettazione: niente attivazioni con il tremolio
-  (15 °/s), attivazione entro il tempo richiesto. Test: sintetici + replay di pose vere.
+Dipendenze comuni a tutti gli sport: MS-P3-01, MS-P3-02, MS-P3-13 (scelta e ordine). Al più due sport in parallelo.
 
-### MS-P2-04 · Primitiva `wrist-roll`
-- Descrizione: angolo integrato attorno all'asse lungo del telefono (y del dispositivo) in una finestra, con verso e
-  confidenza; separato dalla rotazione dell'avambraccio.
-- Motivazione: faccia del golf, effetto del bowling; nel tennis è misurato e non usato (audit A2 §1.5). Incertezza: la
-  separazione tra rotazione del polso e del braccio va provata su dati veri. Test: sintetici + dataset P3-11.
+| ID | Titolo | Descrizione | Motivazione | Moduli | Dipende da | Pri. | Taglia | Accettazione | Test | Assegn. |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MS-TT-01 | Fisica del tennis tavolo | palla, tavolo, rete con nastro, contatto pala-palla come impulso (da `site/js/match/physics.js`, senza modificarlo) | §4 del GDD | NS/table-tennis `physics.js`, `contact.js` | comuni | P1 | M | rimbalzo da 30 cm → ~23 cm; spin coerente; niente attraversamenti | energia, simmetria, determinismo | B |
+| MS-TT-02 | Regole ITTF 2026 + arcade | 11 punti, 2 di scarto, servizio ogni 2 punti, let; modalità arcade separata | §5 del GDD | NS/table-tennis `rules.js` | comuni | P1 | S | partite note corrette | tabelle di partite note | B |
+| MS-TT-03 | Adattatore del colpo | lato da due indizi, intensità continua, apertura della faccia, direzione dal tempo | §3 del GDD | NS/table-tennis `adapter.js` | comuni, P2-10, P3-10 | P1 | M | metriche del replay sopra la baseline | replay etichettato, mani | B |
+| MS-TT-04 | Scena, camera, HUD, suoni | tavolo e rete sempre leggibili, identità propria | §6 del GDD | NS/table-tennis `scene.js`, `hud.js`, `audio.js` | TT-01 | P1 | M | leggibilità verificata | prova nel browser | B |
+| MS-TT-05 | Robot e CPU | lanciapalle e CPU a livelli (reazione, errori, varietà) | §7 del GDD | NS/table-tennis `ai.js` | TT-01, TT-02 | P1 | M | livelli distinti | banchi deterministici | B |
+| MS-TT-06 | Tutorial | ≤ 60 s con prova senza punteggio | §8 del GDD | NS/table-tennis `tutorial.js` | TT-03 | P1 | S | prova senza punteggio | prova nel browser | B |
+| MS-TT-07 | Accettazione | criteri comuni + del GDD §9 | roadmap §4 | NS/table-tennis | TT-01…06 | P1 | S | 12 criteri comuni | sessione con telefono vero | B + Utente |
+| MS-PB-01 | Fisica del pickleball | palla forata e campo (traiettorie di riferimento del GDD) | §4 del GDD | NS/pickleball `court.js`, `physics.js` | comuni | P1 | M | e ≈ 0,62–0,66; traiettorie di riferimento | fisica deterministica | C |
+| MS-PB-02 | Regole USAP 2026 | kitchen con inerzia, due rimbalzi, servizio unico, side-out e rally in modalità separate | §5 del GDD | NS/pickleball `rules.js`, `kitchen.js` | comuni | P1 | M | falli spiegati; modalità mai mescolate; `fault()` senza seconda palla | tabelle di casi | C |
+| MS-PB-03 | Adattatore | intensità continua, faccia, profondità con `orientation-hold`, lato dalla palla, servizio dal basso | §3 del GDD | NS/pickleball `adapter.js` | comuni, P2-03, P2-10 | P1 | M | dink e drive distinti nel replay | replay etichettato | C |
+| MS-PB-04 | Scena e HUD | kitchen visibile, falli leggibili | §6 del GDD | NS/pickleball `scene.js`, `hud.js` | PB-01 | P1 | M | kitchen leggibile | prova nel browser | C |
+| MS-PB-05 | Avversario | alterna dink, reset, drive, lob | §7 del GDD | NS/pickleball `ai.js` | PB-01, PB-02 | P1 | M | varietà misurata | banchi | C |
+| MS-PB-06 | Tutorial | ≤ 60 s, prova senza punteggio | §8 del GDD | NS/pickleball `tutorial.js` | PB-03 | P1 | S | prova senza punteggio | prova nel browser | C |
+| MS-PB-07 | Accettazione | criteri comuni + GDD §9 | roadmap §4 | NS/pickleball | PB-01…06 | P1 | S | 12 criteri comuni | telefono vero | C + Utente |
+| MS-GO-01 | Macchina a stati dello swing | sopra `swing-sequence`, con annullamenti e swing di prova | §3.3 del GDD | NS/golf `adapter.js` | comuni, MS-D-01, P2-03, P2-04, P2-05, P2-06, P2-11, P3-12 | P1 | M | swing interrotto = nessun tiro | dataset, sintetici | D |
+| MS-GO-02 | Stime dello swing | velocità della testa con riserva per la saturazione, faccia, ritmo | §3.4 del GDD | NS/golf `adapter.js` | GO-01 | P1 | M | ripetibilità misurata | replay con swing saturi | D |
+| MS-GO-03 | Volo, rimbalzo, rotolamento, putt | modello con le fonti del GDD, riferimento del campo destrorso | §4 del GDD | NS/golf `physics.js` | comuni | P1 | M | distanze plausibili per bastone; slice di un destrorso a destra | fisica deterministica | D |
+| MS-GO-04 | Driving range e bersaglio | prima modalità | §7 del GDD | NS/golf `scene.js`, `modes.js` | GO-03 | P1 | M | tiro verso il bersaglio | prova nel browser | D |
+| MS-GO-05 | Sicurezza | modalità compatta di base, spazio, laccio, swing di prova, immersiva solo con conferma | §2 del GDD | NS/golf `hud.js`, `tutorial.js` | MS-D-01 | P0 | S | nessuna immersiva senza conferma; niente swing senza prova | prova di flusso | D |
+| MS-GO-06 | Tutorial e feedback leggibile | frasi semplici, numeri solo in modalità avanzata | §6, §8 del GDD | NS/golf `feedback.js`, `tutorial.js` | GO-02 | P1 | S | frasi ≤ 80 caratteri | prova nel browser | D |
+| MS-GO-07 | Accettazione | criteri comuni + GDD §9 | roadmap §4 | NS/golf | GO-01…06 | P1 | S | 12 criteri comuni + 6 del golf | telefono vero a 60 e 200 Hz | D + Utente |
+| MS-BO-01 | Punteggio USBC | 10 frame, strike, spare, 10° frame, foul | §5 del GDD | NS/bowling `rules.js` | comuni | P1 | S | 300, 0, spare consecutivi, tutte le combinazioni del 10° frame | tabelle di partite note | E |
+| MS-BO-02 | Macchina a stati del tiro | sopra `pendulum`, `reversal`, `release`, `wrist-roll`, con armamento e laccio confermato | §3.3 del GDD | NS/bowling `adapter.js` | comuni, MS-D-01, P2-04, P2-05, P2-07, P2-11 | P1 | M | mai un rilascio da un tocco; nessun doppio tiro | dataset, sintetici | E |
+| MS-BO-03 | Palla su pista oliata | skid → hook → roll, riferimento destrorso | §4 del GDD | NS/bowling `physics.js` | comuni | P1 | M | effetto leggibile; hook di un destrorso a sinistra | fisica deterministica | E |
+| MS-BO-04 | Birilli deterministici | dischi nel piano con stato di caduta | §4 del GDD | NS/bowling `sim/pins.js` | BO-03 | P1 | M | stesso tiro → stessi birilli | impronte con seme | E |
+| MS-BO-05 | Scena, HUD, feedback | testi senza «lancia/lascia», conferma con suono e scritta | §6 del GDD | NS/bowling `scene.js`, `hud.js` | BO-02 | P1 | M | testi revisionati | prova nel browser | E |
+| MS-BO-06 | Allenamento senza penalità | modalità prova | §7 del GDD | NS/bowling `modes.js` | BO-02 | P1 | S | nessun punteggio in allenamento | prova di flusso | E |
+| MS-BO-07 | Accettazione | criteri comuni + GDD §9 | roadmap §4 | NS/bowling | BO-01…06 | P1 | S | 12 criteri comuni | telefono vero | E + Utente |
 
-### MS-P2-05 · Primitiva `pendulum`
-- Descrizione: oscillazione attorno all'asse destra-sinistra del giocatore: apici (da `reversal`), passaggio dal basso
-  (angolo integrato rispetto alla posa iniziale), velocità in avanti.
-- Motivazione: bowling, servizio dal basso, putt. Accettazione: apici entro 10 ms sul pendolo sintetico (come la prova di
-  `reversal`), passaggio dal basso entro 1 campione. Test: sintetici + dataset.
+## Fasi 5 e 6 · Playtest e consolidamento
 
-### MS-P2-06 · Primitiva `swing-sequence`
-- Descrizione: macchina a stati address → takeaway → backswing → inversione → downswing → impatto (ritorno all'angolo
-  dell'address) → follow-through → finish, con timeout e annullamenti; generica, i numeri dal tuning del golf.
-- Motivazione: golf (`GOLF_GAME_DESIGN.md` §3.3). Accettazione: swing interrotto = nessun tiro; prove di swing non
-  diventano tiri. Test: sintetici, dataset, swing saturi.
-
-### MS-P2-07 · Primitiva `release`
-- Descrizione: evento di rilascio virtuale dal pendolo (passaggio dal basso entro una finestra dopo il picco in avanti).
-- Motivazione: bowling. Accettazione: mai da un tocco; nessun rilascio senza backswing minimo; doppio trigger impossibile
-  nello stesso lancio. Test: sintetici + dataset.
-
-### MS-P2-08 · Primitive lineari (valutazione)
-- Descrizione: spostamento breve/ampio dall'accelerazione lineare integrata su finestre corte con azzeramento.
-- Motivazione: push e blocco del tennis tavolo, dink. Incertezza alta: deriva dell'integrazione e saturazione
-  dell'accelerometro; si adotta solo se il replay mostra un guadagno. Test: replay etichettato.
-
-### MS-P2-10 · Orientamento al picco nei dati di `angular-peak`
-- Descrizione: campi facoltativi in `data` (alto del dispositivo al picco e all'inizio del gesto dal filtro
-  d'orientamento, normale dello schermo rispetto alla verticale), calcolati sul telefono.
-- Motivazione: richieste dei GDD di tennis tavolo (apertura della faccia) e pickleball (R-PB-1). Moduli: primitive.
-- Accettazione: nessun cambio di versione (campi facoltativi); valori coerenti con il filtro nel replay. Test: sintetici
-  con orientamento noto + campioni veri del 28/10.
-
-### MS-P2-09 · Registro statico degli sport
-- Descrizione: `natpf-sport/src/sports/index.js` e validatore del manifest (`MULTISPORT_ARCHITECTURE.md` §6); flag
-  `stage` e `?sport=`.
-- Accettazione: uno sport «prototipo» non compare senza flag. Test: prove del validatore.
-
-### MS-P3-01 · Scheletro dell'app `natpf-sport`
-- Descrizione: cartella nuova con `package.json`, Vite (alias in sola lettura verso `site/js` e i moduli foglia), runner
-  dei test, `src/shared/loop.js` (passo fisso 1/240 s con accumulatore e interpolazione del disegno), rng con seme.
-- Motivazione: il motore del tennis ha passo legato allo schermo e `Math.random` globale (audit A4 D3–D4).
-- Accettazione: build e test verdi; nessun file del tennis cambiato. Test: loop deterministico a 30/60/144 Hz di schermo.
-
-### MS-P3-02 · Pagina del controller generica
-- Descrizione: `site/sport/controller.html` + `site/js/controller/`: permessi (iOS nel tocco), acquisizione (riuso in
-  sola lettura di `sensori-nativi.js`, `phone-keep.js`, `phone-stats.js`, `phone-touch-lock.js`, `motion-sign.js`),
-  `SensorFrame`, primitive sul telefono, calibrazione comune, ritorni `fb`, sport e ruolo mostrati.
-- Motivazione: `racchetta.js` è monolitico e del tennis (audit A1 §8). Accettazione: funziona con Android (Chrome e app)
-  e iPhone; nessuna modifica a `racchetta.js`. Test: prove dei moduli + prova nel browser con telefono finto validato.
-
-### MS-P3-03 · Sessione unica con N posti
-- Descrizione: un Peer del gioco con posti p1…pN, gate e chiave di ripresa di `pairing.js`, persistenza alla ricarica
-  del gioco, `controller-session.js` per ogni posto.
-- Accettazione: secondo telefono nel posto 2 senza secondo Peer; ricarica del gioco senza QR nuovo. Test: prove con rete
-  finta (buchi 3/7/12 s come il B45).
-
-### MS-P3-04 · Motion debugger
-- Descrizione: pannello `?debug=motion` (`MOTION_CONTROLLER_SPEC.md` §9). Accettazione: si accende senza cambiare il
-  gioco; mostra candidati rifiutati con motivo. Test: prova nel browser.
-
-### MS-P3-05 · Registrazione durevole
-- Descrizione: JSON Lines con `SensorFrame`, candidati, azioni, etichette; `sanitizeTelemetry`; salvataggio in uno spazio
-  durevole condiviso (deciso con l'utente).
-- Accettazione: nessun campo personale; file rigiocabili con `rowsToFrames`. Test: prove di privacy e di formato.
-
-### MS-P3-06 · Replay lab
-- Descrizione: interfaccia sopra `replay.compareConfigs` e `tuning.diffTuning`: velocità reale/rallentata, confronto A/B.
-- Accettazione: stessa registrazione → stesse uscite (determinismo). Test: prove del modulo (già 3) + prova nel browser.
-
-### MS-P3-07 · Calibration lab
-- Descrizione: posa neutra, stabilità, gesto atteso sovrapposto; parametri avanzati solo qui. Test: prova nel browser.
-
-### MS-P3-08 · Prova guidata etichettata per sport
-- Descrizione: il gioco chiede gesti noti (come `diag/diag_protocol.js` del tennis) e registra l'intenzione.
-- Accettazione: ogni gesto chiave dei 4 sport ha un piano di 30 richieste. Test: prova del piano e del formato.
-
-### MS-P3-09 · Verifica dei sensori su iPhone
-- Descrizione: registrazioni grezze su almeno un iPhone; `scoreGyroOrder`, segno, `interval`, permesso, Wake Lock.
-- Motivazione: mai fatto; il riconoscimento è tarato su Android (audit A1 §8). Accettazione: ordine e segno dimostrati
-  con numeri nel documento; prova automatica con i campioni. Test: nuova prova con i dati veri dell'iPhone.
-
-### MS-P3-10 · Baseline di latenza fine a fine
-- Descrizione: tempi T0–T6 e prova del ritardo dello schermo; se possibile video a 240 fps.
-- Accettazione: mediana, p90, p95, peggiore per LAN e internet. Test: script di analisi nel repository.
-
-### MS-P3-11 · Dataset etichettato
-- Descrizione: 3 persone × 30 gesti per gesto chiave, Android (Chrome e app) e iPhone (`PLAYTEST_PROTOCOL.md`).
-- Accettazione: dati durevoli, anonimi, rigiocabili; baseline di richiamo e falsi positivi per primitiva. Test: le
-  registrazioni diventano prove di regressione.
-
-### MS-P3-12 · Decisione 60/200 Hz
-- Descrizione: misurare con l'app Android a 200 Hz contro 60 Hz il guadagno su swing (golf) e colpi corti (tennis
-  tavolo): istante, saturazione, ripetibilità. Incertezza: costo del ponte e batteria non misurati (B71).
-- Accettazione: decisione scritta con i numeri. Test: replay degli stessi gesti a 200 Hz e decimati a 60 Hz.
-
-### MS-P3-13 · Scelta del primo vertical slice
-- Descrizione: applicare `SPORTS_COMPARISON.md` §4.1 ai numeri di P3-11. Accettazione: scelta dell'utente registrata.
-
-### MS-T-01 · Prova instabile nella suite del gioco
-- Descrizione: `natpf-rimbalzo-b82.test.mjs:185` fallisce nella suite completa («el.contains is not a function» in
-  `natpf_super_shot.js:481`) e passa da solo: isolare il timer di 250 ms di `avviaSuperShot` nei mondi di prova.
-- Motivazione: CI affidabile (la «training flow» è rimasta rossa 6 giorni). Nota: tocca il tennis, quindi lo fa
-  l'agente di `natpf-simulator` con le sue regole. Test: suite completa verde due volte di fila.
-
-### MS-T-02 · CI per `natpf-sport` e la piattaforma
-- Descrizione: workflow nuovo per l'app (le prove `tools/test/platform-*` girano già nel job esistente perché usa
-  `tools/test/*.test.mjs`). Accettazione: CI verde sul branch d'integrazione.
-
-### MS-T-03 · Telefono finto validato
-- Descrizione: il simulatore dei test genera campioni con gli assi e il segno verificati e lo si confronta con le
-  registrazioni vere (`scoreGyroOrder`). Motivazione: lezione del B90. Test: prova di contratto del simulatore.
-
-### Tennis tavolo · MS-TT (assegnatario B, dettagli in `TABLE_TENNIS_GAME_DESIGN.md`)
-| ID | Titolo | Taglia | Accettazione | Test |
-|---|---|---|---|---|
-| MS-TT-01 | Fisica: palla, tavolo, rete, contatto pala-palla | M | rimbalzo da 30 cm → ~23 cm; spin che cambia il rimbalzo in modo coerente; niente attraversamenti | energia, simmetria, determinismo |
-| MS-TT-02 | Regole ITTF 2026 + modalità arcade | S | 11 punti, 2 di scarto, servizio ogni 2 punti, let | tabelle di partite note |
-| MS-TT-03 | Adattatore: lato, intensità, faccia, direzione dal tempo | M | metriche del replay sopra la baseline | replay etichettato, mani |
-| MS-TT-04 | Scena, camera, HUD, suoni | M | tavolo e rete sempre leggibili | prova nel browser |
-| MS-TT-05 | Robot lanciapalle e CPU a livelli | M | livelli che cambiano reazione ed errori | banchi deterministici |
-| MS-TT-06 | Tutorial ≤ 60 s | S | prova senza punteggio | prova nel browser |
-| MS-TT-07 | Accettazione del vertical slice | S | `MULTISPORT_ROADMAP.md` §4 | sessione con telefono vero |
-
-### Pickleball · MS-PB (assegnatario C, dettagli in `PICKLEBALL_GAME_DESIGN.md`)
-| ID | Titolo | Taglia | Accettazione | Test |
-|---|---|---|---|---|
-| MS-PB-01 | Fisica della palla forata e del campo | M | rimbalzo e ≈ 0,62–0,66; drive più veloce del dink | fisica deterministica |
-| MS-PB-02 | Regole USAP 2026: kitchen, due rimbalzi, servizio, punteggio (side-out e rally) | M | falli spiegati; modalità mai mescolate | tabelle di casi |
-| MS-PB-03 | Adattatore: intensità continua, faccia, profondità, servizio dal basso | M | dink e drive distinti nel replay | replay etichettato |
-| MS-PB-04 | Scena, HUD, kitchen visibile | M | kitchen leggibile | prova nel browser |
-| MS-PB-05 | AI che alterna dink, reset, drive, lob | M | varietà misurata | banchi |
-| MS-PB-06 | Tutorial | S | prova senza punteggio | prova nel browser |
-| MS-PB-07 | Accettazione | S | §4 della roadmap | telefono vero |
-
-### Golf · MS-GO (assegnatario D, dettagli in `GOLF_GAME_DESIGN.md`)
-| ID | Titolo | Taglia | Accettazione | Test |
-|---|---|---|---|---|
-| MS-GO-01 | Macchina a stati dello swing sopra `swing-sequence` | M | swing interrotto = nessun tiro | dataset, sintetici |
-| MS-GO-02 | Stime: velocità della testa (con riserva per la saturazione), faccia, ritmo | M | ripetibilità misurata | replay con swing saturi |
-| MS-GO-03 | Volo della palla, rimbalzo, rotolamento, putt | M | distanze plausibili per bastone | fisica deterministica |
-| MS-GO-04 | Driving range e bersaglio | M | tiro verso il bersaglio | prova nel browser |
-| MS-GO-05 | Sicurezza: modalità compatta, spazio, laccio, swing di prova | S | nessuna modalità immersiva senza conferma | prova di flusso |
-| MS-GO-06 | Tutorial e feedback leggibile | S | frasi semplici, numeri solo in modalità avanzata | prova nel browser |
-| MS-GO-07 | Accettazione | S | §4 della roadmap | telefono vero (60 e 200 Hz) |
-
-### Bowling · MS-BO (assegnatario E, dettagli in `BOWLING_GAME_DESIGN.md`)
-| ID | Titolo | Taglia | Accettazione | Test |
-|---|---|---|---|---|
-| MS-BO-01 | Punteggio USBC con 10° frame | S | 300, 0, spare consecutivi, tutte le combinazioni del 10° frame | tabelle di partite note |
-| MS-BO-02 | Macchina a stati del lancio (`pendulum`, `reversal`, `release`) | M | mai un rilascio da un tocco; nessun doppio lancio | dataset, sintetici |
-| MS-BO-03 | Palla su pista con olio (skid → hook → roll) | M | effetto leggibile dal gesto | fisica deterministica |
-| MS-BO-04 | Birilli deterministici leggeri | M | stesso lancio → stessi birilli | impronte con seme |
-| MS-BO-05 | Scena, HUD, feedback (mai «lancia») | M | testi revisionati | prova nel browser |
-| MS-BO-06 | Allenamento senza penalità | S | modalità prova | prova di flusso |
-| MS-BO-07 | Accettazione | S | §4 della roadmap | telefono vero |
-
-### MS-PT-01 · Playtest comparativi
-- Descrizione: `PLAYTEST_PROTOCOL.md` su ogni slice. Accettazione: rapporto con numeri e osservazioni separati, backlog
-  per sport. Test: —.
-
-### MS-I-01 … 03 · Consolidamento
-- MS-I-01: menu multisport e scelta dello sport sul grande schermo (decisione dell'utente su dove vive il tennis).
-- MS-I-02: prima estrazione dal tennis (schermo/ledwall `natpf_screen.js`) con riesportazione e impronte identiche.
-- MS-I-03: sessione unica con posti anche per il tennis (rischio alto, dopo la stagione delle fiere).
+| ID | Titolo | Descrizione | Motivazione | Moduli | Dipende da | Pri. | Taglia | Accettazione | Test | Assegn. |
+|---|---|---|---|---|---|---|---|---|---|---|
+| MS-PT-01 | Playtest comparativi | `PLAYTEST_PROTOCOL.md` su ogni slice | divertimento e controllo con persone vere | — | slice accettate | P0 | L | rapporto con numeri e osservazioni separati, backlog per sport | — | Orch + Utente |
+| MS-I-01 | Menu multisport | scelta dello sport sul grande schermo, flag degli stadi | un solo ingresso per i visitatori | NS `src/app/` | MS-PT-01 | P1 | M | solo sport «pronti» visibili in produzione | prove dei flussi | Orch |
+| MS-I-02 | Prima estrazione dal tennis | `natpf_screen.js` (schermo e ledwall) in `PLT` o `NS/src/shared/` con riesportazione di una riga nel tennis | un modulo con una sola sorgente | `natpf-tennis/src/natpf/natpf_screen.js` | MS-PT-01 + sì dell'utente | P1 | S | impronte del tennis identiche; build della fiera invariata | suite completa del tennis | Orch + T |
+| MS-I-03 | Sessione unica anche per il tennis | il tennis usa la sessione con posti di P3-03 | un solo flusso di pairing per tutti | `site/js/tennis/link.js`, `natpf_phone_racket.js` | MS-I-02 | P2 | XL | da spezzare prima di iniziare; dopo la stagione delle fiere | suite completa + telefono vero | Orch + T |

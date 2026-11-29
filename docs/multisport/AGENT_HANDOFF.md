@@ -35,7 +35,7 @@ Nessun file esistente è stato modificato. File nuovi:
 | `site/js/platform/tuning.js` | parametri a strati |
 | `site/js/platform/replay.js` | replay, abbinamento con etichette, confronto di configurazioni |
 | `site/js/platform/README.md` | guida del modulo |
-| `tools/test/platform-{frames,contracts,tuning,primitives,session,replay}.test.mjs`, `tools/test/platform-sim.mjs` | 54 prove e generatore sintetico |
+| `tools/test/platform-{frames,contracts,tuning,primitives,session,replay}.test.mjs`, `tools/test/platform-sim.mjs` | 56 prove e generatore sintetico |
 | `docs/multisport/*.md` | i 12 documenti richiesti, il backlog, l'indice |
 | `docs/multisport/audit/` | i sei rapporti di audit e lo script di misura |
 
@@ -46,8 +46,8 @@ Interfacce: `MULTISPORT_ARCHITECTURE.md` §5 (contratti), §4 (sessione e protoc
 
 | Prova | Comando | Risultato (29/11) |
 |---|---|---|
-| Piattaforma | `node --test tools/test/platform-*.test.mjs` | 54/54 (dopo la revisione indipendente) |
-| Sito e telefono (comprese le nuove) | `node --test tools/test/*.test.mjs` | 401/401 |
+| Piattaforma | `node --test tools/test/platform-*.test.mjs` | 56/56 (dopo le due revisioni indipendenti) |
+| Sito e telefono (comprese le nuove) | `node --test tools/test/*.test.mjs` | 403/403 |
 | Gioco (baseline, nessun file del gioco cambiato) | `cd natpf-tennis && npm ci && npm test` | 2.219/2.221: 1 fallito preesistente e instabile (`natpf-rimbalzo-b82.test.mjs:185`, passa da solo: backlog MS-T-01), 1 saltato (serve `npm ci` in `tools/lan`) |
 | LAN | `cd tools/lan && npm ci && node --test test/*.test.mjs` | 15/15 |
 | Sintassi dei moduli nuovi | `node --input-type=module --check < site/js/platform/<file>.js` | ok |
@@ -67,7 +67,7 @@ una prova ciascuno (commit `06ca9fa2`).
 | 1 | Il tennis non si tocca fino alla fase 6 | in produzione, monolite, impronte, altro agente al lavoro |
 | 2 | App sorella `natpf-sport/` (proposta) e base comune in `site/js/platform/` (fatta) | rischio nullo per la fiera, schema alias già collaudato (audit A4 §9) |
 | 3 | Confine piattaforma/sport sulle primitive (`GestureCandidate`) | la stessa grandezza ha significati diversi per sport |
-| 4 | Primitive critiche per il tempo calcolate sul telefono, flusso dei campioni per le continue e per il debug | lezione del tennis: niente dipendenza dalla perdita di pacchetti |
+| 4 | Ogni primitiva che decide un'azione (critica per il tempo o continua) calcolata sul telefono; il flusso dei campioni solo per presentazione, debug, registrazione e replay | lezione del tennis: niente dipendenza dalla perdita di pacchetti né dalla decimazione via internet (allineato ai GDD dalla revisione dei documenti) |
 | 5 | Una macchina a stati della sessione con i tempi del tennis | stato oggi in sei posti; cicli «pronto ↔ perso» |
 | 6 | Parametri a strati con estensioni per sport isolate | richiesta del prompt §12.3; soglie oggi sparse |
 | 7 | Nessuna taratura senza campioni grezzi veri della piattaforma | lezioni B74/B90 (assi sbagliati, telefono finto sbagliato) |
@@ -77,6 +77,8 @@ una prova ciascuno (commit `06ca9fa2`).
 | 11 | Riferimento del giocatore P = (destra, alto, **indietro**), destrorso come il dispositivo e three.js | la terna «destra, alto, avanti» è sinistrorsa (revisione indipendente) |
 | 12 | Strati di tuning `defaults < sport < device < player < player.sports < difficulty < session` | i valori di base dello sport non devono cancellare misure e calibrazione personale (revisione) |
 | 13 | GDD scritti da quattro agenti in parallelo con lo stesso modello e decisioni comuni fissate prima | sviluppo parallelo con confini chiari (prompt §13); scelte divergenti dichiarate nei GDD e riportate in `SPORTS_COMPARISON.md` |
+| 15 | Ogni primitiva che decide un'azione gira sul telefono; l'agente A scrive le primitive, l'orchestratore i contratti | revisione dei documenti: architettura, GDD e backlog dicevano cose diverse |
+| 16 | Riferimenti del mondo degli sport sempre destrorsi (obiettivo a −z) | «destra, alto, avanti» è sinistrorsa e rovescerebbe hook e curva nei prodotti vettoriali |
 | 14 | Lato del colpo: tennis tavolo con due indizi a voto, pickleball dalla palla | nel tennis il lato dal gesto con il telefono dritto nel pugno è giusto solo nell'83% dei colpi [M]; da misurare nella fase 3 |
 
 Registro delle decisioni dell'utente (da riempire): —
@@ -142,4 +144,4 @@ la versione se accetta.
 | 29/11/2026 | Documenti `docs/multisport/` e rapporti di audit | `a6054c2f` | sito 387/387 |
 | 29/11/2026 | Quattro GDD (agenti paralleli B–E) | `358e69a6` (tennis tavolo), `4a2c1575` (pickleball), `57182c49` (bowling, già finale; golf bozza), `4d2559b1` (golf finale) | — |
 | 29/11/2026 | Revisione indipendente del codice: 15 difetti corretti, ognuno con una prova | `06ca9fa2` | piattaforma 54/54, sito 401/401 |
-| 29/11/2026 | Revisione indipendente dei documenti | vedi `git log` del branch | — |
+| 29/11/2026 | Revisione indipendente dei documenti: 21 rilievi corretti (saturazione col fondo scala del dispositivo nel codice, riferimenti del mondo destrorsi in golf e bowling, parole vietate nel bowling, backlog completo con tutti i campi, dipendenze, chi scrive le primitive, dove girano, tabella delle primitive dai GDD, diagrammi con esistente/proposta) | vedi `git log` del branch | piattaforma 56/56, sito 403/403 |

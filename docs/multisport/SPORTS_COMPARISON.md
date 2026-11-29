@@ -45,18 +45,22 @@ golf pericoloso e un bowling casuale.
 
 ## 3. Tassonomia delle primitive (ingressi, non colpi)
 
+Tabella allineata ai GDD (revisione dei documenti del 29/11): «—» = non usata; «v2» = rimandata.
+
 | Primitiva | Stato | Tennis tavolo | Pickleball | Golf | Bowling |
 |---|---|---|---|---|---|
-| `still` (pausa intenzionale, posa neutra) | FATTO | calibrazione | calibrazione | address | posizione iniziale |
-| `angular-peak` (accelerazione rapida e decelerazione) | FATTO | colpo | colpo | impatto (controllo) | picco dell'avanti |
-| `reversal` (inversione di direzione) | FATTO | — | — | transizione | apice del backswing |
-| `short-linear` (movimento lineare breve) | PROPOSTA | push, blocco | dink, reset | — | — |
-| `long-linear` (movimento lineare ampio) | PROPOSTA | — | drive | follow-through | follow-through |
-| `wrist-roll` (rotazione del polso) | PROPOSTA | (spin laterale, v2) | — | faccia | effetto |
-| `orientation-hold` (orientamento mantenuto) | PROPOSTA | — | profondità (kitchen) | address, mira | mira |
-| `pendulum` (movimento pendolare) | PROPOSTA | — | servizio dal basso | putt | lancio |
-| `swing-sequence` (backswing/downswing) | PROPOSTA | — | — | swing | — |
-| `release` (rilascio virtuale) | PROPOSTA | — | — | — | rilascio |
+| `still` (pausa intenzionale, posa neutra) | FATTO | calibrazione, ricalibrazione passiva | posa pronta, inizio del servizio | address, finish | posa iniziale di ogni tiro |
+| `angular-peak` (accelerazione rapida e decelerazione) | FATTO | colpo e istante dell'impatto | ogni colpo e impatto del servizio | controllo del downswing, impatto di riserva se satura | solo diagnostica |
+| `reversal` (inversione di direzione) | FATTO | fine della carica (separa preparazione e colpo) | fine del caricamento del servizio dal basso | cima del backswing | apice del backswing |
+| `orientation-hold` (orientamento mantenuto) | PROPOSTA (MS-P2-03) | — | profondità (kitchen) | base in basso all'address (la mira si sceglie con le frecce) | — |
+| `wrist-roll` (rotazione del polso) | PROPOSTA (MS-P2-04) | v2 (sidespin, flick) | — | faccia all'impatto | effetto (rev rate e asse) |
+| `pendulum` (movimento pendolare) | PROPOSTA (MS-P2-05, asse come parametro) | — | v2 (servizio dal basso) | putt (asse avanti-indietro) | angolo del braccio, passaggio dalla verticale (asse destra-sinistra) |
+| `swing-sequence` (backswing/downswing) | PROPOSTA (MS-P2-06) | — | — | macchina a stati dello swing | — |
+| `release` (rilascio virtuale) | PROPOSTA (MS-P2-07) | — | — | — | rilascio |
+| `short-linear` (movimento lineare breve) | PROPOSTA (MS-P2-08) | v2 (rete di sicurezza per spinta e blocco) | — (accelerometro saturo, integrazione che deriva) | — | — |
+| `long-linear` (movimento lineare ampio) | PROPOSTA (MS-P2-08) | — | — | — (follow-through misurato con l'angolo) | — |
+
+Aiuto trasversale chiesto da tennis tavolo e pickleball: orientamento al picco nei dati di `angular-peak` (MS-P2-10).
 
 Ogni sport combina le primitive nel suo adattatore; nessuna primitiva conosce il nome di un colpo.
 
@@ -88,7 +92,8 @@ Letture che i totali nascondono:
 - **Golf: richiede una nuova modalità di calibrazione, una macchina a stati nuova e una decisione sulla frequenza**
   (60 Hz contro 200 Hz dell'app) e ha il rischio di sicurezza più alto. Ottimo per il playtest (swing singoli
   etichettabili).
-- **Pickleball: il più vicino al tennis** (riuso massimo, regole già quasi pronte in `site/js/match/rules.js`), ma la sua
+- **Pickleball: il più vicino al tennis** (riuso massimo; `site/js/match/rules.js` è una base da adattare: punteggio a
+  15-30-40 con let e seconda palla, mentre il pickleball ha un solo servizio e il punteggio a 11), ma la sua
   identità dipende dalla kitchen, che va resa giocabile senza misurare il corpo (proposta del GDD: profondità scelta
   inclinando il telefono, inerzia simulata dopo la volée).
 - **Lato del colpo (dritto o rovescio)**: i GDD degli sport di racchetta non si fidano del solo verso del gesto. Nel

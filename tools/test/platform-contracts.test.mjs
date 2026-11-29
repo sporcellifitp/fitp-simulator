@@ -114,9 +114,23 @@ test('SensorFrame: la qualità si ricalcola dai vettori; dall\'ingresso restano 
   const noGyro = makeSensorFrame({ t: 1, accelG: [0, 9.8, 0] });
   const withGyro = makeSensorFrame({ ...noGyro, gyro: [1, 2, 3] });
   assert.equal(withGyro.quality & QUALITY.NO_GYRO, 0);
-  const kept = makeSensorFrame({ t: 1, gyro: [0, 0, 0], quality: QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED | QUALITY.SAT_GYRO });
-  assert.equal(kept.quality, QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED);
-  assert.equal(kept.quality & QUALITY.SAT_GYRO, 0);           // la saturazione dichiarata non c'è nei valori
+  // buco, istante stimato e saturazione dichiarata da chi conosce il sensore restano; NO_GYRO dichiarato a torto no
+  const kept = makeSensorFrame({ t: 1, gyro: [0, 0, 0], quality: QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED | QUALITY.SAT_GYRO | QUALITY.NO_GYRO });
+  assert.equal(kept.quality, QUALITY.GAP_BEFORE | QUALITY.TIME_ESTIMATED | QUALITY.SAT_GYRO);
+});
+
+test('saturazione con il fondo scala del dispositivo (revisione del 29/11): a 1000 °/s il telefono del CDD minimo è segnato', () => {
+  const r = { t: 1, rot: [999, 0, 0], acc: [0, 0, 0], accG: [0, 9.8, 0] };
+  assert.equal(frameFromRawMotion(r).quality & QUALITY.SAT_GYRO, 0);                          // con 2000 °/s di base no
+  assert.equal(frameFromRawMotion(r, { fullScale: { gyro: 1000 } }).quality & QUALITY.SAT_GYRO, QUALITY.SAT_GYRO);
+  const sat = makeSensorFrame({ t: 1, gyro: [0, 0, 0], accelG: [0, 40, 0], fullScale: { accel: 39.2 } });
+  assert.equal(sat.quality & QUALITY.SAT_ACCEL, QUALITY.SAT_ACCEL);                          // ±4 g
+});
+
+test('telemetria: l\'identificativo anonimo di sessione si scrive come «anonSid» (id e sessione restano vietati)', () => {
+  const { row, dropped } = sanitizeTelemetry({ k: 'partita', t: 1, anonSid: 'k7f3q9x2', id: 'k7f3q9x2', sessione: 'x' }, ['anonSid', 'id', 'sessione']);
+  assert.deepEqual(row, { k: 'partita', t: 1, anonSid: 'k7f3q9x2' });
+  assert.deepEqual(dropped.sort(), ['id', 'sessione']);
 });
 
 test('telemetria: oggetti annidati e valori non semplici si tolgono anche se il campo è ammesso', () => {

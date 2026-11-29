@@ -29,7 +29,8 @@ pratici, non numeri statistici: i risultati si riportano con gli intervalli di c
 serve (come già fa il riassunto del registro del tennis).
 
 Privacy (regole del registro dello stand, `registro/registro_formato.js`):
-- identificativo **anonimo di sessione** casuale (non legato al nome), fascia d'età dichiarata, mano dichiarata,
+- identificativo **anonimo di sessione** casuale nel campo `anonSid` (non legato al nome; i campi `id` e `sessione`
+  restano vietati da `sanitizeTelemetry`, prova in `tools/test/platform-contracts.test.mjs`), fascia d'età dichiarata, mano dichiarata,
   esperienza (sì/no) per lo sport: niente nome, email, foto, video;
 - telefono solo come classe aggregata («Android 15 · Chrome 142 · app sì/no», frequenza misurata, fondo scala): niente
   identificativi del dispositivo;
@@ -45,7 +46,8 @@ Privacy (regole del registro dello stand, `registro/registro_formato.js`):
 - Matrice dei dispositivi: almeno 2 Android (uno con l'app NATPF) e 1 iPhone; ogni sessione dice quale telefono.
 - Rete: locale stabile; una sessione anche con latenza e perdite introdotte (banco `tools/e2e/natpf-swing-loss.mjs`).
 - Misura del ritardo dello schermo prima di iniziare (prova del B50, `natpf_lag_measure.js`): oggi mai misurato.
-- Sicurezza: spazio libero in metri per lo sport, laccio da polso (obbligatorio per golf e bowling), niente persone
+- Sicurezza: spazio libero in metri per lo sport, laccio da polso (obbligatorio per golf e bowling; proposto anche per tennis tavolo e pickleball, decisione dell'utente in
+  `AGENT_HANDOFF.md` §6), niente persone
   nel raggio dello swing; facilitatore pronto a fermare.
 
 ## 4. Svolgimento (per persona, per sport, ~15 minuti)
@@ -68,7 +70,7 @@ perde il collegamento; si vedono falsi trigger.
 ## 5. Questionario breve (scala da 1 a 5)
 
 1. «Il gioco faceva quello che volevo fare con il telefono» (senso di controllo).
-2. «Capivo perché un colpo/tiro/lancio era riuscito o no» (comprensione del feedback).
+2. «Capivo perché un colpo o un tiro era riuscito o no» (comprensione del feedback).
 3. «Il gioco rispondeva subito al mio movimento» (risposta percepita).
 4. «Tenere il telefono era comodo e sicuro» (ergonomia).
 5. «Mi sono divertito» (divertimento).

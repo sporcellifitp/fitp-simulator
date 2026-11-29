@@ -41,19 +41,28 @@ Dettaglio in `MULTISPORT_ARCHITECTURE.md` §5 e nel codice `site/js/platform/mot
 
 ```mermaid
 flowchart LR
-  A[SensorFrame<br/>t, seq, gyro, accel, accelG,<br/>source, quality] --> B[Riferimenti<br/>assi, segno, mano,<br/>base del giocatore]
-  B --> C[Orientamento<br/>filtro complementare]
-  B --> D[Primitive<br/>picco, pausa, inversione,<br/>pendolo, sequenza, rilascio,<br/>rotazione del polso, orientamento]
-  C --> D
-  D --> E[GestureCandidate<br/>kind, phase, t,<br/>confidence, reasons, data]
-  E --> F[Adattatore dello sport<br/>regole del gesto]
-  F --> G[SportAction<br/>sport, type, params]
-  G --> H[Gameplay<br/>fisica, regole, esito]
-  H --> I[ControllerFeedback<br/>status, error, hint, confirm]
-  I --> J[Telefono: testo, suono,<br/>vibrazione se c'è]
-  E -.-> K[(Telemetria e<br/>registrazione)]
+  classDef esiste fill:#dfe9df,stroke:#4a7a4a,color:#1a1a1a
+  classDef fatto fill:#dde6f3,stroke:#3a5f95,color:#1a1a1a
+  classDef proposta fill:#f6ead2,stroke:#a07a2a,color:#1a1a1a
+  A[SensorFrame<br/>t, seq, gyro, accel, accelG,<br/>source, quality]:::fatto --> B[Riferimenti<br/>assi, segno, mano,<br/>base del giocatore]:::fatto
+  B --> C[Orientamento<br/>filtro complementare]:::fatto
+  B --> D1[Primitive fatte<br/>picco, pausa, inversione]:::fatto
+  B --> D2[Primitive proposte<br/>pendolo, sequenza, rilascio,<br/>rotazione del polso, orientamento]:::proposta
+  C --> D1
+  C --> D2
+  D1 --> E[GestureCandidate<br/>kind, phase, t,<br/>confidence, reasons, data]:::fatto
+  D2 --> E
+  E --> F[Adattatore dello sport<br/>regole del gesto]:::proposta
+  F --> G[SportAction<br/>busta fatta, params dello sport]:::fatto
+  G --> H[Gameplay<br/>fisica, regole, esito]:::proposta
+  H --> I[ControllerFeedback<br/>status, error, hint, confirm]:::fatto
+  I --> J[Telefono: testo, suono,<br/>vibrazione se c'è]:::proposta
+  E -.-> K[(Telemetria e<br/>registrazione)]:::proposta
   G -.-> K
+  T0[Sensori e acquisizione del tennis<br/>devicemotion, app Android, motion-sign]:::esiste --> A
 ```
+
+Legenda: verde **esiste** (tennis), blu **fatto ora** (`site/js/platform/`, provato), ocra **proposta**.
 
 ## 3. Sistemi di coordinate
 
@@ -62,7 +71,7 @@ flowchart LR
 | D · dispositivo | x verso la destra dello schermo, y verso la cima, z fuori dallo schermo. ω in °/s, positiva antioraria guardando dall'estremo positivo (regola della mano destra). Accelerazione col segno di Android: a riposo `accelG` punta in **alto** | `motion-frames.js` (FATTO ORA) |
 | H · mano/attrezzo | come si tiene il telefono nello sport: asse lungo del telefono = manico (racchette, mazza), normale dello schermo = faccia | per sport (GDD §2) |
 | P · giocatore | x = destra di chi gioca, y = alto (opposto alla gravità), z = **indietro** (verso chi gioca; l'avanti, verso il grande schermo, è −z). Terna destrorsa come D e come three.js: nella posa neutra con lo schermo verso chi gioca e la cima in alto P coincide con D | `playerBasis(gravità, avanti)` → `{ right, up, back, forward }` (FATTO ORA) |
-| W · mondo del gioco | metri, y in alto, assi della scena dello sport | per sport |
+| W · mondo del gioco | metri, y in alto, assi della scena dello sport; **sempre destrorso** (x destra di chi gioca, y alto, z verso chi gioca: l'obiettivo è a −z, come in `site/js/match/physics.js` dove chi gioca sta a z > 0) | per sport |
 | S · sport | piano dello swing, linea di tiro, pista | per sport |
 
 Proprietà verificate dalle prove (`tools/test/platform-frames.test.mjs`):
@@ -189,7 +198,7 @@ latenza conta meno, la qualità della misura di più.
 
 ### 7.3 Frequenza dei pacchetti e banda
 
-- Colpo/candidato critico: 1 copia affidabile + 2–3 copie veloci con deduplica per numero (misurato: con l'8% di
+- Colpo/candidato critico: 1 copia affidabile + 3 copie veloci (0, 8, 24 ms, come il tennis) con deduplica per numero (misurato: con l'8% di
   perdite il p99 scende da 293 a 11 ms) [M simulato].
 - Flusso dei campioni (binario v2, 56 byte) a frequenza piena solo in LAN; via internet decimato a 30 Hz. Banda stimata in
   LAN ~4–7 kB/s per telefono [I].
@@ -205,8 +214,9 @@ latenza conta meno, la qualità della misura di più.
 - Rotazione dello schermo: indifferente per i sensori; blocco dell'orientamento dove esiste (non su iPhone [U]).
 - Vibrazione: mai unico segnale (non esiste in Safari iOS [U]).
 - **Sicurezza**: nessun gesto chiede di lanciare o lasciare il telefono; il rilascio del bowling è virtuale e le parole
-  «lancia», «lascia» non compaiono nelle istruzioni; laccio da polso consigliato a casa e obbligatorio allo stand per
-  golf e bowling; modalità compatta di base per il golf; spazio libero indicato in metri per ogni sport; interruzione
+  «lancia», «lascia» non compaiono nelle istruzioni; laccio da polso obbligatorio allo stand per golf e bowling (proposto
+  anche per tennis tavolo e pickleball: decisione dell'utente, `AGENT_HANDOFF.md` §6); a casa il tiro del bowling si arma
+  solo con il laccio confermato e il golf immersivo solo con conferma; modalità compatta di base per il golf; spazio libero indicato in metri per ogni sport; interruzione
   immediata se il collegamento cade a metà gesto (nessuna azione a metà).
 
 ## 9. Strumenti interni (PROPOSTA, prima dei vertical slice)

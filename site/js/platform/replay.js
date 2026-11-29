@@ -8,10 +8,10 @@ import { gyroToDevice, accelToDevice } from './motion-frames.js';
 
 // righe [t, r0, r1, r2, a0, a1, a2, g0, g1, g2] (formato di tools/test/session-28-10.data.mjs e del flusso diagnostico
 // «rs» del tennis): rotazione nell'ordine del sensore (order), accelerazione col segno della piattaforma (accSign)
-export function rowsToFrames(rows, { order = 'xyz', accSign = 1, t0 = 0, source = 'replay' } = {}){
+export function rowsToFrames(rows, { order = 'xyz', accSign = 1, t0 = 0, source = 'replay', fullScale } = {}){
   const out = [];
   rows.forEach((r, i) => {
-    const f = makeSensorFrame({ t: t0 + r[0], seq: i, gyro: gyroToDevice(r.slice(1, 4), order), accel: accelToDevice(r.slice(4, 7), accSign), accelG: accelToDevice(r.slice(7, 10), accSign), source });
+    const f = makeSensorFrame({ t: t0 + r[0], seq: i, gyro: gyroToDevice(r.slice(1, 4), order), accel: accelToDevice(r.slice(4, 7), accSign), accelG: accelToDevice(r.slice(7, 10), accSign), source, ...(fullScale ? { fullScale } : {}) });
     if (f) out.push(f);
   });
   return out;

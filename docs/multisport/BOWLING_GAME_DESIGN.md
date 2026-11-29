@@ -47,11 +47,11 @@ della palla, loft, più piste, gioco in rete.
 | Tema | Decisione |
 |---|---|
 | Presa | una mano; telefono tenuto «come la palla»: dita attorno ai bordi, dorso contro il palmo, **schermo in avanti** nel punto più basso del pendolo. Mano chiusa per tutto il tiro: il rilascio non dipende mai dalle dita |
-| Laccio da polso | **obbligatorio allo stand**: lo staff lo conferma con un clic per ogni visitatore, senza conferma il tiro non si arma; **fortemente consigliato a casa** (conferma una volta per sessione). Cursore del laccio stretto |
-| Lessico | le istruzioni non usano **mai** «lascia», «rilascia il telefono», «lancia/lanciare» rivolti al giocatore: si dice «Accompagna in avanti: il gioco lascia la palla per te». A schermo «tiro», non «lancio». La voce inglese non dice mai «throw» né «let go» |
+| Laccio da polso | **obbligatorio allo stand**: lo staff lo conferma con un clic per ogni visitatore, senza conferma il tiro non si arma; **a casa il tiro si arma solo con il laccio confermato** una volta per sessione (revisione del 29/11: l'oscillazione in avanti punta verso il televisore). Cursore del laccio stretto |
+| Lessico | le istruzioni non usano **mai** «lascia», «rilascia il telefono», «lancia/lanciare» rivolti al giocatore: si dice «Accompagna in avanti: la palla parte da sola». A schermo «tiro», non «lancio». La voce inglese non dice mai «throw» né «let go» |
 | Gesto | da fermi col braccio giù; indietro; avanti fino alla spalla; niente rincorsa («puoi fare un passo, non correre») |
 | Niente premio alla violenza | la velocità massima di gioco arriva già a ~441 °/s di picco [C, §3.5]; oltre non cambia nulla; sopra 900 °/s compare un avviso [IPOTESI] |
-| Spazio | libero 2 m davanti, 1,5 m dietro, 1 m sul lato del braccio [IPOTESI, DA MISURARE sull'arco del gesto]; allo stand tappetino con le impronte e zona segnata a terra, pubblico dietro una linea a 2 m, schermo ad almeno 2,5 m [IPOTESI] |
+| Spazio | libero 2 m davanti, 1,5 m dietro, 1 m sul lato del braccio [IPOTESI, DA MISURARE sull'arco del gesto]; allo stand tappetino con le impronte e zona segnata a terra, pubblico dietro una linea a 2 m; schermo ad almeno **3 m** oppure chi gioca **sfalsato** di lato rispetto allo schermo, così un telefono che sfugge non va verso il televisore [IPOTESI] |
 | Mano sinistra | tutto specchiato (lato libero, laccio, tappetino, tutorial); mano scelta per giocatore e azzerata a ogni visitatore in fiera (lezione B46, A5 §5.5) |
 | Bambini | ampiezza ridotta (`amplitude` del profilo), sponde nei canali (§7), staff accanto |
 | Conferma del rilascio | sempre **suono + scritta + vibrazione**, mai la sola vibrazione: Safari su iPhone non la offre [S] A6 B3. Suono e scritta principali sul gioco: durante il tiro lo schermo del telefono non si vede |
@@ -129,7 +129,7 @@ che nel pendolo sta attorno al fondo dell'arco [C]; il tiro porta `satGyro` nell
 | Grandezza | Natura | Come | Limiti |
 |---|---|---|---|
 | ω del telefono | **MISURATO** | giroscopio, 60 Hz su tutti i browser [U] A6 B1 | il CDD garantisce solo 1000 °/s [U] |
-| Accelerazione | MISURATO, non decisivo | gravità nella posa, diagnostica | satura a ±8 g nel 97% delle partite di tennis [M] A5 §3.2; nel pendolo a 410 °/s e 0,65 m ~34 m/s² + g ≈ 4,4 g, sotto il fondo scala; a ~690 °/s lo supera [C] |
+| Accelerazione | MISURATO, non decisivo | gravità nella posa, diagnostica | satura a ±8 g nel 97% delle partite di tennis [M] A5 §3.2; nel pendolo a 410 °/s e 0,65 m ~34 m/s² + g ≈ 4,4 g, sotto il fondo scala; a ~590 °/s lo supera (ω = √((78,5 − 9,8)/0,65) ≈ 10,3 rad/s, corretto dalla revisione del 29/11) [C] |
 | Angolo θ, apice, verticale, picco | STIMATO | integrale di ω_W; zero di ω interpolato; parabola | deriva ≤ 1,5 °/s × ~2 s ≈ 3° [C]; passo 16,7 ms; apice entro 10 ms solo su dati sintetici |
 | Velocità della mano | STIMATO | picco ω avanti (rad/s) × `armLengthM` (0,65 m per tutti in v1) | braccio non misurato (v2: raggio = a_c/ω² in laboratorio, ad accelerometro non saturo) |
 | Velocità della palla | **VIRTUALE** | mappa dichiarata su 13–21 mph (§3.5) | scelta di gioco, non misura |
@@ -219,7 +219,10 @@ ritarano col replay lab, non a mano sul gioco.
 
 ### 4.1 Pista
 
-Riferimento: origine al centro della linea di fallo, x a destra di chi gioca, z verso i birilli, y in alto.
+Riferimento: origine al centro della linea di fallo, x a destra di chi gioca, y in alto, z **verso chi gioca** (i birilli
+a z < 0, birillo 1 a z = −18,29 m): terna **destrorsa** come il riferimento del giocatore della piattaforma e come
+three.js (revisione del 29/11: «x destra, y alto, z verso i birilli» è sinistrorsa e rovescerebbe il verso dell'hook nei
+prodotti vettoriali qui sotto). Prova obbligatoria: l'hook di un destrorso va verso sinistra (x decrescente).
 
 | Elemento | Valore | Fonte |
 |---|---|---|
@@ -337,7 +340,7 @@ mai un foul; il punteggio lo supporta comunque (`F` = 0, rastrelliera rimessa) p
 | Codice | Quando | Testo |
 |---|---|---|
 | `bowling.ready` | in attesa della posa, o partenza senza fermarsi | Braccio giù, fermo. Poi indietro e avanti. |
-| `bowling.release` | rilascio | Via! Il gioco ha lasciato la palla per te. |
+| `bowling.release` | rilascio | Via! La palla è partita. |
 | `bowling.cancel.short-backswing` | apice < 25° | Porta il braccio un po' più indietro. Riprova. |
 | `bowling.cancel.incomplete` | fermarsi in fondo | Accompagna fino in fondo, senza fermarti. |
 | `bowling.cancel.too-slow` | picco < 120 °/s | Accompagna più deciso. Nessun tiro perso. |
@@ -495,13 +498,13 @@ con elenco chiuso; mai campioni grezzi né dati personali (`TELEMETRY_FORBIDDEN`
 | File (proposta) | Responsabilità |
 |---|---|
 | `site/js/platform/motion-primitives.js` (+ `tools/test/platform-primitives.test.mjs`) | `createPendulumTracker`, `createWristRollMeter`, `createReleaseDetector` (MS-P2-04/05/07): girano sul telefono nella pagina del controller generica |
-| `natpf-sport/src/sports/bowling/index.js` | voce del registro statico: `grip: 'bowling'`, spazio di §2, difficoltà facile/normale/esperto, `acceptance` → §9 di questo file |
+| `natpf-sport/src/sports/bowling/manifest.js` (elencato in `src/sports/index.js` dall'orchestratore) | manifest: `grip: 'bowling'`, spazio di §2, difficoltà facile/normale/esperto, `acceptance` → §9 di questo file |
 | `…/bowling/adapter.js` | candidati → `SportAction` `release` (§3.5): armamento, `throwId`, riflessione della mano, mappe verso la palla |
 | `…/bowling/tuning.v1.js`, `calibration.js` | schema di §3.8 per `resolveTuning` (inviato al telefono nel `welcome`); estensione `sports.bowling` |
 | `…/bowling/physics.js` con `sim/` (`lane.js`, `oil-patterns.js`, `ball.js`, `pins.js`) | pista e pattern come dati; skid-hook-roll; birilli; passo fisso 1/240 s con accumulatore |
 | `…/bowling/rules.js` (+ `split.js`), `modes.js` | punteggio USBC, foul, frame in sospeso, split; Sfida un tiro, Partita, Allenamento |
 | `…/bowling/scene.js`, `hud.js`, `tutorial.js`, `telemetry.js` | scena three.js e camera; tabellone e messaggi di §6; tutorial di §8; righe di §11 |
-| `natpf-sport/test/bowling-*.test.mjs` | test di §10 (gesto, fisica, punteggio, impronte) |
+| `natpf-sport/src/sports/bowling/test/*.test.mjs` | test di §10 (gesto, fisica, punteggio, impronte), dentro l'area dell'agente E |
 
 **Confine**: la piattaforma possiede acquisizione, assi e segni, `SensorFrame`, primitive (`still`, `reversal`,
 `pendulum`, `wrist-roll` e anche `release`, che riceve le soglie del bowling come parametri), sessione del controller,

@@ -11,7 +11,7 @@ per giornata di playtest.
 |---|---|---|---|---|
 | **0 · Audit e baseline** | capire il tennis prima di toccare | `MULTISPORT_AUDIT.md`, rapporti, test di base eseguiti | mappa dell'architettura, flusso del controller, lezioni, bug verificati, test di base (gioco 2.219/2.221 con 1 fallito preesistente, sito 347/347, LAN 15/15) | **fatto** (29/11) |
 | **1 · Specifiche dei quattro sport** | game design tecnico | 4 GDD, `SPORTS_COMPARISON.md` | per ogni sport: controllo, gesti v1, fisica, regole con fonte, calibrazione, metriche, rischi, vertical slice | **fatto** (29/11), da rivedere con l'utente |
-| **2 · Contratti condivisi** | interfacce stabili prima del parallelo | `site/js/platform/` v1 con prove; protocollo v1; registro degli sport | contratti con prove di contratto; caratterizzazione sui dati veri; protocollo v1 scritto e provato con un telefono finto **con assi verificati** | **in parte**: contratti, primitive (3 su 10), sessione, tuning e replay fatti, provati (54 prove) e rivisti da un revisore indipendente (15 rilievi corretti); restano protocollo v1, primitive proposte, registro |
+| **2 · Contratti condivisi** | interfacce stabili prima del parallelo | `site/js/platform/` v1 con prove; protocollo v1; registro degli sport | contratti con prove di contratto; caratterizzazione sui dati veri; protocollo v1 scritto e provato con un telefono finto **con assi verificati** | **in parte**: contratti, primitive (3 su 10), sessione, tuning e replay fatti, provati (56 prove) e rivisti da un revisore indipendente (15 rilievi corretti); restano protocollo v1, primitive proposte, registro |
 | **3 · Strumenti e dati** | sviluppare con misure, non a sensazione | pagina del controller generica, motion debugger, registrazione, replay lab, calibration lab, prova guidata etichettata | registrazioni etichettate di 3 persone × 30 gesti per i gesti chiave dei 4 sport (+ iPhone e Android); prima baseline di latenza fine a fine; ordine degli assi e segno verificati su iPhone | da fare |
 | **4 · Vertical slice** | un prototipo giocabile minimo per sport | 4 slice in `natpf-sport/src/sports/<id>/` dietro flag | criteri di accettazione del §4 su ogni slice; nessuna regressione degli altri sport né del tennis | da fare |
 | **5 · Playtest comparativi** | divertimento e controllo con persone vere | rapporto comparativo, backlog per sport | protocollo `PLAYTEST_PROTOCOL.md` eseguito su principianti ed esperti, almeno 2 telefoni Android e 1 iPhone | da fare |
@@ -22,12 +22,15 @@ per giornata di playtest.
 
 ```mermaid
 flowchart TB
-  F0[0 Audit] --> F1[1 Specifiche]
-  F0 --> F2[2 Contratti]
+  classDef fatto fill:#dde6f3,stroke:#3a5f95,color:#1a1a1a
+  classDef parziale fill:#e8e0f3,stroke:#6a4a95,color:#1a1a1a
+  classDef dafare fill:#f6ead2,stroke:#a07a2a,color:#1a1a1a
+  F0[0 Audit]:::fatto --> F1[1 Specifiche]:::fatto
+  F0 --> F2[2 Contratti]:::parziale
   F1 --> F2
-  F2 --> F3a[3a Pagina controller<br/>protocollo v1]
-  F2 --> F3b[3b Motion debugger<br/>replay lab]
-  F3a --> F3c[3c Registrazioni etichettate<br/>Android + iPhone]
+  F2 --> F3a[3a Pagina controller<br/>protocollo v1]:::dafare
+  F2 --> F3b[3b Motion debugger<br/>replay lab]:::dafare
+  F3a --> F3c[3c Registrazioni etichettate<br/>Android + iPhone]:::dafare
   F3b --> F3c
   F3c --> D{Scelta del primo<br/>slice sui dati}
   D --> S1[4 Slice A]
@@ -41,7 +44,11 @@ flowchart TB
   H200[Decisione 60/200 Hz<br/>con l'app Android] --> S_G[Prerequisito del golf]
   SAFE[Laccio e regole di<br/>sicurezza dello stand] --> S_G
   SAFE --> S_B[Prerequisito del bowling]
+  class D,S1,S2,S3,S4,F5,F6,F7,T0,S_TT,H200,S_G,SAFE,S_B dafare
 ```
+
+Legenda: blu **fatto**, viola **in parte** (contratti, 3 primitive su 10, sessione, tuning e replay fatti e provati),
+ocra **da fare**.
 
 ## 3. Milestone
 

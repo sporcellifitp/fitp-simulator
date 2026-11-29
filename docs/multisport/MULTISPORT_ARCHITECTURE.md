@@ -14,9 +14,9 @@ nel bowling. Per questo il confine tra piattaforma e sport passa per le **primit
 
 Tre scelte che derivano dall'audit:
 
-1. **Il tennis non si tocca** nelle fasi 0–5. È in produzione (fiera e online), ha 2.221 test e venti test d'impronta, un
-   motore monolitico e un agente che ci lavora. La piattaforma nasce accanto e si collega al tennis solo dopo, un modulo
-   per volta (§7).
+1. **Il tennis non si tocca** fino alla fase 6 (cioè nelle fasi 0–5). È in produzione (fiera e online), ha 2.221 test e
+   venti test d'impronta, un motore monolitico e un agente che ci lavora. La piattaforma nasce accanto e si collega al
+   tennis solo dopo, un modulo per volta (§8).
 2. **App sorella nello stesso repository** (opzione C dell'audit A4): `natpf-sport/` con Vite, test e pagina propri,
    che importa in sola lettura i moduli condivisi con alias, come già fa `natpf-tennis` con `@natpf` → `site/js`
    (`natpf-tennis/vite.config.ts:25-44`). Alternativa scartata «dentro `natpf-tennis`»: rischio alto per la fiera
@@ -87,9 +87,10 @@ natpf-sport/                   PROPOSTA · app sorella (Vite, package, test prop
   src/app/                     ingresso, selezione dello sport, sessione, flag
   src/shared/                  loop a passo fisso, rng, ScoreRules, camera, eventi audio, HUD minimo
   src/sports/index.js          registro statico dei manifest
-  src/sports/<id>/             adapter.js, physics.js, rules.js, scene.js, hud.js, tutorial.js, ai.js, tuning.v1.js, test/
+  src/sports/<id>/             manifest.js, adapter.js, physics.js, rules.js, scene.js, hud.js, tutorial.js, ai.js,
+                               tuning.v1.js, test/ (tutto nell'area dell'agente dello sport; index.js li elenca)
   tools/motion-debugger/, tools/replay-lab/, tools/calibration-lab/
-tools/test/platform-*.test.mjs FATTO ORA · 54 prove della base comune
+tools/test/platform-*.test.mjs FATTO ORA · 56 prove della base comune
 docs/multisport/               FATTO ORA · questo pacchetto di documenti
 ```
 
@@ -117,14 +118,15 @@ sequenceDiagram
   participant G as Gioco (computer)
   participant T as Telefono (pagina controller)
   participant S as controller-session.js
-  G->>G: chi gioca sceglie lo sport sul grande schermo
-  G->>T: QR (#s=id&k=codice), mostra sport e presa
-  T->>G: hello {v:1, k, caps:{hz, native, gyroFS, accelFS, platform}}
+  Note over G,T: [ESISTE nel tennis] QR con frammento #s&k, gate, chiave di ripresa, ping/dp/hb, vis:0, pausa e ripresa<br/>[PROPOSTA] scelta dello sport, hello con caps, welcome con sport/ruolo/cfg, cal comune, gc, macchina a stati unica
+  G->>G: chi gioca sceglie lo sport sul grande schermo (PROPOSTA)
+  G->>T: QR (#s=id&k=codice) (ESISTE), mostra sport e presa (PROPOSTA)
+  T->>G: hello {v:1, k, caps:{hz, native, gyroFS, accelFS, platform}} (PROPOSTA: oggi hello {v:2, k} senza capacità)
   G->>S: pair → paired
   G-->>T: welcome {v:1, sport, role:p1, resumeKey, cfg (tuning dello sport)}
   T->>T: mostra «Golf · Giocatore 1», presa e spazio
   G->>S: calibrate
-  T->>G: frame binari (LAN) + candidati (picco, pausa…)
+  T->>G: frame binari v2 (LAN) + candidati gc (PROPOSTA; oggi binario v1 a ~30 Hz e messaggio sw del tennis)
   T->>G: cal {still, gravity, bias, noise} + gesto di riferimento dello sport
   G->>S: calibrated → ready
   G-->>T: ph {ready}, feedback «Pronto»
@@ -162,8 +164,15 @@ stateDiagram-v2
   active --> lost
   paused --> lost
   lost --> connected: link-restored
-  unpaired --> closed: close
+  resuming --> lost: link-lost
+  paused --> ready: end
+  resuming --> ready: end
+  lost --> unpaired: unpair (anche da ogni stato collegato)
+  unpaired --> closed: close (da ogni stato)
 ```
+
+Il diagramma riporta tutte le transizioni del codice; `unpair` e `close` valgono da ogni stato collegato o da ogni
+stato e sono disegnate una volta sola per leggibilità.
 
 Valori presi dal tennis, dove sono stati corretti in fiera: caduta dopo 10 s di silenzio vero (B45.1), grazia 300 ms,
 stabilità 700 ms, conto 2,4 s (`natpf_phone_watch.js:16-22`). Le prove (`tools/test/platform-session.test.mjs`)
@@ -182,7 +191,7 @@ tennis resta sul suo protocollo):
 | `welcome` | G→T | `v` accettata, `sport`, `role`, `r` (chiave di ripresa), `cfg` (valori risolti del tuning dello sport) | affidabile |
 | `deny` | G→T | `why` (`version`, `busy`, `expired`…) | affidabile |
 | frame binario v2 | T→G | 56 byte: magia, versione 2, flag dei vettori, **qualità** (bit di `QUALITY`), sequenza, `t`, gyro nel riferimento del dispositivo **ordine x,y,z**, acc, accG | veloce (solo LAN; via internet a 30 Hz decimato) |
-| `gc` | T→G | `GestureCandidate` (primitive critiche per il tempo, calcolate sul telefono) | 1 copia affidabile + 2 veloci, deduplica per `n` |
+| `gc` | T→G | `GestureCandidate` (tutte le primitive che decidono un'azione, calcolate sul telefono) | 1 copia affidabile + 3 veloci (0, 8, 24 ms come il tennis), deduplica per `n` |
 | `cal` | T→G | passi della calibrazione comune e dello sport | affidabile |
 | `fb` | G→T | `ControllerFeedback` (`kind`, `code`, `text` ≤ 80, `haptic`) | affidabile |
 | `ph` | G→T | fase dello sport (`menu`, `address`, `aim`, `play`, `pause`, `over`) | affidabile |
@@ -190,12 +199,13 @@ tennis resta sul suo protocollo):
 
 Regole: il gioco risponde alla versione più alta che conosce, il telefono di versione diversa riceve `deny version` e
 ricarica la pagina (stessa regola del `bv` del tennis, mai durante il gioco). Ogni campo nuovo è facoltativo; ogni tipo
-nuovo alza la versione minore; un'incompatibilità alza la maggiore. Dove si calcolano le primitive: quelle critiche per
-il tempo (picco, rilascio, inversione) **sul telefono** come nel tennis (nessuna dipendenza dalla perdita di pacchetti,
-tutti i campioni disponibili, istante sull'orologio del telefono portato sul computer); il flusso dei campioni serve
-alle primitive continue (orientamento mantenuto, faccia della mazza), al motion debugger e alla registrazione. Le due
-parti usano gli **stessi moduli** di `site/js/platform/`, quindi il replay sul computer riproduce esattamente le
-decisioni del telefono.
+nuovo alza la versione minore; un'incompatibilità alza la maggiore. Dove si calcolano le primitive: **ogni primitiva che
+decide un'azione gira sul telefono**, sia quelle critiche per il tempo (picco, rilascio, inversione) sia quelle continue
+(orientamento mantenuto, rotazione del polso, sequenza dello swing), come nel tennis: nessuna dipendenza dalla perdita
+di pacchetti né dalla decimazione a 30 Hz via internet, tutti i campioni disponibili, istante sull'orologio del telefono
+portato sul computer. Il flusso dei campioni serve **solo** a presentazione (racchetta o mazza a schermo), motion
+debugger, registrazione e replay. Le due parti usano gli **stessi moduli** di `site/js/platform/`, quindi il replay sul
+computer riproduce esattamente le decisioni del telefono.
 
 ## 5. Contratti
 
@@ -216,7 +226,8 @@ definito con dato mancante.
 
 ## 6. Registro degli sport e flag
 
-Registro **statico** (niente plugin dinamici: un elenco basta) in `natpf-sport/src/sports/index.js` (PROPOSTA):
+Registro **statico** (niente plugin dinamici: un elenco basta): ogni sport scrive il suo `src/sports/<id>/manifest.js`,
+l'orchestratore lo elenca in `natpf-sport/src/sports/index.js` (PROPOSTA). Forma del manifest:
 
 ```js
 // esempio di manifest (forma proposta)
@@ -280,8 +291,8 @@ chiosco, registro (alto, dopo la stagione delle fiere).
 
 | Agente | Area | Può scrivere | Non può scrivere |
 |---|---|---|---|
-| Orchestratore | contratti, registro, nucleo condiviso, integrazione | `site/js/platform/*`, `natpf-sport/src/shared/*`, `natpf-sport/src/sports/index.js`, `docs/multisport/*` comuni | gli sport (salvo integrazione), il tennis |
-| A · Piattaforma e controller | pagina del controller, strumenti | `site/js/controller/*`, `site/sport/*`, `natpf-sport/tools/*`, `tools/test/controller-*` | contratti (propone, non cambia) |
+| Orchestratore | contratti, registro, nucleo condiviso, integrazione | `site/js/platform/` **contratti e sessione** (`motion-contracts.js`, `motion-frames.js`, `controller-session.js`, `tuning.js`, `replay.js`, protocollo), `natpf-sport/src/shared/*`, `natpf-sport/src/sports/index.js`, `docs/multisport/*` comuni | gli sport (salvo integrazione), il tennis |
+| A · Piattaforma e controller | primitive, pagina del controller, strumenti | `site/js/platform/motion-primitives.js` e moduli nuovi di primitive con le loro prove `tools/test/platform-primitives*`, `site/js/controller/*`, `site/sport/*`, `natpf-sport/tools/*`, `tools/test/controller-*` | contratti (propone, non cambia) |
 | B · Tennis tavolo | sport | `natpf-sport/src/sports/table-tennis/**`, `docs/multisport/TABLE_TENNIS_*` | tutto il resto |
 | C · Pickleball | sport | `natpf-sport/src/sports/pickleball/**` | tutto il resto |
 | D · Golf | sport | `natpf-sport/src/sports/golf/**` | tutto il resto |

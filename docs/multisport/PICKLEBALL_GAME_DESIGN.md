@@ -116,7 +116,7 @@ alla verticale e il verso non distingue i lati (`docs/b74/verifica-assi.md:196-1
 del gesto era diverso da quello della palla nel ~36% dei colpi e, con gli assi corretti, il lato dal gesto è salito solo
 dal 63% all'83% [M] (audit A5 §3.4): un colpo su sei resta sbagliato. Il lato serve solo all'animazione e alla faccia che
 colpisce (+z dritto, −z rovescio): lo decide la posizione della palla rispetto all'avatar; il verso del gesto rompe
-solo la parità per le palle al corpo. *(Scostamento dichiarato da `SPORTS_COMPARISON.md` §2, che indica il verso.)*
+solo la parità per le palle al corpo. *(Scelta riportata in `SPORTS_COMPARISON.md` §2.)*
 
 **Faccia e alzata.** All'impatto si calcola l'elevazione della normale della faccia che colpisce rispetto
 all'orizzontale: λ = asin(n·alto) − λ0, con alto dal filtro d'orientamento (`createOrientationFilter`, trapezio: errore
@@ -369,7 +369,7 @@ il bersaglio dà il controllo.
 | Drop serve: nessun limite di rimbalzi | 7.D | sì | **base** |
 | Rilascio senza spin, visibile | 7.B.2–7.B.3 | automatico (lo fa l'avatar) | idem |
 | 10 s per servire | 6.D | fallo | drop automatico |
-| Un solo servizio, niente seconda palla | [NV: articolo non letto] | il `fault()` di `rules.js` non dà la seconda | idem |
+| Un solo servizio, niente seconda palla | [NV: articolo non letto] | `rules.js` del tennis dà la seconda palla (`site/js/match/rules.js:94-98`, `attempt = 2`): `PickleballRally` ridefinisce `fault()` per chiudere subito lo scambio, con una prova | idem |
 | Due rimbalzi (servizio e risposta) | 10.A | volée = fallo | **aiuto**: il colpo aspetta il rimbalzo, con spiegazione |
 | Risposta prima del secondo rimbalzo | 10.B | sì | sì |
 | Doppio tocco | 10.D | non modellato (un gesto = un contatto) | idem |

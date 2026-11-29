@@ -26,7 +26,7 @@ Regole:
 - ogni cambiamento al contratto alza `MOTION_CONTRACT_VERSION` e aggiunge una prova di compatibilità.
 
 Revisione indipendente del 29/11: 15 rilievi (tra cui la destra del riferimento del giocatore rovesciata e l'inversione
-senza isteresi), tutti corretti, ognuno con una prova: 54 prove in tutto.
+senza isteresi), tutti corretti, ognuno con una prova: 56 prove in tutto.
 
 Caratterizzazione sui dati veri (`tools/test/session-28-10.data.mjs`, Android, 28/10): il picco generico ritrova i 6
 colpi del rilevatore del tennis con lo stesso istante e lo stesso picco (scarto < 1%) e nessun picco in più; la verifica dell'ordine degli assi
