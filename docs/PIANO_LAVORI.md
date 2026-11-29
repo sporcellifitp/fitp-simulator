@@ -24,13 +24,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
 **Checkpoint del 29/11/2026, B96: revisione UX e navigazione di Super Shot** (prompt dell'utente del 29/11). Audit,
-user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatto
-B96.2 (schermo intero solo su richiesta). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
+user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatti
+B96.2 (schermo intero solo su richiesta) e B96.3 (passi veri del telefono). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
 alternato, webcam tolta). Colpi e fisica di Super Shot restano come sono (decisione dell'utente del 29/11). Fiera identica
 (`afbcac23abc18ad4`). Prove: gioco 2254/2254, sito 349/349, build ok.
-**Prossima azione esatta (29/11):** B96.3 «Pronti a giocare» (`natpf_super_shot.js`, `dipingiRacchetta` ~r. 355-385:
-passi del telefono veri, spunte per stato `connected`/`phoneLinked`/`ready`, «Telefono pronto» solo con `ready` o
-`soonReady`, motivo visibile sui pulsanti della durata), poi B96.4…B96.9 come in `docs/b96/LEGGIMI.md` §4. Restano aperti:
+**Prossima azione esatta (29/11):** B96.4 invito nella lobby (`natpf_super_shot.js`, `dipingiRacchetta`, ramo `friend`
+e `telAmico`: blocco «Invita un amico» con link leggibile, Copia link con conferma, Condividi con `navigator.share`, codice;
+via il QR dell'invito; errori della stanza da `engine.natpfP2p` con «Riprova»; nome dell'amico da `engine.roomStatus`),
+poi B96.5…B96.9 come in `docs/b96/LEGGIMI.md` §4. Restano aperti:
 installer di prova nuovo quando l'utente vuole provarlo, giudizio sul blocco 1 e su B94, indirizzo del sito Cloudflare,
 Spogliatoio (B95.9, in coda), progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento
 non si scrive mai.

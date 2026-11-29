@@ -105,6 +105,17 @@ export function motivoPronti({ modo = 'cpu', pronta = false, telefono = true, te
   }
   return telefono ? `Collega la racchetta: dopo «Sono pronto» sul telefono si parte con ${d}.` : 'Si parte con la durata scelta.';
 }
+// B96.3 (revisione UX del 29/11): i tre passi del telefono come li vede chi gioca, con lo stato vero di ciascuno (prima:
+// «tocca «Collega»», un pulsante che sul telefono non c'è, e «Telefono pronto» già a sensori accesi). Funzione pura:
+// { passi: [{ testo, stato: 'fatto'|'ora'|'dopo' }], riga } dagli stati del collegamento (connesso, sensori, pronto)
+export function passiTelefono({ connesso = false, sensori = false, pronto = false } = {}){
+  const fatto = [connesso || sensori || pronto, sensori || pronto, pronto];
+  const ora = fatto.indexOf(false);
+  const testi = ['Inquadra il codice con la fotocamera del telefono', 'Sul telefono tocca «Attiva i sensori»', 'Tieni il telefono come una racchetta: si prepara da solo'];
+  const riga = pronto ? 'Telefono pronto' : sensori ? 'Sensori attivi: la racchetta si sta preparando…' : connesso ? 'Telefono collegato ✓ Ora tocca «Attiva i sensori» sul telefono' : 'In attesa del telefono…';
+  return { passi: testi.map((testo, i) => ({ testo, stato: fatto[i] ? 'fatto' : i === ora ? 'ora' : 'dopo' })), riga };
+}
+const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.stato === 'fatto' ? 'fatto' : p.stato === 'ora' ? 'ora' : ''}"${p.stato === 'ora' ? ' aria-current="step"' : ''}>${p.testo}</li>`).join('')}</ol><p class="ss-tel-riga" role="status">${P.riga}</p>`;
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
   if (step === 'menu') return interna === 'spogliatoio' ? 'spogliatoio' : 'menu';
@@ -287,6 +298,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (m === 'friend') return amicoDentro() && amicoPronto() && (!telefono() || !!st().phoneLinked);
     return !telefono() || !!st().phoneLinked;
   }
+  // B96.3: racchetta davvero pronta (stato «pronto», o profilo semplice in arrivo da solo), non solo sensori accesi
+  const telefonoPronto = () => !!st().phoneReady || !!ui?.phone?.soonReady;
   // applica alla lobby le scelte ricordate (modalità, livello, durata)
   function applica(){
     if (L?.mode !== scelte.modo && L?.setMode) L.setMode(scelte.modo);
@@ -325,7 +338,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   // servono, li fa natpf_ui._bindStart e poi parte la partita (B90: prima si tornava qui e ripartiva un clic da sincronizza)
   function avvia(d){
     scelte.durata = String(d); ricorda(); applica(); dipingi();
-    if (!racchettaPronta()) return false;
+    if (!racchettaPronta()){
+      // B96.3: la durata è scelta ma non si può ancora partire: il motivo lampeggia (prima il clic sembrava non fare niente)
+      const mot = q('[data-ss-motivo]'); if (mot){ mot.classList.remove('avviso'); void mot.offsetWidth; mot.classList.add('avviso'); }
+      return false;
+    }
     if (L?.step !== 'match') L?.go?.('match');
     setTimeout(() => clicca('#btn-start-match'), 60);
     return true;
@@ -347,7 +364,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const m = modo(), corpo = q('[data-ss-racc-corpo]'), pronta = racchettaPronta();
     // B90 (D4): nella sfida un amico chi invita con il telefono ha anche il QR del suo telefono finché non è collegato
     const telAmico = m === 'friend' && telefono() && !st().phoneLinked;
-    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${ui?.inviteUrl}|${amicoDentro()}`;
+    const telPronto = telefonoPronto();
+    const P = passiTelefono({ connesso: !!st().phoneConnected, sensori: !!st().phoneLinked, pronto: telPronto });
+    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}`;
     testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');
     if (corpo && corpo.dataset.k !== chiave){
       corpo.dataset.k = chiave;
@@ -361,11 +380,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         corpo.innerHTML = `<div class="ss-qr" data-ss-qr-invito></div><div class="ss-invito"><p>Codice</p><b class="display" data-ss-codice-stanza>…</b><span data-ss-invito-stato></span><button type="button" class="ss-link" data-ss-copia>Copia il link</button></div>`;
       } else if (!telefono()){
         corpo.innerHTML = `<p class="ss-istruzione">${ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce, Q ed E mirano, ↑ lancia la palla'}</p><button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono</button>`;
-      } else if (pronta){
+      } else if (pronta && telPronto){
         corpo.innerHTML = `<p class="ss-pronto-ok"><i aria-hidden="true">✓</i> Telefono pronto</p><p class="ss-nota">Puoi partire anche dal telefono con «Sono pronto».</p><button type="button" class="ss-link" data-ss-telefono-pannello>Ricalibra o cambia telefono</button>`;
       } else {
         corpo.innerHTML = `<div class="ss-qr" data-ss-qr></div>
-          <ol class="ss-passo"><li class="${st().phoneConnected ? 'fatto' : ''}">Inquadra il codice con il telefono</li><li class="${st().phoneConnected ? 'fatto' : ''}">Apri la pagina e tocca «Collega»</li><li>Tieni il telefono come una racchetta</li></ol>
+          ${passiHtml(P)}
           ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}`;
       }
     }
@@ -378,8 +397,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (box && box.dataset.url !== k){ box.dataset.url = k; box.innerHTML = dentro ? '<div class="natpf-qr-ok">✓</div>' : ''; if (!dentro && url && globalThis.qrcode){ const g = globalThis.qrcode(0, 'M'); g.addData(url); g.make(); box.innerHTML = g.createSvgTag({ cellSize: 4, margin: 2, scalable: true }); } }
       testo('[data-ss-codice-stanza]', engine.roomId && engine.roomId !== 'default' ? engine.roomId : '…');
       testo('[data-ss-invito-stato]', dentro ? 'Il tuo amico è entrato ✓' : url ? 'Manda il link o detta il codice' : 'Preparo la stanza…');
-      if (telAmico){ ui?.renderQr?.(q('[data-ss-qr]'), null); testo('[data-ss-tel-stato]', st().phoneConnected ? 'Collegato: attiva i sensori sul telefono' : 'Inquadra e tocca «Collega»'); }
-    } else if (telefono() && !pronta) ui?.renderQr?.(q('[data-ss-qr]'), null);
+      if (telAmico){ ui?.renderQr?.(q('[data-ss-qr]'), null); testo('[data-ss-tel-stato]', P.riga); }
+    } else if (telefono() && !(pronta && telPronto)) ui?.renderQr?.(q('[data-ss-qr]'), null);
     return pronta;
   }
   function dipingiRegole(){

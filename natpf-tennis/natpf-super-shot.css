@@ -343,3 +343,12 @@ html.con-super-shot :is([data-natpf-controller="webcam"], #connect-other, [data-
 .ss-fs-campo .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 
+/* B96.3 · passi del telefono: quello da fare adesso in evidenza, riga di stato sotto; motivo che lampeggia se la durata
+   non può ancora partire */
+.ss-passo li.ora { color: inherit; }
+.ss-passo li:not(.fatto):not(.ora) { opacity: 0.55; }
+.ss-passo li.ora::before { box-shadow: 0 0 0 0.4cqh var(--giallo, #FFD23F); }
+.ss-tel-riga { margin: 1.2cqh 0 0; font-size: var(--t-piccolo, 1.8cqh); font-weight: 700; }
+[data-ss-motivo].avviso { animation: ss-avviso 0.9s ease 2; }
+@keyframes ss-avviso { 0%, 100% { transform: none; } 30% { transform: translateX(-0.6cqh); } 60% { transform: translateX(0.6cqh); } }
+

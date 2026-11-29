@@ -1063,3 +1063,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   fiera identica; browser: dopo Invio nessuno schermo intero, apertura automatica non armata, pulsante nascosto nel menu.
 - Non verificato: Firefox e Safari, programma Windows.
 
+## 29/11/2026 · B96.3 passi veri del telefono in «Pronti a giocare»
+
+- File: `natpf_super_shot.js` (`passiTelefono`, `telefonoPronto`, motivo che lampeggia), `natpf-super-shot.css`, test
+  `natpf-b96-ux` (2). Passi: Inquadra il codice · Sul telefono tocca «Attiva i sensori» · Tieni il telefono come una
+  racchetta; riga di stato; «Telefono pronto» solo con `phoneReady` o `soonReady` (prima bastavano i sensori accesi).
+- Verifiche: gioco 2255/2255, sito 349/349, build ok, impronta della fiera identica; schermata vista nel browser (stato
+  «in attesa»). Gli altri stati del telefono provati solo con la funzione pura (niente telefono vero qui).
+

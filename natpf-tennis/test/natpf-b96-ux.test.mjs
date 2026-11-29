@@ -18,3 +18,22 @@ test('B96.2 schermo intero: nel generico mai da solo, solo su comando; tornando 
   assert.match(src('../natpf-super-shot.css'), /html:not\(\.con-super-shot\) \.ss-fs-campo \{ display: none !important; \}/);
   assert.match(src('../src/natpf/natpf_ui.js'), /if \(!schermoInteroAutomatico\(\) && FS && !FS\.desktop && FS\.frameless\) \{ try \{ FS\.exit\(\); \} catch \{\} \}/);
 });
+
+test('B96.3 passi del telefono veri, con lo stato di ciascuno; «Telefono pronto» solo a racchetta pronta', async () => {
+  const { passiTelefono } = await import('../src/natpf/natpf_super_shot.js');
+  const s = o => passiTelefono(o).passi.map(p => p.stato).join(',');
+  assert.equal(s({}), 'ora,dopo,dopo');
+  assert.equal(s({ connesso: true }), 'fatto,ora,dopo');
+  assert.equal(s({ connesso: true, sensori: true }), 'fatto,fatto,ora');
+  assert.equal(s({ connesso: true, sensori: true, pronto: true }), 'fatto,fatto,fatto');
+  assert.match(passiTelefono({}).passi[1].testo, /Attiva i sensori/);
+  assert.ok(!passiTelefono({}).passi.some(p => /Collega»/.test(p.testo)), 'niente «Collega»: sul telefono non c\'è');
+  assert.equal(passiTelefono({ connesso: true, sensori: true }).riga, 'Sensori attivi: la racchetta si sta preparando…');
+  assert.equal(passiTelefono({ connesso: true, sensori: true, pronto: true }).riga, 'Telefono pronto');
+  const ss = src('../src/natpf/natpf_super_shot.js');
+  assert.match(ss, /const telefonoPronto = \(\) => !!st\(\)\.phoneReady \|\| !!ui\?\.phone\?\.soonReady;/);
+  assert.match(ss, /\} else if \(pronta && telPronto\)\{/);
+  assert.match(ss, /mot\.classList\.add\('avviso'\)/);
+  // sul telefono il pulsante si chiama davvero così
+  assert.match(fs.readFileSync(new URL('../../site/tennis/racchetta.html', import.meta.url), 'utf8'), /Attiva i sensori/);
+});
