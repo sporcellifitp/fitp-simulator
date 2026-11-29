@@ -900,3 +900,24 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: telefoni veri, due computer veri e la partita «Sfida un amico» fino in fondo, ledwall vero, GPU vera,
   Windows. Il risultato della CI su GitHub dopo il push va guardato.
 
+## 28–29/11/2026 · B92 nuova UI di Super Shot: ricerca della direzione visiva (solo immagini)
+
+- File toccati: solo documenti (`docs/TRACCIA_PASSI.md`, `docs/PIANO_LAVORI.md`, `docs/WORK_PROGRESS.md`,
+  `docs/PROJECT_MEMORY.md`). Nessun codice, nessuna versione, nessun pacchetto.
+- Intervento: dopo il wireframe «team-ui» (B87), due direzioni radicali, il passaggio «Party game sportivo» e 5 menu puliti
+  per PC × 3 tavolozze, tutti respinti, la direzione si cerca con concept art del menu principale generate con GPT Image 2.6
+  (`gpt_image_2_6`, qualità alta, 2k, 16:9, 2 crediti l'una) dal Campo base ritagliato e dai personaggi Zoe e Leo come
+  riferimenti. Contenuto uguale in tutte: GIOCA, In due qui, Sfida un amico, Allenamento, Classifiche, Spogliatoio,
+  Opzioni, «Telefono pronto», logo SUPER SHOT, TU LEO contro AVVERSARIO ZOE, nessun marchio.
+- Prima serie (8 crediti): Adesivo 2.0, Stadio giocattolo, Fumetto, Serata di gala; scelte 1 e 4. Seconda serie (6
+  crediti, modello indicato dall'utente): Plastilina, Retrò arcade, Minimal premium; scelta **7 · Minimal premium**. Terza
+  (4 crediti, GPT Image 2.6 scelto dall'utente): la scena del 7 con il menu a sinistra e a destra al posto della barra in
+  basso; guardate: testi tutti giusti, LEO e ZOE ai lati giusti. Tutte le scelte nella cartella Higgsfield «Menu · scelti».
+- Regola nuova dell'utente: su Higgsfield chiedere prima quale modello usare (PIANO_LAVORI §2 punto 7, PROJECT_MEMORY).
+- GitHub: account dell'utente sospeso il 28/11 (403 su lettura e push; copia completa in bundle consegnata), ripristinato
+  il 29/11 (`check_repo_access`: push ok; fetch di `natpf-simulator` ok, remoto fermo a `db4dd8e`). Il riavvio del
+  contenitore ha cancellato i due commit di documenti non pubblicati (`d347882`, `b58053a`) e lo scratchpad: questo commit
+  li riscrive.
+- Verifiche: nessun test da rifare (solo documenti).
+- Non verificato: come le direzioni rendono nel gioco vero (sono immagini, non schermate del gioco).
+

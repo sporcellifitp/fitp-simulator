@@ -49,9 +49,8 @@ a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in u
   menu («Livello «Lenta»», non «Livello Bambini»; `natpf_who.levelText`, `edizioni/*.js` livelli.nomi), pallino ambra per
   «Telefono collegato» (rosso solo «da collegare»), tabellone e fine partita con i nomi dei personaggi (LEO · OMAR) senza
   soprannome. Test `natpf-b86-difetti` (5), prova nel browser.
-  [~] **Nuova UI di Super Shot** (28/11, richiesta dell'utente): wireframe di ogni schermata con il metodo «team-ui» (agente in
-  corso, canvas https://claude.ai/artifact/4kKTYZMkesZ46HMnGhhtpd, file nello scratchpad `b87/`); 3 concept di brand su
-  Higgsfield (progetto «Super Shot · brand identity», 13,5 crediti): all'utente non piacciono, la A solo come base.
+  [~] **Nuova UI di Super Shot** (28/11, richiesta dell'utente): direzione visiva cercata con concept art; scelto lo stile
+  «7 · Minimal premium», si aspetta la posizione del menu (in basso, a sinistra, a destra). Sezione B92 in fondo.
 
 
 - **Versione 2026-11-26.1** (B85.13: menu nuovo «Campo base» stile Sticker pop acceso di base, `?menu=vecchio` per il
@@ -668,3 +667,32 @@ Riprodotti prima nel browser e riprovati dopo (Playwright + Chromium con SwiftSh
 - Non verificato: telefoni veri (solo sensori finti), due computer veri in rete e la partita «Sfida un amico» fino in fondo
   (provati: amico entrato, QR, foglio del telefono, telefono di chi invita collegato), ledwall vero, GPU vera, Windows.
 
+## 28–29/11 · B92 nuova UI di Super Shot: ricerca della direzione visiva · GENERICO · solo immagini, niente codice
+
+- **Regola nuova dell'utente (28/11)**: su Higgsfield **chiedere prima all'utente quale modello usare** per ogni
+  generazione; poi, come sempre, costo e sì dell'utente prima di spendere.
+- Decisioni dell'utente: le classifiche restano; sottotitoli della voce spenti di base; una lezione alla volta al posto
+  delle 5 schede; personaggi «tutti e due» (3D sui PC che ce la fanno, i 20 leggeri di base); le impostazioni della partita
+  in un menu a parte, non accanto al personaggio.
+- Percorso (immagini su Higgsfield, progetto «Super Shot · brand identity»; le copie nello scratchpad sono andate perse
+  con il riavvio del contenitore del 29/11):
+  - [x] wireframe con il metodo «team-ui» (canvas https://claude.ai/artifact/4kKTYZMkesZ46HMnGhhtpd) e 3 concept di brand
+        (13,5 crediti): i concept non piacciono, il primo forse;
+  - [x] due direzioni radicali (canvas Y4GgdN6XcHPVMhZsSq92K2 e C1rEGiHKCrdFoPbABW8JU5): non piacciono;
+  - [x] skill di UI/UX per i giochi (game-ux-ui-design, threejs-game-ui-designer, game-ui-ux), stile «Party game sportivo»:
+        troppe informazioni e colori, sembra un gioco da telefono; piace solo il personaggio in campo a sinistra di «Pronti»;
+  - [x] 5 impaginazioni pulite per PC × 3 tavolozze: «piatte e statiche». Piaceva il progetto grafico del menu e dei
+        passaggi del Campo base di NATPF (non il suo campo, che non si userà più);
+  - [x] 4 concept art del menu con GPT Image 2.6 (8 crediti): scelti **1 · Adesivo 2.0** e **4 · Serata di gala**;
+  - [x] altri 3 stili con GPT Image 2.6 (6 crediti, modello indicato dall'utente): 5 · Plastilina, 6 · Retrò arcade,
+        7 · Minimal premium. L'utente sceglie **7 · Minimal premium** («da capire se il menu deve stare in basso o laterale»);
+  - [x] con GPT Image 2.6 (modello scelto dall'utente, 4 crediti) la stessa scena con il menu a sinistra (7a, job
+        `2cfbe035`) e a destra (7b, job `d4b5c03d`); 1, 4, 7, 7a e 7b nella cartella Higgsfield «Menu · scelti». Proposta:
+        a sinistra («GIOCA» in cima alla lista, personaggi liberi al centro);
+  - [ ] scelta dell'utente tra menu in basso, a sinistra, a destra; poi le altre schermate chiave nello stile scelto
+        (modello chiesto prima) e la realizzazione fedele nel gioco, solo Super Shot.
+- **GitHub (28–29/11)**: il 28/11 l'account GitHub dell'utente è stato **sospeso** («violation of our Terms of Service»);
+  lettura e push rifiutati (403), consegnata all'utente una copia completa del repository (bundle, HEAD `d347882`). Il
+  29/11 l'utente ha risolto: lettura e push di nuovo permessi, remoto locale portato a `sporcellifitp/fitp-simulator`. Il
+  riavvio del contenitore ha cancellato i due commit di documenti non pubblicati (`d347882`, `b58053a`): riscritti qui.
+  Promemoria per l'utente: i segreti delle Actions (R2, chiave di firma Android) stanno solo su GitHub, tenerne una copia.

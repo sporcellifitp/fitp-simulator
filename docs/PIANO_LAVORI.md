@@ -23,23 +23,19 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 28/11/2026, B90: quattro difetti di Super Shot corretti, su GitHub senza versione nuova né pacchetti.**
-Commit `db98cfb` (su GitHub); sezione B90 di `docs/TRACCIA_PASSI.md`. Solo
-edizione generica, fiera identica, canale di Tennis Simulator ancora `trattenuto` (`.github/workflows/tennis-simulator-windows.yml`).
-D1 area del ledwall (`viewport()` al posto della finestra), D2 formato 1:1 (regole del foglio che si escludono, soglia
-`SOGLIA_VERTICALE` = 21/20 come le pose «-v»), D3 «Sono pronto» sul telefono come la durata (scambi di prova e partita,
-nome una volta), D4 «Sfida un amico» con il QR del telefono di chi invita, pillola che apre il foglio del telefono, riga che
-dice cosa manca; commento della riga `colpi` di `edizioni/torino-2026.js` rimesso a posto. Prova nel browser della CI
-`natpf-training-flow.mjs` di nuovo 21/21 (rossa dal 22/11, `90bffd0`: telefono finto con l'ordine degli assi del W3C dopo
-«Corretti» di base del B77; corretto solo il telefono finto). Prove: test nuovi 7/7 (6 rossi senza le correzioni), gioco
-2221/2221, sito 347/347, build generica e della fiera ok, impronte identiche (`8bee32e7a0888ded…`, fiera `afbcac23abc18ad4`,
-generico `9d17975be709ea66`). Versione 2026-11-28.1 solo fiera **pubblicata** (`51bbc7f`, installer 134.797.472 B, sha256
-`b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato, canale fermo alla 2026-11-26.1).
-**Prossima azione esatta (28/11):** controllare su GitHub che «NATPF Simulator tests» del push B90 sia verde (anche
-«Browser NATPF training flow tests»); poi aspettare l'utente: giudizio su Super Shot dopo il B90 e ok a riaprire il canale di
-Tennis Simulator (`TENNIS_SIMULATOR_CANALE: aperto`, `docs/b88/LEGGIMI.md` §8) con una versione nuova, che pubblica anche la
-fiera. Restano aperti dal B86: giudizio dell'utente sui video delle movenze, wireframe della nuova UI di Super Shot
-(scratchpad `b87/`). Il nome del gioco commerciale di riferimento non si scrive mai.
+**Checkpoint del 29/11/2026, B92: nuova UI di Super Shot, ricerca della direzione visiva (solo immagini, niente codice).**
+L'utente ha scelto lo stile **7 · Minimal premium** (GPT Image 2.6, progetto Higgsfield «Super Shot · brand identity»,
+cartella «Menu · scelti», con 1 · Adesivo 2.0 e 4 · Serata di gala scelti prima); generate le versioni con il menu a
+sinistra e a destra (4 crediti) da confrontare con quella in basso. Regola nuova dell'utente: **su Higgsfield chiedere prima
+quale modello usare** (§2 punto 7). GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11; remoto
+`sporcellifitp/fitp-simulator`. Codice fermo a `db4dd8e` (B90, gioco 2221/2221, sito 347/347); questo è un commit di soli
+documenti. Versione 2026-11-28.1 solo fiera pubblicata (`51bbc7f`); canale di Tennis Simulator ancora `trattenuto`.
+**Prossima azione esatta (29/11):** aspettare la scelta della posizione del menu di «7 · Minimal premium» (in basso, a
+sinistra, a destra; proposta: a sinistra); chiedere quale modello Higgsfield usare e il costo prima di generare le altre
+schermate chiave nello stile scelto; poi realizzarle fedelmente in Super Shot (solo generico, fiera identica, impronte
+identiche). Restano aperti: CI del push B90 da guardare, giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator,
+cancellazione del progetto Higgsfield «B86 movenze riferimento» (serve l'ok). Il nome del gioco commerciale di riferimento
+non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
@@ -61,6 +57,8 @@ fiera. Restano aperti dal B86: giudizio dell'utente sui video delle movenze, wir
    della presa). Prima di ogni generazione si controlla il costo; ogni spesa si annota nel Checkpoint.
 6. **Non fingere**: ciò che non si può provare qui (telefoni veri, Windows, ledwall, persone) si scrive come «non
    verificato».
+7. **Higgsfield, modello** (regola dell'utente del 28/11/2026): prima di ogni generazione si **chiede all'utente quale
+   modello usare**; poi si mostra il costo e si aspetta il sì. Cancellare un progetto Higgsfield richiede il suo ok.
 
 ---
 
@@ -125,6 +123,7 @@ Legenda: [ ] da fare · [~] in corso · [x] fatto, verificato e pubblicato.
 | B67+B69 Mascotte 3D e balletti | [x] | pose del B67 approvate e accese di base con «Lob & Drop» (Windows e web), 6 balletti di vittoria e 2 sconfitte nuove, scelta senza ripetere; `docs/b69/balletti-mascotte.md` | `9ef4774`…`fdbf965` | 2026-11-18.2 |
 | B88 Verso dei personaggi in fiera | [x] | dopo il Campo base (acceso di base nella 26.1) i personaggi restavano girati verso la camera: il motore li rimette nel verso di gioco all'uscita dal menu e a ogni servizio; inventario delle novità per la fiera in `docs/b88/LEGGIMI.md`; pubblicata solo per la fiera, Tennis Simulator trattenuto (installer 134.797.472 B, sha256 `b49b7b14…3de93`, run 89; Tennis Simulator run 10 saltato) | `9da3e9d`, `51bbc7f` | 2026-11-28.1 (solo fiera) |
 | B90 Difetti di Super Shot dalla verifica nel browser | [x] | D1 area del ledwall, D2 formato 1:1, D3 «Sono pronto» come la durata, D4 telefono di chi invita in «Sfida un amico»; prova della CI «training flow» di nuovo verde (telefono finto con l'ordine degli assi di Chrome) | `db98cfb` | nessuna (generico trattenuto) |
+| B92 Nuova UI di Super Shot: direzione visiva | [~] | wireframe, brand, direzioni radicali, party game e menu puliti respinti; concept art con GPT Image 2.6: scelto «7 · Minimal premium», da decidere il menu in basso, a sinistra o a destra; immagini su Higgsfield («Menu · scelti») | solo documenti | nessuna |
 
 Ordine: B0 → B1 → B2 → B3 → B4 → B5 → B6. B2 e B6 non dipendono dagli altri e possono essere anticipati se un blocco
 resta in attesa di una decisione. B4 dipende da B3 (il contenuto della modale mostra la presa nuova).

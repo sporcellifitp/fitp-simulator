@@ -1935,3 +1935,18 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   Corretti» (di base dal B77) riordina la rotazione dall'ordine di Chrome (α attorno a x, β a y, γ a z) a quello del W3C. Un
   telefono finto Android deve quindi mandare `rotationRate` nell'ordine di Chrome (`natpf-training-flow.mjs` dal B90); quelli
   che mandano l'ordine del W3C leggono il gesto attorno all'asse sbagliato.
+
+## B92 · Higgsfield e direzione visiva di Super Shot (28–29/11/2026)
+
+- **Regola dell'utente**: su Higgsfield si chiede **prima** all'utente quale modello usare per ogni generazione; poi il
+  costo e il sì. Cancellare un progetto Higgsfield richiede il suo ok.
+- Per la UI le impaginazioni a mano (HTML, canvas) sono state giudicate piatte e statiche: la direzione si cerca con
+  concept art del menu (GPT Image 2.6 con riferimenti veri: Campo base ritagliato, personaggi Zoe e Leo), poi si realizza
+  fedelmente nel gioco. Stile scelto: **7 · Minimal premium** (campo vero in terra rossa di giorno, vetro bianco
+  smerigliato, un solo accento verde-giallo, personaggi 3D); posizione del menu da decidere. Progetto Higgsfield «Super
+  Shot · brand identity», cartella «Menu · scelti». Il campo dell'arena di NATPF non si usa più nel generico; del Campo base
+  piace il progetto grafico del menu e dei passaggi. Gioco per PC e browser, non da telefono: poche informazioni, menu
+  chiari, impostazioni della partita in un menu a parte.
+- Lo scratchpad non è un posto sicuro: il riavvio del contenitore lo cancella (29/11). Ciò che serve dopo va su Higgsfield,
+  nel repository o consegnato all'utente.
+
