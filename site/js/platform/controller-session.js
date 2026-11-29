@@ -1,13 +1,13 @@
 // Piattaforma multisport · stato della sessione del controller (docs/multisport/MULTISPORT_ARCHITECTURE.md §4).
 // Nel tennis lo stato è distribuito in sei posti (link.L.state, L.phone, fase ph, createPhoneWatch, schede «pronto»,
-// stato del telefono: audit A3 §5.1). Qui è UNA macchina a stati esplicita, pura, con il tempo iniettato (nessun timer):
+// stato del telefono: docs/multisport/audit/A3_trasporto_sessione.md §5.1). Qui è UNA macchina a stati esplicita, pura, con il tempo iniettato (nessun timer):
 // chi la usa chiama observe() con i segnali (collegamento, sensori, pagina visibile) e send() con gli eventi del flusso.
 // Proposta per i nuovi sport; il tennis NON la usa ancora.
 //
 // Valori di base presi dal tennis, dove sono stati misurati e corretti in fiera:
 //   lostAfterMs 10000 (B45.1, site/js/tennis/link-life.js: ogni messaggio vale come segno di vita);
 //   graceMs 300, steadyMs 700, countdownMs 2400 (natpf-tennis/src/natpf/natpf_phone_watch.js).
-// Contro i cicli «pronto ↔ connessione persa» (audit A3 §6): la caduta si dichiara solo dopo lostAfterMs di silenzio vero,
+// Contro i cicli «pronto ↔ connessione persa» (docs/multisport/audit/A3_trasporto_sessione.md §6): la caduta si dichiara solo dopo lostAfterMs di silenzio vero,
 // la ripresa solo dopo steadyMs di salute continua, e ogni transizione resta nella storia con il motivo.
 
 export const SESSION_STATES = Object.freeze(['unpaired', 'pairing', 'connected', 'calibrating', 'ready', 'active', 'paused', 'resuming', 'lost', 'closed']);

@@ -1,5 +1,5 @@
-// Piattaforma multisport · parametri a strati (docs/multisport/MULTISPORT_ARCHITECTURE.md §5).
-// Oggi nel tennis le soglie sono decine di Object.freeze sparsi più interruttori in localStorage (audit A2 §3): per i
+// Piattaforma multisport · parametri a strati (docs/multisport/MULTISPORT_ARCHITECTURE.md §7).
+// Oggi nel tennis le soglie sono decine di Object.freeze sparsi più interruttori in localStorage (docs/multisport/audit/A2_host_gesti.md §3): per i
 // nuovi sport ogni parametro ha UNO schema (valore di base, limiti, unità) e si risolve da strati con precedenza fissa:
 //   defaults < device < player < sport < difficulty < session
 // - device: valori del modello di telefono (frequenza, fondo scala, ritardo misurato);

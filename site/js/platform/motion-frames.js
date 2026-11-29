@@ -1,6 +1,6 @@
 // Piattaforma multisport · sistemi di coordinate del controller (docs/multisport/MOTION_CONTROLLER_SPEC.md §3).
 // Modulo puro: niente DOM, niente stato globale, si prova con Node. NON è ancora usato dal tennis (fase 2 del piano:
-// contratti con prove; il tennis resta com'è, vedi docs/multisport/MULTISPORT_ARCHITECTURE.md §7).
+// contratti con prove; il tennis resta com'è, vedi docs/multisport/MULTISPORT_ARCHITECTURE.md §8).
 //
 // Riferimento del DISPOSITIVO (D), quello di Android e del W3C per devicemotion:
 //   x verso la destra dello schermo, y verso la cima dello schermo, z fuori dallo schermo (verso chi lo guarda).
@@ -26,9 +26,12 @@ const DEG = Math.PI/180;
 
 // Ordine degli assi di rotationRate (alpha, beta, gamma) → asse del dispositivo.
 //   'xyz': alpha = ωx, beta = ωy, gamma = ωz. Chrome su Android e l'app NATPF Racchetta (MISURATO sui campioni veri del
-//          28–29/10: docs/b74/verifica-assi.md; ricontrollato da scoreGyroOrder nelle prove di questo modulo).
-//   'zxy': alpha = ωz, beta = ωx, gamma = ωy. Specifica W3C; è anche l'ordine «del codice» del tennis dopo
-//          motion-sign.normalizeSample (site/js/tennis/motion-sign.js). Safari su iPhone: NON verificato (nessun campione).
+//          28–29/10: docs/b74/verifica-assi.md; ricontrollato da scoreGyroOrder nelle prove di questo modulo). È anche
+//          la definizione della bozza attuale della specifica W3C (Editor's Draft del 18/11/2026, §6.3.2: «x axis rotation
+//          rate» per alpha), secondo la ricerca di docs/multisport/MOTION_CONTROLLER_SPEC.md §1.
+//   'zxy': alpha = ωz, beta = ωx, gamma = ωy. Definizione della specifica W3C di prima, che i commenti del tennis chiamano
+//          «ordine W3C»; è l'ordine «del codice» del tennis dopo motion-sign.normalizeSample (site/js/tennis/motion-sign.js).
+//   Safari su iPhone: NON verificato in nessuno dei due ordini (nessun campione grezzo): va misurato con scoreGyroOrder.
 export const GYRO_ORDERS = Object.freeze(['xyz', 'zxy']);
 export function gyroToDevice(rot, order = 'xyz'){
   if (!isVec3(rot)) return null;

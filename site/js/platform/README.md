@@ -1,12 +1,13 @@
 # site/js/platform · base comune del motion controller multisport
 
 Stato: **proposta implementata, NON collegata al gioco**. Nessun file del tennis importa questi moduli: il tennis
-continua a funzionare esattamente come prima. Il piano completo è in `docs/multisport/` (architettura §7, specifica del
+continua a funzionare esattamente come prima. Il piano completo è in `docs/multisport/` (architettura §8 per la migrazione, specifica del
 controller, backlog).
 
 Perché qui: `site/js` è già il posto dei moduli che servono sia alla pagina del telefono sia al gioco (alias `@natpf`
 del gioco). I moduli non sono ancora nell'elenco `ALLOWED` di `natpf-tennis/scripts/natpf-site-plugin.mjs`, quindi non
-finiscono nei pacchetti finché uno sport non li usa (task MS-P2-05 del backlog).
+finiscono nei pacchetti finché la pagina del controller e l'app `natpf-sport` non li usano (task MS-P3-01 e
+MS-P3-02 di `docs/multisport/MULTISPORT_BACKLOG.md`, con un plugin proprio: quello del tennis non si tocca).
 
 | Modulo | Responsabilità | Prove |
 |---|---|---|
