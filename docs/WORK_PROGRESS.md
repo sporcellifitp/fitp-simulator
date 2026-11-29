@@ -1099,3 +1099,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2258/2258, sito 349/349, build ok, impronta della fiera identica; iPhone 13 emulato in Chromium: sito e
   invito. Non provato: telefoni e TV veri; il gioco dietro la schermata si carica comunque (peso e batteria non misurati).
 
+## 29/11/2026 · B96.7 navigazione del browser e uscite
+
+- File: `natpf_navigazione.js` (nuovo: `azioneIndietro`, `avviaNavigazione`), `natpf_ui.js` (avvio), `natpf_pause.js` («Lascia la
+  partita», niente pausa sopra la fine partita), `natpf_lobby.js` (Esc chiude il foglio del telefono nel menu), test.
+  Tutto solo nel generico.
+- Comportamento: una voce di cronologia entrando nelle schermate di Super Shot e in campo; indietro del browser = un passo
+  indietro nelle schermate, pausa in campo (un secondo indietro esce: nessuna trappola); tornando al menu con i pulsanti la
+  voce si toglie; `beforeunload` solo in campo.
+- Verifiche: gioco 2259/2259, sito 349/349, build ok, impronta della fiera identica; browser: Chi gioca → Pronti →
+  indietro → Chi gioca → indietro → menu (cronologia pulita), allenamento → indietro → pausa aperta con «Lascia la partita».
+- Non verificato: la finestra di conferma del browser alla chiusura (le prove automatiche non la mostrano), Firefox e Safari.
+

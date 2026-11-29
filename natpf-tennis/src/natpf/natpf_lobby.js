@@ -41,7 +41,7 @@ import { waitingText } from './natpf_ready.js';
 import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js';
 import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVideoToast } from './natpf_forehand_video.js';   // B23 (prova)
 import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';
-import { sceltaRimbalzo, livelliGrafica } from './natpf_edition.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»; B86: «Qualità grafica»
+import { sceltaRimbalzo, livelliGrafica, edizione } from './natpf_edition.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»; B86: «Qualità grafica»
 import { NOMI_GRAFICA } from './natpf_qualita.js';
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
@@ -957,6 +957,8 @@ export class NatpfLobby {
       else if (e.code === 'KeyF' && !e.repeat && !e.shiftKey && this.ui.screen?.fullscreen){ e.preventDefault(); e.stopImmediatePropagation(); this.ui.screen.fullscreen.toggle(); }
       return;
     }
+    // B96.7 (Super Shot): nel menu Esc chiude il foglio del telefono (prima non faceva niente)
+    if (sheetOpen && e.code === 'Escape' && !e.repeat && edizione()?.id === 'generico' && !$('natpf-phone-modal')?.classList.contains('hidden')){ e.preventDefault(); e.stopImmediatePropagation(); this.ui.closePhone?.(); return; }
     if (sheetOpen) return;
     if (e.code === 'Tab') return;
     e.stopImmediatePropagation();

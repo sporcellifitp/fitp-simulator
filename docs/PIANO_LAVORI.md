@@ -26,13 +26,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 **Checkpoint del 29/11/2026, B96: revisione UX e navigazione di Super Shot** (prompt dell'utente del 29/11). Audit,
 user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatti
 B96.2 (schermo intero solo su richiesta), B96.3 (passi veri del telefono), B96.4 (invito nella lobby) B96.5
-(«Unisciti alla partita» per l'invitato) e B96.6 (dal telefono: «si gioca sul computer o sulla TV»). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
+(«Unisciti alla partita» per l'invitato) B96.6 (dal telefono: «si gioca sul computer o sulla TV») e B96.7 (tasto indietro, Lascia la partita). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
 alternato, webcam tolta). Colpi e fisica di Super Shot restano come sono (decisione dell'utente del 29/11). Fiera identica
 (`afbcac23abc18ad4`). Prove: gioco 2254/2254, sito 349/349, build ok.
-**Prossima azione esatta (29/11):** B96.7 navigazione (generico): in campo una voce di cronologia (`history.pushState`)
-perché il tasto indietro del browser apra la pausa invece di lasciare il sito; `beforeunload` solo in partita; pausa con
-«Lascia la partita»; Esc sulla fine partita non apre la pausa (`natpf_pause.js:26`); Esc chiude il foglio del telefono nel
-menu (`natpf_lobby.js:952,960`); poi B96.8, B96.9 come in `docs/b96/LEGGIMI.md` §4. Restano aperti:
+**Prossima azione esatta (29/11):** B96.8 calibrazione e scambi di prova solo la prima volta con lo stesso telefono: la
+pagina del telefono tiene un identificativo casuale del dispositivo (localStorage, niente dati personali) e lo manda al
+gioco; il gioco ricorda i telefoni che hanno già fatto la prima prova (`trialDue`, `freshPlayer`, `natpf_phone_racket.js`
+1296-1320) e salta scambi di prova e tutorial corto; «Ricalibra» resta. Poi B96.9 (riprova dei percorsi) come in `docs/b96/LEGGIMI.md` §4. Restano aperti:
 installer di prova nuovo quando l'utente vuole provarlo, giudizio sul blocco 1 e su B94, indirizzo del sito Cloudflare,
 Spogliatoio (B95.9, in coda), progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento
 non si scrive mai.

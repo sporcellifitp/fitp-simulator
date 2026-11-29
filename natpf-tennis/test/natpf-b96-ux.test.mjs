@@ -89,3 +89,32 @@ test('B96.6 telefono che apre Super Shot: si gioca sul computer o sulla TV; TV, 
   assert.match(ui, /if \(globalThis\.window && globalThis\.document\?\.body\) this\.soloPc = avviaSoloPc\(\);/);
   assert.match(src('../src/natpf/natpf_solo_pc.js'), /if \(ed\?\.id !== 'generico' \|\| desktop \|\| !doc\?\.body \|\| nav\?\.webdriver\) return null;/);
 });
+
+test('B96.7 tasto indietro del browser: in campo la pausa, nelle schermate un passo indietro, dal menu si esce', async () => {
+  const { azioneIndietro, avviaNavigazione } = await import('../src/natpf/natpf_navigazione.js');
+  assert.equal(azioneIndietro({ inCampo: true }), 'pausa');
+  assert.equal(azioneIndietro({ inCampo: true, pausaAperta: true }), 'niente', 'un secondo indietro esce: niente trappole');
+  assert.equal(azioneIndietro({ schermata: 'pronti' }), 'indietro');
+  assert.equal(azioneIndietro({ schermata: 'menu' }), 'esci');
+  assert.equal(azioneIndietro({}), 'esci');
+  // simulazione: cronologia finta
+  const stack = [null], ev = {};
+  const win = { history: { get state(){ return stack[stack.length - 1]; }, pushState(s){ stack.push(s); }, back(){ stack.pop(); ev.popstate?.(); } },
+    addEventListener(t, f){ ev[t] = f; }, removeEventListener(){} };
+  const doc = { getElementById: () => ({ classList: { contains: () => true } }) };
+  let inGame = false, aperta = false, vista = 'menu', indietro = 0;
+  const ui = { pause: { get inGame(){ return inGame; }, get isOpen(){ return aperta; }, open(){ aperta = true; } },
+    superShot: { inVista: () => true, schermata: () => vista, indietro(){ indietro++; vista = vista === 'pronti' ? 'giocatore' : 'menu'; } } };
+  const N = avviaNavigazione(ui, { win, doc, ed: G });
+  vista = 'giocatore'; N.tick(); assert.deepEqual(stack.at(-1), { ssVista: 'giocatore' }, 'una voce entrando nelle schermate');
+  vista = 'pronti'; N.tick(); assert.equal(stack.length, 2, 'una sola voce per tutte le schermate');
+  inGame = true; N.tick(); assert.deepEqual(stack.at(-1), { ssCampo: true }, 'una voce entrando in campo');
+  stack.pop(); ev.popstate(); assert.equal(aperta, true, 'indietro in campo: pausa');
+  inGame = false; aperta = false; N.tick();
+  vista = 'menu'; N.tick(); assert.equal(stack.length, 1, 'tornati al menu con i pulsanti: cronologia pulita');
+  ev.beforeunload?.({ preventDefault(){}, returnValue: null });
+  N.stop();
+  assert.equal(avviaNavigazione(ui, { win, doc, ed: F }), null, 'fiera: niente');
+  assert.match(src('../src/natpf/natpf_pause.js'), /b\.textContent = 'Lascia la partita';/);
+  assert.match(src('../src/natpf/natpf_pause.js'), /if \(superShot\(\) && !document\.getElementById\('victory-modal'\)\?\.classList\.contains\('hidden'\)\) return;/);
+});

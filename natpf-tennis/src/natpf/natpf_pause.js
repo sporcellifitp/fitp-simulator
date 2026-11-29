@@ -7,6 +7,8 @@
 // resta ferma e alla chiusura si torna qui (prima la partita ripartiva dietro la diagnostica); aprendo la pausa con la
 // diagnostica aperta, la diagnostica si chiude (copriva «Torna al menu»).
 import { TwoStep } from './natpf_confirm.js';
+import { edizione } from './natpf_edition.js';   // B96.7
+const superShot = () => edizione()?.id === 'generico';
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 const text = sel => (document.querySelector(sel)?.textContent || '').trim();
@@ -19,6 +21,8 @@ export class NatpfPause {
     this.btn?.addEventListener('click', e => { e.stopPropagation(); this.open(); });
     this.el?.addEventListener('pointerdown', e => e.stopPropagation());
     this.confirm = new TwoStep();
+    // B96.7 (Super Shot): «Lascia la partita» dice che cosa succede (si torna al menu, la partita finisce)
+    if (superShot()){ const b = this.el?.querySelector('[data-pause="menu"]'); if (b){ b.textContent = 'Lascia la partita'; b.title = 'La partita finisce e torni al menu'; } }
     this.el?.addEventListener('click', e => { const b = e.target.closest('[data-pause]'); if (b){ e.stopPropagation(); this.press(b); } });
   }
   get isOpen(){ return !!this.el && !this.el.classList.contains('hidden'); }
@@ -26,6 +30,8 @@ export class NatpfPause {
   get inGame(){ return document.documentElement.classList.contains('autoplay-mode') && !this.engine.autoPlayMode; }
   open(){
     if (!this.el || !this.inGame) return;
+    // B96.7 (Super Shot): sulla fine partita Esc non apre la pausa sopra il risultato (lì ci sono Rivincita e Menu)
+    if (superShot() && !document.getElementById('victory-modal')?.classList.contains('hidden')) return;
     // B43: la diagnostica (in basso a sinistra, sopra la pausa) si chiude: copriva «Torna al menu» (controllo A3)
     if (this.ui.diag?.isOpen) this.ui.diag.close({ quiet: true });
     show(this.el); this.paint(); this.ui.syncVolumes?.(); this.ui._syncPause(); this.el.querySelector('[data-pause="resume"]')?.focus();

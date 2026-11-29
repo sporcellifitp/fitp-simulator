@@ -49,7 +49,8 @@ import { scoreboardView, scoreboardHtml } from './natpf_scoreboard.js';
 import { castLooks, getCast } from './natpf_personaggi.js';
 import { personaggiAccesi, nomePersonaggio } from './natpf_personaggi_generici.js';   // B86: nomi dei personaggi su tabellone e fine partita
 import { nomi3dInCampo } from './natpf_personaggi3d.js';
-import { avviaSoloPc } from './natpf_solo_pc.js';   // B96.6   // B95: nomi dei personaggi 3D in campo
+import { avviaSoloPc } from './natpf_solo_pc.js';   // B96.6
+import { avviaNavigazione } from './natpf_navigazione.js';   // B96.7   // B95: nomi dei personaggi 3D in campo
 import { NatpfUpdates } from './natpf_updates.js';
 import { resetVisitor } from './natpf_new_player.js';
 import { NatpfTrial } from './natpf_trial.js';
@@ -204,6 +205,8 @@ export class NatpfUi {
       }).catch(err => console.warn('[natpf-campo-base]', err));
     }
     this.pause = new NatpfPause(engine, this);
+    // B96.7: tasto indietro del browser e chiusura della scheda (solo Super Shot, solo nel browser vero)
+    this.navigazione = globalThis.window && globalThis.document?.body ? avviaNavigazione(this) : null;
     // volumi separati di musica, effetti e voci (Opzioni e Pausa)
     this.syncVolumes = bindAudioSliders(engine.audioEngine);
     this.versus = new NatpfVersusUi(engine, this);
