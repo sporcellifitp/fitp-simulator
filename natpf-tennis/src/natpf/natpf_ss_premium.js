@@ -104,13 +104,17 @@ export const MOV_PARAM = 'movimento';
 export function movimentoConsentito({ livello = null, ridotto = false, search = '' } = {}){
   try {
     const v = String(new URLSearchParams(search || '').get(MOV_PARAM) || '');
-    if (v === '1') return true;
+    if (v === '1' || v === 'lento') return true;
     if (v === '0') return false;
   } catch {}
   if (ridotto) return false;
   return livello !== 'basso';
 }
 export const TEMPI = Object.freeze({ camera: 900, anteprima: 650, ingresso: 1300, salto: 380 });
+// ?movimento=lento: tutti i movimenti 6 volte più lenti, solo per vederli e registrarli dove il disegno è lentissimo (senza
+// scheda video un fotogramma del campo costa più di un secondo e un volo di 1,3 s non si vedrebbe mai)
+export const LENTO = 6;
+export function lentezza(search = ''){ try { return String(new URLSearchParams(search || '').get(MOV_PARAM) || '') === 'lento' ? LENTO : 1; } catch { return 1; } }
 
 // curva lenta all'inizio e alla fine (cubica), t tra 0 e 1
 export const facilita = t => { const x = Math.min(1, Math.max(0, Number(t) || 0)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };

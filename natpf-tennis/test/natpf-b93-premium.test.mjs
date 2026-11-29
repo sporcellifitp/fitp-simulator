@@ -90,6 +90,8 @@ test('B93 movimento: curva, interpolazione e posa della telecamera; spento con g
   assert.equal(P.movimentoConsentito({ livello: 'alto', ridotto: true }), false);
   assert.equal(P.movimentoConsentito({ livello: 'basso', search: '?movimento=1' }), true, 'imposto per le prove e i video');
   assert.equal(P.movimentoConsentito({ livello: 'alto', search: '?movimento=0' }), false);
+  assert.equal(P.movimentoConsentito({ livello: 'basso', search: '?movimento=lento' }), true);
+  assert.equal(P.lentezza('?movimento=lento'), P.LENTO); assert.equal(P.lentezza('?movimento=1'), 1); assert.equal(P.lentezza(''), 1);
 });
 
 test('B93 pallina: si posa sul bordo in alto della voce e salta in un arco, con lo schiacciamento all\'arrivo', () => {
@@ -127,6 +129,12 @@ test('B93 ingresso in campo: dall\'inquadratura del menu a quella del gioco, poi
   gioco(); assert.equal(ing.applica(cam, 2100), false); assert.equal(cam.position.z, 22.8, 'poi il gioco come sempre');
   assert.equal(ing.parti(null, 0), false);
   ing.parti(cam, 0); ing.annulla(); assert.equal(ing.attivo, false);
+  // il volo si conta dal primo fotogramma disegnato: un primo fotogramma lento (qui 1,7 s dopo l'uscita dal menu) non lo salta
+  cam.position.set(0, 1.5, 11.9); cam.lookAt(0, 1, 6.2); cam.fov = 30; cam.updateProjectionMatrix();
+  ing.parti(cam, 5000);
+  gioco(); assert.equal(ing.applica(cam, 6700), true); assert.ok(Math.abs(cam.position.z - 11.9) < 1e-6, 'primo fotogramma: ancora il menu');
+  gioco(); ing.applica(cam, 7200); assert.ok(Math.abs(cam.position.z - 17.35) < 1e-6, 'poi a metà strada');
+  gioco(); assert.equal(ing.applica(cam, 7700), false);
 });
 
 test('B93 motore: due chiamate facoltative (natpfIngresso, che la fiera non mette mai)', () => {
@@ -135,7 +143,7 @@ test('B93 motore: due chiamate facoltative (natpfIngresso, che la fiera non mett
   assert.match(eng, /this\.natpfIngresso\?\.applica\?\.\(this\.camera, now\);\n\s+this\.render\(\);\n\s+return "play";/);
   assert.equal((eng.match(/natpfIngresso\s*=/g) || []).length, 0, 'il motore non lo accende da solo');
   const ss = read('../src/natpf/natpf_super_shot.js');
-  assert.match(ss, /if \(premium\)\{\n[\s\S]*?engine\.natpfIngresso = \{ parti: \(c, now\) => \(moto\(\) \? ing\.parti\(c, now\) : false\)/);
+  assert.match(ss, /if \(premium\)\{\n[\s\S]*?engine\.natpfIngresso = \{ parti: \(c, now\) => \{ el\.classList\.add\('ss-via'\); return moto\(\) \? ing\.parti\(c, now\) : false; \}/);
   assert.match(ss, /if \(premium\) engine\.natpfIngresso = null;/, 'chiudendo Super Shot si spegne');
   // la fascia «Si gioca» che copre il cambio di scena si salta solo nel premium con il movimento (lì entra la telecamera)
   const ui = read('../src/natpf/natpf_ui.js');

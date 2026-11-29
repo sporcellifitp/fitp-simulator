@@ -180,4 +180,7 @@
   .ss-premium[data-schermo="menu"] .ss-nome { display: grid; }
   .ss-premium .ss-nome b { font-size: 3.6cqh; min-width: 0; padding: 0.8cqh 2cqh; }
 }
+/* il pallino «chi serve» del tabellone ha visibility: visible e si vede anche con il tabellone nascosto: con il menu premium
+   in vista (vetro trasparente accanto al logo) si spegne. Le regole del tabellone (anche della fiera) restano com'erano */
+html:has(.ss-premium:not(.ss-via)) .natpf-scoreboard .sb-serve { visibility: hidden; }
 @media (prefers-reduced-motion: reduce) { .ss-premium * { animation: none !important; transition: none !important; } }

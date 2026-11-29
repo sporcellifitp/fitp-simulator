@@ -23,7 +23,7 @@ import { rimettiVersoDiGioco } from './natpf_verso_di_gioco.js';
 import { viewport } from './natpf_screen.js';
 // B93 · stile «Minimal premium» (prototipo, solo con ?menu=premium nel generico): natpf_ss_premium.js, natpf_ingresso.js,
 // natpf-super-shot-premium.css. Senza ?menu=premium niente di quello che segue cambia
-import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
+import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, lentezza, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
 import { creaIngresso } from './natpf_ingresso.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
@@ -151,6 +151,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   let fascia = premium ? fasciaOraria(new Date(), cerca) : null;
   const ridotto = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
   const moto = () => premium && movimentoConsentito({ livello: engine.natpfArena?.qualita?.livello ?? null, ridotto: ridotto(), search: cerca });
+  const lento = lentezza(cerca);   // ?movimento=lento: movimenti rallentati, solo per le prove e i video
 
   const el = doc.createElement('div');
   el.id = 'natpf-ss'; el.className = premium ? 'ss ss-premium' : 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
@@ -494,7 +495,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // premium: i personaggi restano dove sono e la telecamera scorre fino all'inquadratura della schermata
     // (anche il disegno della palla e la sua ombra sotto il campo: il menu non fa avanzare il gioco, che li sposterebbe, e con
     // l'inquadratura larga la palla si vedeva ferma in aria accanto al logo)
-    if (premium){ E.ball?.mesh?.position?.set(0, -5, 0); E.ballShadowBlob?.position?.set?.(0, -5, 0); pulisciEffetti(); anteprimaId = null; el.classList.remove('anteprima'); vaiCamera(P, TEMPI.camera); return; }
+    if (premium){ E.ball?.mesh?.position?.set(0, -5, 0); E.ballShadowBlob?.position?.set?.(0, -5, 0); pulisciEffetti(); anteprimaId = null; el.classList.remove('anteprima'); vaiCamera(P, TEMPI.camera * lento); return; }
     const c = E.camera; if (c){ c.position.set(...P.camera); c.lookAt(...P.guarda); c.fov = P.fov; c.updateProjectionMatrix(); }
     if (E.natpfAura){ E.natpfAura.ferma = null; }
     E.natpfBackdropDirty = true;
@@ -530,7 +531,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       const nuovo = ANTEPRIME[id] ? id : null;
       if (nuovo === anteprimaId) return;
       anteprimaId = nuovo; el.classList.toggle('anteprima', !!nuovo);
-      vaiCamera(nuovo ? ANTEPRIME[nuovo] : posaPremium('menu'), TEMPI.anteprima);
+      vaiCamera(nuovo ? ANTEPRIME[nuovo] : posaPremium('menu'), TEMPI.anteprima * lento);
     }, 90);
   }
   // pallina che salta sulla voce a fuoco (o su quella sotto il mouse)
@@ -553,7 +554,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const salto = pallinaSu !== b && pallinaQui && moto() && p.animate;
     if (salto){
       const kf = arcoSalto(pallinaQui, dove, d);
-      p.animate(kf.map(k => ({ transform: tr(k), offset: k.offset })), { duration: TEMPI.salto, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
+      p.animate(kf.map(k => ({ transform: tr(k), offset: k.offset })), { duration: TEMPI.salto * lento, easing: 'cubic-bezier(0.3, 0.7, 0.4, 1)' });
     }
     p.style.transform = tr({ ...dove, sx: 1, sy: 1 });
     pallinaSu = b; pallinaQui = dove;
@@ -562,12 +563,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   // l'inquadratura larga si vedevano a mezz'aria. Entrando nel menu si spengono (al primo colpo il gioco li riaccende)
   function pulisciEffetti(){
     for (const s of engine.starParticles || []){ s.active = false; if (s.mesh) s.mesh.visible = false; }
+    // stelline e gocce delle emozioni dei personaggi (player_facial_fx.js: festa dopo un punto, sudore)
+    for (const s of [...(engine.facialFX?.emoteParticles || []), ...(engine.facialFX?.sweatDrops || [])]){ s.active = false; if (s.mesh) s.mesh.visible = false; }
     try { engine.swingVfx?.update?.(30); } catch {}
     // anche l'aura (fiammelle e scintille della card, anello a terra) messa in posa ferma da un menu di prima
     const S = engine.natpfAura;
     if (S){ S.ferma = null; for (const k of Object.keys(S.t || {})) delete S.t[k]; for (const fx of Object.values(S.fx || {})) if (fx?.group) fx.group.visible = false; for (const a of Object.values(S.anello || {})) if (a) a.visible = false; }
     engine.natpfBackdropDirty = true;
   }
+  // effetti accesi a menu già aperto (per esempio cambiando comando): si spengono al controllo dopo (ogni 250 ms), e solo
+  // allora si ridisegna (un disegno costa: niente ridisegni quando non c'è niente da spegnere)
+  const effettiAccesi = () => [...(engine.starParticles || []), ...(engine.facialFX?.emoteParticles || []), ...(engine.facialFX?.sweatDrops || [])].some(s => s.active || s.mesh?.visible)
+    || Object.values(engine.natpfAura?.fx || {}).some(fx => fx?.group?.visible) || Object.values(engine.natpfAura?.anello || {}).some(a => a?.visible);
   // la luce dell'ora: colori del vetro e, finché chi gioca non ne ha scelto uno, il campo (terra rossa di giorno, cemento la sera)
   function applicaOra(){
     if (!premium) return;
@@ -586,8 +593,10 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // ogni minuto: se cambia la fascia (le 7, le 18) e si è nel menu, cambiano luce e campo
     oraTimer = setInterval(() => { const f = fasciaOraria(new Date(), cerca); if (f !== fascia && visto){ fascia = f; applicaOra(); } }, 60000);
     // ingresso in campo senza stacchi: il motore lo chiama uscendo dal menu e nei primi fotogrammi del gioco
-    const ing = creaIngresso({ durata: TEMPI.ingresso, facilita });
-    engine.natpfIngresso = { parti: (c, now) => (moto() ? ing.parti(c, now) : false), applica: (c, now) => ing.applica(c, now), get attivo(){ return ing.attivo; } };
+    const ing = creaIngresso({ durata: TEMPI.ingresso * lento, facilita });
+    // (il menu esce di vista proprio ora: le schermate si tolgono subito, senza aspettare il controllo ogni 250 ms, se no
+    // coprivano il volo della telecamera; il controllo dopo arriva alla stessa conclusione)
+    engine.natpfIngresso = { parti: (c, now) => { el.classList.add('ss-via'); return moto() ? ing.parti(c, now) : false; }, applica: (c, now) => ing.applica(c, now), get attivo(){ return ing.attivo; } };
   }
 
   // ── sincronizzazione con il passo della lobby (si vede solo con il menu della lobby o la sua pagina «Partita») ──
@@ -607,7 +616,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const foglio = doc.querySelector('.natpf-sheet-backdrop:not(.hidden)');
     if (!foglio && !el.contains(doc.activeElement) && !/INPUT|TEXTAREA|SELECT/.test(doc.activeElement?.tagName || '')) fuocoIniziale();
     el.dataset.codice = codiceAperto ? '1' : '';
-    if (premium){ q('[data-ssp-striscia]')?.classList.toggle('aperta', codiceAperto); el.classList.toggle('vetro', moto()); pallina(); }
+    if (premium){ q('[data-ssp-striscia]')?.classList.toggle('aperta', codiceAperto); el.classList.toggle('vetro', moto()); pallina(); if (effettiAccesi()) pulisciEffetti(); }
   }
   const timer = setInterval(sincronizza, 250);
 

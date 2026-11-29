@@ -22,7 +22,8 @@ con `?menu=premium` nell'indirizzo. Senza quella chiave Super Shot è quello di 
 ## Come si prova
 
 - `npm run dev` in `natpf-tennis`, poi `http://localhost:3000/?menu=premium`.
-- `&ora=giorno` o `&ora=sera` impone la fascia; `&movimento=1` o `0` impone il movimento; `&intro=0` salta l'intro.
+- `&ora=giorno` o `&ora=sera` impone la fascia; `&movimento=1` o `0` impone il movimento; `&movimento=lento` rallenta tutti i
+  movimenti di 6 volte (solo per vederli o registrarli dove il disegno è lentissimo); `&intro=0` salta l'intro.
 - Tastiera: frecce per spostarsi (dal «Gioca» la freccia a sinistra entra nel menu), Invio, Esc chiude il menu.
 
 ## File
@@ -44,8 +45,14 @@ con `?menu=premium` nell'indirizzo. Senza quella chiave Super Shot è quello di 
   e senza «riduci movimento». Con grafica Bassa (anche il disegno in software senza scheda video, dove un fotogramma del
   campo costa fino a un secondo) le inquadrature cambiano di colpo, le anteprime non ci sono, la fascia «Si gioca» resta e
   il vetro è pieno, senza sfocatura.
-- Entrando nel menu premium si spengono gli effetti dei colpi rimasti fermi nella scena (stelline, aura) e la palla va sotto
-  il campo. Con l'inquadratura larga si vedevano a mezz'aria. Al primo colpo il gioco li riaccende come sempre.
+- Entrando nel menu premium (e quando ricompaiono a menu aperto) si spengono gli effetti rimasti fermi nella scena: stelline
+  dei colpi, aura, stelline e gocce delle emozioni dei personaggi; la palla va sotto il campo. Con l'inquadratura larga si
+  vedevano a mezz'aria. Al primo colpo il gioco li riaccende come sempre. Con il menu premium in vista si spegne anche il
+  pallino «chi serve» del tabellone, che si vedeva accanto al logo anche con il tabellone nascosto (c'era già prima).
+- Ingresso in campo: il volo si conta dal primo fotogramma del gioco disegnato e le schermate si tolgono nell'istante in cui
+  il menu esce di vista (prima restavano fino al controllo successivo, ogni 250 ms, e coprivano il volo). Senza scheda video
+  il primo fotogramma della partita costa circa 1,7 s e ognuno dopo quasi 2 s: lì il volo vero non si vede (nel video
+  dimostrativo è rallentato 6 volte con `&movimento=lento`).
 - Le pagine della lobby (Classifiche, Minigiochi, Opzioni, Collega) e la fine partita **non** sono ancora nello stile
   premium: restano quelle scure di Super Shot.
 - Schermi verticali e quadrati: la striscia diventa una fila di icone in basso. Provato solo nel codice, non nel browser.

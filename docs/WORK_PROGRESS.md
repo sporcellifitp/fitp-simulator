@@ -943,4 +943,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: PC con scheda video (fluidità vera; con SwiftShader i movimenti vanno a scatti), Windows, schermi verticali
   e quadrati nel browser, telefono vero. Visto e non toccato (c'era già): in sviluppo menu con Fulmine e Aura (personaggi 3D),
   tabellone della partita con LEO · OMAR.
+- Seguito (29/11, dopo il video di controllo): l'ingresso in campo non si vedeva. Misura della telecamera a ogni fotogramma
+  dopo la scelta della durata: a 192 ms ingresso acceso e menu uscito, fotogramma dopo a 1931 ms già con l'inquadratura del
+  gioco (senza scheda video il primo fotogramma della partita costa circa 1,7 s, più del volo). Correzioni: le schermate di
+  Super Shot si tolgono quando il motore chiama `natpfIngresso.parti` (prima restavano fino al controllo ogni 250 ms), il
+  tempo del volo parte dal primo `applica`, `&movimento=lento` (×6) per registrarlo. Con il volo rallentato il video mostra
+  la telecamera che dal pannello «Pronti» sale fino all'inquadratura del gioco. Trovati e spenti nel menu premium: stelline
+  delle emozioni dei personaggi (`facialFX.emoteParticles`, ferme sopra il punto di servizio) e pallino «chi serve» del
+  tabellone (`.sb-serve` con `visibility: visible` anche a tabellone nascosto: regola solo con il premium in vista).
+  Prove: `natpf-b93-premium` 10/10 (volo con il primo fotogramma lento), gioco 2231 test, 2230 passati, 1 saltato; build
+  generica e della fiera ok.
 

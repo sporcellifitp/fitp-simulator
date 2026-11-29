@@ -712,5 +712,8 @@ gioco**. Documento: `docs/b93/LEGGIMI.md` (idee, pezzi di MagpUI usati come rife
       Pronti, video del percorso. Corretti strada facendo: inquadratura del menu (targhette sopra il logo), targhette e VS
       nascosti durante l'anteprima, palla e scintille dell'aura ferme a mezz'aria nella scena.
 - [x] Commit `a08ee4e`, su GitHub. CI «NATPF Simulator tests» del B90 (run 237, lanciata a mano dopo la sospensione) verde.
+- [x] Dopo il video di controllo (stesso giorno): schermate tolte nell'istante in cui il menu esce (coprivano il volo), volo
+      contato dal primo fotogramma disegnato, `&movimento=lento` per i video, spenti anche le stelline delle emozioni e il
+      pallino «chi serve» del tabellone accanto al logo. Gioco 2230/2231, build ok.
 - [ ] Giudizio dell'utente sul prototipo e sulla posizione del menu. Poi: pagine della lobby e fine partita nello stesso stile.
 Non verificato: PC con scheda video (fluidità), Windows, schermi verticali e quadrati nel browser, telefono vero.
