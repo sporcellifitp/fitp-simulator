@@ -30,8 +30,8 @@ tende fino allo swing (personaggi 3D e del codice). Solo il generico (`lancio` n
 (`afbcac23abc18ad4`); generico senza carica identico al B86 (`9d17975be709ea66`), con la carica `62f5d8e1fff28dfb`.
 Documento `docs/b94/LEGGIMI.md`. Prove: gioco 2239/2239, sito 347/347, LAN 15/15, desktop 66/66, build ok. B93 (menu
 premium, installer di prova «Super Shot» con il lavoro `prova-exe` del workflow, link in `prove/` sul bucket) prima.
-**Prossima azione esatta (29/11):** dare all'utente il link dell'installer di prova con anche il B94 (Run workflow «Tennis
-Simulator eseguibili Windows» con la voce «prova» dopo il push) e i video prima/dopo del lancio; aspettare il giudizio su
+**Prossima azione esatta (29/11):** link dell'installer di prova con il B94 dato all'utente (esecuzione 16,
+`prove/Super-Shot-Setup-2026-11-28.1-prova-16.exe`) con i video prima/dopo del lancio; aspettare il giudizio su
 menu premium e lancio (meglio su un PC con scheda video e con il telefono). Prima di ogni generazione Higgsfield chiedere
 il modello (§2 punto 7). Restano aperti: giudizio sulle movenze, canale di Tennis Simulator trattenuto, progetto Higgsfield
 «B86 movenze riferimento» da cancellare (serve l'ok), nomi LEO · OMAR sul tabellone con i personaggi 3D. Il nome del gioco

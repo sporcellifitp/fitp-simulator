@@ -736,4 +736,6 @@ dal corpo». Documento: `docs/b94/LEGGIMI.md` (misure prima e dopo, cosa cambia,
 - [x] Prove: `natpf-b94-lancio` 8/8, gioco **2239/2239**, sito 347/347, build generica e della fiera ok. Impronte: fiera
       `afbcac23abc18ad4` identica, generico senza carica `9d17975be709ea66` identico, generico con la carica `62f5d8e1fff28dfb`.
 - [x] Video prima/dopo a velocità vera (orologio finto a 30 al secondo) e rallentato.
+- [x] Installer di prova con il B94 (esecuzione 16 del workflow, c38366f): `prove/Super-Shot-Setup-2026-11-28.1-prova-16.exe`
+      sul bucket, link dato all'utente insieme ai video.
 - [ ] Giudizio dell'utente; prova su un PC con scheda video e con il telefono vero.
