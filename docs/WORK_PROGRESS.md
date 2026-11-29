@@ -1053,3 +1053,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   (`webcamPerTutti`), `natpf_super_shot.js`, `natpf_onboarding.js`, `natpf-super-shot.css`, test `natpf-b95-identita` (14).
 - Verifiche: gioco 2253/2253, sito 349/349, build ok, impronte identiche. Non visto nel browser pagina per pagina.
 
+## 29/11/2026 · B96.0-2 audit UX, piano e schermo intero solo su richiesta
+
+- Audit con tre analisi del codice (invito e partita con un amico, telefono e calibrazione, schermo intero e navigazione):
+  `docs/b96/LEGGIMI.md` (19 problemi, user story map, architettura, piano a 8 passi).
+- B96.2: `edizioni/*.js` (`schermo.interoAutomatico`), `natpf_edition.js` (`schermoInteroAutomatico`), `natpf_screen.js` (niente
+  `armAuto` nel generico, pulsante `#ss-fs-campo`), `index.html` (pulsante in campo), `natpf-super-shot.css`, `natpf_ui.js`
+  (`backToMenu` esce dallo schermo intero), test `natpf-b96-ux`. Gioco 2254/2254, sito 349/349, build ok, impronta della
+  fiera identica; browser: dopo Invio nessuno schermo intero, apertura automatica non armata, pulsante nascosto nel menu.
+- Non verificato: Firefox e Safari, programma Windows.
+

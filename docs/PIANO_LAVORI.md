@@ -23,18 +23,17 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 29/11/2026, B95: identità di Super Shot, blocco 1 dell'audit** (audit nella chat; l'utente: «Si» al blocco
-1). Fatti B95.1 (niente tennisti del codice mentre arrivano i personaggi 3D, modelli precaricati), B95.2 (nomi dei 3D su
-tabellone e fine partita) B95.3 (velo al primo avvio al posto della lobby vecchia) B95.4 (testi e comandi della fiera tolti: Ledwall, «Nuovo
-giocatore», Diagnostica, pannello dello stand, livelli Bambino/Ragazzo/Adulto) e B95.5 (pagina del telefono con colori,
-scritta e icona di Super Shot), solo nel generico: blocco 1 finito; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
-Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2250/2250, sito 349/349, build ok.
-**Prossima azione esatta (29/11):** aspettare il giudizio dell'utente sul blocco 1; se vuole provarlo, installer di prova
-con il workflow «Tennis Simulator eseguibili Windows» e la voce «prova»; poi blocco 2 dell'audit (grafica: fine partita
-nuova con il ritratto alla risoluzione giusta, intro, sfondi del tutorial e clip della guida nel campo nuovo). Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
-senza richiesta. Restano aperti: giudizio sul lancio (B94) e sul menu premium, indirizzo del sito Cloudflare, canale di
-Tennis Simulator trattenuto, progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento non
-si scrive mai.
+**Checkpoint del 29/11/2026, B96: revisione UX e navigazione di Super Shot** (prompt dell'utente del 29/11). Audit,
+user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatto
+B96.2 (schermo intero solo su richiesta). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
+alternato, webcam tolta). Colpi e fisica di Super Shot restano come sono (decisione dell'utente del 29/11). Fiera identica
+(`afbcac23abc18ad4`). Prove: gioco 2254/2254, sito 349/349, build ok.
+**Prossima azione esatta (29/11):** B96.3 «Pronti a giocare» (`natpf_super_shot.js`, `dipingiRacchetta` ~r. 355-385:
+passi del telefono veri, spunte per stato `connected`/`phoneLinked`/`ready`, «Telefono pronto» solo con `ready` o
+`soonReady`, motivo visibile sui pulsanti della durata), poi B96.4…B96.9 come in `docs/b96/LEGGIMI.md` §4. Restano aperti:
+installer di prova nuovo quando l'utente vuole provarlo, giudizio sul blocco 1 e su B94, indirizzo del sito Cloudflare,
+Spogliatoio (B95.9, in coda), progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento
+non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 
