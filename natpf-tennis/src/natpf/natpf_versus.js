@@ -155,6 +155,26 @@ export function guestText(state, { ready = false, phone = false, webcam = false,
   }
 }
 
+// B96.5 (revisione UX del 29/11, Super Shot): la riga dell'invitato con le parole di chi gioca (partita, il tuo amico),
+// mai host, stanza o Player 1. host: il nome dell'amico se lo conosciamo (altrimenti «il tuo amico»). Funzione pura
+export function testoOspite(state, { ready = false, phone = false, host = '', net = null } = {}){
+  const nome = String(host || '').trim(), chi = nome && !/^player\s*\d$/i.test(nome) ? nome : '';
+  const Amico = chi || 'Il tuo amico', amico = chi || 'il tuo amico', diAmico = chi ? `di ${chi}` : 'del tuo amico';
+  if (net?.mode === 'guest' && (state === 'connecting' || state === 'lost') && net.error){
+    if (net.error === 'chiusa') return { state: 'error', text: `La partita ${diAmico} non risponde: forse ha chiuso la pagina. Riprovo da solo; se non torna, chiedi un nuovo link.` };
+    if (net.error === 'occupata') return { state: 'error', text: 'In questa partita c’è già un altro giocatore: riprovo tra poco.' };
+    if (net.error === 'rete') return { state: 'error', text: `${Amico} c’è, ma la rete blocca il collegamento diretto tra i due computer. ${P2P_NET_HINT} Riprovo da solo.` };
+    return { state: 'error', text: 'Non riesco a raggiungere la partita: controlla la connessione a internet. Riprovo da solo.' };
+  }
+  switch (state){
+    case 'invalid': return { state, text: `Questo link non porta a nessuna partita: chiedi ${chi ? `a ${chi}` : 'al tuo amico'} un link nuovo.` };
+    case 'closed': return { state, text: `${Amico} ha chiuso la partita. Chiedi un nuovo link per giocare ancora.` };
+    case 'lost': return { state, text: `Collegamento con ${amico} perso: riprovo da solo. Se non torna, chiedi un nuovo link.` };
+    case 'lobby': return ready ? { state: 'ready', text: `Sei pronto ✓ ${Amico} avvia la partita.` } : { state, text: phone ? 'Sei nella partita ✓ Ora collega il tuo telefono: ti servirà come racchetta.' : 'Sei nella partita ✓ Premi «Sono pronto».' };
+    case 'playing': return { state, text: 'Partita in corso.' };
+    default: return { state, text: `Cerco la partita ${diAmico}…` };
+  }
+}
 // Riga di stato del pannello del Player 2: lo stato della sfida o, nella sfida senza server non ancora collegata,
 // perché (rete che blocca il collegamento diretto, host muto, stanza occupata, server della segnalazione). Prima una
 // seconda riga «Mi collego all’host…» sotto la prima, e nessuna spiegazione. net: { mode, status, error }

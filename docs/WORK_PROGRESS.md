@@ -1080,3 +1080,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   (codice AT-XXXX, link), schermata vista di giorno e di sera. Non provato: copia negli appunti in un browser vero (qui
   Chromium senza permessi), «Condividi» (non c'è su Chromium per Linux), un secondo computer che entra.
 
+## 29/11/2026 · B96.5 invitato: «Unisciti alla partita»
+
+- File: `natpf_versus.js` (`testoOspite`: parole di chi gioca, mai host/stanza/Player), `natpf_versus_ui.js` (Super Shot:
+  titolo, kicker e descrizione, prima schermata con stato e «Unisciti alla partita» + «Torna alla home», poi i passi;
+  titolo «Sei nella partita» solo a partita trovata; nomi «Il tuo amico» e «Tu»), `natpf-super-shot.css` (sfondo scuro,
+  niente scelta della racchetta: c'è solo il telefono), test `natpf-b96-ux`.
+- Verifiche: gioco 2257/2257, sito 349/349, build ok, impronta della fiera identica; browser con un link a una partita che
+  non c'è: «Cerco la partita del tuo amico…», poi dopo 20 s «La partita del tuo amico non risponde…», «Unisciti alla
+  partita» e «Torna alla home». Non provato: due computer veri nella stessa partita (in programma nel B96.9).
+

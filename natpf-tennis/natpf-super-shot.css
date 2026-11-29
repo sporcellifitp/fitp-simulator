@@ -376,3 +376,16 @@ html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 .ss-tel-amico .ss-passo { gap: 0.8cqh; }
 .ss-tel-amico .ss-passo li { font-size: var(--t-piccolo, 1.8cqh); grid-template-columns: 3.2cqh 1fr; }
 .ss-tel-amico .ss-passo li::before { width: 3.2cqh; height: 3.2cqh; font-size: 1.8cqh; }
+
+/* B96.5 · invitato di Super Shot: prima «Unisciti alla partita» (stato e un pulsante), poi i passi (visuale, mano,
+   telefono). Il telefono è l'unica racchetta: niente scelta della racchetta. Sfondo scuro: niente HUD della partita dietro */
+#natpf-guest-modal.ss-ospite { background: rgba(18, 18, 18, 0.97); }
+#natpf-guest-modal.ss-ospite .ss-ospite-azioni { display: flex; gap: 1.4cqh; flex-wrap: wrap; align-items: center; }
+#natpf-guest-modal.ss-ospite:not(.ss-entrato) :is(.natpf-setup, .sheet-desc, .sheet-actions, [data-versus-board]) { display: none !important; }
+#natpf-guest-modal.ss-ospite.ss-entrato .ss-ospite-entra { display: none; }
+#natpf-guest-modal.ss-ospite .ss-ospite-entra { display: grid; gap: 1.6cqh; justify-items: start; margin-top: 1cqh; }
+#natpf-guest-modal.ss-ospite .ss-ospite-nota { margin: 0; font-size: max(15px, 2cqh); line-height: 1.35; }
+#natpf-guest-modal.ss-ospite [data-ss-unisciti] { font-size: max(17px, 2.6cqh); padding: 1.6cqh 3.4cqh; }
+#natpf-guest-modal.ss-ospite .natpf-setup > .lobby-label:first-child,
+#natpf-guest-modal.ss-ospite .natpf-setup > .lobby-tiles:first-of-type { display: none; }
+#natpf-guest-modal.ss-ospite [data-ready-slot="p2"] [data-ready-you] { display: none; }   /* (B96.5) il nome è già «Tu» */

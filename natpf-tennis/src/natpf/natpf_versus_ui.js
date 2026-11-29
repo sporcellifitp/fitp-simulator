@@ -10,13 +10,15 @@
 //     sul telefono un avviso: l'invito si apre sul computer. Racchetta da preparare come il Player 1 nel menu: telefono
 //     (QR → calibrazione in campo) o webcam (pannello della webcam → prova in campo), poi pronto da solo.
 // Lo stato arriva ogni 50 ms dal relay (/api/match/state) attraverso il motore (roomStatus, versusGuest).
-import { VERSUS, lobbyState, canStart, hostLobbyStatus, startLabel, guestState, guestLine, hostInfo, readyEcho, guestBoard, hostBoard, p2HoldWhy, createHoldReporter, opponentHealth, hostHoldText, guestHoldNotice, CHECKPOINT_KEY, makeCheckpoint, checkpointFor } from './natpf_versus.js';
+import { VERSUS, lobbyState, canStart, hostLobbyStatus, startLabel, guestState, guestLine, testoOspite, hostInfo, readyEcho, guestBoard, hostBoard, p2HoldWhy, createHoldReporter, opponentHealth, hostHoldText, guestHoldNotice, CHECKPOINT_KEY, makeCheckpoint, checkpointFor } from './natpf_versus.js';
 import { createPhoneWatch, phoneHealthOf, holdText } from './natpf_phone_watch.js';
 import { webcamHealth, webcamHoldText } from './natpf_webcam_watch.js';
 import { warmupDrills } from './natpf_training.js';
 import { autoAdvance } from './natpf_lobby.js';
 import { paintBoard } from './natpf_ready.js';
 import { sendAndForget } from './natpf_fetch.js';
+import { edizione } from './natpf_edition.js';   // B96.5: invitato di Super Shot
+const superShot = () => edizione()?.id === 'generico';
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 // browser di un telefono (sistema mobile e tocco): l'invito va aperto sul computer
@@ -222,6 +224,18 @@ export class NatpfVersusUi {
       desc?.insertAdjacentHTML('beforebegin', '<p class="natpf-versus-phone" data-versus-phone>Stai aprendo l’invito sul telefono: la partita si gioca dal computer. Apri questo link sul computer; il telefono ti servirà dopo, come racchetta. <button type="button" class="nt-pill-btn" data-versus-copy>Copia link</button></p>');
       modal.querySelector('[data-versus-copy]')?.addEventListener('click', ev => { ev.stopPropagation(); navigator.clipboard?.writeText(location.href).then(() => { ev.target.textContent = 'Copiato ✓'; }).catch(() => {}); });
     }
+    // B96.5 (Super Shot): il link apre «Unisciti alla partita» (stato della ricerca e un pulsante solo); dopo il clic i
+    // passi di sempre (visuale, mano, telefono). Parole di chi gioca, niente «Player 2»
+    if (superShot()){
+      const t = (sel, v) => { const el = modal.querySelector(sel); if (el) el.textContent = v; };
+      t('.sheet-kicker', `${edizione()?.nome || 'Super Shot'} · Sfida a tennis`);
+      t('.sheet-title', 'Unisciti alla partita');
+      t('.sheet-desc', 'Scegli la visuale e la mano, poi collega il telefono: ti servirà come racchetta.');
+      modal.classList.add('ss-ospite');
+      modal.querySelector('.natpf-guest-dialog')?.insertAdjacentHTML('beforeend', '<div class="ss-ospite-entra"><p class="ss-ospite-nota">Sei stato invitato a una partita. Si gioca su questo computer (o sulla TV); il telefono ti servirà dopo, come racchetta.</p><div class="ss-ospite-azioni"><button type="button" class="lobby-primary" data-ss-unisciti>Unisciti alla partita</button><button type="button" class="lobby-ghost" data-ss-ospite-home>Torna alla home</button></div></div>');
+      modal.querySelector('[data-ss-ospite-home]')?.addEventListener('click', e => { e.stopPropagation(); this.leave(); });
+      modal.querySelector('[data-ss-unisciti]')?.addEventListener('click', e => { e.stopPropagation(); modal.classList.add('ss-entrato'); this._paintGuest?.(); try { $('natpf-guest-go')?.focus({ preventScroll: true }); } catch {} });
+    }
     const go = $('natpf-guest-go');
     // «Sono pronto» senza il segno ✓ (prima l'avevano tutte e due le scritte: «azione da fare» e «fatto» uguali)
     if (go){ go.textContent = 'Sono pronto'; go.setAttribute('aria-pressed', 'false'); }
@@ -375,7 +389,9 @@ export class NatpfVersusUi {
     // sfida senza server, non ancora collegati: la riga dice perché (natpf_versus.guestLine)
     const p2p = this.engine.natpfP2p;
     if (el){
-      const line = guestLine(st, { ready: this.ready, phone, webcam, hostName: this.engine.roomStatus?.hostName || 'Player 1', net: p2p?.mode === 'guest' ? { mode: 'guest', status: p2p.status, error: p2p.error } : null });
+      const net = p2p?.mode === 'guest' ? { mode: 'guest', status: p2p.status, error: p2p.error } : null;
+      const line = superShot() ? testoOspite(st, { ready: this.ready, phone, host: this.engine.roomStatus?.hostName, net })
+        : guestLine(st, { ready: this.ready, phone, webcam, hostName: this.engine.roomStatus?.hostName || 'Player 1', net });
       if (el.textContent !== line.text) el.textContent = line.text;
       el.dataset.state = line.state;
       el.title = p2p?.mode === 'guest' && p2p.detail ? `collegamento diretto: ${p2p.detail}` : '';
@@ -391,6 +407,8 @@ export class NatpfVersusUi {
       const pressed = String(this.ready); if (go.getAttribute('aria-pressed') !== pressed) go.setAttribute('aria-pressed', pressed);
     }
     const modal = $('natpf-guest-modal');
+    // B96.5: «Sei nella partita» solo quando la partita c'è davvero; prima «Unisciti alla partita»
+    if (superShot() && modal){ const h = modal.querySelector('.sheet-title'), v = modal.classList.contains('ss-entrato') && (st === 'lobby' || st === 'playing') ? 'Sei nella partita' : 'Unisciti alla partita'; if (h && h.textContent !== v) h.textContent = v; }
     show(modal?.querySelector('[data-versus-unready]'), this.ready && st === 'lobby');
     // schede: Player 1 (l'host, con la sua racchetta se la manda) e «tu», con la conferma che l'host ti vede pronto
     // la conferma vale solo collegati in lobby (con il collegamento perso l'ultimo p2Ready ricevuto resta vero, ma l'host
@@ -398,7 +416,7 @@ export class NatpfVersusUi {
     const echo = readyEcho({ ready: this.ready, echoed: st === 'lobby' && !!this.engine.roomStatus?.p2Ready, sinceMs: performance.now() - (this.readyAt || 0) });
     if (echo !== this._echo){ if (this._echo === 'sending' && echo === 'late') this.ui.diag?.recorder?.log?.('sfida.pronto', { conferma: 'non arriva' }); this._echo = echo; }
     paintBoard(modal?.querySelector('[data-versus-board]'), guestBoard({ guest: st, ready: this.ready, echo, phone, webcam, host: this.engine.versusGuest?.host || null,
-      hostName: this.engine.roomStatus?.hostName || 'Player 1', guestName: this.engine.roomStatus?.guestName || 'Player 2' }));
+      hostName: this.engine.roomStatus?.hostName || (superShot() ? 'Il tuo amico' : 'Player 1'), guestName: this.engine.roomStatus?.guestName || (superShot() ? 'Tu' : 'Player 2') }));
     return st;
   }
   // P2 in partita: perché non può giocare (detto all'host con la lettura dello stato, motion_controls «hold») e cosa

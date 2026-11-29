@@ -52,3 +52,20 @@ test('B96.4 stato dell\'invito con le parole di chi gioca, errori con Riprova', 
   assert.match(ss, /data-ss-copia/); assert.match(ss, /data-ss-condividi/); assert.match(ss, /navigator\?\.share\?\.\(\{ title:/);
   assert.match(ss, /if \(on\('\[data-ss-riprova\]'\)\)\{ if \(L\) L\.roomAskedAt = performance\.now\(\); engine\.createMultiplayerRoom\?\.\(\);/);
 });
+
+test('B96.5 invitato di Super Shot: parole di chi gioca, «Unisciti alla partita», sempre una via d\'uscita', async () => {
+  const { testoOspite } = await import('../src/natpf/natpf_versus.js');
+  const t = (s, o) => testoOspite(s, o).text;
+  assert.equal(t('connecting', {}), 'Cerco la partita del tuo amico…');
+  assert.equal(t('connecting', { host: 'Mario' }), 'Cerco la partita di Mario…');
+  assert.equal(t('connecting', { host: 'Player 1' }), 'Cerco la partita del tuo amico…');
+  assert.match(t('connecting', { net: { mode: 'guest', status: 'waiting', error: 'chiusa' } }), /^La partita del tuo amico non risponde: forse ha chiuso la pagina/);
+  assert.equal(t('lobby', { phone: true }), 'Sei nella partita ✓ Ora collega il tuo telefono: ti servirà come racchetta.');
+  assert.equal(testoOspite('lobby', { ready: true, host: 'Mario' }).state, 'ready');
+  for (const st of ['connecting', 'invalid', 'closed', 'lost', 'lobby', 'playing']) for (const error of [null, 'chiusa', 'occupata', 'rete', 'x'])
+    assert.doesNotMatch(t(st, { net: { mode: 'guest', status: 'waiting', error } }), /host|stanza|Player [12]/i, `${st} ${error}`);
+  const v = src('../src/natpf/natpf_versus_ui.js');
+  assert.match(v, /const line = superShot\(\) \? testoOspite\(st,/);
+  assert.match(v, /data-ss-unisciti>Unisciti alla partita<\/button><button type="button" class="lobby-ghost" data-ss-ospite-home>Torna alla home<\/button>/);
+  assert.match(src('../natpf-super-shot.css'), /#natpf-guest-modal\.ss-ospite:not\(\.ss-entrato\) :is\(\.natpf-setup, \.sheet-desc, \.sheet-actions, \[data-versus-board\]\) \{ display: none !important; \}/);
+});
