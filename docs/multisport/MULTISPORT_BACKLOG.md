@@ -19,6 +19,7 @@ D (golf), E (bowling), Utente (decisione o prova con telefono vero). Incertezze 
 | MS-P2-07 | Primitiva `release` | 2 | P1 | M | P2-05 | A, E |
 | MS-P2-08 | Primitive `short-linear` / `long-linear` (valutazione) | 2 | P2 | M | — | A |
 | MS-P2-09 | Registro statico degli sport e schema del manifest | 2 | P0 | S | — | Orch |
+| MS-P2-10 | Orientamento al picco nei dati di `angular-peak` | 2 | P1 | S | — | A |
 | MS-P3-01 | Scheletro dell'app `natpf-sport` con loop a passo fisso e rng | 3 | P0 | M | P2-09 | Orch |
 | MS-P3-02 | Pagina del controller generica | 3 | P0 | L | P2-01, P2-02 | A |
 | MS-P3-03 | Sessione unica con N posti e ripresa alla ricarica | 3 | P0 | L | P3-02 | A |
@@ -95,6 +96,13 @@ D (golf), E (bowling), Utente (decisione o prova con telefono vero). Incertezze 
 - Descrizione: spostamento breve/ampio dall'accelerazione lineare integrata su finestre corte con azzeramento.
 - Motivazione: push e blocco del tennis tavolo, dink. Incertezza alta: deriva dell'integrazione e saturazione
   dell'accelerometro; si adotta solo se il replay mostra un guadagno. Test: replay etichettato.
+
+### MS-P2-10 · Orientamento al picco nei dati di `angular-peak`
+- Descrizione: campi facoltativi in `data` (alto del dispositivo al picco e all'inizio del gesto dal filtro
+  d'orientamento, normale dello schermo rispetto alla verticale), calcolati sul telefono.
+- Motivazione: richieste dei GDD di tennis tavolo (apertura della faccia) e pickleball (R-PB-1). Moduli: primitive.
+- Accettazione: nessun cambio di versione (campi facoltativi); valori coerenti con il filtro nel replay. Test: sintetici
+  con orientamento noto + campioni veri del 28/10.
 
 ### MS-P2-09 · Registro statico degli sport
 - Descrizione: `natpf-sport/src/sports/index.js` e validatore del manifest (`MULTISPORT_ARCHITECTURE.md` §6); flag

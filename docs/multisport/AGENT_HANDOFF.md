@@ -46,17 +46,19 @@ Interfacce: `MULTISPORT_ARCHITECTURE.md` §5 (contratti), §4 (sessione e protoc
 
 | Prova | Comando | Risultato (29/11) |
 |---|---|---|
-| Piattaforma | `node --test tools/test/platform-*.test.mjs` | 40/40 |
-| Sito e telefono (comprese le nuove) | `node --test tools/test/*.test.mjs` | 387/387 |
+| Piattaforma | `node --test tools/test/platform-*.test.mjs` | 54/54 (dopo la revisione indipendente) |
+| Sito e telefono (comprese le nuove) | `node --test tools/test/*.test.mjs` | 401/401 |
 | Gioco (baseline, nessun file del gioco cambiato) | `cd natpf-tennis && npm ci && npm test` | 2.219/2.221: 1 fallito preesistente e instabile (`natpf-rimbalzo-b82.test.mjs:185`, passa da solo: backlog MS-T-01), 1 saltato (serve `npm ci` in `tools/lan`) |
 | LAN | `cd tools/lan && npm ci && node --test test/*.test.mjs` | 15/15 |
 | Sintassi dei moduli nuovi | `node --input-type=module --check < site/js/platform/<file>.js` | ok |
 | Non eseguiti | programma Windows, app Android, prove nel browser, build | nessun file loro è cambiato; da eseguire nella CI |
 
 Risultati notevoli: sui campioni veri del 28/10 il picco generico ritrova i 6 colpi del rilevatore del tennis con lo
-stesso istante e lo stesso picco; la verifica degli assi conferma l'ordine x,y,z di Chrome su 5/5 finestre; durante la
-scrittura le prove hanno trovato un errore vero del filtro d'orientamento (integrazione in ritardo di un campione, 11,7° a
-700 °/s), corretto con il trapezio.
+stesso istante e lo stesso picco e nessun picco in più; la verifica degli assi conferma l'ordine x,y,z di Chrome su 5/5
+finestre; durante la scrittura le prove hanno trovato un errore vero del filtro d'orientamento (integrazione in ritardo di
+un campione, 11,7° a 700 °/s), corretto con il trapezio. Una **revisione indipendente** del codice ha trovato 15 difetti
+(2 gravi: la destra del riferimento del giocatore rovesciata, l'inversione del verso senza isteresi), tutti corretti con
+una prova ciascuno (commit `06ca9fa2`).
 
 ## 5. Decisioni prese (con motivazione)
 
@@ -72,6 +74,10 @@ scrittura le prove hanno trovato un errore vero del filtro d'orientamento (integ
 | 8 | Primo vertical slice scelto con i dati della fase 3 | il prompt chiede di non decidere in anticipo; ipotesi di partenza in `SPORTS_COMPARISON.md` §4.1 |
 | 9 | Rapporti di audit nel repository (`docs/multisport/audit/`) | lo scratchpad è temporaneo (lezione dei registri persi) |
 | 10 | Il commento «ordine W3C» del tennis indica la vecchia specifica; la bozza W3C attuale ha alpha = x come Chrome | ricerca A6 [U]; il codice nuovo dice «xyz» e «zxy» senza ambiguità |
+| 11 | Riferimento del giocatore P = (destra, alto, **indietro**), destrorso come il dispositivo e three.js | la terna «destra, alto, avanti» è sinistrorsa (revisione indipendente) |
+| 12 | Strati di tuning `defaults < sport < device < player < player.sports < difficulty < session` | i valori di base dello sport non devono cancellare misure e calibrazione personale (revisione) |
+| 13 | GDD scritti da quattro agenti in parallelo con lo stesso modello e decisioni comuni fissate prima | sviluppo parallelo con confini chiari (prompt §13); scelte divergenti dichiarate nei GDD e riportate in `SPORTS_COMPARISON.md` |
+| 14 | Lato del colpo: tennis tavolo con due indizi a voto, pickleball dalla palla | nel tennis il lato dal gesto con il telefono dritto nel pugno è giusto solo nell'83% dei colpi [M]; da misurare nella fase 3 |
 
 Registro delle decisioni dell'utente (da riempire): —
 
@@ -79,12 +85,23 @@ Registro delle decisioni dell'utente (da riempire): —
 
 1. **Unione**: quando unire `claude/vibrant-cerf-nvguw5` in `natpf-simulator` (solo file nuovi), o se tenere un branch
    d'integrazione `multisport` separato fino ai primi vertical slice.
-2. **Sicurezza allo stand**: laccio da polso obbligatorio per golf e bowling, e modalità immersiva del golf esclusa allo
-   stand (proposta: sì a entrambe).
+2. **Sicurezza allo stand**: laccio da polso obbligatorio per golf, bowling (con conferma dello staff a ogni visitatore,
+   proposta del GDD) e anche per tennis tavolo e pickleball (proposta dei GDD); quale laccio e quale attacco per i
+   telefoni dello stand; modalità immersiva del golf esclusa allo stand.
 3. **iPhone**: va supportato nella prima demo? Serve almeno un iPhone per le registrazioni grezze (MS-P3-09); senza, la
    compatibilità iOS non si può dichiarare.
-4. **Online**: segnalazione su server proprio invece del pubblico `0.peerjs.com` per il prodotto online (rischio T16).
-5. **Prova instabile del gioco** (`natpf-rimbalzo-b82.test.mjs:185`): la sistema l'agente di `natpf-simulator` (MS-T-01)?
+4. **Telefoni e app dello stand**: quali modelli (fondo scala del giroscopio: decide la gestione della saturazione nel golf
+   e l'intensità nel tennis tavolo) e se allo stand si usa l'app Android (buffer contro i buchi da tocco, 200 Hz possibili).
+5. **Prese con lo schermo dalla parte del palmo** (tennis tavolo, pickleball, golf): prima di foto e animazioni serve una
+   prova di 10 minuti per telefono che conti buchi da tocco e schermi spenti; se troppi, la presa cambia.
+6. **Formati della fiera**: tennis tavolo a 7 con punto decisivo sul 6-6 o con 2 di scarto; pickleball in rally scoring a
+   7 con 2 di scarto (proposta del GDD).
+7. **Online**: segnalazione su server proprio invece del pubblico `0.peerjs.com` per il prodotto online (rischio T16).
+8. **Prova instabile del gioco** (`natpf-rimbalzo-b82.test.mjs:185`): la sistema l'agente di `natpf-simulator` (MS-T-01)?
+
+Domande che si chiudono con i dati della fase 3 (non servono risposte dell'utente): precisione della faccia nel golf
+(piano A «la faccia comanda» o B «direzione dalla mira»), convenzione del bowling «anticipo = palla dentro» (se illeggibile,
+il tempo esce dalla direzione), indizio primario del lato nel tennis tavolo.
 
 Limitazioni conosciute: nessuna prova su telefono vero in questa sessione; i quattro GDD sono progetti da validare con le
 registrazioni della fase 3; le primitive `orientation-hold`, `wrist-roll`, `pendulum`, `swing-sequence`, `release`,
@@ -108,7 +125,13 @@ lineari sono solo specificate.
 ## 9. Richieste di contratto (per gli agenti degli sport)
 
 Formato: data, agente, contratto, cambiamento chiesto, motivo, prova che lo dimostra. L'orchestratore risponde qui e alza
-la versione se accetta. Nessuna richiesta aperta.
+la versione se accetta.
+
+| Data | Da | Richiesta | Risposta dell'orchestratore |
+|---|---|---|---|
+| 29/11 | B (tennis tavolo), C (pickleball, R-PB-1) | orientamento al picco nei dati di `angular-peak` (alto del dispositivo al picco e all'inizio, normale dello schermo) | **accettata** come task MS-P2-10 (campi facoltativi in `data`: nessun cambio di versione) |
+| 29/11 | C (pickleball, R-PB-2) | primitiva `orientation-hold` | già prevista: MS-P2-03 |
+| 29/11 | D (golf) | il candidato `swing-sequence` dell'impatto porta in `data` le grandezze calcolate sul telefono (angolo del backswing, ritmo, velocità angolare, rotazione sul manico, saturazione) | **accettata** dentro MS-P2-06 |
 
 ## 10. Diario dei passi multisport
 
@@ -116,4 +139,7 @@ la versione se accetta. Nessuna richiesta aperta.
 |---|---|---|---|
 | 29/11/2026 | Audit (6 analisi parallele), baseline dei test | — | gioco 2.219/2.221 (1 instabile preesistente), sito 347/347, LAN 15/15 |
 | 29/11/2026 | Base comune `site/js/platform/` + 40 prove | `f378272d` | piattaforma 40/40, sito 387/387 |
-| 29/11/2026 | Documenti `docs/multisport/` e rapporti di audit | vedi `git log` del branch | sito 387/387 |
+| 29/11/2026 | Documenti `docs/multisport/` e rapporti di audit | `a6054c2f` | sito 387/387 |
+| 29/11/2026 | Quattro GDD (agenti paralleli B–E) | `358e69a6` (tennis tavolo), `4a2c1575` (pickleball), `57182c49` (bowling, già finale; golf bozza), `4d2559b1` (golf finale) | — |
+| 29/11/2026 | Revisione indipendente del codice: 15 difetti corretti, ognuno con una prova | `06ca9fa2` | piattaforma 54/54, sito 401/401 |
+| 29/11/2026 | Revisione indipendente dei documenti | vedi `git log` del branch | — |
