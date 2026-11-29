@@ -28,7 +28,9 @@ import * as THREE from 'three';
 import { SWING_AIM, skillLevel, fairPerfect } from './natpf_skill.js';
 import { timeToContact, lateMargin, openTight } from './natpf_impact.js';
 import { directionSpan, slowFactor, lateSpanOf } from './natpf_stroke_outcome.js';
-import { say } from './natpf_lang.js';   // B72 (revisione, L1): la scritta nella lingua di chi gioca
+import { say } from './natpf_lang.js';
+import { edizione } from './natpf_edition.js';   // B95.4
+import { levelName } from './natpf_who.js';   // B95.4   // B72 (revisione, L1): la scritta nella lingua di chi gioca
 
 export const CUE_KEY = 'natpf-tennis.segnaleTempo';
 export const CUE = Object.freeze({
@@ -73,7 +75,10 @@ export function cueOn({ level = 'casual', pref = 'auto', versus = false } = {}){
 }
 export const cueToast = (pref, level) => (pref === 'on' ? 'Segnale del momento giusto acceso a tutti i livelli contro l’avversario: un cerchio bianco si stringe sulla palla, colpisci quando il cerchio diventa verde'
   : pref === 'off' ? 'Segnale del momento giusto spento a tutti i livelli'
-  : `Segnale del momento giusto di base: acceso con «Bambino» e «Adulto», spento con gli altri livelli (adesso ${cueDefault(level) ? 'acceso' : 'spento'})`);
+  : `Segnale del momento giusto di base: acceso con ${cueLivelliDiBase()}, spento con gli altri livelli (adesso ${cueDefault(level) ? 'acceso' : 'spento'})`);
+// B95.4: i livelli in cui il segnale è acceso di base, con i nomi dell'edizione (Super Shot: «Lenta» e «Su misura»); nella
+// fiera (nomi null) come sempre «Bambino» e «Adulto»
+export const cueLivelliDiBase = (ed = edizione()) => (ed?.livelli?.nomi ? `«${levelName('bambini', ed)}» e «${levelName('evento', ed)}»` : '«Bambino» e «Adulto»');
 
 // pura: i due bordi del verde, in secondi prima (early) e dopo (late) il punto d'impatto: la finestra del voto «Perfetto»
 // del colpo vero, con le stesse funzioni dell'esito (strokeOutcome: t = tempo/span in anticipo, tempo/late in ritardo,

@@ -96,3 +96,30 @@ test('B95.3 la copertura sta sotto l\'intro e se ne va dopo il menu e i due pers
   assert.match(ui, /else copertura\.togli\(\);/);
   assert.match(src('../src/natpf/natpf_super_shot.js'), /engine\.natpfPrimiPersonaggi = Promise\.all\(P\.slice\(0, 2\)\.map\(k => loadMascotModel\(k\)\)\);/);
 });
+
+test('B95.4 rivincita: nel generico i cinque livelli di Super Shot, nella fiera Bambino · Ragazzo · Adulto come sempre', async () => {
+  const { rematchCpuTilesEdizione, rematchCpuTiles, REMATCH_LIVELLO } = await import('../src/natpf/natpf_rematch.js');
+  const g = rematchCpuTilesEdizione('pro', G);
+  assert.deepEqual(g.map(t => t.name), ['Lenta', 'Media', 'Su misura', 'Esperto', 'Leggenda']);
+  assert.deepEqual(g.filter(t => t.selected).map(t => t.level), ['pro']);
+  assert.equal(rematchCpuTilesEdizione('xx', G).find(t => t.selected).level, 'evento', 'livello sconosciuto: Su misura');
+  assert.deepEqual(rematchCpuTilesEdizione('evento', F), rematchCpuTiles('evento'), 'fiera identica');
+  assert.deepEqual(rematchCpuTilesEdizione('evento', F).map(t => t.name), ['Bambino', 'Ragazzo', 'Adulto']);
+  assert.equal(REMATCH_LIVELLO, 'Livello dell’avversario');
+});
+
+test('B95.4 segnale del momento giusto: i nomi dei livelli dell\'edizione', async () => {
+  const { cueLivelliDiBase } = await import('../src/natpf/natpf_timing_cue.js');
+  assert.equal(cueLivelliDiBase(G), '«Lenta» e «Su misura»');
+  assert.equal(cueLivelliDiBase(F), '«Bambino» e «Adulto»');
+});
+
+test('B95.4 pagine della lobby in Super Shot: niente Ledwall, «Nuovo giocatore», Diagnostica, pannello dello stand', () => {
+  const css = src('../natpf-super-shot.css');
+  assert.match(css, /html\.con-super-shot :is\(\.lobby-row-screen:has\(\[data-natpf-screen\]\), #screen-note, #btn-new-player, \[data-result="new"\], \[data-pause="diag"\]\) \{ display: none !important; \}/);
+  const html = src('../index.html');
+  for (const sel of ['class="lobby-row lobby-row-screen"', 'id="screen-note"', 'id="btn-new-player"', 'data-result="new"', 'data-pause="diag"']) assert.ok(html.includes(sel), sel);
+  const ss = src('../src/natpf/natpf_super_shot.js');
+  assert.match(ss, /doc\.documentElement\.classList\.add\('con-super-shot'\);\n\s+testiSenzaFiera\(doc\);/);
+  assert.match(ss, /if \(pausa\) pausa\.title = 'Pausa \(Esc\)';/);
+});

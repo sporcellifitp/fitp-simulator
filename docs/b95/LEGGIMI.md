@@ -34,9 +34,21 @@ ai due personaggi in campo (`engine.natpfPrimiPersonaggi`, al più 2,5 s), poi d
 Visto: programma Windows simulato e web, nessun fotogramma della lobby; nel web restano i personaggi del codice (scelta del
 16/11: i 3D solo nel programma Windows).
 
+## B95.4 · Testi e comandi della fiera tolti dalle pagine della lobby di Super Shot
+
+- `natpf-super-shot.css` (sotto `html.con-super-shot`): nascosti la riga «Area» delle Opzioni (Intero · Ledwall 2×2 · 3×2 ·
+  Calibra lo schermo…) e la sua nota sul ledwall, «Nuovo giocatore» a fine partita e nel risultato dei minigiochi, «Diagnostica»
+  nella pausa (strumento dello staff). La riga «Schermo» (schermo intero) resta.
+- `testiSenzaFiera` (`natpf_super_shot.js`): il pulsante della pausa dice «Pausa (Esc)» (prima «… pannello dello stand»); il
+  suggerimento del segnale del momento giusto usa i livelli di Super Shot.
+- Rivincita (`natpf_rematch.js`, `rematchCpuTilesEdizione`): nel generico «Livello dell’avversario» con Lenta, Media, Su misura,
+  Esperto, Leggenda (prima «Chi gioca? Bambino · Ragazzo · Adulto»); nella fiera identica.
+- Segnale del momento giusto (`natpf_timing_cue.js`, `cueLivelliDiBase`): «acceso con «Lenta» e «Su misura»» nel generico.
+Visto nel browser: Opzioni (Schermo sì, Area no), fine partita con «Menu» e «Gioca ancora», rivincita con i cinque livelli.
+
 ## Prove
 
-- `test/natpf-b95-identita.test.mjs` (8); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,
+- `test/natpf-b95-identita.test.mjs` (11); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,
   build generica e della fiera ok. Impronte: fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb` (identiche).
 - Browser (Chromium senza scheda video, programma Windows simulato con un finto `window.natpfDesktop`): menu con Fulmine e
   Aura senza tennisti prima; in «Chi gioca» un personaggio non ancora arrivato lascia il posto vuoto (niente tennista, niente

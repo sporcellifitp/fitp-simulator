@@ -17,7 +17,8 @@
 // chiede più la fascia: «Stessi giocatori, stesse fasce» con le due fasce di prima scritte e un piccolo «Cambia fascia» che
 // apre la scelta di sempre. Contro la CPU resta «Chi gioca» (il livello dopo la rivincita è la richiesta del B47).
 // Funzioni pure in cima (test/natpf-b47-rivincita.test.mjs), poi il controllore.
-import { WHO_LEVEL, whoOfLevel, isCpuLevel, opponentLevelName } from './natpf_who.js';
+import { WHO_LEVEL, whoOfLevel, isCpuLevel, opponentLevelName, CPU_LEVELS, levelName } from './natpf_who.js';
+import { edizione } from './natpf_edition.js';   // B95.4
 import { BANDS, BAND_LABEL, bandOf } from './natpf_duo_rules.js';
 import { nearestTile } from './natpf_lobby.js';
 
@@ -42,6 +43,17 @@ export function rematchCpuTiles(level = 'evento'){
   const tiles = WHO_TILES.map(t => ({ level: WHO_LEVEL[t.who], who: t.who, name: t.name, desc: t.desc, icon: t.icon, selected: WHO_LEVEL[t.who] === cur }));
   if (!whoOfLevel(cur)) tiles.push({ level: cur, who: null, name: opponentLevelName(cur), desc: 'Livello scelto in «Altre impostazioni»', icon: '<path d="M10 34l6-16 8 9 8-9 6 16z" /><circle cx="24" cy="12" r="3" />', selected: true });
   return tiles;
+}
+// B95.4 (audit del 29/11): nel generico (pacchetto con livelli.nomi) le tessere sono i cinque livelli del menu di Super Shot
+// (Lenta, Media, Su misura, Esperto, Leggenda), non «Bambino · Ragazzo · Adulto» della fiera. Funzione pura
+export const REMATCH_LIVELLO = 'Livello dell’avversario';
+const SOTTO_LIVELLO = Object.freeze({ bambini: 'Palla lenta, tanto tempo per colpire', casual: 'Avversario facile, per prendere confidenza',
+  evento: 'Si regola su come giochi', pro: 'Avversario forte e veloce', leggenda: 'Il più forte che c’è' });
+const barre = n => Array.from({ length: 5 }, (_, i) => `<rect x="${7 + i*7}" y="${33 - i*5}" width="5" height="${8 + i*5}" rx="1.5" opacity="${i < n ? 1 : 0.25}" />`).join('');
+export function rematchCpuTilesEdizione(level = 'evento', ed = edizione()){
+  if (!ed?.livelli?.nomi) return rematchCpuTiles(level);
+  const cur = CPU_LEVELS.includes(level) ? level : 'evento';
+  return CPU_LEVELS.map((l, i) => ({ level: l, who: null, name: levelName(l, ed), desc: SOTTO_LIVELLO[l] || '', icon: barre(i + 1), selected: l === cur }));
 }
 // Righe dello stesso schermo (funzione pura): per ciascun giocatore nome e fasce, con quella di adesso segnata
 export function rematchSplitRows(names = {}, bands = {}){
@@ -186,7 +198,7 @@ export class NatpfRematch {
     const set = (sel, t) => { const n = el.querySelector?.(sel); if (n && n.textContent !== t) n.textContent = t; return n; };
     set('[data-rematch="kicker"]', REMATCH.kicker);
     const same = split && !this.bands;
-    set('[data-rematch="title"]', same ? REMATCH.titleSplitSame : split ? REMATCH.titleSplit : REMATCH.titleCpu);
+    set('[data-rematch="title"]', same ? REMATCH.titleSplitSame : split ? REMATCH.titleSplit : edizione()?.livelli?.nomi ? REMATCH_LIVELLO : REMATCH.titleCpu);
     const help = split ? this.ui.split?.helpNote?.() || '' : '', sub = same ? REMATCH.subSplitSame : REMATCH.sub;
     set('[data-rematch="sub"]', help ? `${sub}. ${help}` : sub);
     const auto = set('[data-rematch="auto"]', this.autoUntil ? rematchAutoLine(this.autoUntil - now) : '');
@@ -202,7 +214,7 @@ export class NatpfRematch {
       const rows = rematchSplitRows(E.natpfSplitNames || {}, E.natpfSplitBands || {});
       html = rows.map(r => `<div class="rematch-player" data-rematch-player="${r.id}"><b class="rematch-name">${esc(r.name)}</b><div class="rematch-bands" role="radiogroup" aria-label="Fascia di ${esc(r.name)}">${r.bands.map(b => `<button type="button" class="rematch-band${b.selected ? ' selected' : ''}" data-rematch-band="${r.id}:${b.band}" role="radio" aria-checked="${b.selected}">${b.label}</button>`).join('')}</div></div>`).join('');
     } else {
-      html = `<div class="rematch-tiles" role="radiogroup" aria-label="Chi gioca">${rematchCpuTiles(this.level()).map(t => `<button type="button" class="rematch-tile${t.selected ? ' selected' : ''}" data-rematch-level="${t.level}" role="radio" aria-checked="${t.selected}"><svg class="rematch-icon" viewBox="0 0 48 48" aria-hidden="true">${t.icon}</svg><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>`;
+      html = `<div class="rematch-tiles" role="radiogroup" aria-label="${edizione()?.livelli?.nomi ? REMATCH_LIVELLO : 'Chi gioca'}">${rematchCpuTilesEdizione(this.level()).map(t => `<button type="button" class="rematch-tile${t.selected ? ' selected' : ''}" data-rematch-level="${t.level}" role="radio" aria-checked="${t.selected}"><svg class="rematch-icon" viewBox="0 0 48 48" aria-hidden="true">${t.icon}</svg><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></button>`).join('')}</div>`;
     }
     // (ridisegnato solo se cambia: il fuoco della tastiera e del telecomando resta sul pulsante)
     if (html !== this._key){

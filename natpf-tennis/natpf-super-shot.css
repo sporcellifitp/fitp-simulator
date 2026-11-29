@@ -329,3 +329,7 @@ html.con-super-shot #title-modal .lobby-tile.selected .tile-desc { color: rgba(1
 .ss-copertura { position: fixed; inset: 0; z-index: 150; background: #121212; pointer-events: none; opacity: 1; transition: opacity 0.28s ease; }
 .ss-copertura.via { opacity: 0; }
 
+/* B95.4 · in Super Shot niente cose della fiera nelle pagine della lobby: area Ledwall e calibrazione del ledwall (Opzioni),
+   «Nuovo giocatore» (fine partita e risultato dei minigiochi), Diagnostica nella pausa (strumento dello staff) */
+html.con-super-shot :is(.lobby-row-screen:has([data-natpf-screen]), #screen-note, #btn-new-player, [data-result="new"], [data-pause="diag"]) { display: none !important; }
+

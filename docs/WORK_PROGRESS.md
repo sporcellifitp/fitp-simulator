@@ -1021,3 +1021,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   tolto (test B90: niente `@media` nel CSS di Super Shot).
 - Non verificato: programma Windows vero.
 
+## 29/11/2026 · B95.4 testi e comandi della fiera tolti dalle pagine della lobby di Super Shot
+
+- File: `natpf-super-shot.css` (Area, nota del ledwall, «Nuovo giocatore», Diagnostica nascosti con `html.con-super-shot`),
+  `natpf_super_shot.js` (`testiSenzaFiera`), `natpf_rematch.js` (`rematchCpuTilesEdizione`, titolo), `natpf_timing_cue.js`
+  (`cueLivelliDiBase`), test `natpf-b95-identita` (11), `docs/b95`.
+- Verifiche: gioco 2250/2250, sito 347/347, build generica e della fiera ok, impronte identiche; browser: Opzioni, fine
+  partita, rivincita, titolo della pausa. Il primo tentativo nascondeva anche la riga «Schermo» (stessa classe): corretto con
+  `:has([data-natpf-screen])` prima del commit.
+

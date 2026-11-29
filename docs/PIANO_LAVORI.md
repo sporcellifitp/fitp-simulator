@@ -25,12 +25,10 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 
 **Checkpoint del 29/11/2026, B95: identità di Super Shot, blocco 1 dell'audit** (audit nella chat; l'utente: «Si» al blocco
 1). Fatti B95.1 (niente tennisti del codice mentre arrivano i personaggi 3D, modelli precaricati), B95.2 (nomi dei 3D su
-tabellone e fine partita) e B95.3 (velo al primo avvio al posto della lobby vecchia), solo nel generico; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
-Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2247/2247, sito 347/347, build ok.
-**Prossima azione esatta (29/11):** B95.4 testi
-della fiera nascosti nel generico (Ledwall e calibrazione nelle Opzioni, «pannello dello stand» nella pausa e nella
-diagnostica, «Nuovo giocatore» a fine partita, Bambino/Ragazzo/Adulto in `natpf_rematch.js` e `natpf_timing_cue.js`), poi
-B95.5 pagina del telefono con l'identità di Super Shot. Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
+tabellone e fine partita) B95.3 (velo al primo avvio al posto della lobby vecchia) e B95.4 (testi e comandi della fiera tolti: Ledwall, «Nuovo
+giocatore», Diagnostica, pannello dello stand, livelli Bambino/Ragazzo/Adulto), solo nel generico; fiera identica (`afbcac23abc18ad4`), generico identico (`62f5d8e1fff28dfb`).
+Documento `docs/b95/LEGGIMI.md`. Prove: gioco 2250/2250, sito 347/347, build ok.
+**Prossima azione esatta (29/11):** B95.5 pagina del telefono con l'identità di Super Shot. Elenco in `docs/TRACCIA_PASSI.md` §B95. Niente versione nuova
 senza richiesta. Restano aperti: giudizio sul lancio (B94) e sul menu premium, indirizzo del sito Cloudflare, canale di
 Tennis Simulator trattenuto, progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento non
 si scrive mai.

@@ -14,6 +14,7 @@
 // (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
 import { precaricaModelli, loadMascotModel } from './natpf_mascot_models.js';
+import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { edizione } from './natpf_edition.js';
 import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, personaggiAccesi } from './natpf_personaggi_generici.js';
@@ -723,8 +724,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     premium, fascia: () => fascia, movimento: () => moto(), anteprima: id => anteprima(id) };
   engine.natpfSuperShot = api; if (ui) ui.superShot = api;
   doc.documentElement.classList.add('con-super-shot');
+  testiSenzaFiera(doc);
   sincronizza();
   return api;
+}
+
+// B95.4 (audit del 29/11): testi delle pagine della lobby che parlano della fiera, riscritti per Super Shot (il resto lo
+// nasconde natpf-super-shot.css sotto html.con-super-shot: area Ledwall, «Nuovo giocatore», Diagnostica nella pausa)
+export function testiSenzaFiera(doc = globalThis.document){
+  const pausa = doc?.getElementById?.('natpf-pause-btn');
+  if (pausa) pausa.title = 'Pausa (Esc)';
+  const cue = doc?.querySelector?.('[data-natpf-cue="auto"]');
+  if (cue) cue.title = `Acceso con ${cueLivelliDiBase()}, spento con gli altri livelli`;
 }
 
 // Pose e camere per schermata (metri; camera ferma). I personaggi stanno a destra della fascia del menu.
