@@ -1989,3 +1989,13 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
 - Nomi in campo con i 3D: `nomi3dInCampo()`; il tabellone (`scoreboardView`, `nomi3d`) e la fine partita (`castNames`) li
   preferiscono ai nomi dei tennisti del codice.
 
+## B96 · UX e navigazione di Super Shot (29/11/2026; `docs/b96/LEGGIMI.md`)
+
+- Piattaforme (utente, 29/11): il gioco nasce per **smart TV e PC**; smart TV con **app dedicate in futuro** (oggi il
+  browser della TV), PC con **web e installer .exe**; il telefono è solo la racchetta (dal telefono il sito mostra «si
+  gioca sul computer o sulla smart TV», `natpf_solo_pc.js`).
+- Solo nel generico: schermo intero mai automatico (`schermo.interoAutomatico`), cronologia del browser con
+  `natpf_navigazione.js` (nessuna trappola: un secondo indietro esce), telefoni noti in `supershot.telefoni` (identificativo
+  casuale della pagina del telefono `supershot.dispositivo`, mandato solo con `ed=generico`).
+- Testi per chi gioca: mai host, stanza, room, Player 1/2 nel generico (`testoOspite`, `statoInvito`, `parolePartita`).
+

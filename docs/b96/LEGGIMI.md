@@ -93,6 +93,48 @@ telefono** → **Calibrare** → **Pronti** → **Giocare** → **Finire o uscir
    «Ricalibra» resta nelle opzioni.
 8. **B96.9** Riprova di tutti i percorsi nel browser come utente nuovo, abituale, host e invitato; punteggi; residui.
 
-## 5. Stato
+## 5. Requisito di piattaforma (utente, 29/11)
 
-Vedi `docs/TRACCIA_PASSI.md` §B96 (passi fatti e prossimo).
+«Questo gioco nasce per smart TV e PC»: sulle **smart TV** in futuro servono **app dedicate** (per ora il browser della
+TV: il B96.6 non le blocca); sui **PC** il gioco resta **web** (sito su Cloudflare) e **installer Windows** (.exe, come
+già fatto). Il telefono è sempre e solo la racchetta. Le scelte del B96 lo rispettano: niente gioco dal telefono,
+schermo intero su richiesta (una TV o un PC lo decidono loro), invito con link da aprire su computer o TV.
+
+## 6. Risultato (29/11, B96.2–B96.9)
+
+Fatto e su GitHub: schermo intero solo su richiesta (B96.2); passi veri del telefono e «Telefono pronto» solo a racchetta
+pronta (B96.3); invito nella lobby con Copia link, Condividi, codice e stato dell'amico, errori con Riprova (B96.4);
+«Unisciti alla partita» per chi apre il link, con «Torna alla home» (B96.5); dal telefono «si gioca sul computer o sulla
+smart TV» (B96.6); tasto indietro del browser coerente, «Lascia la partita», Esc senza sorprese (B96.7); scambi di prova
+solo la prima volta con lo stesso telefono (B96.8); testi del collegamento senza host/stanza/Player (B96.9).
+
+Prova reale con due finestre del browser (stesso computer, collegamento via internet con il server pubblico): l'host
+crea la partita, l'amico apre il link, vede «Partita trovata ✓ Premi «Unisciti alla partita»», entra, e l'host vede «Il
+tuo amico è entrato ✓ Sta collegando il suo telefono». Un link a una partita che non c'è: dopo 20 s «La partita del tuo
+amico non risponde…» con «Torna alla home».
+
+**Punteggi** (1–10, visti con occhio critico; prima → dopo):
+
+| | Nuovo utente | Abituale | Host | Invitato |
+|---|---|---|---|---|
+| Orientamento | 5 → 7 | 7 → 8 | 4 → 7 | 3 → 8 |
+| Chiarezza delle azioni | 5 → 7 | 6 → 8 | 4 → 8 | 3 → 8 |
+| Passaggi inutili | 5 → 6 | 4 → 7 | 5 → 6 | 4 → 7 |
+| Lobby | 4 → 6 | 5 → 7 | 3 → 7 | 3 → 7 |
+| Condivisione | – | – | 3 → 8 | – |
+| Ingresso con l'invito | – | – | – | 3 → 8 |
+| Collegamento del telefono | 4 → 7 | 6 → 7 | 4 → 7 | 4 → 7 |
+| Calibrazione | 5 → 6 | 3 → 8 | 5 → 6 | 5 → 6 |
+| Uscita | 3 → 7 | 3 → 7 | 3 → 7 | 4 → 8 |
+| Coerenza | 4 → 6 | 5 → 6 | 4 → 7 | 3 → 7 |
+
+**Problemi che restano** (non risolti qui, con il perché):
+- Le pagine secondarie della lobby (Opzioni, Classifiche, Minigiochi, collegamento vecchio) restano nello stile di
+  NATPF: è il blocco 4 dell'audit visivo (design system), lavoro grande a parte.
+- La riconnessione dopo aver ricaricato il gioco o chiuso la pagina del telefono richiede un nuovo QR (il codice di
+  ripresa sta solo nella scheda): serve un cambio al protocollo del telefono, da fare con prove su telefoni veri.
+- L'host che ricarica la pagina torna al menu e deve riaprire «Sfida un amico» (la partita riprende lo stesso codice).
+- Nessun «codice non valido» immediato: senza server nostro l'invitato capisce che la partita non c'è solo dopo 20 s.
+- Lo stesso schermo («In due qui») non ha avuto revisione dedicata (QR piccoli, il telefono non sa se è Player 1 o 2).
+- Non provato: telefoni e smart TV veri, Firefox e Safari, la conferma del browser alla chiusura, il gioco a due
+  computer su reti diverse, l'installer Windows con queste modifiche.

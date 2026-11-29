@@ -155,6 +155,17 @@ export function guestText(state, { ready = false, phone = false, webcam = false,
   }
 }
 
+// B96.9 (Super Shot): i testi del collegamento tra i due computer con le parole di chi gioca (partita, il tuo amico) al
+// posto di host, stanza e Player 2. Funzione pura
+export function parolePartita(t){
+  return String(t || '')
+    .replace(/Collegato all’host/g, 'Collegato alla partita').replace(/Collegamento con l’host perso/g, 'Collegamento con la partita perso')
+    .replace(/Mi collego all’host…/g, 'Mi collego alla partita…').replace(/chiedi all’host/g, 'chiedi al tuo amico')
+    .replace(/L’host c’è/g, 'Il tuo amico c’è').replace(/L’host non risponde/g, 'La partita del tuo amico non risponde')
+    .replace(/Stanza non valida/g, 'Link non valido').replace(/Questa stanza/g, 'Questa partita').replace(/la stanza/g, 'la partita').replace(/stanza/g, 'partita')
+    .replace(/Player 2 collegato/g, 'Il tuo amico è collegato').replace(/Player 2 scollegato/g, 'Il tuo amico si è scollegato')
+    .replace(/del Player 2/g, 'del tuo amico').replace(/il Player 2/gi, 'il tuo amico').replace(/Player 2/g, 'Il tuo amico').replace(/\bhost\b/g, 'tuo amico');
+}
 // B96.5 (revisione UX del 29/11, Super Shot): la riga dell'invitato con le parole di chi gioca (partita, il tuo amico),
 // mai host, stanza o Player 1. host: il nome dell'amico se lo conosciamo (altrimenti «il tuo amico»). Funzione pura
 export function testoOspite(state, { ready = false, phone = false, host = '', net = null } = {}){

@@ -1122,3 +1122,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato con un telefono vero (qui niente sensori): salto degli scambi di prova alla seconda partita e verso
   ripristinato. La calibrazione automatica del telefono (modo «Giocando», circa 1 s) resta a ogni collegamento: non pesa.
 
+## 29/11/2026 · B96.9 riprova dei percorsi e testi del collegamento
+
+- File: `natpf_versus.js` (`parolePartita`), `natpf_ui.js` (avvisi del collegamento con quelle parole), `natpf_super_shot.js`,
+  `natpf_versus_ui.js` («Partita trovata ✓ Premi «Unisciti alla partita»», nomi veri o «Il tuo amico»/«Tu»),
+  `natpf-super-shot.css`, test `natpf-b96-ux` (13), `docs/b96/LEGGIMI.md` §5-6.
+- Verifiche: gioco 2261/2261 (un test B82.2 è fallito una volta nella suite intera e passa da solo e nella suite rifatta:
+  instabile sotto carico), sito 350/350, LAN 15/15, desktop 66/66, build generica e della fiera ok, impronta della fiera
+  identica; prova reale con due finestre nella stessa partita via internet.
+

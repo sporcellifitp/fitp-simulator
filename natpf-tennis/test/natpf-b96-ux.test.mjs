@@ -65,7 +65,7 @@ test('B96.5 invitato di Super Shot: parole di chi gioca, «Unisciti alla partita
   for (const st of ['connecting', 'invalid', 'closed', 'lost', 'lobby', 'playing']) for (const error of [null, 'chiusa', 'occupata', 'rete', 'x'])
     assert.doesNotMatch(t(st, { net: { mode: 'guest', status: 'waiting', error } }), /host|stanza|Player [12]/i, `${st} ${error}`);
   const v = src('../src/natpf/natpf_versus_ui.js');
-  assert.match(v, /const line = superShot\(\) \? testoOspite\(st,/);
+  assert.match(v, /let line = superShot\(\) \? testoOspite\(st,/);
   assert.match(v, /data-ss-unisciti>Unisciti alla partita<\/button><button type="button" class="lobby-ghost" data-ss-ospite-home>Torna alla home<\/button>/);
   assert.match(src('../natpf-super-shot.css'), /#natpf-guest-modal\.ss-ospite:not\(\.ss-entrato\) :is\(\.natpf-setup, \.sheet-desc, \.sheet-actions, \[data-versus-board\]\) \{ display: none !important; \}/);
 });
@@ -150,4 +150,13 @@ test('B96.8 telefoni noti: la prova si fa la prima volta, poi no; si rifà con u
   assert.match(pr, /get provaFatta\(\)\{ return edizione\(\)\?\.id === 'generico' && !!telefonoNoto\(this\.device\?\.id\); \}/);
   assert.match(pr, /this\.dimenticaProva\?\.\(\);   \/\/ B96\.8: «Nuovo giocatore» rifà la prova/);
   assert.match(ui, /this\.phone\?\.dimenticaProva\?\.\(\); E\.natpfPhone2\?\.dimenticaProva\?\.\(\);/);
+});
+
+test('B96.9 testi del collegamento tra i due computer senza host, stanza e Player 2 (Super Shot)', async () => {
+  const { parolePartita, p2pStatusText } = await import('../src/natpf/natpf_versus.js');
+  assert.equal(parolePartita('Collegato all’host ✓'), 'Collegato alla partita ✓');
+  assert.equal(parolePartita('Player 2 collegato ✓'), 'Il tuo amico è collegato ✓');
+  for (const mode of ['host', 'guest']) for (const status of ['waiting', 'connected', 'lost', 'connecting', 'error', 'off', 'x'])
+    for (const error of [null, 'stanza', 'libreria', 'webrtc', 'unavailable-id', 'chiusa', 'occupata', 'rete', 'x'])
+      assert.doesNotMatch(parolePartita(p2pStatusText(mode, status, error)), /\bhost\b|stanza|Player 2/i, `${mode} ${status} ${error}`);
 });

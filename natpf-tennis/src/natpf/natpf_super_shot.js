@@ -14,7 +14,7 @@
 // (Minigiochi, Classifiche, Impostazioni, Collega) restano quelle della lobby, ridisegnate da natpf-super-shot.css.
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
 import { precaricaModelli, loadMascotModel } from './natpf_mascot_models.js';
-import { p2pStatusText } from './natpf_versus.js';   // B96.4
+import { p2pStatusText, parolePartita } from './natpf_versus.js';   // B96.4
 import { ROOM_WAIT_MS } from './natpf_lobby.js';   // B96.4
 import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
 import { webcamPerTutti } from './natpf_edition.js';   // B95.8
@@ -122,7 +122,7 @@ export function passiTelefono({ connesso = false, sensori = false, pronto = fals
 export function statoInvito({ url = '', dentro = false, pronto = false, nome = '', errore = null, rete = null, fallita = false } = {}){
   const chi = String(nome || '').trim() && !/^player\s*2$/i.test(String(nome).trim()) ? String(nome).trim() : 'Il tuo amico';
   if (fallita && !url && !dentro) return { stato: 'errore', testo: 'La partita non è stata creata: controlla la connessione a internet e riprova.', riprova: true };
-  if (errore && !dentro) return { stato: 'errore', testo: String(p2pStatusText('host', rete, errore) || '').replace(/il Player 2/gi, 'il tuo amico').replace(/Player 2/g, 'Il tuo amico'), riprova: false };
+  if (errore && !dentro) return { stato: 'errore', testo: parolePartita(p2pStatusText('host', rete, errore)), riprova: false };
   if (dentro && pronto) return { stato: 'ok', testo: `${chi} è pronto ✓`, riprova: false };
   if (dentro) return { stato: 'ok', testo: `${chi} è entrato ✓ Sta collegando il suo telefono`, riprova: false };
   if (!url) return { stato: 'attesa', testo: 'Preparo la partita…', riprova: false };

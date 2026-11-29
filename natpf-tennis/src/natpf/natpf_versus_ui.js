@@ -19,6 +19,8 @@ import { paintBoard } from './natpf_ready.js';
 import { sendAndForget } from './natpf_fetch.js';
 import { edizione } from './natpf_edition.js';   // B96.5: invitato di Super Shot
 const superShot = () => edizione()?.id === 'generico';
+// B96.9: un nome scritto da chi gioca, non «Player 1» o «Player 2» messi dal gioco
+const nomeVero = n => { const t = String(n || '').trim(); return t && !/^player\s*\d$/i.test(t) ? t : ''; };
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 // browser di un telefono (sistema mobile e tocco): l'invito va aperto sul computer
@@ -390,8 +392,10 @@ export class NatpfVersusUi {
     const p2p = this.engine.natpfP2p;
     if (el){
       const net = p2p?.mode === 'guest' ? { mode: 'guest', status: p2p.status, error: p2p.error } : null;
-      const line = superShot() ? testoOspite(st, { ready: this.ready, phone, host: this.engine.roomStatus?.hostName, net })
+      let line = superShot() ? testoOspite(st, { ready: this.ready, phone, host: this.engine.roomStatus?.hostName, net })
         : guestLine(st, { ready: this.ready, phone, webcam, hostName: this.engine.roomStatus?.hostName || 'Player 1', net });
+      // B96.9: prima di «Unisciti alla partita», a partita trovata, la riga dice di premerlo (non «Sei nella partita»)
+      if (superShot() && !$('natpf-guest-modal')?.classList.contains('ss-entrato') && (st === 'lobby' || st === 'playing')) line = { state: 'lobby', text: 'Partita trovata ✓ Premi «Unisciti alla partita».' };
       if (el.textContent !== line.text) el.textContent = line.text;
       el.dataset.state = line.state;
       el.title = p2p?.mode === 'guest' && p2p.detail ? `collegamento diretto: ${p2p.detail}` : '';
@@ -416,7 +420,8 @@ export class NatpfVersusUi {
     const echo = readyEcho({ ready: this.ready, echoed: st === 'lobby' && !!this.engine.roomStatus?.p2Ready, sinceMs: performance.now() - (this.readyAt || 0) });
     if (echo !== this._echo){ if (this._echo === 'sending' && echo === 'late') this.ui.diag?.recorder?.log?.('sfida.pronto', { conferma: 'non arriva' }); this._echo = echo; }
     paintBoard(modal?.querySelector('[data-versus-board]'), guestBoard({ guest: st, ready: this.ready, echo, phone, webcam, host: this.engine.versusGuest?.host || null,
-      hostName: this.engine.roomStatus?.hostName || (superShot() ? 'Il tuo amico' : 'Player 1'), guestName: this.engine.roomStatus?.guestName || (superShot() ? 'Tu' : 'Player 2') }));
+      ...(superShot() ? { hostName: nomeVero(this.engine.roomStatus?.hostName) || 'Il tuo amico', guestName: nomeVero(this.engine.roomStatus?.guestName) || 'Tu' }
+        : { hostName: this.engine.roomStatus?.hostName || 'Player 1', guestName: this.engine.roomStatus?.guestName || 'Player 2' }) }));
     return st;
   }
   // P2 in partita: perché non può giocare (detto all'host con la lettura dello stato, motion_controls «hold») e cosa

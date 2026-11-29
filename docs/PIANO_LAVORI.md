@@ -26,12 +26,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 **Checkpoint del 29/11/2026, B96: revisione UX e navigazione di Super Shot** (prompt dell'utente del 29/11). Audit,
 user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatti
 B96.2 (schermo intero solo su richiesta), B96.3 (passi veri del telefono), B96.4 (invito nella lobby) B96.5
-(«Unisciti alla partita» per l'invitato) B96.6 (dal telefono: «si gioca sul computer o sulla TV») B96.7 (tasto indietro, Lascia la partita) e B96.8 (scambi di prova solo la prima volta). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
+(«Unisciti alla partita» per l'invitato) B96.6 (dal telefono: «si gioca sul computer o sulla TV») B96.7 (tasto indietro, Lascia la partita) B96.8 (scambi di prova solo la prima volta) e B96.9 (riprova dei percorsi, testi senza
+host/stanza; valutazione e residui in `docs/b96/LEGGIMI.md` §6). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
 alternato, webcam tolta). Colpi e fisica di Super Shot restano come sono (decisione dell'utente del 29/11). Fiera identica
 (`afbcac23abc18ad4`). Prove: gioco 2254/2254, sito 349/349, build ok.
-**Prossima azione esatta (29/11):** B96.9 riprova di tutti i percorsi nel browser (utente nuovo, abituale, host,
-invitato con due pagine nella stessa partita, telefono, uscite) con punteggi, poi documento finale in `docs/b96/LEGGIMI.md`
-§6 e consegna (zip Cloudflare e installer di prova). Restano aperti:
+**Prossima azione esatta (29/11):** consegnare zip Cloudflare e installer di prova con il B96 e aspettare il giudizio;
+poi, se l'utente vuole, i residui di `docs/b96/LEGGIMI.md` §6 o il blocco 2 dell'audit visivo. Requisito: smart TV con
+app dedicate in futuro, PC web ed exe (`docs/b96/LEGGIMI.md` §5). Restano aperti:
 installer di prova nuovo quando l'utente vuole provarlo, giudizio sul blocco 1 e su B94, indirizzo del sito Cloudflare,
 Spogliatoio (B95.9, in coda), progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento
 non si scrive mai.

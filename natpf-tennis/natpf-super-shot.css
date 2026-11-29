@@ -405,4 +405,4 @@ html.ss-solo-pc-su #natpf-intro { display: none !important; }
 .ss-solo-pc-copia { background: #FFD23F; color: #121212; border: 2px solid #FFD23F; }
 .ss-solo-pc-condividi { background: transparent; color: #fff; border: 2px solid #fff; }
 .ss-solo-pc .ss-solo-pc-nota { font-size: 14px; color: #bdb5a3; }
-
+.ss-tel-amico-riga .ss-tel-riga { grid-column: 1 / -1; }   /* (B96.9) la riga di stato del telefono sotto, a tutta larghezza */

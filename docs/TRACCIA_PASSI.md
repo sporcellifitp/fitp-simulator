@@ -768,7 +768,7 @@ Prove dopo ogni passo: gioco, sito, build, impronta della fiera `afbcac23abc18ad
 - Decisione dell'utente (29/11): colpi e fisica di Super Shot **restano come sono** (lancio più basso, carica del B94,
   impatto della CPU a 0,7 m); una prova di allineamento alla fiera è stata scartata senza commit.
 
-## 29/11 · B96 revisione UX e navigazione di Super Shot (prima, durante e dopo la partita) · GENERICO · in corso
+## 29/11 · B96 revisione UX e navigazione di Super Shot (prima, durante e dopo la partita) · GENERICO · fatto, si aspetta il giudizio
 
 Richiesta dell'utente (29/11, prompt «REVISIONE COMPLETA DELLA UX, DELLA NAVIGAZIONE E DELLA USER STORY MAP»): audit dei
 percorsi, user story map, nuova architettura di navigazione e **implementazione**: niente schermo intero imposto, invito con
@@ -784,5 +784,7 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 - [x] B96.6 Sito aperto dal telefono: «si gioca su computer o TV».
 - [x] B96.7 Navigazione: indietro del browser → pausa, avviso prima di chiudere in partita, «Lascia la partita», Esc.
 - [x] B96.8 Calibrazione e scambi di prova solo la prima volta con lo stesso telefono.
-- [ ] B96.9 Riprova di tutti i percorsi nel browser e valutazione.
+- [x] B96.9 Riprova dei percorsi (due finestre nella stessa partita, telefono emulato, indietro), testi senza host,
+      valutazione in `docs/b96/LEGGIMI.md` §6; requisito piattaforma (smart TV con app in futuro, PC web ed exe) §5.
+- [ ] Giudizio dell'utente; installer di prova e zip Cloudflare con il B96 consegnati.
 

@@ -41,7 +41,7 @@ import { phoneHealthOf, createPhoneWatch, createResync, phoneHoldView, phoneOf, 
 import { webcamHealth, createWebcamWatch, webcamHoldText, webcamOpenError } from './natpf_webcam_watch.js';
 import { gripSvg, GRIP } from '@natpf/tennis/grip-art.js';
 import { PHOTOS } from './natpf_media.js';
-import { p2pStatusText, P2P_NET_HINT } from './natpf_versus.js';
+import { p2pStatusText, parolePartita, P2P_NET_HINT } from './natpf_versus.js';
 import { NatpfSplitUi } from './natpf_split_ui.js';
 import { NatpfScreen } from './natpf_screen.js';
 import { NatpfCalibra } from './natpf_calibra.js';
@@ -752,7 +752,7 @@ export class NatpfUi {
       this.versus?.paintLobby(); this.versus?._paintGuest?.();
       // avviso solo sui cambi che contano (collegato / perso), non a ogni tentativo; la rete bloccata la spiegano la
       // barra dell'invito e il pannello del Player 2 (testo lungo, un avviso di 2,6 s non si legge)
-      if (s.status !== last && (s.status === 'connected' || s.status === 'lost')) this.toast(p2pStatusText(s.mode, s.status, s.error));
+      if (s.status !== last && (s.status === 'connected' || s.status === 'lost')){ const t = p2pStatusText(s.mode, s.status, s.error); this.toast(edizione()?.id === 'generico' ? parolePartita(t) : t); }   // B96.9
       last = s.status;
     });
   }
