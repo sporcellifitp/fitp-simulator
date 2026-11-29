@@ -696,3 +696,27 @@ Riprodotti prima nel browser e riprovati dopo (Playwright + Chromium con SwiftSh
   29/11 l'utente ha risolto: lettura e push di nuovo permessi, remoto locale portato a `sporcellifitp/fitp-simulator`. Il
   riavvio del contenitore ha cancellato i due commit di documenti non pubblicati (`d347882`, `b58053a`): riscritti qui.
   Promemoria per l'utente: i segreti delle Actions (R2, chiave di firma Android) stanno solo su GitHub, tenerne una copia.
+
+## 29/11 · B93 prototipo del menu «Minimal premium» con le idee di MagpUI · GENERICO · [~] IN CORSO
+
+Richiesta dell'utente (29/11): non è ancora convinto della posizione del menu; usare il connettore **MagpUI** (galleria di
+UI) per curare di nuovo la parte visiva. Pezzi di MagpUI scelti dall'utente (tutti e quattro) e **prototipo vero nel gioco**:
+1. **Pallina che salta sul menu** (da «Navbar with a peeking mascot»): una pallina da tennis sta sulla voce a fuoco e salta
+   sulla voce nuova (mouse, tastiera, telefono).
+2. **Menu che si apre** (da «Vertical Pill Scrubber Menu»): di base solo campo, personaggi e «GIOCA»; le altre voci in una
+   striscia di vetro sul bordo che si apre in una scheda; passando su una voce la scena dietro ne mostra un'anteprima.
+3. **Luce che segue l'ora** (da «Editorial Portfolio That Follows the Clock»): di giorno Minimal premium (vetro chiaro,
+   verde-giallo, terra rossa), di sera Serata di gala (vetro scuro, oro, cemento di sera).
+4. **Ingresso in campo** (da «Portfolio cube flip into case study»): telecamera che scorre tra le schermate e dal menu al
+   campo, senza stacchi.
+Come (piano): solo con `?menu=premium` nell'edizione generica (Super Shot di oggi invariato, fiera invariata).
+- [ ] `src/natpf/natpf_ss_premium.js`: funzioni pure (stile dall'indirizzo, fascia oraria con `?ora=giorno|sera`, campo
+      della fascia, voci, arco del salto, interpolazione delle pose della camera, movimento solo con grafica Alta/Media e
+      senza «riduci movimento»).
+- [ ] `src/natpf/natpf_ingresso.js` + due chiamate facoltative nel motore (`engine.natpfIngresso`, che la fiera non mette mai).
+- [ ] `natpf_super_shot.js`: struttura e comportamento del menu premium; `natpf-super-shot-premium.css` (cqw/cqh, @container).
+- [ ] Test `test/natpf-b93-premium.test.mjs`; gioco, sito, build generica e della fiera; impronte identiche.
+- [ ] Prova nel browser: schermate giorno/sera, scheda aperta, video (SwiftShader: a scatti, la fluidità vera va vista su un
+      PC con scheda video). Niente versione nuova né pacchetti.
+Ripresa: se il lavoro si interrompe, guardare `git status` (file nuovi sopra) e riprendere dal primo `[ ]`.
+

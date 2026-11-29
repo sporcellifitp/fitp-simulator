@@ -30,10 +30,10 @@ sinistra e a destra (4 crediti) da confrontare con quella in basso. Regola nuova
 quale modello usare** (§2 punto 7). GitHub: account dell'utente sospeso il 28/11 e ripristinato il 29/11; remoto
 `sporcellifitp/fitp-simulator`. Codice fermo a `db4dd8e` (B90, gioco 2221/2221, sito 347/347); questo è un commit di soli
 documenti. Versione 2026-11-28.1 solo fiera pubblicata (`51bbc7f`); canale di Tennis Simulator ancora `trattenuto`.
-**Prossima azione esatta (29/11):** aspettare la scelta della posizione del menu di «7 · Minimal premium» (in basso, a
-sinistra, a destra; proposta: a sinistra); chiedere quale modello Higgsfield usare e il costo prima di generare le altre
-schermate chiave nello stile scelto; poi realizzarle fedelmente in Super Shot (solo generico, fiera identica, impronte
-identiche). Restano aperti: CI del push B90 da guardare, giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator,
+**Prossima azione esatta (29/11):** B93 in corso: prototipo vero del menu «Minimal premium» in Super Shot con le 4 idee
+scelte dall'utente dalla galleria MagpUI (pallina che salta, menu che si apre con anteprima nella scena, luce che segue
+l'ora, ingresso in campo senza stacchi), acceso solo con `?menu=premium` nel generico; piano e passi in
+`docs/TRACCIA_PASSI.md` sezione B93 (riprendere dal primo `[ ]`). Poi video e schermate all'utente. Restano aperti: CI del push B90 da guardare, giudizio sulle movenze, ok a riaprire il canale di Tennis Simulator,
 cancellazione del progetto Higgsfield «B86 movenze riferimento» (serve l'ok). Il nome del gioco commerciale di riferimento
 non si scrive mai.
 
