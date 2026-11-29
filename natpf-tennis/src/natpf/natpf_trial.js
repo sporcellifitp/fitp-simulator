@@ -49,8 +49,9 @@ export function trialDue({ mode = readCalMode(), controller = 'phone', split = f
   if (mode !== 'play') return false;
   // (pronto, o lo sarà tra un attimo: il profilo semplice è già stato chiesto, NatpfPhoneRacket.soonReady)
   const ok = p => !!(p?.soonReady ?? p?.ready);
-  if (split) return !webcamDuo && phones.length === 2 && phones.every(ok) && phones.some(p => !keepsGesture(p));
-  return controller === 'phone' && ok(phones[0]) && !keepsGesture(phones[0]);
+  // (B96.8, Super Shot: un telefono che ha già fatto la prova su questo computer non la rifà, provaFatta)
+  if (split) return !webcamDuo && phones.length === 2 && phones.every(ok) && phones.some(p => !keepsGesture(p) && !p?.provaFatta);
+  return controller === 'phone' && ok(phones[0]) && !keepsGesture(phones[0]) && !phones[0]?.provaFatta;
 }
 // testi della scritta grande (funzioni pure)
 export const TRIAL_TEXT = Object.freeze({ kicker: 'Scambi di prova', title: 'Colpisci la palla', sub: 'Il gioco impara il tuo colpo · poi si comincia da 0-0', go: 'Si comincia!',
@@ -250,6 +251,8 @@ export class NatpfTrial {
     // fine dell'apprendimento: il profilo imparato vale da qui (anche per la scritta dell'esito)
     S.result = Object.fromEntries(Object.keys(S.players).map(id => [id, this._phone(id)?.endTrial?.() || null]));
     const levels = Object.values(S.result).map(r => r?.level || 'none');
+    // B96.8 (Super Shot): prova finita davvero (non saltata): i telefoni non la rifanno nelle partite dopo
+    if (!quick) for (const id of Object.keys(S.players)) this._phone(id)?.segnaProva?.();
     S.phase = 'outro'; S.wait = quick ? .35 : TRIAL.outro; S.outro = trialOutro(levels);
     // (B41.3: «Salta ›» sparisce dal telefono subito, come dal computer: un secondo tocco non arriva all'offerta che viene
     // dopo, per esempio «Sono pronto» sulla pagina «Pronto per la partita»)

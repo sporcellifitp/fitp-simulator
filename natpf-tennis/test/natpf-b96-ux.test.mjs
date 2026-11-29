@@ -118,3 +118,36 @@ test('B96.7 tasto indietro del browser: in campo la pausa, nelle schermate un pa
   assert.match(src('../src/natpf/natpf_pause.js'), /b\.textContent = 'Lascia la partita';/);
   assert.match(src('../src/natpf/natpf_pause.js'), /if \(superShot\(\) && !document\.getElementById\('victory-modal'\)\?\.classList\.contains\('hidden'\)\) return;/);
 });
+
+test('B96.8 telefoni noti: la prova si fa la prima volta, poi no; si rifà con un telefono nuovo, Ricalibra, Nuovo giocatore', async () => {
+  const T = await import('../src/natpf/natpf_telefoni_noti.js');
+  const mem = (() => { const m = new Map(); return { getItem: k => m.get(k) ?? null, setItem: (k, v) => m.set(k, String(v)) }; })();
+  const id = '0123456789abcdef';
+  assert.equal(T.telefonoNoto(id, { storage: mem }), null, 'telefono nuovo: prova da fare');
+  assert.equal(T.segnaTelefono('non-valido', { storage: mem }), false);
+  assert.equal(T.segnaTelefono(id, { segno: -1, storage: mem }), true);
+  assert.deepEqual({ ...T.telefonoNoto(id, { storage: mem }), at: 0 }, { segno: -1, at: 0 }, 'stesso telefono: prova fatta, verso ricordato');
+  assert.equal(T.telefonoNoto('fedcba9876543210', { storage: mem }), null, 'un altro telefono no');
+  const v = JSON.parse(mem.getItem(T.TELEFONI_KEY)); v[id].v = T.PROVA_VERSIONE + 1; mem.setItem(T.TELEFONI_KEY, JSON.stringify(v));
+  assert.equal(T.telefonoNoto(id, { storage: mem }), null, 'prova di un\'altra versione: si rifà');
+  T.segnaTelefono(id, { storage: mem }); assert.ok(T.telefonoNoto(id, { storage: mem }));
+  assert.equal(T.dimenticaTelefono(id, { storage: mem }), true); assert.equal(T.telefonoNoto(id, { storage: mem }), null);
+  for (let i = 0; i < 12; i++) T.segnaTelefono(i.toString(16).padStart(16, '0'), { storage: mem, now: i });
+  assert.equal(Object.keys(JSON.parse(mem.getItem(T.TELEFONI_KEY))).length, T.TELEFONI_MAX, 'al più 8 telefoni');
+  // trialDue: un telefono che ha già fatto la prova non la rifà
+  const { trialDue } = await import('../src/natpf/natpf_trial.js');
+  const pronto = { soonReady: true };
+  assert.equal(trialDue({ mode: 'play', phones: [pronto] }), true);
+  assert.equal(trialDue({ mode: 'play', phones: [{ ...pronto, provaFatta: true }] }), false);
+  assert.equal(trialDue({ mode: 'play', split: true, phones: [{ ...pronto, provaFatta: true }, pronto] }), true, 'nello stesso schermo basta un telefono nuovo');
+  assert.equal(trialDue({ mode: 'play', split: true, phones: [{ ...pronto, provaFatta: true }, { ...pronto, provaFatta: true }] }), false);
+  // il verso imparato torna
+  const { createTrialLearner } = await import('../src/natpf/natpf_trial_learn.js');
+  const L = createTrialLearner(); L.ripristina(-1); assert.equal(L.sign, -1); L.reset(); assert.equal(L.sign, 1);
+  // agganci: fine vera (non saltata) segna, Ricalibra e Nuovo giocatore dimenticano, fiera esclusa
+  const tr = src('../src/natpf/natpf_trial.js'), pr = src('../src/natpf/natpf_phone_racket.js'), ui = src('../src/natpf/natpf_ui.js');
+  assert.match(tr, /if \(!quick\) for \(const id of Object\.keys\(S\.players\)\) this\._phone\(id\)\?\.segnaProva\?\.\(\);/);
+  assert.match(pr, /get provaFatta\(\)\{ return edizione\(\)\?\.id === 'generico' && !!telefonoNoto\(this\.device\?\.id\); \}/);
+  assert.match(pr, /this\.dimenticaProva\?\.\(\);   \/\/ B96\.8: «Nuovo giocatore» rifà la prova/);
+  assert.match(ui, /this\.phone\?\.dimenticaProva\?\.\(\); E\.natpfPhone2\?\.dimenticaProva\?\.\(\);/);
+});

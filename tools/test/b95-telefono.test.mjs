@@ -28,3 +28,12 @@ test('B95.5 Super Shot: colori, anello, barra e icona solo con ed=generico', () 
   const fiera = { title: 'x', documentElement: { setAttribute(){ throw new Error('la fiera non si tocca'); } } };
   assert.equal(applicaEdizioneTelefono(fiera, '?lan=1'), false);
 });
+
+test('B96.8 la pagina del telefono manda un identificativo casuale solo a Super Shot (ed=generico), il gioco lo legge', () => {
+  const JS = fs.readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
+  assert.match(JS, /if \(edizioneTelefono\(location\.search\) !== 'generico'\) return null;/);
+  assert.match(JS, /crypto\.getRandomValues\(b\)/, 'tirato a sorte, nessun dato del telefono');
+  assert.match(JS, /send\(\{ t: 'dev', \.\.\.\(idTelefono \? \{ id: idTelefono \} : \{\}\),/);
+  const LINK = fs.readFileSync(new URL('../../site/js/tennis/link.js', import.meta.url), 'utf8');
+  assert.match(LINK, /typeof d\.id === 'string' && \/\^\[0-9a-f\]\{16\}\$\/\.test\(d\.id\) \? \{ id: d\.id \} : \{\}/);
+});

@@ -783,6 +783,6 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 - [x] B96.5 Invitato: schermata «Unisciti alla partita» di Super Shot, link non valido chiaro.
 - [x] B96.6 Sito aperto dal telefono: «si gioca su computer o TV».
 - [x] B96.7 Navigazione: indietro del browser → pausa, avviso prima di chiudere in partita, «Lascia la partita», Esc.
-- [ ] B96.8 Calibrazione e scambi di prova solo la prima volta con lo stesso telefono.
+- [x] B96.8 Calibrazione e scambi di prova solo la prima volta con lo stesso telefono.
 - [ ] B96.9 Riprova di tutti i percorsi nel browser e valutazione.
 

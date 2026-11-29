@@ -23,6 +23,7 @@ import { createPhoneLink, testSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
 import { edizione, AURA_SHOT_TESTI } from './natpf_edition.js';
+import { telefonoNoto, segnaTelefono, dimenticaTelefono } from './natpf_telefoni_noti.js';   // B96.8
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
 import { lanOrigin } from './natpf_lan.js';
@@ -1208,6 +1209,8 @@ export class NatpfPhoneRacket {
   _onDevice(d){
     const prevUa = this.device?.ua ?? null; this.device = d; this._diag('dispositivo', d);
     this._accSignSeen(d?.accSign, { ua: d?.ua ?? null, prevUa });
+    // B96.8 (Super Shot): telefono che ha già fatto gli scambi di prova su questo computer: il verso imparato torna
+    if (d?.id && edizione()?.id === 'generico'){ const n = telefonoNoto(d.id); if (n && n.segno !== this.learner.sign) this.learner.ripristina?.(n.segno); }
     if (!d?.axesWait) this._axesSeen(d?.axes);
     this._onStory(d?.story);
   }
@@ -1323,6 +1326,12 @@ export class NatpfPhoneRacket {
   // palla finita (colpita o persa): fino alla prossima i gesti non votano
   trialIdle(){ if (this.trial) this.trial.want = 0; }
   get trialOn(){ return !!this.trial; }
+  // B96.8 (Super Shot): questo telefono ha già fatto la prima prova su questo computer (scambi di prova da non rifare)
+  get provaFatta(){ return edizione()?.id === 'generico' && !!telefonoNoto(this.device?.id); }
+  // fine vera degli scambi di prova: si ricorda il telefono con il verso imparato
+  segnaProva(){ return edizione()?.id === 'generico' && segnaTelefono(this.device?.id, { segno: this.learner.sign }); }
+  // «Ricalibra», «Nuovo giocatore»: la prova si rifà
+  dimenticaProva(){ return dimenticaTelefono(this.device?.id); }
   // colpi di prova imparati finora per lato di chi gioca: { forehand, backhand, total }
   // (chi tiene il profilo dei gesti non ha niente da imparare: conta come fatto. Revisione del B28, difetto 7: nello
   // stesso schermo con un giocatore calibrato con i gesti gli scambi di prova arrivavano sempre al tetto di tempo)
@@ -1374,6 +1383,7 @@ export class NatpfPhoneRacket {
   // profilo di prima. La mano non si tocca qui: la decide il gioco (natpf_new_player)
   // causa (B45.1): chi lo chiede, per la riga del segno del registro ('nuovo giocatore' | 'chiosco')
   resetPlayer({ gate = true, causa = 'nuovo giocatore' } = {}){
+    this.dimenticaProva?.();   // B96.8: «Nuovo giocatore» rifà la prova
     this.forgetTutorial();
     this.profile = null; this.madeBy = null; this.gestureAt = null; this.liftBaseline = 0; this.lastExpect = null;
     this.liftModel.reset(null); this.faceModel.reset(); this.aimModel.reset(); this.headModel.reset(0);

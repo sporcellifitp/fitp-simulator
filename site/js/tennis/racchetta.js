@@ -23,7 +23,7 @@ import { createSampleStats, createLockStats, createAppReader } from './phone-sta
 import { nativeBridge, createNativeMotion, NATIVI } from './sensori-nativi.js';
 import { parseStandPairing, createStandStore, standHello, standWelcome, standAnswer, standDenyText, newStandNonce, slotLabel } from './stand-pairing.js';
 // B72: lingua della pagina scelta qui (IT | EN), mandata al gioco e rimandata dal gioco (lingua.js)
-import { applicaEdizioneTelefono, testiTelefono } from './edizione-telefono.js';
+import { applicaEdizioneTelefono, testiTelefono, edizioneTelefono } from './edizione-telefono.js';
 import { readLang, writeLang, phoneText, translateDom, langTap, langOnCfg, langMsg, isLang, LANG_CONFIRM } from './lingua.js';
 
 const $ = s => document.querySelector(s);
@@ -694,7 +694,17 @@ function b66State(){
 // (B74: ax = ordine degli assi del giroscopio che questo telefono usa: 1 = rotazione riordinata (Android con «Corretti»),
 // 0 = lasciata com'è (iPhone e gli altri, o «Come prima»). B77: sempre scritto, con tutte e due le scelte; le pagine del
 // B74 lo mandavano solo con «Corretti», quelle di prima mai)
-const sendDevice = () => { const cd = story.tell(); send({ t: 'dev', ua: navigator.userAgent, wl: 'wakeLock' in navigator, dm: typeof DeviceMotionEvent !== 'undefined', or: window.screen.orientation?.type || null, sc: [window.screen.width, window.screen.height, +(devicePixelRatio || 1).toFixed(2)], vr: NATPF_BUILD, as: accSign.sign, nm: 1, ...(cd ? { cd } : {}), ax: rotOrder === 'chrome' ? 1 : 0, ...(axes.wait ? { axp: 1 } : {}), ...appVersion() }); sendLang(); };
+// B96.8 (Super Shot, ed=generico): identificativo casuale di questo telefono, tenuto dalla pagina (nessun dato personale):
+// il gioco ricorda i telefoni che hanno già fatto gli scambi di prova e non li rifà a ogni partita. Nella fiera non si manda
+const idTelefono = (() => {
+  if (edizioneTelefono(location.search) !== 'generico') return null;
+  try {
+    let v = localStorage.getItem('supershot.dispositivo');
+    if (!/^[0-9a-f]{16}$/.test(v || '')){ const b = new Uint8Array(8); crypto.getRandomValues(b); v = [...b].map(x => x.toString(16).padStart(2, '0')).join(''); localStorage.setItem('supershot.dispositivo', v); }
+    return v;
+  } catch { return null; }
+})();
+const sendDevice = () => { const cd = story.tell(); send({ t: 'dev', ...(idTelefono ? { id: idTelefono } : {}), ua: navigator.userAgent, wl: 'wakeLock' in navigator, dm: typeof DeviceMotionEvent !== 'undefined', or: window.screen.orientation?.type || null, sc: [window.screen.width, window.screen.height, +(devicePixelRatio || 1).toFixed(2)], vr: NATPF_BUILD, as: accSign.sign, nm: 1, ...(cd ? { cd } : {}), ax: rotOrder === 'chrome' ? 1 : 0, ...(axes.wait ? { axp: 1 } : {}), ...appVersion() }); sendLang(); };
 function sendLang(){ send(langMsg(lang, { link: !langDirty })); langDirty = false; }
 // B66: versione dell'app NATPF Racchetta (dentro l'app), per il registro dello stand
 function appVersion(){ try { const v = window.NATPFApp?.version?.(); return typeof v === 'string' && v ? { av: v.slice(0, 16) } : {}; } catch (e){ return {}; } }

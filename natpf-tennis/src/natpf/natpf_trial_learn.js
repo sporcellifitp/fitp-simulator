@@ -185,6 +185,8 @@ export function createTrialLearner({ signNeed = 0 } = {}){
   const byDir = () => split(teaching());
   return {
     reset(){ samples = []; sign = 1; flips = 0; lastVote = null; },
+    // B96.8: il verso imparato con lo stesso telefono in una sessione di prima (Super Shot, natpf_telefoni_noti.js)
+    ripristina(s){ samples = []; sign = s === -1 ? -1 : 1; flips = 0; lastVote = null; },
     // segno da applicare al verso che arriva dal telefono (+1 com'è, −1 al contrario)
     get sign(){ return sign; },
     get flips(){ return flips; },

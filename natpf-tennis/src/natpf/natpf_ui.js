@@ -1033,6 +1033,7 @@ export class NatpfUi {
   }
   recalibrate(){
     const E = this.engine, split = !!E.natpfSplit?.active;
+    this.phone?.dimenticaProva?.(); E.natpfPhone2?.dimenticaProva?.();   // B96.8: «Ricalibra» rifà la prova
     if (this.recalTrialDue()){
       this.closePhone(); this.pause?.close?.();
       this.trial.start({ split, resume: true, force: true, then: () => { E._setupPointServe({ showBanner: true }); this._syncPause(); } });

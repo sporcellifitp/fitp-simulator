@@ -1111,3 +1111,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   indietro → Chi gioca → indietro → menu (cronologia pulita), allenamento → indietro → pausa aperta con «Lascia la partita».
 - Non verificato: la finestra di conferma del browser alla chiusura (le prove automatiche non la mostrano), Firefox e Safari.
 
+## 29/11/2026 · B96.8 scambi di prova solo la prima volta con lo stesso telefono
+
+- File: `natpf_telefoni_noti.js` (nuovo: telefoni che hanno fatto la prova, versione, verso imparato, al più 8),
+  `site/js/tennis/racchetta.js` (identificativo casuale del telefono in `localStorage`, mandato nel «dev» solo con
+  `ed=generico`), `site/js/tennis/link.js` (lo legge), `natpf_phone_racket.js` (`provaFatta`, `segnaProva`, `dimenticaProva`,
+  verso ripristinato), `natpf_trial_learn.js` (`ripristina`), `natpf_trial.js` (`trialDue` con `provaFatta`; si segna solo a
+  fine vera, non con «Salta»), `natpf_ui.js` («Ricalibra» dimentica), test `natpf-b96-ux` e `tools/test/b95-telefono`.
+- Verifiche: gioco 2260/2260, sito 350/350, build ok, impronte identiche (fiera `afbcac23abc18ad4`, generico `62f5d8e1fff28dfb`).
+- Non verificato con un telefono vero (qui niente sensori): salto degli scambi di prova alla seconda partita e verso
+  ripristinato. La calibrazione automatica del telefono (modo «Giocando», circa 1 s) resta a ogni collegamento: non pesa.
+
