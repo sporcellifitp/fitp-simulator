@@ -723,3 +723,25 @@ gioco**. Documento: `docs/b93/LEGGIMI.md` (idee, pezzi di MagpUI usati come rife
       Dettagli in `docs/b93/LEGGIMI.md`. Non provato su Windows.
 - [ ] Giudizio dell'utente sul prototipo e sulla posizione del menu. Poi: pagine della lobby e fine partita nello stesso stile.
 Non verificato: PC con scheda video (fluidità), Windows, schermi verticali e quadrati nel browser, telefono vero.
+
+## 29/11 · B94 pallina e lancio del servizio di Super Shot · GENERICO · [~] IN CORSO
+
+Richiesta dell'utente (29/11, con una foto del servizio di un personaggio 3D): pallina troppo grande rispetto al corpo;
+lancio poco convincente, «come se la pallina si muovesse indipendentemente dal corpo». Rivedere tutto il lancio:
+proporzioni, coordinazione corpo-pallina (la palla parte davvero dalla mano), fluidità (rilascio, salita, impatto), fisica
+e traiettoria credibili, sincronizzazione con busto, spalle, braccio e gambe, senza rovinare le animazioni che funzionano.
+Prodotto: ONLINE (Super Shot); la fiera resta identica.
+Stato di partenza (letto nel codice): palla disegnata con raggio 0,065 m × scala 1,65 = 0,107 m (vera 0,033 m: 3,2 volte);
+il lancio nasce a 1,18 m, 0,32 m di lato e 0,22 m davanti a chi batte, già in salita a 5,4 m/s (colmo 2,77 m, gravità
+9,15 m/s²), mentre la mano libera (`actor.parts.handL`, mossa dalle movenze B86, seguita dallo scheletro dei personaggi 3D)
+sta altrove: la palla non nasce nella mano.
+Piano (solo il generico, dietro una voce del pacchetto dell'edizione):
+- [ ] Misura «prima»: per ogni fotogramma del lancio, distanza mano libera–palla e altezze (chi gioca e CPU); foto in fila.
+- [ ] Palla in proporzione: grandezza vera vicino alla telecamera, mai sotto una grandezza minima sullo schermo da lontano
+      (si vede come oggi a fondo campo); ombra in proporzione. Solo disegno.
+- [ ] Palla nella mano libera nell'attesa del servizio; nel lancio la mano la porta su e la lascia; dopo il rilascio la
+      palla disegnata raggiunge quella del gioco senza salti. Mano del lancio che accompagna la palla, poi braccio teso.
+- [ ] Fisica: valutare con le misure se partenza e velocità del lancio vanno riviste (impronta del generico che cambia
+      solo se serve; fiera identica).
+- [ ] Prove, misura «dopo», video, documenti, commit.
+
