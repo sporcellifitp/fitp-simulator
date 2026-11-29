@@ -68,7 +68,7 @@ export function forHand(v, hand = 'right', kind = 'polar'){
 
 // ── riferimento del giocatore ──
 // Il dorso del telefono (−z) proiettato in orizzontale è l'«avanti» quando lo schermo guarda chi gioca (posa neutra del
-// tennis: site/js/tennis/face-tracker.js). Ogni sport può dare un altro asse (golf: la cima del telefono verso la palla).
+// tennis: site/js/tennis/face-tracker.js). Ogni sport può dare un altro asse (golf: la normale dello schermo, rivolto verso il bersaglio).
 export const REST_FORWARD = Object.freeze([0, 0, -1]);
 // gravityDevice: accelG medio da fermo (punta in alto). Torna { right, up, back, forward } in coordinate D, ortonormali,
 // con (right, up, back) destrorsa (right × up = back) e forward = −back, oppure null se «avanti» è quasi parallelo alla

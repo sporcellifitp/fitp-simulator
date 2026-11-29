@@ -201,7 +201,7 @@ nessuna finestra d'impatto, il rilascio è l'evento.
 
 ### 3.8 Parametri di tuning
 
-Schema per `resolveTuning` (defaults < device < player < sport < difficulty < session). Tutti [IPOTESI] salvo nota; si
+Schema per `resolveTuning` (defaults < sport < device < player < player.sports < difficulty < session, ordine corretto dopo la revisione del 29/11). Tutti [IPOTESI] salvo nota; si
 ritarano col replay lab, non a mano sul gioco.
 
 | Chiavi | Base | Limiti | Unità / nota |

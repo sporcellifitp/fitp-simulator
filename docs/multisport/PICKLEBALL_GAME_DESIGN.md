@@ -290,7 +290,8 @@ candidato sull'orologio del telefono):
 ### 3.8 Parametri di tuning
 
 Schema in `tuning.v1.js` (forma di `resolveTuning`: valore, limiti, unità), strati
-`defaults < device < player (sports.pickleball) < sport < difficulty < session`.
+`defaults < sport < device < player < player.sports (sports.pickleball) < difficulty < session` (ordine corretto
+dopo la revisione del 29/11).
 
 | Chiave | Valore | Limiti | Unità | Origine |
 |---|---|---|---|---|

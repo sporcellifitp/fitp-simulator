@@ -233,7 +233,7 @@ Esempio (orologio del PC; destro, dritto un po' in anticipo, faccia chiusa):
 
 ### 3.8 Parametri di tuning
 
-Schema di `resolveTuning` in `tuning.v1.js` (strati `defaults < device < player < sport < difficulty < session`; lo strato
+Schema di `resolveTuning` in `tuning.v1.js` (strati `defaults < sport < device < player < player.sports < difficulty < session`, ordine corretto dopo la revisione del 29/11; lo strato
 `defaults` è lo schema dello sport, `MULTISPORT_ARCHITECTURE.md` §7). **Nessuna soglia del tennis per omissione:**
 `createAngularPeakDetector` completa le chiavi mancanti con `PEAK_DEFAULTS`, che sono i valori del tennis; una prova
 verifica che il tennis tavolo passi **tutte** le chiavi di `PEAK_DEFAULTS`. Ogni valore è [IPOTESI] e [DA MISURARE].
