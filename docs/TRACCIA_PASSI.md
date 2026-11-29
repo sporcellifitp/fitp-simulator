@@ -761,6 +761,7 @@ Richiesta dell'utente (29/11, dopo l'audit «AUDIT COMPLETO DEL GIOCO»): «Si»
 - [x] B95.5 Pagina del telefono con nome, colori e icona di Super Shot (`site/tennis/racchetta.html`, `edizione-telefono.js`).
 Prove dopo ogni passo: gioco, sito, build, impronta della fiera `afbcac23abc18ad4`; commit e push.
 - [x] B95.6 striscia del menu premium meno sensibile; B95.7 servizio alternato game per game (richieste del 29/11).
-- [ ] B95.8 webcam tolta dall'interfaccia di Super Shot (funzione tenuta); B95.9 Spogliatoio: personaggio intero, dritto,
+- [x] B95.8 webcam tolta dall'interfaccia di Super Shot (funzione tenuta).
+- [ ] B95.9 Spogliatoio: personaggio intero, dritto,
       animato e rivolto alla telecamera; personaggi animati anche nelle altre schermate (richieste del 29/11).
 - [ ] Giudizio dell'utente; installer di prova nuovo (workflow «prova») se lo vuole; poi blocco 2 dell'audit (grafica).

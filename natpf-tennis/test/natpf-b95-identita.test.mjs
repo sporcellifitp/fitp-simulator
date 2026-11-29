@@ -140,3 +140,16 @@ test('B95.7 servizio alternato game per game nel generico; nella fiera «Sempre 
   assert.equal(G.regole.battuta, 'alternata'); assert.equal(F.regole.battuta, null);
   assert.match(src('../src/natpf/natpf_battuta.js'), /const b = edizione\(\)\?\.regole\?\.battuta; return SERVE_RULES\.includes\(b\) \? b : SERVE_RULE_DEFAULT;/);
 });
+
+test('B95.8 webcam tolta dall\'interfaccia del generico (la funzione resta), fiera come sempre', () => {
+  assert.equal(G.controlli.webcam, false); assert.equal(F.controlli.webcam, null);
+  assert.doesNotMatch(G.descrizione, /webcam/i);
+  assert.match(src('../src/natpf/natpf_edition.js'), /export const webcamPerTutti = \(\) => edizione\(\)\.controlli\?\.webcam !== false;/);
+  assert.match(src('../src/natpf/natpf_super_shot.js'), /\$\{webcamPerTutti\(\) \? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>/);
+  assert.match(src('../src/natpf/natpf_onboarding.js'), /&& \(id !== 'webcam' \|\| id === c \|\| webcamPerTutti\(\)\)\);/);
+  assert.match(src('../natpf-super-shot.css'), /html\.con-super-shot :is\(\[data-natpf-controller="webcam"\], #connect-other, \[data-split-input="webcam"\], #btn-webcam-toggle\) \{ display: none !important; \}/);
+  const html = src('../index.html');
+  for (const sel of ['id="connect-other"', 'data-split-input="webcam"', 'id="btn-webcam-toggle"']) assert.ok(html.includes(sel), sel);
+  assert.match(src('../src/natpf/natpf_tiles.js'), /\$\{attr\}="\$\{t\.id\}"/);
+  assert.match(src('../src/natpf/natpf_ui.js'), /controllerTiles\(\)/);
+});

@@ -1047,3 +1047,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Installer di prova con B95.1-5: esecuzione 17, `prove/Super-Shot-Setup-2026-11-28.1-prova-17.exe`; zip Cloudflare
   `super-shot-cloudflare-2026-11-28.1-b95.zip` (24.174.885 byte, sha256 `1bd65b04…a3d9`) consegnato.
 
+## 29/11/2026 · B95.8 webcam tolta dall'interfaccia di Super Shot
+
+- File: `edizioni/generico.js` e `torino-2026.js` (`controlli.webcam`, descrizione), `index.html` (descrizione), `natpf_edition.js`
+  (`webcamPerTutti`), `natpf_super_shot.js`, `natpf_onboarding.js`, `natpf-super-shot.css`, test `natpf-b95-identita` (14).
+- Verifiche: gioco 2253/2253, sito 349/349, build ok, impronte identiche. Non visto nel browser pagina per pagina.
+

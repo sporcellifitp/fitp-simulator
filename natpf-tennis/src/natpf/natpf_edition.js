@@ -51,6 +51,8 @@ export const mascotteAccese = () => edizione().personaggi?.mascotte === true;
 export const persone3dAccese = () => edizione().personaggi?.persone3d === true;   // B85.8
 // B95: mentre il modello 3D di un personaggio arriva non si mostra il tennista del codice (solo dove il pacchetto lo chiede)
 export const attesa3dNascosta = () => edizione().personaggi?.attesa3d === 'nascosto';
+// B95.8: la webcam si offre a chi gioca (scelte, link, guida)? Nel generico no (la funzione resta)
+export const webcamPerTutti = () => edizione().controlli?.webcam !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;
 // B82.2 · riga «Rimbalzo realistico» nelle Opzioni: solo dove il pacchetto la accende (il generico); la fiera no
 export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo === true;

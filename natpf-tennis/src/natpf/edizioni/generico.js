@@ -6,7 +6,7 @@ export default Object.freeze({
   id: 'generico',
   nome: 'Super Shot',                                               // titolo della pagina, intro, condivisione
   titolo: Object.freeze({ forte: 'Super', leggero: 'Shot' }),         // le due metà del titolo grande
-  descrizione: 'Super Shot: tennis 3D con lo smartphone o la webcam come racchetta, sfida 1v1, prima e terza persona.',
+  descrizione: 'Super Shot: tennis 3D con lo smartphone come racchetta, sfida 1v1, prima e terza persona.',   // B95.8: senza la webcam
   evento: null,                                                     // nome dell'evento (null: nessuno)
   // riga dei partner nell'intro e nel menu: elenco di { testo } e { logo, alt } nell'ordine in cui si leggono (null: niente riga)
   partner: null,
@@ -53,6 +53,10 @@ export default Object.freeze({
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della
   // battuta di base (natpf_battuta.js): 'alternata' = un battitore per game come nel tennis; null = quella della fiera
   regole: Object.freeze({ battuta: 'alternata' }),
+  // B95.8 (29/11, richiesta dell'utente: «togli i riferimenti alla webcam, tieni la funzionalità ma toglila perché non deve
+  // essere utilizzata dal consumer finale»): webcam false = nessuna scelta né scritta della webcam nell'interfaccia (la
+  // funzione resta nel codice, per esempio per le prove); null = come sempre
+  controlli: Object.freeze({ webcam: false }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

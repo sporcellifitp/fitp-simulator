@@ -333,3 +333,7 @@ html.con-super-shot #title-modal .lobby-tile.selected .tile-desc { color: rgba(1
    «Nuovo giocatore» (fine partita e risultato dei minigiochi), Diagnostica nella pausa (strumento dello staff) */
 html.con-super-shot :is(.lobby-row-screen:has([data-natpf-screen]), #screen-note, #btn-new-player, [data-result="new"], [data-pause="diag"]) { display: none !important; }
 
+/* B95.8 · niente webcam per chi gioca a Super Shot (la funzione resta): scelta «Webcam» nelle pagine della lobby, link
+   «Senza telefono? Usa la webcam», «Una webcam per due» nello stesso schermo, pulsante della webcam nell'HUD */
+html.con-super-shot :is([data-natpf-controller="webcam"], #connect-other, [data-split-input="webcam"], #btn-webcam-toggle) { display: none !important; }
+

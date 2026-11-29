@@ -72,6 +72,14 @@ stesso» (B47: contro il computer batteva sempre chi gioca). Ora il pacchetto ha
 pacchetto quando non c'è una scelta salvata; `?battuta=fissa` resta per le prove. Impronte delle partite identiche (il
 banco usa già «Alternata»). Non provato giocando una partita a più game nel browser.
 
+## B95.8 · Webcam tolta dall'interfaccia di Super Shot (richiesta dell'utente del 29/11)
+
+«Togli i riferimenti alla webcam. Tieni la funzionalità ma toglila perché non deve essere utilizzata dal consumer finale».
+Pacchetto `controlli.webcam` (generico `false`, fiera `null`), `webcamPerTutti()` in `natpf_edition.js`: nel generico niente
+link «Non hai il telefono? Gioca con la webcam» (Pronti a giocare), niente scheda «Webcam» nella guida «Come si gioca», e
+(`natpf-super-shot.css`) niente scelta «Webcam» nelle pagine della lobby, «Senza telefono? Usa la webcam», «Una webcam per
+due», pulsante della webcam nell'HUD; descrizione della pagina senza «o la webcam». Il codice della webcam resta.
+
 ## Prove
 
 - `test/natpf-b95-identita.test.mjs` (11); `natpf-b86-difetti` aggiornato (riga dei nomi). Gioco 2245/2245, sito 347/347,

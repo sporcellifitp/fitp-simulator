@@ -15,6 +15,7 @@
 // Solo nell'edizione generica; la fiera resta con la sua pagina dello stand (scelta dell'utente del 26/11).
 import { precaricaModelli, loadMascotModel } from './natpf_mascot_models.js';
 import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
+import { webcamPerTutti } from './natpf_edition.js';   // B95.8
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
 import { edizione } from './natpf_edition.js';
 import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, personaggiAccesi } from './natpf_personaggi_generici.js';
@@ -365,7 +366,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       } else {
         corpo.innerHTML = `<div class="ss-qr" data-ss-qr></div>
           <ol class="ss-passo"><li class="${st().phoneConnected ? 'fatto' : ''}">Inquadra il codice con il telefono</li><li class="${st().phoneConnected ? 'fatto' : ''}">Apri la pagina e tocca «Collega»</li><li>Tieni il telefono come una racchetta</li></ol>
-          <button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>`;
+          ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}`;
       }
     }
     if (m === 'split'){

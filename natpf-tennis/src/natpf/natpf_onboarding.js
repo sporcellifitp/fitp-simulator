@@ -5,6 +5,7 @@
 // Indietro/Avanti (sull'ultima «Fine»), con i puntini, con le frecce ←/→ (Home/Fine, 1–6), con uno swipe del dito;
 // Esc chiude. In alto si sceglie la racchetta (smartphone, webcam, mouse e tastiera): cambiano i testi, non il passo.
 // Si apre con «Come si gioca» in alto nel menu (una voce sola, B15), con «?», con il tasto H e dalla pausa. API: open(), close(), isOpen, key(e).
+import { webcamPerTutti } from './natpf_edition.js';   // B95.8
 import { gripSvg, GRIP_TEXT } from '@natpf/tennis/grip-art.js';
 import { serveHintHtml } from './natpf_serve_hint.js';
 import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
@@ -103,7 +104,8 @@ export class NatpfOnboarding {
   // racchette tra cui scegliere: mouse e tastiera solo se la modalità prova è attiva (o se è la racchetta in uso)
   controllers(){
     const c = this.controller;
-    return GUIDE_CONTROLLERS.filter(([id]) => id !== 'mouse' || id === c || document.querySelector('[data-natpf-controller="mouse"]:not(.hidden)'));
+    return GUIDE_CONTROLLERS.filter(([id]) => (id !== 'mouse' || id === c || document.querySelector('[data-natpf-controller="mouse"]:not(.hidden)'))
+      && (id !== 'webcam' || id === c || webcamPerTutti()));   // B95.8: nel generico niente scheda della webcam
   }
   open(at = 0){
     const known = id => GUIDE_CONTROLLERS.some(([k]) => k === id);
