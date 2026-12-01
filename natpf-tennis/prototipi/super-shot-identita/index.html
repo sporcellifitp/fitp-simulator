@@ -13,6 +13,7 @@
 @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0E1015; --surface:#171A21; --ink:#ECEEF3; --muted:#9AA1B1; --line:#2A2F3A; --accent:#8FA2FF; --accent-ink:#0E1015; color-scheme:dark } }
 :root[data-theme="dark"]{ --bg:#0E1015; --surface:#171A21; --ink:#ECEEF3; --muted:#9AA1B1; --line:#2A2F3A; --accent:#8FA2FF; --accent-ink:#0E1015; color-scheme:dark }
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{background:var(--bg); color:var(--ink)}
 body{font:400 15px/1.5 var(--chrome); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:0}
 body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg)}
@@ -111,6 +112,7 @@ main{max-width:1680px; margin:0 auto; padding-block:18px 60px}
     <div class="intro-gal">
       <h1>Dieci direzioni per il menu principale</h1>
       <p>Ogni riquadro è un menu vero, fatto in codice con i personaggi 3D del gioco. Aprilo per vederlo dal vivo, con la descrizione e la scheda di stile.</p>
+      <p>In tutte e dieci restano le cose che hai fissato: il lime per GIOCA, le voci di oggi, il telecomando del prototipo C. Cambiano logo, composizione, caratteri, colori e uso del 3D. Nessuna è da preferire alle altre: puoi scegliere una direzione o prendere pezzi da più di una.</p>
     </div>
     <div class="galleria" id="galleria"></div>
   </section>

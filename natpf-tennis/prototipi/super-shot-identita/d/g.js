@@ -174,7 +174,7 @@ function luci(THREE, g){
   g.add(new THREE.HemisphereLight('#E6F3FF', '#A0968A', 1.2));
   const k = new THREE.DirectionalLight('#FFF2DC', 2.5);
   k.position.set(11, 13, 15); k.target.position.set(0, 0, 4); g.add(k, k.target);
-  k.castShadow = true; k.shadow.mapSize.set(2048, 2048);
+  k.castShadow = true; k.shadow.mapSize.set(1024, 1024);
   const s = k.shadow.camera; s.left = -14; s.right = 14; s.top = 14; s.bottom = -14; s.near = 1; s.far = 60; s.updateProjectionMatrix();
   k.shadow.bias = -0.0004; k.shadow.normalBias = 0.03;
 }
@@ -202,10 +202,10 @@ function extra(THREE, ctx){
     const m = mesh(tieni(new THREE.PlaneGeometry(w, H)), mat(C.rete, { map: t, transparent: true, side: THREE.DoubleSide, depthWrite: false }), x, H/2, z); m.rotation.y = ry;
   };
   pannello(26, 0, zf, 0); pannello(30, xl, zf + 15, Math.PI/2);
-  const palo = tieni(new THREE.CylinderGeometry(0.055, 0.055, H + 0.1, 6)), mPalo = mat('#59616C');
+  const palo = tieni(new THREE.CylinderGeometry(0.055, 0.055, H + 0.1, 4, 1, true)), mPalo = mat('#59616C', { side: THREE.DoubleSide });
   for (let x = -13; x <= 13.01; x += 3.25) mesh(palo, mPalo, x, H/2, zf);
   for (let z = zf + 3; z <= zf + 30; z += 3) mesh(palo, mPalo, xl, H/2, z);
-  const corr = tieni(new THREE.CylinderGeometry(0.04, 0.04, 1, 6));
+  const corr = tieni(new THREE.CylinderGeometry(0.04, 0.04, 1, 4, 1, true));
   const r1 = mesh(corr, mPalo, 0, H, zf); r1.scale.y = 26; r1.rotation.z = Math.PI/2;
   const r2 = mesh(corr, mPalo, xl, H, zf + 15); r2.scale.y = 30; r2.rotation.x = Math.PI/2;
 
@@ -219,11 +219,11 @@ function extra(THREE, ctx){
 
   // canestro fuori dalla rete, nell'angolo in fondo a sinistra
   const mScuro = mat('#2B3038'), xc = xl - 2.6, zc = zf - 1.2;
-  mesh(tieni(new THREE.CylinderGeometry(0.09, 0.09, 3.5, 8)), mScuro, xc, 1.75, zc);
+  mesh(tieni(new THREE.CylinderGeometry(0.09, 0.09, 3.5, 6, 1, true)), mScuro, xc, 1.75, zc);
   const braccio = mesh(geoB, mScuro, xc + 0.45, 3.35, zc); braccio.scale.set(0.9, 0.12, 0.12);
   const tab = mesh(geoB, mat('#FFFFFF'), xc + 0.92, 3.4, zc); tab.scale.set(0.06, 1.05, 1.8);
   const qu = mesh(geoB, mat(C.arancio), xc + 0.95, 3.25, zc); qu.scale.set(0.02, 0.45, 0.6);
-  const anello = mesh(tieni(new THREE.TorusGeometry(0.23, 0.025, 5, 14)), mat(C.arancio), xc + 1.2, 3.05, zc); anello.rotation.x = Math.PI/2;
+  const anello = mesh(tieni(new THREE.TorusGeometry(0.23, 0.025, 4, 12)), mat(C.arancio), xc + 1.2, 3.05, zc); anello.rotation.x = Math.PI/2;
 
   return { dispose(){ camera.clearViewOffset(); ris.forEach(r => r.dispose()); } };
 }

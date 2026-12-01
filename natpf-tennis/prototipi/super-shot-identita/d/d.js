@@ -160,14 +160,14 @@ function extra(THREE, ctx){
   mesh(new THREE.BoxGeometry(46.2, 0.14, 0.55), mat(C.oltre), 0, 1.2, zm);
   // pineta lontana sull'orizzonte (pini a ombrello: chioma piatta a facce) e qualche cipresso dietro il muro
   const tronco = mat('#6E4C36'), chiome = [mat('#3F6E45', { flatShading: true }), mat('#335E3C', { flatShading: true })], cipresso = mat('#2F5537', { flatShading: true });
-  const geoT = tieni(new THREE.CylinderGeometry(0.2, 0.3, 1, 5)), geoI = tieni(new THREE.IcosahedronGeometry(1, 0)), geoK = tieni(new THREE.ConeGeometry(1, 1, 6));
+  const geoT = tieni(new THREE.CylinderGeometry(0.2, 0.3, 1, 5, 1, true)), geoI = tieni(new THREE.IcosahedronGeometry(1, 0)), geoK = tieni(new THREE.ConeGeometry(1, 1, 6, 1, true));
   const pino = (x, z, h, r, m) => {
     const t = new THREE.Mesh(geoT, tronco); t.scale.set(r*0.35, h, r*0.35); t.position.set(x, h/2, z); g.add(t);
-    for (const [dx, dy, dz, s] of [[0, 0.2, 0, 1], [-0.55, 0, 0.15, 0.62], [0.6, 0.02, -0.1, 0.58]]){
+    for (const [dx, dy, dz, s] of [[0, 0.2, 0, 1], [(x % 2 ? -0.6 : 0.6), 0.02, 0.1, 0.62]]){
       const c = new THREE.Mesh(geoI, m); c.scale.set(r*s, r*0.36*s, r*0.85*s); c.position.set(x + dx*r, h + dy*r, z + dz*r); c.rotation.y = x*0.7 + dx; g.add(c);
     }
   };
-  for (let i = 0; i < 12; i++){ const x = -36 + i*6.4 + Math.sin(i*2.3)*1.6, z = -120 - Math.cos(i*1.7)*7; pino(x, z, 4.2 + (i*7 % 5)*0.35, 4.2 + (i*5 % 4)*0.45, chiome[i % 2]); }
+  for (let i = 0; i < 10; i++){ const x = -34 + i*7.6 + Math.sin(i*2.3)*1.6, z = -120 - Math.cos(i*1.7)*7; pino(Math.round(x), z, 4.2 + (i*7 % 5)*0.35, 4.6 + (i*5 % 4)*0.5, chiome[i % 2]); }
   const cip = (x, z, h) => { const c = new THREE.Mesh(geoK, cipresso); c.scale.set(0.7, h, 0.7); c.position.set(x, h/2, z); g.add(c); };
   [[-6.4, -30, 4.6], [-5.4, -30.4, 5.4], [-4.5, -30.1, 4.2], [6.6, -31, 5], [7.5, -31.3, 4.4]].forEach(a => cip(...a));
   const sole = g.parent?.children.find(o => o.userData?.soleD)?.userData.soleD, tv = document.querySelector('#tv');

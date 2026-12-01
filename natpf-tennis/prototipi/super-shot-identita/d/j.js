@@ -152,7 +152,7 @@ function luci(THREE, g){
   g.add(new THREE.HemisphereLight('#E3F1FF', '#7FA889', 1.15));
   const k = new THREE.DirectionalLight('#FFF4E0', 2.5);
   k.position.set(-11, 16, 12); k.target.position.set(0, 0, 3); g.add(k, k.target);
-  k.castShadow = true; k.shadow.mapSize.set(2048, 2048);
+  k.castShadow = true; k.shadow.mapSize.set(1024, 1024);
   const s = k.shadow.camera; s.left = -17; s.right = 17; s.top = 17; s.bottom = -17; s.near = 1; s.far = 70; s.updateProjectionMatrix();
   k.shadow.bias = -0.0004; k.shadow.normalBias = 0.03;
 }
@@ -176,17 +176,17 @@ function extra(THREE, ctx){
 
   // tribune a gradoni: ogni gradone è un blocco pieno, i settori colorati sono una sola trama
   const ts = tieni(texSettori(THREE)), mCem = mat(C.cemento);
+  ts.repeat.set((2*zb - 2)/24, 1);
+  const mGradone = mat('#FFFFFF', { map: ts });   // un solo materiale per tutti i gradoni: una chiamata di disegno ciascuno
   const gradoni = (lato, n, lung) => {
     for (let i = 0; i < n; i++){
-      const h = 1.3 + 0.62*(i + 1), t = tieni(ts.clone()); t.repeat.set(lung/24, 1); t.needsUpdate = true;
-      const m = [mCem, mCem, mat('#FFFFFF', { map: t }), mCem, mat('#FFFFFF', { map: t }), mCem];   // +x −x +y −y +z −z
-      const o = new THREE.Mesh(box, m); o.castShadow = lato !== 'fondo'; o.receiveShadow = true;
+      const h = 1.3 + 0.62*(i + 1), o = new THREE.Mesh(box, mGradone); o.receiveShadow = true;
       if (lato === 'fondo'){ o.scale.set(lung, h, 1.15); o.position.set(0, h/2, -zb - 0.8 - 1.15*i); }
       else { const s = lato === 'sx' ? -1 : 1; o.scale.set(lung, h, 1.15); o.rotation.y = -s*Math.PI/2; o.position.set(s*(xb + 0.8 + 1.15*i), h/2, -1); }
       g.add(o);
     }
   };
-  gradoni('fondo', 6, 2*xb + 14); gradoni('sx', 5, 2*zb - 2); gradoni('dx', 5, 2*zb - 2);
+  gradoni('fondo', 6, 2*zb - 2); gradoni('sx', 5, 2*zb - 2); gradoni('dx', 5, 2*zb - 2);
   const hF = 1.3 + 0.62*6, zF = -zb - 0.8 - 1.15*5.5;
   blocco(mCem, 0, hF + 0.35, zF - 0.4, 2*xb + 14, 0.7, 1.2);   // parapetto in cima
 
