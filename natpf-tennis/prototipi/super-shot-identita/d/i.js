@@ -83,7 +83,7 @@ const css = `
 .dir-i .i-strato.da-sinistra{animation:i-da-sinistra .42s cubic-bezier(.3,.7,.2,1) both}
 @keyframes i-da-destra{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 @keyframes i-da-sinistra{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-.dir-i .i-nomeg{position:absolute;left:120px;width:960px;top:520px;transform:translateY(-50%);text-align:center;white-space:nowrap;
+.dir-i .i-nomeg{position:absolute;left:120px;width:960px;top:640px;transform:translateY(-50%);text-align:center;white-space:nowrap;
   font-family:var(--d);font-weight:900;line-height:.8;letter-spacing:-.01em;color:var(--n)}
 
 .dir-i .i-ui{position:absolute;inset:0;font-family:var(--t);color:var(--nero)}

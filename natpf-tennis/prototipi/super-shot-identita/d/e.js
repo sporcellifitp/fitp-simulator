@@ -166,7 +166,7 @@ export default {
     icone: `<span class="ico-scheda">${ic('opzioni')}</span><span class="ico-scheda">${ic('telefono')}</span>
       <span class="nota-ico">Il manifesto è tipografico: le voci non hanno icone. Solo Opzioni e il telefono, a linea con le punte squadrate.</span>`,
     superfici: 'Un solo campo di blu cobalto pieno, senza sfumature né trame. La scritta SUPER SHOT, alta più di mezzo schermo, fa da immagine ed esce dai bordi; i personaggi le stanno davanti. Angoli vivi; le sole decorazioni sono il filetto sotto le voci e la pallina che chiude il logo.',
-    movimento: 'All\'avvio SUPER e SHOT scorrono di qualche decina di pixel in senso opposto e si fermano; le voci si scoprono da sinistra una dopo l\'altra. Poi è tutto fermo: la voce a fuoco prende la fascia bianca e il segno a triangolo. I personaggi respirano appena.',
+    movimento: 'All\'avvio SUPER e SHOT scorrono di qualche decina di pixel in senso opposto e si fermano; le voci si scoprono da sinistra una dopo l\'altra. Poi è tutto fermo: la voce a fuoco prende la fascia bianca; GIOCA e le voci della colonna di sinistra anche il triangolo. I personaggi respirano appena.',
     telefono: { bg: C.cob, ink: C.bianco, pad: C.lime, padInk: C.inch, ind: C.bianco, indInk: C.cob, acc: C.lime, accInk: C.inch, font: TESTO, r: '0px', rPiccolo: '0px',
       titolo: `400 46px/0.9 ${DISPLAY}`, logo: `<div style="width:78px">${logo('riga')}</div>`,
       icona: `<div style="width:54px">${cursore.replace('class="e-cur"', 'style="width:54px;height:54px"')}</div>` },

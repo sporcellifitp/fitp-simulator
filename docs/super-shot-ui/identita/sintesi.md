@@ -10,7 +10,7 @@ Ogni pattern ha i riferimenti in cui l'ho visto e come si può reinterpretare pe
 
 1. **Il proprio personaggio grande accanto a un menu fermo.** EA FC 25/26 (g15-g17): elenco di voci a sinistra, il resto è
    la scena della voce attiva con il calciatore enorme. TopSpin 2K25 (g01): il giocatore 3D in piedi in mezzo al menu.
-   Steep (g42) e Roller Champions (g33): personaggio a destra su fondo chiaro. *Per noi*: è una delle tre cose salvate da
+   Riders Republic (g42) e Roller Champions (g33): personaggio a destra su fondo chiaro. *Per noi*: è una delle tre cose salvate da
    Street Arena. Il personaggio scelto nello Spogliatoio è il protagonista; le voci restano ferme e grandi (le voci di
    testo piccole e grigie di EA FC da 3 m si perdono).
 2. **Un solo pulsante d'azione, di un colore che non si usa altrove.** Il pulsante a pillola verde di FC 25 (g15), il PLAY
@@ -18,11 +18,11 @@ Ogni pattern ha i riferimenti in cui l'ho visto e come si può reinterpretare pe
 3. **Un colore pieno per ogni compito, con un'icona disegnata.** eFootball (g23): cinque icone quadrate a colori pieni con
    un disegno bianco, una per funzione; pin-A229. *Per noi*: le due cose salvate da C. Il rischio è il «gioco da
    telefono» (troppi colori, troppi badge): il colore va sull'icona, non su tutto lo schermo, e niente contatori.
-4. **Tipografia stretta, maiuscola, spesso corsiva.** Logo e titoli di TopSpin 2K25 (g01, g06), «CUSTOMIZE» di Steep
+4. **Tipografia stretta, maiuscola, spesso corsiva.** Logo e titoli di TopSpin 2K25 (g01, g06), «CUSTOMIZE» di Riders Republic
    (g42), «ENG VS NZL» lime su lilla (pin-B001), «TENNIS» lime su foto (pin-A072), i caratteri da manifesto pin-B164,
    pin-B174, pin-B188. *Per noi*: salvata da Street Arena; il corsivo dà velocità, il dritto dà solidità.
 5. **Fondo chiaro con un solo accento forte.** Roller Champions (g33, pin-A006: grigio chiaro con il logo enorme in
-   filigrana), Steep (g42), Virtua Tennis 4 (g14: bianco con una banda viola), pre-partita chiaro di pin-A028, menu chiaro
+   filigrana), Riders Republic (g42), Virtua Tennis 4 (g14: bianco con una banda viola), pre-partita chiaro di pin-A028, menu chiaro
    con personaggio D16. *Per noi*: il fondo chiaro salvato da C funziona nei giochi sportivi se il resto è sobrio.
 6. **Il campo visto dall'alto come grafica.** Le illustrazioni di campi da tennis e di altri sport in pianta (pin-A050,
    pin-A053, pin-A056), Thwack (I01), i campi isometrici (A03). *Per noi*: la geometria del campo (righe, rettangoli del
@@ -52,7 +52,7 @@ g10).
 
 Un pattern da solo non fa un'identità: la fa una combinazione con una regola. Le combinazioni coerenti che ho trovato:
 - personaggio grande + elenco fermo + un solo colore d'azione (pattern 1, 2) → il «menu da show sportivo» di EA FC;
-- fondo chiaro + scritte strette + un accento (4, 5) → il linguaggio di Steep e Roller Champions;
+- fondo chiaro + scritte strette + un accento (4, 5) → il linguaggio di Riders Republic e Roller Champions;
 - colore per compito + icone disegnate + superfici neutre (3) → eFootball, purché senza negozio e badge;
 - geometria del campo + pochi colori (6, 9) → le illustrazioni in pianta: è il terreno più nostro;
 - barre e numeri da diretta + personaggio (7, 1) → la televisione sportiva;

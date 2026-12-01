@@ -165,7 +165,7 @@ function righe(THREE, { scene }){
   return { dispose(){ geos.forEach(g => g.dispose()); mat.dispose(); pav.material.dispose(); } };
 }
 
-const POSE = { Gioca: 'pronto', 'In due qui': 'saluto', 'Sfida un amico': 'saluto', Spogliatoio: 'eroe' };
+const POSE = { Gioca: 'pronto', 'In due qui': 'saluto', 'Sfida un amico': 'saluto', 'Hai un codice?': 'saluto' };
 
 export default {
   id: 'f', nome: 'Hub',

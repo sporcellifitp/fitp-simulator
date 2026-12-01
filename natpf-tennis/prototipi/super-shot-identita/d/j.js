@@ -124,7 +124,7 @@ const css = `
 .dir-j .ico-scheda svg{width:44px;height:44px;--icona-fondo:#fff}
 `;
 
-// ---------- scena: stadio di giorno, tribune a gradoni con settori colorati, teloni, torri di luce, bandiere, tabellone ----------
+// ---------- scena: stadio di giorno, tribune a gradoni con settori colorati, teloni, bandiere, tabellone ----------
 const SETTORI = [C.blu, C.bianco, C.blu, C.rosso, C.blu, C.bianco, C.blu, C.giallo];
 function texSettori(THREE){
   const c = document.createElement('canvas'); c.width = 512; c.height = 32; const g = c.getContext('2d'), w = 512/SETTORI.length;
@@ -182,43 +182,38 @@ function extra(THREE, ctx){
       const m = [mCem, mCem, mat('#FFFFFF', { map: t }), mCem, mat('#FFFFFF', { map: t }), mCem];   // +x −x +y −y +z −z
       const o = new THREE.Mesh(box, m); o.castShadow = lato !== 'fondo'; o.receiveShadow = true;
       if (lato === 'fondo'){ o.scale.set(lung, h, 1.15); o.position.set(0, h/2, -zb - 0.8 - 1.15*i); }
-      else { const s = lato === 'sx' ? -1 : 1; o.scale.set(lung, h, 1.15); o.rotation.y = -s*Math.PI/2; o.position.set(s*(xb + 0.8 + 1.15*i), h/2, lato === 'sx' ? -1 : -6); }
+      else { const s = lato === 'sx' ? -1 : 1; o.scale.set(lung, h, 1.15); o.rotation.y = -s*Math.PI/2; o.position.set(s*(xb + 0.8 + 1.15*i), h/2, -1); }
       g.add(o);
     }
   };
-  gradoni('fondo', 6, 2*xb + 14); gradoni('sx', 6, 2*zb - 2); gradoni('dx', 4, 2*zb - 12);
+  gradoni('fondo', 6, 2*xb + 14); gradoni('sx', 5, 2*zb - 2); gradoni('dx', 5, 2*zb - 2);
   const hF = 1.3 + 0.62*6, zF = -zb - 0.8 - 1.15*5.5;
   blocco(mCem, 0, hF + 0.35, zF - 0.4, 2*xb + 14, 0.7, 1.2);   // parapetto in cima
 
   // tabellone del record sopra la tribuna di fondo (testo disegnato su canvas; ridisegnato quando i caratteri sono pronti)
   const cv = document.createElement('canvas'); cv.width = 640; cv.height = 360; disegnaTabellone(cv);
   const tb = tieni(new THREE.CanvasTexture(cv)); tb.colorSpace = THREE.SRGBColorSpace; tb.anisotropy = 4;
-  Promise.all([document.fonts.load(`700 100px ${DISPLAY}`), document.fonts.load(`700 40px ${TESTO}`)]).then(() => { disegnaTabellone(cv); tb.needsUpdate = true; }).catch(() => {});
+  // il foglio dei caratteri arriva dopo la scena: si ridisegna a ogni carattere caricato
+  const ridisegna = () => { disegnaTabellone(cv); tb.needsUpdate = true; };
+  document.fonts.addEventListener('loadingdone', ridisegna); document.fonts.ready.then(ridisegna);
+  Promise.all([document.fonts.load(`700 100px ${DISPLAY}`), document.fonts.load(`700 40px ${TESTO}`)]).then(ridisegna).catch(() => {});
   const mInch = mat(C.inch);
   blocco(mInch, 0, hF + 4.0, zF - 0.6, 11.2, 6.6, 0.5);
   const schermo = new THREE.Mesh(tieni(new THREE.PlaneGeometry(10.4, 5.85)), tieni(new THREE.MeshBasicMaterial({ map: tb })));
   schermo.position.set(0, hF + 4.0, zF - 0.33); g.add(schermo);
   blocco(mInch, -3, hF + 0.9, zF - 0.6, 0.35, 1.8, 0.35); blocco(mInch, 3, hF + 0.9, zF - 0.6, 0.35, 1.8, 0.35);
 
-  // torri di luce spente agli angoli in fondo
-  const mTorre = mat('#B8C0CB'), mFari = mat('#5B6574');
-  const fusto = tieni(new THREE.CylinderGeometry(0.28, 0.4, 1, 6));
-  for (const s of [-1, 1]){
-    const x = s*(xb + 9), z = -zb - 9, h = 24;
-    const f = new THREE.Mesh(fusto, mTorre); f.scale.y = h; f.position.set(x, h/2, z); g.add(f);
-    const t = blocco(mFari, x - s*0.2, h + 1.2, z + 0.3, 4.6, 2.6, 0.45); t.rotation.y = s*0.35; t.rotation.x = -0.15;
-  }
   // bandiere sul parapetto
   const asta = tieni(new THREE.CylinderGeometry(0.04, 0.04, 3, 5)), drappo = tieni(new THREE.PlaneGeometry(1.5, 0.95));
   const bandiere = [];
   [C.rosso, C.giallo, C.blu, C.bianco, C.rosso, C.giallo].forEach((col, i) => {
-    const x = -16 + i*6.4 + (i > 2 ? 1.6 : -1.6), y = hF + 0.7;
+    const x = (i < 3 ? -1 : 1)*(8 + (i % 3)*4.6), y = hF + 0.7;
     const a = new THREE.Mesh(asta, mCem); a.position.set(x, y + 1.5, zF - 0.4); g.add(a);
     const p = new THREE.Group(); p.position.set(x, y + 2.5, zF - 0.4); g.add(p);
     const d = new THREE.Mesh(drappo, mat(col, { side: THREE.DoubleSide })); d.position.x = 0.75; p.add(d); bandiere.push(p);
   });
   // seggiolone dell'arbitro accanto al palo della rete
-  const mSeg = mat('#1C2B4A');
+  const mSeg = mat('#F2F4F7');
   blocco(mSeg, -LARGO/2 - 1.3, 1.0, 0, 0.12, 2.0, 0.9); blocco(mSeg, -LARGO/2 - 1.3, 2.05, 0, 0.8, 0.1, 0.9); blocco(mSeg, -LARGO/2 - 1.62, 2.4, 0, 0.12, 0.7, 0.9);
 
   const tv = document.querySelector('#tv'), Y = new THREE.Vector3(0, 1, 0);
@@ -233,19 +228,19 @@ function extra(THREE, ctx){
       camera.position.x = orbita.x + dx*c - dz*s; camera.position.z = orbita.z + dx*s + dz*c;
       camera.rotateOnWorldAxis(Y, theta);
     },
-    dispose(){ camera.clearViewOffset(); ris.forEach(r => r.dispose()); },
+    dispose(){ document.fonts.removeEventListener('loadingdone', ridisegna); camera.clearViewOffset(); ris.forEach(r => r.dispose()); },
   };
 }
 
 // inquadrature per voce (la striscia copre il basso: lo sguardo sta nella parte alta grazie all'obiettivo decentrato)
 const POSE = {
-  'Gioca': { pos: [3.8, 2.1, 19.2], look: [-0.8, 1.8, 0], fov: 40 },
-  'In due qui': { pos: [0, 3.0, 20.5], look: [0, 1.0, 0], fov: 38 },
-  'Sfida un amico': { pos: [-10.5, 2.2, 5.5], look: [2, 1.1, -4], fov: 40 },
-  'Allenamento': { pos: [1.4, 1.7, 18.4], look: [-1.6, 1.0, 13.0], fov: 34 },
-  'Minigiochi': { pos: [0.01, 19, 13], look: [0, 0, 0.5], fov: 42 },
-  'Spogliatoio': { pos: [-0.3, 1.55, 16.6], look: [-1.6, 1.2, 13.0], fov: 28 },
-  'Classifiche': { pos: [3, 4.2, 7], look: [0, 8.2, -26], fov: 44 },
+  'Gioca': { pos: [0.4, 2.0, 20.5], look: [0.4, 1.4, 0], fov: 40 },
+  'In due qui': { pos: [0, 3.6, 23.5], look: [0.5, 0.7, 2], fov: 36 },
+  'Sfida un amico': { pos: [-10.5, 2.2, 6.5], look: [1.5, 1.1, -3], fov: 40 },
+  'Allenamento': { pos: [1.3, 1.6, 17.3], look: [-0.7, 1.1, 12.9], fov: 34 },
+  'Minigiochi': { pos: [0.01, 19, 14], look: [0, 0, 1], fov: 42 },
+  'Spogliatoio': { pos: [-0.4, 1.6, 16.6], look: [-0.9, 1.38, 12.9], fov: 30 },
+  'Classifiche': { pos: [2.5, 3.6, 8], look: [0, 8.0, -27], fov: 42 },
 };
 let posaAttiva = 'Gioca';
 function alFuoco(el, { sc, tv }){
@@ -278,8 +273,8 @@ export default {
     nebbia: { colore: '#DDEEFF', vicino: 70, lontano: 190 },
     extra,
     attori: [
-      { id: 'treccine', x: -1.6, z: 13.0, ry: 0.62, stato: 'palleggio' },
-      { id: 'lavanda', x: 2.3, z: -8.4, ry: 0.2, stato: 'pronto' },
+      { id: 'treccine', x: -0.9, z: 12.9, ry: 0.2, stato: 'palleggio' },
+      { id: 'lavanda', x: 1.8, z: -8.4, ry: -0.05, stato: 'pronto' },
     ],
     camera: POSE.Gioca,
     parallasse: 0.12, racchetta: C.inch, palla: C.lime,
