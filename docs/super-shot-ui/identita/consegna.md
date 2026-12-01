@@ -39,3 +39,13 @@ direzione, ricolorato, stessa struttura).
 Scelta dell'utente: una direzione o una combinazione. Poi (fase 6): design system, palette e tipografia definitive,
 componenti, menu principale nel gioco dietro un interruttore, altre schermate, telecomando adattato senza cambiarne
 struttura e flusso, verifiche.
+
+## Scelta dell'utente (01/12/2026)
+
+> «Salva nella repo quanto fatto. A, J ed I mi piacciono molto. Dovrei vederli sviluppati meglio con le diverse sezioni
+> fino a provare un match»
+
+Fatto: tutto il lavoro è nel repository (strumenti in `natpf-tennis/prototipi/super-shot-identita/strumenti/`, dati della
+ricerca in `ricerca/dati/`; le immagini di terzi restano solo nella pagina dei riferimenti). In corso: il percorso completo
+di A · Diretta, J · Stadio e I · Studio in `natpf-tennis/prototipi/super-shot-percorso/` (quindici schermate, telefono
+simulato con la struttura del prototipo C, partita giocabile a tempismo).
