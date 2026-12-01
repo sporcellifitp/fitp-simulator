@@ -48,7 +48,8 @@ export const VISTE = {
   partita: { camera: CAM.partita, off: [0, 0], orbita: 0, durata: 1000 },
   fine: { camera: CAM.fine, off: [-330, 40], orbita: 0.05, durata: 1200 },
 };
-// menu: a ogni voce la camera va dove porta la voce (la stessa inquadratura della schermata), sopra la striscia
+// menu: a ogni voce la camera va dove porta la voce (l'inquadratura della sua schermata; Allenamento, Spogliatoio e
+// Opzioni un po' più larghe o più basse, perché sopra la striscia il personaggio e il tabellone stiano interi)
 export const POSE_MENU = {
   'Gioca': CAM.gioca, 'In due qui': CAM.indue, 'Sfida un amico': CAM.sfida, 'Allenamento': { ...CAM.allenamento, look: [0, 1.6, -12] },
   'Minigiochi': CAM.minigiochi, 'Spogliatoio': { pos: [4.6, 1.6, 17.4], look: [-0.9, 1.2, 12.9], fov: 34 }, 'Classifiche': CAM.classifiche,
