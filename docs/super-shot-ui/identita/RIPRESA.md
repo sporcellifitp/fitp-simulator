@@ -11,7 +11,11 @@ cosa fare dopo.
   base, dati veri del gioco, telefono simulato con la struttura del prototipo C, partita giocabile a tempismo. Provato nel
   browser da avvio a fine partita con la direzione A provvisoria.
 
-## In corso al momento dell'interruzione
+## Aggiornamento (01/12, sera): percorso completo e pubblicato
+A, J e I complete su tutte le 15 schermate, pagina https://claude.ai/artifact/JZR5UK8U7SAZu5sLwsHdUB. Si aspetta il giudizio
+dell'utente sulle tre direzioni sviluppate.
+
+## (storico) In corso al momento dell'interruzione
 - Tre agenti stavano scrivendo `d/a.js`, `d/j.js`, `d/i.js` del percorso (ognuno con tutte le schermate, HUD, telefono e
   scene). I file salvati possono essere a metà: vanno controllati.
 

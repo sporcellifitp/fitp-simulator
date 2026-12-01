@@ -49,3 +49,18 @@ Fatto: tutto il lavoro è nel repository (strumenti in `natpf-tennis/prototipi/s
 ricerca in `ricerca/dati/`; le immagini di terzi restano solo nella pagina dei riferimenti). In corso: il percorso completo
 di A · Diretta, J · Stadio e I · Studio in `natpf-tennis/prototipi/super-shot-percorso/` (quindici schermate, telefono
 simulato con la struttura del prototipo C, partita giocabile a tempismo).
+
+## Percorso completo di A, J, I (01/12/2026, sera)
+
+Pagina pubblicata (privata): https://claude.ai/artifact/JZR5UK8U7SAZu5sLwsHdUB — barra in alto per passare da A · Diretta a
+J · Stadio a I · Studio e «Vai a» per saltare a una schermata; telefono simulato a destra (struttura del prototipo C).
+Quindici schermate per direzione: avvio, collega il telefono, menu, scelta del personaggio, Pronti, In due qui, Sfida un
+amico, Allenamento (le 11 lezioni del gioco), Minigiochi (i 5 del gioco), Spogliatoio (cosmetici veri), Classifiche (dati
+di esempio), Opzioni, partita, pausa, fine partita. Partita giocabile: si colpisce con Spazio, Invio o clic quando
+l'anello a terra si chiude; i colpi perfetti caricano l'Aura shot; punteggio del tennis con la durata scelta. Non è il gioco
+vero: nel gioco si colpisce con il telefono.
+
+Controllo: ogni schermata delle tre direzioni fotografata e guardata; per ciascuna una partita giocata in automatico fino
+alla fine senza errori in console; pagina pronta da pubblicare provata con i modelli in base64 (menu delle tre direzioni).
+Non verificato: la pagina pubblicata nel visualizzatore di claude.ai, PC con scheda video, TV, telefono vero; nel disegno
+software la partita va lenta (2-4 fotogrammi al secondo), su un PC normale deve essere fluida ma non è provato.
