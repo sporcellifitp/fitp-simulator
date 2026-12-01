@@ -9,14 +9,15 @@ const DISPLAY = "'Kanit', 'Arial Black', sans-serif", TESTO = "'Figtree', 'Segoe
 
 function logo(v = 'menu'){
   const mono = v === 'mono';
-  const faccia = mono ? '#fff' : C.lime, labbro = C.inch, testo = C.inch, cucitura = mono ? '#fff' : C.lime;
+  // targa inchiostro con la scritta bianca e il labbro lime; la pallina lime piccola (nella versione a un colore tutto inchiostro e bianco)
+  const faccia = C.inch, labbro = mono ? C.inch : C.lime, testo = '#fff', palla = mono ? '#fff' : C.lime;
   return `<svg class="c-logo-svg c-logo-${v}" viewBox="0 0 364 190" role="img" aria-label="Super Shot">
     <path d="M22 0 H362 L342.7 184 H2.7 Z" fill="${labbro}"/>
-    <path d="M22 0 H362 L344 170 H4 Z" fill="${faccia}"${mono ? ` stroke="${C.inch}" stroke-width="6"` : ''}/>
+    <path d="M22 0 H362 L344 170 H4 Z" fill="${faccia}"/>
     <text x="36" y="80" fill="${testo}" font-family="${DISPLAY}" font-weight="900" font-style="italic" font-size="82" letter-spacing="-1">SUPER</text>
     <text x="26" y="154" fill="${testo}" font-family="${DISPLAY}" font-weight="900" font-style="italic" font-size="82" letter-spacing="-1">SHOT</text>
-    <circle cx="290" cy="122" r="31" fill="${C.inch}"/>
-    <path d="M270 99 C283 111 280 133 266 144 M314 100 C300 112 302 134 315 145" fill="none" stroke="${cucitura}" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="282" cy="128" r="17" fill="${palla}"/>
+    <path d="M271 116 C278 122 277 134 270 140 M293 116 C286 122 287 134 294 140" fill="none" stroke="${faccia}" stroke-width="3.5" stroke-linecap="round"/>
   </svg>`;
 }
 
@@ -142,7 +143,7 @@ export default {
     loghi: `<div style="width:170px">${logo('mono')}</div><span class="tipo-e">Versione a un colore</span>`,
     palette: [
       { nome: 'Carta fredda', hex: C.carta, ruolo: 'fondo' },
-      { nome: 'Lime', hex: C.lime, ruolo: 'GIOCA (e il logo)' },
+      { nome: 'Lime', hex: C.lime, ruolo: 'GIOCA; nel logo solo labbro e pallina' },
       { nome: 'Blu', hex: C.blu, ruolo: 'giocare con altri' },
       { nome: 'Corallo', hex: C.corallo, ruolo: 'migliorare' },
       { nome: 'Inchiostro', hex: C.inch, ruolo: 'il tuo: spogliatoio, classifiche, opzioni' },
@@ -164,10 +165,10 @@ export default {
   },
   descrizione: {
     concetto: 'Ogni compito ha un colore pieno e un blocco con un\'icona grande: lime per giocare, blu per giocare con altri, corallo per migliorare, inchiostro per le tue cose. Il blocco GIOCA domina; il tuo personaggio sta a destra sulla sua lastra.',
-    distintivi: 'Blocchi inclinati con il labbro sotto, come tasti; quattro colori con un significato fisso; icone a due toni grandi; logo su una targa lime inclinata; il personaggio cambia posa secondo la voce.',
+    distintivi: 'Blocchi inclinati con il labbro sotto, come tasti; quattro colori con un significato fisso; icone a due toni grandi; logo su una targa inchiostro inclinata con il labbro lime; il personaggio cambia posa secondo la voce.',
     carattere: 'Pop e diretto, da gioco d\'azione, ma con angoli stretti e una tipografia sportiva invece delle forme tonde.',
     riusciti: 'Da lontano si legge il colore prima della parola: si capisce subito dove andare. GIOCA è il blocco più grande e l\'unico lime nel menu. Il labbro rende i blocchi premibili senza ombre sfumate.',
-    limiti: 'Quattro colori pieni sono tanti: se si aggiungono voci o badge diventa un gioco da telefono. Il corsivo inclinato su tutto può stancare. Il logo lime vicino a GIOCA toglie un po\' di esclusività al colore d\'azione.',
+    limiti: 'Quattro colori pieni sono tanti: se si aggiungono voci o badge diventa un gioco da telefono. Il corsivo inclinato su tutto può stancare. La lastra ciano del personaggio è un quinto colore e cambia con lui.',
     riferimenti: [
       { titolo: 'eFootball, schermata Home (g23)', url: 'https://www.youtube.com/watch?v=-iWRudrTHCk' },
       { titolo: 'Brawl Stars, lobby principale (g37)', url: 'https://interfaceingame.com/screenshots/brawl-stars-main-menu/' },

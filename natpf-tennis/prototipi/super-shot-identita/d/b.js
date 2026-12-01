@@ -7,7 +7,7 @@ const C = { fuori: '#0F5E52', campo: '#14806C', riga: '#FFFFFF', scuro: '#0A3B33
 const DISPLAY = "'Bricolage Grotesque', 'Arial Narrow', sans-serif", TESTO = "'Instrument Sans', 'Segoe UI', sans-serif";
 
 // ---------- camera e proiezione (identiche a quelle di scena.js: lookAt + prospettiva) ----------
-const CAM = (() => { const th = 56*Math.PI/180, D = 85, look = [-0.95, 0, 0]; return { pos: [look[0] + D*Math.cos(th), D*Math.sin(th), 0], look, fov: 10 }; })();
+const CAM = (() => { const th = 64*Math.PI/180, D = 78.25, look = [-1.05, 0, 0]; return { pos: [look[0] + D*Math.cos(th), D*Math.sin(th), 0], look, fov: 10 }; })();
 function P(x, z, y = 0){
   const [ex, ey, ez] = CAM.pos, [tx, ty, tz] = CAM.look;
   let zx = ex - tx, zy = ey - ty, zz = ez - tz; const zl = Math.hypot(zx, zy, zz); zx /= zl; zy /= zl; zz /= zl;
@@ -40,11 +40,11 @@ function box(x, z){
   return { l: f(l), t: f(t), w: f(r - l), h: f(b - t) };
 }
 // lo stesso, ristretto all'area sicura della TV (96 px ai lati)
-function boxSicuro(x, z){ const b = box(x, z), l = Math.max(b.l, 108), r = Math.min(b.l + b.w, 1812); return { ...b, l, w: f(r - l) }; }
+function boxSicuro(x, z, m = 96){ const b = box(x, z), l = Math.max(b.l, m), r = Math.min(b.l + b.w, 1920 - m); return { ...b, l, w: f(r - l) }; }
 // dove corre la pedina per ogni voce: [attore, x, z]
 const POSTO = {
-  'Gioca': [0, 3.6, 9.6], 'In due qui': [0, -0.1, 3.0], 'Sfida un amico': [0, 3.85, 3.0],
-  'Allenamento': [1, -0.1, -3.0], 'Minigiochi': [1, 3.85, -3.0], 'Spogliatoio': [1, -0.1, -9.6], 'Classifiche': [1, 3.85, -9.6],
+  'Gioca': [0, 3.55, 9.3], 'In due qui': [0, -0.1, 3.0], 'Sfida un amico': [0, 3.85, 3.0],
+  'Allenamento': [1, -0.1, -3.0], 'Minigiochi': [1, 3.85, -3.0], 'Spogliatoio': [1, -0.1, -9.3], 'Classifiche': [1, 3.85, -9.3],
 };
 
 // ---------- campo in SVG (sta nel fondo, dietro i personaggi) ----------
@@ -71,7 +71,7 @@ function campoSVG(){
 // icone dipinte sul campo (bianche, in basso a sinistra di ogni rettangolo)
 function iconeCampo(){
   return ZONE.filter(z => z.icona && z.voce !== 'Opzioni').map(z => {
-    const b = box(z.x, z.z);
+    const b = boxSicuro(z.x, z.z);
     return `<span class="b-dipinta" data-z="${z.voce}" style="left:${f(b.l + 22)}px;top:${f(b.t + b.h - 86)}px">${icona(z.icona, 'linea', { tratto: 3 })}</span>`;
   }).join('');
 }
@@ -97,7 +97,7 @@ const ic = n => icona(n, 'linea', { tratto: 3 });
 
 function menu(){
   const zone = ZONE.map(z => {
-    const b = z.voce === 'Opzioni' ? boxSicuro(z.x, z.z) : box(z.x, z.z);
+    const b = boxSicuro(z.x, z.z);
     if (z.voce === 'Gioca') return `<div class="b-zona b-gioca" data-t data-primo data-voce="Gioca" style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px">
         <span class="ic">${icona('gioca', 'pieno')}</span><span class="txt">GIOCA</span><span class="sub">Contro il computer</span><i class="pt"></i></div>`;
     if (z.voce === 'Opzioni') return `<div class="b-zona b-opz" data-t data-voce="Opzioni" style="left:${b.l}px;top:${b.t}px;width:${b.w}px;height:${b.h}px">
@@ -142,11 +142,11 @@ const css = `
 @keyframes b-appare{from{opacity:0}to{opacity:1}}
 
 .dir-b .b-ui{position:absolute;inset:0;font-family:var(--t);color:var(--scuro)}
-.dir-b .b-logo{position:absolute;left:96px;top:56px;width:600px}
+.dir-b .b-logo{position:absolute;left:96px;top:62px;width:590px}
 .dir-b .b-logo-svg{display:block;width:100%;height:auto}
 .dir-b .b-stato{position:absolute;display:flex;white-space:nowrap;align-items:center;justify-content:flex-end;gap:14px;padding-right:12px;color:#fff;font:700 26px/1 var(--t);letter-spacing:.05em;text-transform:uppercase}
 .dir-b .b-stato .pt{width:18px;height:18px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 4px var(--scuro)}
-.dir-b .b-piede{position:absolute;display:flex;align-items:center;gap:12px;padding-left:12px;color:#fff;font:600 26px/1 var(--t)}
+.dir-b .b-piede{position:absolute;display:flex;align-items:center;gap:12px;padding-left:4px;color:#fff;font:600 26px/1 var(--t);white-space:nowrap}
 .dir-b .b-piede svg{width:30px;height:30px}
 .dir-b .b-piede.ric{color:#CFE6E0}
 
@@ -157,18 +157,18 @@ const css = `
 .dir-b .b-tag .pt,.dir-b .b-gioca .pt{position:absolute;left:-13px;top:-13px;width:26px;height:26px;border-radius:50%;background:var(--corallo);box-shadow:0 0 0 5px #fff;opacity:0;transition:opacity .12s}
 .dir-b .b-zona.fuoco .b-tag{background:var(--lime);box-shadow:inset 0 0 0 7px var(--scuro),9px 9px 0 var(--scuro);transform:translate(-6px,-6px)}
 .dir-b .b-zona.fuoco .pt{opacity:1}
-.dir-b .b-tag.piccola{height:66px;padding:4px 20px 0 14px;font-size:40px;gap:12px}
+.dir-b .b-tag.piccola{height:74px;padding:4px 22px 0 16px;font-size:44px;gap:12px}
 .dir-b .b-tag.piccola .ic{display:grid;place-items:center;margin-top:-4px}
 .dir-b .b-tag.piccola svg{width:38px;height:38px;--icona-fondo:#fff}
 .dir-b .b-zona.fuoco .b-tag.piccola svg{--icona-fondo:var(--lime)}
-.dir-b .b-opz{padding-top:11px;justify-content:flex-end;padding-right:0}
+.dir-b .b-opz{padding-top:0;align-items:center;justify-content:flex-end;padding-right:0}
 
-.dir-b .b-gioca{flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:34px 0 0 32px;color:var(--scuro);animation:b-appare .4s .6s both}
+.dir-b .b-gioca{flex-direction:column;justify-content:flex-start;align-items:flex-start;padding:40px 0 0 34px;color:var(--scuro);animation:b-appare .4s .6s both}
 .dir-b .b-gioca .ic{display:grid;place-items:center;width:72px;height:72px;background:var(--scuro);color:var(--lime);margin-bottom:18px;transition:transform .14s}
 .dir-b .b-gioca .ic svg{width:42px;height:42px}
 .dir-b .b-gioca .txt{font:800 150px/.8 var(--d);font-stretch:75%;letter-spacing:-.01em;margin-left:-6px;transition:transform .14s}
-.dir-b .b-gioca .sub{font:700 30px/1.1 var(--t);letter-spacing:.01em;margin-top:12px;white-space:nowrap;transition:transform .14s}
-.dir-b .b-gioca .pt{left:20px;top:20px}
+.dir-b .b-gioca .sub{font:700 30px/1.1 var(--t);letter-spacing:.01em;margin-top:14px;white-space:nowrap;transition:transform .14s}
+.dir-b .b-gioca .pt{left:20px;top:18px}
 .dir-b .b-gioca.fuoco .txt,.dir-b .b-gioca.fuoco .sub,.dir-b .b-gioca.fuoco .ic{transform:translateX(10px)}
 .dir-b .b-zona.premuto .b-tag{transform:translate(0,0);box-shadow:inset 0 0 0 7px var(--scuro)}
 @keyframes b-posa{from{clip-path:inset(-40px 100% -40px -40px)}to{clip-path:inset(-40px -40px -40px -40px)}}
@@ -223,8 +223,8 @@ export default {
   scena: {
     sfondo: null, ambiente: 'nessuno', luci: 'giorno', esposizione: 1.05, materiale: 'toon', macchia: 0.9,
     attori: [
-      { id: 'treccine', x: POSTO.Gioca[1], z: POSTO.Gioca[2], ry: 2.0, stato: 'pronto', scala: 1.6 },
-      { id: 'lavanda', x: POSTO.Spogliatoio[1], z: POSTO.Spogliatoio[2], ry: 1.15, stato: 'palleggio', scala: 1.6 },
+      { id: 'treccine', x: POSTO.Gioca[1], z: POSTO.Gioca[2], ry: 2.0, stato: 'pronto', scala: 1.85 },
+      { id: 'lavanda', x: POSTO.Spogliatoio[1], z: POSTO.Spogliatoio[2], ry: 1.15, stato: 'palleggio', scala: 1.85 },
     ],
     camera: { pos: CAM.pos, look: CAM.look, fov: CAM.fov },
     parallasse: 0, racchetta: C.scuro, palla: C.lime,

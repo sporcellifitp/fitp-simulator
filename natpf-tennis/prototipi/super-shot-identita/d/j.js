@@ -2,7 +2,7 @@
 // il menu è una striscia da console in basso; a ogni voce la camera cambia inquadratura. Riferimenti: g01, A01, A08, g43.
 import { icona } from '../icone.js';
 
-const C = { cielo: '#9FD3FF', cielo2: '#E8F5FF', campo: '#2B6CD4', fuori: '#2F9E5B', rosso: '#E5484D', giallo: '#F5C518', bianco: '#FFFFFF', blu: '#1F4FB0',
+const C = { cielo: '#9FD3FF', cielo2: '#E8F5FF', campo: '#2B6CD4', fuori: '#2F9E5B', rosso: '#D9434A', giallo: '#E9B824', bianco: '#FFFFFF', blu: '#2350A8',
   inch: '#10131A', lime: '#C8F031', grigio: '#E9EDF2', cemento: '#C9D0D9' };
 const DISPLAY = "'Khand', 'Arial Narrow', sans-serif", TESTO = "'Figtree', 'Segoe UI', sans-serif";
 
@@ -16,11 +16,11 @@ const SEAM = (cx, cy, r, col, w) => `<path d="M${cx - r*0.78} ${cy - r*0.62} C${
 // variante 'piccolo' = versione piatta in riga.
 let nLoghi = 0;
 function logo(v = 'menu'){
-  if (v === 'piccolo') return `<svg class="j-logo-svg j-logo-piatto" viewBox="0 0 420 96" role="img" aria-label="Super Shot">
+  if (v === 'piccolo') return `<svg class="j-logo-svg j-logo-piatto" viewBox="0 0 490 96" role="img" aria-label="Super Shot">
     <circle cx="48" cy="48" r="44" fill="${C.inch}"/><circle cx="48" cy="48" r="30" fill="${C.lime}"/>${SEAM(48, 48, 30, C.inch, 5)}
     <text x="112" y="74" fill="${C.inch}" font-family="${DISPLAY}" font-weight="700" font-size="76" letter-spacing="2">SUPER SHOT</text></svg>`;
   const mono = v === 'mono', id = `j-arco-${++nLoghi}`;
-  const anello = C.inch, testo = mono ? C.bianco : C.bianco, disco = mono ? C.bianco : C.bianco, palla = mono ? C.inch : C.lime, cuc = mono ? C.bianco : C.inch, st = mono ? C.bianco : C.giallo;
+  const anello = C.inch, testo = C.bianco, disco = C.bianco, palla = mono ? C.inch : C.lime, cuc = mono ? C.bianco : C.inch, st = mono ? C.bianco : C.giallo;
   return `<svg class="j-logo-svg j-logo-${v}" viewBox="0 0 240 240" role="img" aria-label="Super Shot">
     <defs><path id="${id}-a" d="M33 120 A87 87 0 0 1 207 120"/><path id="${id}-b" d="M16 120 A104 104 0 0 0 224 120"/></defs>
     <circle cx="120" cy="120" r="118" fill="${anello}"/>
@@ -125,7 +125,7 @@ const css = `
 `;
 
 // ---------- scena: stadio di giorno, tribune a gradoni con settori colorati, teloni, bandiere, tabellone ----------
-const SETTORI = [C.blu, C.bianco, C.blu, C.rosso, C.blu, C.bianco, C.blu, C.giallo];
+const SETTORI = [C.blu, '#EDF0F4', C.blu, C.rosso, C.blu, '#EDF0F4', C.blu, C.giallo];
 function texSettori(THREE){
   const c = document.createElement('canvas'); c.width = 512; c.height = 32; const g = c.getContext('2d'), w = 512/SETTORI.length;
   SETTORI.forEach((col, i) => { g.fillStyle = col; g.fillRect(i*w, 0, w, 32); g.fillStyle = 'rgba(16,19,26,0.16)'; g.fillRect(i*w, 0, w, 5); g.fillRect(i*w, 0, 2, 32); });
@@ -143,8 +143,8 @@ function disegnaTabellone(canvas){
   g.fillStyle = C.lime; g.beginPath(); g.arc(84, 92, 40, 0, Math.PI*2); g.fill();
   g.fillStyle = '#FFFFFF'; g.font = `700 66px ${DISPLAY}`; g.textBaseline = 'middle'; g.fillText('SUPER SHOT', 148, 96);
   g.fillStyle = '#AEB8C8'; g.font = `700 40px ${TESTO}`; g.fillText('RECORD DI OGGI', 48, 196);
-  g.fillStyle = C.lime; g.font = `700 150px ${DISPLAY}`; g.fillText('121', 48, 300);
-  g.fillStyle = '#FFFFFF'; g.font = `700 64px ${DISPLAY}`; g.fillText('km/h', 300, 318);
+  g.fillStyle = C.lime; g.font = `700 150px ${DISPLAY}`; g.fillText('121', 48, 300); const w = g.measureText('121').width;
+  g.fillStyle = '#FFFFFF'; g.font = `700 64px ${DISPLAY}`; g.fillText('km/h', 48 + w + 18, 318);
 }
 
 const orbita = { x: 0, z: 0 };   // perno della rotazione lenta della camera (lo sguardo della posa attiva)
@@ -212,10 +212,6 @@ function extra(THREE, ctx){
     const p = new THREE.Group(); p.position.set(x, y + 2.5, zF - 0.4); g.add(p);
     const d = new THREE.Mesh(drappo, mat(col, { side: THREE.DoubleSide })); d.position.x = 0.75; p.add(d); bandiere.push(p);
   });
-  // seggiolone dell'arbitro accanto al palo della rete
-  const mSeg = mat('#F2F4F7');
-  blocco(mSeg, -LARGO/2 - 1.3, 1.0, 0, 0.12, 2.0, 0.9); blocco(mSeg, -LARGO/2 - 1.3, 2.05, 0, 0.8, 0.1, 0.9); blocco(mSeg, -LARGO/2 - 1.62, 2.4, 0, 0.12, 0.7, 0.9);
-
   const tv = document.querySelector('#tv'), Y = new THREE.Vector3(0, 1, 0);
   let theta = 0;
   return {
@@ -238,7 +234,7 @@ const POSE = {
   'In due qui': { pos: [0, 3.6, 23.5], look: [0.5, 0.7, 2], fov: 36 },
   'Sfida un amico': { pos: [-10.5, 2.2, 6.5], look: [1.5, 1.1, -3], fov: 40 },
   'Allenamento': { pos: [1.3, 1.6, 17.3], look: [-0.7, 1.1, 12.9], fov: 34 },
-  'Minigiochi': { pos: [0.01, 19, 14], look: [0, 0, 1], fov: 42 },
+  'Minigiochi': { pos: [0.01, 25, 15], look: [0, 0, -1.5], fov: 36 },
   'Spogliatoio': { pos: [-0.4, 1.6, 16.6], look: [-0.9, 1.38, 12.9], fov: 30 },
   'Classifiche': { pos: [2.5, 3.6, 8], look: [0, 8.0, -27], fov: 42 },
 };
@@ -288,10 +284,9 @@ export default {
       { nome: 'Striscia', hex: C.bianco, ruolo: 'fondo del menu' },
       { nome: 'Grigio', hex: C.grigio, ruolo: 'voci a riposo' },
       { nome: 'Cielo', hex: C.cielo, ruolo: 'fondo della scena' },
-      { nome: 'Campo', hex: C.campo, ruolo: 'campo, filetto' },
-      { nome: 'Fuori', hex: C.fuori, ruolo: 'fuori campo, filetto' },
-      { nome: 'Rosso tribuna', hex: C.rosso, ruolo: 'settori, filetto' },
-      { nome: 'Giallo tribuna', hex: C.giallo, ruolo: 'settori, stelle' },
+      { nome: 'Campo', hex: C.campo, ruolo: 'campo, telefono' },
+      { nome: 'Fuori', hex: C.fuori, ruolo: 'fuori campo' },
+      { nome: 'Settori', hex: C.rosso, ruolo: 'tribune, con giallo e bianco' },
     ],
     caratteri: `<div class="tipo-d">GIOCA · 121 km/h</div><div class="tipo-e">Khand · grassetto · voci, logo, numeri</div>
       <div class="tipo-t">Contro il computer · Hai un codice? Entra nella sfida</div><div class="tipo-e">Figtree · medio e grassetto · etichette</div>`,
@@ -301,7 +296,7 @@ export default {
       <div class="campione"><div style="display:grid;gap:12px">${tile('Allenamento', 'ALLENAMENTO', 'pic', 'allenamento')}<div class="j-info" style="position:static">
         <span class="v">Classifiche</span><span class="d">Record di oggi · 121 km/h</span></div></div></div>`,
     icone,
-    superfici: 'La scena dà il colore: cielo, campo blu, fuori verde, settori delle tribune a blocchi. L\'interfaccia è bianca e grigio chiaro con angoli da 6 px, come le schede di una console; il lime sta solo su GIOCA e sotto la voce a fuoco. Un filetto nei quattro colori del luogo apre la striscia.',
+    superfici: 'La scena dà il colore: cielo, campo blu, fuori verde, settori delle tribune a blocchi. L\'interfaccia è bianca e grigio chiaro con angoli da 6 px, come le schede di una console; il lime sta solo su GIOCA e sotto la voce a fuoco. Niente cornici né ombre sfumate: la striscia è un taglio netto bianco sulla scena.',
     movimento: 'La striscia sale dal basso una volta. A ogni voce la camera si sposta morbida verso la sua inquadratura (campo intero, primo piano, tribune, vista dall\'alto) e intanto gira piano di pochi gradi. La voce a fuoco si alza di 14 px e diventa scura; le bandiere si muovono appena.',
     telefono: { bg: '#FFFFFF', ink: C.inch, pad: C.campo, padInk: '#FFFFFF', ind: C.inch, indInk: '#FFFFFF', acc: C.lime, accInk: C.inch, font: TESTO, r: '8px', rPiccolo: '4px',
       titolo: `700 42px/0.9 ${DISPLAY}`, ombra: 'inset 0 0 0 4px #FFFFFF, inset 0 0 0 7px ' + C.campo, logo: `<div style="width:46px">${logo('menu')}</div>`,

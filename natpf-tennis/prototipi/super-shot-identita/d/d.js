@@ -225,7 +225,7 @@ export default {
     superfici: 'Due materie: il blu oltremare pieno del pannello e la terra battuta del campo, con la sua grana. Le righe sono gesso: 6 px, angoli vivi, nessun arrotondamento. Il sole fa ombre vere sulla terra. Il tricolore compare una volta sola, come filetto sotto il logo; il resto dell\'Italia lo dicono i pini e la luce.',
     movimento: 'All\'avvio le righe di gesso si tracciano una dopo l\'altra, come un segnalinee; il pannello e il blocco GIOCA si aprono da sinistra. La voce a fuoco si riempie di gesso e prende una seconda riga intorno, come il corridoio del doppio. In scena il sole si sposta appena e la camera respira.',
     telefono: { bg: C.oltre, ink: C.gesso, pad: C.terra, padInk: C.gesso, ind: C.gesso, indInk: C.oltre, acc: C.lime, accInk: C.oltre, font: TESTO, r: '0px', rPiccolo: '0px',
-      titolo: `700 40px/0.95 ${DISPLAY}`, ombra: `inset 0 0 0 4px ${C.gesso}`, logo: `<div style="width:84px">${logo('menu')}</div>`,
+      titolo: `700 40px/0.95 ${DISPLAY}`, ombra: `inset 0 0 0 4px ${C.gesso}`, logo: `<div style="width:70px">${logo("menu")}</div>`,
       icona: `<div style="width:54px;height:54px">${CURSORE.replace('class="d-cur"', 'class="d-cur" style="margin:0"')}</div>` },
   },
   descrizione: {
