@@ -5,6 +5,7 @@ import { C, studio, profondo, statoS, nomeDi } from './comune.js';
 
 export const POS = { x: -0.56, z: 0 };
 const CAM = { pos: [0, 1.2, 7.7], look: [0, 0.82, 0], fov: 22 };                       // menu approvato: personaggio a x ≈ 758
+const CAM_ALTO = { pos: [0, 1.42, 7.7], look: [0, 1.04, 0], fov: 22 };                  // braccia alzate (saluto, esulta): personaggio più in basso
 const CAM_PRONTI = { pos: [1.29, 1.25, 8.3], look: [1.29, 0.99, 0], fov: 22 };          // tu a x ≈ 340, avversario a ≈ 845, un po' più in basso
 const CAM_INDUE = { pos: [1.1, 1.2, 9.6], look: [1.1, 0.74, 0], fov: 22 };              // due metà: 480 e 1440
 const CAM_SPOGLIATOIO = { pos: [0.1, 1.2, 7.0], look: [0.1, 0.86, 0], fov: 22 };        // vetrina: più vicino
@@ -91,12 +92,12 @@ export const scena = {
   base: BASE,
   schermate: {
     avvio: { camera: CAM, p0: p0('palleggio'), p1: P1_VIA },
-    collega: { camera: CAM, p0: p0('saluto', 0.1), p1: P1_VIA },
+    collega: { camera: CAM_ALTO, p0: p0('saluto', 0.1), p1: P1_VIA },
     menu: { camera: CAM, p0: p0('eroe'), p1: P1_VIA },
     personaggio: { camera: CAM, p0: p0('eroe'), p1: P1_VIA },
     pronti: { camera: CAM_PRONTI, p0: p0('pronto', 0.22), p1: { ...P1_VIA, vis: true } },
     get indue(){ const S = statoS(); return { camera: CAM_INDUE, p0: p0('pronto', 0.17), p1: { x: 2.76, z: 0, ry: -0.17, stato: 'pronto', vis: S?.p2 === 'pronto' } }; },
-    sfida: { camera: CAM, p0: p0('saluto', 0.1), p1: P1_VIA },
+    sfida: { camera: CAM_ALTO, p0: p0('saluto', 0.1), p1: P1_VIA },
     allenamento: { camera: CAM, p0: p0('pronto', 0.1), p1: P1_VIA },
     minigiochi: { camera: CAM, p0: p0('palleggio'), p1: P1_VIA },
     get spogliatoio(){ const v = vetrina(statoS()?.categoria); return { camera: CAM_SPOGLIATOIO, p0: p0(v.stato, v.ry), p1: P1_VIA }; },
@@ -108,9 +109,9 @@ export const scena = {
     },
     get fine(){   // torna lo studio con il colore di chi ha vinto: il vincitore esulta al posto del protagonista
       const u = statoS()?.ultima || {};
-      if (u.modo === 'lezione') return { camera: CAM, p0: p0(u.vinta ? 'esulta' : 'idle'), p1: P1_VIA };
-      if (u.vinta !== false) return { camera: CAM, p0: p0('esulta'), p1: P1_VIA };
-      return { camera: CAM, p0: { ...p0('idle'), vis: false }, p1: { x: POS.x, z: POS.z, ry: -0.12, stato: 'esulta', vis: true } };
+      if (u.modo === 'lezione') return { camera: CAM_ALTO, p0: p0(u.vinta ? 'esulta' : 'idle'), p1: P1_VIA };
+      if (u.vinta !== false) return { camera: CAM_ALTO, p0: p0('esulta'), p1: P1_VIA };
+      return { camera: CAM_ALTO, p0: { ...p0('idle'), vis: false }, p1: { x: POS.x, z: POS.z, ry: -0.12, stato: 'esulta', vis: true } };
     },
   },
 };

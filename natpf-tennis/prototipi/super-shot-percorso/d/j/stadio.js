@@ -51,7 +51,8 @@ export const VISTE = {
 // menu: a ogni voce la camera va dove porta la voce (la stessa inquadratura della schermata), sopra la striscia
 export const POSE_MENU = {
   'Gioca': CAM.gioca, 'In due qui': CAM.indue, 'Sfida un amico': CAM.sfida, 'Allenamento': { ...CAM.allenamento, look: [0, 1.6, -12] },
-  'Minigiochi': CAM.minigiochi, 'Spogliatoio': CAM.spogliatoio, 'Classifiche': CAM.classifiche, 'Opzioni': CAM.opzioni,
+  'Minigiochi': CAM.minigiochi, 'Spogliatoio': { pos: [4.6, 1.6, 17.4], look: [-0.9, 1.2, 12.9], fov: 34 }, 'Classifiche': CAM.classifiche,
+  'Opzioni': { ...CAM.opzioni, look: [-6.5, 1.2, -3.5] },
 };
 
 // obiettivo decentrato e perno della rotazione: passano alla nuova vista con la stessa durata della camera
@@ -101,6 +102,12 @@ function contenuto(){
   if (n === 'classifiche'){ const t = S.tabClassifica || 'oggi', r = CLASSIFICA[t][0]; return { m: 'classifica', t, nome: r.nome, kmh: r.kmh }; }
   return { m: 'record' };
 }
+// testo che entra nella larghezza data (i nomi lunghi si stringono invece di invadere la colonna accanto)
+function scrivi(g, testo, x, y, size, maxW){
+  let k = size; g.font = `700 ${k}px ${DISPLAY}`;
+  while (k > 40 && g.measureText(testo).width > maxW){ k -= 4; g.font = `700 ${k}px ${DISPLAY}`; }
+  g.fillText(testo, x, y);
+}
 function testata(g){
   g.fillStyle = C.lime; g.beginPath(); g.arc(80, 86, 38, 0, Math.PI*2); g.fill();
   g.fillStyle = '#FFFFFF'; g.font = `700 64px ${DISPLAY}`; g.textAlign = 'left'; g.fillText('SUPER SHOT', 136, 92);
@@ -116,7 +123,7 @@ function disegnaTabellone(cv, d){
       if (i) { g.fillStyle = '#2A3242'; g.fillRect(16, 180, W - 32, 4); }
       const evid = d.m === 'punti' ? d.srv === i : (d.vinta ? i === 0 : i === 1);
       if (evid){ g.fillStyle = C.lime; g.beginPath(); g.arc(62, y, 16, 0, Math.PI*2); g.fill(); }
-      g.fillStyle = '#FFFFFF'; g.font = `700 88px ${DISPLAY}`; g.fillText(String(d.nomi?.[i] || '').slice(0, 11), 96, y + 6);
+      g.fillStyle = '#FFFFFF'; scrivi(g, String(d.nomi?.[i] || ''), 96, y + 6, 88, d.m === 'punti' ? 300 : 390);
       if (d.m === 'punti'){
         g.fillStyle = '#2A3242'; g.fillRect(414, y - 58, 92, 116);
         g.fillStyle = '#FFFFFF'; g.font = `700 92px ${DISPLAY}`; g.textAlign = 'center'; g.fillText(String(d.game?.[i] ?? 0), 460, y + 8);
@@ -134,15 +141,15 @@ function disegnaTabellone(cv, d){
     g.fillStyle = C.lime; g.font = `700 156px ${DISPLAY}`; g.fillText(d.codice, 44, 298);
   } else if (d.m === 'classifica'){
     g.fillText(d.t === 'settimana' ? 'CLASSIFICHE · SETTIMANA' : 'CLASSIFICHE · OGGI', 48, 196);
-    g.fillStyle = '#FFFFFF'; g.font = `700 104px ${DISPLAY}`; g.fillText(`1 ${d.nome}`, 48, 300);
+    g.fillStyle = '#FFFFFF'; scrivi(g, `1 ${d.nome}`, 48, 300, 104, 380);
     g.fillStyle = C.lime; g.font = `700 104px ${DISPLAY}`; g.textAlign = 'right'; g.fillText(String(d.kmh), W - 48, 300); g.textAlign = 'left';
   } else if (d.m === 'allena'){
     g.fillText('ALLENAMENTO', 48, 196);
-    g.fillStyle = C.lime; g.font = `700 120px ${DISPLAY}`; g.fillText(String(d.nome).toUpperCase(), 44, 298);
+    g.fillStyle = C.lime; scrivi(g, String(d.nome).toUpperCase(), 44, 298, 120, W - 92);
   } else if (d.m === 'lezione'){
     g.fillText('ALLENAMENTO', 48, 196);
-    g.fillStyle = '#FFFFFF'; g.font = `700 92px ${DISPLAY}`; g.fillText(String(d.nome).toUpperCase(), 48, 294);
-    g.fillStyle = C.lime; g.textAlign = 'right'; g.fillText(`${d.fatti ?? 0} di ${d.ob ?? 0}`, W - 48, 294); g.textAlign = 'left';
+    g.fillStyle = '#FFFFFF'; scrivi(g, String(d.nome).toUpperCase(), 48, 294, 92, 360);
+    g.fillStyle = C.lime; g.font = `700 92px ${DISPLAY}`; g.textAlign = 'right'; g.fillText(`${d.fatti ?? 0} di ${d.ob ?? 0}`, W - 48, 294); g.textAlign = 'left';
   } else {
     g.fillText('RECORD DI OGGI', 48, 196);
     g.fillStyle = C.lime; g.font = `700 150px ${DISPLAY}`; g.fillText('121', 48, 300); const w = g.measureText('121').width;
@@ -279,6 +286,7 @@ export function extra(THREE, ctx){
   bersagli.visible = false;
 
   const tv = document.querySelector('#tv'), Y = new THREE.Vector3(0, 1, 0);
+  let grafica = '';
   return {
     update(dt, t){
       for (const [i, p] of bandiere.entries()) p.rotation.y = Math.sin(t*1.3 + i)*0.25;
@@ -286,6 +294,12 @@ export function extra(THREE, ctx){
       const ant = n === 'menu' ? ST.posa : '';   // nel menu la voce a fuoco mostra già gli oggetti della sua schermata
       lancia.visible = n === 'allenamento' || ant === 'Allenamento' || (n === 'partita' && S.partita?.modo === 'lezione') || (n === 'fine' && S.ultima?.modo === 'lezione');
       bersagli.visible = n === 'minigiochi' || ant === 'Minigiochi';
+      // Opzioni › Grafica: Bassa toglie le ombre (circa un terzo del lavoro della scena), Media e Alta le tengono
+      const gr = S.opzioni?.grafica || 'Media';
+      if (gr !== grafica){
+        grafica = gr; const ombre = gr !== 'Bassa';
+        if (renderer.shadowMap.enabled !== ombre){ renderer.shadowMap.enabled = ombre; g.parent?.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); }
+      }
       const rid = !!tv?.classList.contains('ridotto');
       const v = passo(rid);
       if (Math.abs(v.ox) > 0.5 || Math.abs(v.oy) > 0.5) camera.setViewOffset(1920, 1080, v.ox, v.oy, 1920, 1080);

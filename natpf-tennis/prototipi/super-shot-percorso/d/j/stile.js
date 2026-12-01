@@ -64,7 +64,7 @@ export const css = `
 .dir-j .j-ind svg{width:38px;height:38px}
 .dir-j .j-ind.fuoco{background:var(--inch);color:#fff;transform:translateY(-8px);box-shadow:0 8px 0 var(--lime)}
 .dir-j .j-alto .j-ind{position:static}
-.dir-j .j-alto .j-stato{height:96px}
+.dir-j .j-alto-ind .j-stato{height:96px}
 
 .dir-j .j-btn{position:relative;display:flex;align-items:center;justify-content:center;gap:14px;min-height:92px;padding:0 28px;background:var(--grigio);color:var(--inch);border-radius:6px;
   font:700 46px/1 var(--d);letter-spacing:.01em;white-space:nowrap;transition:transform .15s ease-out,background .15s,color .15s,box-shadow .15s}
@@ -255,8 +255,8 @@ export const css = `
 .dir-j .j-pausa-tit b{font:700 150px/.8 var(--d);text-transform:uppercase;padding-top:16px}
 .dir-j .j-pausa-tit.j-conferma b{font-size:100px}
 .dir-j .j-pausa-tit span{font:600 32px/1.3 var(--t);margin-top:14px}
-.dir-j .j-p{width:400px}
-.dir-j .j-p .txt{font-size:104px}
+.dir-j .j-p{width:420px}
+.dir-j .j-p .txt{font-size:88px;white-space:nowrap}
 .dir-j .j-p2{width:290px}
 .dir-j .j-p2 .ic svg{width:56px;height:56px}
 #tv.dir-j[data-schermata="pausa"] .j-aura,#tv.dir-j[data-schermata="pausa"] .j-sugg,#tv.dir-j[data-schermata="pausa"] .j-pausa{display:none}
@@ -279,9 +279,9 @@ export const css = `
 .dir-j .j-stat b{font:700 100px/.8 var(--d);padding-top:12px;white-space:nowrap}
 .dir-j .j-stat b small{font-size:38px;margin-left:8px;letter-spacing:.02em}
 .dir-j .j-stat .j-et{line-height:1.15}
-.dir-j .j-str-fine .j-p .txt{font-size:88px}
-.dir-j .j-str-fine .j-p .txt.lungo{font-size:66px;line-height:.86}
 .dir-j .j-str-fine .j-p{width:360px}
+.dir-j .j-str-fine .j-p .txt{font-size:84px}
+.dir-j .j-str-fine .j-p .txt.lungo{font-size:66px;line-height:.86}
 .dir-j .j-str-fine .j-p2{width:220px}
 .dir-j .j-str-fine .j-p2.largo{width:320px}
 .dir-j .j-str-fine .j-p2 .txt{font-size:52px}
@@ -299,6 +299,7 @@ export const css = `
 .dir-j .j-tabl .gm{height:100%;display:grid;place-items:center;background:var(--tab2);font:700 62px/1 var(--d);padding-top:8px}
 .dir-j .j-tabl .pt{height:100%;display:grid;place-items:center;font:700 70px/1 var(--d);color:var(--lime);padding-top:8px}
 .dir-j .j-tabl .riga.lez{grid-template-columns:1fr auto;padding:0 24px}
+.dir-j .j-tabl .riga.lez .nm{text-transform:uppercase}
 .dir-j .j-tabl .riga.lez .pt{padding-left:24px}
 .dir-j .j-hud-stato{display:inline-flex;align-items:center;height:66px;padding:8px 24px 0;margin-top:10px;background:#fff;border-radius:6px;font:700 46px/1 var(--d);text-transform:uppercase}
 .dir-j .j-aura{position:absolute;left:96px;bottom:54px;display:flex;align-items:center;gap:18px;height:96px;padding:0 26px;background:#fff;border-radius:6px}
@@ -318,14 +319,14 @@ export const css = `
 .dir-j .j-pausa.fuoco{background:var(--inch);color:#fff;box-shadow:0 8px 0 var(--lime)}
 
 /* ---------- messaggi in partita: fascia sopra la rete ---------- */
-.dir-j .j-msg{position:relative;top:-232px;display:flex;align-items:center;height:150px;padding:16px 60px 0;background:#fff;color:var(--inch);border-radius:6px;
-  font:700 124px/1 var(--d);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;box-shadow:0 10px 0 rgba(16,19,26,.22)}
+.dir-j .j-msg{position:relative;top:-174px;display:flex;align-items:center;height:120px;padding:14px 52px 0;background:#fff;color:var(--inch);border-radius:6px;
+  font:700 100px/1 var(--d);text-transform:uppercase;letter-spacing:.01em;white-space:nowrap;box-shadow:0 10px 0 rgba(16,19,26,.22)}
 .dir-j .j-msg-perfetto{background:var(--lime)}
-.dir-j .j-msg-aura{height:176px;font-size:150px;background:var(--aura);color:#fff;box-shadow:0 12px 0 var(--inch)}
-.dir-j .j-msg-info{height:112px;font-size:84px;padding-left:76px;box-shadow:inset 18px 0 0 var(--aura),0 10px 0 rgba(16,19,26,.22)}
-.dir-j .j-msg-punto{padding-left:76px;box-shadow:inset 18px 0 0 var(--lime),0 10px 0 rgba(16,19,26,.22)}
-.dir-j .j-msg-game{height:170px;font-size:140px;background:var(--inch);color:#fff;box-shadow:0 12px 0 var(--lime)}
-.dir-j .j-msg-errore{padding-left:76px;box-shadow:inset 18px 0 0 var(--rosso),0 10px 0 rgba(16,19,26,.22)}
+.dir-j .j-msg-aura{height:132px;font-size:116px;background:var(--aura);color:#fff;box-shadow:0 12px 0 var(--inch)}
+.dir-j .j-msg-info{height:104px;font-size:80px;padding-left:70px;box-shadow:inset 18px 0 0 var(--aura),0 10px 0 rgba(16,19,26,.22)}
+.dir-j .j-msg-punto{padding-left:70px;box-shadow:inset 18px 0 0 var(--lime),0 10px 0 rgba(16,19,26,.22)}
+.dir-j .j-msg-game{height:132px;font-size:116px;background:var(--inch);color:#fff;box-shadow:0 12px 0 var(--lime)}
+.dir-j .j-msg-errore{padding-left:70px;box-shadow:inset 18px 0 0 var(--rosso),0 10px 0 rgba(16,19,26,.22)}
 
 /* ---------- cursore ---------- */
 .dir-j .j-cur{width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:#fff;border:6px solid var(--inch);display:grid;place-items:center;box-shadow:3px 4px 0 rgba(16,19,26,.3)}

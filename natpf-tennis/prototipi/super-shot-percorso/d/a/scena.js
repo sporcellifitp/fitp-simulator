@@ -20,10 +20,10 @@ function tabelloni(THREE, { scene }){
   box(24, 1.0, 0.25, notte, 0, 0.5, -18.6);            // fondo
   box(24, 0.07, 0.27, bianco, 0, 1.0, -18.6);
   // sedia dell'arbitro accanto alla rete: due gambe, pedana, seduta, schienale
-  for (const z of [-0.35, 0.35]) box(0.08, 1.9, 0.08, notte, -6.9, 0.95, z);
-  box(0.8, 0.08, 0.9, notte, -6.9, 1.2, 0);
-  box(0.8, 0.14, 0.8, bianco, -6.9, 1.95, 0);
-  box(0.08, 0.7, 0.8, notte, -7.27, 2.35, 0);
+  for (const z of [-0.35, 0.35]) box(0.08, 1.9, 0.08, notte, 7.6, 0.95, z);
+  box(0.8, 0.08, 0.9, notte, 7.6, 1.2, 0);
+  box(0.8, 0.14, 0.8, bianco, 7.6, 1.95, 0);
+  box(0.08, 0.7, 0.8, notte, 7.97, 2.35, 0);
   scene.add(g);
   return { dispose(){ g.traverse(o => o.geometry?.dispose()); } };
 }
@@ -51,7 +51,7 @@ export const schermate = {
   menu: { camera: studio.camera, p0: { x: 1.2, z: 9.4, ry: -0.3, stato: 'eroe' } },
   personaggio: { camera: studio.camera, p0: { x: 1.42, z: 9.4, ry: -0.28, stato: 'eroe' } },
   indue: { camera: LARGA, p0: { x: 2.0, z: 9.4, ry: -0.4, stato: 'saluto' } },
-  sfida: { camera: LARGA, p0: { x: 1.8, z: 9.4, ry: -0.35, stato: 'palleggio' } },
+  sfida: { camera: LARGA, p0: { x: 1.7, z: 9.4, ry: -0.35, stato: 'palleggio' } },
   allenamento: { camera: studio.camera, p0: { x: 1.85, z: 9.2, ry: -0.55, stato: 'pronto' } },
   minigiochi: { camera: LARGA, p0: { x: 2.0, z: 9.4, ry: -0.35, stato: 'palleggio' } },
   spogliatoio: { camera: { pos: [0, 1.12, 15.2], look: [0, 1.12, 9.6], fov: 30 }, p0: { x: 1.05, z: 9.6, ry: -0.2, stato: 'eroe' } },

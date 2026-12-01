@@ -38,13 +38,16 @@ export const statoS = () => _S || globalThis.__ssp?.S?.() || null;
 export const scena3d = () => _sc || globalThis.__ssp?.sc || null;
 
 // larghezza di un testo a 100 px nel carattere display (900); a caratteri non ancora caricati è una stima e non si ricorda
+// misure già prese (Gabarito 900 a 100 px) dei testi fissi: valgono anche prima che il carattere sia caricato
+const NOTE = {"COLLEGA IL TELEFONO": 1023, "SCEGLI IL PERSONAGGIO": 1117, "PRONTI A GIOCARE": 868, "IN DUE QUI": 492, "SFIDA UN AMICO": 761, "ALLENAMENTO": 683, "MINIGIOCHI": 537, "SPOGLIATOIO": 619, "CLASSIFICHE": 586, "OPZIONI": 382, "LEZIONE SUCCESSIVA": 981, "AURA": 249, "BICOLORE": 455, "BLU": 172, "CODINI": 327, "FULMINE": 397, "GAMER": 325, "LAVANDA": 419, "PERLINE": 364, "RICCIOLO": 440, "SKATER": 349, "TRECCINE": 453, "DRITTO": 337, "ROVESCIO": 469, "SERVIZIO": 415, "INCROCIATO": 576, "LUNGOLINEA": 586, "VOLÉE": 286, "PALLONETTO": 589, "PALLA CORTA": 613, "TAGLIATO": 441, "SCHIACCIATA": 613, "COLPO PIATTO": 674};
 let tela = null; const misure = new Map();
 export function largo100(testo, peso = 900){
   const k = peso + testo; if (misure.has(k)) return misure.get(k);
-  let w = testo.length*62, pronto = false;
+  if (peso === 900 && NOTE[testo]) return NOTE[testo];
+  let w = testo.length*58, pronto = false;
   try {
     pronto = document.fonts?.check?.(`${peso} 100px Gabarito`) ?? false;
-    tela ??= document.createElement('canvas').getContext('2d'); tela.font = `${peso} 100px ${DISPLAY}`; w = tela.measureText(testo).width || w;
+    if (pronto){ tela ??= document.createElement('canvas').getContext('2d'); tela.font = `${peso} 100px ${DISPLAY}`; w = tela.measureText(testo).width || w; }
   } catch {}
   if (pronto) misure.set(k, w);
   return w;

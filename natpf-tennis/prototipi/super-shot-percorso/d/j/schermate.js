@@ -72,7 +72,7 @@ function pronti(S, c){
   const io = c.personaggio(S.io), av = c.personaggio(S.avversario);
   const chi = S.modo === 'indue' ? 'Giocatore 2' : S.modo === 'sfida' ? 'Amico' : 'Computer';
   return `<div class="j-ui">${testa('Pronti a giocare')}
-    <div class="j-alto">${stato(S, 'Telefono pronto')}${indietro()}</div>
+    <div class="j-alto j-alto-ind">${stato(S, 'Telefono pronto')}${indietro()}</div>
     <div class="j-targa j-targa-io" style="--c:${io.colore}"><span class="j-et">Tu</span><b>${esc(io.nome)}</b></div>
     <div class="j-targa j-targa-avv" style="--c:${av.colore}"><span class="j-et">Avversario · ${chi}</span>
       <div class="riga">${T('avversario:prec', '‹', FRECCIA('sx'), 'j-btn j-quadro')}<b>${esc(av.nome)}</b>${T('avversario:succ', '›', FRECCIA('dx'), 'j-btn j-quadro')}</div></div>

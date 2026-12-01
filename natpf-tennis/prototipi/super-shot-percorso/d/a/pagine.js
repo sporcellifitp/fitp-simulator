@@ -2,9 +2,8 @@
 // del menu, logo del canale in alto a destra, Indietro in basso a sinistra, tabellini bianchi per le scelte. Il pallino
 // (quello del servizio) segna sempre la scelta attuale; il lime è solo per l'azione che porta in campo e per chi vince.
 import { QR } from '../../base.js';
-import { C, esc, ic, icp, SEGNI, T, barra, via, titolo, pagina, logo } from './kit.js';
+import { esc, ic, icp, pt, SEGNI, T, barra, via, titolo, pagina, logo } from './kit.js';
 
-const pt = (cls = '') => `<span class="a-pt ${cls}"></span>`;
 const nomeP = (c, id) => c.personaggio(id).nome;
 const coloreP = (c, id) => c.personaggio(id).colore;
 
@@ -205,4 +204,3 @@ function opzioni(S){
 }
 
 export const pagine = { avvio, collega, menu, personaggio, pronti, indue, sfida, allenamento, minigiochi, spogliatoio, classifiche, opzioni };
-export { C };

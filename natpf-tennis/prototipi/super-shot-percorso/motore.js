@@ -80,6 +80,7 @@ function disegna(entra = false){
   const stesso = prima && [...ui.querySelectorAll('[data-t]'), ...hudEl.querySelectorAll('[data-t]')].find(el => (el.dataset.act || el.dataset.voce) === prima);
   if (!entra && stesso) metti(stesso, true); else fuocoIniziale();
   telefono();
+  D.dopoDisegno?.(S, { sc, tv });   // aggancio facoltativo della direzione dopo ogni ridisegno
 }
 
 // ---------- navigazione ----------
@@ -127,7 +128,7 @@ function azione(el){
   const act = el.dataset.act || ''; const [k, v, w] = act.split(':');
   el.classList.add('premuto'); setTimeout(() => el.classList.remove('premuto'), 200);
   switch (k){
-    case 'vai': if (v === 'personaggio') S.anteprima = S.io; if (v === 'pronti' && S.modo === 'lezione') S.modo = 'cpu'; return vai(v);
+    case 'vai': if (v === 'personaggio' || v === 'spogliatoio') S.anteprima = S.io; if (v === 'pronti' && S.modo === 'lezione') S.modo = 'cpu'; return vai(v);
     case 'gioca': S.modo = 'cpu'; S.anteprima = S.io; return vai('personaggio');
     case 'modo': S.modo = v; return vai(v === 'indue' ? 'indue' : v === 'sfida' ? 'sfida' : 'personaggio');
     case 'indietro': return indietro();

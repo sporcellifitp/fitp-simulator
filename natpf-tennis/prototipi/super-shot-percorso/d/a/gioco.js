@@ -1,8 +1,7 @@
 // A · Diretta · in campo: tabellone da TV (pallino del servizio, game, punti), Aura shot, messaggi della regia, pausa
 // come la grafica del cambio di campo, fine partita come le statistiche di fine incontro.
-import { esc, ic, icp, SEGNI, T, barra, via, titolo, pagina } from './kit.js';
+import { esc, ic, icp, pt, SEGNI, T, barra, via, titolo, pagina } from './kit.js';
 
-const pt = (cls = '') => `<span class="a-pt ${cls}"></span>`;
 
 // tabellone: due righe (pallino, nome, game, punti); `grande` per la pausa
 function tabellone(P, grande = false){

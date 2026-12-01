@@ -25,6 +25,8 @@ export function logo(v = 'menu'){
 
 export const ic = n => icona(n, 'linea', { tratto: 3.6, punte: 'square' });
 export const icp = n => icona(n, 'pieno');
+// pallino (quello del servizio): segna la scelta attuale; `lime` = attivo
+export const pt = (cls = '') => `<span class="a-pt ${cls}"></span>`;
 const svg = (corpo, extra = '') => `<svg class="icona" viewBox="0 0 48 48" aria-hidden="true" ${extra}>${corpo}</svg>`;
 export const SEGNI = {
   sx: svg('<path d="M30 9 L15 24 L30 39" fill="none" stroke="currentColor" stroke-width="6.5" stroke-linecap="square"/>'),

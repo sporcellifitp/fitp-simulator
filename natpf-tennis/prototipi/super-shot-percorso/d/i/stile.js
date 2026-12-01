@@ -206,7 +206,7 @@ export const css = `
 /* ---------- allenamento ---------- */
 .dir-i .i-allena .i-dx{top:196px;gap:16px}
 .dir-i .i-sotto{font:600 30px/1 var(--t);margin-bottom:4px}
-.dir-i .i-lk{justify-content:flex-start;height:82px;padding:0 18px 0 12px;gap:16px;font:800 38px/1 var(--d)}
+.dir-i .i-lk{justify-content:flex-start;height:84px;padding:0 18px 0 12px;gap:16px;font:800 38px/1 var(--d)}
 .dir-i .i-lk .n{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:4px;box-shadow:inset 0 0 0 4px var(--nero);font:900 32px/1 var(--d)}
 .dir-i .i-lk.fatta .n{background:var(--nero);color:var(--bianco);box-shadow:none}
 .dir-i .i-lk .n svg{width:36px;height:36px}
@@ -330,7 +330,7 @@ export const css = `
 .dir-i .i-msg.centro{align-self:center;margin-top:0;transform:translateY(-60px);padding:26px 52px 16px 70px}
 @keyframes i-msg{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 .dir-i .i-msg.m-perfetto{background:var(--nero);color:var(--lime)}
-.dir-i .i-msg.m-aura{background:var(--c);color:var(--nero);box-shadow:inset 0 0 0 8px var(--nero)}
+.dir-i .i-msg.m-aura{background:var(--nero);color:var(--c);box-shadow:inset 0 0 0 7px var(--c)}
 .dir-i .i-msg.m-info{background:var(--bianco);color:var(--nero);box-shadow:inset 14px 0 0 var(--c);padding-left:40px}
 .dir-i .i-msg.m-punto{background:var(--nero);color:var(--bianco)}
 .dir-i .i-msg.m-game{background:var(--nero);color:var(--lime);box-shadow:inset 18px 0 0 var(--c)}

@@ -140,7 +140,7 @@ export function creaPartita(opts){
         if (r && !volo.fuori){ const tx = volo.arrivo.x - 0.5*(ricevente === 0 ? 1 : -1); sc.metti(ricevente, r.x + (tx - r.x)*Math.min(1, dt*4), r.z); }
         if (ricevente === 0 && !volo.fuori){
           const resto = (1 - volo.k)*volo.t;
-          if (opts.auto?.() && !volo.premuto && resto <= 0.04) premi();   // gioco automatico per le prove
+          if (opts.auto?.() && !volo.premuto && resto <= 0.04){ premi(); if (!volo){ raf = requestAnimationFrame(loop); return; } }   // gioco automatico per le prove (in lezione il colpo chiude il volo)
           sc.anello(volo.arrivo.x, volo.arrivo.z, 1 + resto*1.6, resto < 1.2, resto <= FINESTRA.buono ? (colori.anelloOk || '#C8F031') : (colori.anello || '#ffffff'));
         } else sc.anello(0, 0, 1, false);
         if (volo.k >= 1){

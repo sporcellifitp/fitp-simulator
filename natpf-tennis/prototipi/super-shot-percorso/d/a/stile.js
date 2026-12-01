@@ -165,7 +165,7 @@ export const css = `
 .dir-a .a-ok svg{width:40px;height:40px;margin-right:4px}
 .dir-a .a-avv{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:330px;height:84px;padding:0 22px 0 30px;background:var(--grigio);box-shadow:inset 12px 0 0 var(--pc,var(--blu))}
 .dir-a .a-avv b{font:900 50px/.9 var(--d);font-style:italic;text-transform:uppercase;padding-top:6px}
-.dir-a .a-avv small{font:800 20px/1 var(--t);text-transform:uppercase;letter-spacing:.08em;color:var(--t2)}
+.dir-a .a-avv small{font:800 24px/1 var(--t);text-transform:uppercase;letter-spacing:.08em;color:var(--t2)}
 .dir-a .a-pg-pronti .a-via{position:absolute;left:96px;top:722px;width:900px;height:150px}
 .dir-a .a-pg-pronti .a-via .tab{width:150px}
 .dir-a .a-pg-pronti .a-via .txt{font-size:120px}
@@ -233,9 +233,9 @@ export const css = `
 .dir-a .a-mini .txt{font-size:60px}
 .dir-a .a-mini.on .tab{background:#fff;color:var(--inch)}
 .dir-a .a-mini.on.fuoco .tab{background:var(--inch);color:var(--lime)}
-.dir-a .a-scheda-mini{position:absolute;left:800px;bottom:288px;width:600px;display:flex;flex-direction:column;align-items:flex-start}
+.dir-a .a-scheda-mini{position:absolute;left:790px;bottom:288px;width:620px;display:flex;flex-direction:column;align-items:flex-start}
 .dir-a .a-scheda-mini .dato{background:var(--blu);color:#fff;font:800 26px/1 var(--t);text-transform:uppercase;letter-spacing:.08em;padding:11px 18px 10px}
-.dir-a .a-scheda-mini h2{margin:0;background:var(--inch);color:#fff;font:900 92px/1 var(--d);font-style:italic;text-transform:uppercase;padding:12px 60px 4px 22px;clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%);white-space:nowrap}
+.dir-a .a-scheda-mini h2{margin:0;max-width:620px;box-sizing:border-box;background:var(--inch);color:#fff;font:900 80px/1 var(--d);font-style:italic;text-transform:uppercase;padding:12px 60px 4px 22px;clip-path:polygon(0 0,100% 0,calc(100% - 30px) 100%,0 100%);white-space:nowrap}
 .dir-a .a-scheda-mini p{margin:0;width:100%;box-sizing:border-box;background:#fff;border:3px solid var(--inch);border-top:0;padding:20px 24px 22px;font:600 32px/1.3 var(--t);color:var(--inch)}
 .dir-a .a-scheda-mini .a-via{margin-top:18px;width:auto;height:112px;padding-right:70px}
 .dir-a .a-scheda-mini .a-via .tab{width:112px}
