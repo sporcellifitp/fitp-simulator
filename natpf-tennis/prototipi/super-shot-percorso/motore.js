@@ -88,6 +88,8 @@ async function vai(nome, { sostituisci = false, dati } = {}){
   if (!SCHERMATE.includes(nome)) nome = 'menu';
   const da = S.schermata;
   if (!sostituisci && da !== nome && da !== 'pausa' && nome !== 'pausa') S.storia.push(da);
+  if (da === 'pausa' && nome === 'opzioni') S.daPausa = true;   // da Pausa → Opzioni, Indietro torna alla pausa
+  else if (nome !== 'opzioni') S.daPausa = false;
   if (da === 'partita' && nome !== 'pausa') partita.ferma();
   S.schermata = nome;
   if (nome === 'partita' && !partita.attiva) avviaPartita(dati?.modo || (S.modo === 'lezione' ? 'lezione' : 'partita'));
@@ -101,6 +103,7 @@ function indietro(){
   if (S.schermata === 'partita'){ pausa(true); return; }
   if (S.schermata === 'pausa'){ pausa(false); return; }
   if (S.conferma){ S.conferma = false; disegna(); return; }
+  if (S.schermata === 'opzioni' && S.daPausa && partita.attiva){ S.daPausa = false; S.schermata = 'pausa'; disegna(true); scenaPer('partita'); return; }
   const prec = S.storia.pop();
   if (prec && prec !== 'partita' && prec !== 'pausa' && prec !== 'avvio' && prec !== 'collega') vai(prec, { sostituisci: true });
   else if (S.schermata !== 'menu') vai('menu', { sostituisci: true });
