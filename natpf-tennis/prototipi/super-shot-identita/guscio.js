@@ -44,11 +44,22 @@ const FOTO = new URLSearchParams(location.search).has('foto');   // scatti per l
 if (FOTO){ Object.assign(wrap.style, { width: '1920px', height: '1080px', maxHeight: 'none', aspectRatio: 'auto', borderRadius: '0' }); document.querySelector('main').style.maxWidth = 'none'; }
 function adatta(){
   if (FOTO){ scala = 1; tv.style.transform = 'none'; return; }
+  // la TV entra intera nel riquadro (larghezza e altezza) ed è centrata: anche a schermo intero
   const r = wrap.getBoundingClientRect();
-  scala = r.width/1920;
-  tv.style.transform = `scale(${scala})`;
+  if (!r.width || !r.height) return;
+  scala = Math.min(r.width/1920, r.height/1080);
+  const ox = (r.width - 1920*scala)/2, oy = (r.height - 1080*scala)/2;
+  tv.style.transform = `translate(${ox}px, ${oy}px) scale(${scala})`;
 }
 addEventListener('resize', adatta);
+document.addEventListener('fullscreenchange', () => requestAnimationFrame(adatta));
+try { new ResizeObserver(adatta).observe(wrap); } catch {}
+$('#intero').addEventListener('click', () => {
+  try {
+    if (document.fullscreenElement) document.exitFullscreen?.();
+    else wrap.requestFullscreen?.().catch(() => { avviso.textContent = 'Lo schermo intero non è disponibile qui: allarga la finestra del browser'; avviso.classList.add('su'); setTimeout(() => avviso.classList.remove('su'), 2200); });
+  } catch {}
+});
 
 // ---------- galleria ----------
 async function mostraGalleria(){

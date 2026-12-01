@@ -41,7 +41,11 @@ main{max-width:1680px; margin:0 auto; padding-block:18px 60px}
 
 /* vista dal vivo */
 .vivo{display:grid; gap:22px}
-.tv-wrap{position:relative; width:100%; max-height:calc(100vh - 140px); aspect-ratio:16/9; margin:0 auto; overflow:hidden; border-radius:10px; background:#000}
+.tv-wrap{position:relative; width:min(100%, calc((100vh - 150px) * 16 / 9)); aspect-ratio:16/9; margin:0 auto; overflow:hidden; border-radius:10px; background:#000}
+.tv-wrap:fullscreen{width:100vw; height:100vh; aspect-ratio:auto; border-radius:0}
+.sotto-tv{display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap}
+.sotto-tv button{all:unset; cursor:pointer; font:600 13px/1 var(--chrome); padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.sotto-tv button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
 #tv{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#000; isolation:isolate}
 #tv canvas{position:absolute; inset:0; width:1920px; height:1080px; z-index:1; display:block}
 #tv .fondo{position:absolute; inset:0; z-index:0}
@@ -129,7 +133,7 @@ main{max-width:1680px; margin:0 auto; padding-block:18px 60px}
         <div class="carica" id="carica">Carico i personaggi…</div>
       </div>
     </div>
-    <p class="comandi">Il mouse fa da puntatore del telefono: il cursore è attirato dalle voci vicine. Funzionano anche frecce e Invio.</p>
+    <div class="sotto-tv"><button type="button" id="intero">Schermo intero</button><p class="comandi" style="margin:0">Il mouse fa da puntatore del telefono: il cursore è attirato dalle voci vicine. Funzionano anche frecce e Invio. Esc esce dallo schermo intero.</p></div>
     <div class="sotto">
       <article class="descr" id="descr"></article>
       <div class="scheda-wrap" id="scheda"></div>
