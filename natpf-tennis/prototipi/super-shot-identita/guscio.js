@@ -40,7 +40,10 @@ applicaRidotto();
 if (RIF_URL) $('#link-rif').href = RIF_URL; else $('#link-rif').hidden = true;
 
 // ---------- scala della TV ----------
+const FOTO = new URLSearchParams(location.search).has('foto');   // scatti per la galleria: TV a scala 1
+if (FOTO){ Object.assign(wrap.style, { width: '1920px', height: '1080px', maxHeight: 'none', aspectRatio: 'auto', borderRadius: '0' }); document.querySelector('main').style.maxWidth = 'none'; }
 function adatta(){
+  if (FOTO){ scala = 1; tv.style.transform = 'none'; return; }
   const r = wrap.getBoundingClientRect();
   scala = r.width/1920;
   tv.style.transform = `scale(${scala})`;

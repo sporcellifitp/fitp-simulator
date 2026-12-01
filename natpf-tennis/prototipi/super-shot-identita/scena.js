@@ -243,7 +243,7 @@ export function creaScena(canvas){
     const par = !ridotto ? (cfg.parallasse || 0) : 0;
     camera.position.x += mouse.sx*par; camera.position.y += mouse.sy*par*0.4;
     look.copy(base.look); camera.fov = base.fov; camera.updateProjectionMatrix(); camera.lookAt(look);
-    for (const a of attori.values()){ a.radice.position.copy(a.pos); a.radice.rotation.y = a.ry; posa(a, tempo); }
+    for (const a of attori.values()){ if (a.muovi && a.muovi()) a.muovi = null; a.radice.position.copy(a.pos); a.radice.rotation.y = a.ry; posa(a, tempo); }
     extra?.update?.(dt, tempo);
     renderer.render(scene, camera);
     requestAnimationFrame(loop);
@@ -271,6 +271,24 @@ export function creaScena(canvas){
       tween = { da: { pos: base.pos.clone(), look: base.look.clone(), fov: base.fov }, a, t0: performance.now(), durata };
     },
     stato(i, st){ const a = attori.get(`p${i}`); if (a) a.stato = st; },
+    // sposta l'attore i verso (x, z) in `durata` ms, girandolo verso ry se dato
+    sposta(i, x, z, durata = 700, ry){
+      const a = attori.get(`p${i}`); if (!a) return;
+      const da = { x: a.pos.x, z: a.pos.z, ry: a.ry }, t0 = performance.now(), d = ridotto ? 0 : durata;
+      a.muovi = () => { const k = d ? Math.min(1, (performance.now() - t0)/d) : 1, e = k < 0.5 ? 2*k*k : 1 - Math.pow(-2*k + 2, 2)/2;
+        a.pos.x = da.x + (x - da.x)*e; a.pos.z = da.z + (z - da.z)*e; if (ry !== undefined) a.ry = da.ry + (ry - da.ry)*e; return k >= 1; };
+    },
+    // cambia il personaggio dell'attore i (stessa posizione, stato e scala)
+    async cambia(i, id){
+      const vecchio = attori.get(`p${i}`); if (!vecchio || vecchio.id === id) return;
+      const gen = generazione;
+      const nuovo = await creaAttore(`p${i}`, { id, x: vecchio.pos.x, z: vecchio.pos.z, ry: vecchio.ry, stato: vecchio.stato, scala: vecchio.scala }, gen);
+      if (!nuovo || gen !== generazione) return;
+      const ora = attori.get(`p${i}`); ora?.radice.removeFromParent(); ora?.palla?.removeFromParent();
+      attori.set(`p${i}`, nuovo); scene.add(nuovo.radice);
+    },
+    // punto del mondo → coordinate della TV (1920 × 1080)
+    proietta(x, y, z){ camera.updateMatrixWorld(); const v = V(x, y, z).project(camera); return { x: (v.x + 1)/2*1920, y: (1 - v.y)/2*1080 }; },
     mouse(x, y){ mouse.x = x; mouse.y = y; },
     ridotto(v){ ridotto = !!v; },
     precarica(ids){ ids.forEach(caricaModello); },
