@@ -76,14 +76,16 @@ const css = `
 
 .dir-g .g-nastro{position:relative;display:block;transform:rotate(var(--r));transition:transform .14s ease-out;isolation:isolate;
   animation:g-attacca .42s cubic-bezier(.2,.8,.2,1) both}
-.dir-g .g-carta{position:absolute;inset:0;display:flex;align-items:center;padding:0 30px 0 74px;background:var(--nastro);color:var(--inch);clip-path:var(--zz);
+.dir-g .g-carta{position:absolute;inset:0;display:flex;align-items:center;padding:0 30px 0 74px;background:var(--nastro);color:var(--inch);clip-path:var(--zz);transition:background .14s,color .14s;
   box-shadow:inset 0 4px 0 rgba(17,17,17,.07),inset 0 -4px 0 rgba(17,17,17,.07)}
 .dir-g .g-ombra{position:absolute;inset:0;background:var(--inch);clip-path:var(--zz);transform:translate(5px,6px);transition:transform .14s ease-out;z-index:-1}
 .dir-g .g-carta .txt{font:900 74px/1 var(--d);letter-spacing:.01em;text-transform:uppercase;padding-top:4px;white-space:nowrap}
 .dir-g .g-adesivo{position:absolute;left:-30px;top:50%;width:84px;height:84px;margin-top:-42px;display:grid;place-items:center;background:var(--nastro);color:var(--inch);
   border:5px solid var(--inch);transform:rotate(var(--ra));transition:transform .14s ease-out}
 .dir-g .g-adesivo svg{width:52px;height:52px}
-.dir-g .g-nastro.fuoco{transform:rotate(0deg) scale(1.06);z-index:2}
+.dir-g .g-nastro.fuoco{transform:rotate(0deg) scale(1.07);z-index:2}
+.dir-g .g-nastro.fuoco:not(.g-gioca) .g-carta{background:var(--inch);color:#fff;box-shadow:none}
+.dir-g .g-nastro.fuoco:not(.g-gioca) .g-ombra{background:#fff;outline:0}
 .dir-g .g-nastro.fuoco .g-ombra{transform:translate(12px,14px)}
 .dir-g .g-nastro.fuoco .g-adesivo{transform:rotate(0deg)}
 
@@ -268,7 +270,7 @@ export default {
       <div class="campione">${nastro('Sfida un amico', 'A FUOCO', { w: 520, h: 106, r: -1.2, ra: 5, cls: 'fuoco' })}</div>`,
     icone,
     superfici: 'Il campo è vernice piena: blu, arancio nel servizio, verde nei corridoi, con un po\' di grana. Le voci sono nastro adesivo bianco con i capi strappati a zig-zag e un\'ombra nera netta; le icone sono adesivi quadrati con il bordo nero. Niente sfumature, niente bagliori: il colore viene dal luogo e dal lime di GIOCA.',
-    movimento: 'All\'avvio i nastri si attaccano uno dopo l\'altro, scoprendosi da sinistra. La voce a fuoco si raddrizza, cresce del 6 % e si stacca dal muro (l\'ombra si allunga). In scena la camera ondeggia appena e segue il puntatore.',
+    movimento: 'All\'avvio i nastri si attaccano uno dopo l\'altro, scoprendosi da sinistra. La voce a fuoco si raddrizza, cresce del 7 % e diventa un nastro nero; GIOCA resta lime e si stacca dal muro (l\'ombra si allunga). In scena la camera ondeggia appena e segue il puntatore.',
     telefono: { bg: C.cemento, ink: C.inch, pad: C.inch, padInk: '#FFFFFF', ind: '#FFFFFF', indInk: C.inch, acc: C.lime, accInk: C.inch, font: TESTO, r: '2px', rPiccolo: '0px',
       titolo: `900 40px/0.95 ${DISPLAY}`, ombra: `6px 6px 0 ${C.lime}`, logo: `<div style="width:92px">${logo('menu')}</div>`,
       icona: '<div class="g-cur" style="margin:0"></div>' },

@@ -78,7 +78,7 @@ const css = `
 
 .dir-d .d-voce{position:relative;isolation:isolate;display:flex;align-items:center;gap:20px;padding:0 26px;color:var(--gesso);outline:5px solid transparent;outline-offset:6px;transition:color .16s,outline-color .16s}
 .dir-d .d-gesso{position:absolute;left:0;top:0;z-index:-1;overflow:visible}
-.dir-d .d-gesso rect{fill:transparent;stroke:var(--gesso);stroke-width:6;stroke-dasharray:100 100;stroke-dashoffset:0;transition:fill .16s;animation:d-traccia .7s cubic-bezier(.4,0,.2,1) both}
+.dir-d .d-gesso rect{fill:var(--notte);stroke:var(--gesso);stroke-width:6;stroke-dasharray:100 100;stroke-dashoffset:0;transition:fill .16s;animation:d-traccia .7s cubic-bezier(.4,0,.2,1) both}
 .dir-d .d-voce .ic{display:grid;place-items:center;flex:none}
 .dir-d .d-voce .ic svg{width:48px;height:48px}
 .dir-d .d-voce .txt{font:700 64px/1 var(--d);letter-spacing:.01em;padding-top:2px;white-space:nowrap}

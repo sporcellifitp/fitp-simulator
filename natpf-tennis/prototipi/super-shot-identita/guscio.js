@@ -13,7 +13,7 @@ import { creaScena, PERSONAGGI } from './scena.js';
 import { icona } from './icone.js';
 
 const LETTERE = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j'];
-const RIF_URL = '';   // pagina dei riferimenti pubblicata (si riempie alla pubblicazione)
+const RIF_URL = 'https://claude.ai/artifact/JJMZxYnhQzNKvqAHuQYW7i';   // pagina dei riferimenti pubblicata (si riempie alla pubblicazione)
 const $ = s => document.querySelector(s);
 const moduli = new Map();
 const carica = id => { if (!moduli.has(id)) moduli.set(id, import(`./d/${id}.js`).then(m => m.default).catch(e => { console.error('direzione', id, e); return null; })); return moduli.get(id); };
