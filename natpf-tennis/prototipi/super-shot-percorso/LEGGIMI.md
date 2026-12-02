@@ -22,16 +22,25 @@ Aggiunte al motore, generiche e facoltative per le altre direzioni:
 - `D.varianti` e `D.alVariante`: tendine nella barra;
 - `D.statoIniziale(S)`.
 
+**Fondamenta del gioco** (regola dell'utente del 02/12): il prototipo importa i moduli del gioco da `natpf-tennis/src/`,
+senza copiarli:
+- `partita.js` (modo «potenza») usa `natpf_power_hud.js` e `natpf_stroke_outcome.js`;
+- `d/s/mosse.js` usa `natpf_card_moves.js`, cioè le coreografie di fine partita di NATPF Simulator. Chi vince fa una
+  coreografia di vittoria e chi perde una di sconfitta, scelte a caso senza ripetere l'ultima.
+
+Pubblicazione: `python3 pubblica.py <cartella>` copia il prototipo, i modelli in base64 e i moduli del gioco così come
+sono in `gioco/src/`, e stampa la mappa dei file per la pagina.
+
 `ST.miniPropri` in `d/j/stadio.js` spegne i tre bersagli fissi di J quando la versione unica mette i suoi.
 
 Richiesta dell'utente (01/12/2026): «A, J ed I mi piacciono molto. Dovrei vederli sviluppati meglio con le diverse sezioni
 fino a provare un match». Cartella isolata: non tocca il gioco né la fiera.
 
 ```bash
-cd natpf-tennis/prototipi && python3 -m http.server 8770
+cd natpf-tennis && python3 -m http.server 8770   # dalla cartella del gioco: il prototipo importa i moduli di src/
 ```
 
-poi `http://127.0.0.1:8770/super-shot-percorso/#a-avvio` (oppure `#j-menu`, `#i-partita`…: `<direzione>-<schermata>`).
+poi `http://127.0.0.1:8770/prototipi/super-shot-percorso/#a-avvio` (oppure `#j-menu`, `#i-partita`…: `<direzione>-<schermata>`).
 
 ## File
 

@@ -825,4 +825,7 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
       - fine come J con le statistiche in grafica;
       - tutto nei colori di J.
 - [x] Fine partita rifatta (02/12 notte, «info sparse e poco comprensibili»): esito, risultato, tre righe spiegate, una frase sul premio.
-- [ ] Giudizio dell'utente; poi la fase 6 (versione unica nel gioco vero di Super Shot dietro un interruttore).
+- [x] Coreografie di fine partita dal gioco (`natpf_card_moves.js` importato) e Potenza ed Energia dai moduli del gioco.
+- [x] Regola dell'utente «le fondamenta sono quelle del gioco» scritta in `CLAUDE.md`, nel piano e nella memoria.
+- [ ] Verificare cosa il prototipo rifà ancora a mano; poi la fase 6 (versione unica nel gioco vero di Super Shot dietro un
+      interruttore), che usa direttamente il gioco.

@@ -99,6 +99,7 @@ async function vai(nome, { sostituisci = false, dati } = {}){
   disegna(true);
   if (location.hash !== `#${D.id}-${nome}`) history.replaceState(null, '', `#${D.id}-${nome}`);
   await scenaPer(nome === 'pausa' ? 'partita' : nome);
+  D.dopoDisegno?.(S, { sc, tv });   // anche dopo la scena (gli attori possono essere stati rifatti)
   if (nome === 'collega') simulaTelefono();
 }
 function indietro(){

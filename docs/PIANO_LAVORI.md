@@ -34,19 +34,16 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Prima di questo: B96 (UX e navigazione), fatto il 29/11. Lo zip e l'installer di prova con il B96 non sono ancora stati
   consegnati.
 
-**Prossima azione esatta (02/12, sera):**
-1. Fatto: la versione unica del prototipo (`natpf-tennis/prototipi/super-shot-percorso/d/s.js`, prima voce della barra), con
-   gli sblocchi scelti dall'utente (traguardi + Palline, 6 personaggi subito). Pubblicata su
-   https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9
-2. Fatte le scelte dell'utente sulle varianti (02/12 sera):
-   - partita: tabellone di A, Potenza ed Energia come NATPF Simulator, niente Aura shot;
-   - pausa come Studio;
-   - fine come J, con le statistiche in grafica;
-   - tutto nei colori di J.
-
-   Ora si aspetta il suo giudizio.
-3. Poi la fase 6: palette e caratteri definitivi, componenti, menu nel gioco vero di Super Shot dietro un interruttore,
-   le altre schermate, gli sblocchi veri (salvataggio sul computer).
+**Prossima azione esatta (02/12, notte):**
+1. Fatto:
+   - versione unica del prototipo con partita, pausa e fine scelte dall'utente;
+   - fine partita rifatta;
+   - coreografie di fine partita prese dal gioco (`natpf_card_moves.js`, importato);
+   - Potenza ed Energia dai moduli del gioco (`natpf_power_hud.js`, `SUPER.power`).
+2. Regola nuova dell'utente: le fondamenta sono quelle del gioco (§2 e `CLAUDE.md`). Prima della fase 6 va fatta la
+   verifica di cosa il prototipo rifà ancora a mano: partita a tempismo, sblocchi e Palline, dati in `dati.js`. Va decisa
+   con l'utente la strada: il menu nuovo dentro il gioco vero, che usa già tutto.
+3. Poi la fase 6.
 
 Il nome del gioco commerciale di riferimento non si scrive mai.
 
@@ -74,6 +71,16 @@ Il nome del gioco commerciale di riferimento non si scrive mai.
    modello usare**; poi si mostra il costo e si aspetta il sì. Cancellare un progetto Higgsfield richiede il suo ok.
 
 ---
+- **(02/12/2026) Fondamenta del gioco** (regola dell'utente del 02/12/2026: «stiamo sviluppando un'interfaccia grafica nuova, ma le
+  fondamenta sono tutto ciò che abbiamo costruito ora e che è in memoria»).
+  - La nuova UI di Super Shot (e ogni prototipo) cambia **solo la grafica**.
+  - Motore, gesti e telefono, colpi e fisica, potenza, energia e colpo super, coreografie di fine partita
+    (`natpf_card_moves.js`), personaggi 3D, edizioni, sblocchi, testi e voce restano **quelli del gioco**, descritti in
+    `docs/PROJECT_MEMORY.md`.
+  - Si **importano i moduli del gioco**: non si copiano e non si riscrivono. Se manca qualcosa, si aggiunge nel gioco.
+  - I prototipi in `natpf-tennis/prototipi/` importano da `natpf-tennis/src/`. La pagina pubblicata li copia così come
+    sono (`super-shot-percorso/pubblica.py`).
+  - Animazioni solo native, cioè codice sui modelli 3D, mai immagini o video generati.
 
 ## 3. Richiesta del 04/11/2026 e risposte dell'utente
 

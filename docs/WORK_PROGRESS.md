@@ -1175,3 +1175,20 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   Dettagli in `docs/super-shot-ui/scelte-percorso.md`.
 - Verifiche: tre casi fotografati e guardati (vinta, persa, sblocco), nessun errore della pagina; gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
 
+## 02/12/2026 (notte) · Super Shot: coreografie di fine partita dal gioco, regola delle fondamenta
+- File:
+  - nuovi `natpf-tennis/prototipi/super-shot-percorso/d/s/mosse.js` e `pubblica.py`;
+  - cambiati `scena.js` (`mossa(i, m)`), `partita.js` (importa `natpf_power_hud.js` e `natpf_stroke_outcome.js`),
+    `motore.js` (`dopoDisegno` anche dopo la scena), `d/s.js`;
+  - documenti: `CLAUDE.md`, `PIANO_LAVORI.md` §2, `PROJECT_MEMORY.md`, LEGGIMI del percorso, `perc-prova.mjs` (indirizzo
+    dalla cartella del gioco).
+- Verifiche (Chromium, disegno software):
+  - 12 fine partita fotografate (6 vittorie, 6 sconfitte, mosse diverse);
+  - la pagina costruita da `pubblica.py`, servita da sola con 24 moduli del gioco copiati: partita, potenza, «Stanco»,
+    pausa, fine e mosse senza errori;
+  - A, J e I in partita senza errori.
+- Prove: gioco 2260 passate su 2261 (1 saltata, 0 fallite); sito 350/350. Un primo giro del gioco aveva 1 prova fallita, con il
+  browser e i server di prova accesi; il secondo giro è verde. Non so quale fosse (probabilmente quella instabile sotto
+  carico già segnata).
+- Non verificato: visualizzatore di claude.ai, scheda video, TV, telefono vero.
+

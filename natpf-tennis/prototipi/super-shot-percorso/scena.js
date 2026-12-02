@@ -8,6 +8,7 @@
 //   extra         funzione (THREE, ctx) → { update(dt, t), dispose() } per oggetti propri della direzione
 //   materiale     'vero' | 'toon' | { sagoma: '#colore' }
 //   attori        [{ id, x, z, ry, stato, scala }]   stati: idle, pronto, eroe, palleggio, esulta, saluto
+//   mossa(i, m)   coreografia di fine partita { giro, at(u), posa(u) } (d/s/mosse.js), sopra lo stato
 //   camera        { pos:[x,y,z], look:[x,y,z], fov }, deriva { ampiezza, velocita }, parallasse (numero)
 //   racchetta, palla, ombre (true = ombre vere dal sole, altrimenti macchia morbida sotto i piedi)
 import * as THREE from 'three';
@@ -207,6 +208,16 @@ export function creaScena(canvas){
   function posa(a, t){
     if (!a.modello) return;
     const O = a.ossa; for (const [b, q] of a.riposo) b.quaternion.copy(q);
+    // mossa di fine partita: tutto il personaggio si sposta (destra/avanti per chi guarda, su, giro) come in NATPF,
+    // e la posa di braccia, busto, testa e gambe viene dalla mossa
+    let M = null, MP = null;
+    if (a.mossa){
+      const u = ridotto ? 0.2 : (((t - (a.mossaT0 || 0))/(a.mossa.giro || 2.05)) % 1 + 1) % 1;
+      M = a.mossa.at(u); MP = a.mossa.posa(u);
+      const c = Math.cos(a.ry), s2 = Math.sin(a.ry), r = M.right || 0, f = M.fwd || 0;
+      a.radice.position.x += r*c + f*s2; a.radice.position.z += -r*s2 + f*c;
+      a.radice.rotation.y = a.ry + (M.yaw || 0);
+    }
     a.radice.updateWorldMatrix(true, true);
     const rq = a.radice.quaternion;
     const loc = (x, y, z) => V(x, y, z).applyQuaternion(rq);
@@ -218,6 +229,7 @@ export function creaScena(canvas){
     if (st === 'saluto'){ const k = Math.sin(t*5 + a.fase)*0.25; ra = [-0.6, 0.75, 0.15]; rf = [-0.2 + k, 1, 0.2]; }
     if (st === 'esulta'){ const k = Math.sin(t*7 + a.fase)*0.15; la = [0.5, 1, 0.1 + k]; lf = [0.2, 1, 0]; ra = [-0.5, 1, 0.1 - k]; rf = [-0.2, 1, 0.1]; }
     if (st === 'palleggio'){ ra = [-0.3, -0.75, 0.6]; rf = [0.45, 0.05, 0.9]; la = [0.3, -1, 0.15]; lf = [0.15, -0.6, 0.6]; }
+    if (MP){ ({ la, lf, ra, rf } = { la, lf, ra, rf, ...MP }); }
     if (a.swing > 0){
       // colpo: il braccio della racchetta passa da dietro a davanti; rovescio = dal lato opposto
       const p = 1 - a.swing, ang = -1.2 + p*3.6, sx = a.swingDir < 0 ? -1 : 1;
@@ -228,8 +240,15 @@ export function creaScena(canvas){
     if (O.Spine02){ O.Spine02.rotateX(respiro*0.015 + (st === 'pronto' ? 0.18 : 0)); }
     if (O.LeftArm && O.LeftForeArm){ punta(O.LeftArm, O.LeftForeArm, loc(...la)); punta(O.LeftForeArm, O.LeftHand, loc(...lf)); }
     if (O.RightArm && O.RightForeArm){ punta(O.RightArm, O.RightForeArm, loc(...ra)); punta(O.RightForeArm, O.RightHand, loc(...rf)); }
+    if (MP){
+      if (O.Spine02 && MP.busto) O.Spine02.rotateX(MP.busto);
+      if (O.Head){ if (MP.testa?.pitch) O.Head.rotateX(MP.testa.pitch); if (MP.testa?.roll) O.Head.rotateZ(MP.testa.roll); if (MP.testa?.yaw) O.Head.rotateY(MP.testa.yaw); }
+      // piedi che si staccano da terra: coscia avanti e ginocchio piegato (l'alzata in metri della mossa)
+      const gamba = (su, giu, h, indietro = 0) => { if (!O[su] || !O[giu] || !(h > 0.002 || indietro)) return; const k = Math.min(1.2, h*7); O[su].rotateX(-k + indietro); O[giu].rotateX(2*k + Math.abs(indietro)*1.4); };
+      gamba('RightUpLeg', 'RightLeg', M.footL || 0, MP.calcioD || 0); gamba('LeftUpLeg', 'LeftLeg', M.footR || 0, MP.calcioS || 0);
+    }
     if (O.Head && cfg.guarda){ O.Head.rotateY(mouse.sx*0.25); O.Head.rotateX(-mouse.sy*0.12); }
-    const salto = st === 'pronto' ? Math.abs(Math.sin(t*4.4 + a.fase))*0.05 : st === 'esulta' ? Math.abs(Math.sin(t*7 + a.fase))*0.22 : respiro*0.006;
+    const salto = M ? (M.up || 0) + (MP?.molla || 0) : st === 'pronto' ? Math.abs(Math.sin(t*4.4 + a.fase))*0.05 : st === 'esulta' ? Math.abs(Math.sin(t*7 + a.fase))*0.22 : respiro*0.006;
     a.modello.position.y = a.base + salto;
     if (st === 'palleggio' && !a.palla && a.racchetta){ a.palla = new THREE.Mesh(new THREE.SphereGeometry(0.06, 16, 12), new THREE.MeshStandardMaterial({ color: cfg.palla || '#dff24a', roughness: 0.6 })); scene.add(a.palla); }
     if (a.palla) a.palla.visible = st === 'palleggio' && a.radice.visible;
@@ -285,6 +304,8 @@ export function creaScena(canvas){
       tween = { da: { pos: base.pos.clone(), look: base.look.clone(), fov: base.fov }, a, t0: performance.now(), durata };
     },
     stato(i, st){ const a = attori.get(`p${i}`); if (a) a.stato = st; },
+    // mossa di fine partita (d/s/mosse.js: le coreografie di NATPF Simulator); null la toglie
+    mossa(i, m){ const a = attori.get(`p${i}`); if (a){ a.mossa = m || null; a.mossaT0 = tempo; } },
     // sposta l'attore i verso (x, z) in `durata` ms, girandolo verso ry se dato
     sposta(i, x, z, durata = 700, ry){
       const a = attori.get(`p${i}`); if (!a) return;

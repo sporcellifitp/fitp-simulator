@@ -11,13 +11,20 @@ const DURATA = { Lenta: 1.5, Media: 1.18, Veloce: 0.95 };
 const RITORNO = { Lenta: 0.72, Media: 0.8, Veloce: 0.87 };
 const PUNTI = ['0', '15', '30', '40'];
 // Modo «potenza» (versione unica, scelta dell'utente del 02/12: niente Aura shot, energia e power shot in basso come in
-// NATPF Simulator, stesse dinamiche): barra della potenza dopo ogni colpo con la tacca della soglia del colpo super
-// (SUPER.power = 0,86 in natpf_stroke_outcome.js; si vede 1,8 s, il super 2,6 s come POWER_HUD), energia = 1 − stanchezza
-// che cala correndo durante lo scambio e torna tra un punto e l'altro (natpf_skill.fatigueStep / fatigueRest), «Affaticato»
-// sotto 0,5 e «Stanco» sotto 0,25 (ENERGY in natpf_power_hud.js). Qui la potenza viene dal tempismo: nel gioco dal telefono.
-export const SOGLIA_SUPER = 0.86, MOSTRA = { colpo: 1.8, super: 2.6 }, ENERGIA = { affaticato: 0.5, stanco: 0.25 };
-export function vistaPotenza(potenza, sup){ return { fill: sup ? 1 : potenza, super: !!sup, label: sup ? 'POWER SHOT!' : potenza >= SOGLIA_SUPER ? 'Fortissimo' : potenza >= 0.65 ? 'Forte' : 'Potenza' }; }
-export function statoEnergia(e){ return e <= ENERGIA.stanco ? 'stanco' : e <= ENERGIA.affaticato ? 'affaticato' : 'ok'; }
+// NATPF Simulator, stesse dinamiche). REGOLA DELL'UTENTE (02/12): le fondamenta sono quelle del gioco, niente copie né
+// riscritture: soglia, tempi e stati vengono dai moduli del gioco. Barra della potenza dopo ogni colpo con la tacca della
+// soglia del colpo super (SUPER.power, natpf_stroke_outcome.js; powerView di natpf_power_hud.js), visibile POWER_HUD.showS,
+// il super POWER_HUD.superS; energia = 1 − stanchezza con gli stati di energyView (ENERGY: «affaticato», «stanco»).
+// Qui la potenza viene dal tempismo e la stanchezza dalla corsa del prototipo: nel gioco dal telefono e da fatigueStep.
+// Il nome sul super («POWER SHOT!») è la scelta dell'utente per Super Shot (nel gioco generico oggi è «Aura shot»).
+import { POWER_HUD, powerView, energyView } from '../../src/natpf/natpf_power_hud.js';
+import { SUPER } from '../../src/natpf/natpf_stroke_outcome.js';
+export const SOGLIA_SUPER = SUPER.power, MOSTRA = { colpo: POWER_HUD.showS, super: POWER_HUD.superS };
+export function vistaPotenza(potenza, sup){
+  const v = powerView({ superRel: potenza/SUPER.power, super: sup, intent: {} });
+  return { ...v, label: sup ? 'POWER SHOT!' : v.label };
+}
+export function statoEnergia(e){ return energyView(1 - e).state; }
 
 export function creaPartita(opts){
   const { sc, S, hud, messaggio, fine } = opts;

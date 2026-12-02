@@ -2007,3 +2007,21 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
 - Sblocchi: niente premi giornalieri, offerte a tempo, premi a caso o denaro vero (regole PEGI dal 06/2026). La proposta
   è in `sblocchi.md`.
 
+## Regola delle fondamenta (02/12/2026, utente)
+«Stiamo sviluppando un'interfaccia grafica nuova, ma le fondamenta sono tutto ciò che abbiamo costruito ora e che è in
+memoria.»
+- La UI nuova cambia solo la grafica; logica, dinamiche, animazioni e dati restano quelli del gioco e si importano.
+- Nel prototipo del percorso (`natpf-tennis/prototipi/super-shot-percorso/`) sono già importati dal gioco:
+  - coreografie di fine partita (`natpf_card_moves.js`: 11 di vittoria e 6 di sconfitta, scelta a caso senza ripetere
+    l'ultima, giro di 2,05 s, passi veri);
+  - Potenza ed Energia (`natpf_power_hud.js`: `powerView`, `energyView`, `POWER_HUD`; `SUPER.power` da
+    `natpf_stroke_outcome.js`).
+- Nel prototipo restano fatti a mano, perché non c'è il telefono:
+  - la partita a tempismo;
+  - la stanchezza dalla corsa simulata;
+  - l'adattatore della posa delle mascotte per lo scheletro dei personaggi 3D (`d/s/mosse.js`);
+  - sblocchi e Palline (nel gioco non ci sono ancora: vanno aggiunti nel gioco).
+- Server per provarlo: dalla cartella `natpf-tennis/`, perché il prototipo importa `../../src/`.
+- Pagina pubblicata: `super-shot-percorso/pubblica.py` copia i moduli che servono in `gioco/src/`.
+- Animazioni solo native.
+

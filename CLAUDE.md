@@ -73,6 +73,16 @@ Il controllo dei tipi (`npm run lint`) non è affidabile come gate (codice JS co
 
 ## Regole di prodotto
 
+- **Fondamenta del gioco** (regola dell'utente del 02/12/2026: «stiamo sviluppando un'interfaccia grafica nuova, ma le
+  fondamenta sono tutto ciò che abbiamo costruito ora e che è in memoria»).
+  - La nuova UI di Super Shot (e ogni prototipo) cambia **solo la grafica**.
+  - Motore, gesti e telefono, colpi e fisica, potenza, energia e colpo super, coreografie di fine partita
+    (`natpf_card_moves.js`), personaggi 3D, edizioni, sblocchi, testi e voce restano **quelli del gioco**, descritti in
+    `docs/PROJECT_MEMORY.md`.
+  - Si **importano i moduli del gioco**: non si copiano e non si riscrivono. Se manca qualcosa, si aggiunge nel gioco.
+  - I prototipi in `natpf-tennis/prototipi/` importano da `natpf-tennis/src/`. La pagina pubblicata li copia così come
+    sono (`super-shot-percorso/pubblica.py`).
+  - Animazioni solo native, cioè codice sui modelli 3D, mai immagini o video generati.
 - **Due prodotti** (richiesta dell'utente del 16/11/2026, bozza in `docs/PRODOTTI_FIERA_E_ONLINE.md`): versione per la
   **FIERA** (NATPF Simulator: installer Windows, stand, app Android) e versione **ONLINE** con vita propria (FITP
   Simulator, web). Ogni richiesta si segna nel registro del §3 di quel documento con il prodotto: **di base FIERA**.

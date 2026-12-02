@@ -102,3 +102,19 @@ Rifatta in `d/s/partita.js` per una lettura sola, dall'alto in basso:
 Tolti tachimetro, anello, barra dei punti vinti, barre degli scambi e il riquadro staccato del premio. Provata nei casi
 partita vinta, partita persa e sblocco.
 
+## Animazioni di fine partita e regola delle fondamenta (02/12, notte)
+
+> «Il giocatore faccia qualche animazione, come quelle fatte per NATPF Simulator in caso di vittoria o sconfitta. Solo
+> animazioni native, non immagini generate.» E poi: «Questo deve valere per ogni aspetto del gioco: le fondamenta sono
+> tutto ciò che abbiamo costruito e che è in memoria.»
+
+- Le coreografie sono quelle del gioco (`natpf_card_moves.js`, importato), 11 di vittoria e 6 di sconfitta:
+  - vittoria: salti di gioia, giravolta, sei-sette, Aura, quattro passi di festa, robot, disco con il dab, corsa
+    all'indietro, passi incrociati, braccia a pendolo, su il soffitto;
+  - sconfitta: testa bassa con la racchetta trascinata, sospiro, lacrima, passi indietro, sassolino, capriccio.
+- Chi vince fa una mossa di vittoria e chi perde una di sconfitta; la scelta a caso non ripete l'ultima.
+- La posa delle mascotte è adattata ai personaggi 3D (`d/s/mosse.js`). Mancano la faccia triste e gli effetti disegnati
+  (alone, nuvoletta), perché i personaggi 3D non li hanno.
+- Potenza ed Energia ora vengono dai moduli del gioco.
+- Regola scritta in `CLAUDE.md`, `docs/PIANO_LAVORI.md` §2 e `docs/PROJECT_MEMORY.md`.
+

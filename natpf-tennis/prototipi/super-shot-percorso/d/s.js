@@ -11,6 +11,7 @@ import { extra } from './s/campo-mini.js';
 import { css as cssS } from './s/stile.js';
 import * as SCH from './s/schermate.js';
 import * as PAR from './s/partita.js';
+import { scegliMosse } from './s/mosse.js';
 import { statoProgressi, libero, traguardo, dopoPartita, LIVELLI } from './s/progressi.js';
 import { PERSONAGGI, CATEGORIE, COSMETICI, personaggio as pers } from '../dati.js';
 
@@ -58,6 +59,14 @@ export default {
   schermate: { ...J.schermate, menu: SCH.menu, personaggio: SCH.personaggio, sfida: SCH.sfida, allenamento: SCH.allenamento, spogliatoio: SCH.spogliatoio, pausa: PAR.pausa, fine },
   hud: PAR.hud, messaggio: PAR.messaggio,
   statoIniziale: statoProgressi,
+  // fine partita: chi vince e chi perde fanno una coreografia di NATPF Simulator (d/s/mosse.js, dai moduli del gioco);
+  // fuori dalla fine partita le mosse si tolgono
+  dopoDisegno(S, { sc }){
+    const u = S.ultima, qui = S.schermata === 'fine' && u && u.modo !== 'lezione';
+    if (qui){ if (!u.mosse) u.mosse = scegliMosse(!!u.vinta); sc.mossa(0, u.mosse.io); sc.mossa(1, u.mosse.avversario); }
+    else if (S._mosseAccese){ sc.mossa(0, null); sc.mossa(1, null); }
+    S._mosseAccese = !!qui;
+  },
   alFuoco(el, x){
     J.alFuoco(el, x);
     if (x.S?.schermata !== 'menu') return;

@@ -4,7 +4,7 @@ const [,, dir = 'a', out = '.', passi = 'avvio,collega,menu,personaggio,pronti,p
 const browser = await chromium.launch({ proxy: { server: process.env.HTTPS_PROXY, bypass: 'localhost,127.0.0.1' }, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const page = await browser.newPage({ viewport: { width: 2300, height: 1220 } });
 const err = []; page.on('pageerror', e => err.push('[pageerror] ' + e.message)); page.on('console', m => { if (m.type() === 'error') err.push('[console] ' + m.text()); });
-await page.goto(`http://127.0.0.1:8770/super-shot-percorso/#${dir}-avvio`, { waitUntil: 'load' });
+await page.goto(`http://127.0.0.1:8770/prototipi/super-shot-percorso/#${dir}-avvio`, { waitUntil: 'load' });
 await page.waitForFunction(() => document.querySelector('#carica')?.classList.contains('via'), null, { timeout: 120000 });
 await page.waitForTimeout(1500);
 const foto = async n => { await page.locator('#tv').screenshot({ path: `${out}/${dir}-${n}.png` }); };
