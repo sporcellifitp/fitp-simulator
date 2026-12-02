@@ -2035,4 +2035,5 @@ memoria.»
   scartato anche questo: il nome non deve essere sempre per esteso.
 - Ora (02/12) si fanno dieci versioni in stili diversi, anche con monogramma e logotipo insieme. L'utente è «aperto a
   tutto». Lavoro in `docs/super-shot-ui/brand/dieci/`.
-
+- Logo scelto (02/12): **Divisa**, nelle forme D1 (SUPERSHOT corsivo largo, SUPER sottile e SHOT pieno) e D2 (su due righe
+  con la banda inclinata). L'icona va rifatta più forte. Lavoro in `docs/super-shot-ui/brand/divisa/`.
