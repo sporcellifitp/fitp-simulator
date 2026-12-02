@@ -41,12 +41,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   Moneta «SuperCoin». Stadio di J: «Tutti e due», cioè un ambiente in più da scegliere nelle Opzioni (B97.13).
 - Fatto B97.3: Chi gioca e Pronti in J.
 - Prossimo: **B97.4, Sfida un amico** (pagina dei due telefoni di «In due qui» e invito online, in J); poi B97.5 HUD.
-- (vecchio) B97.3 era: Chi gioca e Pronti in J, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
-  per `giocatore` e `pronti`.
-- Brand identity K, L, M scartata dall'utente: «tutto da rifare, niente telefono, semplice e pulito». Scartate
-  anche A, B e C. Ora si fanno solo logo e icona, in tre toni, in `docs/super-shot-ui/brand/logo/` (agente in parallelo).
-  Le schermate approvate non si toccano. Restano fermi Mona Sans
-  (nel gioco) e l'HUD con piastre scure (B97.5).
+- Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
+  rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
+  scure (B97.5). Le schermate approvate non si toccano.
 
 Il nome del gioco commerciale di riferimento non si scrive mai.
 
