@@ -1,0 +1,117 @@
+<title>Prototipi Super Shot</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Barlow+Semi+Condensed:wght@500;600;700&family=Archivo:wdth,wght@62..125,200..800&family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  /* Guscio di revisione: cornice neutra scura intorno alla TV e al telefono simulato. Le tre direzioni stanno solo
+     dentro la TV (#tv) e dentro lo schermo del telefono (#phone). */
+  :root {
+    --g-bg: #0b0c10; --g-fondo: #14161c; --g-linea: #262a33; --g-testo: #e8e9ee; --g-muto: #9aa0ad; --g-accento: #f2f2ee;
+    --g-font: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    color-scheme: dark;
+  }
+  html, body { height: 100%; }
+  body { background: var(--g-bg); color: var(--g-testo); font: 14px/1.45 var(--g-font); }
+  .guscio { min-height: 100%; display: flex; flex-direction: column; gap: 14px; padding-block: 14px 22px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .barra { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .barra h1 { font-size: 15px; font-weight: 700; letter-spacing: .02em; margin: 0 8px 0 0; white-space: nowrap; }
+  .barra h1 span { color: var(--g-muto); font-weight: 500; }
+  .segmenti { display: inline-flex; background: var(--g-fondo); border: 1px solid var(--g-linea); border-radius: 10px; padding: 3px; gap: 2px; flex-wrap: wrap; }
+  .segmenti button, .barra .btn { font: 600 13px/1 var(--g-font); color: var(--g-muto); background: transparent; border: 0; border-radius: 7px; padding: 9px 12px; cursor: pointer; }
+  .segmenti button b { display: inline-block; width: 18px; height: 18px; line-height: 18px; text-align: center; border-radius: 5px; margin-right: 7px; background: var(--g-linea); color: var(--g-testo); font-size: 11px; }
+  .segmenti button[aria-pressed="true"] { background: var(--g-testo); color: var(--g-bg); }
+  .segmenti button[aria-pressed="true"] b { background: var(--g-bg); color: var(--g-testo); }
+  .barra .btn { border: 1px solid var(--g-linea); background: var(--g-fondo); }
+  .barra .btn[aria-pressed="true"] { color: var(--g-testo); border-color: #4a505d; }
+  .barra label { display: inline-flex; align-items: center; gap: 8px; color: var(--g-muto); font-weight: 500; }
+  .barra select { font: 600 13px var(--g-font); color: var(--g-testo); background: var(--g-fondo); border: 1px solid var(--g-linea); border-radius: 8px; padding: 8px 10px; }
+  .barra .spazio { flex: 1 1 0; }
+  :focus-visible { outline: 2px solid var(--g-accento); outline-offset: 2px; }
+
+  .palco { display: grid; grid-template-columns: minmax(0, 1fr) 312px; gap: 22px; align-items: start; }
+  body.senza-tel .palco { grid-template-columns: minmax(0, 1fr); }
+  body.senza-tel .telefono-wrap { display: none; }
+  @media (max-width: 1100px) { .palco { grid-template-columns: minmax(0, 1fr); } }
+
+  .tv-wrap { position: relative; width: 100%; max-width: 100%; overflow: hidden; border-radius: 14px; background: #000;
+    box-shadow: 0 0 0 1px var(--g-linea), 0 30px 80px -30px rgba(0, 0, 0, .9); }
+  .tv { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; cursor: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+  #scena { position: absolute; inset: 0; width: 1920px; height: 1080px; display: block; }
+  .tv .view, .tv .overlay { position: absolute; inset: 0; }
+  .tv .overlay { z-index: 30; display: none; }
+  .tv .overlay.attiva { display: block; }
+  .tv .cursore { position: absolute; left: 0; top: 0; z-index: 50; pointer-events: none; will-change: transform; }
+  .tv .cursore[hidden] { display: none; }
+  .tv .toast { position: absolute; z-index: 60; pointer-events: none; opacity: 0; }
+  .tv .toast.vista { opacity: 1; }
+  :where(.tv) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: none; }
+  .tv .qr { display: block; }
+  .tv .ico, #phone .ico { width: 1em; height: 1em; flex: none; }
+
+  .telefono-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+  .telefono { width: 300px; height: 632px; border-radius: 48px; padding: 12px; background: linear-gradient(160deg, #2a2d35, #0d0e12 60%);
+    box-shadow: 0 0 0 1px #33363f, 0 30px 70px -20px rgba(0, 0, 0, .9), inset 0 0 0 2px #050608; position: relative; }
+  .telefono::after { content: ""; position: absolute; top: 20px; left: 50%; width: 82px; height: 22px; margin-left: -41px; border-radius: 12px; background: #050608; z-index: 5; pointer-events: none; }
+  #phone { position: relative; width: 100%; height: 100%; border-radius: 37px; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
+  :where(#phone) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  #phone.bzz { animation: bzz .14s linear; }
+  @keyframes bzz { 25% { transform: translateX(-1.5px); } 75% { transform: translateX(1.5px); } }
+  .tel-vuoto { position: absolute; inset: 0; display: grid; place-items: center; background: #050608; color: #4a4e58; font: 600 13px var(--g-font); }
+  .nota { max-width: 300px; color: var(--g-muto); font-size: 12.5px; text-align: center; margin: 0; }
+  .guida { color: var(--g-muto); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+  .guida kbd { font: 600 11px var(--g-font); color: var(--g-testo); background: var(--g-fondo); border: 1px solid var(--g-linea); border-bottom-width: 2px; border-radius: 5px; padding: 1px 6px; }
+  .carica { position: absolute; inset: 0; display: grid; place-items: center; color: #6b7080; font: 600 14px var(--g-font); z-index: 100; background: #000; transition: opacity .4s; }
+  body.pronto .carica { opacity: 0; pointer-events: none; }
+  @media (prefers-reduced-motion: reduce) { #phone.bzz { animation: none; } }
+</style>
+
+<div class="guscio">
+  <header class="barra">
+    <h1>Super Shot <span>· prototipi della nuova interfaccia</span></h1>
+    <div class="segmenti" role="group" aria-label="Direzione">
+      <button type="button" data-scegli-dir="a" aria-pressed="true"><b>A</b>Street Arena</button>
+      <button type="button" data-scegli-dir="b" aria-pressed="false"><b>B</b>Regia</button>
+      <button type="button" data-scegli-dir="c" aria-pressed="false"><b>C</b>Giocattolo</button>
+    </div>
+    <label for="vai-a">Vai a <select id="vai-a"></select></label>
+    <span class="spazio"></span>
+    <button type="button" class="btn" id="ricomincia">Ricomincia</button>
+    <button type="button" class="btn" id="movimento" aria-pressed="false">Riduci movimento</button>
+    <button type="button" class="btn" id="mostra-tel" aria-pressed="true">Telefono</button>
+  </header>
+
+  <main class="palco">
+    <div class="tv-wrap">
+      <div id="tv" class="tv dir-a" aria-label="Schermo della TV">
+        <canvas id="scena"></canvas>
+        <div class="view" aria-live="polite"></div>
+        <div class="overlay"></div>
+        <div class="cursore p1" hidden><i></i></div>
+        <div class="cursore p2" hidden><i></i><span>P2</span></div>
+        <div class="toast" role="status"></div>
+        <div class="carica">Carico il campo e i personaggi…</div>
+      </div>
+    </div>
+    <aside class="telefono-wrap" aria-label="Telefono simulato">
+      <div class="telefono"><div id="phone" class="dir-a"></div></div>
+      <p class="nota">Telefono simulato. Sul tappetino: tocca per scegliere, trascina per muovere il cursore come col polso, tieni premuto per ricentrare.</p>
+    </aside>
+  </main>
+
+  <footer class="guida">
+    <span><kbd>mouse</kbd> o <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> muovono il puntatore</span>
+    <span><kbd>clic</kbd> o <kbd>Invio</kbd> confermano</span>
+    <span><kbd>Esc</kbd> indietro e pausa</span>
+    <span><kbd>Spazio</kbd> in campo è il colpo (col telefono vero si colpisce col gesto)</span>
+  </footer>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+} }
+</script>
+<script type="module" src="app.js"></script>

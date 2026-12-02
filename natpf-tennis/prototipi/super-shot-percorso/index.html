@@ -1,0 +1,97 @@
+<title>Super Shot · percorso</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Prototipo navigabile delle tre direzioni scelte. Cornice neutra e piccola: TV 16:9 che entra intera, telefono a lato. */
+:root{--bg:#EDEEF1;--surface:#FFFFFF;--ink:#16181E;--muted:#5D6373;--line:#D5D8E0;--accent:#1F3FD1;--accent-ink:#fff;--chrome:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#0E1015;--surface:#171A21;--ink:#ECEEF3;--muted:#9AA1B1;--line:#2A2F3A;--accent:#8FA2FF;--accent-ink:#0E1015;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0E1015;--surface:#171A21;--ink:#ECEEF3;--muted:#9AA1B1;--line:#2A2F3A;--accent:#8FA2FF;--accent-ink:#0E1015;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink)}
+body{font:400 14px/1.45 var(--chrome);padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:0}
+.barra{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding-block:10px;border-bottom:1px solid var(--line)}
+.barra .nome{font-weight:700;margin-right:4px}
+.barra button,.barra select{font:600 13px/1 var(--chrome);padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.barra button[aria-current="page"],.barra button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.barra .dx{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.barra button:focus-visible,.barra select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.palco{display:flex;gap:16px;align-items:flex-start;justify-content:center;padding-block:14px 8px}
+.tv-col{flex:1 1 auto;min-width:0;display:grid;gap:8px}
+.tv-wrap{position:relative;width:min(100%, calc((100vh - 130px) * 16 / 9));aspect-ratio:16/9;margin:0 auto;overflow:hidden;border-radius:10px;background:#000}
+.tv-wrap:fullscreen{width:100vw;height:100vh;aspect-ratio:auto;border-radius:0}
+#tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden;background:#000;isolation:isolate}
+#tv canvas{position:absolute;inset:0;width:1920px;height:1080px;z-index:1;display:block}
+#tv .fondo{position:absolute;inset:0;z-index:0}
+#tv .ui{position:absolute;inset:0;z-index:3}
+#tv .hud{position:absolute;inset:0;z-index:2}
+#tv .msg{position:absolute;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none;opacity:0}
+#tv .msg.su{opacity:1}
+#tv .cursore{position:absolute;left:0;top:0;z-index:8;pointer-events:none;opacity:0;transition:opacity .2s}
+#tv.puntatore .cursore{opacity:1}
+#tv[data-schermata="partita"] .cursore{opacity:.5}
+#tv .avviso{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);z-index:9;opacity:0;transition:opacity .25s;pointer-events:none;background:rgba(12,14,18,.92);color:#fff;font:600 30px/1.2 var(--chrome);padding:18px 28px;border-radius:12px}
+#tv .avviso.su{opacity:1}
+#tv .carica{position:absolute;inset:0;z-index:10;display:grid;place-items:center;background:#111;color:#aaa;font:600 30px var(--chrome);transition:opacity .4s}
+#tv .carica.via{opacity:0;pointer-events:none}
+#tv .cur-base{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.icona{display:block}.icona-duo .a{fill:var(--icona-acc, currentColor)}.icona-linea .k{fill:var(--icona-fondo, transparent)}
+.aiuto{color:var(--muted);font-size:12.5px;text-align:center;margin:0}
+/* telefono simulato: struttura del prototipo C (stato in alto, tappetino grande, Indietro sotto), colori della direzione */
+.tel-col{flex:0 0 260px;display:grid;gap:8px;justify-items:center}
+body.senza-tel .tel-col{display:none}
+.telefono{width:250px;height:520px;border-radius:36px;padding:11px;background:#0b0b0d;box-shadow:0 0 0 2px #2a2a2e}
+#phone{height:100%;border-radius:26px;background:var(--tel-bg,#f2f2f2);color:var(--tel-ink,#111);padding:16px 12px 12px;display:grid;grid-template-rows:auto 1fr auto;gap:12px;font-family:var(--tel-font, var(--chrome));user-select:none;touch-action:none;overflow:hidden}
+#phone .t-top{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:28px}
+#phone .t-top svg{max-height:30px;width:auto;display:block}
+#phone .t-stato{font:700 10px/1 var(--chrome);text-transform:uppercase;letter-spacing:.06em;padding:6px 8px;border-radius:6px;background:var(--tel-acc,#2DBE73);color:var(--tel-acc-ink,#fff);white-space:nowrap}
+#phone .t-testo{display:grid;gap:6px;align-content:start}
+#phone .t-testo b{font:var(--tel-titolo, 800 22px/1.05 var(--chrome))}
+#phone .t-testo small{font:400 12px/1.35 var(--chrome);opacity:.8}
+#phone .t-pad{border:0;border-radius:var(--tel-r,16px);background:var(--tel-pad,#2F5BEA);color:var(--tel-pad-ink,#fff);display:grid;place-items:center;align-content:center;gap:10px;text-align:center;padding:14px;cursor:pointer;font:var(--tel-titolo, 800 20px/1.05 var(--chrome))}
+#phone .t-pad b{font:var(--tel-titolo, 800 22px/1.05 var(--chrome))}
+#phone .t-pad small{font:400 11px/1.35 var(--chrome);opacity:.85}
+#phone .t-tondo{width:150px;height:150px;border-radius:50%;justify-self:center;align-self:center}
+#phone .t-ind{border:0;border-radius:var(--tel-r,16px);background:var(--tel-ind,#fff);color:var(--tel-ind-ink,#111);text-align:center;padding:13px;font:700 15px/1 var(--tel-font, var(--chrome));cursor:pointer;min-height:44px}
+#phone .t-vuoto{visibility:hidden}
+#phone button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media (max-width:900px){.palco{flex-direction:column;align-items:stretch}.tel-col{flex-basis:auto}}
+</style>
+
+<div class="barra" role="navigation" aria-label="Percorso">
+  <span class="nome">Super Shot · percorso</span>
+  <span id="dirs" style="display:flex;gap:4px"><button type="button" data-dir="a">A · Diretta</button><button type="button" data-dir="j">J · Stadio</button><button type="button" data-dir="i">I · Studio</button></span>
+  <label style="display:flex;gap:6px;align-items:center">Vai a <select id="vai" aria-label="Vai a una schermata"></select></label>
+  <div class="dx">
+    <button type="button" id="ricomincia">Ricomincia</button>
+    <button type="button" id="movimento" aria-pressed="false">Riduci movimento</button>
+    <button type="button" id="mostra-tel" aria-pressed="true">Telefono</button>
+  </div>
+</div>
+
+<div class="palco">
+  <div class="tv-col">
+    <div class="tv-wrap" id="tv-wrap">
+      <div id="tv">
+        <div class="fondo" id="fondo"></div>
+        <canvas id="scena" width="1920" height="1080"></canvas>
+        <div class="hud" id="hud"></div>
+        <div class="ui" id="ui"></div>
+        <div class="msg" id="msg"></div>
+        <div class="cursore" id="cursore"></div>
+        <div class="avviso" id="avviso" role="status"></div>
+        <div class="carica" id="carica">Carico i personaggi…</div>
+      </div>
+    </div>
+    <p class="aiuto"><button type="button" id="intero" style="font:600 12.5px var(--chrome);padding:6px 10px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;margin-right:8px">Schermo intero</button>Mouse o telefono per puntare, clic o tocco per scegliere, Esc per tornare indietro. In partita: Spazio, Invio o clic quando l'anello a terra si chiude.</p>
+  </div>
+  <div class="tel-col">
+    <div class="telefono"><div id="phone"></div></div>
+    <p class="aiuto" style="max-width:250px">Telefono simulato: tocca il tappetino per scegliere, trascina per muovere il cursore, tieni premuto per ricentrarlo.</p>
+  </div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="motore.js"></script>

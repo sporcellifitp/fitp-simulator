@@ -1,0 +1,145 @@
+<title>Super Shot · dieci direzioni</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Pagina di confronto: la cornice è neutra e piccola, perché le dieci direzioni restano protagoniste.
+   Viste dall'indirizzo: #galleria (tutte e dieci), #a … #j (menu dal vivo, descrizione e scheda di stile). */
+:root{
+  --bg:#EDEEF1; --surface:#FFFFFF; --ink:#16181E; --muted:#5D6373; --line:#D5D8E0; --accent:#1F3FD1; --accent-ink:#fff;
+  --chrome:"Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){ --bg:#0E1015; --surface:#171A21; --ink:#ECEEF3; --muted:#9AA1B1; --line:#2A2F3A; --accent:#8FA2FF; --accent-ink:#0E1015; color-scheme:dark } }
+:root[data-theme="dark"]{ --bg:#0E1015; --surface:#171A21; --ink:#ECEEF3; --muted:#9AA1B1; --line:#2A2F3A; --accent:#8FA2FF; --accent-ink:#0E1015; color-scheme:dark }
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg); color:var(--ink)}
+body{font:400 15px/1.5 var(--chrome); padding-left:max(16px, env(safe-area-inset-left, 0px)); padding-right:max(16px, env(safe-area-inset-right, 0px)); padding-block:0}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg)}
+.barra{position:sticky; top:env(safe-area-inset-top, 0px); z-index:5; background:var(--bg); display:flex; align-items:center; gap:10px; flex-wrap:wrap; padding-block:10px; border-bottom:1px solid var(--line)}
+.barra .nome{font-weight:700; letter-spacing:.01em; margin-right:6px}
+.barra button,.barra a{all:unset; cursor:pointer; font:600 13px/1 var(--chrome); padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.barra button[aria-current="page"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.barra .lettere{display:flex; gap:4px; flex-wrap:wrap}
+.barra .lettere button{min-width:30px; text-align:center}
+.barra .dx{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+.barra button:focus-visible,.barra a:focus-visible,.carta:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+
+main{max-width:1680px; margin:0 auto; padding-block:18px 60px}
+/* galleria */
+.galleria{display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap:18px}
+.carta{all:unset; cursor:pointer; display:grid; gap:10px; background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:10px 10px 14px; min-width:0}
+.carta img{width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px; display:block; background:#000}
+.carta .t{display:flex; gap:10px; align-items:baseline; padding-inline:4px}
+.carta .l{font:800 22px/1 var(--chrome); color:var(--accent)}
+.carta .n{font:700 17px/1.2 var(--chrome)}
+.carta p{margin:0; padding-inline:4px; color:var(--muted); font-size:14px}
+.intro-gal{display:grid; gap:6px; max-width:80ch; margin-bottom:18px}
+.intro-gal h1{font:800 26px/1.15 var(--chrome); margin:0; text-wrap:balance}
+.intro-gal p{margin:0; color:var(--muted)}
+
+/* vista dal vivo */
+.vivo{display:grid; gap:22px}
+.tv-wrap{position:relative; width:min(100%, calc((100vh - 150px) * 16 / 9)); aspect-ratio:16/9; margin:0 auto; overflow:hidden; border-radius:10px; background:#000}
+.tv-wrap:fullscreen{width:100vw; height:100vh; aspect-ratio:auto; border-radius:0}
+.sotto-tv{display:flex; gap:14px; justify-content:center; align-items:center; flex-wrap:wrap}
+.sotto-tv button{all:unset; cursor:pointer; font:600 13px/1 var(--chrome); padding:9px 12px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.sotto-tv button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+#tv{position:absolute; left:0; top:0; width:1920px; height:1080px; transform-origin:0 0; overflow:hidden; background:#000; isolation:isolate}
+#tv canvas{position:absolute; inset:0; width:1920px; height:1080px; z-index:1; display:block}
+#tv .fondo{position:absolute; inset:0; z-index:0}
+#tv .ui{position:absolute; inset:0; z-index:2}
+#tv .sopra{position:absolute; inset:0; z-index:3; pointer-events:none}
+#tv .cursore{position:absolute; left:0; top:0; z-index:8; pointer-events:none; opacity:0; transition:opacity .2s}
+#tv.puntatore .cursore{opacity:1}
+#tv .avviso{position:absolute; left:50%; bottom:64px; transform:translateX(-50%) translateY(20px); z-index:9; opacity:0; transition:.25s; pointer-events:none;
+  background:rgba(12,14,18,.92); color:#fff; font:600 28px/1.2 var(--chrome); padding:18px 28px; border-radius:12px}
+#tv .avviso.su{opacity:1; transform:translateX(-50%)}
+#tv .carica{position:absolute; inset:0; z-index:10; display:grid; place-items:center; background:#111; color:#aaa; font:600 30px var(--chrome); transition:opacity .4s}
+#tv .carica.via{opacity:0; pointer-events:none}
+.sotto{display:grid; grid-template-columns:minmax(0, 5fr) minmax(0, 7fr); gap:22px; align-items:start}
+.descr{background:var(--surface); border:1px solid var(--line); border-radius:14px; padding:22px 24px; display:grid; gap:14px}
+.descr h2{margin:0; font:800 28px/1.1 var(--chrome); text-wrap:balance}
+.descr h2 span{color:var(--accent)}
+.descr dl{margin:0; display:grid; gap:12px}
+.descr dt{font:700 12px/1 var(--chrome); text-transform:uppercase; letter-spacing:.08em; color:var(--muted)}
+.descr dd{margin:4px 0 0}
+.descr .rif{font-size:13px; color:var(--muted)}
+.descr .rif a{color:var(--accent)}
+.scheda-wrap{border-radius:14px; overflow:hidden; border:1px solid var(--line); min-width:0}
+.comandi{color:var(--muted); font-size:13px; text-align:center}
+@media (max-width:980px){ .sotto{grid-template-columns:1fr} }
+
+/* parti comuni delle schede di stile (ogni direzione le colora con i suoi token) */
+.scheda{padding:26px; display:grid; gap:24px}
+.scheda h3{margin:0 0 10px; font:700 12px/1 var(--chrome); text-transform:uppercase; letter-spacing:.1em; opacity:.7}
+.scheda .logo-grande{display:grid; place-items:center; min-height:200px; border-radius:10px; padding:24px}
+.scheda .logo-grande > *{max-width:min(100%, 560px)}
+.scheda .pal{display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:10px}
+.scheda .sw{border-radius:8px; overflow:hidden; border:1px solid rgba(127,127,127,.25); font:500 12px/1.35 var(--chrome)}
+.scheda .sw i{display:block; height:64px}
+.scheda .sw div{padding:7px 9px}
+.scheda .sw b{display:block; font-weight:700}
+.scheda .caratteri{display:grid; gap:12px}
+.scheda .ico{display:flex; flex-wrap:wrap; gap:14px; align-items:center}
+.scheda .ico svg{width:56px; height:56px}
+.scheda .comp{display:flex; flex-wrap:wrap; gap:16px; align-items:center}
+.scheda .nota{font:400 14px/1.5 var(--chrome); opacity:.85}
+.scheda .due{display:grid; grid-template-columns:minmax(0, 1fr) auto; gap:24px; align-items:start}
+@media (max-width:640px){ .scheda .due{grid-template-columns:1fr} }
+/* telefono: stessa struttura del prototipo C, colori della direzione */
+.tel{width:230px; height:470px; border-radius:34px; padding:12px; background:#0b0b0d; box-shadow:0 0 0 2px #2a2a2e}
+.tel .sch{height:100%; border-radius:24px; background:var(--tel-bg); color:var(--tel-ink); padding:16px 12px 14px; display:grid; grid-template-rows:auto 1fr auto; gap:12px; font-family:var(--tel-font)}
+.tel .top{display:flex; justify-content:space-between; align-items:center; font-size:13px}
+.tel .stato{font:700 10px/1 var(--chrome); text-transform:uppercase; letter-spacing:.06em; padding:6px 8px; border-radius:var(--tel-r-piccolo, 6px); background:var(--tel-acc); color:var(--tel-acc-ink)}
+.tel .pad{border-radius:var(--tel-r, 16px); background:var(--tel-pad); color:var(--tel-pad-ink); display:grid; place-items:center; align-content:center; gap:10px; text-align:center; padding:14px; box-shadow:var(--tel-ombra, none)}
+.tel .pad b{font:var(--tel-titolo, 800 22px/1.05 var(--chrome))}
+.tel .pad small{font:400 11px/1.35 var(--chrome); opacity:.85}
+.tel .ind{border-radius:var(--tel-r, 16px); background:var(--tel-ind); color:var(--tel-ind-ink); text-align:center; padding:12px; font:700 15px/1 var(--tel-font)}
+</style>
+
+<div class="barra" role="navigation" aria-label="Direzioni">
+  <style>.icona{display:block}.icona-duo .a{fill:var(--icona-acc, currentColor)}.icona-linea .k{fill:var(--icona-fondo, transparent)}
+  #tv .cur-base{width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;border:5px solid #fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}</style>
+  <span class="nome">Super Shot · dieci direzioni</span>
+  <button type="button" data-vai="galleria">Galleria</button>
+  <div class="lettere" id="lettere"></div>
+  <div class="dx">
+    <button type="button" id="movimento" aria-pressed="false">Riduci movimento</button>
+    <a id="link-rif" href="#" target="_blank" rel="noopener">Riferimenti e sintesi ↗</a>
+  </div>
+</div>
+
+<main>
+  <section id="vista-galleria" class="vista">
+    <div class="intro-gal">
+      <h1>Dieci direzioni per il menu principale</h1>
+      <p>Ogni riquadro è un menu vero, fatto in codice con i personaggi 3D del gioco. Aprilo per vederlo dal vivo, con la descrizione e la scheda di stile.</p>
+      <p>In tutte e dieci restano le cose che hai fissato: il lime per GIOCA, le voci di oggi, il telecomando del prototipo C. Cambiano logo, composizione, caratteri, colori e uso del 3D. Nessuna è da preferire alle altre: puoi scegliere una direzione o prendere pezzi da più di una.</p>
+    </div>
+    <div class="galleria" id="galleria"></div>
+  </section>
+
+  <section id="vista-vivo" class="vista vivo" hidden>
+    <div class="tv-wrap" id="tv-wrap">
+      <div id="tv">
+        <div class="fondo" id="fondo"></div>
+        <canvas id="scena" width="1920" height="1080"></canvas>
+        <div class="ui" id="ui"></div>
+        <div class="sopra" id="sopra"></div>
+        <div class="cursore" id="cursore"></div>
+        <div class="avviso" id="avviso" role="status"></div>
+        <div class="carica" id="carica">Carico i personaggi…</div>
+      </div>
+    </div>
+    <div class="sotto-tv"><button type="button" id="intero">Schermo intero</button><p class="comandi" style="margin:0">Il mouse fa da puntatore del telefono: il cursore è attirato dalle voci vicine. Funzionano anche frecce e Invio. Esc esce dallo schermo intero.</p></div>
+    <div class="sotto">
+      <article class="descr" id="descr"></article>
+      <div class="scheda-wrap" id="scheda"></div>
+    </div>
+  </section>
+</main>
+
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+<script type="module" src="guscio.js"></script>
