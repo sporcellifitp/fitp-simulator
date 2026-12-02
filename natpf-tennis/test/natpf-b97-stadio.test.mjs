@@ -38,3 +38,27 @@ test('B97.1 caratteri Khand e Figtree nel pacchetto (woff2, licenza OFL), niente
   assert.match(css, /:root\[data-ss-stile="stadio"\]/);
   assert.match(css, /\.ss\.ss-stadio \{/);
 });
+
+test('B97.2 menu J: solo grafica sui pulsanti di oggi (stemma, icone, scelta del modo che preme i due modi di sempre)', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  const m = S.markupStadio();
+  assert.match(m, /class="st-stemma" data-ss-vista="menu"/);
+  assert.match(m, /data-st-modo="split"/); assert.match(m, /data-st-modo="friend"/);
+  assert.match(m, /data-st-sfida hidden/);
+  assert.match(S.stemma(), /SUPER<\/textPath>[\s\S]*SHOT<\/textPath>/);
+  for (const n of ['allenamento', 'minigiochi', 'spogliatoio', 'classifiche', 'opzioni', 'indue', 'online', 'sfida']) assert.match(S.icona(n), /<path|<circle/, n);
+  assert.match(S.icona('gioca', 'pieno'), /fill="currentColor"/);
+  // inquadratura con la stessa forma di natpf_super_shot.POSE
+  for (const k of ['menu', 'menu-v']) for (const c of ['io', 'lui', 'camera', 'guarda']) assert.equal(S.POSE_STADIO[k][c].length, 3, `${k}.${c}`);
+  // la scelta preme i pulsanti dei modi di oggi: nessuna logica nuova
+  const src = read('../src/natpf/natpf_ss_stadio.js').toString();
+  assert.match(src, /q\(`\.ss-modo\[data-ss-modo="\$\{b\.dataset\.stModo\}"\]`\)\?\.click\(\)/);
+  const ss = read('../src/natpf/natpf_super_shot.js').toString();
+  assert.match(ss, /\$\{stadio \? markupStadio\(\) : ''\}/);
+  assert.match(ss, /if \(stadio\) vestiMenu\(el\)/);
+  assert.match(ss, /\(stadio && \(POSE_STADIO\[/);
+  // il foglio: il menu di J solo sotto .ss.ss-stadio
+  const css = read('../natpf-ss-stadio.css').toString().replace(/\/\*[\s\S]*?\*\//g, '');
+  const sel = [...css.matchAll(/([^{}@]+)\{[^{}]*\}/g)].map(x => x[1].trim()).filter(s => s && !/^(from|to|\d)/.test(s) && !/^:root/.test(s) && s !== '@font-face');
+  for (const s of sel) for (const p of s.split(/,(?![^(]*\))/)) if (!/font-face/.test(p)) assert.match(p.trim(), /^\.ss\.ss-stadio/, `regola fuori dallo stile Stadio: ${p.trim()}`);
+});

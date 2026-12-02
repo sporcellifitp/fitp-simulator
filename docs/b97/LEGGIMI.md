@@ -76,4 +76,21 @@ Riferimenti:
   - Test `natpf-b97-stadio` (3). Il test B93 è aggiornato alla riga nuova: senza stile la classe resta `ss`.
   - Prove: gioco 2263/2264 (1 saltata), sito 350/350, build generica e della fiera ok.
   - Nel browser, con `?menu=stadio`: classe e caratteri caricati, nessun errore. Senza: come prima.
-- [ ] B97.2 Menu J.
+- [x] B97.2 (02/12, notte): menu di J sopra i pulsanti di oggi, con i loro gestori. Il modulo nuovo
+  `src/natpf/natpf_ss_stadio.js` aggiunge stemma, icone e inquadratura `POSE_STADIO`; lo stile è in `natpf-ss-stadio.css`.
+  - Striscia bianca in basso con GIOCA lime, Sfida un amico e le quattro voci; stemma in alto a sinistra; telefono, guida
+    e Opzioni in alto a destra.
+  - «Sfida un amico» apre la scelta «Stesso schermo / Online», che preme i due pulsanti dei modi di oggi (In due qui, Sfida
+    un amico); frecce ed Esc restano nella scelta.
+  - Nel menu nessun nome sotto i personaggi, come in J; palla ed effetti rimasti nascosti come nel premium.
+  - Area stretta (quadrata o verticale): la striscia va su due righe (`@container natpf`).
+  - Test: `natpf-b97-stadio` (4); il test B93 è aggiornato alla riga della posa: senza stile la posa resta quella di sempre.
+  - Prove: gioco 2264/2265 (1 saltata), sito 350/350, build generica e della fiera ok.
+  - Nel browser (build, Chromium): menu a 1280×720 e 900×900, scelta aperta, frecce, Esc; Stesso schermo e Online portano a
+    «Chi gioca» con il modo giusto («Telefoni da collegare» per lo Stesso schermo); GIOCA porta a «Chi gioca»; il menu di
+    base (`?menu=nuovo`) è identico; nessun errore.
+  - Non verificato:
+    - personaggi 3D: nel browser di prova ci sono i personaggi del codice (i 3D si vedono solo nel programma Windows);
+    - una pallina gialla sopra gli alberi, a sinistra: forse decoro dell'ambiente «aperto», da controllare;
+    - Windows, TV, telefono vero.
+- [ ] B97.3 Chi gioca e Pronti in J.

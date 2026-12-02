@@ -30,6 +30,8 @@ import { viewport } from './natpf_screen.js';
 // natpf-super-shot-premium.css. Senza ?menu=premium niente di quello che segue cambia
 import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, lentezza, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
 import { creaIngresso } from './natpf_ingresso.js';
+// B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
+import { markupStadio, vestiMenu, POSE_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -293,10 +295,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         <button type="button" class="ss-secondario" data-ss-personalizza data-ss-vista="giocatore">Personalizza</button>
         <button type="button" class="ss-avanti display" data-ss-avanti data-ss-vista="giocatore">Avanti ›</button>
       </div>
-    </footer>${extraPremium}`;
+    </footer>${extraPremium}${stadio ? markupStadio() : ''}`;
   doc.body.appendChild(el);
   const q = s => el.querySelector(s), qa = s => [...el.querySelectorAll(s)];
   // premium: il codice ricevuto da un amico sta in fondo al menu che si apre (stessi elementi, stessi gestori)
+  if (stadio) vestiMenu(el);   // B97.2: grafica di J sui pulsanti di oggi
   if (premium){ const piede = q('[data-ssp-piede]'); for (const s of ['[data-ss-codice]', '[data-ss-codice-form]']){ const n = q(s); if (n && piede) piede.appendChild(n); } }
   const testo = (s, t) => { const n = q(s); if (n && n.textContent !== t) n.textContent = t; };
   const clicca = sel => { const b = doc.querySelector(sel); if (b){ b.click(); return true; } return false; };
@@ -550,12 +553,14 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const E = engine, A = viewport(), W = A.w || 16, H = A.h || 9, vert = verticale(W, H);
     const k = `${s}|${vert}|${Math.round(W / H * 20)}`; if (posato === k) return; posato = k;
     const metti = (a, p, ry) => { if (!a?.root) return; a.pos?.set(p[0], p[1], p[2]); a.root.position.set(p[0], p[1], p[2]); a.root.rotation.y = ry; a.swingTimer = 0; if (a.racketKinematics) a.racketKinematics.swingActive = false; };
-    const P = premium ? posaPremium(s, vert) : POSE[vert ? `${s}-v` : s] || POSE[s] || POSE.menu;
+    const P = premium ? posaPremium(s, vert) : (stadio && (POSE_STADIO[vert ? `${s}-v` : s] || POSE_STADIO[s])) || POSE[vert ? `${s}-v` : s] || POSE[s] || POSE.menu;
     metti(E.player, P.io, P.ryIo); metti(E.opponent, P.lui, P.ryLui);
     if (E.ball){ E.ball.inPlay = false; E.ball.pos?.set(0, -5, 0); }
     // premium: i personaggi restano dove sono e la telecamera scorre fino all'inquadratura della schermata
     // (anche il disegno della palla e la sua ombra sotto il campo: il menu non fa avanzare il gioco, che li sposterebbe, e con
     // l'inquadratura larga la palla si vedeva ferma in aria accanto al logo)
+    // B97.2 «Stadio»: come il premium, niente palla ferma in aria né effetti rimasti nel menu (la camera resta quella del motore)
+    if (stadio){ E.ball?.mesh?.position?.set(0, -5, 0); E.ballShadowBlob?.position?.set?.(0, -5, 0); pulisciEffetti(); }
     if (premium){ E.ball?.mesh?.position?.set(0, -5, 0); E.ballShadowBlob?.position?.set?.(0, -5, 0); pulisciEffetti(); anteprimaId = null; el.classList.remove('anteprima'); vaiCamera(P, TEMPI.camera * lento); return; }
     const c = E.camera; if (c){ c.position.set(...P.camera); c.lookAt(...P.guarda); c.fov = P.fov; c.updateProjectionMatrix(); }
     if (E.natpfAura){ E.natpfAura.ferma = null; }
@@ -768,6 +773,17 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   function chiave(e){
     if (!visto) return false;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){ if (e.code === 'Escape'){ codiceAperto = false; dipingi(); fuocoIniziale(); return true; } return false; }
+    // B97.2 «Stadio»: con la scelta «Stesso schermo / Online» aperta le frecce restano lì dentro ed Esc la chiude
+    const sceltaSt = stadio ? q('[data-st-sfida]') : null;
+    if (sceltaSt && !sceltaSt.hidden){
+      if (e.code === 'Escape' || e.code === 'Backspace'){ if (!e.repeat) q('[data-st-sfida-chiudi]')?.click(); return true; }
+      if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.code)){
+        const bott = [...sceltaSt.querySelectorAll('button')], i = bott.indexOf(doc.activeElement);
+        if (i < 0){ bott[0]?.focus(); return true; }
+        const j = vicinoInDirezione(bott.map(b => b.getBoundingClientRect()), i, e.code); if (j >= 0) bott[j].focus();
+        return true;
+      }
+    }
     if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.code)){
       const bott = qa('button, input').filter(b => !b.disabled && b.offsetParent !== null && !b.closest('[hidden]'));
       if (!bott.length) return true;

@@ -1206,3 +1206,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium sulla build: con `?menu=stadio` classe e caratteri caricati, senza come prima, nessun errore.
 - Non verificato: Windows, TV, telefono vero.
 
+## 02/12/2026 (notte) · B97.2 Super Shot «Stadio»: menu di J
+- File:
+  - nuovo `src/natpf/natpf_ss_stadio.js` (icone, stemma, markup della scelta del modo, `POSE_STADIO`, `vestiMenu`);
+  - `src/natpf/natpf_super_shot.js` (markup, vestiMenu, posa, pulizia di palla ed effetti, frecce ed Esc nella scelta);
+  - `natpf-ss-stadio.css` (menu J, area stretta);
+  - test `natpf-b97-stadio` (+1) e `natpf-b93-premium` (riga della posa).
+- Verifiche:
+  - gioco 2264/2265 (1 saltata, 0 fallite; il primo giro aveva fallito il B93 sulla riga cambiata: aggiornato);
+  - sito 350/350; build generica e della fiera ok;
+  - prove nel browser sulla build (vedi `docs/b97/LEGGIMI.md`).
+- Non verificato: personaggi 3D (solo Windows), Windows, TV, telefono vero; pallina gialla sopra gli alberi da capire.
+

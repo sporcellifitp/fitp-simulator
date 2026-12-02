@@ -835,7 +835,9 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. Regola delle fondamenta: solo grafica.
 - [x] B97.0 piano.
 - [x] B97.1 interruttore `?menu=stadio`, caratteri Khand e Figtree nel pacchetto, colori di J.
-- [ ] B97.2 menu J · B97.3 chi gioca e pronti · B97.4 sfida un amico · B97.5 HUD · B97.6 pausa · B97.7 fine · B97.8
+- [x] B97.2 menu J: striscia, tessere, stemma, scelta «Stesso schermo / Online» sopra i pulsanti di oggi.
+- [~] In parallelo (richiesta dell'utente): un agente rifà la brand identity di Super Shot, in `docs/super-shot-ui/brand/`, senza commit.
+- [ ] B97.3 chi gioca e pronti · B97.4 sfida un amico · B97.5 HUD · B97.6 pausa · B97.7 fine · B97.8
   coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e Palline ·
   B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 

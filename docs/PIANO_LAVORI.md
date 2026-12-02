@@ -36,8 +36,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 
 **Prossima azione esatta (02/12, notte) · B97, fase 6 nel gioco vero (scelta dell'utente):**
 - Piano a passi in `docs/b97/LEGGIMI.md`. Fatto B97.1: interruttore `?menu=stadio`, caratteri e colori.
-- Prossimo: **B97.2, menu J** in un modulo suo (`natpf_ss_stadio.js`). Le azioni sono quelle del menu di oggi
-  (`natpf_super_shot.js`): GIOCA, Sfida un amico, Allenamento, Minigiochi, Spogliatoio, Classifiche, Opzioni.
+- Fatto B97.2: menu J (`natpf_ss_stadio.js` + `natpf-ss-stadio.css`, solo grafica sui pulsanti di oggi).
+- Prossimo: **B97.3, Chi gioca e Pronti in J**, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
+  per `giocatore` e `pronti`.
+- In parallelo: un agente sta rifacendo la brand identity di Super Shot (richiesta dell'utente). Scrive solo in
+  `docs/super-shot-ui/brand/`, non fa commit: i suoi file vanno integrati e pubblicati alla fine.
 - Attenzione: i livelli di Super Shot nel gioco sono 5 (Lenta, Media, Su misura, Esperto, Leggenda,
   `natpf_super_shot.LIVELLI`). Il prototipo ne aveva 3: valgono quelli del gioco.
 - Regola delle fondamenta (§2): solo grafica, si importano i moduli del gioco.
