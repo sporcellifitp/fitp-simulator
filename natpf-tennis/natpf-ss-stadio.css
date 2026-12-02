@@ -160,6 +160,7 @@
 
 /* Pronti: la racchetta in un pannello bianco, le durate come tessere (lime quella che parte) */
 .ss.ss-stadio .ss-velo { background: rgba(16, 19, 26, 0.55); }
+.ss.ss-stadio .ss-pronto { top: 19.5cqh; }
 .ss.ss-stadio .ss-racchetta { border: 0; border-radius: var(--st-r); box-shadow: none; padding: 3.2cqh; }
 .ss.ss-stadio .ss-racchetta h2 { font: 900 4.2cqh/1 var(--st-d); text-transform: uppercase; }
 .ss.ss-stadio .ss-durate h2 { font: 900 4.2cqh/1 var(--st-d); text-transform: uppercase; color: var(--st-bianco); }
@@ -174,6 +175,34 @@
 .ss.ss-stadio .ss-motivo { display: inline-block; padding: 1.2cqh 1.8cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); font: 600 2.2cqh/1.25 var(--st-t); }
 .ss.ss-stadio .ss-regole { color: rgba(255, 255, 255, 0.85); font: 600 2cqh/1.2 var(--st-t); }
 .ss.ss-stadio .ss-regole .ss-link { color: var(--st-bianco); }
+
+/* ── B97.4 · Sfida un amico. Stesso schermo: i due posti affiancati come «In due qui» di Studio (scelto dall'utente), ognuno
+   con il suo QR grande e lo stato. Online: il link, il codice grande in blu notte e lime, Copia link come i pulsanti di J. ── */
+.ss.ss-stadio .ss-due { gap: 1.6cqh; }
+.ss.ss-stadio .ss-uno { position: relative; padding: 2.2cqh 2cqh 2cqh 3cqh; border-radius: var(--st-r); background: var(--st-grigio); justify-items: start; text-align: left; gap: 1.2cqh; overflow: hidden; }
+.ss.ss-stadio .ss-uno::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.1cqh; background: var(--st-inch); }
+.ss.ss-stadio .ss-uno + .ss-uno::before { background: var(--st-lime); }
+.ss.ss-stadio .ss-uno b { font: 900 4cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
+.ss.ss-stadio .ss-uno span { font: 700 2cqh/1.2 var(--st-t); color: var(--st-muto); }
+.ss.ss-stadio .ss-qr { border: 0; border-radius: var(--st-r); }
+.ss.ss-stadio .ss-due .ss-qr.ss-qr-piccolo { width: 21cqh; height: 21cqh; box-shadow: inset 0 0 0 0.35cqh var(--st-cemento); }
+.ss.ss-stadio .ss-passo li::before { background: var(--st-inch); color: var(--st-lime); }
+.ss.ss-stadio .ss-passo li.ora::before { box-shadow: 0 0 0 0.4cqh var(--st-lime); }
+.ss.ss-stadio .ss-passo li.fatto::before { background: var(--st-verde); color: var(--st-bianco); }
+.ss.ss-stadio .ss-invita-link { min-height: 6cqh; border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); font: 600 2cqh/1 var(--st-t); }
+.ss.ss-stadio .ss-invita-copia { height: 7cqh; padding: 0 2.8cqh; border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); box-shadow: none; font: 900 3.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
+.ss.ss-stadio .ss-invita-copia:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-0.8cqh); box-shadow: 0 0.8cqh 0 var(--st-lime); outline: none; }
+.ss.ss-stadio .ss-invita-codice { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2cqh; font: 700 2cqh/1.2 var(--st-t); color: var(--st-muto); }
+.ss.ss-stadio .ss-invita-codice b { padding: 0.9cqh 1.6cqh 0.5cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-lime); font: 900 4.6cqh/1 var(--st-d); font-stretch: var(--st-stretto); letter-spacing: 0.04em; }
+.ss.ss-stadio .ss-invita-stato { font: 700 2cqh/1.25 var(--st-t); }
+.ss.ss-stadio .ss-invita-stato[data-stato="ok"]::before { color: var(--st-verde); }
+.ss.ss-stadio .ss-invita-stato[data-stato="attesa"]::before { color: var(--st-giallo); }
+.ss.ss-stadio .ss-tel-amico { border-top: 0.3cqh solid var(--st-grigio); }
+.ss.ss-stadio .ss-racchetta:has(.ss-invita) { padding: 2.4cqh 2.8cqh; gap: 1.4cqh; }
+.ss.ss-stadio .ss-invita { gap: 0.8cqh; }
+.ss.ss-stadio .ss-tel-amico .ss-qr { width: 11cqh; height: 11cqh; }
+.ss.ss-stadio .ss-tel-amico-riga { grid-template-columns: 11cqh minmax(0, 1fr); }
+.ss.ss-stadio .ss-tel-amico > b { font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
 
 /* area quadrata o verticale (stessa soglia di natpf-super-shot.css): titolo più piccolo, Pronti un po' più in basso */
 @container natpf not (min-aspect-ratio: 21/20) {

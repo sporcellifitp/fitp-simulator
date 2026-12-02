@@ -40,7 +40,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.2c: logo D1 nel menu. Ordine scelto dall'utente: B97.3 → B97.7, poi l'installer di prova di Super Shot.
   Moneta «SuperCoin». Stadio di J: «Tutti e due», cioè un ambiente in più da scegliere nelle Opzioni (B97.13).
 - Fatto B97.3: Chi gioca e Pronti in J.
-- Prossimo: **B97.4, Sfida un amico** (pagina dei due telefoni di «In due qui» e invito online, in J); poi B97.5 HUD.
+- Fatto B97.4: Sfida un amico (Stesso schermo, Online) in J.
+- Prossimo: **B97.5, HUD della partita**: tabellone come A in alto a sinistra, Potenza ed Energia su piastre scure in
+  basso (`natpf_power_hud.js`: solo l'aspetto, dati e soglie come oggi). Poi B97.6 pausa, B97.7 fine.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

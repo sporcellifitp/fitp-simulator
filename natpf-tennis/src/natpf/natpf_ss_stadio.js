@@ -43,6 +43,10 @@ export function markupStadio(){
     </div>`;
 }
 
+// B97.4: nomi dei modi nei titoli. «In due qui» non c'è più nel menu: è «Sfida un amico» sullo stesso schermo (scelta
+// dell'utente del 02/12); il modo del gioco resta lo stesso (split, friend)
+export const NOMI_MODI = Object.freeze({ split: 'Sfida un amico · Stesso schermo', friend: 'Sfida un amico · Online' });
+
 // inquadratura del menu di J: il tuo personaggio sulla riga di fondo, l'avversario che si scalda dall'altra parte della rete,
 // la camera dietro e un po' alta, con il campo sopra la striscia (stessa forma di natpf_super_shot.POSE)
 export const POSE_STADIO = Object.freeze({

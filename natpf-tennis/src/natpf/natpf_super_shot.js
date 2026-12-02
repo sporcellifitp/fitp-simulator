@@ -31,7 +31,7 @@ import { viewport } from './natpf_screen.js';
 import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, lentezza, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
 import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
-import { markupStadio, vestiMenu, POSE_STADIO } from './natpf_ss_stadio.js';
+import { markupStadio, vestiMenu, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -460,8 +460,10 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // B86: telefono collegato ma non ancora «Sono pronto»: pallino giallo, non rosso (rosso solo «da collegare»)
     q('[data-ss-racchetta]')?.classList.toggle('mezzo', !okR && m !== 'split' && telefono() && !!st().phoneConnected);
     for (const li of qa('[data-ss-passo]')) li.classList.toggle('on', li.dataset.ssPasso === s);
-    if (s === 'giocatore'){ testo('[data-ss-kicker]', (MODI[m] || MODI.cpu).nome.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
-    if (s === 'pronti'){ testo('[data-ss-kicker]', `${(MODI[m] || MODI.cpu).nome} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }
+    // (B97.4 «Stadio»: «In due qui» e «Sfida un amico» si chiamano Sfida un amico · Stesso schermo / · Online)
+    const nomeModo = (stadio && NOMI_MODI_STADIO[m]) || (MODI[m] || MODI.cpu).nome;
+    if (s === 'giocatore'){ testo('[data-ss-kicker]', nomeModo.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
+    if (s === 'pronti'){ testo('[data-ss-kicker]', `${stadio && NOMI_MODI_STADIO[m] ? nomeModo.split(' · ')[1] : nomeModo} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }
     if (s === 'spogliatoio'){ testo('[data-ss-kicker]', 'IL TUO GIOCATORE'); testo('[data-ss-h1]', 'Spogliatoio'); }
     // menu
     testo('[data-ss-riassunto]', riassunto({ modo: 'cpu', livello: scelte.livello, durata: scelte.durata }));

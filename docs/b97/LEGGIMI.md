@@ -116,4 +116,10 @@ Riferimenti:
   - Pronti: racchetta in un pannello bianco, durate come tessere (lime quella che parte), messaggio su piastra blu notte.
   - Area quadrata: titolo più piccolo, Pronti più in basso.
   - Prove: gioco 2265/2266 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900 senza sovrapposizioni.
-- [ ] B97.4 Sfida un amico: schermate di Stesso schermo e Online in J.
+- [x] B97.4 (02/12): Sfida un amico in J, solo nomi e grafica (i modi del gioco restano split e friend).
+  - Titoli «Sfida un amico · Stesso schermo» e «· Online» (`NOMI_MODI`).
+  - Stesso schermo: due posti affiancati come «In due qui» di Studio, ognuno con QR grande e stato.
+  - Online: link in un campo grigio, «Copia link» come i pulsanti di J, codice grande blu notte e lime, il tuo telefono
+    più compatto; Pronti un po' più in alto, così il pannello non tocca «Indietro».
+  - Prove: gioco 2266/2267 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900 nei due modi.
+- [ ] B97.5 HUD della partita: tabellone come A, Potenza ed Energia su piastre scure.

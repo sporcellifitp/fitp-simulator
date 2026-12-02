@@ -76,3 +76,13 @@ test('B97.3 Chi gioca e Pronti in J: stessi posti dei personaggi di oggi, solo c
   for (const r of ['[data-schermo="giocatore"] .ss-fondo-basso', '.ss-titolo h1', '.ss-durata.primaria', '.ss-faccia.scelta', '.ss-avanti']) assert.ok(css.includes(r), r);
 });
 
+test('B97.4 Sfida un amico: Stesso schermo e Online sono i modi di sempre (split, friend), cambiano solo nomi e grafica', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  assert.deepEqual(Object.keys(S.NOMI_MODI).sort(), ['friend', 'split']);
+  assert.match(S.NOMI_MODI.split, /^Sfida un amico · Stesso schermo$/); assert.match(S.NOMI_MODI.friend, /^Sfida un amico · Online$/);
+  const ss = read('../src/natpf/natpf_super_shot.js').toString();
+  assert.match(ss, /const nomeModo = \(stadio && NOMI_MODI_STADIO\[m\]\) \|\| \(MODI\[m\] \|\| MODI\.cpu\)\.nome;/, 'senza Stadio i nomi di sempre');
+  const css = read('../natpf-ss-stadio.css').toString();
+  for (const r of ['.ss.ss-stadio .ss-uno', '.ss.ss-stadio .ss-invita-codice b', '.ss.ss-stadio .ss-invita-copia']) assert.ok(css.includes(r), r);
+});
+
