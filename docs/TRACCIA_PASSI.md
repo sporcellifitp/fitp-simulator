@@ -854,5 +854,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
       tennis), in `docs/super-shot-ui/brand/logo/`, canvas Design privato https://claude.ai/artifact/BdWSyNXpQJgnLH7eTp3rNh.
       Le schermate approvate non sono toccate. L'agente raccomanda Finale.
 - [x] Finale, Rimbalzo, Terra **scartati**: il nome non deve essere sempre per esteso.
-- [~] Dieci versioni di logo in stili diversi (monogramma, logotipo, nome accorciato, simbolo): agente in parallelo, in
-      `docs/super-shot-ui/brand/dieci/`, senza commit.
+- [x] Dieci versioni di logo (Orbita, Quadrato, Divisa, Autografo, Maglia, Bolla, Circolo, Traiettoria, Ritaglio, Ottanta)
+      in `docs/super-shot-ui/brand/dieci/`, canvas Design privato https://claude.ai/artifact/Q7ncPiV2QamvEkH2hNtkob.
+- [ ] Scelta dell'utente tra le dieci.
