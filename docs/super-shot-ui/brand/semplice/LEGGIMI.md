@@ -1,4 +1,7 @@
-# Super Shot · identità semplice, tre direzioni (02/12/2026, sera)
+# Super Shot · identità semplice, tre direzioni (02/12/2026, sera) · SCARTATA
+
+> **Scartata dall'utente (02/12)**: «Nessuna, ancora da rifare, e non devi cambiarmi le schermate già fatte e approvate».
+> Errore da non ripetere: la brand identity NON ridisegna le schermate approvate. Si rifà solo logo e icona, in `../logo/`.
 
 Richiesta: rifare da zero la brand identity, dopo che la proposta K (stemma a racchetta con il manico a telefono) e le
 alternative L e M sono state scartate. Parole dell'utente: «Non voglio legarmi al concetto di telefono, voglio tenerlo

@@ -2025,3 +2025,11 @@ memoria.»
 - Pagina pubblicata: `super-shot-percorso/pubblica.py` copia i moduli che servono in `gioco/src/`.
 - Animazioni solo native.
 
+## Brand identity di Super Shot: regole dell'utente (02/12/2026)
+- Due proposte scartate: K, L, M (`docs/super-shot-ui/brand/`) e Arco, Riga, Punto (`brand/semplice/`).
+- Niente telefono nel marchio: «non voglio legarmi al concetto di telefono».
+- Semplice e pulito, niente stemmi complicati.
+- La brand identity è **solo logo e icona** (più la schermata d'avvio con il logo). **Le schermate già fatte e approvate
+  non si cambiano**: né impaginazione né colori.
+- Toni da confrontare: sportivo premium, giocoso e pop, classico tennis. Lavoro in `docs/super-shot-ui/brand/logo/`.
+

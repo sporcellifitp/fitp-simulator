@@ -849,4 +849,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».
 - [x] Tre direzioni semplici e pulite (A · Arco, B · Riga, C · Punto) in `docs/super-shot-ui/brand/semplice/`, canvas
       Design privato https://claude.ai/artifact/7i39A9BqYbrS52QSPCiRBW. L'agente raccomanda A.
-- [ ] Scelta dell'utente tra A, B e C.
+- [x] A, B e C **scartate** («ancora da rifare, non cambiarmi le schermate approvate»).
+- [~] Solo logo e icona, tre toni (sportivo premium, giocoso e pop, classico tennis): agente in parallelo, in
+      `docs/super-shot-ui/brand/logo/`, senza commit. Le schermate approvate non si toccano.
