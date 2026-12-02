@@ -225,7 +225,9 @@ test('B93 workflow: l\'installer di prova di Super Shot va solo in prove/, a man
   const i = gen.indexOf('\n  prova-exe:'); assert.ok(i > gen.indexOf('\n  windows-exe:'), 'lavoro a parte, dopo quello del canale');
   const job = gen.slice(i);
   assert.match(job, /if: github\.event_name == 'workflow_dispatch' && inputs\.prova\n/);
-  assert.match(job, /VITE_SS_MENU: premium/); assert.match(job, /NATPF_PRODOTTO: generico/);
+  // (B97, 02/12: lo stile si sceglie all'avvio, di base «stadio», la nuova UI; «premium» resta possibile)
+  assert.match(job, /VITE_SS_MENU: \$\{\{ inputs\.menu \|\| 'stadio' \}\}/); assert.match(job, /NATPF_PRODOTTO: generico/);
+  assert.match(gen, /\n\s+menu:\n[\s\S]*?type: choice\n\s+options: \[stadio, premium\]\n\s+default: stadio\n/);
   // scrive solo prove/<file>: mai i canali (tennis-simulator/, windows/), mai latest.json o versioni.json
   const scritture = [...job.matchAll(/aws s3 cp [^\n]*/g)].map(m => m[0]);
   assert.equal(scritture.length, 1); assert.match(scritture[0], /"s3:\/\/\$R2_BUCKET\/prove\/\$prova"/);

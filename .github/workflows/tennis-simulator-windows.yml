@@ -28,9 +28,15 @@ on:
     # caricato solo in prove/ sul bucket con un link da scaricare. Canale, manifesti e fiera non si toccano
     inputs:
       prova:
-        description: 'Solo un installer di prova di Super Shot (menu premium acceso) in prove/ sul bucket: canale e manifesti non si toccano'
+        description: 'Solo un installer di prova di Super Shot (stile del menu sotto) in prove/ sul bucket: canale e manifesti non si toccano'
         type: boolean
         default: false
+      # B97 (02/12/2026): stile del menu dell'installer di prova; di base «stadio», la nuova UI scelta dall'utente
+      menu:
+        description: 'Stile di Super Shot nell installer di prova (stadio = nuova UI di J, premium = menu del B93)'
+        type: choice
+        options: [stadio, premium]
+        default: stadio
 
 permissions:
   contents: read
@@ -309,7 +315,7 @@ jobs:
 
   # B93 (29/11/2026, richiesta dell'utente: l'installer di Super Shot non si scaricava dall'app; scelta: «link diretto su
   # Cloudflare»). Solo a mano, con la voce «prova»: stesso programma generico «Super Shot» del lavoro qui sopra, ma con il
-  # menu premium acceso dalla build (VITE_SS_MENU=premium) e caricato SOLO in prove/<nome>-prova-<esecuzione>.exe sul
+  # menu premium acceso dalla build (VITE_SS_MENU=premium; dal B97 lo stile scelto all'avvio, di base «stadio») e caricato SOLO in prove/<nome>-prova-<esecuzione>.exe sul
   # bucket pubblico. Non legge e non scrive tennis-simulator/ né windows/: nessun programma installato si aggiorna da qui
   # e il canale resta com'è (anche «trattenuto»). Niente versione nuova: la versione è quella di site/js/tennis/version.js
   prova-exe:
@@ -330,15 +336,16 @@ jobs:
           build=$(grep -oE "[0-9]{4}-[0-9]{2}-[0-9]{2}\.[0-9]+" site/js/tennis/version.js | head -1)
           test -n "$build"
           echo "build=$build" >> "$GITHUB_OUTPUT"
-      - name: Gioco generico con il menu premium acceso
+      - name: Gioco generico con lo stile del menu scelto (di base Stadio)
         working-directory: natpf-tennis
         env:
-          VITE_SS_MENU: premium
+          VITE_SS_MENU: ${{ inputs.menu || 'stadio' }}
         run: |
           npm ci --no-audit --no-fund
           npm run build
           test "$(node -p "require('./dist/edizione.json').edizione")" = "generico"
-          grep -lq 'return"premium".toLowerCase()' dist/assets/*.js
+          grep -lq "return\"$VITE_SS_MENU\".toLowerCase()" dist/assets/*.js
+          echo "stile del menu: $VITE_SS_MENU"
       - name: Server LAN (dipendenze)
         run: npm ci --prefix tools/lan --no-audit --no-fund
       - name: Programma Windows (dipendenze e prove)
