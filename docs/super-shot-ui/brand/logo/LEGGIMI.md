@@ -1,4 +1,7 @@
-# Super Shot · logo e icona, terzo giro (02/12/2026, sera)
+# Super Shot · logo e icona, terzo giro (02/12/2026, sera) · SCARTATO
+
+> **Scartato dall'utente (02/12)**: «Non mi piace. Non dovrebbe neanche essere tutto esteso il naming». Poi: «Valutiamo
+> tutto, anche monogramma insieme a logotipo. Fai dieci versioni di stili diverse», «sono aperto a tutto». Si prosegue in `../dieci/`.
 
 Solo logotipo, segno, icona dell'app e schermata d'avvio. Le schermate approvate non sono state toccate: nelle tavole
 «nel gioco» il logo prende soltanto il posto dello stemma rotondo in alto a sinistra. Niente telefono, niente claim.

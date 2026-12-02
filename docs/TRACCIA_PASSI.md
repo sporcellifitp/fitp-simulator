@@ -853,4 +853,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Solo logo e icona, tre toni: 1 · Finale (sportivo premium), 2 · Rimbalzo (giocoso e pop), 3 · Terra (classico
       tennis), in `docs/super-shot-ui/brand/logo/`, canvas Design privato https://claude.ai/artifact/BdWSyNXpQJgnLH7eTp3rNh.
       Le schermate approvate non sono toccate. L'agente raccomanda Finale.
-- [ ] Scelta dell'utente sul logo.
+- [x] Finale, Rimbalzo, Terra **scartati**: il nome non deve essere sempre per esteso.
+- [~] Dieci versioni di logo in stili diversi (monogramma, logotipo, nome accorciato, simbolo): agente in parallelo, in
+      `docs/super-shot-ui/brand/dieci/`, senza commit.
