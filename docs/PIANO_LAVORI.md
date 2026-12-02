@@ -38,7 +38,7 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Piano a passi in `docs/b97/LEGGIMI.md`. Fatto B97.1: interruttore `?menu=stadio`, caratteri e colori.
 - Fatto B97.2: menu J (`natpf_ss_stadio.js` + `natpf-ss-stadio.css`, solo grafica sui pulsanti di oggi).
 - Fatto B97.2c: logo D1 nel menu. Ordine scelto dall'utente: B97.3 → B97.7, poi l'installer di prova di Super Shot.
-  Moneta «SuperCoin». Si aspetta la scelta sullo stadio di J (confronto visivo mandato).
+  Moneta «SuperCoin». Stadio di J: «Tutti e due», cioè un ambiente in più da scegliere nelle Opzioni (B97.13).
 - Prossimo: **B97.3, Chi gioca e Pronti in J**, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
   per `giocatore` e `pronti`.
 - Brand identity K, L, M scartata dall'utente: «tutto da rifare, niente telefono, semplice e pulito». Scartate

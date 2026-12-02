@@ -105,7 +105,8 @@ Riferimenti:
 - Decisioni dell'utente (02/12):
   - moneta «SuperCoin»;
   - l'installer di prova di Super Shot si fa al termine del percorso 1-7;
-  - stadio di J: l'utente vuole vedere il confronto prima di scegliere.
+  - stadio di J: visto il confronto (immagine A/B), scelta «Tutti e due». Lo stadio di J diventa un ambiente in più, da
+    scegliere nelle Opzioni accanto ai campi di oggi (passo B97.13).
 - Ordine scelto dall'utente: percorso completo B97.3 → B97.7 (Chi gioca e Pronti, Sfida, HUD, pausa, fine), poi
   l'installer di prova.
 - [ ] B97.3 Chi gioca e Pronti in J.
