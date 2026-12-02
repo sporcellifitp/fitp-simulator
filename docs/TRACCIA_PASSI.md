@@ -846,4 +846,5 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [ ] B97.3 chi gioca e pronti · B97.4 sfida un amico · B97.5 HUD · B97.6 pausa · B97.7 fine · B97.8
   coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e Palline ·
   B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
-
+- [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».
+- [~] Nuovo agente in parallelo: tre direzioni semplici e pulite in `docs/super-shot-ui/brand/semplice/`, senza commit.

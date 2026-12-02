@@ -1,4 +1,8 @@
-# Super Shot · brand identity, proposta K «Centrale» (02/12/2026)
+# Super Shot · brand identity, proposta K «Centrale» (02/12/2026) · SCARTATA
+
+> **Scartata dall'utente (02/12, sera)**: «La brand identity non mi piace per niente. È tutto da rifare, non voglio legarmi
+> al concetto di telefono, voglio tenerlo semplice e pulito.» Vale anche per le alternative L e M. Si rifà da zero in
+> `semplice/`. Da qui resta solo Mona Sans, già scelto e nel gioco. Questo file serve per sapere cosa evitare.
 
 Richiesta: rifare la brand identity completa di Super Shot (edizione per casa, generica) con gli strumenti di design di
 Claude, partendo da J · Stadio e dalle scelte già fatte (`../scelte-percorso.md`, `../identita/consegna.md`). Cambia solo

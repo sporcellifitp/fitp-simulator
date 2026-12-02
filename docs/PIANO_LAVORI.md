@@ -39,14 +39,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.2: menu J (`natpf_ss_stadio.js` + `natpf-ss-stadio.css`, solo grafica sui pulsanti di oggi).
 - Prossimo: **B97.3, Chi gioca e Pronti in J**, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
   per `giocatore` e `pronti`.
-- Brand identity (proposta K · Centrale, `docs/super-shot-ui/brand/LEGGIMI.md`), scelte dell'utente:
-  - Mona Sans: fatto (B97.2b);
-  - HUD con piastre scure: da fare nel B97.5;
-  - stemma senza telefono, che parli di movimento: da ridisegnare;
-  - direzione K, L o M: l'utente la sta ancora guardando.
-- Attenzione: i livelli di Super Shot nel gioco sono 5 (Lenta, Media, Su misura, Esperto, Leggenda,
-  `natpf_super_shot.LIVELLI`). Il prototipo ne aveva 3: valgono quelli del gioco.
-- Regola delle fondamenta (§2): solo grafica, si importano i moduli del gioco.
+- Brand identity K, L, M scartata dall'utente: «tutto da rifare, niente telefono, semplice e pulito». Un agente in
+  parallelo prepara tre direzioni semplici in `docs/super-shot-ui/brand/semplice/`, senza commit. Restano fermi Mona Sans
+  (nel gioco) e l'HUD con piastre scure (B97.5).
 
 Il nome del gioco commerciale di riferimento non si scrive mai.
 
