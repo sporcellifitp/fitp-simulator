@@ -246,6 +246,31 @@ html[data-ss-stile="stadio"] .natpf-meters .meter-power b { width: 0.5cqh; backg
 html[data-ss-stile="stadio"] .natpf-meters .meter-power.super { background: var(--st-aura); color: var(--st-bianco); box-shadow: 0 0 0 0.6cqh rgba(255, 90, 31, 0.35); }
 html[data-ss-stile="stadio"] .natpf-meters .meter-power.super i { background: var(--st-bianco); }
 
+/* ── B97.6 · pausa come Studio (scelta dell'utente), nei colori di J: il campo resta visibile a sinistra sotto un velo, a
+   destra un pannello blu notte a tutta altezza con la riga lime, PAUSA gigante tono su tono, «Riprendi» lime in cima e poi
+   le voci di sempre in colonna (volumi, impostazioni, «Lascia la partita»). Stessi elementi e gestori di natpf_pause.js. ── */
+html[data-ss-stile="stadio"] #natpf-pause { background: rgba(16, 19, 26, 0.38); justify-content: flex-end; align-items: stretch; padding: 0; }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet { position: relative; display: flex; flex-direction: column; gap: 1.6cqh; width: 46cqw; max-width: none; height: 100%; max-height: none; margin: 0; overflow: auto;
+  padding: 4cqh 5cqw 5cqh 4.6cqw; border: 0; border-radius: 0; background: var(--st-inch); color: var(--st-bianco); box-shadow: none; }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.1cqw; background: var(--st-lime); }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet > * { order: 4; }
+html[data-ss-stile="stadio"] #natpf-pause .sheet-kicker { order: 0; margin: 0; color: #AEB8C8; font: 800 1.9cqh/1 var(--st-t); letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-ss-stile="stadio"] #natpf-pause .sheet-title { order: 1; margin: -1cqh 0 0; color: var(--st-tab2); font: 900 19cqh/0.8 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; letter-spacing: -0.01em; }
+html[data-ss-stile="stadio"] #natpf-pause .sheet-actions { order: 2; display: flex; flex-direction: column-reverse; gap: 1.4cqh; margin: 0 0 1cqh; }
+/* (natpf-round.css forza i pulsanti a capsula con !important: qui, solo nella pausa di Stadio, gli angoli di J) */
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button { width: 100%; justify-content: flex-start; text-align: left; border: 0; border-radius: var(--st-r) !important; box-shadow: none; text-transform: uppercase; font-style: normal; font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary { min-height: 12cqh; padding: 0 3cqh; background: var(--st-lime); color: var(--st-inch); font: 900 8cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-ghost { min-height: 8.6cqh; padding: 0 2.6cqh; background: var(--st-bianco); color: var(--st-inch); font: 900 4.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary:is(:hover, :focus-visible) { transform: translateY(-1.1cqh); box-shadow: 0 1.1cqh 0 var(--st-bianco); outline: none; }
+html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-ghost:is(:hover, :focus-visible) { background: var(--st-lime); color: var(--st-inch); transform: translateY(-0.9cqh); box-shadow: 0 0.9cqh 0 var(--st-bianco); outline: none; }
+html[data-ss-stile="stadio"] #natpf-pause .pause-volumes { order: 3; padding: 1.4cqh 1.8cqh; border: 0; border-radius: var(--st-r); background: var(--st-tab); accent-color: var(--st-lime); font: 700 2cqh/1.2 var(--st-t); }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid { order: 4; gap: 1cqh; }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid button { border: 0; border-radius: var(--st-r); background: var(--st-tab); color: var(--st-bianco); box-shadow: none; }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid button span { color: #AEB8C8; font: 800 1.7cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid button b { color: var(--st-bianco); font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid button.on b { color: var(--st-lime); }
+html[data-ss-stile="stadio"] #natpf-pause .pause-grid button:is(:hover, :focus-visible) { background: var(--st-tab2); box-shadow: inset 0 -0.7cqh 0 var(--st-lime); outline: none; }
+
 /* area quadrata o verticale (stessa soglia di natpf-super-shot.css): titolo più piccolo, Pronti un po' più in basso */
 @container natpf not (min-aspect-ratio: 21/20) {
   .ss.ss-stadio .ss-titolo { padding: 1cqh 2cqh 0.9cqh; }
@@ -253,6 +278,8 @@ html[data-ss-stile="stadio"] .natpf-meters .meter-power.super i { background: va
   .ss.ss-stadio .ss-titolo small { font-size: 1.6cqh; }
   .ss.ss-stadio .ss-pronto { top: 17cqh; }
   .ss.ss-stadio .ss-durata b { font-size: 3.8cqh; }
+  html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet { width: 62cqw; }
+  html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary { font-size: 6.4cqh; }
 }
 
 /* in fondo al foglio: ogni testo in Mona Sans è stretto all'82 % (voci, pulsanti, numeri), come nella brand identity (la

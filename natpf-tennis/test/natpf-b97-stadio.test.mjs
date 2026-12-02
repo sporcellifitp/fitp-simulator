@@ -95,3 +95,10 @@ test('B97.5 partita: tabellone come A e Potenza/Energia su piastre scure, solo c
   for (const f of ['../src/natpf/natpf_scoreboard.js', '../src/natpf/natpf_power_hud.js']) assert.doesNotMatch(read(f).toString(), /stadio/i, f);
 });
 
+test('B97.6 pausa come Studio: stessi pulsanti e voci di sempre, solo impaginazione e colori, solo con Stadio', () => {
+  const css = read('../natpf-ss-stadio.css').toString(), html = read('../index.html').toString();
+  for (const r of ['html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet {', '.sheet-actions button.lobby-primary', '#natpf-pause .pause-grid button']) assert.ok(css.includes(r), r);
+  // la pausa resta quella del gioco: Riprendi, Torna al menu, volumi e impostazioni
+  for (const d of ['data-pause="resume"', 'data-pause="menu"', 'data-audio-sliders', 'data-pause="help"']) assert.ok(html.includes(d), d);
+});
+

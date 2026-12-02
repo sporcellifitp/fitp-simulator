@@ -1271,3 +1271,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
     per la foto; nessun errore.
 - Non verificato: una partita vera con il telefono, TV, Windows.
 
+## 02/12/2026 (sera) · B97.6 Super Shot «Stadio»: pausa come Studio
+- File: `natpf-ss-stadio.css` (pannello a destra, PAUSA, pulsanti, volumi, voci, area quadrata); test `natpf-b97-stadio`
+  (+1).
+- Verifiche:
+  - gioco 2268/2269 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok;
+  - Chromium: pausa aperta in partita a 1280×720 e 900×900, nessun errore.
+- Non verificato: pausa dal telefono o dal telecomando, TV.
+

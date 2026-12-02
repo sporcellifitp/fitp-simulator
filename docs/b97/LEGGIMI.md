@@ -132,4 +132,10 @@ Riferimenti:
     stati (stati forzati a mano solo per la foto).
   - Aperto, da chiedere all'utente: la scritta sul colpo super resta quella del generico («Aura shot!», con l'alone e la
     voce); nel prototipo era «POWER SHOT!».
-- [ ] B97.6 Pausa come Studio.
+- [x] B97.6 (02/12): pausa come Studio, nei colori di J.
+  - A destra un pannello blu notte a tutta altezza, con la riga lime e PAUSA gigante tono su tono; «Riprendi» lime in cima,
+    «Lascia la partita» bianco, poi volumi e impostazioni di sempre.
+  - Stessi elementi e gestori di `natpf_pause.js`: la pausa del gioco ha più voci del prototipo e restano tutte.
+  - Gli angoli di J sui pulsanti tolgono la capsula forzata da `natpf-round.css`, solo qui.
+  - Prove: gioco 2268/2269 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900.
+- [ ] B97.7 Fine partita J (esito, risultato, tre righe, pulsanti).
