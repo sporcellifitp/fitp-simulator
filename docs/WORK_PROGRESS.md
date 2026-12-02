@@ -1218,3 +1218,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - prove nel browser sulla build (vedi `docs/b97/LEGGIMI.md`).
 - Non verificato: personaggi 3D (solo Windows), Windows, TV, telefono vero; pallina gialla sopra gli alberi da capire.
 
+## 02/12/2026 (sera) · B97.2b Mona Sans nello stile «Stadio» (scelta dell'utente dalla brand identity)
+- File:
+  - `natpf-tennis/fonts/mona-sans-latin-variabile-normal.woff2` (fontsource-variable 5.3.0, 98 KB) e `OFL-mona-sans.txt`;
+  - `natpf-ss-stadio.css` (`--st-d` con Mona Sans, larghezza 82 %, GIOCA 75 %);
+  - test `natpf-b97-stadio`;
+  - nella brand identity: licenza OFL accanto agli stemmi e le scelte dell'utente.
+- Verifiche: gioco 2264/2265 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok; nel browser, sulla build, menu a
+  1280×720 e 900×900 senza testi che escono.
+

@@ -223,3 +223,15 @@ I personaggi delle tavole sono fotografie dei modelli 3D del gioco (`natpf-tenni
 4. Il claim resta «PHONE UP. GAME ON.» in inglese?
 5. La voce «POWER SHOT!»: vuoi una clip nuova? Prima vanno scelti modello e costo.
 6. Le piastre del HUD diventano scure (notte) invece che bianche: va bene per la partita?
+
+## Scelte dell'utente (02/12/2026, sera)
+
+1. Direzione (K, L o M): **ancora da guardare**. L'utente guarda le tavole con calma.
+2. Stemma: **niente telefono nel segno**. Parole dell'utente: «Non voglio legarmi al telefono quanto alla mobilità». Lo
+   stemma racchetta con il manico a telefono è scartato: il segno deve parlare di movimento, non del telefono. Va
+   ridisegnato prima di portarlo nel gioco.
+3. Carattere: **Mona Sans** al posto di Khand. Fatto nel gioco con lo stile «Stadio»: file variabile in peso e larghezza
+   `natpf-tennis/fonts/mona-sans-latin-variabile-normal.woff2` (98 KB, OFL), voci strette all'82 %, GIOCA al 75 %. Khand
+   resta di riserva.
+4. HUD: **piastre scure** (blu notte) per Potenza ed Energia, da fare nel passo B97.5.
+

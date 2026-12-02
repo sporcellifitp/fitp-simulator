@@ -1,12 +1,15 @@
 /* B97 · SUPER SHOT «Stadio»: la versione unica della nuova UI (docs/b97/LEGGIMI.md), solo nel generico con ?menu=stadio o la
    build VITE_SS_MENU=stadio. Regola delle fondamenta (utente, 02/12/2026): cambia solo la grafica, i controlli e le scelte
    restano quelli di natpf_super_shot.js e della lobby.
-   B97.1: caratteri (Khand per i titoli, Figtree per i testi, licenza OFL, nel pacchetto come Barlow) e colori di J · Stadio
+   B97.1: caratteri (Mona Sans per i titoli dal 02/12, scelta dell'utente; Khand di riserva; Figtree per i testi; licenza OFL, nel
+   pacchetto come Barlow) e colori di J · Stadio
    (blu notte, lime sull'azione principale, bianco, cielo, campo blu). Le schermate J arrivano nei passi seguenti.
    Misure solo in cqw/cqh (il gioco può girare in un'area di ledwall). */
 @font-face { font-family: "Khand"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Khand"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Khand"; font-weight: 700; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-700-normal.woff2") format("woff2"); }
+/* Mona Sans (titoli, voci, numeri; scelta dell'utente del 02/12 dalla brand identity K): variabile in peso e larghezza */
+@font-face { font-family: "Mona Sans"; font-weight: 200 900; font-stretch: 75% 125%; font-style: normal; font-display: swap; src: url("./fonts/mona-sans-latin-variabile-normal.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-500-normal.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Figtree"; font-weight: 700; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-700-normal.woff2") format("woff2"); }
@@ -17,7 +20,7 @@
   --st-inch: #10131A; --st-lime: #C8F031; --st-bianco: #FFFFFF; --st-grigio: #E9EDF2; --st-cemento: #C9D0D9; --st-muto: #566070;
   --st-cielo: #9FD3FF; --st-campo: #2B6CD4; --st-fuori: #2F9E5B; --st-rosso: #D9434A; --st-giallo: #E9B824; --st-blu: #2350A8;
   --st-tab: #1C2230; --st-tab2: #2A3242; --st-aura: #FF5A1F; --st-verde: #2DBE60;
-  --st-d: "Khand", "Arial Narrow", sans-serif; --st-t: "Figtree", "Segoe UI", sans-serif; --st-r: 0.56cqh;
+  --st-d: "Mona Sans", "Khand", "Arial Narrow", sans-serif; --st-stretto: 82%; --st-t: "Figtree", "Segoe UI", sans-serif; --st-r: 0.56cqh;
 }
 /* il menu di oggi con i colori e i caratteri di J: l'accento giallo diventa lime, il nero il blu notte, la carta bianca */
 .ss.ss-stadio {
@@ -25,7 +28,7 @@
   --blu: var(--st-blu); --verde: var(--st-verde); --rosso: var(--st-rosso);
   font-family: var(--st-t);
 }
-.ss.ss-stadio .display { font-family: var(--st-d); font-weight: 700; font-style: normal; letter-spacing: 0.01em; line-height: 0.9; }
+.ss.ss-stadio .display { font-family: var(--st-d); font-stretch: var(--st-stretto); font-weight: 800; font-style: normal; letter-spacing: 0.01em; line-height: 0.9; }
 
 /* ── B97.2 · menu di J: striscia bianca in basso con le tessere, stemma in alto a sinistra, telefono e impostazioni in alto
    a destra; il personaggio in campo sopra la striscia (natpf_ss_stadio.POSE_STADIO). Misure del prototipo (TV 1920 × 1080)
@@ -57,7 +60,7 @@
 .ss.ss-stadio .ss-gioca { flex: none; width: 21.9cqw; height: 26.5cqh; min-height: 0; margin-top: -5cqh; padding: 2cqh 2.6cqh 2.2cqh; display: flex; flex-direction: column; justify-content: space-between;
   background: var(--st-lime); color: var(--st-inch); border: 0; border-radius: var(--st-r); box-shadow: none; transform: none; }
 .ss.ss-stadio .ss-gioca .st-ic { width: 6.5cqh; height: 6.5cqh; }
-.ss.ss-stadio .ss-gioca .display { font: 700 12.8cqh/0.78 var(--st-d); text-transform: uppercase; padding-top: 1.3cqh; }
+.ss.ss-stadio .ss-gioca .display { font: 900 10cqh/0.8 var(--st-d); text-transform: uppercase; padding-top: 1.3cqh; }
 .ss.ss-stadio .ss-gioca small { display: block; width: 100%; margin: 0.6cqh 0 0; transform: none; white-space: normal; text-align: left; font: 800 2.1cqh/1.15 var(--st-t); text-transform: uppercase; letter-spacing: 0.05em; }
 .ss.ss-stadio .ss-gioca .freccia { display: none; }
 .ss.ss-stadio .ss-gioca:is(:hover, :focus-visible) { background: var(--st-lime); transform: translateY(-1.3cqh); box-shadow: 0 1.3cqh 0 var(--st-inch); outline: none; }
@@ -66,12 +69,12 @@
 .ss.ss-stadio :is(.st-sfida, .ss-altro button) { position: relative; display: flex; color: var(--st-inch); background: var(--st-grigio); border: 0; border-radius: var(--st-r); box-shadow: none; }
 .ss.ss-stadio .st-sfida { width: 17.2cqw; height: 26.5cqh; margin-top: -5cqh; flex-direction: column; justify-content: space-between; align-items: flex-start; padding: 2cqh 2.2cqh 2.2cqh; text-align: left; }
 .ss.ss-stadio .st-sfida .st-ic { width: 5.2cqh; height: 5.2cqh; }
-.ss.ss-stadio .st-sfida b { font: 700 5.2cqh/0.86 var(--st-d); text-transform: uppercase; }
+.ss.ss-stadio .st-sfida b { font: 850 5.2cqh/0.86 var(--st-d); text-transform: uppercase; }
 .ss.ss-stadio .st-sfida small { font: 800 2.2cqh/1.1 var(--st-t); text-transform: uppercase; letter-spacing: 0.07em; color: var(--st-muto); margin-top: 0.8cqh; }
 .ss.ss-stadio .ss-altro { flex: none; display: grid; grid-template-columns: 19.3cqw 19.3cqw; gap: 1.1cqh; margin: 0; padding: 0; border: 0; }
 .ss.ss-stadio .ss-altro button { height: 8.7cqh; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 1.3cqh; padding: 0 1.7cqh; }
 .ss.ss-stadio .ss-altro .st-ic { flex: none; width: 3.9cqh; height: 3.9cqh; }
-.ss.ss-stadio .ss-altro b { font: 700 4.3cqh/1 var(--st-d); text-transform: uppercase; padding-top: 0.6cqh; white-space: nowrap; }
+.ss.ss-stadio .ss-altro b { font: 850 4cqh/1 var(--st-d); text-transform: uppercase; padding-top: 0.6cqh; white-space: nowrap; }
 .ss.ss-stadio .ss-altro small { display: none; }
 .ss.ss-stadio :is(.st-sfida, .ss-altro button):is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-1.3cqh); box-shadow: 0 1.3cqh 0 var(--st-lime); outline: none; }
 .ss.ss-stadio .ss-altro button:is(:hover, :focus-visible) { transform: translateY(-0.56cqh); box-shadow: 0 0.56cqh 0 var(--st-lime); }
@@ -90,12 +93,12 @@
 /* scelta del modo di «Sfida un amico»: pannello bianco sopra la striscia, due tessere grandi */
 .ss.ss-stadio .st-scelta-sfida { position: absolute; left: 50%; bottom: calc(26.3cqh + 3cqh); transform: translateX(-50%); width: 62cqw; padding: 3cqh 3cqh 2.6cqh; border-radius: var(--st-r);
   background: var(--st-bianco); color: var(--st-inch); box-shadow: 0 1.2cqh 0 rgba(16, 19, 26, 0.22); display: grid; gap: 2cqh; }
-.ss.ss-stadio .st-scelta-sfida h2 { font: 700 6.5cqh/1 var(--st-d); text-transform: uppercase; padding-top: 0.8cqh; }
+.ss.ss-stadio .st-scelta-sfida h2 { font: 900 6.2cqh/1 var(--st-d); text-transform: uppercase; padding-top: 0.8cqh; }
 .ss.ss-stadio .st-modi { display: grid; grid-template-columns: 1fr 1fr; gap: 1.4cqh; }
 .ss.ss-stadio .st-modo { display: grid; grid-template-columns: 7cqh 1fr; grid-template-rows: auto auto; column-gap: 1.8cqh; align-items: center; text-align: left; padding: 2.2cqh 2.4cqh;
   background: var(--st-grigio); color: var(--st-inch); border-radius: var(--st-r); }
 .ss.ss-stadio .st-modo .ic { grid-row: 1 / span 2; width: 7cqh; height: 7cqh; }
-.ss.ss-stadio .st-modo b { font: 700 5.4cqh/0.9 var(--st-d); text-transform: uppercase; padding-top: 0.8cqh; }
+.ss.ss-stadio .st-modo b { font: 850 5.2cqh/0.9 var(--st-d); text-transform: uppercase; padding-top: 0.8cqh; }
 .ss.ss-stadio .st-modo small { font: 600 2.3cqh/1.2 var(--st-t); color: var(--st-muto); }
 .ss.ss-stadio .st-modo:is(:hover, :focus-visible, :focus) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-1cqh); box-shadow: 0 1cqh 0 var(--st-lime); outline: none; }
 .ss.ss-stadio .st-modo:is(:hover, :focus-visible, :focus) small { color: #AEB8C8; }
@@ -120,3 +123,8 @@
   .ss.ss-stadio .st-scelta-sfida { width: 88cqw; }
   .ss.ss-stadio .st-modi { grid-template-columns: 1fr; }
 }
+
+/* in fondo al foglio: ogni testo in Mona Sans è stretto all'82 % (voci, pulsanti, numeri), come nella brand identity (la
+   proprietà «font» scritta per intero rimette la larghezza normale, quindi questa regola va dopo) */
+.ss.ss-stadio :is(.display, .st-sfida b, .ss-altro b, .st-modo b, .st-chiudi, .st-scelta-sfida h2, .st-opz-testo, .ss-tondo) { font-stretch: var(--st-stretto); }
+.ss.ss-stadio .ss-gioca .display { font-stretch: 75%; }

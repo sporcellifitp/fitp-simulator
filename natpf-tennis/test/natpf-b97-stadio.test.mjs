@@ -27,12 +27,14 @@ test('B97.1 collegato: classe ss-stadio sul menu di Super Shot, foglio di stile 
   assert.match(html, /href="\.\/natpf-ss-stadio\.css"/);
 });
 
-test('B97.1 caratteri Khand e Figtree nel pacchetto (woff2, licenza OFL), niente rete; misure senza vw/vh/@media', () => {
+test('B97.1 caratteri Mona Sans, Khand e Figtree nel pacchetto (woff2, licenza OFL), niente rete; misure senza vw/vh/@media', () => {
   const css = read('../natpf-ss-stadio.css').toString();
   const file = [...css.matchAll(/url\("\.\/fonts\/([^"]+)"\)/g)].map(m => m[1]);
-  assert.equal(file.length, 7);
-  for (const f of file){ const b = read(`../fonts/${f}`); assert.equal(b.subarray(0, 4).toString(), 'wOF2', f); assert.ok(b.length < 20000, f); }
-  for (const l of ['OFL-khand.txt', 'OFL-figtree.txt']) assert.match(read(`../fonts/${l}`).toString(), /SIL Open Font License/);
+  assert.equal(file.length, 8);
+  // Mona Sans variabile (peso e larghezza) circa 98 KB; gli altri sotto i 20 KB
+  for (const f of file){ const b = read(`../fonts/${f}`); assert.equal(b.subarray(0, 4).toString(), 'wOF2', f); assert.ok(b.length < (/mona/.test(f) ? 110000 : 20000), f); }
+  for (const l of ['OFL-khand.txt', 'OFL-figtree.txt', 'OFL-mona-sans.txt']) assert.match(read(`../fonts/${l}`).toString(), /SIL Open Font License/);
+  assert.match(css, /--st-d: "Mona Sans", "Khand"/, 'Mona Sans per i titoli, Khand di riserva');
   assert.doesNotMatch(css, /googleapis|https?:/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\b\d+(\.\d+)?(vw|vh)\b|@media/);
   assert.match(css, /:root\[data-ss-stile="stadio"\]/);

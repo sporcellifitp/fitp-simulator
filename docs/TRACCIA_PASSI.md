@@ -838,7 +838,11 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] B97.2 menu J: striscia, tessere, stemma, scelta «Stesso schermo / Online» sopra i pulsanti di oggi.
 - [x] Brand identity di Super Shot rifatta da un agente in parallelo: proposta K · Centrale (stemma racchetta), con le
       alternative L e M. Canvas Design e design system privati; sintesi e token in `docs/super-shot-ui/brand/LEGGIMI.md`.
-- [ ] Scelte dell'utente sulla brand identity (6 domande in fondo a quel file).
+- [x] Scelte dell'utente (02/12):
+      - direzione da guardare;
+      - stemma senza telefono («mobilità»), da ridisegnare;
+      - Mona Sans fatto nel gioco (B97.2b);
+      - HUD scuro, da fare nel B97.5.
 - [ ] B97.3 chi gioca e pronti · B97.4 sfida un amico · B97.5 HUD · B97.6 pausa · B97.7 fine · B97.8
   coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e Palline ·
   B97.12 classifiche e opzioni · B97.13 stadio e prova completa.

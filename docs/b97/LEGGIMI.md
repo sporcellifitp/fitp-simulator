@@ -93,4 +93,7 @@ Riferimenti:
     - personaggi 3D: nel browser di prova ci sono i personaggi del codice (i 3D si vedono solo nel programma Windows);
     - una pallina gialla sopra gli alberi, a sinistra: forse decoro dell'ambiente «aperto», da controllare;
     - Windows, TV, telefono vero.
+- [x] B97.2b (02/12): Mona Sans al posto di Khand nello stile «Stadio» (scelta dell'utente dalla brand identity),
+  variabile in peso e larghezza, voci all'82 %. Decisioni per i prossimi passi: HUD con piastre scure (B97.5); stemma senza
+  telefono, da ridisegnare.
 - [ ] B97.3 Chi gioca e Pronti in J.
