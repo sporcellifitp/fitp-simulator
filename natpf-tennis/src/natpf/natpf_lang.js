@@ -19,6 +19,8 @@
 import { t as itText, scoreText as itScore } from './natpf_i18n.js';
 import { createTranslator, normLang, ofName, translateDom } from '@natpf/tennis/lingua.js';
 import { shortNames } from './natpf_scoreboard.js';
+import { AURA_SHOT_TESTI } from './natpf_edition.js';
+const NOME_SUPER = AURA_SHOT_TESTI.nome, NS = NOME_SUPER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export { normLang };
 export const isLang = l => l === 'it' || l === 'en';
@@ -210,11 +212,11 @@ export const GAME_TEMPLATES = [
   [/^(\d+) (vincente|vincenti)$/, m => `${m[1]} winner${m[1] === '1' ? '' : 's'}`],
   [/^(\d+) (colpo super|colpi super)$/, m => `${m[1]} super shot${m[1] === '1' ? '' : 's'}`],
   [/^(colpo super riuscito|colpi super riusciti)$/, m => `super shot${m[1] === 'colpo super riuscito' ? '' : 's'} landed`],
-  // B86: nel generico il colpo super si chiama «Aura shot» (anche in inglese)
-  [/^(\d+) Aura shot$/, m => `${m[1]} Aura shot${m[1] === '1' ? '' : 's'}`],
-  [/^Aura shot (riuscito|riusciti)$/, m => `Aura shot${m[1] === 'riuscito' ? '' : 's'} landed`],
-  [/^Hai fatto (un|\d+) Aura shot!$/, m => (m[1] === 'un' ? 'You hit an Aura shot!' : `You hit ${m[1]} Aura shots!`)],
-  [/^(\d+) Aura shot in più$/, m => `${m[1]} more Aura shot${m[1] === '1' ? '' : 's'}`],
+  // B86: nel generico il colpo super ha il suo nome (natpf_edition.AURA_SHOT_TESTI.nome; dal B97 «Power shot»), anche in inglese
+  [new RegExp(`^(\\d+) ${NS}$`), m => `${m[1]} ${NOME_SUPER}${m[1] === '1' ? '' : 's'}`],
+  [new RegExp(`^${NS} (riuscito|riusciti)$`), m => `${NOME_SUPER}${m[1] === 'riuscito' ? '' : 's'} landed`],
+  [new RegExp(`^Hai fatto (un|\\d+) ${NS}!$`), m => (m[1] === 'un' ? `You hit ${/^[aeiou]/i.test(NOME_SUPER) ? 'an' : 'a'} ${NOME_SUPER}!` : `You hit ${m[1]} ${NOME_SUPER}s!`)],
+  [new RegExp(`^(\\d+) ${NS} in più$`), m => `${m[1]} more ${NOME_SUPER}${m[1] === '1' ? '' : 's'}`],
   [/^(\d+) game a zero$/, m => `${m[1]} love games`],
   [/^(\d+) (palla match annullata|palle match annullate)$/, m => `${m[1]} match point${m[1] === '1' ? '' : 's'} saved`],
   [/^da (\d+) punti sotto$/, m => `from ${m[1]} points down`],

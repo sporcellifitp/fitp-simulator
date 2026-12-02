@@ -1294,3 +1294,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium sulla build: partita vera fino alla fine (giocatore simulato), vittoria e sconfitta a 1280×720, vittoria a
     900×900; «Cambia personaggio» → «Chi gioca»; fuoco su «Gioca ancora»; nessun errore.
 - Non verificato: stesso schermo nel browser (solo test), telefono, TV, Windows.
+
+## 02/12/2026 (notte) · Installer di prova con lo Stadio e «POWER SHOT!»
+- Workflow `tennis-simulator-windows.yml` (lavoro `prova-exe`): voce «menu» (stadio di base, premium), `VITE_SS_MENU`
+  dalla voce (`28f29d69`). Esecuzione 20: `prove/Super-Shot-Setup-2026-11-28.1-prova-20.exe`, 132.711.833 B, sha256
+  `201793dc303c82c0ddeba9c7139571afdbddd071d56798271dbe371b39c74e56`, link raggiungibile (200). Canale e manifesti non
+  toccati (canale trattenuto, lavoro del canale saltato).
+- Colpo super: «POWER SHOT!» / «Power shot» al posto di «AURA SHOT!» / «Aura shot» (scelta dell'utente): `natpf_edition.js`,
+  `natpf_lang.js` (frasi inglesi dal nome, «a Power shot»), test B86 aggiornato. Fiera invariata («SUPER!»).
+- Verifiche: gioco 2270/2271 (1 saltata), sito 350/350, programma Windows 66/66, build generica e della fiera ok.
+- Non verificato: installer su Windows vero (solo la costruzione nella CI).

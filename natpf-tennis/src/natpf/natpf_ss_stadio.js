@@ -102,7 +102,7 @@ const riga = (ic, et, valore, { unita = '', nota = '', barra = null, tono = '' }
   + `<span class="et">${escS(et)}${nota ? `<small>${escS(nota)}</small>` : ''}</span>`
   + `<b class="display">${valore}${unita ? `<small>${escS(unita)}</small>` : ''}</b>`
   + (barra == null ? '' : `<span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, barra))*100)}%"></i></span>`) + '</div>';
-// nome dei colpi super come lo dice il gioco (generico: «Aura shot», con l'aura e la voce; scelta del nome ancora aperta)
+// nome dei colpi super come lo dice il gioco (generico: «Power shot», scelta dell'utente del 02/12; fiera: colpi super)
 export const nomeSuper = () => auraShot() ? AURA_SHOT_TESTI.nome : 'Colpi super';
 
 // base: matchEndView (title, rows con i nomi); v: viewOf; durata: game per vincere (1, 2, 3). Funzione pura: '' senza numeri

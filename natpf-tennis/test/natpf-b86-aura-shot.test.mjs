@@ -224,22 +224,22 @@ test('B86 · in fiera come prima: niente aura con i tennisti costruiti nel codic
   assert.equal(auraPeso(0.5), 1); assert.equal(auraPeso(AURA.durata), 0);
 }));
 
-test('B86 · scritte: «AURA SHOT!» e «Aura shot» nel generico, quelle di sempre in fiera (scritta, barra, telefono, fine partita, spiegazione, guida, inglese)', () => {
+test('B86 · scritte: «POWER SHOT!» e «Power shot» nel generico (B97: prima «AURA SHOT!»), quelle di sempre in fiera (scritta, barra, telefono, fine partita, spiegazione, guida, inglese)', () => {
   const shot = { intent: { power: .95 }, super: 'alta' };
   const sum = { superOk: 2, timing: { perfetto: 0 }, rated: 0, errors: { whiff: 0 }, aces: 0, winners: 0, longest: 0, hits: 4, points: 1, lost: 4, pct: 20, won: false };
   const miss = { who: 'player', intent: { power: .95 }, superWhy: ['fuori tempo'], out: {} };
   const guida = () => GUIDE.find(s => s.id === 'shots').game;
   const tro = s => trophiesOf({ ...sum, ...s }).find(t => t.id === 'super');
   con('generico', () => {
-    assert.equal(powerView(shot).label, 'AURA SHOT!');
-    assert.equal(AURA_SHOT_TESTI.scritta, 'AURA SHOT!');
+    assert.equal(powerView(shot).label, 'POWER SHOT!');
+    assert.equal(AURA_SHOT_TESTI.scritta, 'POWER SHOT!');   // B97: nome scelto dall'utente il 02/12
     assert.equal(phoneLabel({ label: AURA_SHOT_TESTI.scritta }, 'GOOD • SUPER SHOT'), 'perfetto', 'al telefono come «Super!»');
-    assert.equal(tipsOf(sum).good, 'Hai fatto 2 Aura shot!'); assert.equal(tipsOf({ ...sum, superOk: 1 }).good, 'Hai fatto un Aura shot!');
-    const t = tro({ superOk: 3 }); assert.ok(t && t.name === 'Aura shot' && t.text === '3 Aura shot', JSON.stringify(t));
-    assert.match(superHint(miss, { first: true }).text, /^Aura shot: gesto fortissimo/); assert.equal(superHint(miss).text, 'Aura shot mancato: eri fuori tempo.');
-    assert.match(guida(), /<b>Aura shot<\/b>/);
-    assert.equal(gameEn('Hai fatto un Aura shot!'), 'You hit an Aura shot!'); assert.equal(gameEn('2 Aura shot'), '2 Aura shots'); assert.equal(gameEn('Aura shot riusciti'), 'Aura shots landed');
-    const n = nextTrophy({ ...sum, superOk: 1 }); if (n?.id === 'super') assert.match(n.text, /Aura shot/);
+    assert.equal(tipsOf(sum).good, 'Hai fatto 2 Power shot!'); assert.equal(tipsOf({ ...sum, superOk: 1 }).good, 'Hai fatto un Power shot!');
+    const t = tro({ superOk: 3 }); assert.ok(t && t.name === 'Power shot' && t.text === '3 Power shot', JSON.stringify(t));
+    assert.match(superHint(miss, { first: true }).text, /^Power shot: gesto fortissimo/); assert.equal(superHint(miss).text, 'Power shot mancato: eri fuori tempo.');
+    assert.match(guida(), /<b>Power shot<\/b>/);
+    assert.equal(gameEn('Hai fatto un Power shot!'), 'You hit a Power shot!'); assert.equal(gameEn('2 Power shot'), '2 Power shots'); assert.equal(gameEn('Power shot riusciti'), 'Power shots landed');
+    const n = nextTrophy({ ...sum, superOk: 1 }); if (n?.id === 'super') assert.match(n.text, /Power shot/);
   });
   con('torino-2026', () => {
     assert.equal(powerView(shot).label, 'SUPER!');
