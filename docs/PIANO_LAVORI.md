@@ -49,9 +49,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   sha256 `201793dc…74e56`), ma ancora con «Aura shot!».
 - Scelta dell'utente (02/12): il colpo super si chiama **«POWER SHOT!»** (scritta, barra, frasi, fine partita, inglese;
   `natpf_edition.AURA_SHOT_TESTI`, solo generico; alone e regole restano).
-- In corso: installer di prova rifatto con POWER SHOT (esecuzione 21 del workflow «prova», menu=stadio). Se si riparte:
-  leggere l'esito e il link `prove/…` nell'esecuzione e consegnarlo all'utente.
-- Poi: B97.8 (coreografie di fine partita sui personaggi 3D).
+- Installer di prova 21 con Stadio e POWER SHOT: `prove/Super-Shot-Setup-2026-11-28.1-prova-21.exe`, 132.727.439 B,
+  sha256 `5a5f81b0…4f8f7c`.
+- **Richiesta dell'utente (02/12 notte): «vai avanti con tutta la product backlog e torna da me solo quando il prodotto sarà
+  pronto per essere giocato, finito in tutte le sue sfaccettature, senza bug, coerente visivamente, stile minimal ma
+  essenziale».** Ordine: B97.8 → B97.13, poi prova completa e installer finale.
+- Fatto B97.8: coreografie di fine partita sul personaggio 3D in campo (`natpf_ss_fine3d.js`).
+- Prossimo: **B97.9 Allenamento Base/Medio/Avanzato** (gruppi delle lezioni esistenti, stile J).
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

@@ -151,3 +151,35 @@ test('B97.7 collegata: stessi pulsanti e gestori della fine partita, nessun ritr
   const html = read('../index.html').toString();
   for (const id of ['btn-return-title', 'btn-new-player', 'btn-play-again', 'victory-pill', 'victory-rematch']) assert.ok(html.includes(`id="${id}"`), id);
 });
+
+test('B97.8 coreografie di fine partita: mosse del gioco sul personaggio in campo, scena tolta fuori da MATCH_OVER', async () => {
+  const THREE = await import('three');
+  const F = await import('../src/natpf/natpf_ss_fine3d.js'), C = await import('../src/natpf/natpf_card_moves.js');
+  assert.equal(F.scenaPer(16, 9), F.SCENE_FINE.largo); assert.equal(F.scenaPer(1, 1), F.SCENE_FINE.quadrato); assert.equal(F.scenaPer(7, 10), F.SCENE_FINE.verticale);
+  const attore = () => { const root = new THREE.Object3D(); root.position.set(1, 0, 7); root.rotation.y = 0.3; return { root, pos: new THREE.Vector3(1, 0, 7) }; };
+  const reazioni = [];
+  const E = { phase: 'MATCH_OVER', player: attore(), opponent: attore(), camera: new THREE.PerspectiveCamera(50, 16/9, 0.1, 100),
+    bodyAnimator: { triggerPointReaction: (a, t) => reazioni.push(t) } };
+  const mem = new Map(), storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const S = F.creaFine3d(E, { vinta: true, rnd: () => 0, storage });
+  assert.ok(C.CARD_MOVES.win.includes(S.mossa), 'una mossa di vittoria del gioco');
+  assert.equal(reazioni.length, 0);
+  assert.ok(S.applica(E, 1000));
+  assert.deepEqual(reazioni, [S.mossa.base], 'la reazione del corpo della mossa (cheer, clap, sad)');
+  assert.equal(E.opponent.root.visible, false, 'avversario fuori dall\'inquadratura');
+  assert.ok(Math.abs(E.player.root.position.z - 9.2) < 1, 'sulla riga di fondo');
+  assert.deepEqual(E.camera.position.toArray(), F.SCENE_FINE.largo.camera);
+  S.applica(E, 1500);
+  // fuori da MATCH_OVER si toglie da sola e rimette tutto com'era
+  E.natpfFineScena = S; E.phase = 'SERVE_STANCE';
+  assert.equal(S.applica(E, 2000), false);
+  assert.equal(E.natpfFineScena, null); assert.equal(E.player.natpfCardPose, null);
+  assert.deepEqual(E.player.root.position.toArray(), [1, 0, 7]); assert.equal(E.player.root.rotation.y, 0.3);
+  assert.equal(E.opponent.root.visible, true);
+  // sconfitta: una mossa di sconfitta; senza attore niente scena
+  assert.ok(C.CARD_MOVES.lose.includes(F.creaFine3d({ ...E, phase: 'MATCH_OVER' }, { vinta: false, rnd: () => 0, storage }).mossa));
+  assert.equal(F.creaFine3d({}), null);
+  // collegata: il motore la chiama prima del disegno; Super Shot la crea solo con lo Stadio a fine partita
+  assert.match(read('../src/game_engine.js').toString(), /this\.natpfFineScena\?\.applica\?\.\(this, now\);\n {4}this\.render\(\);/);
+  assert.match(read('../src/natpf/natpf_super_shot.js').toString(), /engine\.natpfFineScena = creaFine3d\(engine, \{ vinta:/);
+});

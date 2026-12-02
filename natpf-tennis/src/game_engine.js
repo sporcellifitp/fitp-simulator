@@ -4641,6 +4641,8 @@ export class NatpfTennisEngine {
     if (R && R.frozen()) return this.natpfBackdropDirty && ((this.natpfBackdropDirty = !1), this.render()), "card";
     // B93: nei primi fotogrammi dopo il menu il disegno scivola dall'inquadratura del menu a quella del gioco (natpf_ingresso.js)
     this.natpfIngresso?.applica?.(this.camera, now);
+    // B97.8: Super Shot «Stadio», coreografia di fine partita sul personaggio in campo (natpf_ss_fine3d.js)
+    this.natpfFineScena?.applica?.(this, now);
     this.render();
     return "play";
   }

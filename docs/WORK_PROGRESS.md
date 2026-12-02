@@ -1304,3 +1304,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   `natpf_lang.js` (frasi inglesi dal nome, «a Power shot»), test B86 aggiornato. Fiera invariata («SUPER!»).
 - Verifiche: gioco 2270/2271 (1 saltata), sito 350/350, programma Windows 66/66, build generica e della fiera ok.
 - Non verificato: installer su Windows vero (solo la costruzione nella CI).
+
+## 02/12/2026 (notte) · B97.8 coreografie di fine partita sui personaggi 3D (Stadio)
+- File: `src/natpf/natpf_ss_fine3d.js` (nuovo), `src/game_engine.js` (chiamata `natpfFineScena` prima del disegno),
+  `src/natpf/natpf_super_shot.js` (crea la scena a fine partita), `natpf-ss-stadio.css` (quadrato e verticale), test B97 (+1)
+  e B93 (regex della chiamata del motore).
+- Installer di prova 21: `prove/Super-Shot-Setup-2026-11-28.1-prova-21.exe`, 132.727.439 B, sha256
+  `5a5f81b04d7c732276680075c8eea3d872535ff68e0053256e2d92e9cb4f8f7c`.
+- Verifiche: gioco 2271/2272 (1 saltata), sito 350/350, build generica e della fiera ok; Chromium a 1280×720, 900×900,
+  700×1000 con partita vera fino alla fine.
+- Non verificato: Windows, TV.

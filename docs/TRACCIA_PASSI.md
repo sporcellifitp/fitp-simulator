@@ -850,7 +850,10 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] B97.7 fine partita di J (`b456f3b7`): pannello sui numeri del gioco, striscia con le tessere, «Cambia personaggio».
 - [x] Installer di prova con lo Stadio, esecuzione 20 (ancora «Aura shot!»).
 - [x] Colpo super «POWER SHOT!» (scelta dell'utente del 02/12).
-- [~] Installer di prova rifatto con POWER SHOT (esecuzione 21): consegnare il link.
+- [x] Installer di prova 21 (Stadio e POWER SHOT), sha256 `5a5f81b0…4f8f7c`.
+- Richiesta dell'utente: tutta la backlog fino al prodotto finito, poi tornare da lui.
+- [x] B97.8 coreografie di fine partita sui personaggi 3D.
+- [~] B97.9 Allenamento Base/Medio/Avanzato.
 - [ ] B97.8 coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e
   SuperCoin · B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».

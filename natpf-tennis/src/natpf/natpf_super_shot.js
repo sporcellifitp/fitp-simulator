@@ -31,6 +31,7 @@ import { viewport } from './natpf_screen.js';
 import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, lentezza, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
 import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
+import { creaFine3d } from './natpf_ss_fine3d.js';
 import { markupStadio, vestiMenu, vestiFine, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
@@ -775,6 +776,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const fineStadio = () => {
     const w = engine.hud?.lastVictory;
     vestiFine($('victory-modal'), w, w?.stats, { durata: Number(durata()) || 0, cambia: () => { $('btn-return-title')?.click(); setTimeout(() => vai('giocatore'), 60); } });
+    // B97.8: il personaggio in campo esulta o accusa la sconfitta con le mosse del gioco (nello stesso schermo dal lato del P1)
+    try { engine.natpfFineScena?.ferma?.(); engine.natpfFineScena = creaFine3d(engine, { vinta: w?.stats?.mode === 'split' ? !!w.stats.cols?.[0]?.sum?.won : !!w?.won, area: viewport }); } catch {}
   };
   if (stadio) globalThis.addEventListener?.('natpf:victory', fineStadio);
 

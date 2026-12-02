@@ -354,13 +354,39 @@ html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden
   .ss.ss-stadio .ss-durata b { font-size: 3.8cqh; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet { width: 62cqw; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary { font-size: 6.4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fine { width: auto; right: 5cqw; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fine { width: 60cqw; padding: 2.2cqh 2.4cqw; }
+  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 6.2cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris { height: 7cqh; gap: 1cqh; padding: 0 1.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .n { font-size: 3cqh; padding-left: 1.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .n.dx { padding: 0 1.6cqh 0 0; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .g { font-size: 5cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .g i { margin: 0 0.8cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr { grid-template-columns: 4.4cqh 1fr auto; column-gap: 1.2cqh; padding: 0.9cqh 0; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr .ic { width: 4.4cqh; height: 4.4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr .ic .st-ico { width: 2.6cqh; height: 2.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr .et { font-size: 2.3cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr .et small { font-size: 1.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr b { font-size: 4.4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fr b small { font-size: 2.2cqh; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { height: 24cqh; padding: 0 3cqw; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-pill { display: none; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { margin: 0 auto; gap: 1.6cqw; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { width: 20cqw; height: 16cqh; font-size: 3.6cqh; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { width: 26cqw; }
   html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { width: 34cqw; height: 19cqh; font-size: 6cqh; }
+}
+
+/* B97.8 · area verticale (ledwall in piedi): pannello largo in alto, personaggio al centro, tessere più strette */
+@container natpf (max-aspect-ratio: 4/5) {
+  html[data-ss-stile="stadio"] #victory-modal .st-fine { width: auto; right: 5cqw; top: 3cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 5cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { height: 21cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { gap: 2cqw; padding-bottom: 2.4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { width: 22cqw; height: 12.5cqh; padding: 1.4cqh 1.2cqh; font-size: 2.5cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { width: 30cqw; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { width: 34cqw; height: 15cqh; font-size: 4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns :is(.st-cambia .st-ic, #btn-return-title::before, #btn-new-player::before) { width: 2.8cqh; height: 2.8cqh; left: 1.2cqh; top: 1.4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again::before { width: 3.6cqh; height: 3.6cqh; }
 }
 
 /* in fondo al foglio: ogni testo in Mona Sans è stretto all'82 % (voci, pulsanti, numeri), come nella brand identity (la

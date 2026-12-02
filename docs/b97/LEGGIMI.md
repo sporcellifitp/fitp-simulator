@@ -153,3 +153,13 @@ Riferimenti:
   - Prove: gioco 2270/2271 (1 saltata), sito 350/350, build generico e fiera ok; Chromium: vittoria e sconfitta a
     1280×720, vittoria a 900×900, «Cambia personaggio» porta a «Chi gioca», fuoco su «Gioca ancora». Stesso schermo
     provato solo nei test (non nel browser: servono due telefoni).
+- [x] B97.8 (02/12): coreografie di fine partita sul personaggio 3D in campo, con lo Stadio.
+  - `natpf_ss_fine3d.js`: solo la scena (posto del personaggio sulla riga di fondo girato verso la rete, camera davanti,
+    tre inquadrature: larga, quadrata, verticale). Le mosse sono quelle del gioco (`natpf_card_moves.pickCardMove` e
+    `applyCardMove`: balletti, passi, testa bassa), la posa del corpo quella delle card (`poseMascotCard`, che vale anche
+    per i personaggi 3D), la reazione del corpo quella del motore (cheer, clap, sad).
+  - Il motore la chiama prima del disegno (`engine.natpfFineScena`); fuori da MATCH_OVER si toglie e rimette tutto.
+  - Area quadrata: pannello più stretto a sinistra, personaggio a destra; verticale: pannello largo in alto.
+  - Prove: gioco 2271/2272 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 (vittoria, sconfitta), 900×900,
+    700×1000. Non verificato su Windows.
+

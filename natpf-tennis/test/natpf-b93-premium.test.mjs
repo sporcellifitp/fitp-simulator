@@ -145,7 +145,9 @@ test('B93 ingresso in campo: dall\'inquadratura del menu a quella del gioco, poi
 test('B93 motore: due chiamate facoltative (natpfIngresso, che la fiera non mette mai)', () => {
   const eng = read('../src/game_engine.js');
   assert.match(eng, /want \|\| this\.natpfIngresso\?\.parti\?\.\(this\.camera, now\);/);
-  assert.match(eng, /this\.natpfIngresso\?\.applica\?\.\(this\.camera, now\);\n\s+this\.render\(\);\n\s+return "play";/);
+  // (B97.8: tra le due, la scena di fine partita dello Stadio, natpf_ss_fine3d.js)
+  assert.match(eng, /this\.natpfIngresso\?\.applica\?\.\(this\.camera, now\);\n(?:\s*\/\/.*\n)?\s+this\.natpfFineScena\?\.applica\?\.\(this, now\);\n\s+this\.render\(\);\n\s+return "play";/);
+  assert.equal((eng.match(/natpfFineScena\s*=/g) || []).length, 0, 'il motore non accende la scena di fine partita da solo');
   assert.equal((eng.match(/natpfIngresso\s*=/g) || []).length, 0, 'il motore non lo accende da solo');
   const ss = read('../src/natpf/natpf_super_shot.js');
   assert.match(ss, /if \(premium\)\{\n[\s\S]*?engine\.natpfIngresso = \{ parti: \(c, now\) => \{ el\.classList\.add\('ss-via'\); return moto\(\) \? ing\.parti\(c, now\) : false; \}/);
