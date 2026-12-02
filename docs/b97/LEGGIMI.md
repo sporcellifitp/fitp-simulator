@@ -138,4 +138,18 @@ Riferimenti:
   - Stessi elementi e gestori di `natpf_pause.js`: la pausa del gioco ha più voci del prototipo e restano tutte.
   - Gli angoli di J sui pulsanti tolgono la capsula forzata da `natpf-round.css`, solo qui.
   - Prove: gioco 2268/2269 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900.
-- [ ] B97.7 Fine partita J (esito, risultato, tre righe, pulsanti).
+- [x] B97.7 (02/12): fine partita di J, come approvata sul prototipo.
+  - In alto a sinistra un pannello bianco con una lettura sola: «Partita finita · durata», HAI VINTO! o «Ha vinto X»,
+    risultato in una riga blu notte con i nomi, poi tre righe spiegate: colpo più veloce con il record di oggi, colpi
+    perfetti «x su y» con la barra, colpi super («Aura shot» nel generico, nome ancora da decidere).
+  - In basso la striscia bianca: a sinistra la pillola del gioco (punti e classifica, o il consiglio sul livello), a destra
+    le tessere «Gioca ancora»/«Rivincita» (lime), «Cambia personaggio» e «Menu». Pausa e Schermo intero nascosti.
+  - Stessi numeri del gioco (`natpf_match_stats.viewOf`, `matchEndView`) e stessi pulsanti con i loro gestori:
+    `natpf_ss_stadio.vestiFine` mette il pannello sul `#victory-modal` (testa, card e riquadri restano nella pagina,
+    nascosti). «Cambia personaggio» preme Menu e apre «Chi gioca» con il modo di prima.
+  - Il ritratto 3D della card non si cattura con lo Stadio (`natpf_ritratti.stadio()`): l'arena resta viva dietro il
+    pannello, con il personaggio in campo (le coreografie sono il B97.8).
+  - SuperCoin e prossimo traguardo arrivano con gli sblocchi (B97.11).
+  - Prove: gioco 2270/2271 (1 saltata), sito 350/350, build generico e fiera ok; Chromium: vittoria e sconfitta a
+    1280×720, vittoria a 900×900, «Cambia personaggio» porta a «Chi gioca», fuoco su «Gioca ancora». Stesso schermo
+    provato solo nei test (non nel browser: servono due telefoni).

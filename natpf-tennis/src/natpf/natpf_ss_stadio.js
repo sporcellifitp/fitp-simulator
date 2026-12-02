@@ -7,6 +7,8 @@
 // sinistra (B97.2c: «Divisa netta»); telefono, guida e impostazioni in alto a destra; il personaggio in campo sopra la striscia).
 // Le funzioni che scrivono HTML sono pure (provate in test/natpf-b97-stadio.test.mjs); vestiMenu lavora sul DOM del menu.
 
+import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
+
 // icone disegnate in codice, griglia 48 × 48 (le stesse del prototipo: famiglia «linea» e «pieno»)
 const LINEA = Object.freeze({
   indue: '<circle cx="17" cy="16" r="5"/><path d="M7 37 C7 27 27 27 27 37"/><circle cx="31" cy="16" r="5"/><path d="M21 37 C21 27 41 27 41 37"/>',
@@ -17,8 +19,12 @@ const LINEA = Object.freeze({
   classifiche: '<path d="M18 14 H30 V40 H18 Z"/><path d="M6 24 H18 V40 H6 Z"/><path d="M30 30 H42 V40 H30 Z"/>',
   opzioni: '<path d="M7 14 H41 M7 24 H41 M7 34 H41"/><circle cx="30" cy="14" r="4.5" class="k"/><circle cx="16" cy="24" r="4.5" class="k"/><circle cx="34" cy="34" r="4.5" class="k"/>',
   online: '<circle cx="24" cy="24" r="17"/><path d="M7 24 H41 M24 7 C17 14 17 34 24 41 M24 7 C31 14 31 34 24 41"/>',
+  // B97.7 fine partita
+  tachimetro: '<path d="M7 34 A17 17 0 1 1 41 34"/><path d="M24 31 L33 19"/>',
+  spunta: '<path d="M9 25 L19 35 L39 13"/>',
+  menu: '<path d="M30 9 L15 24 L30 39"/>',
 });
-const PIENO = Object.freeze({ gioca: '<path d="M15 9 L39 24 L15 39 Z"/>' });
+const PIENO = Object.freeze({ gioca: '<path d="M15 9 L39 24 L15 39 Z"/>', fulmine: '<path d="M27 4 L10 27 H22 L19 44 L38 19 H26 Z"/>' });
 export function icona(nome, famiglia = 'linea'){
   if (famiglia === 'pieno') return `<svg class="st-ico" viewBox="0 0 48 48" aria-hidden="true" fill="currentColor">${PIENO[nome] || ''}</svg>`;
   return `<svg class="st-ico" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${LINEA[nome] || ''}</svg>`;
@@ -81,4 +87,73 @@ export function vestiMenu(el){
     q(`.ss-modo[data-ss-modo="${b.dataset.stModo}"]`)?.click();
   });
   // (frecce ed Esc dentro la scelta: natpf_super_shot.chiave, che la lobby interroga prima dei suoi tasti)
+}
+
+// ── B97.7 · fine partita di J (approvata dall'utente sul prototipo il 02/12: «tante info sparse e poco comprensibili» →
+// una lettura sola dall'alto in basso): esito, risultato in una riga, tre numeri spiegati (colpo più veloce con il record
+// di oggi, colpi perfetti «x su y» con la barra, colpi super), pulsanti nella striscia. Numeri e nomi sono quelli del gioco
+// (natpf_match_stats.viewOf e natpf_point_call.matchEndView, gli stessi della schermata di sempre): qui solo il disegno.
+// SuperCoin e prossimo traguardo arriveranno con gli sblocchi (B97.11); fino ad allora nella striscia resta la pillola del
+// gioco (punti e classifica).
+export const DURATE = Object.freeze({ 1: '1 game', 2: 'Al meglio di 3', 3: 'Al meglio di 5' });
+const escS = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const riga = (ic, et, valore, { unita = '', nota = '', barra = null, tono = '' } = {}) =>
+  `<div class="st-fr${barra == null ? ' senza' : ''}"${tono ? ` data-tono="${tono}"` : ''}><span class="ic">${ic}</span>`
+  + `<span class="et">${escS(et)}${nota ? `<small>${escS(nota)}</small>` : ''}</span>`
+  + `<b class="display">${valore}${unita ? `<small>${escS(unita)}</small>` : ''}</b>`
+  + (barra == null ? '' : `<span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, barra))*100)}%"></i></span>`) + '</div>';
+// nome dei colpi super come lo dice il gioco (generico: «Aura shot», con l'aura e la voce; scelta del nome ancora aperta)
+export const nomeSuper = () => auraShot() ? AURA_SHOT_TESTI.nome : 'Colpi super';
+
+// base: matchEndView (title, rows con i nomi); v: viewOf; durata: game per vincere (1, 2, 3). Funzione pura: '' senza numeri
+export function fineStadio(base = {}, v = null, { durata = 0 } = {}){
+  if (!v || !v.cols?.length) return '';
+  const split = v.mode === 'split', rows = base.rows || [];
+  const nWon = (v.games || []).filter(g => g.win).length, nLost = (v.games || []).length - nWon;
+  const a = v.cols[0], b = split ? v.cols[1] : null;
+  const nomeA = (split ? a.name : rows[0]?.name) || 'Tu', nomeB = (split ? b?.name : rows[1]?.name) || 'Avversario';
+  const vinta = split ? true : !!a.sum.won;
+  const vincitore = split ? (b?.sum.won ? nomeB : nomeA) : '';
+  const titolo = split ? `Ha vinto ${vincitore}!` : vinta ? 'Hai vinto!' : `Ha vinto ${nomeB}`;
+  const kicker = ['Partita finita', DURATE[durata] || ''].filter(Boolean).join(' · ');
+  const vA = split ? !!a.sum.won : vinta, vB = split ? !!b?.sum.won : !vinta;
+  const ris = `<div class="st-ris"><span class="n${vA ? ' v' : ''}" data-lato="a">${escS(nomeA)}</span>`
+    + `<span class="g display">${nWon}<i>–</i>${nLost}</span><span class="n dx${vB ? ' v' : ''}" data-lato="b">${escS(nomeB)}</span></div>`;
+  let righe;
+  if (split){
+    const due = f => `${f(a.sum)}<i class="tra">·</i>${f(b.sum)}`;
+    const nota = `${nomeA} · ${nomeB}`;
+    righe = riga(icona('tachimetro'), 'Colpo più veloce', due(s => s.fastest | 0), { unita: 'km/h', nota })
+      + riga(icona('spunta'), 'Colpi perfetti', due(s => s.timing?.perfetto | 0), { nota })
+      + riga(icona('fulmine', 'pieno'), nomeSuper(), due(s => s.superOk | 0), { nota, tono: 'super' });
+  } else {
+    const s = a.sum, k = v.record?.kmh || {}, kmh = s.fastest | 0;
+    const notaK = k.mine && k.value > 0 ? 'Nuovo record di oggi!' : k.value > 0 ? `Record di oggi: ${k.value} km/h` : '';
+    const perf = s.timing?.perfetto | 0, colpi = Math.max(perf, s.shots | 0);
+    righe = riga(icona('tachimetro'), 'Colpo più veloce', kmh, { unita: 'km/h', nota: notaK, tono: k.mine && k.value > 0 ? 'record' : '' })
+      + riga(icona('spunta'), 'Colpi perfetti', perf, { unita: `su ${colpi}`, nota: 'Colpi presi al momento giusto', barra: colpi ? perf/colpi : 0 })
+      + riga(icona('fulmine', 'pieno'), nomeSuper(), s.superOk | 0, { nota: 'Colpi oltre la soglia della potenza', tono: 'super' });
+  }
+  return `<p class="st-f-kicker">${escS(kicker)}</p><h2 class="display st-f-titolo">${escS(titolo)}</h2>${ris}<div class="st-frs">${righe}</div>`;
+}
+
+// sulla schermata di fine partita del gioco (#victory-modal): il pannello di J al posto di testa, card e riquadri (che
+// restano nella pagina, nascosti dal foglio di stile), icone nei pulsanti di sempre e «Cambia personaggio», che torna al
+// menu con il pulsante Menu del gioco e apre «Chi gioca» (cambia: funzione di natpf_super_shot)
+export function vestiFine(modale, base, v, { durata = 0, cambia = null } = {}){
+  if (!modale) return false;
+  const html = fineStadio(base, v, { durata });
+  const card = modale.querySelector('.natpf-end-card');
+  let pann = modale.querySelector('[data-st-fine]');
+  if (!html || !card){ pann?.remove(); modale.classList.remove('st-fine'); return false; }
+  if (!pann){ pann = document.createElement('div'); pann.className = 'st-fine'; pann.dataset.stFine = ''; card.insertBefore(pann, card.firstChild); }
+  pann.innerHTML = html;
+  modale.classList.add('st-fine');
+  modale.classList.toggle('st-fine-split', v.mode === 'split');
+  const btns = modale.querySelector('.end-btns');
+  if (btns && cambia && !btns.querySelector('[data-st-cambia]')){
+    btns.insertAdjacentHTML('beforeend', `<button type="button" class="nt-footer-btn st-cambia" data-st-cambia><span class="st-ic">${icona('spogliatoio')}</span><span>Cambia<br>personaggio</span></button>`);
+    btns.querySelector('[data-st-cambia]').addEventListener('click', () => cambia());
+  }
+  return true;
 }

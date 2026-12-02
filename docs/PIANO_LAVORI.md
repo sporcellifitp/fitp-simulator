@@ -43,8 +43,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.4: Sfida un amico (Stesso schermo, Online) in J.
 - Fatto B97.5: partita (tabellone come A, Potenza ed Energia su piastre scure).
 - Fatto B97.6: pausa come Studio.
-- Prossimo: **B97.7, fine partita** come approvata (esito, risultato in una riga, tre righe spiegate, premio, pulsanti) sopra
-  la card di fine partita del gioco (`natpf_end_card.js`, `natpf_match_stats.js`); poi l'installer di prova. Da chiedere: «Aura shot!» o «POWER SHOT!» sul colpo super.
+- Fatto B97.7: fine partita di J sul `#victory-modal` del gioco (pannello, striscia, tessere; numeri del gioco).
+  Percorso 1→7 completo.
+- Prossimo: **installer di prova di Super Shot con lo stile Stadio** (richiesta dell'utente: «al termine di tutto ciò»):
+  workflow «prova» (`tennis-simulator-windows.yml` con `VITE_SS_MENU`), qui `VITE_SS_MENU=stadio`; poi consegna.
+  Da chiedere: «Aura shot!» o «POWER SHOT!» sul colpo super. Poi B97.8 (coreografie sui personaggi 3D a fine partita).
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

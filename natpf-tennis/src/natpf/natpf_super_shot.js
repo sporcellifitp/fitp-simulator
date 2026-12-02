@@ -31,7 +31,7 @@ import { viewport } from './natpf_screen.js';
 import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE, POSE_PREMIUM, ANTEPRIME, movimentoConsentito, TEMPI, lentezza, facilita, interpolaPosa, posaDaCamera, posaPallina, arcoSalto } from './natpf_ss_premium.js';
 import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
-import { markupStadio, vestiMenu, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
+import { markupStadio, vestiMenu, vestiFine, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -770,6 +770,13 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   // fine partita: «Rivincita» (o «Gioca ancora») già a fuoco, Invio o OK del telecomando la premono; Menu resta a sinistra
   const aFineMatch = () => setTimeout(() => { const b = $('btn-play-again'), m = $('victory-modal'); if (b && m && !m.classList.contains('hidden') && !b.classList.contains('hidden')) try { b.focus({ preventScroll: true }); } catch {} }, 600);
   globalThis.addEventListener?.('natpf:victory', aFineMatch);
+  // B97.7 «Stadio»: la fine partita di J sugli stessi numeri (subito, prima che la schermata si veda); «Cambia personaggio»
+  // torna al menu con il pulsante Menu del gioco e apre «Chi gioca» con il modo di prima
+  const fineStadio = () => {
+    const w = engine.hud?.lastVictory;
+    vestiFine($('victory-modal'), w, w?.stats, { durata: Number(durata()) || 0, cambia: () => { $('btn-return-title')?.click(); setTimeout(() => vai('giocatore'), 60); } });
+  };
+  if (stadio) globalThis.addEventListener?.('natpf:victory', fineStadio);
 
   // ── tasti (li chiede la lobby prima dei suoi: natpf_lobby._key) ──
   function chiave(e){
@@ -808,7 +815,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   const bottoneAFuoco = () => !!doc.activeElement && el.contains(doc.activeElement) && doc.activeElement.tagName === 'BUTTON';
 
-  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
+  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); globalThis.removeEventListener?.('natpf:victory', fineStadio); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
   const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }),
     premium, fascia: () => fascia, movimento: () => moto(), anteprima: id => anteprima(id) };
   engine.natpfSuperShot = api; if (ui) ui.superShot = api;

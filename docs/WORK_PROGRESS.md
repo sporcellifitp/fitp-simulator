@@ -1279,3 +1279,18 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium: pausa aperta in partita a 1280×720 e 900×900, nessun errore.
 - Non verificato: pausa dal telefono o dal telecomando, TV.
 
+
+## 02/12/2026 (notte) · B97.7 Super Shot «Stadio»: fine partita di J
+- File:
+  - `src/natpf/natpf_ss_stadio.js` (`fineStadio`, funzione pura sui numeri del gioco; `vestiFine` sul `#victory-modal`;
+    icone tachimetro, spunta, fulmine);
+  - `src/natpf/natpf_super_shot.js` (con Stadio, su `natpf:victory`: pannello e «Cambia personaggio»);
+  - `src/hud_ui.js` (`this.lastVictory = w`, la vista dell'ultima fine partita);
+  - `src/natpf/natpf_ritratti.js` (con Stadio niente ritratto 3D della card e arena viva sotto);
+  - `natpf-ss-stadio.css` (pannello, striscia, tessere, fuoco di J, area quadrata, Pausa nascosta a fine partita);
+  - test `natpf-b97-stadio` (+2; il controllo «niente rete» ignora il namespace delle icone SVG).
+- Verifiche:
+  - gioco 2270/2271 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok;
+  - Chromium sulla build: partita vera fino alla fine (giocatore simulato), vittoria e sconfitta a 1280×720, vittoria a
+    900×900; «Cambia personaggio» → «Chi gioca»; fuoco su «Gioca ancora»; nessun errore.
+- Non verificato: stesso schermo nel browser (solo test), telefono, TV, Windows.

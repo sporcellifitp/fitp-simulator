@@ -35,7 +35,8 @@ test('B97.1 caratteri Mona Sans, Khand e Figtree nel pacchetto (woff2, licenza O
   for (const f of file){ const b = read(`../fonts/${f}`); assert.equal(b.subarray(0, 4).toString(), 'wOF2', f); assert.ok(b.length < (/mona/.test(f) ? 110000 : 20000), f); }
   for (const l of ['OFL-khand.txt', 'OFL-figtree.txt', 'OFL-mona-sans.txt']) assert.match(read(`../fonts/${l}`).toString(), /SIL Open Font License/);
   assert.match(css, /--st-d: "Mona Sans", "Khand"/, 'Mona Sans per i titoli, Khand di riserva');
-  assert.doesNotMatch(css, /googleapis|https?:/);
+  // (il namespace delle icone SVG in data: della fine partita, B97.7, non è una richiesta di rete)
+  assert.doesNotMatch(css.replaceAll('http://www.w3.org/2000/svg', ''), /googleapis|https?:/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\b\d+(\.\d+)?(vw|vh)\b|@media/);
   assert.match(css, /:root\[data-ss-stile="stadio"\]/);
   assert.match(css, /\.ss\.ss-stadio \{/);
@@ -102,3 +103,51 @@ test('B97.6 pausa come Studio: stessi pulsanti e voci di sempre, solo impaginazi
   for (const d of ['data-pause="resume"', 'data-pause="menu"', 'data-audio-sliders', 'data-pause="help"']) assert.ok(html.includes(d), d);
 });
 
+
+test('B97.7 fine partita di J: una lettura sola sui numeri veri del gioco (esito, risultato, tre righe spiegate)', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js'), M = await import('../src/natpf/natpf_match_stats.js');
+  const partita = (mode, vince) => {
+    const m = M.newMatch({ mode, level: mode === 'cpu' ? 'casual' : null, gamesToWin: 1 });
+    M.addShot(m, { side: 'player', grade: 'PERFECT', kmh: 131 }); M.addShot(m, { side: 'player', grade: 'TOO LATE', kmh: 90 });
+    M.addShot(m, { side: 'opponent', grade: 'PERFECT', kmh: 102 });
+    M.addPoint(m, { winner: vince, why: 'winner', strokes: 3, gameWinner: vince });
+    return m;
+  };
+  const base = { title: 'Hai vinto!', rows: [{ name: 'Leo' }, { name: 'Omar' }] };
+  // vinta contro il computer: titolo, risultato con i nomi del gioco, km/h, perfetti «x su y» con la barra, colpi super
+  const v = M.viewOf(partita('cpu', 'player'), { names: { player: 'Leo', opponent: 'Omar' }, record: { kmh: { value: 131, mine: true } } });
+  const h = S.fineStadio(base, v, { durata: 2 });
+  assert.match(h, /Partita finita · Al meglio di 3/); assert.match(h, />Hai vinto!</);
+  assert.match(h, /class="n v" data-lato="a">Leo<\/span><span class="g display">1<i>–<\/i>0<\/span><span class="n dx" data-lato="b">Omar</);
+  assert.match(h, />131<small>km\/h<\/small>/); assert.match(h, /Nuovo record di oggi!/);
+  assert.match(h, />1<small>su 2<\/small>/); assert.match(h, /width:50%/);
+  assert.match(h, new RegExp(`${S.nomeSuper()}`)); assert.match(h, /Colpi oltre la soglia della potenza/);
+  // persa: «Ha vinto Omar», il record di oggi da battere
+  const p = M.viewOf(partita('cpu', 'opponent'), { names: { player: 'Leo', opponent: 'Omar' }, record: { kmh: { value: 150, mine: false } } });
+  const hp = S.fineStadio(base, p, { durata: 1 });
+  assert.match(hp, /Partita finita · 1 game/); assert.match(hp, />Ha vinto Omar</); assert.match(hp, /Record di oggi: 150 km\/h/);
+  assert.match(hp, /class="n dx v" data-lato="b">Omar/);
+  // stesso schermo: i numeri dei due giocatori uno accanto all'altro
+  const sp = M.viewOf(partita('split', 'opponent'), { names: { player: 'Leo', opponent: 'Omar' } });
+  const hs = S.fineStadio({ rows: [] }, sp, { durata: 1 });
+  assert.match(hs, />Ha vinto Omar!</); assert.match(hs, />131<i class="tra">·<\/i>102<small>km\/h/);
+  // senza numeri niente pannello (resta la schermata del gioco); i nomi passano dall'escape
+  assert.equal(S.fineStadio(base, null), '');
+  assert.match(S.fineStadio({ rows: [{ name: '<b>' }, { name: 'X' }] }, v), /&lt;b&gt;/);
+});
+
+test('B97.7 collegata: stessi pulsanti e gestori della fine partita, nessun ritratto della card, solo con Stadio', () => {
+  const ss = read('../src/natpf/natpf_super_shot.js').toString(), hud = read('../src/hud_ui.js').toString();
+  const rit = read('../src/natpf/natpf_ritratti.js').toString(), css = read('../natpf-ss-stadio.css').toString();
+  assert.match(ss, /if \(stadio\) globalThis\.addEventListener\?\.\('natpf:victory', fineStadio\);/);
+  assert.match(ss, /removeEventListener\?\.\('natpf:victory', fineStadio\)/);
+  // «Cambia personaggio» usa il pulsante Menu del gioco e poi «Chi gioca»
+  assert.match(ss, /\$\('btn-return-title'\)\?\.click\(\); setTimeout\(\(\) => vai\('giocatore'\)/);
+  assert.match(hud, /this\.lastVictory = w;/);
+  assert.match(rit, /stadio\(\)\{ return globalThis\.document\?\.documentElement\?\.dataset\?\.ssStile === 'stadio'; \}/);
+  assert.match(rit, /cardShown\(\)\{ const m = \$\('victory-modal'\); return !this\.stadio\(\) && /);
+  for (const r of ['#victory-modal.st-fine .natpf-end-card {', '#victory-modal .st-ris {', '#victory-modal.st-fine .end-btns #btn-play-again {', ':has(#victory-modal.st-fine:not(.hidden)) .natpf-pause-btn']) assert.ok(css.includes(r), r);
+  // i pulsanti di sempre restano nella pagina
+  const html = read('../index.html').toString();
+  for (const id of ['btn-return-title', 'btn-new-player', 'btn-play-again', 'victory-pill', 'victory-rematch']) assert.ok(html.includes(`id="${id}"`), id);
+});

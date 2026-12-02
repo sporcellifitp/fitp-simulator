@@ -377,6 +377,8 @@ export class HudUI {
     rot && setTimeout(() => rot.prepare(), 2500);
     ch && S.players && st && ((st.innerHTML = ""), st.classList.add("hidden"));
     this.endCardModel = cv;
+    // B97.7: ultima fine partita (vista e numeri), per il disegno di Super Shot «Stadio» (natpf_ss_stadio.vestiFine)
+    this.lastVictory = w;
     const kick = el("victory-kicker");
     kick && (kick.textContent = S ? S.kicker : "Fine partita");
     S && i && (i.textContent = S.title);

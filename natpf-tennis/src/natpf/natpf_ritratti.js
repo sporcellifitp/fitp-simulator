@@ -116,8 +116,11 @@ export class NatpfRitratti {
     this.stats = { renders: 0, ms: 0 };
     if (typeof window !== 'undefined') window.addEventListener('natpf:victory', () => this._attach());
   }
+  // B97.7: Super Shot «Stadio» ha la fine partita di J senza card (natpf_ss_stadio.vestiFine): niente ritratti e l'arena
+  // resta viva dietro il pannello (il personaggio in campo)
+  stadio(){ return globalThis.document?.documentElement?.dataset?.ssStile === 'stadio'; }
   // la schermata finale con la card è in vista (l'arena sotto non serve)
-  cardShown(){ const m = $('victory-modal'); return !!m && !m.classList.contains('hidden') && m.classList.contains('has-stats'); }
+  cardShown(){ const m = $('victory-modal'); return !this.stadio() && !!m && !m.classList.contains('hidden') && m.classList.contains('has-stats'); }
   // game_engine._natpfFrame: arena ferma sotto la card
   frozen(){ return this.cardShown(); }
   // game_engine._natpfFrame, a ogni fotogramma prima del disegno dell'arena: cattura e riproduzione
@@ -134,7 +137,7 @@ export class NatpfRitratti {
   // partita finita su questo computer: i personaggi della card
   _want(){
     const E = this.engine, m = E.natpfStats?.m;
-    if (this.mode === 'svg' || E.phase !== 'MATCH_OVER' || E.autoPlayMode || !m || !m.over || !E.renderer || !E.scene) return null;
+    if (this.mode === 'svg' || this.stadio() || E.phase !== 'MATCH_OVER' || E.autoPlayMode || !m || !m.over || !E.renderer || !E.scene) return null;
     if (this.job?.m === m || this.last?.m === m) return null;
     return m;
   }
