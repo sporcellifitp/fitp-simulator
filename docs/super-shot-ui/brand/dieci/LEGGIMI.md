@@ -1,5 +1,7 @@
 # Super Shot · dieci loghi, quarto giro (02/12/2026, notte)
 
+> **Scelta dell'utente (02/12)**: «Traiettoria mi gasa abbastanza, anche Bolla e Divisa». Si affinano in `../scelti/`.
+
 Dieci versioni con stile e forma del nome diversi, da far scegliere all'utente. Le schermate approvate non sono state
 toccate: nelle tavole «nel menu» il logo prende soltanto il posto dello stemma rotondo in alto a sinistra. Niente
 telefono, niente stemmi, niente claim. Colori del gioco: blu notte #10131A, lime #C8F031, bianco; un solo accento in

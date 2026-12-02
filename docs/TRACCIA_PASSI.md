@@ -856,4 +856,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Finale, Rimbalzo, Terra **scartati**: il nome non deve essere sempre per esteso.
 - [x] Dieci versioni di logo (Orbita, Quadrato, Divisa, Autografo, Maglia, Bolla, Circolo, Traiettoria, Ritaglio, Ottanta)
       in `docs/super-shot-ui/brand/dieci/`, canvas Design privato https://claude.ai/artifact/Q7ncPiV2QamvEkH2hNtkob.
-- [ ] Scelta dell'utente tra le dieci.
+- [x] Scelta dell'utente tra le dieci (02/12): «Traiettoria mi gasa abbastanza, anche Bolla e Divisa».
+- [~] Affinamento: varianti di Traiettoria (spessori, icona, animazione nativa), abbinamenti Traiettoria + Divisa e
+      Traiettoria + Bolla, Bolla e Divisa più pulite. Agente in parallelo, in `docs/super-shot-ui/brand/scelti/`.
