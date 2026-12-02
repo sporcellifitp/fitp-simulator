@@ -809,8 +809,8 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
       regole PEGI 2026 su premi giornalieri e oggetti casuali). Proposta in `docs/super-shot-ui/sblocchi.md`: personaggi
       con i traguardi (6 subito, 5 da sbloccare), oggetti con le monete a prezzo fisso, prova sempre possibile, in due
       tutto condiviso, niente premi giornalieri né denaro vero, interruttore «Tutto sbloccato».
-- [ ] Scelta dell'utente sugli sblocchi.
-- [ ] Versione unica del prototipo, in `natpf-tennis/prototipi/super-shot-percorso/`, con una direzione nuova:
+- [x] Scelta dell'utente sugli sblocchi (02/12): traguardi + Palline, 6 personaggi subito.
+- [x] Versione unica del prototipo, pubblicata sullo stesso link (dettagli in `docs/super-shot-ui/scelte-percorso.md`), in `natpf-tennis/prototipi/super-shot-percorso/`, con una direzione nuova:
       - base J · Stadio;
       - «Sfida un amico» con Stesso schermo (com'è in I) e Online;
       - Allenamento Base, Medio, Avanzato;
@@ -819,4 +819,4 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
       - classifiche e opzioni di J;
       - partita, pausa e fine partita con le varianti da confrontare (tabellone di A).
 - [ ] Poi la fase 6: design system e menu nel gioco vero dietro un interruttore.
-
+- [ ] Giudizio dell'utente sulla versione unica e sulle varianti di partita, pausa e fine.

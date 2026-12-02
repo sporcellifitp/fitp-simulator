@@ -1,4 +1,24 @@
-# Super Shot · percorso completo delle tre direzioni scelte (A · Diretta, J · Stadio, I · Studio)
+# Super Shot · percorso completo delle tre direzioni scelte (A · Diretta, J · Stadio, I · Studio) e versione unica
+
+**Versione unica `s` (02/12/2026)**: scelta dell'utente «J base + I e A dentro» (`docs/super-shot-ui/scelte-percorso.md`),
+in `d/s.js` e `d/s/`; si apre con `#s-menu` ed è la prima della barra.
+- **Menu:** «In due qui» esce; «Sfida un amico» ha due modi, Stesso schermo (le due metà di I) e Online (la sfida di J).
+- **Allenamento:** livelli Base, Medio, Avanzato.
+- **Minigiochi:** il campo cambia dal vivo con il minigioco scelto (`d/s/campo-mini.js`).
+- **Spogliatoio:** impaginazione di I, con prezzi, lucchetti e Salva.
+- **Sblocchi:** 6 personaggi liberi e 5 con i traguardi; le Palline per gli oggetti (`d/s/progressi.js`,
+  `docs/super-shot-ui/sblocchi.md`).
+- **Fine partita:** premio della partita (Palline, «Hai sbloccato», prossimo traguardo).
+- **Varianti:** nella barra si confrontano il tabellone in partita (A, I, J), la pausa (J, I) e la fine (J, I), dentro lo
+  stesso stadio.
+
+Aggiunte al motore, generiche e facoltative per le altre direzioni:
+- `D.classe`: classi della TV;
+- `D.azione(k, v, w, api)`: azioni proprie della direzione, o cambiate; restituisce true se le gestisce;
+- `D.varianti` e `D.alVariante`: tendine nella barra;
+- `D.statoIniziale(S)`.
+
+`ST.miniPropri` in `d/j/stadio.js` spegne i tre bersagli fissi di J quando la versione unica mette i suoi.
 
 Richiesta dell'utente (01/12/2026): «A, J ed I mi piacciono molto. Dovrei vederli sviluppati meglio con le diverse sezioni
 fino a provare un match». Cartella isolata: non tocca il gioco né la fiera.

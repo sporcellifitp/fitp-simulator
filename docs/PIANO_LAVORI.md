@@ -34,11 +34,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Prima di questo: B96 (UX e navigazione), fatto il 29/11. Lo zip e l'installer di prova con il B96 non sono ancora stati
   consegnati.
 
-**Prossima azione esatta (02/12):**
-1. Avere la scelta dell'utente sugli sblocchi.
-2. Costruire la versione unica del prototipo (elenco in `docs/TRACCIA_PASSI.md`, sezione del 02/12): direzione nuova in
-   `natpf-tennis/prototipi/super-shot-percorso/d/`, secondo il contratto di `super-shot-percorso/LEGGIMI.md`.
-3. Provarla con `super-shot-identita/strumenti/perc-prova.mjs`, poi pubblicarla e consegnarla.
+**Prossima azione esatta (02/12, sera):**
+1. Fatto: la versione unica del prototipo (`natpf-tennis/prototipi/super-shot-percorso/d/s.js`, prima voce della barra), con
+   gli sblocchi scelti dall'utente (traguardi + Palline, 6 personaggi subito). Pubblicata su
+   https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9
+2. Ora si aspetta il giudizio dell'utente, soprattutto sulle varianti di partita (tabellone A, I o J), pausa (J o I) e fine
+   (J o I).
+3. Poi la fase 6: palette e caratteri definitivi, componenti, menu nel gioco vero di Super Shot dietro un interruttore,
+   le altre schermate, gli sblocchi veri (salvataggio sul computer).
 
 Il nome del gioco commerciale di riferimento non si scrive mai.
 

@@ -8,7 +8,7 @@ import * as DATI from './dati.js';
 import { creaPartita } from './partita.js';
 import { base } from './base.js';
 
-const DIREZIONI = ['a', 'j', 'i'];
+const DIREZIONI = ['s', 'a', 'j', 'i'];   // s = versione unica (base J, con I e A dentro), scelta dell'utente del 02/12
 const SCHERMATE = ['avvio', 'collega', 'menu', 'personaggio', 'pronti', 'indue', 'sfida', 'allenamento', 'minigiochi', 'spogliatoio', 'classifiche', 'opzioni', 'partita', 'pausa', 'fine'];
 const NOMI_SCHERMATE = { avvio: 'Avvio', collega: 'Collega il telefono', menu: 'Menu principale', personaggio: 'Scelta del personaggio', pronti: 'Pronti a giocare', indue: 'In due qui', sfida: 'Sfida un amico', allenamento: 'Allenamento', minigiochi: 'Minigiochi', spogliatoio: 'Spogliatoio', classifiche: 'Classifiche', opzioni: 'Opzioni', partita: 'Partita', pausa: 'Pausa', fine: 'Fine partita' };
 const $ = s => document.querySelector(s);
@@ -18,6 +18,7 @@ const moduli = new Map();
 const carica = id => { if (!moduli.has(id)) moduli.set(id, import(`./d/${id}.js`).then(m => m.default).catch(e => { console.error('direzione', id, e); return null; })); return moduli.get(id); };
 const stileDir = document.createElement('style'); document.head.appendChild(stileDir);
 const fontFatti = new Set();
+const VAR = {};   // varianti scelte nella barra (solo per le direzioni che le hanno: D.varianti)
 let D = null, S = DATI.statoIniziale(), ridotto = matchMedia('(prefers-reduced-motion: reduce)').matches, scala = 1, cfgCorrente = null;
 const ctx = () => ({ icona, logo: v => D.logo(v), DATI, S, personaggio: DATI.personaggio });
 
@@ -38,7 +39,7 @@ vaiSel.addEventListener('change', () => { location.hash = `${D.id}-${vaiSel.valu
 $('#movimento').addEventListener('click', () => { ridotto = !ridotto; S.opzioni.movimento = ridotto; applicaRidotto(); });
 function applicaRidotto(){ $('#movimento').setAttribute('aria-pressed', ridotto); tv.classList.toggle('ridotto', ridotto); sc.ridotto(ridotto); }
 $('#mostra-tel').addEventListener('click', () => { const v = document.body.classList.toggle('senza-tel'); $('#mostra-tel').setAttribute('aria-pressed', !v); requestAnimationFrame(adatta); });
-$('#ricomincia').addEventListener('click', () => { const id = D?.id || 'a'; S = DATI.statoIniziale(); partita.ferma(); location.hash = `${id}-avvio`; vai('avvio', { sostituisci: true }); });
+$('#ricomincia').addEventListener('click', () => { const id = D?.id || 'a'; S = DATI.statoIniziale(); D?.statoIniziale?.(S); partita.ferma(); location.hash = `${id}-avvio`; vai('avvio', { sostituisci: true }); });
 
 function avvisa(testo){ avviso.textContent = testo; avviso.classList.add('su'); clearTimeout(avvisa.t); avvisa.t = setTimeout(() => avviso.classList.remove('su'), 2000); }
 
@@ -68,6 +69,7 @@ async function scenaPer(nome){
 function tmpl(nome){ return D.schermate?.[nome] || base[nome]; }
 let entraTimer = 0;
 function disegna(entra = false){
+  S.varianti = VAR;
   const nome = S.schermata;
   const prima = fuoco ? (fuoco.dataset.act || fuoco.dataset.voce) : null;
   if (D.fondo) fondo.innerHTML = typeof D.fondo === 'function' ? D.fondo(nome, S) : D.fondo;
@@ -130,6 +132,8 @@ function avviaPartita(modo){
 function azione(el){
   const act = el.dataset.act || ''; const [k, v, w] = act.split(':');
   el.classList.add('premuto'); setTimeout(() => el.classList.remove('premuto'), 200);
+  // la direzione può gestire azioni sue o cambiarne una del motore (restituisce true se l'ha gestita)
+  if (D?.azione?.(k, v, w, { S, vai, disegna, avvisa, sc, indietro, el })) return;
   switch (k){
     case 'vai': if (v === 'personaggio' || v === 'spogliatoio') S.anteprima = S.io; if (v === 'pronti' && S.modo === 'lezione') S.modo = 'cpu'; return vai(v);
     case 'gioca': S.modo = 'cpu'; S.anteprima = S.io; return vai('personaggio');
@@ -257,13 +261,15 @@ setInterval(misura, 500);
 
 // ---------- avvio ----------
 async function instrada(){
-  const [id, sch] = (location.hash.replace('#', '') || 'a-avvio').split('-');
-  const dir = DIREZIONI.includes(id) ? id : 'a';
+  const [id, sch] = (location.hash.replace('#', '') || 's-avvio').split('-');
+  const dir = DIREZIONI.includes(id) ? id : 's';
   if (!D || D.id !== dir){
     D = await carica(dir); if (!D) return;
     if (D.font && !fontFatti.has(D.font)){ fontFatti.add(D.font); const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = `https://fonts.googleapis.com/css2?${D.font}&display=swap`; document.head.appendChild(l); }
     stileDir.textContent = (base.css || '') + (D.css || '');
-    tv.className = `dir-${D.id}`; applicaRidotto(); cursore.innerHTML = D.cursore || '<div class="cur-base"></div>';
+    tv.className = D.classe || `dir-${D.id}`;
+    if (!D.statoFatto){ D.statoFatto = true; D.statoIniziale?.(S); }
+    barraVarianti(); applicaRidotto(); cursore.innerHTML = D.cursore || '<div class="cur-base"></div>';
     document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-current', b.dataset.dir === dir ? 'page' : 'false'));
     cfgCorrente = null; partita.ferma(); if (S.schermata === 'partita' || S.schermata === 'pausa') S.schermata = 'menu';
     $('#carica').classList.remove('via');
@@ -278,6 +284,15 @@ async function instrada(){
   $('#carica').classList.add('via'); misura();
 }
 addEventListener('hashchange', () => { const [id, sch] = location.hash.replace('#', '').split('-'); if (D && id === D.id && sch === S.schermata) return; instrada(); });
+// varianti da confrontare (D.varianti = [{ chiave, nome, opzioni: [[id, nome], …] }]): una tendina per ognuna nella barra
+function barraVarianti(){
+  const box = $('#varianti'); if (!box) return;
+  const V = D?.varianti || [];
+  box.hidden = !V.length;
+  box.innerHTML = V.map(v => { if (!VAR[v.chiave]) VAR[v.chiave] = v.opzioni[0][0];
+    return `<label style="display:flex;gap:6px;align-items:center">${v.nome} <select data-var="${v.chiave}">${v.opzioni.map(([id, n]) => `<option value="${id}"${VAR[v.chiave] === id ? ' selected' : ''}>${n}</option>`).join('')}</select></label>`; }).join('');
+}
+$('#varianti')?.addEventListener('change', e => { const k = e.target.dataset.var; if (!k) return; VAR[k] = e.target.value; D?.alVariante?.(k, VAR[k], { S, sc }); disegna(); if (S.schermata === 'fine' || S.schermata === 'partita' || S.schermata === 'pausa') scenaPer(S.schermata === 'pausa' ? 'partita' : S.schermata); });
 sc.precarica(['aura', 'blu', 'fulmine', 'treccine']);
 instrada();
-window.__ssp = { S: () => S, vai, azione: act => azione({ dataset: { act }, classList: { add(){}, remove(){} } }), premi: () => partita.premi(), sc, misura, get D(){ return D; } };
+window.__ssp = { VAR, S: () => S, vai, azione: act => azione({ dataset: { act }, classList: { add(){}, remove(){} } }), premi: () => partita.premi(), sc, misura, get D(){ return D; } };

@@ -96,7 +96,12 @@ con un'impresa, non si compra. Ogni lucchetto dice cosa serve e quanto manca (es
 - **Premi giornalieri o serie di giorni:** scartati per le regole PEGI (almeno PEGI 7, o PEGI 12 se chi salta perde
   qualcosa).
 
-## 5. Da decidere con l'utente
+## 5. Scelta dell'utente (02/12)
+
+**Traguardi + monete** (§3) e **6 personaggi subito**. Restano da fissare con le partite vere: nome delle monete,
+traguardi esatti e prezzi.
+
+## 5b. Era da decidere con l'utente
 
 - Il mix: quello consigliato (§3) o un'alternativa (§4).
 - Quanti personaggi subito: 6 consigliati, perché in due si sceglie senza lucchetti e la varietà basta.

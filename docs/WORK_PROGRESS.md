@@ -1141,3 +1141,18 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
 - Non verificato: la pagina pubblicata aperta nel visualizzatore di claude.ai, PC con scheda video, TV, telefono vero.
 
+## 02/12/2026 (sera) · Super Shot: versione unica del prototipo (base J, con I e A dentro) e sblocchi
+- File:
+  - nuovi `natpf-tennis/prototipi/super-shot-percorso/d/s.js` e `d/s/{progressi,schermate,campo-mini,stile}.js`;
+  - aggiunte generiche a `motore.js` (classe della TV, azioni della direzione, varianti nella barra, stato iniziale) e a
+    `index.html` (voce «Versione unica», tendine delle varianti);
+  - `d/j/stadio.js`: flag `ST.miniPropri`;
+  - documenti `LEGGIMI.md` del percorso, `docs/super-shot-ui/scelte-percorso.md` e `sblocchi.md`.
+- Pagina ripubblicata sullo stesso link (versione 2).
+- Prove: gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
+- Verifiche in Chromium con il disegno software:
+  - tutte le schermate della versione unica e le varianti fotografate e guardate, nessun errore della pagina;
+  - partita automatica di un game fino alla fine (137 s);
+  - A, J e I invariate.
+- Non verificato: visualizzatore di claude.ai, scheda video, TV, telefono vero.
+

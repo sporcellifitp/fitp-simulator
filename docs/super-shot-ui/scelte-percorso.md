@@ -29,5 +29,27 @@ Scelta dell'utente: **«J base + I e A dentro»**.
 
 Resta un prototipo fino al match, prima di portarlo nel gioco vero.
 
-Sblocchi: l'utente chiede un mix «giocando + monete» basato sulle buone pratiche. Proposta in `sblocchi.md`, si aspetta
-la sua scelta.
+Sblocchi: l'utente ha chiesto un mix «giocando + monete» basato sulle buone pratiche; proposta in `sblocchi.md`, scelta
+«Traguardi + monete» con 6 personaggi subito (02/12).
+
+## Versione unica costruita (02/12)
+
+- Codice: `natpf-tennis/prototipi/super-shot-percorso/d/s.js` e `d/s/`.
+- Pagina, prima voce della barra: https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9
+- Fatto:
+  - menu senza «In due qui», con le Palline;
+  - Sfida un amico con Stesso schermo e Online;
+  - scelta del personaggio con 6 liberi e 5 con il lucchetto e il traguardo;
+  - Allenamento Base, Medio, Avanzato;
+  - minigiochi con il campo che cambia (Target Rush, Precision, Combo, Survival, Radar);
+  - Spogliatoio come I, con prezzi, oggetti speciali e Salva;
+  - classifiche e opzioni di J;
+  - varianti di partita (A, I, J), pausa (J, I) e fine (J, I);
+  - premio a fine partita.
+- Controllo: tutte le schermate fotografate e guardate in Chromium (disegno software), nessun errore della pagina.
+  - Partita automatica di un game fino alla fine: 137 s, Palline +44.
+  - A, J e I invariate, e J ritrova le sue inquadrature dopo la versione unica.
+  - Una partita al meglio di 3 non finisce in 3 minuti con il disegno software, anche con J: è la lentezza del disegno.
+- Non verificato: la pagina nel visualizzatore di claude.ai, PC con scheda video, TV, telefono vero.
+- Numeri di esempio: Palline, prezzi e traguardi sono da bilanciare con le partite vere.
+

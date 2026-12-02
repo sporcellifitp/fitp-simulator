@@ -294,7 +294,7 @@ export function extra(THREE, ctx){
       const n = ST.nome, S = ST.S || {};
       const ant = n === 'menu' ? ST.posa : '';   // nel menu la voce a fuoco mostra già gli oggetti della sua schermata
       lancia.visible = n === 'allenamento' || ant === 'Allenamento' || (n === 'partita' && S.partita?.modo === 'lezione') || (n === 'fine' && S.ultima?.modo === 'lezione');
-      bersagli.visible = n === 'minigiochi' || ant === 'Minigiochi';
+      bersagli.visible = (n === 'minigiochi' || ant === 'Minigiochi') && !ST.miniPropri;   // la versione unica mette i suoi
       // Opzioni › Grafica: Bassa toglie le ombre (circa un terzo del lavoro della scena), Media e Alta le tengono
       const gr = S.opzioni?.grafica || 'Media';
       if (gr !== grafica){
