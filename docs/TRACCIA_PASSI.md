@@ -850,5 +850,7 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Tre direzioni semplici e pulite (A · Arco, B · Riga, C · Punto) in `docs/super-shot-ui/brand/semplice/`, canvas
       Design privato https://claude.ai/artifact/7i39A9BqYbrS52QSPCiRBW. L'agente raccomanda A.
 - [x] A, B e C **scartate** («ancora da rifare, non cambiarmi le schermate approvate»).
-- [~] Solo logo e icona, tre toni (sportivo premium, giocoso e pop, classico tennis): agente in parallelo, in
-      `docs/super-shot-ui/brand/logo/`, senza commit. Le schermate approvate non si toccano.
+- [x] Solo logo e icona, tre toni: 1 · Finale (sportivo premium), 2 · Rimbalzo (giocoso e pop), 3 · Terra (classico
+      tennis), in `docs/super-shot-ui/brand/logo/`, canvas Design privato https://claude.ai/artifact/BdWSyNXpQJgnLH7eTp3rNh.
+      Le schermate approvate non sono toccate. L'agente raccomanda Finale.
+- [ ] Scelta dell'utente sul logo.
