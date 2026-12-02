@@ -1262,3 +1262,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium: Stesso schermo e Online, da Chi gioca a Pronti, a 1280×720 e 900×900, nessun errore.
 - Non verificato: due telefoni veri, partita online vera con un altro computer.
 
+## 02/12/2026 (sera) · B97.5 Super Shot «Stadio»: partita (tabellone come A, Potenza ed Energia su piastre scure)
+- File: `natpf-ss-stadio.css` (tabellone, pulsanti in alto a destra, piastre); test `natpf-b97-stadio` (+1, anche il
+  controllo dei selettori ora ammette `html[data-ss-stile="stadio"]`).
+- Verifiche:
+  - gioco 2267/2268 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok;
+  - Chromium: partita contro il computer con il mouse, a 1280×720 e 900×900; Potenza nei suoi stati forzati a mano solo
+    per la foto; nessun errore.
+- Non verificato: una partita vera con il telefono, TV, Windows.
+

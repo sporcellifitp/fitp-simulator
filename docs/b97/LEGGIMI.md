@@ -122,4 +122,14 @@ Riferimenti:
   - Online: link in un campo grigio, «Copia link» come i pulsanti di J, codice grande blu notte e lime, il tuo telefono
     più compatto; Pronti un po' più in alto, così il pannello non tocca «Indietro».
   - Prove: gioco 2266/2267 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900 nei due modi.
-- [ ] B97.5 HUD della partita: tabellone come A, Potenza ed Energia su piastre scure.
+- [x] B97.5 (02/12): partita, solo aspetto (sotto `html[data-ss-stile="stadio"]`).
+  - Tabellone come A in alto a sinistra: righe bianche con bordo blu notte, pallino lime di chi serve, game su grigio,
+    punti lime su blu notte, formato sotto. Stessi elementi di `natpf_scoreboard.js`.
+  - Pausa e Schermo intero come i pulsanti bianchi di J.
+  - Potenza ed Energia su piastre blu notte con il binario scuro: Potenza lime con la tacca arancio del super, piastra
+    arancio sul colpo super; Energia verde, poi gialla, poi rossa. Stessi elementi e stati di `natpf_power_hud.js`.
+  - Prove: gioco 2267/2268 (1 saltata), sito 350/350, build ok; Chromium: partita a 1280×720 e 900×900, piastre nei tre
+    stati (stati forzati a mano solo per la foto).
+  - Aperto, da chiedere all'utente: la scritta sul colpo super resta quella del generico («Aura shot!», con l'alone e la
+    voce); nel prototipo era «POWER SHOT!».
+- [ ] B97.6 Pausa come Studio.

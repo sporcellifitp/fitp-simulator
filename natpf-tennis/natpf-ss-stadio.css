@@ -204,6 +204,48 @@
 .ss.ss-stadio .ss-tel-amico-riga { grid-template-columns: 11cqh minmax(0, 1fr); }
 .ss.ss-stadio .ss-tel-amico > b { font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
 
+/* ── B97.5 · partita: tabellone come A · Diretta (scelta dell'utente) in alto a sinistra, nei colori e caratteri di J;
+   Pausa e Schermo intero come i pulsanti di J; Potenza ed Energia in basso a sinistra su piastre scure (scelta dell'utente
+   dalla brand identity: binario scuro, molto più leggibile). Solo aspetto: dati, punteggio, soglie e tempi restano quelli
+   del gioco (natpf_scoreboard.js, natpf_power_hud.js). Le regole valgono solo con lo stile «Stadio» (html[data-ss-stile]). ── */
+html[data-ss-stile="stadio"][data-ed-striscia] #top-hud-bar { top: 5.7cqh; left: 5cqw; right: auto; justify-content: flex-start; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard { align-items: flex-start; color: var(--st-inch); font: 900 5cqh/1 var(--st-d); font-stretch: var(--st-stretto); filter: none; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-box { grid-template-columns: 1.1cqh 4.4cqh minmax(18cqh, max-content) 7.4cqh 9.4cqh; grid-template-rows: none; gap: 0; padding: 0;
+  border-radius: var(--st-r); background: var(--st-bianco); box-shadow: 0 0 0 0.4cqh var(--st-inch); filter: none; overflow: hidden; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-row { display: grid; grid-row: auto; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: stretch; height: 6.4cqh; border-radius: 0; background: none; overflow: visible; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-row + .sb-row { border-top: 0.3cqh solid var(--st-grigio); }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-them { grid-column: 1 / -1; flex-direction: row; border-radius: 0; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-tab, html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-them .sb-tab { width: auto; margin: 0; }
+html[data-ss-stile="stadio"][data-ed-striscia] .sb-me .sb-tab { background: var(--st-blu); }
+html[data-ss-stile="stadio"][data-ed-striscia] .sb-them .sb-tab { background: var(--st-rosso); }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-row[data-sb-tab] .sb-tab { background: var(--sb-tab); }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-serve, html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-them .sb-serve { align-self: center; justify-self: center; width: 1.8cqh; height: 1.8cqh; margin: 0; background: var(--st-lime); box-shadow: 0 0 0 0.4cqh var(--st-inch); }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-name, html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-them .sb-name { display: flex; align-items: center; margin: 0; padding: 0.6cqh 1.6cqh 0 0.4cqh; font-size: 5cqh; letter-spacing: 0.01em; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-games { display: grid; place-items: center; width: auto; background: var(--st-grigio); color: var(--st-inch); font-size: 5.2cqh; padding-top: 0.6cqh; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-points { display: grid; place-items: center; width: auto; height: auto; border: 0; border-radius: 0; background: var(--st-inch); color: var(--st-lime); font-size: 5.6cqh; font-weight: 900; padding-top: 0.6cqh; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .adv .sb-points { background: var(--st-lime); color: var(--st-inch); }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-tag, html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] { display: flex; grid-row: auto; grid-column: 1 / -1; justify-content: flex-start; justify-self: stretch; margin: 0;
+  padding: 0.9cqh 1.6cqh 0.8cqh; border: 0; border-top: 0.3cqh solid var(--st-grigio); border-radius: 0; background: var(--st-bianco); box-shadow: none; color: var(--st-muto);
+  font: 800 1.9cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-ss-stile="stadio"][data-ed-striscia] .natpf-scoreboard .sb-tag[data-sb-tag="decisive"] { background: var(--st-blu); color: var(--st-bianco); }
+/* Pausa e Schermo intero: pulsanti bianchi di J in alto a destra */
+html[data-ss-stile="stadio"] .natpf-pause-btn { width: 7.8cqh; height: 7.8cqh; border: 0; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch); box-shadow: none; font: 900 3cqh/1 var(--st-d); }
+html[data-ss-stile="stadio"] .natpf-pause-btn:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.75cqh 0 var(--st-lime); outline: none; }
+/* Potenza ed Energia: piastre blu notte, binario scuro; Potenza lime con la tacca del super; il colpo super in arancio */
+html[data-ss-stile="stadio"] .natpf-meters { padding: 0 5cqw 5cqh; }
+html[data-ss-stile="stadio"] .natpf-meters .meter-group { width: 31cqw; gap: 1cqh; }
+html[data-ss-stile="stadio"] .natpf-meters .meter { grid-template-columns: 13cqw 1fr; gap: 1.6cqh; height: 6cqh; padding: 0 1.8cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco);
+  font: 900 3.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; box-shadow: none; }
+html[data-ss-stile="stadio"] .natpf-meters .meter-label { min-width: 0; padding-top: 0.4cqh; }
+html[data-ss-stile="stadio"] .natpf-meters .meter-bar { height: 1.9cqh; border-radius: 1cqh; background: var(--st-tab2); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-bar i { background: var(--st-verde); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-energy[data-state="affaticato"] i { background: var(--st-giallo); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-energy[data-state="stanco"] i { background: var(--st-rosso); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-power i { background: var(--st-lime); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-power b { width: 0.5cqh; background: var(--st-aura); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-power.super { background: var(--st-aura); color: var(--st-bianco); box-shadow: 0 0 0 0.6cqh rgba(255, 90, 31, 0.35); }
+html[data-ss-stile="stadio"] .natpf-meters .meter-power.super i { background: var(--st-bianco); }
+
 /* area quadrata o verticale (stessa soglia di natpf-super-shot.css): titolo più piccolo, Pronti un po' più in basso */
 @container natpf not (min-aspect-ratio: 21/20) {
   .ss.ss-stadio .ss-titolo { padding: 1cqh 2cqh 0.9cqh; }

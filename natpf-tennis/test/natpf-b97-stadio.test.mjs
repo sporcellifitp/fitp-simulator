@@ -64,7 +64,8 @@ test('B97.2 menu J: solo grafica sui pulsanti di oggi (logo, icone, scelta del m
   // il foglio: il menu di J solo sotto .ss.ss-stadio
   const css = read('../natpf-ss-stadio.css').toString().replace(/\/\*[\s\S]*?\*\//g, '');
   const sel = [...css.matchAll(/([^{}@]+)\{[^{}]*\}/g)].map(x => x[1].trim()).filter(s => s && !/^(from|to|\d)/.test(s) && !/^:root/.test(s) && s !== '@font-face');
-  for (const s of sel) for (const p of s.split(/,(?![^(]*\))/)) if (!/font-face/.test(p)) assert.match(p.trim(), /^\.ss\.ss-stadio/, `regola fuori dallo stile Stadio: ${p.trim()}`);
+  // (B97.5: le regole della partita stanno fuori dal menu, sotto html[data-ss-stile="stadio"], che c'è solo con Stadio)
+  for (const s of sel) for (const p of s.split(/,(?![^(]*\))/)) if (!/font-face/.test(p)) assert.match(p.trim(), /^(\.ss\.ss-stadio|html\[data-ss-stile="stadio"\])/, `regola fuori dallo stile Stadio: ${p.trim()}`);
 });
 
 test('B97.3 Chi gioca e Pronti in J: stessi posti dei personaggi di oggi, solo camera e grafica', async () => {
@@ -84,5 +85,13 @@ test('B97.4 Sfida un amico: Stesso schermo e Online sono i modi di sempre (split
   assert.match(ss, /const nomeModo = \(stadio && NOMI_MODI_STADIO\[m\]\) \|\| \(MODI\[m\] \|\| MODI\.cpu\)\.nome;/, 'senza Stadio i nomi di sempre');
   const css = read('../natpf-ss-stadio.css').toString();
   for (const r of ['.ss.ss-stadio .ss-uno', '.ss.ss-stadio .ss-invita-codice b', '.ss.ss-stadio .ss-invita-copia']) assert.ok(css.includes(r), r);
+});
+
+test('B97.5 partita: tabellone come A e Potenza/Energia su piastre scure, solo con Stadio; i dati restano del gioco', () => {
+  const css = read('../natpf-ss-stadio.css').toString();
+  const R = 'html[data-ss-stile="stadio"][data-ed-striscia]';
+  for (const r of [`${R} .natpf-scoreboard .sb-box`, `${R} .natpf-scoreboard .sb-points`, 'html[data-ss-stile="stadio"] .natpf-meters .meter-power.super', 'html[data-ss-stile="stadio"] .natpf-pause-btn']) assert.ok(css.includes(r), r);
+  // nessun cambio a punteggio e barre: il modulo del tabellone e quello della potenza non sanno niente dello stile
+  for (const f of ['../src/natpf/natpf_scoreboard.js', '../src/natpf/natpf_power_hud.js']) assert.doesNotMatch(read(f).toString(), /stadio/i, f);
 });
 
