@@ -861,5 +861,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
       14 proposte (T1-T4, N1-N2, A1-A4, B1-B2, D1-D2) e animazione nativa del volo. Consigliate N1, A1, B1.
 - [x] Scelta dell'utente (02/12): «Divisa netta (D1) e su due righe (D2) sono le migliori, ma va rivista l'icona, è troppo
       debole».
-- [~] D1 e D2 rifiniti e 6 icone forti della stessa famiglia, provate a 16, 32 e 48 px: agente in parallelo, in
-      `docs/super-shot-ui/brand/divisa/`.
+- [x] D1 e D2 rifiniti e 6 icone (I1-I6) in `docs/super-shot-ui/brand/divisa/`, canvas privato
+      https://claude.ai/artifact/GktJEr1SXxCjLQPibfNLko. Consigliate: I6 (S blu notte su lime) con D1, I5 (banda e S) con D2.
+- [ ] Scelta dell'icona; poi il logo e l'icona nel gioco, al posto dello stemma (solo con «Stadio»).

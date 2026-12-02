@@ -1,0 +1,111 @@
+{
+ "divisa": {
+  "D1-divisa-netta": {
+   "pos": "D1-divisa-netta-pos.svg",
+   "pos_ar": 8.2875,
+   "neg": "D1-divisa-netta-neg.svg",
+   "neg_ar": 8.2875,
+   "lime": "D1-divisa-netta-lime.svg",
+   "lime_ar": 8.2875,
+   "menu_neg": "menu/D1-divisa-netta-menu-neg.svg",
+   "menu_h": 56,
+   "menu_w": 349.8,
+   "menu_pos": "menu/D1-divisa-netta-menu-pos.svg"
+  },
+  "D2-divisa-due-righe": {
+   "pos": "D2-divisa-due-righe-pos.svg",
+   "pos_ar": 2.4027,
+   "neg": "D2-divisa-due-righe-neg.svg",
+   "neg_ar": 2.4027,
+   "lime": "D2-divisa-due-righe-lime.svg",
+   "lime_ar": 2.4027,
+   "menu_neg": "menu/D2-divisa-due-righe-menu-neg.svg",
+   "menu_h": 96,
+   "menu_w": 240.7,
+   "menu_pos": "menu/D2-divisa-due-righe-menu-pos.svg"
+  }
+ },
+ "icone": {
+  "I1-s-piena": {
+   "1024": "icone/I1-s-piena-1024.svg",
+   "256": "icone/I1-s-piena-256.svg",
+   "48": "icone/I1-s-piena-48.svg",
+   "32": "icone/I1-s-piena-32.svg",
+   "16": "icone/I1-s-piena-16.svg",
+   "16_dedicata": true,
+   "titolo": "S piena"
+  },
+  "I2-s-tagliata": {
+   "1024": "icone/I2-s-tagliata-1024.svg",
+   "256": "icone/I2-s-tagliata-256.svg",
+   "48": "icone/I2-s-tagliata-48.svg",
+   "32": "icone/I2-s-tagliata-32.svg",
+   "16": "icone/I2-s-tagliata-16.svg",
+   "16_dedicata": true,
+   "titolo": "S tagliata dalla banda"
+  },
+  "I3-due-s": {
+   "1024": "icone/I3-due-s-1024.svg",
+   "256": "icone/I3-due-s-256.svg",
+   "48": "icone/I3-due-s-48.svg",
+   "32": "icone/I3-due-s-32.svg",
+   "16": "icone/I3-due-s-16.svg",
+   "16_dedicata": true,
+   "titolo": "Due S sovrapposte"
+  },
+  "I4-shot-corto": {
+   "1024": "icone/I4-shot-corto-1024.svg",
+   "256": "icone/I4-shot-corto-256.svg",
+   "48": "icone/I4-shot-corto-48.svg",
+   "32": "icone/I4-shot-corto-32.svg",
+   "16": "icone/I4-shot-corto-16.svg",
+   "16_dedicata": false,
+   "titolo": "SHOT corto su due righe"
+  },
+  "I5-banda-e-s": {
+   "1024": "icone/I5-banda-e-s-1024.svg",
+   "256": "icone/I5-banda-e-s-256.svg",
+   "48": "icone/I5-banda-e-s-48.svg",
+   "32": "icone/I5-banda-e-s-32.svg",
+   "16": "icone/I5-banda-e-s-16.svg",
+   "16_dedicata": true,
+   "titolo": "La banda e la S"
+  },
+  "I6-lime-pieno": {
+   "1024": "icone/I6-lime-pieno-1024.svg",
+   "256": "icone/I6-lime-pieno-256.svg",
+   "48": "icone/I6-lime-pieno-48.svg",
+   "32": "icone/I6-lime-pieno-32.svg",
+   "16": "icone/I6-lime-pieno-16.svg",
+   "16_dedicata": true,
+   "titolo": "Lime pieno, S blu notte"
+  }
+ },
+ "griglia16": {
+  "I1": {
+   "h": 11.4,
+   "cx": 7.6,
+   "cy": 8.4
+  },
+  "I2": {
+   "h": 11.4,
+   "cx": 7.6,
+   "cy": 8.4
+  },
+  "I3": {
+   "h": 9.0,
+   "cx": 6.6,
+   "cy": 6.5
+  },
+  "I5": {
+   "h": 10.2,
+   "cx": 10.1,
+   "cy": 8.1
+  },
+  "I6": {
+   "h": 11.2,
+   "cx": 7.6,
+   "cy": 8.4
+  }
+ }
+}
