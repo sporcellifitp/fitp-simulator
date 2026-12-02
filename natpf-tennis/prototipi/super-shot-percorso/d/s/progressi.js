@@ -4,7 +4,7 @@
 // solo con un traguardo. Niente premi giornalieri, scadenze, offerte, scatole a sorpresa o acquisti veri.
 // Nel prototipo i numeri sono di esempio (da bilanciare con le partite vere) e lo stato parte «dopo qualche partita».
 
-export const MONETA = 'Palline';   // nome provvisorio della moneta (da scegliere con l'utente)
+export const MONETA = 'SuperCoin';   // nome della moneta scelto dall'utente il 02/12
 
 // personaggi liberi da subito (6 su 11)
 export const LIBERI = ['aura', 'fulmine', 'treccine', 'lavanda', 'blu', 'codini'];

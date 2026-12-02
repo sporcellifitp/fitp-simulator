@@ -96,7 +96,9 @@ con un'impresa, non si compra. Ogni lucchetto dice cosa serve e quanto manca (es
 - **Premi giornalieri o serie di giorni:** scartati per le regole PEGI (almeno PEGI 7, o PEGI 12 se chi salta perde
   qualcosa).
 
-## 5. Scelta dell'utente (02/12)
+## 5. Scelte dell'utente (02/12)
+
+- Nome della moneta: **SuperCoin** (sostituisce «Palline», che era provvisorio).
 
 **Traguardi + monete** (§3) e **6 personaggi subito**. Restano da fissare con le partite vere: nome delle monete,
 traguardi esatti e prezzi.

@@ -1227,3 +1227,16 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2264/2265 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok; nel browser, sulla build, menu a
   1280×720 e 900×900 senza testi che escono.
 
+## 02/12/2026 (sera) · B97.2c logo «Divisa netta» nel menu di Super Shot «Stadio»
+- File:
+  - `natpf-tennis/public/media/marchio/super-shot-d1-menu.svg` e `OFL-archivo.txt`;
+  - `src/natpf/natpf_ss_stadio.js` (`LOGO_MENU` al posto dello stemma);
+  - `natpf-ss-stadio.css` (`.st-logo`);
+  - test `natpf-b97-stadio`;
+  - prototipo: moneta «SuperCoin».
+- Verifiche:
+  - gioco 2264/2265 (1 saltata, 0 fallite), sito 350/350;
+  - build generica e della fiera ok, il logo è nel pacchetto (`dist/media/marchio/`);
+  - Chromium: menu a 1280×720 e 900×900 con il logo, nessun errore.
+- Non verificato: Windows, TV.
+

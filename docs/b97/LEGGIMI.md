@@ -96,4 +96,16 @@ Riferimenti:
 - [x] B97.2b (02/12): Mona Sans al posto di Khand nello stile «Stadio» (scelta dell'utente dalla brand identity),
   variabile in peso e larghezza, voci all'82 %. Decisioni per i prossimi passi: HUD con piastre scure (B97.5); stemma senza
   telefono, da ridisegnare.
+- [x] B97.2c (02/12): logo «Divisa netta» (D1), scelto dall'utente, al posto dello stemma nel menu.
+  - File `public/media/marchio/super-shot-d1-menu.svg` (lettere in tracciati), con la licenza `OFL-archivo.txt`; copia di
+    `docs/super-shot-ui/brand/divisa/menu/`.
+  - Piastra alta 7,8cqh, allineata ai pulsanti in alto a destra.
+  - L'icona è ancora da rivedere (decisione dell'utente: si lascia stare per ora).
+  - Prove: gioco 2264/2265 (1 saltata), sito 350/350, build ok; menu a 1280×720 e 900×900 nel browser.
+- Decisioni dell'utente (02/12):
+  - moneta «SuperCoin»;
+  - l'installer di prova di Super Shot si fa al termine del percorso 1-7;
+  - stadio di J: l'utente vuole vedere il confronto prima di scegliere.
+- Ordine scelto dall'utente: percorso completo B97.3 → B97.7 (Chi gioca e Pronti, Sfida, HUD, pausa, fine), poi
+  l'installer di prova.
 - [ ] B97.3 Chi gioca e Pronti in J.

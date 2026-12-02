@@ -1,10 +1,10 @@
 // B97 · SUPER SHOT «Stadio» (docs/b97/LEGGIMI.md): la versione unica della nuova UI scelta dall'utente sul prototipo
 // (natpf-tennis/prototipi/super-shot-percorso/d/s.js), dentro il gioco, solo con ?menu=stadio o VITE_SS_MENU=stadio.
 // Regola delle fondamenta (utente, 02/12/2026; CLAUDE.md): qui SOLO GRAFICA. I pulsanti sono quelli di natpf_super_shot.js
-// con i loro gestori; questo modulo aggiunge lo stemma, le icone e la scelta «Stesso schermo / Online», che preme i
+// con i loro gestori; questo modulo aggiunge il logo, le icone e la scelta «Stesso schermo / Online», che preme i
 // pulsanti dei due modi di oggi (In due qui, Sfida un amico). Niente logica di gioco nuova.
-// B97.2: il menu di J · Stadio (striscia bianca in basso con GIOCA, Sfida un amico e le quattro voci; stemma in alto a
-// sinistra; telefono, guida e impostazioni in alto a destra; il personaggio in campo sopra la striscia).
+// B97.2: il menu di J · Stadio (striscia bianca in basso con GIOCA, Sfida un amico e le quattro voci; logo in alto a
+// sinistra (B97.2c: «Divisa netta»); telefono, guida e impostazioni in alto a destra; il personaggio in campo sopra la striscia).
 // Le funzioni che scrivono HTML sono pure (provate in test/natpf-b97-stadio.test.mjs); vestiMenu lavora sul DOM del menu.
 
 // icone disegnate in codice, griglia 48 × 48 (le stesse del prototipo: famiglia «linea» e «pieno»)
@@ -24,28 +24,15 @@ export function icona(nome, famiglia = 'linea'){
   return `<svg class="st-ico" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round">${LINEA[nome] || ''}</svg>`;
 }
 
-// stemma rotondo da torneo (SUPER sull'arco in alto, SHOT in basso, due stelle, pallina al centro): quello di J
-const COL = { inch: '#10131A', lime: '#C8F031', bianco: '#FFFFFF', giallo: '#E9B824' };
-const stella = (cx, cy, r, col) => {
-  const p = []; for (let i = 0; i < 10; i++){ const a = -Math.PI/2 + i*Math.PI/5, k = i % 2 ? r*0.45 : r; p.push(`${(cx + Math.cos(a)*k).toFixed(1)},${(cy + Math.sin(a)*k).toFixed(1)}`); }
-  return `<polygon points="${p.join(' ')}" fill="${col}"/>`;
-};
-const cucitura = (cx, cy, r, col, w) => `<path d="M${cx - r*0.78} ${cy - r*0.62} C${cx - r*0.2} ${cy - r*0.25} ${cx - r*0.2} ${cy + r*0.25} ${cx - r*0.78} ${cy + r*0.62} M${cx + r*0.78} ${cy - r*0.62} C${cx + r*0.2} ${cy - r*0.25} ${cx + r*0.2} ${cy + r*0.25} ${cx + r*0.78} ${cy + r*0.62}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
-export function stemma(id = 'st-arco'){
-  return `<svg class="st-stemma-svg" viewBox="0 0 240 240" role="img" aria-label="Super Shot">
-    <defs><path id="${id}-a" d="M33 120 A87 87 0 0 1 207 120"/><path id="${id}-b" d="M16 120 A104 104 0 0 0 224 120"/></defs>
-    <circle cx="120" cy="120" r="118" fill="${COL.inch}"/><circle cx="120" cy="120" r="76" fill="${COL.bianco}"/>
-    <text fill="${COL.bianco}" font-family="Khand, 'Arial Narrow', sans-serif" font-weight="700" font-size="40" letter-spacing="5"><textPath href="#${id}-a" startOffset="50%" text-anchor="middle">SUPER</textPath></text>
-    <text fill="${COL.bianco}" font-family="Khand, 'Arial Narrow', sans-serif" font-weight="700" font-size="40" letter-spacing="5"><textPath href="#${id}-b" startOffset="50%" text-anchor="middle">SHOT</textPath></text>
-    ${stella(22, 120, 11, COL.giallo)}${stella(218, 120, 11, COL.giallo)}
-    <circle cx="120" cy="120" r="54" fill="${COL.lime}"/>${cucitura(120, 120, 54, COL.inch, 7)}
-  </svg>`;
-}
+// B97.2c · logo «Divisa netta» (D1), scelto dall'utente il 02/12 (docs/super-shot-ui/brand/divisa/): SUPER sottile e SHOT
+// lime in corsivo largo su una piastra blu notte, al posto dello stemma rotondo. File in public/media/marchio/ (lettere in
+// tracciati, carattere Archivo OFL), copia di docs/super-shot-ui/brand/divisa/menu/D1-divisa-netta-menu-neg.svg
+export const LOGO_MENU = './media/marchio/super-shot-d1-menu.svg';
 
-// parti nuove del menu (solo grafica): lo stemma e la scelta del modo di «Sfida un amico»
+// parti nuove del menu (solo grafica): il logo e la scelta del modo di «Sfida un amico»
 export function markupStadio(){
   return `
-    <div class="st-stemma" data-ss-vista="menu" aria-hidden="true">${stemma()}</div>
+    <div class="st-logo" data-ss-vista="menu"><img src="${LOGO_MENU}" alt="Super Shot" draggable="false"></div>
     <div class="st-scelta-sfida" data-st-sfida hidden role="dialog" aria-label="Sfida un amico">
       <h2 class="display">Sfida un amico</h2>
       <div class="st-modi">

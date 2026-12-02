@@ -30,7 +30,7 @@
 }
 .ss.ss-stadio .display { font-family: var(--st-d); font-stretch: var(--st-stretto); font-weight: 800; font-style: normal; letter-spacing: 0.01em; line-height: 0.9; }
 
-/* ── B97.2 · menu di J: striscia bianca in basso con le tessere, stemma in alto a sinistra, telefono e impostazioni in alto
+/* ── B97.2 · menu di J: striscia bianca in basso con le tessere, logo in alto a sinistra, telefono e impostazioni in alto
    a destra; il personaggio in campo sopra la striscia (natpf_ss_stadio.POSE_STADIO). Misure del prototipo (TV 1920 × 1080)
    convertite: 1cqh = 10,8 px, 1cqw = 19,2 px. Fuoco: la tessera diventa blu notte e sale con la riga lime sotto. ── */
 .ss.ss-stadio { --st-m-x: 5cqw; --st-m-y: 5cqh; }
@@ -38,8 +38,9 @@
 .ss.ss-stadio[data-schermo="menu"] .ss-marchio,
 .ss.ss-stadio[data-schermo="menu"] .ss-legenda { display: none !important; }
 .ss.ss-stadio .st-ico { display: block; width: 100%; height: 100%; }
-.ss.ss-stadio .st-stemma { position: absolute; left: var(--st-m-x); top: 4.6cqh; width: 19.3cqh; height: 19.3cqh; filter: drop-shadow(0 0.6cqh 0 rgba(16, 19, 26, 0.22)); }
-.ss.ss-stadio .st-stemma svg { display: block; width: 100%; height: 100%; }
+/* B97.2c: logo «Divisa netta» su piastra blu notte, alto e allineato come i pulsanti in alto a destra (piastra 6,25 : 1) */
+.ss.ss-stadio .st-logo { position: absolute; left: var(--st-m-x); top: 5.7cqh; height: 7.8cqh; aspect-ratio: 1779 / 285; }
+.ss.ss-stadio .st-logo img { display: block; width: 100%; height: 100%; }
 
 /* in alto a destra: stato del telefono, guida, impostazioni (pannelli bianchi di J) */
 .ss.ss-stadio .ss-alto { top: 5.7cqh; left: var(--st-m-x); right: var(--st-m-x); }

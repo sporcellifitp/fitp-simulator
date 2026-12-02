@@ -863,4 +863,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
       debole».
 - [x] D1 e D2 rifiniti e 6 icone (I1-I6) in `docs/super-shot-ui/brand/divisa/`, canvas privato
       https://claude.ai/artifact/GktJEr1SXxCjLQPibfNLko. Consigliate: I6 (S blu notte su lime) con D1, I5 (banda e S) con D2.
-- [ ] Scelta dell'icona; poi il logo e l'icona nel gioco, al posto dello stemma (solo con «Stadio»).
+- [x] Logo D1 (su una riga) nel gioco al posto dello stemma (B97.2c). L'icona resta da rivedere: per ora si lascia stare.
+- Decisioni (02/12): moneta «SuperCoin»; installer di prova alla fine del percorso; stadio di J da mostrare prima di
+  scegliere.

@@ -41,13 +41,15 @@ test('B97.1 caratteri Mona Sans, Khand e Figtree nel pacchetto (woff2, licenza O
   assert.match(css, /\.ss\.ss-stadio \{/);
 });
 
-test('B97.2 menu J: solo grafica sui pulsanti di oggi (stemma, icone, scelta del modo che preme i due modi di sempre)', async () => {
+test('B97.2 menu J: solo grafica sui pulsanti di oggi (logo, icone, scelta del modo che preme i due modi di sempre)', async () => {
   const S = await import('../src/natpf/natpf_ss_stadio.js');
   const m = S.markupStadio();
-  assert.match(m, /class="st-stemma" data-ss-vista="menu"/);
+  assert.match(m, /class="st-logo" data-ss-vista="menu"><img src="\.\/media\/marchio\/super-shot-d1-menu\.svg" alt="Super Shot"/);
+  // B97.2c: il logo scelto (Divisa netta) è un SVG a tracciati, senza testo né script; licenza del carattere accanto
+  const logo = read('../public/media/marchio/super-shot-d1-menu.svg').toString();
+  assert.doesNotMatch(logo, /<text|<script/); assert.match(read('../public/media/marchio/OFL-archivo.txt').toString(), /SIL Open Font License/);
   assert.match(m, /data-st-modo="split"/); assert.match(m, /data-st-modo="friend"/);
   assert.match(m, /data-st-sfida hidden/);
-  assert.match(S.stemma(), /SUPER<\/textPath>[\s\S]*SHOT<\/textPath>/);
   for (const n of ['allenamento', 'minigiochi', 'spogliatoio', 'classifiche', 'opzioni', 'indue', 'online', 'sfida']) assert.match(S.icona(n), /<path|<circle/, n);
   assert.match(S.icona('gioca', 'pieno'), /fill="currentColor"/);
   // inquadratura con la stessa forma di natpf_super_shot.POSE
