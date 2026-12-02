@@ -159,7 +159,8 @@ test('B93 motore: due chiamate facoltative (natpfIngresso, che la fiera non mett
 test('B93 Super Shot senza premium: niente struttura né comportamenti nuovi; il foglio premium vale solo sotto .ss-premium', () => {
   const ss = read('../src/natpf/natpf_super_shot.js');
   assert.match(ss, /const extraPremium = !premium \? '' :/);
-  assert.match(ss, /el\.className = premium \? 'ss ss-premium' : 'ss'/);
+  // (B97: terzo stile «stadio»; senza stile la classe resta 'ss' come prima)
+  assert.match(ss, /el\.className = premium \? 'ss ss-premium' : stadio \? 'ss ss-stadio' : 'ss'/);
   assert.match(ss, /const vistaLui = premium \? 'menu giocatore' : 'giocatore';/);
   assert.match(ss, /const P = premium \? posaPremium\(s, vert\) : POSE\[vert \? `\$\{s\}-v` : s\] \|\| POSE\[s\] \|\| POSE\.menu;/);
   const css = read('../natpf-super-shot-premium.css').replace(/\/\*[\s\S]*?\*\//g, '');

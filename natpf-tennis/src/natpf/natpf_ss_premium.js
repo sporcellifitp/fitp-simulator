@@ -11,17 +11,21 @@ import { edizione } from './natpf_edition.js';
 
 export const STILE_PARAM = 'menu';
 export const STILE_PREMIUM = 'premium';
+// B97 · «Stadio»: la versione unica della nuova UI scelta dall'utente sul prototipo (02/12/2026, docs/b97/LEGGIMI.md),
+// solo nel generico, con ?menu=stadio o con la build VITE_SS_MENU=stadio. Cambia solo la grafica (regola delle fondamenta)
+export const STILE_STADIO = 'stadio';
+const STILI = Object.freeze([STILE_PREMIUM, STILE_STADIO]);
 // stile di base della build: VITE_SS_MENU=premium nella costruzione (installer di prova di Super Shot per Windows, scelta
 // dell'utente del 29/11: «acceso di base»); senza la variabile '' e vale il menu di oggi. Nelle prove (node) non c'è
 export const STILE_BUILD = (() => { try { return String(import.meta.env?.VITE_SS_MENU || '').toLowerCase(); } catch { return ''; } })();
-// stile del menu di Super Shot, solo nel generico: ?menu=premium → 'premium'; un altro ?menu= (nuovo, vecchio…) → 'base';
-// senza ?menu= quello della build (di base 'base', il menu di oggi)
+// stile del menu di Super Shot, solo nel generico: ?menu=premium → 'premium', ?menu=stadio → 'stadio' (B97); un altro ?menu=
+// (nuovo, vecchio…) → 'base'; senza ?menu= quello della build (di base 'base', il menu di oggi)
 export function stileDaIndirizzo(search = '', { ed = edizione(), predefinito = STILE_BUILD } = {}){
   try {
     if (ed?.id !== 'generico') return 'base';
     const v = String(new URLSearchParams(search || '').get(STILE_PARAM) || '').toLowerCase();
-    if (v) return v === STILE_PREMIUM ? 'premium' : 'base';
-    return predefinito === STILE_PREMIUM ? 'premium' : 'base';
+    if (v) return STILI.includes(v) ? v : 'base';
+    return STILI.includes(predefinito) ? predefinito : 'base';
   } catch { return 'base'; }
 }
 

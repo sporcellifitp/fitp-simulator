@@ -1192,3 +1192,17 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   carico già segnata).
 - Non verificato: visualizzatore di claude.ai, scheda video, TV, telefono vero.
 
+## 02/12/2026 (notte) · B97.1 Super Shot «Stadio»: interruttore, caratteri, colori
+- File:
+  - `src/natpf/natpf_ss_premium.js` (`STILE_STADIO`, `stileDaIndirizzo`);
+  - `src/natpf/natpf_super_shot.js` (classe `ss-stadio`, `data-ss-stile`);
+  - nuovo `natpf-ss-stadio.css`, collegato in `index.html`;
+  - `fonts/` con Khand 500-700 e Figtree 500-800 in woff2, più le licenze OFL;
+  - test nuovo `natpf-b97-stadio` e test B93 aggiornato; `docs/b97/LEGGIMI.md`.
+- Verifiche:
+  - gioco 2263/2264 (1 saltata, 0 fallite; il primo giro aveva fallito il test B93, che legge la riga cambiata: aggiornato);
+  - sito 350/350;
+  - build generica e della fiera ok, caratteri nel pacchetto;
+  - Chromium sulla build: con `?menu=stadio` classe e caratteri caricati, senza come prima, nessun errore.
+- Non verificato: Windows, TV, telefono vero.
+

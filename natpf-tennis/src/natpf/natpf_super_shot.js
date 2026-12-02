@@ -187,14 +187,17 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   let parteCos = 'racchetta', bozza = null, schermoPrima = null;
   // B93 · «Minimal premium»: stile, fascia dell'ora e movimento (telecamera, pallina, ingresso) solo dove il disegno ce la fa
   const cerca = globalThis.location?.search || '';
-  const premium = stileDaIndirizzo(cerca, { ed }) === 'premium';
+  const stile = stileDaIndirizzo(cerca, { ed }), premium = stile === 'premium';
+  // B97 · «Stadio» (docs/b97/LEGGIMI.md): per ora solo l'aspetto (natpf-ss-stadio.css: caratteri e colori di J · Stadio)
+  const stadio = stile === 'stadio';
+  try { if (stadio) document.documentElement.dataset.ssStile = 'stadio'; } catch {}
   let fascia = premium ? fasciaOraria(new Date(), cerca) : null;
   const ridotto = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
   const moto = () => premium && movimentoConsentito({ livello: engine.natpfArena?.qualita?.livello ?? null, ridotto: ridotto(), search: cerca });
   const lento = lentezza(cerca);   // ?movimento=lento: movimenti rallentati, solo per le prove e i video
 
   const el = doc.createElement('div');
-  el.id = 'natpf-ss'; el.className = premium ? 'ss ss-premium' : 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
+  el.id = 'natpf-ss'; el.className = premium ? 'ss ss-premium' : stadio ? 'ss ss-stadio' : 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
   if (premium){ el.dataset.fascia = fascia; el.classList.toggle('vetro', moto()); }
   const vistaLui = premium ? 'menu giocatore' : 'giocatore';
   // la striscia di vetro con le voci (si apre passandoci sopra o con il fuoco), il VS tra i personaggi e la pallina

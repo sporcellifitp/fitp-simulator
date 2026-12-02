@@ -34,16 +34,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Prima di questo: B96 (UX e navigazione), fatto il 29/11. Lo zip e l'installer di prova con il B96 non sono ancora stati
   consegnati.
 
-**Prossima azione esatta (02/12, notte):**
-1. Fatto:
-   - versione unica del prototipo con partita, pausa e fine scelte dall'utente;
-   - fine partita rifatta;
-   - coreografie di fine partita prese dal gioco (`natpf_card_moves.js`, importato);
-   - Potenza ed Energia dai moduli del gioco (`natpf_power_hud.js`, `SUPER.power`).
-2. Regola nuova dell'utente: le fondamenta sono quelle del gioco (§2 e `CLAUDE.md`). Prima della fase 6 va fatta la
-   verifica di cosa il prototipo rifà ancora a mano: partita a tempismo, sblocchi e Palline, dati in `dati.js`. Va decisa
-   con l'utente la strada: il menu nuovo dentro il gioco vero, che usa già tutto.
-3. Poi la fase 6.
+**Prossima azione esatta (02/12, notte) · B97, fase 6 nel gioco vero (scelta dell'utente):**
+- Piano a passi in `docs/b97/LEGGIMI.md`. Fatto B97.1: interruttore `?menu=stadio`, caratteri e colori.
+- Prossimo: **B97.2, menu J** in un modulo suo (`natpf_ss_stadio.js`). Le azioni sono quelle del menu di oggi
+  (`natpf_super_shot.js`): GIOCA, Sfida un amico, Allenamento, Minigiochi, Spogliatoio, Classifiche, Opzioni.
+- Attenzione: i livelli di Super Shot nel gioco sono 5 (Lenta, Media, Su misura, Esperto, Leggenda,
+  `natpf_super_shot.LIVELLI`). Il prototipo ne aveva 3: valgono quelli del gioco.
+- Regola delle fondamenta (§2): solo grafica, si importano i moduli del gioco.
 
 Il nome del gioco commerciale di riferimento non si scrive mai.
 

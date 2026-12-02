@@ -1,0 +1,28 @@
+/* B97 · SUPER SHOT «Stadio»: la versione unica della nuova UI (docs/b97/LEGGIMI.md), solo nel generico con ?menu=stadio o la
+   build VITE_SS_MENU=stadio. Regola delle fondamenta (utente, 02/12/2026): cambia solo la grafica, i controlli e le scelte
+   restano quelli di natpf_super_shot.js e della lobby.
+   B97.1: caratteri (Khand per i titoli, Figtree per i testi, licenza OFL, nel pacchetto come Barlow) e colori di J · Stadio
+   (blu notte, lime sull'azione principale, bianco, cielo, campo blu). Le schermate J arrivano nei passi seguenti.
+   Misure solo in cqw/cqh (il gioco può girare in un'area di ledwall). */
+@font-face { font-family: "Khand"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Khand"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Khand"; font-weight: 700; font-style: normal; font-display: swap; src: url("./fonts/khand-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 500; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 600; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-600-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 700; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Figtree"; font-weight: 800; font-style: normal; font-display: swap; src: url("./fonts/figtree-latin-800-normal.woff2") format("woff2"); }
+
+/* colori di J · Stadio (gli stessi del prototipo, d/j/comuni.js) */
+:root[data-ss-stile="stadio"] {
+  --st-inch: #10131A; --st-lime: #C8F031; --st-bianco: #FFFFFF; --st-grigio: #E9EDF2; --st-cemento: #C9D0D9; --st-muto: #566070;
+  --st-cielo: #9FD3FF; --st-campo: #2B6CD4; --st-fuori: #2F9E5B; --st-rosso: #D9434A; --st-giallo: #E9B824; --st-blu: #2350A8;
+  --st-tab: #1C2230; --st-tab2: #2A3242; --st-aura: #FF5A1F; --st-verde: #2DBE60;
+  --st-d: "Khand", "Arial Narrow", sans-serif; --st-t: "Figtree", "Segoe UI", sans-serif; --st-r: 0.56cqh;
+}
+/* il menu di oggi con i colori e i caratteri di J: l'accento giallo diventa lime, il nero il blu notte, la carta bianca */
+.ss.ss-stadio {
+  --nero: var(--st-inch); --grafite: var(--st-tab); --grafite-2: var(--st-tab2); --carta: var(--st-bianco); --giallo: var(--st-lime);
+  --blu: var(--st-blu); --verde: var(--st-verde); --rosso: var(--st-rosso);
+  font-family: var(--st-t);
+}
+.ss.ss-stadio .display { font-family: var(--st-d); font-weight: 700; font-style: normal; letter-spacing: 0.01em; line-height: 0.9; }

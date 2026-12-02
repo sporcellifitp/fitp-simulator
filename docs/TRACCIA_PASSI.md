@@ -829,3 +829,13 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 - [x] Regola dell'utente «le fondamenta sono quelle del gioco» scritta in `CLAUDE.md`, nel piano e nella memoria.
 - [ ] Verificare cosa il prototipo rifà ancora a mano; poi la fase 6 (versione unica nel gioco vero di Super Shot dietro un
       interruttore), che usa direttamente il gioco.
+
+## 02/12 · B97 Super Shot «Stadio» nel gioco vero (fase 6) · GENERICO · in corso
+
+Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. Regola delle fondamenta: solo grafica.
+- [x] B97.0 piano.
+- [x] B97.1 interruttore `?menu=stadio`, caratteri Khand e Figtree nel pacchetto, colori di J.
+- [ ] B97.2 menu J · B97.3 chi gioca e pronti · B97.4 sfida un amico · B97.5 HUD · B97.6 pausa · B97.7 fine · B97.8
+  coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e Palline ·
+  B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
+

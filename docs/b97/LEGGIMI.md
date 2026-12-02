@@ -1,0 +1,79 @@
+# B97 · Super Shot «Stadio»: la versione unica della nuova UI dentro il gioco vero (fase 6)
+
+Richiesta dell'utente (02/12/2026): portare nel gioco vero la versione unica scelta sul prototipo (scelta «Nel gioco vero»).
+
+Regola dell'utente dello stesso giorno, vincolante: **«le fondamenta sono tutto ciò che abbiamo costruito»**
+(`CLAUDE.md` §Regole di prodotto).
+- Qui cambia solo la grafica.
+- Ogni scelta passa dai controlli e dai moduli di oggi: lobby, `natpf_super_shot.js`, partita, telefono, `natpf_power_hud.js`,
+  `natpf_card_moves.js`, personaggi 3D, cosmetici, minigiochi, classifiche.
+- Quello che manca (sblocchi e Palline, coreografie sui personaggi 3D, livelli dell'Allenamento) si aggiunge nel gioco,
+  con i test. Non si aggiunge solo nella grafica.
+
+Riferimenti:
+- prototipo: `natpf-tennis/prototipi/super-shot-percorso/` (`d/s.js`, `d/s/`);
+- scelte: `docs/super-shot-ui/scelte-percorso.md`;
+- sblocchi: `docs/super-shot-ui/sblocchi.md`.
+
+## Interruttore
+
+- Stile **«stadio»** di Super Shot, solo nell'edizione generica.
+- Si accende con `?menu=stadio` o con la build `VITE_SS_MENU=stadio`, come lo stile «premium» del B93
+  (`natpf_ss_premium.stileDaIndirizzo`).
+- Senza interruttore, Super Shot e la fiera restano identici. Le impronte della fiera e del generico di base non cambiano:
+  si controllano a ogni passo.
+- Codice nuovo in moduli suoi (`natpf_ss_stadio*.js`, `natpf-ss-stadio.css`), non dentro i rami di
+  `natpf_super_shot.js`. Questo file è già di 818 righe con i rami del premium.
+- Caratteri Khand e Figtree (licenza OFL) messi nel pacchetto come Barlow (`public/fonts/`): niente Google Fonts in
+  partita, perché il programma Windows deve funzionare senza rete.
+
+## Mappa: schermata del prototipo → pezzi del gioco
+
+| Schermata (prototipo `d/s`) | Nel gioco oggi | Da fare |
+|---|---|---|
+| Menu (J, senza «In due qui») | `natpf_super_shot.js` MENU, scelte dalla lobby | grafica J sopra la stessa scena; Palline in alto |
+| Scegli il personaggio | nastro dei personaggi 3D (`natpf_personaggi3d.js`) | lucchetti e traguardi (dopo gli sblocchi) |
+| Pronti | PRONTI A GIOCARE (QR, telefono, durata) | grafica J |
+| Sfida un amico: Stesso schermo / Online | lobby split (`ui.split`), invito (B96.4) | una voce con due modi |
+| Allenamento Base / Medio / Avanzato | `natpf_training.js`, una lezione alla volta | livelli nel gioco (gruppi di lezioni), grafica |
+| Minigiochi con il campo che cambia | `natpf_arcade.js` (5 minigiochi) | anteprima del minigioco nella scena |
+| Spogliatoio come I, Salva, lucchetti | `natpf_cosmetici.js` (anteprima, conferma) | sblocchi e Palline: modulo nuovo nel gioco con test |
+| Classifiche, Opzioni (J) | pagine della lobby | grafica J |
+| Partita: tabellone come A, Potenza ed Energia | HUD del motore, `natpf_power_hud.js` | solo grafica: dati e dinamiche come oggi |
+| Pausa come Studio | pausa del gioco | grafica |
+| Fine partita (J, una lettura sola) | card di fine partita (`natpf_end_card.js`, `natpf_match_stats.js`) | grafica; premio quando ci sono gli sblocchi |
+| Coreografie di fine partita | `natpf_card_moves.js` (mascotte) | adattatore per i personaggi 3D NEL GIOCO, con test |
+| Stadio di J (tribune, tabellone) | ambienti `aperto` e `palazzetto` (`natpf_arena.js`) | da decidere con l'utente: stadio nuovo o ambienti di oggi |
+
+## Passi (ognuno con test, build, impronte, commit e push)
+
+1. **B97.1** Interruttore, caratteri e colori di J (variabili CSS) e guscio vuoto dello stile: con «stadio» acceso il
+   menu di oggi resta e cambia solo l'aspetto delle parti comuni.
+2. **B97.2** Menu J: GIOCA, Sfida un amico, quattro voci, Opzioni, stato del telefono. Le azioni sono quelle del menu di
+   oggi.
+3. **B97.3** Chi gioca e Pronti in J.
+4. **B97.4** Sfida un amico con i due modi (Stesso schermo, Online) sopra split e invito di oggi.
+5. **B97.5** HUD della partita: tabellone come A e Potenza ed Energia in basso (stile di `natpf_power_hud`, dati suoi).
+6. **B97.6** Pausa come Studio.
+7. **B97.7** Fine partita J (esito, risultato, tre righe, pulsanti) dai dati di `natpf_match_stats`.
+8. **B97.8** Coreografie di fine partita sui personaggi 3D: adattatore in `natpf_card_moves` (o in un modulo accanto),
+   con test.
+9. **B97.9** Allenamento a livelli: gruppi di lezioni in `natpf_training`, con test.
+10. **B97.10** Minigiochi con l'anteprima nel campo.
+11. **B97.11** Sblocchi e Palline: modulo del gioco (salvataggio sul computer), Spogliatoio come I con Salva e lucchetti,
+    personaggi bloccati, premio a fine partita.
+12. **B97.12** Classifiche e Opzioni in J.
+13. **B97.13** Stadio (se l'utente lo vuole), prova completa nel browser, installer di prova (workflow «prova»).
+
+## Stato
+
+- [x] B97.0 piano (questo documento).
+- [x] B97.1 (02/12, notte): interruttore e caratteri.
+  - `?menu=stadio` o la build `VITE_SS_MENU=stadio` (`natpf_ss_premium.stileDaIndirizzo`); classe `ss ss-stadio` sul menu
+    di Super Shot.
+  - `natpf-ss-stadio.css`: caratteri Khand e Figtree nel pacchetto (`natpf-tennis/fonts/`, licenza OFL) e colori di J
+    sulle variabili del menu di oggi.
+  - Test `natpf-b97-stadio` (3). Il test B93 è aggiornato alla riga nuova: senza stile la classe resta `ss`.
+  - Prove: gioco 2263/2264 (1 saltata), sito 350/350, build generica e della fiera ok.
+  - Nel browser, con `?menu=stadio`: classe e caratteri caricati, nessun errore. Senza: come prima.
+- [ ] B97.2 Menu J.
