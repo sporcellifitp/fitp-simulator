@@ -39,8 +39,8 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.2: menu J (`natpf_ss_stadio.js` + `natpf-ss-stadio.css`, solo grafica sui pulsanti di oggi).
 - Prossimo: **B97.3, Chi gioca e Pronti in J**, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
   per `giocatore` e `pronti`.
-- In parallelo: un agente sta rifacendo la brand identity di Super Shot (richiesta dell'utente). Scrive solo in
-  `docs/super-shot-ui/brand/`, non fa commit: i suoi file vanno integrati e pubblicati alla fine.
+- Brand identity rifatta da un agente (proposta K · Centrale), in `docs/super-shot-ui/brand/LEGGIMI.md`. Si aspettano le
+  scelte dell'utente prima di toccarla nel gioco: stemma racchetta, Mona Sans o Khand, HUD scuro.
 - Attenzione: i livelli di Super Shot nel gioco sono 5 (Lenta, Media, Su misura, Esperto, Leggenda,
   `natpf_super_shot.LIVELLI`). Il prototipo ne aveva 3: valgono quelli del gioco.
 - Regola delle fondamenta (§2): solo grafica, si importano i moduli del gioco.
