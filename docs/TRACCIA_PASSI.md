@@ -824,4 +824,5 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
       - pausa come Studio;
       - fine come J con le statistiche in grafica;
       - tutto nei colori di J.
+- [x] Fine partita rifatta (02/12 notte, «info sparse e poco comprensibili»): esito, risultato, tre righe spiegate, una frase sul premio.
 - [ ] Giudizio dell'utente; poi la fase 6 (versione unica nel gioco vero di Super Shot dietro un interruttore).

@@ -83,3 +83,22 @@ Fatto in `d/s/partita.js`, con lo stile in `d/s/stile.js`. Le tendine delle vari
 - Controllo in Chromium: partita automatica di un game fino alla fine, con 2 power shot e le statistiche vere. Fotografati
   potenza, power shot, «Stanco», pausa, conferma di uscita e fine; nessun errore della pagina.
 
+## Fine partita rifatta (02/12, notte)
+
+> «La schermata di vittoria ancora non mi piace. Vedo tante info sparse e poco comprensibili.»
+
+Rifatta in `d/s/partita.js` per una lettura sola, dall'alto in basso:
+1. «Partita finita · Al meglio di 3».
+2. **HAI VINTO!** (oppure «Ha vinto BLU»).
+3. Risultato in una riga: AURA 2 – 1 BLU, con i colori dei personaggi.
+4. Tre righe nella stessa forma, ognuna con una nota che spiega il numero:
+   - colpo più veloce, con il record di oggi o «Nuovo record di oggi!»;
+   - colpi perfetti, «9 su 22», con la barra;
+   - power shot.
+5. Nella striscia: le Palline guadagnate e una frase sola sul premio («Ancora 2 colpi perfetti per sbloccare BICOLORE»,
+   oppure «Hai sbloccato GAMER: lo trovi tra i personaggi»).
+6. Pulsanti: Rivincita (principale), Cambia personaggio, Menu.
+
+Tolti tachimetro, anello, barra dei punti vinti, barre degli scambi e il riquadro staccato del premio. Provata nei casi
+partita vinta, partita persa e sblocco.
+

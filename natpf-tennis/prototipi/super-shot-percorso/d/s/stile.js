@@ -197,38 +197,49 @@ export const css = `
 #tv.dir-s.entra .s-pann-p{animation:s-pann .34s cubic-bezier(.2,.8,.2,1) both}
 @keyframes s-pann{from{clip-path:inset(0 0 0 100%)}to{clip-path:inset(0 0 0 0)}}
 
-/* ---------- fine partita: J, statistiche in grafica ---------- */
-.dir-s .s-esito{padding:30px 36px 32px}
-.dir-s .s-esito h1{font-size:104px;margin-bottom:20px}
-.dir-s .s-esito .j-mini-tab .riga{height:76px}
-.dir-s .s-stats{left:96px;top:426px;padding:18px;display:flex;gap:12px}
-.dir-s .s-stat{width:180px;height:296px;background:var(--grigio);border-radius:6px;padding:16px 16px 18px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between}
-.dir-s .s-stat b{font:700 76px/.8 var(--d);padding-top:10px;white-space:nowrap}
-.dir-s .s-stat b small{font-size:30px;margin-left:6px}
-.dir-s .s-stat .j-et{font-size:20px;line-height:1.15}
-.dir-s .s-graf{display:block;width:148px;height:auto}
-.dir-s .s-anello-box{position:relative;width:118px;height:118px}
-.dir-s .s-anello-box .s-anello{width:118px;height:118px}
-.dir-s .s-anello-box span{position:absolute;inset:0;display:grid;place-items:center;font:700 36px/1 var(--d);padding-top:4px}
-.dir-s .s-duo{display:flex;width:148px;height:40px;border-radius:6px;overflow:hidden;gap:3px;background:var(--grigio);margin-top:18px}
-.dir-s .s-duo i{display:block;min-width:6px}
-.dir-s .s-duo-n{display:flex;justify-content:space-between;width:148px;font:700 34px/1 var(--d);padding-top:4px}
-.dir-s .s-barre{display:flex;align-items:flex-end;gap:4px;width:148px;height:110px}
-.dir-s .s-barre i{flex:1;min-width:4px;background:#AEB8C8;border-radius:3px 3px 0 0}
-.dir-s .s-barre i.max{background:var(--inch)}
-.dir-s .s-fulmini{display:flex;flex-wrap:wrap;gap:6px;width:148px}
-.dir-s .s-fulmini span{display:grid;place-items:center;width:44px;height:44px;border-radius:6px;background:#D3D9E1;color:#fff}
-.dir-s .s-fulmini span.on{background:var(--aura)}
-.dir-s .s-fulmini svg{width:30px;height:30px}
-.dir-s .s-str-fine .s-premio{top:auto;bottom:40px;left:96px;width:640px;gap:8px}
-.dir-s .s-str-fine .j-p{width:300px;height:232px}
-.dir-s .s-str-fine .j-p .txt{font-size:76px}
-.dir-s .s-str-fine .j-p2{width:200px;height:200px}
-.dir-s .s-str-fine .j-p2.largo{width:300px}
-.dir-s .s-str-fine .s-guad{background:var(--grigio);padding:10px 20px}
-.dir-s .s-str-fine .s-guad b{font-size:54px}
-.dir-s .s-str-fine .s-pross,.dir-s .s-str-fine .s-nuovo{padding-top:12px;padding-bottom:12px}
-.dir-s .s-str-fine .s-pross{background:var(--grigio)}
-.dir-s .s-str-fine .s-pross .barra{background:#fff}
-.dir-s .s-str-fine .s-nuovo b{font-size:72px}
+/* ---------- fine partita: J, rifatta con una lettura sola (esito, risultato, tre numeri, premio, pulsanti) ---------- */
+.dir-s .s-fine-pann{left:96px;top:54px;width:880px;padding:30px 44px 30px}
+.dir-s .s-fine-pann h1{margin:8px 0 16px;font:700 112px/.84 var(--d);text-transform:uppercase;padding-top:14px}
+.dir-s .s-ris{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:20px;height:104px;padding:0 26px;background:var(--inch);border-radius:6px;color:#fff}
+.dir-s .s-ris .n{position:relative;padding:6px 0 0 26px;font:700 60px/1 var(--d);text-transform:uppercase;color:#AEB8C8;white-space:nowrap}
+.dir-s .s-ris .n::before{content:"";position:absolute;left:0;top:4px;bottom:4px;width:12px;border-radius:3px;background:var(--c)}
+.dir-s .s-ris .n.dx{text-align:right;padding:6px 26px 0 0}
+.dir-s .s-ris .n.dx::before{left:auto;right:0}
+.dir-s .s-ris .n.v{color:#fff}
+.dir-s .s-ris .g{font:700 92px/1 var(--d);color:var(--lime);padding-top:12px;white-space:nowrap}
+.dir-s .s-ris .g i{font-style:normal;color:#5A6474;margin:0 16px}
+.dir-s .s-frs{display:flex;flex-direction:column;margin-top:10px}
+.dir-s .s-fr{display:grid;grid-template-columns:64px 1fr auto;grid-template-rows:auto 14px;column-gap:18px;row-gap:8px;align-items:center;padding:12px 0;border-bottom:3px solid var(--grigio)}
+.dir-s .s-fr:last-child{border-bottom:0;padding-bottom:0}
+.dir-s .s-fr.senza{grid-template-rows:auto}
+.dir-s .s-fr .ic{grid-row:1 / 3;display:grid;place-items:center;width:64px;height:64px;border-radius:6px;background:var(--grigio);color:var(--inch)}
+.dir-s .s-fr .ic svg{width:38px;height:38px}
+.dir-s .s-fr .et{display:flex;flex-direction:column;gap:4px;font:700 34px/1.1 var(--t)}
+.dir-s .s-fr .et small{font:600 22px/1.2 var(--t);color:var(--muto)}
+.dir-s .s-fr b{font:700 66px/.8 var(--d);padding-top:10px;white-space:nowrap;text-align:right}
+.dir-s .s-fr b small{font-size:32px;margin-left:8px;color:var(--muto)}
+.dir-s .s-fr .bar{grid-column:2 / 4;height:14px;border-radius:7px;background:var(--grigio);overflow:hidden}
+.dir-s .s-fr .bar i{display:block;height:100%;border-radius:inherit;background:var(--inch)}
+.dir-s .s-fr:nth-child(3) .ic{background:var(--aura);color:#fff}
+.dir-s .s-fr:nth-child(3) .bar i{background:var(--aura)}
+.dir-s .s-fr:nth-child(2) .bar i{background:var(--fuori)}
+/* striscia: una frase sul premio a sinistra, pulsanti a destra */
+.dir-s .s-premio2{position:absolute;left:96px;bottom:54px;width:800px;display:flex;flex-direction:column;gap:14px}
+.dir-s .s-pal{display:flex;align-items:center;gap:16px}
+.dir-s .s-pal .s-pallina{width:44px;height:44px;box-shadow:inset 0 0 0 6px var(--inch)}
+.dir-s .s-pal b{font:700 84px/.8 var(--d);padding-top:10px}
+.dir-s .s-pal span{font:800 28px/1 var(--t);text-transform:uppercase;letter-spacing:.08em;color:var(--muto)}
+.dir-s .s-tr{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--grigio);border-radius:6px;padding:18px 24px 20px 40px;overflow:hidden}
+.dir-s .s-tr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:var(--c)}
+.dir-s .s-tr .tx{font:600 32px/1.2 var(--t)}
+.dir-s .s-tr .tx b{font:700 40px/1 var(--d)}
+.dir-s .s-tr .bar{height:12px;border-radius:6px;background:#fff;overflow:hidden}
+.dir-s .s-tr .bar i{display:block;height:100%;background:var(--fuori)}
+.dir-s .s-tr.nuovo{background:var(--inch);color:#fff}
+.dir-s .s-tr.nuovo .tx b{color:var(--lime)}
+.dir-s .s-str-fine2 .s-f-prim{width:360px;height:232px}
+.dir-s .s-str-fine2 .s-f-prim .txt{font-size:84px}
+.dir-s .s-str-fine2 .s-f-sec{width:210px;height:200px}
+.dir-s .s-str-fine2 .s-f-sec.largo{width:290px}
+.dir-s .s-str-fine2 .s-f-sec .txt{font-size:48px}
 `;

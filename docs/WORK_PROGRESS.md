@@ -1169,3 +1169,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - nessun errore della pagina; gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
 - Non verificato: visualizzatore di claude.ai, scheda video, TV, telefono vero.
 
+## 02/12/2026 (notte) · Super Shot: fine partita della versione unica rifatta (richiesta dell'utente)
+- File: `natpf-tennis/prototipi/super-shot-percorso/d/s/partita.js` (fine), `d/s/stile.js`.
+- Fatto: esito, risultato in una riga, tre righe di statistiche con la loro spiegazione, una frase sul premio, pulsanti.
+  Dettagli in `docs/super-shot-ui/scelte-percorso.md`.
+- Verifiche: tre casi fotografati e guardati (vinta, persa, sblocco), nessun errore della pagina; gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
+
