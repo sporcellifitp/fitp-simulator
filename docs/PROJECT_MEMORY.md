@@ -1999,3 +1999,11 @@ in fiera si corregge D9 (frasi false quando il telefono cade), non D8 (immagini 
   casuale della pagina del telefono `supershot.dispositivo`, mandato solo con `ed=generico`).
 - Testi per chi gioca: mai host, stanza, room, Player 1/2 nel generico (`testoOspite`, `statoInvito`, `parolePartita`).
 
+## Super Shot · UI nuova e sblocchi (02/12/2026; `docs/super-shot-ui/`)
+- I prototipi stanno in `natpf-tennis/prototipi/` (fuori dal gioco):
+  - `super-shot-identita/`: dieci direzioni del menu;
+  - `super-shot-percorso/`: 15 schermate fino al match, una direzione per file in `d/`.
+- Scelta dell'utente: base J · Stadio, con impaginazioni di I (Stesso schermo, Spogliatoio) e il tabellone di A in partita.
+- Sblocchi: niente premi giornalieri, offerte a tempo, premi a caso o denaro vero (regole PEGI dal 06/2026). La proposta
+  è in `sblocchi.md`.
+

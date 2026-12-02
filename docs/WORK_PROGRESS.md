@@ -1131,3 +1131,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   instabile sotto carico), sito 350/350, LAN 15/15, desktop 66/66, build generica e della fiera ok, impronta della fiera
   identica; prova reale con due finestre nella stessa partita via internet.
 
+## 02/12/2026 · Nuova UI di Super Shot: merge dei prototipi, scelte dell'utente, ricerca sugli sblocchi
+- File:
+  - merge di `claude/exciting-hawking-dvrad4`: 113 file nuovi in `docs/super-shot-ui/` e
+    `natpf-tennis/prototipi/super-shot-*`, nessun file esistente toccato;
+  - nuovi `docs/super-shot-ui/scelte-percorso.md` e `docs/super-shot-ui/sblocchi.md`.
+- Pubblicato di nuovo il percorso (https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9): copia della cartella con i
+  modelli in base64. In Chromium: menu A, J e I, modelli caricati, nessun errore della pagina.
+- Verifiche: gioco 2260 passate su 2261 (1 saltata, 0 fallite), sito 350/350.
+- Non verificato: la pagina pubblicata aperta nel visualizzatore di claude.ai, PC con scheda video, TV, telefono vero.
+

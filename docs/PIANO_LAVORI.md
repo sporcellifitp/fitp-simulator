@@ -23,19 +23,24 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 29/11/2026, B96: revisione UX e navigazione di Super Shot** (prompt dell'utente del 29/11). Audit,
-user story map, architettura e piano in `docs/b96/LEGGIMI.md`; elenco dei passi in `docs/TRACCIA_PASSI.md` §B96. Fatti
-B96.2 (schermo intero solo su richiesta), B96.3 (passi veri del telefono), B96.4 (invito nella lobby) B96.5
-(«Unisciti alla partita» per l'invitato) B96.6 (dal telefono: «si gioca sul computer o sulla TV») B96.7 (tasto indietro, Lascia la partita) B96.8 (scambi di prova solo la prima volta) e B96.9 (riprova dei percorsi, testi senza
-host/stanza; valutazione e residui in `docs/b96/LEGGIMI.md` §6). Prima: B95 (identità, blocco 1 dell'audit visivo; striscia del menu, servizio
-alternato, webcam tolta). Colpi e fisica di Super Shot restano come sono (decisione dell'utente del 29/11). Fiera identica
-(`afbcac23abc18ad4`). Prove: gioco 2254/2254, sito 349/349, build ok.
-**Prossima azione esatta (29/11):** consegnare zip Cloudflare e installer di prova con il B96 e aspettare il giudizio;
-poi, se l'utente vuole, i residui di `docs/b96/LEGGIMI.md` §6 o il blocco 2 dell'audit visivo. Requisito: smart TV con
-app dedicate in futuro, PC web ed exe (`docs/b96/LEGGIMI.md` §5). Restano aperti:
-installer di prova nuovo quando l'utente vuole provarlo, giudizio sul blocco 1 e su B94, indirizzo del sito Cloudflare,
-Spogliatoio (B95.9, in coda), progetto Higgsfield da cancellare (serve l'ok). Il nome del gioco commerciale di riferimento
-non si scrive mai.
+**Checkpoint del 02/12/2026, nuova UI di Super Shot.**
+- L'altro agente (01/12, branch `claude/exciting-hawking-dvrad4`) ha fatto dieci direzioni del menu, poi A · Diretta,
+  J · Stadio e I · Studio su 15 schermate fino al match.
+- Il suo lavoro è portato su `natpf-simulator` con un merge di sole cartelle nuove: `docs/super-shot-ui/` e
+  `natpf-tennis/prototipi/super-shot-*`.
+- Le scelte dell'utente per schermata sono in `docs/super-shot-ui/scelte-percorso.md`: «J base + I e A dentro».
+- La ricerca sugli sblocchi è in `docs/super-shot-ui/sblocchi.md`.
+- Percorso ripubblicato: https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9
+- Prima di questo: B96 (UX e navigazione), fatto il 29/11. Lo zip e l'installer di prova con il B96 non sono ancora stati
+  consegnati.
+
+**Prossima azione esatta (02/12):**
+1. Avere la scelta dell'utente sugli sblocchi.
+2. Costruire la versione unica del prototipo (elenco in `docs/TRACCIA_PASSI.md`, sezione del 02/12): direzione nuova in
+   `natpf-tennis/prototipi/super-shot-percorso/d/`, secondo il contratto di `super-shot-percorso/LEGGIMI.md`.
+3. Provarla con `super-shot-identita/strumenti/perc-prova.mjs`, poi pubblicarla e consegnarla.
+
+Il nome del gioco commerciale di riferimento non si scrive mai.
 
 ## 2. Regole di lavoro decise dall'utente (04/11/2026, valgono per tutti gli agenti)
 

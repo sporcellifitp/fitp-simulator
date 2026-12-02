@@ -10,7 +10,16 @@ Segni: `[x]` fatto e su GitHub · `[~]` in corso (c'è scritto il punto esatto) 
 `docs/archivio/TRACCIA_PASSI_fino_al_2026-11-18.md`. Si consulta, non si aggiorna. Le nuove sezioni vanno **in fondo**
 a questo file; quando supera ~300 righe si sposta di nuovo la parte vecchia in un file d'archivio datato.
 
-## STATO ATTUALE (28/11/2026)
+## STATO ATTUALE (02/12/2026)
+
+- **Nuova UI di Super Shot (01-02/12)**: il lavoro dell'altro agente (branch `claude/exciting-hawking-dvrad4`: dieci
+  direzioni, poi A · Diretta, J · Stadio, I · Studio su 15 schermate fino al match) è portato su `natpf-simulator`
+  (solo cartelle nuove: `docs/super-shot-ui/`, `natpf-tennis/prototipi/super-shot-*`). Scelte dell'utente per schermata e
+  costruzione «J base + I e A dentro» in `docs/super-shot-ui/scelte-percorso.md`; ricerca sugli sblocchi in
+  `docs/super-shot-ui/sblocchi.md`. Sezione del 02/12 in fondo.
+
+**Prima (28/11)**
+
 
 - **B90 · quattro difetti di Super Shot dalla verifica nel browser (28/11), `db98cfb` su GitHub senza versione nuova né pacchetti**
   (solo generico; fiera identica, impronte identiche; canale di Tennis Simulator ancora `trattenuto`): D1 area del ledwall,
@@ -787,4 +796,27 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
 - [x] B96.9 Riprova dei percorsi (due finestre nella stessa partita, telefono emulato, indietro), testi senza host,
       valutazione in `docs/b96/LEGGIMI.md` §6; requisito piattaforma (smart TV con app in futuro, PC web ed exe) §5.
 - [ ] Giudizio dell'utente; installer di prova e zip Cloudflare con il B96 consegnati.
+
+## 02/12 · Nuova UI di Super Shot: scelte sul percorso A · J · I e sblocchi · GENERICO · prototipo, si aspetta la scelta sugli sblocchi
+
+- [x] Il lavoro dell'altro agente (01/12, branch `claude/exciting-hawking-dvrad4`, ultimo `b9a80530`) è portato su
+      `natpf-simulator` con un merge: solo cartelle nuove, nessun file del gioco o della fiera toccato.
+- [x] Percorso A · J · I ripubblicato su https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9, perché le pagine
+      dell'altro agente non si aprivano dall'account dell'utente. Provato prima in Chromium: menu di A, J e I, modelli 3D
+      caricati, nessun errore.
+- [x] Scelte dell'utente per schermata e costruzione «J base + I e A dentro»: `docs/super-shot-ui/scelte-percorso.md`.
+- [x] Ricerca sugli sblocchi (Apify: web-search e web-fetch; teoria dell'autodeterminazione, discussioni di design,
+      regole PEGI 2026 su premi giornalieri e oggetti casuali). Proposta in `docs/super-shot-ui/sblocchi.md`: personaggi
+      con i traguardi (6 subito, 5 da sbloccare), oggetti con le monete a prezzo fisso, prova sempre possibile, in due
+      tutto condiviso, niente premi giornalieri né denaro vero, interruttore «Tutto sbloccato».
+- [ ] Scelta dell'utente sugli sblocchi.
+- [ ] Versione unica del prototipo, in `natpf-tennis/prototipi/super-shot-percorso/`, con una direzione nuova:
+      - base J · Stadio;
+      - «Sfida un amico» con Stesso schermo (com'è in I) e Online;
+      - Allenamento Base, Medio, Avanzato;
+      - minigiochi con il campo che cambia;
+      - Spogliatoio come I, con Salva e i lucchetti;
+      - classifiche e opzioni di J;
+      - partita, pausa e fine partita con le varianti da confrontare (tabellone di A).
+- [ ] Poi la fase 6: design system e menu nel gioco vero dietro un interruttore.
 
