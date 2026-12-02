@@ -847,4 +847,6 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
   coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e Palline ·
   B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».
-- [~] Nuovo agente in parallelo: tre direzioni semplici e pulite in `docs/super-shot-ui/brand/semplice/`, senza commit.
+- [x] Tre direzioni semplici e pulite (A · Arco, B · Riga, C · Punto) in `docs/super-shot-ui/brand/semplice/`, canvas
+      Design privato https://claude.ai/artifact/7i39A9BqYbrS52QSPCiRBW. L'agente raccomanda A.
+- [ ] Scelta dell'utente tra A, B e C.
