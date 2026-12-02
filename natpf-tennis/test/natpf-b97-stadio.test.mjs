@@ -53,7 +53,7 @@ test('B97.2 menu J: solo grafica sui pulsanti di oggi (logo, icone, scelta del m
   for (const n of ['allenamento', 'minigiochi', 'spogliatoio', 'classifiche', 'opzioni', 'indue', 'online', 'sfida']) assert.match(S.icona(n), /<path|<circle/, n);
   assert.match(S.icona('gioca', 'pieno'), /fill="currentColor"/);
   // inquadratura con la stessa forma di natpf_super_shot.POSE
-  for (const k of ['menu', 'menu-v']) for (const c of ['io', 'lui', 'camera', 'guarda']) assert.equal(S.POSE_STADIO[k][c].length, 3, `${k}.${c}`);
+  for (const k of ['menu', 'menu-v', 'giocatore']) for (const c of ['io', 'lui', 'camera', 'guarda']) assert.equal(S.POSE_STADIO[k][c].length, 3, `${k}.${c}`);
   // la scelta preme i pulsanti dei modi di oggi: nessuna logica nuova
   const src = read('../src/natpf/natpf_ss_stadio.js').toString();
   assert.match(src, /q\(`\.ss-modo\[data-ss-modo="\$\{b\.dataset\.stModo\}"\]`\)\?\.click\(\)/);
@@ -66,3 +66,13 @@ test('B97.2 menu J: solo grafica sui pulsanti di oggi (logo, icone, scelta del m
   const sel = [...css.matchAll(/([^{}@]+)\{[^{}]*\}/g)].map(x => x[1].trim()).filter(s => s && !/^(from|to|\d)/.test(s) && !/^:root/.test(s) && s !== '@font-face');
   for (const s of sel) for (const p of s.split(/,(?![^(]*\))/)) if (!/font-face/.test(p)) assert.match(p.trim(), /^\.ss\.ss-stadio/, `regola fuori dallo stile Stadio: ${p.trim()}`);
 });
+
+test('B97.3 Chi gioca e Pronti in J: stessi posti dei personaggi di oggi, solo camera e grafica', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  const SS = await import('../src/natpf/natpf_super_shot.js');
+  // i personaggi restano dove li mette Super Shot di oggi: cambia solo l'inquadratura (striscia bianca in basso)
+  for (const c of ['io', 'lui', 'ryIo', 'ryLui']) assert.deepEqual(S.POSE_STADIO.giocatore[c], SS.POSE.giocatore[c], c);
+  const css = read('../natpf-ss-stadio.css').toString();
+  for (const r of ['[data-schermo="giocatore"] .ss-fondo-basso', '.ss-titolo h1', '.ss-durata.primaria', '.ss-faccia.scelta', '.ss-avanti']) assert.ok(css.includes(r), r);
+});
+

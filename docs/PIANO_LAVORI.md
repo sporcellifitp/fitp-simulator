@@ -39,7 +39,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.2: menu J (`natpf_ss_stadio.js` + `natpf-ss-stadio.css`, solo grafica sui pulsanti di oggi).
 - Fatto B97.2c: logo D1 nel menu. Ordine scelto dall'utente: B97.3 → B97.7, poi l'installer di prova di Super Shot.
   Moneta «SuperCoin». Stadio di J: «Tutti e due», cioè un ambiente in più da scegliere nelle Opzioni (B97.13).
-- Prossimo: **B97.3, Chi gioca e Pronti in J**, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
+- Fatto B97.3: Chi gioca e Pronti in J.
+- Prossimo: **B97.4, Sfida un amico** (pagina dei due telefoni di «In due qui» e invito online, in J); poi B97.5 HUD.
+- (vecchio) B97.3 era: Chi gioca e Pronti in J, sopra le sezioni di oggi (`.ss-scelta`, `.ss-pronto`), con `POSE_STADIO`
   per `giocatore` e `pronti`.
 - Brand identity K, L, M scartata dall'utente: «tutto da rifare, niente telefono, semplice e pulito». Scartate
   anche A, B e C. Ora si fanno solo logo e icona, in tre toni, in `docs/super-shot-ui/brand/logo/` (agente in parallelo).

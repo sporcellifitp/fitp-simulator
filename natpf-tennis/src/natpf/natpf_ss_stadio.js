@@ -48,6 +48,9 @@ export function markupStadio(){
 export const POSE_STADIO = Object.freeze({
   menu: Object.freeze({ io: [-0.55, 0, 9.4], lui: [1.6, 0, -9.4], ryIo: 0.22, ryLui: 0, camera: [0.3, 1.6, 16.8], guarda: [0.3, 0.15, 3.0], fov: 36 }),
   'menu-v': Object.freeze({ io: [0, 0, 9.2], lui: [1.4, 0, -9.4], ryIo: 0.1, ryLui: 0, camera: [0, 2.1, 18.5], guarda: [0, 0.2, 3.0], fov: 44 }),
+  // B97.3: Chi gioca con la striscia bianca in basso (un terzo dello schermo): stessi posti di POSE.giocatore, camera un po'
+  // più indietro e più bassa, così i personaggi e i loro nomi stanno sopra la striscia
+  giocatore: Object.freeze({ io: [0.15, 0, 6.3], lui: [1.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [0.2, 1.3, 13.4], guarda: [0.65, 0.45, 6.2], fov: 30 }),
 });
 
 // sul DOM del menu di Super Shot: icone nei pulsanti di oggi, la tessera «Sfida un amico» che apre la scelta del modo e la

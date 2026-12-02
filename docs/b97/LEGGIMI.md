@@ -109,4 +109,11 @@ Riferimenti:
     scegliere nelle Opzioni accanto ai campi di oggi (passo B97.13).
 - Ordine scelto dall'utente: percorso completo B97.3 → B97.7 (Chi gioca e Pronti, Sfida, HUD, pausa, fine), poi
   l'installer di prova.
-- [ ] B97.3 Chi gioca e Pronti in J.
+- [x] B97.3 (02/12): «Chi gioca» e «Pronti» in J, solo grafica sugli elementi di oggi.
+  - Titolo in una linguetta bianca, passi e pulsanti di J (Indietro bianco, Personalizza grigio, Avanti lime).
+  - Chi gioca: striscia bianca in basso con i personaggi (scelto con il bordo blu notte e la spunta lime) e il livello;
+    nomi su targhe bianche; camera `POSE_STADIO.giocatore` con gli stessi posti dei personaggi di oggi.
+  - Pronti: racchetta in un pannello bianco, durate come tessere (lime quella che parte), messaggio su piastra blu notte.
+  - Area quadrata: titolo più piccolo, Pronti più in basso.
+  - Prove: gioco 2265/2266 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 e 900×900 senza sovrapposizioni.
+- [ ] B97.4 Sfida un amico: schermate di Stesso schermo e Online in J.

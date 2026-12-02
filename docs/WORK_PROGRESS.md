@@ -1240,3 +1240,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium: menu a 1280×720 e 900×900 con il logo, nessun errore.
 - Non verificato: Windows, TV.
 
+## 02/12/2026 (sera) · B97.3 Super Shot «Stadio»: Chi gioca e Pronti in J
+- File:
+  - `natpf-ss-stadio.css` (titolo, passi, pulsanti, striscia con i personaggi e il livello, targhe dei nomi, pannello
+    della racchetta, durate, area quadrata);
+  - `src/natpf/natpf_ss_stadio.js` (`POSE_STADIO.giocatore`);
+  - test `natpf-b97-stadio` (+1).
+- Verifiche:
+  - gioco 2265/2266 (1 saltata, 0 fallite), sito 350/350, build generica e della fiera ok;
+  - Chromium sulla build: Chi gioca e Pronti a 1280×720 e 900×900, nomi leggibili, nessun errore.
+- Non verificato: personaggi 3D (solo Windows), TV.
+
