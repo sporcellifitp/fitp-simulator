@@ -819,4 +819,9 @@ del browser, errori comprensibili; dal telefono il sito non si gioca (il telefon
       - classifiche e opzioni di J;
       - partita, pausa e fine partita con le varianti da confrontare (tabellone di A).
 - [ ] Poi la fase 6: design system e menu nel gioco vero dietro un interruttore.
-- [ ] Giudizio dell'utente sulla versione unica e sulle varianti di partita, pausa e fine.
+- [x] Scelte dell'utente sulle varianti (02/12 sera), fatte nella versione unica:
+      - partita stile A con Potenza ed Energia come NATPF Simulator, senza Aura shot;
+      - pausa come Studio;
+      - fine come J con le statistiche in grafica;
+      - tutto nei colori di J.
+- [ ] Giudizio dell'utente; poi la fase 6 (versione unica nel gioco vero di Super Shot dietro un interruttore).

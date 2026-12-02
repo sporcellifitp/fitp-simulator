@@ -38,8 +38,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 1. Fatto: la versione unica del prototipo (`natpf-tennis/prototipi/super-shot-percorso/d/s.js`, prima voce della barra), con
    gli sblocchi scelti dall'utente (traguardi + Palline, 6 personaggi subito). Pubblicata su
    https://claude.ai/artifact/DFmx58WpayqzdDYBkhLeX9
-2. Ora si aspetta il giudizio dell'utente, soprattutto sulle varianti di partita (tabellone A, I o J), pausa (J o I) e fine
-   (J o I).
+2. Fatte le scelte dell'utente sulle varianti (02/12 sera):
+   - partita: tabellone di A, Potenza ed Energia come NATPF Simulator, niente Aura shot;
+   - pausa come Studio;
+   - fine come J, con le statistiche in grafica;
+   - tutto nei colori di J.
+
+   Ora si aspetta il suo giudizio.
 3. Poi la fase 6: palette e caratteri definitivi, componenti, menu nel gioco vero di Super Shot dietro un interruttore,
    le altre schermate, gli sblocchi veri (salvataggio sul computer).
 

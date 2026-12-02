@@ -53,3 +53,33 @@ Sblocchi: l'utente ha chiesto un mix «giocando + monete» basato sulle buone pr
 - Non verificato: la pagina nel visualizzatore di claude.ai, PC con scheda video, TV, telefono vero.
 - Numeri di esempio: Palline, prezzi e traguardi sono da bilanciare con le partite vere.
 
+## Scelte dopo il confronto delle varianti (02/12, sera)
+
+> «Partita stile A, niente aura shot, magari indicatore di energia e power shot in basso come avevamo fatto per NATPF
+> Simulator. Non devi cambiare queste dinamiche. Pausa meglio studio. Fine è meglio J. Però ha più senso mostrare le
+> statistiche in maniera più visiva. Insomma adatta anche i colori e tutto il resto per la versione J.»
+
+Fatto in `d/s/partita.js`, con lo stile in `d/s/stile.js`. Le tendine delle varianti non ci sono più.
+- **Partita:**
+  - tabellone con l'impaginazione di A, nei colori e nei caratteri di J;
+  - niente Aura shot;
+  - in basso a sinistra Potenza ed Energia come in NATPF Simulator (`natpf_power_hud.js`).
+    - Potenza: barra dopo ogni colpo, con la tacca della soglia del super a 0,86; si vede 1,8 s, e il «POWER SHOT!» 2,6 s.
+    - Energia: cala correndo durante lo scambio e torna tra un punto e l'altro; «Affaticato» sotto 0,5, «Stanco» sotto
+      0,25.
+  - Il power shot scatta quando la potenza passa la soglia.
+  - Nel prototipo la potenza viene dal tempismo; nel gioco viene dal telefono, e lì le dinamiche restano quelle di oggi.
+  - Messaggi come la sovrimpressione di A.
+- **Pausa:** impaginazione di Studio (pannello a destra, PAUSA gigante, voci in colonna), nei colori di J (blu notte, lime,
+  bianco, riga del colore del personaggio).
+- **Fine:** impaginazione di J, con le statistiche in grafica:
+  - tachimetro del colpo più veloce;
+  - anello dei colpi perfetti;
+  - barra dei punti vinti;
+  - barre degli scambi punto per punto;
+  - power shot.
+
+  Il premio (Palline e prossimo traguardo) sta nella striscia.
+- Controllo in Chromium: partita automatica di un game fino alla fine, con 2 power shot e le statistiche vere. Fotografati
+  potenza, power shot, «Stanco», pausa, conferma di uscita e fine; nessun errore della pagina.
+

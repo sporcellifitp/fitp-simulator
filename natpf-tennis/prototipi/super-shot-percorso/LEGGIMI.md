@@ -9,8 +9,12 @@ in `d/s.js` e `d/s/`; si apre con `#s-menu` ed è la prima della barra.
 - **Sblocchi:** 6 personaggi liberi e 5 con i traguardi; le Palline per gli oggetti (`d/s/progressi.js`,
   `docs/super-shot-ui/sblocchi.md`).
 - **Fine partita:** premio della partita (Palline, «Hai sbloccato», prossimo traguardo).
-- **Varianti:** nella barra si confrontano il tabellone in partita (A, I, J), la pausa (J, I) e la fine (J, I), dentro lo
-  stesso stadio.
+- **Partita, pausa e fine** sono quelle scelte dall'utente (`d/s/partita.js`).
+  - Partita: tabellone di A, Potenza ed Energia in basso come in NATPF Simulator (`partita.js` in modo «potenza»:
+    `D.colpi = 'potenza'`).
+  - Pausa: come Studio.
+  - Fine: come J, con le statistiche in grafica.
+  - Tutto nei colori di J.
 
 Aggiunte al motore, generiche e facoltative per le altre direzioni:
 - `D.classe`: classi della TV;

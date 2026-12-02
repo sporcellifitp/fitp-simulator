@@ -10,17 +10,27 @@ const FINESTRA = { perfetto: 0.10, buono: 0.22, presto: 0.40 };
 const DURATA = { Lenta: 1.5, Media: 1.18, Veloce: 0.95 };
 const RITORNO = { Lenta: 0.72, Media: 0.8, Veloce: 0.87 };
 const PUNTI = ['0', '15', '30', '40'];
+// Modo «potenza» (versione unica, scelta dell'utente del 02/12: niente Aura shot, energia e power shot in basso come in
+// NATPF Simulator, stesse dinamiche): barra della potenza dopo ogni colpo con la tacca della soglia del colpo super
+// (SUPER.power = 0,86 in natpf_stroke_outcome.js; si vede 1,8 s, il super 2,6 s come POWER_HUD), energia = 1 − stanchezza
+// che cala correndo durante lo scambio e torna tra un punto e l'altro (natpf_skill.fatigueStep / fatigueRest), «Affaticato»
+// sotto 0,5 e «Stanco» sotto 0,25 (ENERGY in natpf_power_hud.js). Qui la potenza viene dal tempismo: nel gioco dal telefono.
+export const SOGLIA_SUPER = 0.86, MOSTRA = { colpo: 1.8, super: 2.6 }, ENERGIA = { affaticato: 0.5, stanco: 0.25 };
+export function vistaPotenza(potenza, sup){ return { fill: sup ? 1 : potenza, super: !!sup, label: sup ? 'POWER SHOT!' : potenza >= SOGLIA_SUPER ? 'Fortissimo' : potenza >= 0.65 ? 'Forte' : 'Potenza' }; }
+export function statoEnergia(e){ return e <= ENERGIA.stanco ? 'stanco' : e <= ENERGIA.affaticato ? 'affaticato' : 'ok'; }
 
 export function creaPartita(opts){
   const { sc, S, hud, messaggio, fine } = opts;
   const colori = new Proxy({}, { get: (_, k) => (opts.colori || {})[k] });   // colori della direzione attuale, letti ogni volta
   let P = null, volo = null, raf = 0, ultimo = 0, attesa = 0, prossimo = null, pausa = false;
   const rnd = (a, b) => a + Math.random()*(b - a);
+  const potenzaModo = () => opts.colpi?.() === 'potenza';
   const nomi = () => [personaggio(S.io).nome.toUpperCase(), S.modo === 'lezione' ? 'LANCIAPALLE' : personaggio(S.avversario).nome.toUpperCase()];
 
   function nuova(modo = 'partita', lezione = null){
     P = S.partita = { modo, lezione, punti: [0, 0], game: [0, 0], servizio: 0, aura: 0, auraPronto: false, scambio: 0, fatti: 0, palle: 0,
-      stats: { perfetti: 0, kmh: 0, scambioMax: 0, colpi: 0 }, nomi: nomi(), finita: false, testoPunti: ['0', '0'], suggerimento: '' };
+      stats: { perfetti: 0, kmh: 0, scambioMax: 0, colpi: 0, super: 0, punti: 0, puntiAvv: 0, energiaMin: 1, perScambio: [] }, nomi: nomi(), finita: false, testoPunti: ['0', '0'], suggerimento: '',
+      potenzaModo: potenzaModo(), potenza: null, potenzaFino: 0, energia: 1, statoEnergia: 'ok' };
     sc.metti(0, 0, Z, Math.PI); sc.metti(1, 0, -Z, 0); sc.stato(0, 'pronto'); sc.stato(1, 'pronto'); sc.mostra(0, true); sc.mostra(1, modo !== 'lezione');
     sc.nascondiPartita(); volo = null; pausa = false;
     aggiornaTesti(); hud();
@@ -90,9 +100,19 @@ export function creaPartita(opts){
     const dir = volo && volo.arrivo.x < io.x ? -1 : 1;
     sc.swing(0, dir);
     let qual = q;
-    if (P.auraPronto && P.modo !== 'lezione'){ qual = 'aura'; P.auraPronto = false; P.aura = 0; sc.aura(0, colori.aura); messaggio('Aura shot!', 'aura'); }
+    if (P.potenzaModo){
+      // potenza dal tempismo (nel gioco: forza del gesto); la stanchezza la toglie un po', come nel gioco la rende meno precisa
+      const pot = Math.max(0, Math.min(1, (q === 'perfetto' ? rnd(0.76, 1.0) : rnd(0.42, 0.82)) - (P.statoEnergia === 'stanco' ? 0.12 : 0)));
+      const sup = pot >= SOGLIA_SUPER && P.modo !== 'lezione';
+      P.potenza = vistaPotenza(pot, sup); P.potenzaFino = performance.now() + 1000*(sup ? MOSTRA.super : MOSTRA.colpo);
+      if (q === 'perfetto') P.stats.perfetti++;
+      if (sup){ qual = 'aura'; P.stats.super++; sc.aura(0, colori.aura); messaggio('Power shot!', 'aura'); }
+      else if (q === 'perfetto'){ messaggio('Perfetto', 'perfetto'); sc.lampo(io.x + 0.5, 1, io.z - 0.3, colori.palla || '#ffffff'); }
+      P.energia = Math.max(0, P.energia - (sup ? 0.05 : 0.025));
+    }
+    else if (P.auraPronto && P.modo !== 'lezione'){ qual = 'aura'; P.auraPronto = false; P.aura = 0; sc.aura(0, colori.aura); messaggio('Aura shot!', 'aura'); }
     else if (q === 'perfetto'){ P.stats.perfetti++; messaggio('Perfetto', 'perfetto'); sc.lampo(io.x + 0.5, 1, io.z - 0.3, colori.palla || '#ffffff'); }
-    if (P.modo !== 'lezione' && qual !== 'aura'){ P.aura = Math.min(100, P.aura + (q === 'perfetto' ? 34 : 12)); if (P.aura >= 100){ P.auraPronto = true; messaggio('Aura shot pronto', 'info'); } }
+    if (!P.potenzaModo && P.modo !== 'lezione' && qual !== 'aura'){ P.aura = Math.min(100, P.aura + (q === 'perfetto' ? 34 : 12)); if (P.aura >= 100){ P.auraPronto = true; messaggio('Aura shot pronto', 'info'); } }
     const kmh = Math.round(qual === 'aura' ? rnd(150, 168) : q === 'perfetto' ? rnd(118, 136) : rnd(92, 116));
     P.stats.kmh = Math.max(P.stats.kmh, kmh); P.stats.colpi++;
     P.scambio++; P.stats.scambioMax = Math.max(P.stats.scambioMax, P.scambio);
@@ -105,7 +125,7 @@ export function creaPartita(opts){
   function punto(chi, motivo){
     volo = null; sc.anello(0, 0, 1, false);
     if (P.modo === 'lezione'){ messaggio(motivo || 'Mancata', 'errore'); if (P.palle >= P.lezione.obiettivo + 5) attendi(1.0, () => chiudi(false)); else attendi(1.2, servizio); return; }
-    P.punti[chi]++;
+    P.punti[chi]++; P.stats[chi === 0 ? 'punti' : 'puntiAvv']++; P.stats.perScambio.push(P.scambio);
     const [a, b] = P.punti;
     const vinto = (a >= 4 || b >= 4) && Math.abs(a - b) >= 2;
     if (vinto){
@@ -129,6 +149,14 @@ export function creaPartita(opts){
   function loop(ora){
     const dt = Math.min(0.05, (ora - ultimo)/1000); ultimo = ora;
     if (!pausa && P && !P.finita){
+      if (P.potenzaModo){
+        // energia: cala correndo durante lo scambio, torna tra un punto e l'altro; la barra della potenza sparisce da sola
+        if (!volo) P.energia = Math.min(1, P.energia + dt*0.12);
+        const st = statoEnergia(P.energia); P.stats.energiaMin = Math.min(P.stats.energiaMin, P.energia);
+        const scade = P.potenza && performance.now() > P.potenzaFino;
+        if (scade) P.potenza = null;
+        if (st !== P.statoEnergia || scade || Math.abs((P._eMostrata ?? 1) - P.energia) > 0.04){ P.statoEnergia = st; P._eMostrata = P.energia; hud(); }
+      }
       if (prossimo){ attesa -= dt; if (attesa <= 0){ const f = prossimo; prossimo = null; f(); } }
       if (attesaServizio && opts.auto?.()) premi();
       if (volo){
@@ -137,7 +165,7 @@ export function creaPartita(opts){
         const ricevente = volo.chi === 0 ? 1 : 0;
         const r = sc.attore(ricevente);
         // chi riceve corre verso la palla (resta indietro nell'ultimo tratto se la palla è fuori)
-        if (r && !volo.fuori){ const tx = volo.arrivo.x - 0.5*(ricevente === 0 ? 1 : -1); sc.metti(ricevente, r.x + (tx - r.x)*Math.min(1, dt*4), r.z); }
+        if (r && !volo.fuori){ const tx = volo.arrivo.x - 0.5*(ricevente === 0 ? 1 : -1), passo = (tx - r.x)*Math.min(1, dt*4); sc.metti(ricevente, r.x + passo, r.z); if (ricevente === 0 && P.potenzaModo) P.energia = Math.max(0, P.energia - Math.abs(passo)*0.02); }
         if (ricevente === 0 && !volo.fuori){
           const resto = (1 - volo.k)*volo.t;
           if (opts.auto?.() && !volo.premuto && resto <= 0.04){ premi(); if (!volo){ raf = requestAnimationFrame(loop); return; } }   // gioco automatico per le prove (in lezione il colpo chiude il volo)
@@ -151,7 +179,7 @@ export function creaPartita(opts){
             // l'avversario risponde o sbaglia
             const pRit = (RITORNO[S.velocita] || 0.8) - (v.aura ? 0.72 : 0) - (v.qualitaPerfetta ? 0.18 : 0);
             if (Math.random() < pRit){ sc.swing(1, v.arrivo.x > r.x ? 1 : -1); lancia(1, 'buono'); }
-            else punto(0, v.aura ? 'Punto Aura shot' : 'Punto');
+            else punto(0, v.aura ? (P.potenzaModo ? 'Punto Power shot' : 'Punto Aura shot') : 'Punto');
           }
         }
       }

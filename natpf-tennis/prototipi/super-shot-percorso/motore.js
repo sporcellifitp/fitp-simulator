@@ -121,6 +121,7 @@ const partita = creaPartita({ sc, S: new Proxy({}, { get: (_, k) => S[k], set: (
   messaggio: (testo, tipo) => { msgEl.innerHTML = (D.messaggio || base.messaggio)(testo, tipo, ctx()); msgEl.classList.remove('su'); void msgEl.offsetWidth; msgEl.classList.add('su'); clearTimeout(msgEl.t); msgEl.t = setTimeout(() => msgEl.classList.remove('su'), 1100); },
   fine: () => { setTimeout(() => { if (S.schermata === 'partita') { S.storia = S.storia.filter(s => s !== 'partita'); vai('fine', { sostituisci: true }); } }, 400); },
   get colori(){ return D?.colori || {}; },
+  colpi: () => D?.colpi || 'aura',   // 'potenza' = energia e power shot come in NATPF Simulator (versione unica)
   auto: () => !!window.__ssp?.auto,
 });
 function avviaPartita(modo){
