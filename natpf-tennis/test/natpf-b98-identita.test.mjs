@@ -144,3 +144,31 @@ test('B98.13 testi della fiera non più leggibili in Super Shot: suggerimento de
   assert.match(fiera, /torna al QR del controller\.<span data-ed="testi\.certificatoLan"> Nella versione LAN classica apri anche «PREPARA I TELEFONI» sul PC\.<\/span><\/p>/);
 });
 
+test('B98.14 conto alla rovescia, avviso della mano e tastiera: colori scritti a mano nel gioco di prima, rivestiti solo con lo Stadio', () => {
+  const css = leggi('natpf-ss-stadio.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const R = ':root[data-ss-stile="stadio"]';
+  for (const sel of ['.prematch-box', '.prematch-num', '.natpf-hand-notice', '.natpf-tastiera', '.natpf-tastiera .osk-k', '.natpf-tastiera .osk-done', '.natpf-tastiera.shift .osk-shift'])
+    assert.ok(css.includes(`${R} ${sel} {`), `manca ${sel}`);
+  assert.match(css, /\.prematch-box \{[^}]*background: var\(--st-bianco\); color: var\(--st-inch\);/);
+  assert.match(css, /\.natpf-tastiera \.osk-done \{[^}]*background: var\(--st-lime\)/);
+  // i fogli di prima non cambiano: la fiera tiene blu notte, azzurro e rosa
+  assert.match(leggi('natpf-tastiera.css'), /\.natpf-tastiera\.shift \.osk-shift \{ background: #4dd7ff;/);
+  assert.match(leggi('natpf-ui.css'), /\.prematch-box \{[^}]*border: 3px solid var\(--ball\); background: linear-gradient\(180deg, rgba\(19, 33, 79, 0\.96\)/);
+});
+
+test('B98.14 foglio «Collega il telefono» in Super Shot: presa e gesto in 3D, «Torna al menu», niente collegamento di prova', () => {
+  const ui = leggi('src/natpf/natpf_ui.js');
+  assert.match(ui, /export const foglio3DKey = step => \(step === 'prova' \|\| step === 'verifica' \? 'forehand' : 'grip'\);/);
+  assert.match(ui, /export const testoChiudiFoglio = \(ed = edizione\(\)\) => \(ed\?\.id === 'generico' \? 'Torna al menu' : 'Torna alla lobby'\);/);
+  // solo dove l'edizione chiede il 3D (fiera: gesti3D() falso, il disegno resta) e solo se WebGL c'è
+  assert.match(ui, /_foglio3D\(step\)\{\n    if \(!gesti3D\(\) \|\| typeof document === 'undefined'\) return;/);
+  assert.match(ui, /const d = getPresa3D\('foglio'\); if \(!d\.available\) return;/);
+  assert.match(ui, /closePhone\(\)\{ show\(this\.modal, false\); this\._foglio3d\?\.stop\?\.\(\);/, 'chiuso il foglio la figura si ferma');
+  assert.match(ui, /this\.engine\.autoPlayMode \? testoChiudiFoglio\(\) : 'Torna al campo';\n    this\._foglio3D\(step\);/);
+  const css = leggi('natpf-ss-stadio.css').replace(/\/\*[\s\S]*?\*\//g, '');
+  const R = ':root[data-ss-stile="stadio"] #natpf-phone-modal';
+  assert.ok(css.includes(`${R} .sheet-link { display: none; }`));
+  assert.ok(css.includes(`${R} .natpf-steps li.on { background: var(--st-inch); color: var(--st-bianco);`));
+  assert.ok(css.includes(`${R} .natpf-phone-info .ss-presa3d {`));
+});
+

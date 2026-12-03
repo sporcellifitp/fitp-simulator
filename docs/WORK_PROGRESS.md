@@ -1526,3 +1526,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: conto alla rovescia, prova, mano, sfida in due e tastiera con i colori nuovi; telefono vero; Windows.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
 
+## 03/12/2026 · B98.14 identità fuori dal menu, secondo pezzo (Super Shot)
+- File: `natpf-tennis/natpf-ss-stadio.css` (conto alla rovescia, mano, tastiera, foglio del telefono),
+  `src/natpf/natpf_ui.js` (`_foglio3D`, `foglio3DKey`, `testoChiudiFoglio`), `test/natpf-b98-identita.test.mjs` (10).
+- Verifiche: gioco 2332/2332; sito 359/359; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; build
+  fiera e generica. Chromium: conto alla rovescia, mano, tastiera, nickname, foglio del telefono (collega, prova).
+- Non verificato: scambi di prova, sfida in due, telefono che cade in partita; telefono vero; Windows.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+

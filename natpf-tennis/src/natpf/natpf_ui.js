@@ -25,7 +25,8 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
-import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico, rivincitaDiretta, guidaAsciutta, PRESA_SEMPLICE } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
+import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico, rivincitaDiretta, guidaAsciutta, PRESA_SEMPLICE, gesti3D } from './natpf_edition.js';
+import { getPresa3D } from './natpf_presa3d.js';   // B98.14: presa e gesto in 3D anche nel foglio «Collega il telefono»   // B79 (B86: tabellone a striscia)
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -116,6 +117,10 @@ export function coperturaSuperShot(search = '', { auto = false, doc = globalThis
   } catch { return niente; }
 }
 
+// B98.14 · foglio «Collega il telefono» in Super Shot: quale figura in 3D a ogni passo (il colpo solo mentre si provano i
+// gesti) e la scritta per tornare indietro (Super Shot non ha una «lobby»: ha il menu)
+export const foglio3DKey = step => (step === 'prova' || step === 'verifica' ? 'forehand' : 'grip');
+export const testoChiudiFoglio = (ed = edizione()) => (ed?.id === 'generico' ? 'Torna al menu' : 'Torna alla lobby');
 export class NatpfUi {
   constructor(engine){
     this.engine = engine;
@@ -766,7 +771,20 @@ export class NatpfUi {
     this.phone.start().catch(err => this._warn(`Collegamento non disponibile (${err.message}).`));
     show(this.modal); this.paintPhone(); this._syncPause();
   }
-  closePhone(){ show(this.modal, false); this._syncPause(); }
+  closePhone(){ show(this.modal, false); this._foglio3d?.stop?.(); this._foglio3dKey = null; this._syncPause(); }
+  // B98.14 · Super Shot: nel foglio del telefono la presa (e, mentre si calibra con i gesti, il colpo) in 3D vero, la
+  // stessa figura del riquadro «La tua racchetta», al posto del disegno piatto. Fiera: il disegno di sempre
+  _foglio3D(step){
+    if (!gesti3D() || typeof document === 'undefined') return;
+    const info = this.modal?.querySelector?.('.natpf-phone-info'); if (!info?.insertAdjacentHTML) return;
+    const d = getPresa3D('foglio'); if (!d.available) return;
+    let box = info.querySelector('.ss-presa3d');
+    if (!box){ const vecchio = info.querySelector('.natpf-grip'); if (vecchio?.style) vecchio.style.display = 'none'; info.insertAdjacentHTML('afterbegin', '<div class="ss-presa3d" data-ss-presa3d="grip"></div>'); box = info.querySelector('.ss-presa3d'); }
+    const key = foglio3DKey(step);
+    if (!box || this._foglio3dKey === key) return;
+    box.dataset.ssPresa3d = key; d.mount(box); d.play(key, { hand: this.hand?.hand || 'right', speed: key === 'grip' ? 1 : 'auto' });
+    this._foglio3d = d; this._foglio3dKey = key;
+  }
   // Telefono che cade in campo (rete persa, schermo spento) a partita, esercizi o sfida in corso: prima il gioco andava
   // avanti e i colpi si perdevano senza avviso. Se non torna entro mezzo secondo (un ricollegamento normale dura meno)
   // si apre il pannello del telefono, che mette in pausa e dice come ricollegarlo; quando il telefono è di nuovo pronto il
@@ -1097,7 +1115,8 @@ export class NatpfUi {
     show($('natpf-phone-gesti'), step === 'pronto');
     show($('natpf-phone-skip'), step === 'impugna' || step === 'prova' || step === 'verifica');
     show($('natpf-phone-forget'), p.connected);
-    $('natpf-phone-close').textContent = this.afterReady && step === 'pronto' ? 'Continua ›' : this.engine.autoPlayMode ? 'Torna alla lobby' : 'Torna al campo';
+    $('natpf-phone-close').textContent = this.afterReady && step === 'pronto' ? 'Continua ›' : this.engine.autoPlayMode ? testoChiudiFoglio() : 'Torna al campo';
+    this._foglio3D(step);
 
     this._warn(this._localWarning());
   }

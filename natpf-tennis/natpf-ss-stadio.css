@@ -970,6 +970,45 @@ html[data-ss-stile="stadio"] .natpf-guide .onb-ctrl .seg-btn[aria-pressed="true"
 :root[data-ss-stile="stadio"] .rematch-btn.primary:hover { background: #D6F65A; }
 :root[data-ss-stile="stadio"] :is(.rematch-tile, .rematch-band, .rematch-btn):focus-visible { outline-color: var(--st-blu); }
 
+/* B98.14 · conto alla rovescia: scheda bianca con il numero inchiostro e la base lime (prima blu notte, bordo giallo) */
+:root[data-ss-stile="stadio"] .natpf-prematch { background: radial-gradient(ellipse at 50% 50%, rgba(16, 19, 26, 0.6) 0%, rgba(16, 19, 26, 0.36) 60%, rgba(16, 19, 26, 0.16) 100%); }
+:root[data-ss-stile="stadio"] .prematch-box { border: 0; border-radius: calc(var(--st-r) * 2); background: var(--st-bianco); color: var(--st-inch);
+  box-shadow: 0 2cqh 6cqh rgba(16, 19, 26, 0.45), inset 0 -1.4cqh 0 var(--st-lime); }
+:root[data-ss-stile="stadio"] .prematch-kicker { color: var(--st-inch); font-weight: 900; }
+:root[data-ss-stile="stadio"] .prematch-title { color: var(--st-muto); font-weight: 800; }
+:root[data-ss-stile="stadio"] .prematch-num { color: var(--st-inch); font-weight: 900; text-shadow: none; }
+:root[data-ss-stile="stadio"] .prematch-serve { color: var(--st-muto); font-weight: 700; }
+/* avviso della mano (sfida in due): targa bianca; per i mancini la base lime */
+:root[data-ss-stile="stadio"] .natpf-hand-notice { border: 0; border-radius: calc(var(--st-r) * 2); background: var(--st-bianco); color: var(--st-inch); box-shadow: 0 2cqh 6cqh rgba(16, 19, 26, 0.45); }
+:root[data-ss-stile="stadio"] .natpf-hand-notice[data-hand="left"] { box-shadow: 0 2cqh 6cqh rgba(16, 19, 26, 0.45), inset 0 -1.2cqh 0 var(--st-lime); }
+:root[data-ss-stile="stadio"] .natpf-hand-notice b, :root[data-ss-stile="stadio"] .natpf-hand-notice[data-hand="left"] b { color: var(--st-inch); font-weight: 900; }
+:root[data-ss-stile="stadio"] .natpf-hand-notice small { color: var(--st-muto); font-weight: 700; }
+/* tastiera sullo schermo: inchiostro e lavagna, «Fatto» lime, maiuscole bianche, cancella arancio (prima blu, azzurro e rosa) */
+:root[data-ss-stile="stadio"] .natpf-tastiera { border-color: var(--st-tab2); background: var(--st-inch); box-shadow: 0 2cqh 5cqh rgba(16, 19, 26, 0.6); }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-k { border-color: rgba(201, 208, 217, 0.2); background: var(--st-tab2); color: var(--st-bianco); font-stretch: var(--st-stretto); font-style: normal; }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-k:hover { background: #3A4458; box-shadow: inset 0 0 0 0.28cqh var(--st-lime); }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-k.down { background: var(--st-lime); color: var(--st-inch); box-shadow: none; }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-back { color: var(--st-aura); border-color: rgba(255, 90, 31, 0.5); }
+:root[data-ss-stile="stadio"] .natpf-tastiera.shift .osk-shift { background: var(--st-bianco); border-color: var(--st-bianco); color: var(--st-inch); }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-space { color: var(--st-cemento); }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-done { border-color: var(--st-lime); background: var(--st-lime); color: var(--st-inch); }
+:root[data-ss-stile="stadio"] .natpf-tastiera .osk-done:hover { background: #D6F65A; box-shadow: 0 0 0 0.28cqh var(--st-bianco); }
+:root[data-ss-stile="stadio"] .natpf-sheet .nick-row .nick-guest { border-color: var(--st-blu); background: rgba(35, 80, 168, 0.08); color: var(--st-blu); }
+:root[data-ss-stile="stadio"] .natpf-sheet .nick-row .nick-guest:hover { background: rgba(35, 80, 168, 0.16); color: var(--st-blu); box-shadow: 0 0 0 0.4cqh var(--st-lime); }
+
+/* B98.14 · foglio «Collega il telefono»: linguette, stato e figura in 3D leggibili sul bianco (prima linguette pallide,
+   collegamento giallo su bianco, disegno piatto con le scritte bianche). Il collegamento per aprire la pagina del telefono
+   sul computer è uno strumento di prova: in Super Shot non si mostra */
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-steps li { border: 0; background: var(--st-grigio); color: var(--st-muto); font: 800 1.7cqh/1 var(--st-t); letter-spacing: 0.06em; }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-steps li.done { color: var(--st-inch); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-steps li.on { background: var(--st-inch); color: var(--st-bianco); box-shadow: inset 0 -0.5cqh 0 var(--st-lime); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .sheet-tag { border-color: var(--st-cemento); background: none; color: var(--st-muto); font: 800 1.6cqh/1 var(--st-t); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .sheet-tag.online { border-color: var(--st-verde); background: var(--st-verde); color: var(--st-bianco); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .sheet-link { display: none; }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-phone-status { color: var(--st-inch); font: 800 min(2.8cqh, 1.9cqw)/1.25 var(--st-t); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-phone-hint { color: var(--st-muto); font: 600 min(2.1cqh, 1.5cqw)/1.35 var(--st-t); }
+:root[data-ss-stile="stadio"] #natpf-phone-modal .natpf-phone-info .ss-presa3d { width: min(30cqh, 100%); height: 26cqh; margin: 0 auto; grid-column: auto; }
+
 /* ── B98.13 · intro nativa (natpf_intro.js, introNativa): niente video. Il marchio del menu sopra un campo disegnato qui,
    in prospettiva, che sfuma nel buio; pallina lime che attraversa, pulsante lime. Animazioni in codice (regola delle
    fondamenta), fermate da «riduci il movimento» come quelle dell'intro di prima ── */

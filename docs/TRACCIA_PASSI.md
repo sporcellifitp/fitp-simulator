@@ -913,8 +913,10 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       `site/tennis/presa-3d.webp`, solo `ed=generico`).
 - [x] B98.13 identità, primo pezzo: telefono con i colori dello Stadio, intro nativa senza il video blu, avvisi e
       rivincita rivestiti (variabili di `natpf-ui.css` sotto lo Stadio), testi della fiera tolti da Classifiche e pausa.
-- [ ] B98.7, resto: foglio «Collega il telefono», pagine della vecchia lobby, testi corti sul telefono; aprire uno per
-      uno conto alla rovescia, prova, mano, sfida in due, tastiera.
+- [x] B98.14 identità, secondo pezzo: conto alla rovescia, avviso della mano, tastiera e foglio «Collega il telefono»
+      (presa in 3D, linguette leggibili, «Torna al menu») con l'aspetto dello Stadio.
+- [ ] B98.7, resto: pagine della vecchia lobby (posti di «Indietro» e «Come si gioca»), testi corti sul telefono;
+      vedere scambi di prova, sfida in due e telefono che cade in partita.
 - [ ] B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

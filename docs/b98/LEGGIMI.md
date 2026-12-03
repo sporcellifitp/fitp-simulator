@@ -178,6 +178,7 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [x] **B98.6 Layout** (punto 1): passata su 16:9, 21:9, 4:3, quadrato e verticale; «Pronti» a tre colonne; angoli tondi.
 - [x] **B98.10 Presa e gesti in 3D vero** (richiesta del 03/12: «schermate per l'impugnatura 2d e poco comprensibili,
       go all out con modelli 3D»): `natpf_presa3d.js`, sulla posa del gioco.
+- [x] **B98.14 Identità, secondo pezzo**: conto alla rovescia, avviso della mano, tastiera, foglio «Collega il telefono».
 - [x] **B98.13 Identità, primo pezzo**: telefono con i colori dello Stadio, intro nativa, avvisi, rivincita, testi della fiera.
 - [x] **B98.12 Presa in 3D sulla pagina del telefono**: la figura del gioco a fotogrammi, solo in Super Shot.
 - [x] **B98.11 Tutorial asciutti** (richieste del 03/12: «molto più asciutti, testi grandi e sintetici»; «non usare
@@ -407,4 +408,21 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     con le variabili, non li ho aperti uno per uno); telefono vero; Windows.
   - **Resta di B98.7**: foglio «Collega il telefono» (cinque linguette, «Torna alla lobby»), pagine della vecchia lobby
     con «Indietro» e «Come si gioca» in posti diversi, testi corti sulla pagina del telefono.
+
+- **B98.14 (03/12) · Identità fuori dal menu, secondo pezzo (punto 9).**
+  - Aperti nel browser uno per uno i riquadri che dopo B98.13 restavano da vedere. **Conto alla rovescia**, **avviso
+    della mano** e **tastiera sullo schermo** avevano i colori scritti a mano (blu notte, azzurro, rosa), non dalle
+    variabili: rivestiti in fondo a `natpf-ss-stadio.css` (scheda bianca con numero inchiostro e base lime; targa bianca;
+    tasti lavagna con «Fatto» lime). Il pulsante «Gioca come Ospite» del nickname: blu dello Stadio.
+  - **Foglio «Collega il telefono»** (`natpf_ui.js`, `_foglio3D`): la presa in 3D vero al posto del disegno piatto (lo
+    stesso modello del riquadro «La tua racchetta»; il colpo mentre si provano i gesti), linguette e stato leggibili sul
+    bianco, «Torna al menu» al posto di «Torna alla lobby», via il collegamento «Apri il link del controller» (strumento
+    di prova). I cinque passi restano: sono la calibrazione, non si tocca.
+  - Prove: `natpf-b98-identita` (10). Gioco 2332/2332, sito 359/359, programma Windows 67/67, impronte invariate.
+  - Nel browser (build generica, 1280×720): conto alla rovescia (3 e 1), avviso della mano, tastiera, foglio del
+    nickname, foglio del telefono ai passi «collega» e «prova» (il passo «prova» imposto a mano).
+  - **Non visto**: scambi di prova, sfida in due, telefono che cade in partita (`#natpf-phone-hold`), su Windows e con un
+    telefono vero.
+  - **Resta di B98.7**: pagine della vecchia lobby con «Indietro» e «Come si gioca» in posti diversi; testi corti sulla
+    pagina del telefono.
 
