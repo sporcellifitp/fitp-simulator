@@ -218,7 +218,11 @@ export function viewOf(m, { viewer = 'player', names = null, rank = null, nick =
   // game dal lato di chi guarda (nello stesso schermo dal lato del Player 1, a sinistra)
   const left = m.mode === 'split' ? 'player' : viewer;
   const games = m.games.map(g => ({ mine: g[left], theirs: g[other(left)], win: g.winner === left }));
-  return { mode: m.mode, guest: m.guest, level: m.level, doubles: !!m.doubles, games, cols, rank, nick: m.mode === 'split' ? '' : String(nick || ''), first, record, bands: m.mode === 'split' && bands ? { p1: bands.p1, p2: bands.p2 } : null };
+  // B98.4 · avv: i numeri dell'altro lato quando la colonna è una sola (contro il computer, sfida online), per il confronto
+  // della fine partita di Super Shot. Sono gli stessi contatori: punti, ace, vincenti ed errori (i colpi dell'avversario
+  // del gioco non passano di qui: niente km/h né tempi). Nello stesso schermo le colonne sono già due: null
+  const avv = m.mode === 'split' ? null : sideSummary(m, other(viewer));
+  return { mode: m.mode, guest: m.guest, level: m.level, doubles: !!m.doubles, games, cols, avv, rank, nick: m.mode === 'split' ? '' : String(nick || ''), first, record, bands: m.mode === 'split' && bands ? { p1: bands.p1, p2: bands.p2 } : null };
 }
 
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);

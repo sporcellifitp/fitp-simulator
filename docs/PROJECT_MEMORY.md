@@ -2037,3 +2037,21 @@ memoria.»
   tutto». Lavoro in `docs/super-shot-ui/brand/dieci/`.
 - Logo scelto (02/12): **Divisa**, nelle forme D1 (SUPERSHOT corsivo largo, SUPER sottile e SHOT pieno) e D2 (su due righe
   con la banda inclinata). L'icona va rifatta più forte. Lavoro in `docs/super-shot-ui/brand/divisa/`.
+
+## B98 · Super Shot verso il rilascio consumer (03/12/2026; `docs/b98/LEGGIMI.md`)
+
+Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i comportamenti di sempre (impronte identiche).
+- **Chi gioca a due posti** (B98.1): l'avversario si sceglie a parte e si salva (`supershot.avversario3d`,
+  `supershot.avversario`); senza scelta vale la regola di prima. Nessun personaggio due volte in campo: scegliere quello
+  dell'altro posto li scambia.
+- **Il telefono non chiede niente che il gioco sa già** (B98.2): lingua da `linguaGioco()` (edizione `lingua`), nel QR
+  come `lg`; nome mai chiesto (`telefonoChiedeNome()`, edizione `telefono.chiedeNome`).
+- **Rete nel programma Windows** (B98.3): `prodotto.domandaRete` falso per Super Shot, cioè nessun dialogo all'avvio; la
+  riparazione è una voce di menu. `ruleCoversExe` legge anche il «Sì» di netsh arrivato con la codifica sbagliata.
+  Testi del telefono per casa in `link.js` (`NET_CASA`), scelti dall'indirizzo (`ed=generico`).
+- **Fine partita** (B98.4): `natpf_match_stats.viewOf` dà anche `avv` (lato dell'avversario). Del computer si contano
+  punti, vincenti, ace ed errori; km/h e tempi no, quindi non si mostrano né si inventano.
+- **«Gioca ancora» diretto** (B98.4): edizione `finePartita.rivincitaDiretta`. Contro il computer la partita riparte
+  subito (`NatpfRematch.direct`), anche dal telefono: messaggio `rm` con `so: 1`, risposta `rm y` come per la rivincita
+  dello stesso schermo. L'offerta al telefono vale solo con la schermata finale in vista.
+

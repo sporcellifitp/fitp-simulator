@@ -29,6 +29,7 @@ export default Object.freeze({
   controlli: Object.freeze({ webcam: null }),   // B95.8: la webcam si sceglie come sempre
   lingua: null,   // B98.2: in fiera ogni telefono sceglie la sua lingua (B72)
   telefono: Object.freeze({ chiedeNome: null }),   // B98.2: il nome si chiede sul telefono, come sempre (B54)
+  finePartita: Object.freeze({ rivincitaDiretta: false }),   // B98.4: dopo «Rivincita» la scelta del livello (B47)
   schermo: Object.freeze({ interoAutomatico: null }),   // B96.2: schermo intero al primo input, come sempre   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
   livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre

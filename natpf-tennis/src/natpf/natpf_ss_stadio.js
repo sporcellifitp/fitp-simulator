@@ -9,6 +9,7 @@
 
 import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 import { rushTarget, PRECISION_ZONES, nextMedal, MEDAL_LABEL } from './natpf_arcade.js';
+import { bestOf } from './natpf_match_stats.js';
 
 // icone disegnate in codice, griglia 48 × 48 (le stesse del prototipo: famiglia «linea» e «pieno»)
 const LINEA = Object.freeze({
@@ -24,6 +25,9 @@ const LINEA = Object.freeze({
   tachimetro: '<path d="M7 34 A17 17 0 1 1 41 34"/><path d="M24 31 L33 19"/>',
   spunta: '<path d="M9 25 L19 35 L39 13"/>',
   menu: '<path d="M30 9 L15 24 L30 39"/>',
+  // B98.4 fine partita: vanti (ace, scambio più lungo)
+  stella: '<path d="M24 6 L29.4 18.2 L42 19.6 L32.6 28.4 L35.4 41 L24 34.6 L12.6 41 L15.4 28.4 L6 19.6 L18.6 18.2 Z"/>',
+  scambio: '<path d="M8 17 H38"/><path d="M31 10 L38 17 L31 24"/><path d="M40 32 H10"/><path d="M17 25 L10 32 L17 39"/>',
   // B97.10 minigiochi: zona a terra (Precision) e catena (Combo)
   zona: '<ellipse cx="24" cy="30" rx="18" ry="8"/><ellipse cx="24" cy="30" rx="8" ry="3.4"/><path d="M24 8 V26"/><path d="M24 8 L34 12 L24 16"/>',
   catena: '<rect x="5" y="17" width="22" height="14" rx="7"/><rect x="21" y="17" width="22" height="14" rx="7"/>',
@@ -117,7 +121,8 @@ export function etichettaOggetto(o){
 // premio di un'attività (fine partita, risultato del minigioco): p = natpf_progressi.registra + saldo; nomi: id → nome
 export function premioHtml(p, { saldo = 0, nomi = {}, moneta = 'SuperCoin' } = {}){
   if (!p) return '';
-  const guad = `<div class="st-guad">${MONETA_HTML}<b>+${p.monete | 0}</b><span>${escS(moneta)} · ora ne hai ${saldo | 0}</span></div>`;
+  // (B98.4: meno testo: il saldo si legge nel menu, qui resta nel titolo del riquadro)
+  const guad = `<div class="st-guad" title="Ora ne hai ${saldo | 0}">${MONETA_HTML}<b>+${p.monete | 0}</b><span>${escS(moneta)}</span></div>`;
   const nuovi = (p.nuovi || []).map(id => `<div class="st-nuovo"><small>Hai sbloccato</small><b class="display">${escS(nomi[id] || id)}</b></div>`).join('');
   const pr = !nuovi && p.prossimo ? `<div class="st-pross"><small>Prossimo personaggio · ${escS(nomi[p.prossimo.id] || p.prossimo.id)}</small><span>${escS(p.prossimo.testo)}</span>`
     + `<i class="barra"><i style="width:${Math.round(100 * p.prossimo.n / p.prossimo.ob)}%"></i></i><b>${p.prossimo.n}/${p.prossimo.ob}</b></div>` : '';
@@ -184,44 +189,84 @@ export function vestiMenu(el){
 // gioco (punti e classifica).
 export const DURATE = Object.freeze({ 1: '1 game', 2: 'Al meglio di 3', 3: 'Al meglio di 5' });
 const escS = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const riga = (ic, et, valore, { unita = '', nota = '', barra = null, tono = '' } = {}) =>
-  `<div class="st-fr${barra == null ? ' senza' : ''}"${tono ? ` data-tono="${tono}"` : ''}><span class="ic">${ic}</span>`
-  + `<span class="et">${escS(et)}${nota ? `<small>${escS(nota)}</small>` : ''}</span>`
-  + `<b class="display">${valore}${unita ? `<small>${escS(unita)}</small>` : ''}</b>`
-  + (barra == null ? '' : `<span class="bar"><i style="width:${Math.round(Math.max(0, Math.min(1, barra))*100)}%"></i></span>`) + '</div>';
 // nome dei colpi super come lo dice il gioco (generico: «Power shot», scelta dell'utente del 02/12; fiera: colpi super)
 export const nomeSuper = () => auraShot() ? AURA_SHOT_TESTI.nome : 'Colpi super';
+
+// B98.4 · Fine partita in tre livelli (richiesta dell'utente del 03/12: meno testo, più grafica, confronto diretto, tre
+// livelli di lettura). Sostituisce le tre righe spiegate del B97.7:
+//   1. esito e risultato: titolo e tabellone con i nomi e i game;
+//   2. confronto: i due numeri di ogni voce ai lati di una barra divisa (punti vinti, colpi vincenti, errori; nello stesso
+//      schermo anche il colpo più veloce), e sotto al massimo tre vanti di chi gioca, scelti dal gioco (bestOf);
+//   3. dettagli a richiesta (pulsante «Dettagli»): gli altri numeri contati, senza frasi.
+// I numeri sono quelli di natpf_match_stats (sideSummary). Contro il computer la colonna dell'avversario è v.avv: punti,
+// ace, vincenti ed errori (i suoi colpi non si contano, quindi niente km/h né tempi). Sul computer del Player 2 della
+// sfida online (v.guest) come finiscono i punti non si sa: resta il confronto dei punti.
+const erroriDi = s => (s?.errors?.net | 0) + (s?.errors?.out | 0) + (s?.errors?.whiff | 0);
+const vincentiDi = s => (s?.winners | 0) + (s?.aces | 0);
+// riga del confronto (funzione pura): chi sta meglio ha il numero pieno; meno: vince il numero più basso (errori)
+export function confrontoHtml(et, a, b, { meno = false, unita = '' } = {}){
+  a = Math.max(0, a | 0); b = Math.max(0, b | 0);
+  const meglio = a === b ? '' : (a > b) !== meno ? 'a' : 'b';
+  const barra = a + b ? `<i class="a" style="flex:${a}"></i><i class="b" style="flex:${b}"></i>` : '<i class="v"></i>';
+  return `<div class="st-cf"${meglio ? ` data-meglio="${meglio}"` : ''}><b class="display a">${a}</b>`
+    + `<span class="m"><em>${escS(et)}${unita ? ` <small>${escS(unita)}</small>` : ''}</em><span class="bar" aria-hidden="true">${barra}</span></span><b class="display b">${b}</b></div>`;
+}
+// vanti: le cose belle della partita di chi gioca, scelte dal gioco (natpf_match_stats.bestOf), con parole corte
+const VANTI = Object.freeze({
+  kmh: { ic: ['tachimetro'], testo: () => 'km/h' },
+  perfetti: { ic: ['spunta'], testo: n => (n === 1 ? 'colpo perfetto' : 'colpi perfetti') },
+  super: { ic: ['fulmine', 'pieno'], tono: 'super', testo: () => nomeSuper() },
+  ace: { ic: ['stella'], testo: () => 'ace' },
+  scambio: { ic: ['scambio'], testo: () => 'colpi nello scambio più lungo' },
+});
+export function vantiHtml(v, s){
+  if (!s) return '';
+  const k = v?.record?.kmh || {}, record = !!k.mine && k.value > 0;
+  const scelti = bestOf(s, { limit: 3, guest: !!v?.guest, skip: ['punti', 'vincenti'] }).filter(x => VANTI[x.id]);
+  const out = scelti.map(x => {
+    const V = VANTI[x.id], rec = x.id === 'kmh' && record, tono = rec ? 'record' : V.tono || '';
+    return `<span class="st-vanto"${tono ? ` data-tono="${tono}"` : ''}><span class="ic">${icona(...V.ic)}</span><b class="display">${x.value}</b><span class="t">${escS(V.testo(x.value))}${rec ? ' · record di oggi' : ''}</span></span>`;
+  });
+  // posto nella classifica di oggi (solo se c'è davvero: niente «fuori classifica»)
+  if (s.won && v?.rank?.rank > 0 && !v.rank.guest) out.push(`<span class="st-vanto" data-tono="posto"><span class="ic">${icona('classifiche')}</span><b class="display">${v.rank.rank | 0}°</b><span class="t">nella classifica di oggi</span></span>`);
+  return out.length ? `<div class="st-vanti">${out.slice(0, 3).join('')}</div>` : '';
+}
+// dettagli: i numeri contati, una voce per riga. b: l'altro giocatore dello stesso schermo (due numeri), altrimenti null
+export function dettagliHtml(v, a, b = null){
+  const due = f => (b ? `${f(a)}<i class="tra">·</i>${f(b)}` : `${f(a)}`);
+  const voce = (et, valore, unita = '') => `<div><dt>${escS(et)}</dt><dd class="display">${valore}${unita ? `<small>${escS(unita)}</small>` : ''}</dd></div>`;
+  const perfetti = s => { const p = s.timing?.perfetto | 0; return `${p}<small>su ${Math.max(p, s.shots | 0)}</small>`; };
+  const righe = [voce('Colpo più veloce', due(s => s.fastest | 0), 'km/h'), voce('Colpi perfetti', due(perfetti)), voce(nomeSuper(), due(s => s.superOk | 0))];
+  if (!v?.guest) righe.push(voce('Ace', due(s => s.aces | 0)));
+  righe.push(voce('Scambio più lungo', a.longest | 0, 'colpi'), voce('Punti di fila', due(s => s.streak | 0)));
+  const game = (v?.games || []).map(g => `${g.mine | 0}–${g.theirs | 0}`);
+  if (game.length > 1) righe.push(`<div class="largo"><dt>Punti nei game</dt><dd class="display">${game.join('<i class="tra">·</i>')}</dd></div>`);
+  return `<dl class="st-det">${righe.join('')}</dl>`;
+}
 
 // base: matchEndView (title, rows con i nomi); v: viewOf; durata: game per vincere (1, 2, 3). Funzione pura: '' senza numeri
 export function fineStadio(base = {}, v = null, { durata = 0 } = {}){
   if (!v || !v.cols?.length) return '';
   const split = v.mode === 'split', rows = base.rows || [];
   const nWon = (v.games || []).filter(g => g.win).length, nLost = (v.games || []).length - nWon;
-  const a = v.cols[0], b = split ? v.cols[1] : null;
-  const nomeA = (split ? a.name : rows[0]?.name) || 'Tu', nomeB = (split ? b?.name : rows[1]?.name) || 'Avversario';
-  const vinta = split ? true : !!a.sum.won;
-  const vincitore = split ? (b?.sum.won ? nomeB : nomeA) : '';
+  const a = v.cols[0].sum, b = split ? v.cols[1]?.sum : v.avv || null;
+  const nomeA = (split ? v.cols[0].name : rows[0]?.name) || 'Tu', nomeB = (split ? v.cols[1]?.name : rows[1]?.name) || 'Avversario';
+  const vinta = split ? true : !!a.won;
+  const vincitore = split ? (b?.won ? nomeB : nomeA) : '';
   const titolo = split ? `Ha vinto ${vincitore}!` : vinta ? 'Hai vinto!' : `Ha vinto ${nomeB}`;
   const kicker = ['Partita finita', DURATE[durata] || ''].filter(Boolean).join(' · ');
-  const vA = split ? !!a.sum.won : vinta, vB = split ? !!b?.sum.won : !vinta;
+  const vA = split ? !!a.won : vinta, vB = split ? !!b?.won : !vinta;
   const ris = `<div class="st-ris"><span class="n${vA ? ' v' : ''}" data-lato="a">${escS(nomeA)}</span>`
     + `<span class="g display">${nWon}<i>–</i>${nLost}</span><span class="n dx${vB ? ' v' : ''}" data-lato="b">${escS(nomeB)}</span></div>`;
-  let righe;
-  if (split){
-    const due = f => `${f(a.sum)}<i class="tra">·</i>${f(b.sum)}`;
-    const nota = `${nomeA} · ${nomeB}`;
-    righe = riga(icona('tachimetro'), 'Colpo più veloce', due(s => s.fastest | 0), { unita: 'km/h', nota })
-      + riga(icona('spunta'), 'Colpi perfetti', due(s => s.timing?.perfetto | 0), { nota })
-      + riga(icona('fulmine', 'pieno'), nomeSuper(), due(s => s.superOk | 0), { nota, tono: 'super' });
-  } else {
-    const s = a.sum, k = v.record?.kmh || {}, kmh = s.fastest | 0;
-    const notaK = k.mine && k.value > 0 ? 'Nuovo record di oggi!' : k.value > 0 ? `Record di oggi: ${k.value} km/h` : '';
-    const perf = s.timing?.perfetto | 0, colpi = Math.max(perf, s.shots | 0);
-    righe = riga(icona('tachimetro'), 'Colpo più veloce', kmh, { unita: 'km/h', nota: notaK, tono: k.mine && k.value > 0 ? 'record' : '' })
-      + riga(icona('spunta'), 'Colpi perfetti', perf, { unita: `su ${colpi}`, nota: 'Colpi presi al momento giusto', barra: colpi ? perf/colpi : 0 })
-      + riga(icona('fulmine', 'pieno'), nomeSuper(), s.superOk | 0, { nota: 'Colpi oltre la soglia della potenza', tono: 'super' });
-  }
-  return `<p class="st-f-kicker">${escS(kicker)}</p><h2 class="display st-f-titolo">${escS(titolo)}</h2>${ris}<div class="st-frs">${righe}</div>`;
+  // livello 2: confronto. Punti sempre (quelli dell'altro sono i punti persi); vincenti ed errori quando si sa come sono
+  // finiti i punti; nello stesso schermo anche i km/h dei due
+  let cfr = confrontoHtml('Punti vinti', a.points, b ? b.points : a.lost);
+  if (b && !v.guest) cfr += confrontoHtml('Colpi vincenti', vincentiDi(a), vincentiDi(b)) + confrontoHtml('Errori', erroriDi(a), erroriDi(b), { meno: true });
+  if (split) cfr += confrontoHtml('Colpo più veloce', a.fastest, b.fastest, { unita: 'km/h' });
+  const vanti = split ? '' : vantiHtml(v, a);
+  return `<div class="st-f-testa"><p class="st-f-kicker">${escS(kicker)}</p><button type="button" class="st-f-piu" data-st-dettagli aria-pressed="false">Dettagli</button></div>`
+    + `<h2 class="display st-f-titolo">${escS(titolo)}</h2>${ris}`
+    + `<div class="st-f-corpo"><div class="st-cfr" data-st-pagina="confronto">${cfr}${vanti}</div><div data-st-pagina="dettagli">${dettagliHtml(v, a, split ? b : null)}</div></div>`;
 }
 
 // sulla schermata di fine partita del gioco (#victory-modal): il pannello di J al posto di testa, card e riquadri (che
@@ -235,6 +280,15 @@ export function vestiFine(modale, base, v, { durata = 0, cambia = null, premio =
   if (!html || !card){ pann?.remove(); modale.classList.remove('st-fine'); return false; }
   if (!pann){ pann = document.createElement('div'); pann.className = 'st-fine'; pann.dataset.stFine = ''; card.insertBefore(pann, card.firstChild); }
   pann.innerHTML = html + (premio || '');
+  // B98.4: «Dettagli» scambia il confronto con i numeri di dettaglio nella stessa area (i pulsanti non si spostano)
+  const pagine = [...pann.querySelectorAll('[data-st-pagina]')], piu = pann.querySelector('[data-st-dettagli]');
+  const mostra = vista => {
+    pann.dataset.stVista = vista;
+    for (const pg of pagine) pg.inert = pg.dataset.stPagina !== vista;
+    if (piu){ piu.setAttribute('aria-pressed', String(vista === 'dettagli')); piu.textContent = vista === 'dettagli' ? 'Riepilogo' : 'Dettagli'; }
+  };
+  mostra('confronto');
+  piu?.addEventListener('click', () => mostra(pann.dataset.stVista === 'dettagli' ? 'confronto' : 'dettagli'));
   modale.classList.add('st-fine');
   modale.classList.toggle('st-fine-split', v.mode === 'split');
   const btns = modale.querySelector('.end-btns');

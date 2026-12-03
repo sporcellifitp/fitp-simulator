@@ -59,3 +59,24 @@ test('B98.3 · collegamento non riuscito in Super Shot: niente file .cmd, firewa
   assert.equal(paginaDiCasa('?lan=1&ed=generico&lg=it'), true); assert.equal(paginaDiCasa('?ed=generico'), true);
   assert.equal(paginaDiCasa('?lan=1'), false); assert.equal(paginaDiCasa(''), false); assert.equal(paginaDiCasa('?ed=genericox'), false);
 });
+
+// B98.4 · «Gioca ancora» dal telefono a fine partita contro il computer (Super Shot): messaggio rm con so 1
+test('B98.4 · fine partita contro il computer: il telefono mostra «Gioca ancora», un tocco e si riparte', async () => {
+  const { rematchOnMsg, rematchView, phoneView } = await import('../../site/js/tennis/phone-screen.js');
+  const { phoneText } = await import('../../site/js/tennis/lingua.js');
+  const r = rematchOnMsg({ t: 'rm', on: 1, me: 0, ot: 0, nm: '', so: 1 });
+  assert.equal(r.solo, true);
+  assert.deepEqual(rematchView(r), { label: 'Gioca ancora', disabled: false, big: 'Partita finita', sub: 'Tocca «Gioca ancora» per rigiocare.' });
+  assert.deepEqual(rematchView({ ...r, me: true }), { label: 'Si riparte…', disabled: true, big: 'Si riparte', sub: 'Guarda lo schermo.' });
+  // il pulsante c'è solo a partita finita, con il telefono pronto
+  assert.equal(phoneView({ linkState: 'on', sensor: 'ready', phase: 'over', rematch: r }).show['#rematch'], true);
+  assert.equal(phoneView({ linkState: 'on', sensor: 'ready', phase: 'play', rematch: r }).show['#rematch'], false);
+  assert.equal(phoneView({ linkState: 'on', sensor: 'ready', phase: 'over', rematch: null }).show['#rematch'], false);
+  // in inglese (il telefono segue la lingua del gioco)
+  for (const v of [rematchView(r), rematchView({ ...r, me: true })]) for (const s of [v.label, v.big, v.sub]) assert.notEqual(phoneText(s, 'en'), s, `in inglese: ${s}`);
+  // la rivincita nello stesso schermo resta quella di sempre (senza so)
+  const due = rematchOnMsg({ t: 'rm', on: 1, me: 0, ot: 0, nm: 'Giulia' });
+  assert.ok(!due.solo); assert.equal(rematchView(due).label, 'Rivincita');
+  // il tocco sul telefono manda rm y come per la rivincita (racchetta.js): nessun messaggio nuovo
+  assert.match(JS, /send\(\{ t: 'rm', y: 1 \}\)/);
+});

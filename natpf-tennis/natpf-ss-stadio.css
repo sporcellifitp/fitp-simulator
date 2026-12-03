@@ -434,10 +434,10 @@ html[data-ss-stile="stadio"] #title-modal [data-page="result"] .welcome-actions 
 .ss.ss-stadio .ss-spogliatoio :is(.ss-pieno, .ss-secondario):disabled { background: var(--st-grigio); color: var(--st-cemento); opacity: 1; }
 .ss.ss-stadio .ss-spogliatoio :is(.ss-pieno, .ss-secondario):not(:disabled):is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.8cqh 0 var(--st-lime); transform: translateY(-0.8cqh); outline: none; }
 /* premio: una riga sotto i numeri della fine partita (monete e prossimo personaggio, o chi hai sbloccato) */
-html[data-ss-stile="stadio"] #victory-modal .st-premio { display: flex; align-items: center; gap: 1.6cqh; margin-top: 1.2cqh; padding-top: 1.2cqh; border-top: 0.3cqh solid var(--st-grigio); }
+html[data-ss-stile="stadio"] #victory-modal .st-premio { display: flex; align-items: center; gap: 1.6cqh; margin-top: 1.6cqh; padding-top: 1.4cqh; border-top: 0.3cqh solid var(--st-grigio); }
 html[data-ss-stile="stadio"] .st-premio .st-guad { display: flex; align-items: center; gap: 0.8cqh; flex: none; }
 html[data-ss-stile="stadio"] .st-premio .st-guad b { font: 900 4cqh/1 var(--st-d); font-stretch: var(--st-stretto); padding-top: 0.4cqh; }
-html[data-ss-stile="stadio"] .st-premio .st-guad span { font: 800 1.5cqh/1.15 var(--st-t); letter-spacing: 0.06em; text-transform: uppercase; color: var(--st-muto); max-width: 12cqw; }
+html[data-ss-stile="stadio"] .st-premio .st-guad span { font: 800 1.5cqh/1.15 var(--st-t); letter-spacing: 0.06em; text-transform: uppercase; color: var(--st-muto); white-space: nowrap; }
 html[data-ss-stile="stadio"] .st-premio :is(.st-nuovo, .st-pross) { flex: 1; min-width: 0; padding: 1cqh 1.4cqh; border-radius: var(--st-r); background: var(--st-grigio); }
 html[data-ss-stile="stadio"] .st-premio .st-nuovo { background: var(--st-lime); }
 html[data-ss-stile="stadio"] .st-premio small { display: block; font: 800 1.4cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; color: var(--st-muto); }
@@ -546,66 +546,91 @@ html[data-ss-stile="stadio"] #natpf-pause .pause-grid button b { color: var(--st
 html[data-ss-stile="stadio"] #natpf-pause .pause-grid button.on b { color: var(--st-lime); }
 html[data-ss-stile="stadio"] #natpf-pause .pause-grid button:is(:hover, :focus-visible) { background: var(--st-tab2); box-shadow: inset 0 -0.7cqh 0 var(--st-lime); outline: none; }
 
-/* ── B97.7 · fine partita di J (approvata sul prototipo il 02/12): pannello bianco in alto a sinistra con una lettura sola
-   (esito, risultato, tre numeri spiegati), striscia bianca in basso con la pillola del gioco a sinistra e i pulsanti a
-   tessera a destra («Rivincita» lime, «Cambia personaggio», «Menu»); il campo resta visibile. Stesso #victory-modal di
-   hud_ui con gli stessi pulsanti e gestori: testa, card e riquadri restano nella pagina, nascosti (natpf_ss_stadio.vestiFine). ── */
+/* ── B98.4 · fine partita in tre livelli (03/12, sostituisce il pannello del B97.7 e la striscia bianca in basso): una
+   colonna a sinistra con 1. esito e risultato, 2. confronto in grafica e vanti, 3. dettagli a richiesta; sotto, attaccati,
+   i pulsanti di sempre in una riga. Il campo e il personaggio che esulta restano liberi a destra. Stesso #victory-modal
+   di hud_ui con gli stessi pulsanti e gestori: testa, card e riquadri restano nella pagina, nascosti (vestiFine). ── */
 html[data-ss-stile="stadio"] #victory-modal.st-fine { background: none; backdrop-filter: none; padding: 0; display: block; }
 html[data-ss-stile="stadio"] #victory-modal.st-fine.hidden { display: none; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card { position: absolute; inset: 0; width: auto; height: auto; max-width: none; max-height: none; margin: 0; padding: 0;
-  border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; color: var(--st-inch); font-family: var(--st-t); animation: none; transform: none; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card { position: absolute; left: 5cqw; top: 5cqh; right: auto; bottom: auto; width: 46cqw; height: auto; max-width: none; max-height: 90cqh; margin: 0; padding: 0;
+  display: flex; flex-direction: column; gap: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; color: var(--st-inch); font-family: var(--st-t); transform: none;
+  filter: drop-shadow(0 0.6cqh 1.2cqh rgba(16, 19, 26, 0.22)); animation: st-fine-entra .34s cubic-bezier(.2, .8, .2, 1) backwards; }
 html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card::before, html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card::after { display: none; }
 html[data-ss-stile="stadio"] #victory-modal.st-fine :is(.end-head, #victory-rows, #victory-match-score, #victory-body) { display: none !important; }
-/* pannello */
-html[data-ss-stile="stadio"] #victory-modal .st-fine { position: absolute; left: 5cqw; top: 5cqh; width: 45.8cqw; box-sizing: border-box; padding: 2.8cqh 2.3cqw;
-  background: var(--st-bianco); border-radius: var(--st-r); box-shadow: 0 0.6cqh 2.4cqh rgba(16, 19, 26, 0.22); animation: st-fine-entra .34s cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes st-fine-entra { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+/* pannello: testa (riga piccola e «Dettagli»), titolo, tabellone */
+html[data-ss-stile="stadio"] #victory-modal .st-fine { position: static; box-sizing: border-box; padding: 2.4cqh 2.3cqw 0.4cqh; background: var(--st-bianco); border-radius: var(--st-r) var(--st-r) 0 0; }
+html[data-ss-stile="stadio"] #victory-modal .st-f-testa { display: flex; align-items: center; justify-content: space-between; gap: 1.6cqh; min-height: 4.2cqh; }
 html[data-ss-stile="stadio"] #victory-modal .st-f-kicker { margin: 0; color: var(--st-muto); font: 800 1.7cqh/1 var(--st-t); letter-spacing: 0.1em; text-transform: uppercase; }
-html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { margin: 1.4cqh 0 1.5cqh; color: var(--st-inch); font: 900 9.6cqh/0.84 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-html[data-ss-stile="stadio"] #victory-modal .st-ris { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.8cqh; height: 9.6cqh; padding: 0 2.4cqh; background: var(--st-inch); border-radius: var(--st-r); color: var(--st-bianco); }
-html[data-ss-stile="stadio"] #victory-modal .st-ris .n { position: relative; min-width: 0; padding-left: 2.4cqh; overflow: hidden; color: #AEB8C8; font: 800 4.6cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
+html[data-ss-stile="stadio"] #victory-modal .st-f-piu { flex: none; height: 4.2cqh; padding: 0 1.6cqh; border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); cursor: pointer;
+  font: 800 1.7cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-ss-stile="stadio"] #victory-modal .st-f-piu[aria-pressed="true"] { background: var(--st-inch); color: var(--st-bianco); }
+html[data-ss-stile="stadio"] #victory-modal .st-f-piu:is(:hover, :focus-visible) { box-shadow: inset 0 -0.5cqh 0 var(--st-lime); outline: none; }
+html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { margin: 0.8cqh 0 1.4cqh; color: var(--st-inch); font: 900 8.4cqh/0.84 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+html[data-ss-stile="stadio"] #victory-modal .st-ris { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1.8cqh; height: 8.6cqh; padding: 0 2.4cqh; background: var(--st-inch); border-radius: var(--st-r); color: var(--st-bianco); }
+html[data-ss-stile="stadio"] #victory-modal .st-ris .n { position: relative; min-width: 0; padding-left: 2.4cqh; overflow: hidden; color: #AEB8C8; font: 800 4.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; white-space: nowrap; text-overflow: ellipsis; }
 html[data-ss-stile="stadio"] #victory-modal .st-ris .n::before { content: ""; position: absolute; left: 0; top: 0.3cqh; bottom: 0.3cqh; width: 1.1cqh; border-radius: 0.3cqh; background: var(--st-lime); }
 html[data-ss-stile="stadio"] #victory-modal .st-ris .n.dx { text-align: right; padding: 0 2.4cqh 0 0; }
 html[data-ss-stile="stadio"] #victory-modal .st-ris .n.dx::before { left: auto; right: 0; background: #5B8CFF; }
 html[data-ss-stile="stadio"] #victory-modal .st-ris .n.v { color: var(--st-bianco); }
-html[data-ss-stile="stadio"] #victory-modal .st-ris .g { color: var(--st-lime); font: 900 7.6cqh/1 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; }
+html[data-ss-stile="stadio"] #victory-modal .st-ris .g { color: var(--st-lime); font: 900 7cqh/1 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; }
 html[data-ss-stile="stadio"] #victory-modal .st-ris .g i { margin: 0 1.4cqh; color: #5A6474; font-style: normal; }
-html[data-ss-stile="stadio"] #victory-modal .st-frs { display: flex; flex-direction: column; margin-top: 0.9cqh; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr { display: grid; grid-template-columns: 5.9cqh 1fr auto; grid-template-rows: auto 1.3cqh; column-gap: 1.7cqh; row-gap: 0.7cqh; align-items: center; padding: 1.1cqh 0; border-bottom: 0.28cqh solid var(--st-grigio); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr:last-child { border-bottom: 0; padding-bottom: 0; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr.senza { grid-template-rows: auto; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .ic { grid-row: 1 / 3; display: grid; place-items: center; width: 5.9cqh; height: 5.9cqh; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr.senza .ic { grid-row: 1; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .ic .st-ico { width: 3.5cqh; height: 3.5cqh; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .et { display: flex; flex-direction: column; gap: 0.4cqh; min-width: 0; font: 700 3.1cqh/1.1 var(--st-t); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .et small { color: var(--st-muto); font: 600 2cqh/1.2 var(--st-t); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr b { color: var(--st-inch); font: 900 6.1cqh/0.8 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; text-align: right; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr b small { margin-left: 0.7cqh; color: var(--st-muto); font: 800 2.9cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr b i.tra { margin: 0 1cqh; color: var(--st-cemento); font-style: normal; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .bar { grid-column: 2 / 4; height: 1.3cqh; border-radius: 0.65cqh; background: var(--st-grigio); overflow: hidden; }
-html[data-ss-stile="stadio"] #victory-modal .st-fr .bar i { display: block; height: 100%; border-radius: inherit; background: var(--st-fuori); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr[data-tono="super"] .ic { background: var(--st-aura); color: var(--st-bianco); }
-html[data-ss-stile="stadio"] #victory-modal .st-fr[data-tono="record"] .et small { color: var(--st-fuori); font-weight: 800; }
-/* striscia in basso: pillola del gioco (punti, classifica) a sinistra, pulsanti a tessera a destra */
-html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { position: absolute; left: 0; right: 0; bottom: 0; height: 26.5cqh; display: flex; align-items: center; justify-content: space-between; gap: 2cqw;
-  margin: 0; padding: 0 5cqw; box-sizing: border-box; background: var(--st-bianco); border: 0; border-radius: 0; box-shadow: 0 -0.4cqh 1.6cqh rgba(16, 19, 26, 0.12); }
-html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-pill { flex: 0 1 auto; max-width: 40cqw; margin: 0; padding: 1.8cqh 2.2cqh 1.8cqh 3.6cqh; position: relative; overflow: hidden;
-  background: var(--st-grigio); color: var(--st-inch); border: 0; border-radius: var(--st-r); font: 600 2.9cqh/1.2 var(--st-t); text-align: left; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-pill::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 1.3cqh; background: var(--st-lime); }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { display: flex; align-items: flex-end; gap: 1cqw; margin: 0 0 0 auto; align-self: flex-end; padding-bottom: 3.3cqh; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-start; gap: 1cqh;
-  width: 10.9cqw; height: 18.5cqh; min-width: 0; margin: 0; padding: 1.8cqh 1.6cqh; box-sizing: border-box; border: 0; border-radius: var(--st-r) !important; box-shadow: none;
-  background: var(--st-grigio); color: var(--st-inch); font: 900 4.4cqh/0.92 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; letter-spacing: 0; text-align: left; text-transform: uppercase; transition: transform .16s, box-shadow .16s, background .16s; }
+/* corpo: confronto e dettagli nella stessa cella (l'altezza è quella del più alto: i pulsanti non si spostano) */
+html[data-ss-stile="stadio"] #victory-modal .st-f-corpo { display: grid; margin-top: 2cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-f-corpo > * { grid-area: 1 / 1; min-width: 0; }
+html[data-ss-stile="stadio"] #victory-modal .st-fine:not([data-st-vista="dettagli"]) [data-st-pagina="dettagli"],
+html[data-ss-stile="stadio"] #victory-modal .st-fine[data-st-vista="dettagli"] [data-st-pagina="confronto"] { visibility: hidden; }
+/* livello 2 · confronto: numero di chi gioca a sinistra (lime nel tabellone), dell'avversario a destra (azzurro), barra divisa */
+html[data-ss-stile="stadio"] #victory-modal .st-cfr { display: flex; flex-direction: column; gap: 1.5cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf { display: grid; grid-template-columns: 9cqh 1fr 9cqh; align-items: end; column-gap: 1.4cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf > b { color: #8A94A3; font: 900 5.4cqh/0.8 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf > b.b { text-align: right; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf[data-meglio="a"] > b.a, html[data-ss-stile="stadio"] #victory-modal .st-cf[data-meglio="b"] > b.b, html[data-ss-stile="stadio"] #victory-modal .st-cf:not([data-meglio]) > b { color: var(--st-inch); }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .m { min-width: 0; padding-bottom: 0.5cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .m em { display: block; margin-bottom: 0.8cqh; color: var(--st-muto); font: 800 1.8cqh/1 var(--st-t); font-style: normal; letter-spacing: 0.1em; text-align: center; text-transform: uppercase; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .m em small { font: inherit; letter-spacing: 0; text-transform: none; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .bar { display: flex; gap: 0.5cqh; height: 1.6cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .bar i { display: block; min-width: 0; border-radius: 0.8cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .bar i.a { background: var(--st-lime); box-shadow: inset 0 0 0 0.22cqh rgba(16, 19, 26, 0.22); }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .bar i.b { background: #5B8CFF; }
+html[data-ss-stile="stadio"] #victory-modal .st-cf .bar i.v { flex: 1; background: var(--st-grigio); }
+/* vanti: al massimo tre, icona, numero e due parole */
+html[data-ss-stile="stadio"] #victory-modal .st-vanti { display: flex; gap: 0.9cqh; margin-top: 0.7cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto { flex: 1 1 0; min-width: 0; display: grid; grid-template-columns: auto auto 1fr; align-items: center; column-gap: 0.9cqh; padding: 0.9cqh 1.1cqh; border-radius: var(--st-r); background: var(--st-grigio); }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto .ic { display: grid; place-items: center; width: 3.8cqh; height: 3.8cqh; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch); }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto .ic .st-ico { width: 2.5cqh; height: 2.5cqh; }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto b { font: 900 4cqh/0.8 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto .t { min-width: 0; color: var(--st-muto); font: 700 1.6cqh/1.15 var(--st-t); }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto[data-tono="super"] .ic { background: var(--st-aura); color: var(--st-bianco); }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto[data-tono="record"] .t { color: var(--st-fuori); font-weight: 800; }
+html[data-ss-stile="stadio"] #victory-modal .st-vanto[data-tono="posto"] .ic { background: var(--st-lime); }
+/* livello 3 · dettagli: una voce per riga, due colonne */
+html[data-ss-stile="stadio"] #victory-modal .st-det { display: grid; grid-template-columns: 1fr 1fr; column-gap: 2.6cqh; align-content: start; margin: 0; }
+html[data-ss-stile="stadio"] #victory-modal .st-det > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1cqh; min-width: 0; padding: 1.2cqh 0; border-bottom: 0.25cqh solid var(--st-grigio); }
+html[data-ss-stile="stadio"] #victory-modal .st-det > div.largo { grid-column: 1 / -1; }
+html[data-ss-stile="stadio"] #victory-modal .st-det dt { min-width: 0; color: var(--st-muto); font: 700 2cqh/1.1 var(--st-t); }
+html[data-ss-stile="stadio"] #victory-modal .st-det dd { margin: 0; color: var(--st-inch); font: 900 3.6cqh/0.9 var(--st-d); font-stretch: var(--st-stretto); white-space: nowrap; }
+html[data-ss-stile="stadio"] #victory-modal .st-det dd small { margin-left: 0.6cqh; color: var(--st-muto); font: 800 1.9cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"] #victory-modal .st-det dd i.tra { margin: 0 0.8cqh; color: var(--st-cemento); font-style: normal; }
+/* pulsanti: una riga attaccata sotto il pannello; «Gioca ancora» più largo e lime, gli altri uguali tra loro */
+html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { position: static; height: auto; display: block; margin: 0; padding: 1.8cqh 2.3cqw 2.4cqh; box-sizing: border-box;
+  background: var(--st-bianco); border: 0; border-radius: 0 0 var(--st-r) var(--st-r); box-shadow: none; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-pill { display: none !important; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { display: flex; align-items: stretch; gap: 0.8cqw; margin: 0; padding: 0; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { position: relative; flex: 1 1 0; display: flex; align-items: center; justify-content: flex-start; width: auto; min-width: 0; height: 9.4cqh; margin: 0; padding: 0 1cqh 0 6.2cqh;
+  box-sizing: border-box; border: 0; border-radius: var(--st-r) !important; box-shadow: none; background: var(--st-grigio); color: var(--st-inch); font: 900 min(3.1cqh, 2.1cqw)/0.95 var(--st-d); font-stretch: var(--st-stretto); font-style: normal;
+  letter-spacing: 0; text-align: left; text-transform: uppercase; transition: transform .16s, box-shadow .16s, background .16s; }
 html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn.hidden { display: none; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { order: 1; width: 20cqw; height: 21.5cqh; padding: 2.2cqh 2cqh; background: var(--st-lime); font-size: 6.2cqh; font-stretch: 75%; line-height: 0.86; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { order: 1; flex: 2 1 0; padding-left: 6.8cqh; background: var(--st-lime); font-size: min(4.2cqh, 2.7cqw); font-stretch: 75%; white-space: nowrap; }
 html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-new-player { order: 2; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { order: 3; width: 15.1cqw; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-return-title { order: 4; }
-/* icone in alto a sinistra (Rivincita e Menu: il gioco riscrive il testo del pulsante, quindi l'icona è disegnata dal foglio) */
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia .st-ic { position: absolute; left: 1.6cqh; top: 1.8cqh; width: 3.9cqh; height: 3.9cqh; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns :is(#btn-play-again, #btn-return-title, #btn-new-player)::before { content: ""; position: absolute; left: 1.6cqh; top: 1.8cqh; width: 3.9cqh; height: 3.9cqh; background: currentColor;
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { order: 3; flex: 1.45 1 0; padding-left: 5.8cqh; font-size: min(2.5cqh, 1.65cqw); }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-return-title { order: 4; flex: 0.95 1 0; }
+/* icone a sinistra del testo (Gioca ancora e Menu: il gioco riscrive il testo del pulsante, quindi l'icona è disegnata dal foglio) */
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia .st-ic { position: absolute; left: 1.5cqh; top: 50%; width: 3.4cqh; height: 3.4cqh; transform: translateY(-50%); }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia .st-ic .st-ico { display: block; width: 100%; height: 100%; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns :is(#btn-play-again, #btn-return-title, #btn-new-player)::before { content: ""; position: absolute; left: 1.5cqh; top: 50%; width: 3.4cqh; height: 3.4cqh; transform: translateY(-50%); background: currentColor;
   -webkit-mask: var(--st-ic-menu) center / contain no-repeat; mask: var(--st-ic-menu) center / contain no-repeat; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again::before { left: 2cqh; top: 2.2cqh; width: 5.2cqh; height: 5.2cqh; -webkit-mask-image: var(--st-ic-gioca); mask-image: var(--st-ic-gioca); }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again::before { left: 1.8cqh; width: 4cqh; height: 4cqh; -webkit-mask-image: var(--st-ic-gioca); mask-image: var(--st-ic-gioca); }
 html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-new-player::before { -webkit-mask-image: var(--st-ic-indue); mask-image: var(--st-ic-indue); }
 html[data-ss-stile="stadio"] #victory-modal.st-fine {
   --st-ic-gioca: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M15 9 L39 24 L15 39 Z'/%3E%3C/svg%3E");
@@ -613,12 +638,12 @@ html[data-ss-stile="stadio"] #victory-modal.st-fine {
   --st-ic-indue: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'%3E%3Ccircle cx='17' cy='16' r='5'/%3E%3Cpath d='M7 37 C7 27 27 27 27 37'/%3E%3Ccircle cx='31' cy='16' r='5'/%3E%3Cpath d='M21 37 C21 27 41 27 41 37'/%3E%3C/svg%3E");
 }
 /* fuoco di J: la tessera diventa blu notte, si alza e lascia sotto un'ombra lime (Rivincita: blu notte sotto) */
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-1cqh); box-shadow: 0 1cqh 0 var(--st-lime); outline: none; }
-html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again:is(:hover, :focus, :focus-visible) { background: var(--st-lime); color: var(--st-inch); transform: translateY(-1cqh); box-shadow: 0 1cqh 0 var(--st-inch); outline: none; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-0.6cqh); box-shadow: 0 0.6cqh 0 var(--st-lime); outline: none; }
+html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again:is(:hover, :focus, :focus-visible) { background: var(--st-lime); color: var(--st-inch); transform: translateY(-0.6cqh); box-shadow: 0 0.6cqh 0 var(--st-inch); outline: none; }
 /* a partita finita Pausa e Schermo intero non servono (come nel prototipo): restano nella pagina, invisibili */
 html[data-ss-stile="stadio"]:has(#victory-modal.st-fine:not(.hidden)) .natpf-pause-btn { visibility: hidden; }
-/* rivincita chiesta dai telefoni (stesso schermo): una piastra scura in alto a destra */
-html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden) { position: absolute; right: 5cqw; top: 5cqh; max-width: 38cqw; margin: 0; padding: 1.6cqh 2cqh; background: var(--st-inch); color: var(--st-bianco); border-radius: var(--st-r); font: 700 2.4cqh/1.3 var(--st-t); }
+/* rivincita chiesta dai telefoni (stesso schermo): una piastra scura accanto alla scheda, in alto */
+html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden) { position: absolute; left: calc(100% + 2cqw); top: 0; width: max-content; max-width: 38cqw; margin: 0; padding: 1.6cqh 2cqh; background: var(--st-inch); color: var(--st-bianco); border-radius: var(--st-r); font: 700 2.4cqh/1.3 var(--st-t); }
 
 /* area quadrata o verticale (stessa soglia di natpf-super-shot.css): titolo più piccolo, Pronti un po' più in basso */
 @container natpf not (min-aspect-ratio: 21/20) {
@@ -644,39 +669,34 @@ html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden
   .ss.ss-stadio .st-mini-scheda b { font-size: 4.6cqh; }
   .ss.ss-stadio .st-mini-scheda ul { display: none; }
   html[data-ss-stile="stadio"] .coach-top { right: 19cqw; flex-wrap: wrap; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fine { width: 60cqw; padding: 2.2cqh 2.4cqw; }
-  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 6.2cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-ris { height: 7cqh; gap: 1cqh; padding: 0 1.6cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-ris .n { font-size: 3cqh; padding-left: 1.6cqh; }
+  /* B98.4 · fine partita: scheda più larga, stessi contenuti */
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card { width: 62cqw; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fine { padding: 2.2cqh 2.6cqw 0.4cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { padding: 1.6cqh 2.6cqw 2.2cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 7cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris { height: 7.4cqh; gap: 1cqh; padding: 0 1.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .n { font-size: 3.2cqh; padding-left: 1.6cqh; }
   html[data-ss-stile="stadio"] #victory-modal .st-ris .n.dx { padding: 0 1.6cqh 0 0; }
-  html[data-ss-stile="stadio"] #victory-modal .st-ris .g { font-size: 5cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-ris .g { font-size: 5.4cqh; }
   html[data-ss-stile="stadio"] #victory-modal .st-ris .g i { margin: 0 0.8cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr { grid-template-columns: 4.4cqh 1fr auto; column-gap: 1.2cqh; padding: 0.9cqh 0; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr .ic { width: 4.4cqh; height: 4.4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr .ic .st-ico { width: 2.6cqh; height: 2.6cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr .et { font-size: 2.3cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr .et small { font-size: 1.6cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr b { font-size: 4.4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-fr b small { font-size: 2.2cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { height: 24cqh; padding: 0 3cqw; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-pill { display: none; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { margin: 0 auto; gap: 1.6cqw; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { width: 20cqw; height: 16cqh; font-size: 3.6cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { width: 26cqw; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { width: 34cqw; height: 19cqh; font-size: 6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { gap: 1cqw; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { font-size: min(3.1cqh, 2.6cqw); }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { font-size: min(4.2cqh, 2.8cqw); }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { font-size: min(2.5cqh, 1.8cqw); }
 }
 
 /* B97.8 · area verticale (ledwall in piedi): pannello largo in alto, personaggio al centro, tessere più strette */
 @container natpf (max-aspect-ratio: 4/5) {
-  html[data-ss-stile="stadio"] #victory-modal .st-fine { width: auto; right: 5cqw; top: 3cqh; }
-  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 5cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { height: 21cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns { gap: 2cqw; padding-bottom: 2.4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { width: 22cqw; height: 12.5cqh; padding: 1.4cqh 1.2cqh; font-size: 2.5cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { width: 30cqw; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { width: 34cqw; height: 15cqh; font-size: 4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns :is(.st-cambia .st-ic, #btn-return-title::before, #btn-new-player::before) { width: 2.8cqh; height: 2.8cqh; left: 1.2cqh; top: 1.4cqh; }
-  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again::before { width: 3.6cqh; height: 3.6cqh; }
+  /* B98.4: la scheda prende la larghezza; pannello in alto e pulsanti in basso, il personaggio nel mezzo; i vanti si tolgono */
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .natpf-end-card { left: 5cqw; right: 5cqw; width: auto; top: 3cqh; bottom: 3cqh; max-height: none; justify-content: space-between; }
+  html[data-ss-stile="stadio"] #victory-modal .st-fine { border-radius: var(--st-r); padding-bottom: 2cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .skill-card-footer { border-radius: var(--st-r); padding-top: 2cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 5.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal .st-vanti { display: none; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .nt-footer-btn { height: 8cqh; font-size: 2.4cqh; padding-left: 5cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns #btn-play-again { font-size: 3.2cqh; padding-left: 5.6cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns .st-cambia { font-size: 2.1cqh; }
+  html[data-ss-stile="stadio"] #victory-modal.st-fine .end-btns :is(.st-cambia .st-ic, #btn-return-title::before, #btn-new-player::before, #btn-play-again::before) { width: 2.8cqh; height: 2.8cqh; left: 1.2cqh; }
 }
 
 /* in fondo al foglio: ogni testo in Mona Sans è stretto all'82 % (voci, pulsanti, numeri), come nella brand identity (la

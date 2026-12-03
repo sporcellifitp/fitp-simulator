@@ -104,33 +104,71 @@ test('B97.6 pausa come Studio: stessi pulsanti e voci di sempre, solo impaginazi
 });
 
 
-test('B97.7 fine partita di J: una lettura sola sui numeri veri del gioco (esito, risultato, tre righe spiegate)', async () => {
+test('B97.7 → B98.4 fine partita: esito, confronto in grafica sui numeri veri del gioco, dettagli a richiesta', async () => {
   const S = await import('../src/natpf/natpf_ss_stadio.js'), M = await import('../src/natpf/natpf_match_stats.js');
+  // 1 game: chi vince fa 4 punti (2 vincenti, 1 ace, 1 errore dell'altro), chi perde 1 (errore in rete del vincitore)
   const partita = (mode, vince) => {
+    const perde = vince === 'player' ? 'opponent' : 'player';
     const m = M.newMatch({ mode, level: mode === 'cpu' ? 'casual' : null, gamesToWin: 1 });
     M.addShot(m, { side: 'player', grade: 'PERFECT', kmh: 131 }); M.addShot(m, { side: 'player', grade: 'TOO LATE', kmh: 90 });
     M.addShot(m, { side: 'opponent', grade: 'PERFECT', kmh: 102 });
-    M.addPoint(m, { winner: vince, why: 'winner', strokes: 3, gameWinner: vince });
+    M.addPoint(m, { winner: vince, why: 'Nice Shot!', strokes: 3 });
+    M.addPoint(m, { winner: perde, why: 'Net', strokes: 4 });
+    M.addPoint(m, { winner: vince, why: 'Out', strokes: 5 });
+    M.addPoint(m, { winner: vince, why: 'Nice Shot!', strokes: 3 });
+    M.addPoint(m, { winner: vince, why: 'Nice Shot!', strokes: 3, gameWinner: vince });
     return m;
   };
   const base = { title: 'Hai vinto!', rows: [{ name: 'Leo' }, { name: 'Omar' }] };
-  // vinta contro il computer: titolo, risultato con i nomi del gioco, km/h, perfetti «x su y» con la barra, colpi super
-  const v = M.viewOf(partita('cpu', 'player'), { names: { player: 'Leo', opponent: 'Omar' }, record: { kmh: { value: 131, mine: true } } });
+  // livello 1: titolo e tabellone con i nomi del gioco
+  const mv = partita('cpu', 'player');
+  const v = M.viewOf(mv, { names: { player: 'Leo', opponent: 'Omar' }, record: { kmh: { value: 131, mine: true } } });
   const h = S.fineStadio(base, v, { durata: 2 });
   assert.match(h, /Partita finita · Al meglio di 3/); assert.match(h, />Hai vinto!</);
   assert.match(h, /class="n v" data-lato="a">Leo<\/span><span class="g display">1<i>–<\/i>0<\/span><span class="n dx" data-lato="b">Omar</);
-  assert.match(h, />131<small>km\/h<\/small>/); assert.match(h, /Nuovo record di oggi!/);
-  assert.match(h, />1<small>su 2<\/small>/); assert.match(h, /width:50%/);
-  assert.match(h, new RegExp(`${S.nomeSuper()}`)); assert.match(h, /Colpi oltre la soglia della potenza/);
-  // persa: «Ha vinto Omar», il record di oggi da battere
+  // livello 2: la colonna dell'avversario viene dagli stessi contatori (viewOf.avv) e le righe sono tre, con la barra divisa
+  const a = v.cols[0].sum, b = v.avv;
+  assert.equal(b.points, a.lost); assert.equal(a.points, 4); assert.equal(b.points, 1);
+  const cf = [...h.matchAll(/<div class="st-cf"( data-meglio="(a|b)")?><b class="display a">(\d+)<\/b><span class="m"><em>([^<]+)(?: <small>[^<]*<\/small>)?<\/em><span class="bar" aria-hidden="true">(.*?)<\/span><\/span><b class="display b">(\d+)<\/b><\/div>/g)]
+    .map(x => ({ et: x[4], a: +x[3], b: +x[6], meglio: x[2] || '', barra: x[5] }));
+  assert.deepEqual(cf.map(x => x.et), ['Punti vinti', 'Colpi vincenti', 'Errori']);
+  assert.deepEqual(cf[0], { et: 'Punti vinti', a: 4, b: 1, meglio: 'a', barra: '<i class="a" style="flex:4"></i><i class="b" style="flex:1"></i>' });
+  assert.equal(cf[1].a, a.winners + a.aces); assert.equal(cf[1].b, b.winners + b.aces);
+  const err = s => s.errors.net + s.errors.out + s.errors.whiff;
+  assert.equal(cf[2].a, err(a)); assert.equal(cf[2].b, err(b));
+  assert.equal(cf[2].meglio, err(a) < err(b) ? 'a' : err(a) > err(b) ? 'b' : '', 'negli errori sta meglio chi ne ha meno');
+  // vanti: al massimo tre, scelti dal gioco tra le cose belle; i km/h con il record di oggi
+  const vanti = [...h.matchAll(/class="st-vanto"/g)].length;
+  assert.ok(vanti >= 1 && vanti <= 3, `vanti: ${vanti}`);
+  assert.match(h, /data-tono="record"><span class="ic">.*?<\/span><b class="display">131<\/b><span class="t">km\/h · record di oggi</);
+  assert.doesNotMatch(h, /Colpi oltre la soglia|Colpi presi al momento giusto/, 'niente frasi di spiegazione');
+  // livello 3: dettagli a richiesta (pulsante), con i numeri contati
+  assert.match(h, /<button type="button" class="st-f-piu" data-st-dettagli aria-pressed="false">Dettagli<\/button>/);
+  assert.match(h, /data-st-pagina="confronto"/); assert.match(h, /<div data-st-pagina="dettagli"><dl class="st-det">/);
+  assert.match(h, /<dt>Colpo più veloce<\/dt><dd class="display">131<small>km\/h<\/small>/);
+  assert.match(h, /<dt>Colpi perfetti<\/dt><dd class="display">1<small>su 2<\/small>/);
+  assert.match(h, new RegExp(`<dt>${S.nomeSuper()}</dt>`)); assert.match(h, /<dt>Ace<\/dt>/); assert.match(h, /<dt>Scambio più lungo<\/dt><dd class="display">5<small>colpi/);
+  // persa: «Ha vinto Omar», il confronto premia l'altro lato
   const p = M.viewOf(partita('cpu', 'opponent'), { names: { player: 'Leo', opponent: 'Omar' }, record: { kmh: { value: 150, mine: false } } });
   const hp = S.fineStadio(base, p, { durata: 1 });
-  assert.match(hp, /Partita finita · 1 game/); assert.match(hp, />Ha vinto Omar</); assert.match(hp, /Record di oggi: 150 km\/h/);
-  assert.match(hp, /class="n dx v" data-lato="b">Omar/);
-  // stesso schermo: i numeri dei due giocatori uno accanto all'altro
+  assert.match(hp, /Partita finita · 1 game/); assert.match(hp, />Ha vinto Omar</); assert.match(hp, /class="n dx v" data-lato="b">Omar/);
+  assert.match(hp, /<div class="st-cf" data-meglio="b"><b class="display a">1<\/b>/); assert.doesNotMatch(hp, /record di oggi/);
+  // stesso schermo: quattro righe (anche i km/h dei due), niente vanti; nei dettagli i numeri dei due giocatori
   const sp = M.viewOf(partita('split', 'opponent'), { names: { player: 'Leo', opponent: 'Omar' } });
   const hs = S.fineStadio({ rows: [] }, sp, { durata: 1 });
-  assert.match(hs, />Ha vinto Omar!</); assert.match(hs, />131<i class="tra">·<\/i>102<small>km\/h/);
+  assert.equal(sp.avv, null);
+  assert.match(hs, />Ha vinto Omar!</); assert.equal([...hs.matchAll(/class="st-cf"/g)].length, 4); assert.doesNotMatch(hs, /st-vanto/);
+  assert.match(hs, /<b class="display a">131<\/b><span class="m"><em>Colpo più veloce <small>km\/h<\/small><\/em>.*?<b class="display b">102<\/b>/);
+  assert.match(hs, /<dt>Colpo più veloce<\/dt><dd class="display">131<i class="tra">·<\/i>102<small>km\/h/);
+  // computer del Player 2 della sfida online: come finiscono i punti non si sa, resta il confronto dei punti
+  const g = M.newMatch({ mode: 'versus', gamesToWin: 1, guest: true });
+  M.addPoint(g, { winner: 'player', strokes: 2 }); M.addPoint(g, { winner: 'opponent', strokes: 2, gameWinner: 'opponent' });
+  const hg = S.fineStadio(base, M.viewOf(g, {}), { durata: 1 });
+  assert.equal([...hg.matchAll(/class="st-cf"/g)].length, 1); assert.doesNotMatch(hg, /<dt>Ace<\/dt>/);
+  // funzioni pure del confronto: pari senza «meglio», zero a zero con la barra vuota
+  assert.doesNotMatch(S.confrontoHtml('X', 2, 2), /data-meglio/);
+  assert.match(S.confrontoHtml('X', 0, 0), /<i class="v"><\/i>/);
+  assert.match(S.confrontoHtml('Errori', 1, 3, { meno: true }), /data-meglio="a"/);
   // senza numeri niente pannello (resta la schermata del gioco); i nomi passano dall'escape
   assert.equal(S.fineStadio(base, null), '');
   assert.match(S.fineStadio({ rows: [{ name: '<b>' }, { name: 'X' }] }, v), /&lt;b&gt;/);

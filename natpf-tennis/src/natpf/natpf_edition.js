@@ -65,6 +65,8 @@ export function linguaGioco(search = globalThis.location?.search || '', ed = edi
 }
 // B98.2: il telefono chiede il nome di chi gioca prima di «Sono pronto»? Nel generico no (il gioco sa già chi gioca)
 export const telefonoChiedeNome = (ed = edizione()) => ed?.telefono?.chiedeNome !== false;
+// B98.4: contro il computer «Gioca ancora» rigioca subito (anche dal telefono)? In fiera no: prima il livello (B47)
+export const rivincitaDiretta = (ed = edizione()) => ed?.finePartita?.rivincitaDiretta === true;
 // B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
 export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;

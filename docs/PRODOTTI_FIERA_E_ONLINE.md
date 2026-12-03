@@ -102,6 +102,7 @@ Registro delle richieste in §3.
 | 01-02/12 | Nuova UI di Super Shot: dieci direzioni, poi A · Diretta, J · Stadio, I · Studio fino al match; scelte per schermata, base J con I e A dentro; In due qui unito a Sfida un amico; Allenamento Base/Medio/Avanzato; personaggi e oggetti da sbloccare (giocando + monete) | ONLINE (Super Shot; la fiera resta identica) | prototipi su GitHub (`docs/super-shot-ui/`); si aspetta la scelta sugli sblocchi (`docs/super-shot-ui/sblocchi.md`), poi la versione unica |
 | 02/12 | Versione unica della UI dentro il gioco vero, stile «Stadio» (B97), con la regola delle fondamenta: solo grafica, moduli del gioco | ONLINE (Super Shot; la fiera resta identica) | in corso: B97.1 fatto (`docs/b97/LEGGIMI.md`) |
 | 02/12 | Brand identity di Super Shot rifatta con gli strumenti di design di Claude, partendo dal contesto attuale | ONLINE (Super Shot) | proposta K · Centrale consegnata (`docs/super-shot-ui/brand/LEGGIMI.md`), si aspettano le scelte |
+| 03/12 | Revisione per il rilascio consumer in dieci punti dopo la prova della `prova-23` (layout, telefono senza passaggi ridondanti, primo avvio senza rete da «aprire», TV, lingua, scelta dei personaggi, opzioni ereditate dalla fiera, animazioni, identità, fine partita) (B98) | ONLINE (Super Shot; la fiera resta identica) | in corso: B98.1-B98.4 e B98.9 fatti (`docs/b98/LEGGIMI.md`) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

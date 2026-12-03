@@ -68,6 +68,10 @@ export default Object.freeze({
   // principale, che il telefono segue (niente selettore sul telefono); telefono.chiedeNome false = niente «Come ti chiami?»
   lingua: 'it',
   telefono: Object.freeze({ chiedeNome: false }),
+  // B98.4 (revisione del 03/12: fine partita con «azioni successive chiare», niente schermate intermedie): contro il
+  // computer «Gioca ancora» rigioca subito la stessa partita (stesso livello; il livello si cambia dal menu), anche dal
+  // telefono. false (la fiera): prima la scelta del livello (B47, natpf_rematch.js)
+  finePartita: Object.freeze({ rivincitaDiretta: true }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

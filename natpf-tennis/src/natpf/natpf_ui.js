@@ -25,7 +25,7 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
-import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
+import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico, rivincitaDiretta } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -252,6 +252,8 @@ export class NatpfUi {
     $('btn-play-again')?.addEventListener('click', e => {
       if (this.lobby?.mode === 'friend' || this.engine.playerRole === 'p2' || this.versus?.hostActive){ this.wipe('Rivincita'); return; }
       e.stopImmediatePropagation();
+      // B98.4: con «Gioca ancora» diretto (Super Shot) la stessa partita riparte subito, senza la scelta del livello
+      if (rivincitaDiretta() && this.rematch?.soloOffer){ this.rematch.direct({ origin: 'computer' }); return; }
       if (this.rematch?.open({ origin: 'computer' })) return;
       this.backToMenu('match');
       if (this.lobby?.mode === 'cpu' && this.lobby._pageTrial?.()) this.wipe('Scambi di prova');

@@ -1429,3 +1429,17 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: Windows (il difetto di netsh è ricostruito, non visto), telefono vero, TV.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
 
+## 03/12/2026 · B98.4 fine partita in tre livelli e «Gioca ancora» diretto (Super Shot)
+- File toccati: `natpf-tennis/src/natpf/natpf_ss_stadio.js` (`confrontoHtml`, `vantiHtml`, `dettagliHtml`,
+  `fineStadio`, `vestiFine`), `natpf_match_stats.js` (`viewOf` con `avv`), `natpf-ss-stadio.css` (blocco B98.4),
+  `natpf_rematch.js` (`soloOffer`, `direct`, `_tickSolo`), `natpf_ui.js` (clic su «Gioca ancora»),
+  `natpf_phone_racket.js` (`offerRematch` con `solo`), `natpf_edition.js` (`rivincitaDiretta`), le due edizioni
+  (`finePartita`); `site/js/tennis/phone-screen.js` (`rematchOnMsg`, `rematchView`), `lingua.js`; test
+  `natpf-b98-gioca-ancora` (nuovo, 6), `natpf-b97-stadio` (fine riscritta), `tools/test/b98-telefono` (+1).
+- Verifiche: gioco 2301/2301; sito 355/355; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica. Chromium, partita simulata fino alla fine: 1280×720 scheda 589×555 px, 1920×1080 883×838,
+  900×900 558×688, 700×1000 a tutta larghezza, nessun testo fuori dai pulsanti; «Dettagli» e ritorno; «Gioca ancora»
+  porta la partita da 1 a 2 senza finestre in mezzo.
+- Non verificato: Windows, telefono vero, fine partita dello stesso schermo e della sfida online a occhio.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
+

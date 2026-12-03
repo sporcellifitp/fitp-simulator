@@ -124,11 +124,13 @@ export const reportedSensor = sensor => (sensor === 'off' ? 'sensors' : sensor =
 // che non manda niente) = nessun pulsante
 export function rematchOnMsg(d = {}){
   if (!d || !d.on) return null;
-  return { me: d.me === 1 || d.me === true, other: d.ot === 1 || d.ot === true, name: typeof d.nm === 'string' ? d.nm.slice(0, 24) : '' };
+  // (B98.4: so 1 = partita contro il computer in Super Shot: «Gioca ancora», basta il tocco di questo telefono)
+  return { me: d.me === 1 || d.me === true, other: d.ot === 1 || d.ot === true, name: typeof d.nm === 'string' ? d.nm.slice(0, 24) : '', ...(d.so === 1 || d.so === true ? { solo: true } : {}) };
 }
 // cosa dice il telefono a fine partita: pulsante (testo, spento dopo il tocco) e le due righe sotto l'anello
 export function rematchView(r){
   if (!r) return null;
+  if (r.solo) return r.me ? { label: 'Si riparte…', disabled: true, big: 'Si riparte', sub: 'Guarda lo schermo.' } : { label: 'Gioca ancora', disabled: false, big: 'Partita finita', sub: 'Tocca «Gioca ancora» per rigiocare.' };
   const who = r.name || 'l’altro giocatore';
   if (r.me) return { label: 'Rivincita chiesta ✓', disabled: true, big: 'Rivincita chiesta', sub: r.other ? 'Si riparte…' : `Aspetto ${who}: deve toccare «Rivincita» sul suo telefono.` };
   return { label: 'Rivincita', disabled: false, big: 'Partita finita', sub: r.other ? `${cap(who)} vuole la rivincita: tocca «Rivincita».` : 'Tocca «Rivincita» per rigiocare: si riparte quando la chiedete tutti e due.' };

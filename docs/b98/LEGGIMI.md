@@ -171,8 +171,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [x] **B98.3 Avvio senza domande sulla rete** (punto 3, parte che non cambia l'architettura): in Super Shot nessun
       dialogo all'avvio, lettura di netsh corretta, riparazione a richiesta dal menu, parole semplici nel gioco, sul
       telefono e nell'installer. Resta la decisione 1 del §3 (certificato sul telefono: si toglie solo passando da internet).
-- [ ] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica, dettaglio a richiesta, premio in una
-      riga, pulsanti proporzionati; rivincita nello stesso stile.
+- [x] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica con l'avversario, dettaglio a
+      richiesta, premio in una riga, pulsanti proporzionati; «Gioca ancora» riparte subito, anche dal telefono.
 - [ ] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta.
 - [ ] **B98.6 Layout** (punto 1): passata su tutti i formati.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
@@ -253,4 +253,32 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 
 - **B98.9 (03/12) · Studio TV.** `docs/b98/tv.md`: cinque strade (cavo HDMI, browser della TV, app per Google TV / Fire
   TV, Google Cast con app ricevente, mirroring), ritardo atteso, lavoro, priorità. Solo studio: niente provato su una TV.
+
+- **B98.4 (03/12) · Fine partita in tre livelli e «Gioca ancora» diretto.**
+  - Livello 1, esito: «Hai vinto!» / «Ha vinto …», tabellone scuro con i due nomi e i game.
+  - Livello 2, confronto: tre righe con barra a due colori, «Punti vinti», «Colpi vincenti» (vincenti + ace), «Errori»
+    (qui vince chi ne ha meno). Sotto, fino a tre vanti di chi gioca presi da `natpf_match_stats.bestOf` (colpi perfetti,
+    km/h con «record di oggi», scambio più lungo…). Nello stesso schermo la quarta riga è il colpo più veloce.
+  - Livello 3, dettagli a richiesta: pulsante «Dettagli» in alto a destra, stessa scheda (colpo più veloce, colpi
+    perfetti «x su y», power shot, ace, scambio più lungo, punti di fila, punti nei game). «Riepilogo» torna indietro.
+  - Premio in una riga: SuperCoin vinti e prossimo personaggio con la barra.
+  - Azioni: «Gioca ancora» (grande, lime), «Cambia personaggio», «Menu», sotto la scheda e non più in una striscia a
+    tutta larghezza. La scheda sta a sinistra e lascia in vista il personaggio che festeggia.
+  - Dati: `natpf_match_stats.viewOf` porta ora anche `avv` (riassunto del lato dell'avversario: punti, vincenti, ace,
+    errori; il computer non ha km/h né tempi, e non si inventano). Funzioni pure in `natpf_ss_stadio.js`:
+    `confrontoHtml`, `vantiHtml`, `dettagliHtml`, `fineStadio`; `vestiFine` aggiunge il passaggio tra le due viste.
+  - «Gioca ancora» diretto (edizione `finePartita.rivincitaDiretta`, vero solo nel generico): contro il computer la
+    stessa partita riparte subito con il livello di prima, senza la finestra «Livello dell'avversario» (che aveva
+    l'aspetto vecchio); il livello si cambia da «Cambia personaggio» o dal menu. In fiera resta la scelta del B47.
+  - Dal telefono: a fine partita contro il computer il gioco manda `rm` con `so: 1` e il telefono mostra «Gioca ancora»
+    («Partita finita · Tocca «Gioca ancora» per rigiocare»); il tocco torna come `rm y` e la partita riparte. L'offerta
+    parte solo con la schermata finale in vista (non taglia il festeggiamento) e si ritira al menu o alla ripartenza.
+    Codice: `natpf_rematch.js` (`soloOffer`, `direct`, `_tickSolo`), `natpf_phone_racket.offerRematch({ solo })`,
+    `site/js/tennis/phone-screen.js` (`rematchOnMsg`, `rematchView`), inglese in `lingua.js`.
+  - Prove: `natpf-b98-gioca-ancora` (6), `natpf-b97-stadio` (21, quella della fine riscritta), `tools/test/b98-telefono`
+    (+1); gioco 2301/2301, sito 355/355, programma Windows 67/67; impronte identiche; build fiera e generica.
+  - Nel browser (partita simulata fino alla fine): 1280×720, 1920×1080, 900×900 e 700×1000 senza testi fuori dai
+    pulsanti; «Dettagli» e ritorno; «Gioca ancora» → partita 2 sullo 0-0 senza finestre in mezzo.
+  - Non verificato: Windows, telefono vero («Gioca ancora» sul telefono è provato solo nei test), fine partita dello
+    stesso schermo e della sfida online a occhio, sconfitta nei formati quadrato e verticale.
 

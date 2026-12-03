@@ -195,6 +195,7 @@ export const PHONE_EXACT = [
   ['Presa e colpi sono sul computer: sfoglia con ‹ ›. Quando vuoi tocca «Tutto chiaro, ho capito».', 'Grip and shots are on the computer: browse with ‹ ›. When you want, tap “All clear, got it”.'],
   ['Presa e colpi sono sul computer. Quando vuoi tocca «Tutto chiaro, ho capito».', 'Grip and shots are on the computer. When you want, tap “All clear, got it”.'],
   ['Rivincita chiesta ✓', 'Rematch requested ✓'], ['Rivincita chiesta', 'Rematch requested'], ['Si riparte…', 'Restarting…'], ['Partita finita', 'Match over'],
+  ['Gioca ancora', 'Play again'], ['Si riparte', 'Restarting'], ['Guarda lo schermo.', 'Look at the screen.'], ['Tocca «Gioca ancora» per rigiocare.', 'Tap “Play again” to play again.'],   // B98.4
   ['Tocca «Rivincita» per rigiocare: si riparte quando la chiedete tutti e due.', 'Tap “Rematch” to play again: it restarts when you both ask for it.'],
   ['Si parte tra poco…', 'Starting soon…'], ['Quando sei pronto tocca «Sono pronto»: la partita parte da sola.', 'When you are ready, tap “I’m ready”: the match starts by itself.'],
   ['Scambi di prova', 'Practice rallies'], ['Colpisci la palla quando arriva: il gioco impara il tuo colpo. Poi si comincia.', 'Hit the ball when it arrives: the game learns your shot. Then we start.'],

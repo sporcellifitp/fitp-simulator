@@ -18,7 +18,7 @@
 // apre la scelta di sempre. Contro la CPU resta «Chi gioca» (il livello dopo la rivincita è la richiesta del B47).
 // Funzioni pure in cima (test/natpf-b47-rivincita.test.mjs), poi il controllore.
 import { WHO_LEVEL, whoOfLevel, isCpuLevel, opponentLevelName, CPU_LEVELS, levelName } from './natpf_who.js';
-import { edizione } from './natpf_edition.js';   // B95.4
+import { edizione, rivincitaDiretta } from './natpf_edition.js';   // B95.4, B98.4
 import { BANDS, BAND_LABEL, bandOf } from './natpf_duo_rules.js';
 import { nearestTile } from './natpf_lobby.js';
 
@@ -66,6 +66,14 @@ export function rematchAutoLine(leftMs = 0){
   return s > 0 ? `Rivincita chiesta dai telefoni: si parte da soli tra ${s} s, oppure scegli e premi «Gioca»` : '';
 }
 
+// B98.4 · «Gioca ancora» diretto (edizione con finePartita.rivincitaDiretta, Super Shot): contro il computer la stessa
+// partita riparte subito, senza la scelta del livello, dal pulsante del computer (natpf_ui) e dal telefono, che a fine
+// partita mostra «Gioca ancora» (messaggio rm con so 1; il tocco torna come rm y). Si può offrire al telefono solo con la
+// schermata finale in vista: durante il festeggiamento un tocco non lo taglia
+export function soloOffer({ diretta = false, split = false, mode = '', phase = '', autoPlay = false, open = false, role = '', versus = false, finale = false } = {}){
+  return !!diretta && !split && mode === 'cpu' && phase === 'MATCH_OVER' && !autoPlay && !open && role !== 'p2' && !versus && !!finale;
+}
+
 export class NatpfRematch {
   constructor(engine, ui){
     this.engine = engine; this.ui = ui;
@@ -84,6 +92,26 @@ export class NatpfRematch {
   }
   get isOpen(){ return this.open_; }
   get split(){ return !!this.engine.natpfSplit?.active; }
+  /* ---------- B98.4: «Gioca ancora» diretto, anche dal telefono ---------- */
+  get soloOffer(){
+    const E = this.engine, m = $('victory-modal');
+    return soloOffer({ diretta: rivincitaDiretta(), split: this.split, mode: this.ui.lobby?.mode, phase: E.phase, autoPlay: !!E.autoPlayMode, open: this.open_, role: E.playerRole, versus: !!this.ui.versus?.hostActive, finale: !!m && !m.classList?.contains?.('hidden') });
+  }
+  // la stessa partita da capo, senza fermarsi sulla scelta del livello (aperta e chiusa nello stesso istante: non si vede)
+  direct({ origin = 'computer' } = {}){
+    if (!this.open({ origin })) return false;
+    this.autoUntil = 0;
+    return this.play();
+  }
+  // ogni 100 ms: l'offerta al telefono (anche a quello che si ricollega) e il ritiro quando la schermata finale non c'è più
+  _tickSolo(){
+    const p = this.ui.phone;
+    if (p && this._soloBound !== p){ this._soloBound = p; p.onRematch?.(() => { if (this.soloOffer) this.direct({ origin: 'phones' }); }); }
+    if (!this.soloOffer){ if (this._soloSent){ p?.offerRematch?.(null); this._soloSent = ''; } return; }
+    if (!p?.connected){ this._soloSent = ''; return; }
+    const key = `j${p.state?.joins || 0}`;
+    if (key !== this._soloSent && p.offerRematch?.({ solo: true })) this._soloSent = key;
+  }
   // si apre a fine partita contro la CPU o nello stesso schermo (origin: 'computer' | 'phones'); false se qui non vale
   open({ origin = 'computer' } = {}){
     const L = this.ui.lobby, E = this.engine;
@@ -165,6 +193,7 @@ export class NatpfRematch {
   // ogni 100 ms (natpf_ui): la partenza da sola della rivincita dai telefoni e il ridisegno (il livello può cambiare dal
   // telecomando dello staff)
   tick(now = performance.now()){
+    this._tickSolo();
     if (!this.open_) return;
     if (this.autoUntil && now >= this.autoUntil){ this.autoUntil = 0; this.play(); return; }
     this.paint(now);

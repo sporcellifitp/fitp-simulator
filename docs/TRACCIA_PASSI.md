@@ -898,6 +898,8 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.3 avvio senza domande sulla rete: lettura di netsh corretta (causa della domanda a ogni avvio), Super Shot non
       chiede più niente all'avvio, parole semplici nel menu, nell'installer, in «Pronti» e sul telefono.
 - [x] B98.9 studio TV in `docs/b98/tv.md`.
-- [ ] B98.4 fine partita · B98.5 opzioni · B98.6 layout · B98.7 identità · B98.8 animazioni.
+- [x] B98.4 fine partita in tre livelli (esito, confronto con l'avversario in grafica, dettagli a richiesta) e «Gioca
+      ancora» che riparte subito, anche dal telefono (`finePartita.rivincitaDiretta`, solo generico).
+- [ ] B98.5 opzioni · B98.6 layout · B98.7 identità · B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

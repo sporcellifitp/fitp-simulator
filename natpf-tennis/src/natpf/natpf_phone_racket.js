@@ -896,7 +896,8 @@ export class NatpfPhoneRacket {
   onRematch(fn){ this.rematchListeners.add(fn); return () => this.rematchListeners.delete(fn); }
   offerRematch(st){
     if (!this.connected) return false;
-    this.link.send(st ? { t: 'rm', on: 1, me: st.me ? 1 : 0, ot: st.other ? 1 : 0, nm: String(st.name || '').slice(0, 24) } : { t: 'rm', on: 0 });
+    // (B98.4: so 1 = partita contro il computer, il telefono mostra «Gioca ancora» e basta il suo tocco)
+    this.link.send(st ? { t: 'rm', on: 1, me: st.me ? 1 : 0, ot: st.other ? 1 : 0, nm: String(st.name || '').slice(0, 24), ...(st.solo ? { so: 1 } : {}) } : { t: 'rm', on: 0 });
     return true;
   }
   onNext(fn){ this.nextListeners.add(fn); return () => this.nextListeners.delete(fn); }
