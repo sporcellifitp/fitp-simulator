@@ -32,3 +32,30 @@ test('B98.2 · in Super Shot niente selettori della lingua né richiesta del nom
   assert.match(JS, /const linguaGioco = linguaDalGioco\(location\.search\);/);
   assert.match(JS, /if \(!linguaGioco\) writeLang\(lang\);/, 'la lingua del gioco non si salva sul telefono');
 });
+
+// B98.3 · Collegamento non riuscito: nel prodotto per casa le cause si dicono con parole di tutti i giorni
+test('B98.3 · collegamento non riuscito in Super Shot: niente file .cmd, firewall, server o «versione LAN»; la fiera come prima', async () => {
+  const { netWhy, NET_CASA } = await import('../../site/js/tennis/link.js');
+  const { lostText } = await import('../../site/js/tennis/link-life.js');
+  const { phoneText } = await import('../../site/js/tennis/lingua.js');
+  const casi = [{ signal: false }, { signal: true, ice: 'failed' }, { signal: true, ice: 'checking' }, { signal: true, ice: 'disconnected' }, { signal: true, ice: 'new' }];
+  for (const lan of [true, false]) for (const n of casi){
+    const w = netWhy(n, { lan, casa: true });
+    assert.ok(w, JSON.stringify(n));
+    assert.doesNotMatch(w, /\.cmd|firewall|server|LAN|hotspot|NATPF|Chrome|Edge|certificat/i, w);
+    assert.doesNotMatch(w, /Riprova/, 'il «Riprova» lo aggiunge lostText, una volta sola');
+    assert.notEqual(phoneText(lostText(w, false), 'en'), lostText(w, false), `in inglese: ${w}`);
+    assert.equal(lostText(w, false).match(/Riprova/g).length, 1);
+  }
+  assert.equal(netWhy({ signal: false }, { lan: true, casa: true }), NET_CASA.lan.segnale);
+  assert.equal(netWhy({ signal: false }, { lan: false, casa: true }), NET_CASA.rete.segnale);
+  assert.equal(netWhy({ signal: true, ice: 'connected' }, { lan: true, casa: true }), null);
+  assert.equal(netWhy(null, { casa: true }), null);
+  // fiera: i testi di sempre
+  assert.match(netWhy({ signal: false }, { lan: true }), /SBLOCCA LA RETE\.cmd/);
+  assert.match(netWhy({ signal: false }, { lan: false }), /non raggiunge il server/);
+  // la pagina non deve passare niente: netWhy guarda l'indirizzo (ed=generico), come il resto della pagina
+  const { paginaDiCasa } = await import('../../site/js/tennis/link.js');
+  assert.equal(paginaDiCasa('?lan=1&ed=generico&lg=it'), true); assert.equal(paginaDiCasa('?ed=generico'), true);
+  assert.equal(paginaDiCasa('?lan=1'), false); assert.equal(paginaDiCasa(''), false); assert.equal(paginaDiCasa('?ed=genericox'), false);
+});

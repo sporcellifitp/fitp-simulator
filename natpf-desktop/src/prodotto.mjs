@@ -27,6 +27,7 @@ export const PRODOTTI = Object.freeze({
     menu: 'NATPF',                           // primo menu della barra
     reteTelefoni: 'certificato della rete NATPF',
     stand: true,                             // voci dello stand nei menu (pannello), trailer dell'evento, registro
+    domandaRete: true,                       // all'avvio, senza la regola del firewall, chiede di aprire la rete ai telefoni
     grafica: '',                             // immagini dell'installer: build/<grafica>/installatore-*.bmp ('' = build/)
     soloInstallerProprio: false,             // (come sempre) il manifesto può nominare qualunque .exe del canale
   }),
@@ -51,6 +52,8 @@ export const PRODOTTI = Object.freeze({
     menu: 'Super Shot',
     reteTelefoni: 'certificato della rete del gioco',
     stand: false,
+    domandaRete: false,                      // B98.3: prodotto per casa, nessuna domanda sulla rete all'avvio (la regola la crea
+                                             // l'installer; se manca si ripara dal menu, a richiesta)
     grafica: 'generico',                     // build/generico/ (scripts/grafica-generico.py); l'icona è la stessa: una palla, senza marchi
     soloInstallerProprio: true,              // accetta solo «Tennis-Simulator-Setup-….exe»: mai l'installer di un altro prodotto
   }),

@@ -35,3 +35,24 @@ test('B98.2 · il gioco tiene la sua lingua: parte da quella, ci torna a ogni gi
   assert.match(pr, /if \(linguaGioco\(\)\)\{ if \(l !== this\.lang && this\.connected\) this\.link\.send\(this\._cfg\(\)\); return; \}/);
   assert.match(lg, /p\.setLang\(linguaGioco\(\) \|\| 'it', causa\)/);
 });
+
+// B98.3 · «Pronti»: la riga sotto i passi dice che cosa non va, senza parole tecniche
+test('B98.3 · racchetta in «Pronti»: problemi del telefono con parole di tutti i giorni, e consiglio dopo un\'attesa lunga', async () => {
+  const { passiTelefono, problemaTelefono, PROBLEMI_TELEFONO, ATTESA_TELEFONO_MS } = await import('../src/natpf/natpf_super_shot.js');
+  for (const t of Object.values(PROBLEMI_TELEFONO)) assert.doesNotMatch(t, /https|localhost|npm|LAN|firewall|certificat|server|\bIP\b|NATPF|QR/i, t);
+  assert.equal(problemaTelefono({}), null);
+  assert.equal(problemaTelefono({ attesaMs: ATTESA_TELEFONO_MS - 1 }), null, 'prima del tempo nessun consiglio');
+  assert.deepEqual(problemaTelefono({ attesaMs: ATTESA_TELEFONO_MS, lan: true }), { tipo: 'attesa', testo: PROBLEMI_TELEFONO.attesaLan });
+  assert.match(PROBLEMI_TELEFONO.attesaLan, /stessa Wi-Fi/);
+  assert.deepEqual(problemaTelefono({ attesaMs: ATTESA_TELEFONO_MS, lan: false }), { tipo: 'attesa', testo: PROBLEMI_TELEFONO.attesaRete });
+  assert.equal(problemaTelefono({ attesaMs: 1e6, connesso: true }), null, 'a telefono collegato il consiglio non serve');
+  assert.equal(problemaTelefono({ stato: 'lost', connesso: false }).tipo, 'perso');
+  assert.equal(problemaTelefono({ stato: 'error' }).tipo, 'errore');
+  for (const k of ['denied', 'nomotion', 'insecure']) assert.equal(problemaTelefono({ telefono: k, connesso: true }).testo, PROBLEMI_TELEFONO[k]);
+  // la riga: il problema al posto dello stato, mai a telefono pronto
+  const P = passiTelefono({ connesso: true, problema: problemaTelefono({ telefono: 'denied', connesso: true }) });
+  assert.equal(P.riga, PROBLEMI_TELEFONO.denied); assert.equal(P.avviso, true);
+  const ok = passiTelefono({ connesso: true, sensori: true, pronto: true, problema: { tipo: 'perso', testo: 'x' } });
+  assert.equal(ok.riga, 'Telefono pronto'); assert.equal(ok.avviso, false);
+  assert.equal(passiTelefono({}).avviso, false); assert.equal(passiTelefono({}).riga, 'In attesa del telefono…');
+});

@@ -1418,3 +1418,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Pacchetti: non rifatti in questo passo (nessuna versione nuova senza richiesta dell'utente); l'ultimo installer di
   prova resta `prova-23`, senza B98.
 
+## 03/12/2026 · B98.3 avvio senza domande sulla rete (Super Shot) e B98.9 studio TV
+- File toccati: `natpf-desktop/src/desktop-core.mjs` (`ruleCoversExe`, `vociRete`, `testiRete`), `src/main.mjs`,
+  `src/prodotto.mjs` (`domandaRete`), `build/installatore.nsi`, test del programma (+1);
+  `natpf-tennis/src/natpf/natpf_super_shot.js` (`problemaTelefono`), `natpf-super-shot.css`; `site/js/tennis/link.js`
+  (`NET_CASA`), `site/js/tennis/lingua.js`; test `natpf-b98-telefono` (+1), `tools/test/b98-telefono` (+1);
+  `docs/b98/tv.md` (nuovo).
+- Verifiche: gioco 2295/2295; sito 354/354; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica; installer compilato con makensis per i due prodotti; Chromium: consiglio in «Pronti» dopo 27 s.
+- Non verificato: Windows (il difetto di netsh è ricostruito, non visto), telefono vero, TV.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
+

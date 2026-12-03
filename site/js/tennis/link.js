@@ -64,8 +64,29 @@ export const LINK_TIMES = Object.freeze({ negotiateMs: 30000, helloMs: 6000, pho
 // motivo di un collegamento del telefono non riuscito, da quello che il tentativo ha visto ({ signal, ice }, racchetta.js)
 // In LAN (lan: versione con il server sul computer) i consigli sono quelli della rete locale: niente internet né «versione
 // LAN» a chi la sta già usando
-export function netWhy(n, { lan = isLanMode() } = {}){
+// B98.3 · casa: prodotto per casa (Super Shot, ed=generico nel QR): le stesse cause con parole di tutti i giorni, senza
+// file .cmd, firewall, server o «versione LAN» (NET_CASA); la fiera tiene i testi di sempre
+export const NET_CASA = Object.freeze({
+  lan: Object.freeze({
+    segnale: 'Il telefono non trova il computer. Controlla che telefono e computer siano sulla stessa Wi-Fi.',
+    strada: 'La Wi-Fi non lascia parlare telefono e computer. Usa per tutti e due la Wi-Fi di casa (non quella per gli ospiti). Se non basta, sul computer: tasto destro sul gioco, «Rete per i telefoni», «Ripara il collegamento».',
+  }),
+  rete: Object.freeze({
+    segnale: 'Il telefono non ha internet in questo momento: controlla Wi-Fi o dati.',
+    strada: 'La rete non lascia parlare telefono e computer. Mettili sulla stessa Wi-Fi (non quella per gli ospiti).',
+  }),
+  nuovo: 'Il gioco sul computer è ripartito: inquadra di nuovo il codice sullo schermo.',
+});
+// (di base dall'indirizzo della pagina del telefono: «ed=generico», come edizione-telefono.js)
+export const paginaDiCasa = (search = globalThis.location?.search || '') => /[?&]ed=generico(&|$)/.test(String(search));
+export function netWhy(n, { lan = isLanMode(), casa = paginaDiCasa() } = {}){
   if (!n) return null;
+  if (casa){
+    const T = NET_CASA[lan ? 'lan' : 'rete'];
+    if (!n.signal) return T.segnale;
+    if (n.ice === 'failed' || n.ice === 'checking' || n.ice === 'disconnected') return T.strada;
+    return n.ice === 'new' ? NET_CASA.nuovo : null;
+  }
   if (!n.signal) return lan ? 'Il telefono non raggiunge il computer: controlla che sia sulla stessa rete Wi-Fi del computer (sul computer apri «SBLOCCA LA RETE.cmd» nella cartella del gioco), poi «Riprova».' : 'Il telefono non raggiunge il server di collegamento: controlla che abbia internet (Wi-Fi o dati), poi «Riprova».';
   if (n.ice === 'failed' || n.ice === 'checking' || n.ice === 'disconnected') return lan
     ? 'La rete non lascia passare il collegamento tra telefono e computer. Prova: telefono e computer sulla stessa rete Wi-Fi (non quella per ospiti); sul computer consenti Chrome o Edge se Windows chiede il permesso del firewall, oppure collega il computer all’hotspot del telefono.'

@@ -360,6 +360,8 @@ html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 /* B98.2: la riga di stato sta sotto, a tutta larghezza. Prima stava nella prima colonna: con il testo lungo («Telefono
    collegato ✓ Ora tocca…») la allargava e i passi finivano a larghezza zero, fuori dal pannello */
 .ss-racc-corpo > .ss-tel-riga { grid-column: 1 / -1; }
+/* B98.3: la riga quando dice che cosa non va (telefono scollegato, sensori negati, attesa lunga) */
+.ss-tel-riga.avviso { padding: 1cqh 1.4cqh; border-radius: 1.2cqh; background: color-mix(in srgb, #ffb020 22%, transparent); font-weight: 600; line-height: 1.3; }
 [data-ss-motivo].avviso { animation: ss-avviso 0.9s ease 2; }
 @keyframes ss-avviso { 0%, 100% { transform: none; } 30% { transform: translateX(-0.6cqh); } 60% { transform: translateX(0.6cqh); } }
 

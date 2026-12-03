@@ -234,7 +234,10 @@ export function elevatedPowershellArgs(command){
 // la regola c'è già per questo eseguibile? (uscita di «netsh advfirewall firewall show rule name=… verbose»)
 export function ruleCoversExe(netshOutput = '', exe = ''){
   const out = String(netshOutput).toLowerCase(), e = String(exe).toLowerCase();
-  return !!e && out.includes(e) && /(enabled|abilitat)[^\n]*:\s*(yes|sì|si)/i.test(netshOutput);
+  // B98.3: netsh scrive nella code page del terminale (850 in Italia) e Node legge UTF-8: «Sì» arriva come «S» più un
+  // carattere non valido, e il controllo falliva a ogni avvio anche con la regola dell'installer. Vale la prima lettera
+  // del valore («Yes», «Sì», «Si», «S?»); «No» resta no
+  return !!e && out.includes(e) && /(enabled|abilitat)[^\n:]*:[ \t]*(yes|s\S?)[ \t\r]*$/im.test(netshOutput);
 }
 
 // impostazioni del programma (monitor, schermo intero) in %LOCALAPPDATA%\NATPF
@@ -311,6 +314,23 @@ export function displayItems(displays = [], { currentId = null, primaryId = null
 }
 // voce «Cartella dei file salvati»: per la fiera il testo di sempre, per gli altri prodotti il nome della loro cartella
 const salvati = p => commandItem('cartella-salvati', p.id === 'fiera' ? {} : { label: `Cartella dei file salvati (Download › ${p.scaricati})` });
+// voci della rete: per la fiera quelle di sempre; nel prodotto per casa (B98.3) le stesse azioni con parole di tutti i
+// giorni (niente «firewall», «certificato», «aprire la rete»)
+export const vociRete = p => (p.domandaRete === false
+  ? [commandItem('rete-apri', { label: 'Il telefono non si collega? Ripara il collegamento…' }), commandItem('rete-indirizzi', { label: 'Indirizzi di questo computer…' })]
+  : [commandItem('rete-apri'), commandItem('rete-indirizzi')]);
+// testi delle finestre sulla rete (funzione pura): la fiera tiene quelli di sempre
+export function testiRete(p, { secondi = 0 } = {}){
+  if (p.domandaRete === false) return {
+    nonRiuscita: { message: 'Collegamento dei telefoni non riparato.', detail: `Windows non ha dato il permesso. ${p.nome} funziona lo stesso; per usare il telefono come racchetta riprova e rispondi «Sì» alla domanda di Windows.` },
+    riuscita: { message: 'Collegamento dei telefoni a posto.', detail: 'Tieni telefono e computer sulla stessa Wi-Fi e inquadra di nuovo il codice sullo schermo.' },
+  };
+  return {
+    domanda: { message: 'I telefoni devono poter raggiungere questo computer.', detail: `Windows chiederà il permesso di amministratore per aprire ${p.nome} alla rete locale (solo dispositivi della stessa rete). Si fa una volta per ogni posizione del programma.\n\nSe nessuno risponde entro ${secondi} secondi il gioco parte lo stesso («Più tardi»): la rete si apre dopo con il tasto destro → «Rete per i telefoni».` },
+    nonRiuscita: { message: 'Rete non aperta.', detail: 'Il gioco funziona, ma i telefoni potrebbero non collegarsi. Riprova con il tasto destro sul gioco → «Rete per i telefoni» → «Apri la rete ai telefoni», oppure chiedi a chi gestisce il PC.' },
+    riuscita: null,
+  };
+}
 // Menu del tasto destro (B39, decisione dell'utente: menu di Windows al puntatore). gamePage: la pagina del gioco (con i
 // comandi della pagina); false sulla pagina «Avvio del gioco…» (solo i comandi del programma). editable: tasto destro in un
 // campo di testo (Taglia, Copia, Incolla in cima). «Riavvia» ed «Esci» chiedono conferma con un sottomenu, che si apre
@@ -325,7 +345,7 @@ export function staffMenu({ gamePage = true, fullscreen = true, displays = [], c
   out.push({ label: 'Schermo del gioco', submenu: displayItems(displays, { currentId, primaryId }) });
   out.push(SEPARATOR);
   if (gamePage) out.push(commandItem('ricarica'));
-  out.push({ label: 'Rete per i telefoni', submenu: [commandItem('rete-apri'), commandItem('rete-indirizzi')] });
+  out.push({ label: 'Rete per i telefoni', submenu: vociRete(prodotto) });
   out.push({ label: 'Programma', submenu: [commandItem('aggiornamenti'), salvati(prodotto), commandItem('cartella-dati'), commandItem('scheda-grafica'), SEPARATOR, { label: `Versione ${version || '?'}`, enabled: false }] });
   out.push(SEPARATOR);
   out.push({ label: 'Riavvia il programma', submenu: [commandItem('riavvia', { label: 'Sì, riavvia adesso' })] });
@@ -338,7 +358,7 @@ export function appMenu({ displays = [], currentId = null, primaryId = null, ver
   return [
     { label: prodotto.menu, submenu: [commandItem('schermo-intero'), commandItem('ricarica'), ...(prodotto.stand ? [commandItem('pannello-stand', { label: 'Pannello dello stand (F9)', accel: undefined, arg: 'toggle' })] : []), commandItem('diagnostica'), SEPARATOR, commandItem('esci')] },
     { label: 'Schermo', submenu: [...displayItems(displays, { currentId, primaryId }), SEPARATOR, commandItem('calibra'), commandItem('azzera-calibrazione')] },
-    { label: 'Rete', submenu: [commandItem('rete-apri'), commandItem('rete-indirizzi')] },
+    { label: 'Rete', submenu: vociRete(prodotto) },
     { label: 'Aiuto', submenu: [commandItem('aggiornamenti'), salvati(prodotto), commandItem('cartella-dati'), commandItem('scheda-grafica'), commandItem('strumenti'), { label: `Versione ${version || '?'}`, enabled: false }] },
   ];
 }

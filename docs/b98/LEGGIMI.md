@@ -168,15 +168,16 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
       accanto all'avversario; secondo giocatore dello «Stesso schermo» con la sua scelta.
 - [x] **B98.2 Telefono senza domande** (punti 2 e 5): niente nome e niente lingua sul telefono in Super Shot; la lingua
       arriva dal gioco (QR e `cfg`), il nome è quello scelto in «Chi gioca».
-- [ ] **B98.3 Avvio senza domande sulla rete** (punto 3, parte che non cambia l'architettura): in Super Shot nessun
-      dialogo all'avvio, lettura di netsh corretta, riparazione proposta solo se il telefono non si collega, parole semplici.
+- [x] **B98.3 Avvio senza domande sulla rete** (punto 3, parte che non cambia l'architettura): in Super Shot nessun
+      dialogo all'avvio, lettura di netsh corretta, riparazione a richiesta dal menu, parole semplici nel gioco, sul
+      telefono e nell'installer. Resta la decisione 1 del §3 (certificato sul telefono: si toglie solo passando da internet).
 - [ ] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica, dettaglio a richiesta, premio in una
       riga, pulsanti proporzionati; rivincita nello stesso stile.
 - [ ] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta.
 - [ ] **B98.6 Layout** (punto 1): passata su tutti i formati.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
-- [ ] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md`.
+- [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
 
 ## 3. Decisioni da prendere con l'utente (una alla volta)
 
@@ -226,4 +227,30 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     `?ed=generico&lg=it`; sul telefono solo «Mano», «Attiva i sensori», «Gioca con i tocchi», «Opzioni».
   - Non verificato: telefono vero; il percorso fino a «Pronto» (l'emulazione non dà i sensori: «Sensori negati»);
     Windows. Non fatto in questo passo: il nome e il personaggio di chi gioca scritti sul telefono.
+
+- **B98.3 (03/12) · Avvio senza domande sulla rete, parole semplici.**
+  - Causa della domanda a ogni avvio: `ruleCoversExe` (`natpf-desktop/src/desktop-core.mjs`) cercava «Sì» nell'uscita di
+    netsh, che su Windows in italiano arriva nella code page 850 e Node legge come «S» più un carattere non valido. Ora
+    vale la prima lettera del valore («Yes», «Sì», «Si», «S?»); «No» resta no. Vale per tutti e due i prodotti: è un
+    difetto, non una scelta. **Non provato su Windows** (non ce l'ho): provato con l'uscita ricostruita.
+  - Super Shot (`prodotto.mjs`: `domandaRete: false`): se la regola del firewall manca il programma **non chiede niente**
+    all'avvio (a chiedere, se serve, è Windows con il suo avviso di sempre). La riparazione resta nel menu del tasto
+    destro: «Rete per i telefoni» → «Il telefono non si collega? Ripara il collegamento…», con l'esito in parole semplici
+    (`vociRete`, `testiRete`). La fiera tiene domanda, voci e testi di prima.
+  - Installer (`build/installatore.nsi`, `SENZA_STAND`): benvenuto, pagina finale e avviso senza «firewall»,
+    «certificati» e cartelle di sistema. Compilato con makensis per tutti e due i prodotti (senza avvisi).
+  - Gioco, «Pronti» (`natpf_super_shot.js`: `problemaTelefono`, `PROBLEMI_TELEFONO`, `ATTESA_TELEFONO_MS`): la riga sotto
+    i passi dice che cosa non va (telefono scollegato, sensori negati, browser senza sensori) e dopo 25 s senza telefono
+    dà il consiglio giusto (stessa Wi-Fi in rete locale, internet nel sito). Prima restava «In attesa del telefono…».
+  - Telefono (`site/js/tennis/link.js`: `NET_CASA`, `paginaDiCasa`): con `ed=generico` le cause del collegamento non
+    riuscito sono dette con parole di tutti i giorni (niente «SBLOCCA LA RETE.cmd», firewall, server, «versione LAN»).
+  - Prove: programma Windows 67/67 (+1), sito 354/354 (+1), gioco 2295/2295 (+1); impronte identiche; build fiera e
+    generica. Nel browser: «Pronti» dopo 27 s mostra il consiglio nel riquadro giallo.
+  - Non verificato: Windows (avvio senza domanda, menu, installer installato), telefono vero.
+  - Resta aperto (decisione 1): nel programma Windows il telefono apre una pagina servita dal computer con un certificato
+    locale, quindi il browser del telefono mostra un avviso di sicurezza finché non si installa il certificato. Si toglie
+    solo facendo aprire al telefono la pagina del sito pubblico (collegamento via internet, come nella versione web).
+
+- **B98.9 (03/12) · Studio TV.** `docs/b98/tv.md`: cinque strade (cavo HDMI, browser della TV, app per Google TV / Fire
+  TV, Google Cast con app ricevente, mirroring), ritardo atteso, lavoro, priorità. Solo studio: niente provato su una TV.
 

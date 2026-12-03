@@ -895,7 +895,9 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       e cambiava a ogni clic). Chiavi `supershot.avversario3d` e `supershot.avversario`, solo generico.
 - [x] B98.2 telefono senza nome né lingua: la lingua è quella del gioco (`linguaGioco()`, nel QR `&lg=it`), il nome non
       si chiede (`telefonoChiedeNome()`); corretto il pannello «La tua racchetta» che si rompeva a telefono collegato.
-- [ ] B98.3 avvio senza domande sulla rete · B98.4 fine partita · B98.5 opzioni · B98.6 layout · B98.7 identità ·
-      B98.8 animazioni · B98.9 studio TV.
+- [x] B98.3 avvio senza domande sulla rete: lettura di netsh corretta (causa della domanda a ogni avvio), Super Shot non
+      chiede più niente all'avvio, parole semplici nel menu, nell'installer, in «Pronti» e sul telefono.
+- [x] B98.9 studio TV in `docs/b98/tv.md`.
+- [ ] B98.4 fine partita · B98.5 opzioni · B98.6 layout · B98.7 identità · B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

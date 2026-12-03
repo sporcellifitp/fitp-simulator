@@ -171,7 +171,8 @@ Connessioni attive
 test('tempi: firewall, gioco bloccato; monitor ricordato quando si trascina la finestra', () => {
   assert.equal(DESKTOP.firewallAskMs, 60000);
   assert.ok(DESKTOP.hangDialogMs >= 5000 && DESKTOP.hangReloadMs > DESKTOP.hangDialogMs);
-  assert.match(main, /signal: ctrl\.signal,\n\s*message: 'I telefoni devono poter raggiungere questo computer\.'/);
+  // (B98.3: il testo della domanda sta in testiRete di desktop-core.mjs, provato in desktop-core.test.mjs)
+  assert.match(main, /signal: ctrl\.signal,\n\s*\.\.\.testiRete\(P, \{ secondi: Math\.round\(waitMs\/1000\) \}\)\.domanda \}\);/);
   assert.match(main, /win\.on\('unresponsive', onUnresponsive\);\n  win\.on\('responsive', onResponsive\);/);
   assert.match(main, /buttons: \['Ricarica il gioco', 'Aspetta', 'Chiudi il programma'\]/);
   assert.match(main, /function onResponsive\(\)\{\n  clearTimeout\(hangTimer\); hangTimer = null;\n  if \(hang\)\{ hang\.back = true; hang\.ctrl\.abort\(\); \}/, 'la finestra si chiude da sola quando il gioco risponde');

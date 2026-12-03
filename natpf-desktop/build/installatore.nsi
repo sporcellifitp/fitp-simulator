@@ -55,7 +55,13 @@ BrandingText "${NOME} ${BUILD}"
 !define MUI_ABORTWARNING
 
 !define MUI_WELCOMEPAGE_TITLE "Installazione di ${NOME}"
+; B98.3: nel prodotto per casa (SENZA_STAND) le stesse pagine con parole di tutti i giorni: niente «firewall», «certificati»
+; o cartelle di sistema; la regola si crea lo stesso, qui sotto
+!ifdef SENZA_STAND
+!define MUI_WELCOMEPAGE_TEXT "Versione ${BUILD}.$\r$\n$\r$\nSe ${NOME} è già installato viene aggiornato: i tuoi progressi e le tue impostazioni restano.$\r$\n$\r$\nVerranno creati i collegamenti nel menu Start e sul desktop, e il gioco viene preparato per usare il telefono come racchetta sulla Wi-Fi di casa.$\r$\n$\r$\nSe ${NOME} è aperto, verrà chiuso.$\r$\n$\r$\nFai clic su Avanti per continuare."
+!else
 !define MUI_WELCOMEPAGE_TEXT "Versione ${BUILD}.$\r$\n$\r$\nSe ${NOME} è già installato viene aggiornato: impostazioni e certificati restano.$\r$\n$\r$\nVerranno creati i collegamenti nel menu Start e sul desktop e una regola del firewall di Windows che apre il gioco ai telefoni della rete locale (solo dispositivi della stessa rete).$\r$\n$\r$\nSe ${NOME} è aperto, verrà chiuso.$\r$\n$\r$\nFai clic su Avanti per continuare."
+!endif
 !insertmacro MUI_PAGE_WELCOME
 ; aggiornamento: la cartella è quella dell'installazione precedente, non si chiede
 !define MUI_PAGE_CUSTOMFUNCTION_PRE SaltaCartella
@@ -63,11 +69,15 @@ BrandingText "${NOME} ${BUILD}"
 !insertmacro MUI_PAGE_INSTFILES
 !define MUI_FINISHPAGE_TITLE "${NOME} è installato"
 !ifdef SENZA_STAND
-!define FINE_COMANDI "Il gioco si apre a schermo intero sul monitor più grande. Tasto destro sul gioco per i comandi del programma (schermo, rete per i telefoni, ricarica, esci). Con una tastiera: F11 schermo intero, Ctrl+Maiusc+M monitor successivo."
+!define FINE_COMANDI "Il gioco si apre a schermo intero. F11 passa dallo schermo intero alla finestra; con il tasto destro sul gioco trovi gli altri comandi (schermo, telefono, esci)."
 !else
 !define FINE_COMANDI "Il gioco si apre a schermo intero sul monitor più grande (il ledwall, se collegato come monitor esteso). Con il solo mouse: tasto destro sul gioco per i comandi del programma (pannello dello stand, schermo, rete, ricarica, esci). Con una tastiera: F9 pannello, F11 schermo intero, Ctrl+Maiusc+M monitor successivo."
 !endif
+!ifdef SENZA_STAND
+!define MUI_FINISHPAGE_TEXT "Avvialo dal collegamento sul desktop o dal menu Start.$\r$\n$\r$\n${FINE_COMANDI}"
+!else
 !define MUI_FINISHPAGE_TEXT "Avvialo dal collegamento sul desktop o dal menu Start.$\r$\n$\r$\n${FINE_COMANDI}$\r$\n$\r$\nCertificati e impostazioni: %LOCALAPPDATA%\${DATI} (restano anche se disinstalli)."
+!endif
 !define MUI_FINISHPAGE_RUN
 !define MUI_FINISHPAGE_RUN_TEXT "Avvia ${NOME}"
 !define MUI_FINISHPAGE_RUN_FUNCTION Avvia
@@ -216,7 +226,11 @@ Section "${NOME}"
   nsExec::ExecToLog 'netsh advfirewall firewall add rule name="${REGOLA}" dir=in action=allow program="$INSTDIR\${EXE}" enable=yes profile=any remoteip=localsubnet'
   Pop $0
   ${If} $0 != 0
+!ifdef SENZA_STAND
+    MessageBox MB_ICONEXCLAMATION "Il gioco è installato, ma il collegamento dei telefoni non è stato preparato (codice $0).$\r$\nSe il telefono non si collega: tasto destro sul gioco → Rete per i telefoni → Ripara il collegamento." /SD IDOK
+!else
     MessageBox MB_ICONEXCLAMATION "Regola del firewall non creata (codice $0).$\r$\nIl gioco funziona; per i telefoni, nel programma: tasto destro sul gioco → Rete per i telefoni → Apri la rete ai telefoni." /SD IDOK
+!endif
   ${EndIf}
 
   WriteRegStr HKLM "${CHIAVE}" "DisplayName" "${NOME}"

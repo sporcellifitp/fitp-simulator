@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import vm from 'node:vm';
-import { DESKTOP, UPDATE_ACTIONS, chooseDisplay, nextDisplay, displayLabel, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, readSettings, writeSettings, windowsVersion, readBuild,
+import { DESKTOP, UPDATE_ACTIONS, chooseDisplay, nextDisplay, displayLabel, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, vociRete, testiRete, readSettings, writeSettings, windowsVersion, readBuild,
   windowedBounds, needsRefit, displayToFollow, shortcutFor, fullscreenTarget, initialWanted, placeMode, TRAILER_RE, trailerFiles, trailerNameMatches,
   startupDisplayQuestion, displayAnswer, ledwallGuess, displayChoices, displaysState, isSquare, displayPixels,
   COMMANDS, PAGE_COMMANDS, staffMenu, appMenu, menuCommands, contextMenuMode, navigationAllowed, safeFileName, uniqueName, downloadTarget, downloadAllowed,
@@ -61,6 +61,11 @@ test('firewall: regola per l\'eseguibile, solo rete locale, con il permesso di W
   assert.ok(!ruleCoversExe(en, 'C:\\Altro\\NATPF Simulator.exe'), 'regola per un altro percorso');
   assert.ok(!ruleCoversExe(en.replace('Yes', 'No'), exe), 'regola disattivata');
   assert.ok(!ruleCoversExe('Nessuna regola corrisponde ai criteri specificati.', exe));
+  // B98.3: Windows in italiano, uscita di netsh in code page 850 letta come UTF-8 («Sì» → «S\ufffd»), righe con \r\n
+  const oem = it.replace('Sì', 'S\ufffd').replace(/\n/g, '\r\n');
+  assert.ok(ruleCoversExe(oem, exe), 'la regola dell\'installer si riconosce anche con la «ì» rovinata');
+  assert.ok(!ruleCoversExe(oem.replace('S\ufffd', 'No'), exe), 'disattivata resta disattivata');
+  assert.ok(!ruleCoversExe(it.replace('Sì', 'No'), exe));
 });
 
 test('impostazioni salvate nella cartella dei dati; versione di Windows dalla versione del gioco', () => {
@@ -112,7 +117,7 @@ test('installer: aggiorna sopra senza chiedere, /S /AGGIORNA dal gioco aspetta l
   // file non scritti (con /S si salterebbero in silenzio): installazione fermata
   assert.match(setup, /ClearErrors\s+File \/r "\$\{SRC\}\/\*"\s+WriteUninstaller[^\n]*\s+\$\{If\} \$\{Errors\}\s+\$\{OrIfNot\} \$\{FileExists\} "\$INSTDIR\\\$\{EXE\}"\s+Abort/);
   // i dati dell'utente (impostazioni, certificati, aggiornamenti scaricati) non si toccano
-  assert.ok(!/LOCALAPPDATA/.test(setup.replace(/^;.*$/gm, '').replace(/MUI_FINISHPAGE_TEXT[^\n]*/, '')), 'nessuna operazione su %LOCALAPPDATA%');
+  assert.ok(!/LOCALAPPDATA/.test(setup.replace(/^;.*$/gm, '').replace(/MUI_FINISHPAGE_TEXT[^\n]*/g, '')), 'nessuna operazione su %LOCALAPPDATA%');
 });
 
 test('finestra di partenza e di ritorno: al centro dell\'area utile, al massimo 1280×720, tutta dentro il monitor', () => {
@@ -483,4 +488,22 @@ test('domanda del monitor senza risposta: non sovrascrive un ledwall salvato e s
   assert.match(main, /displayAnswer\(q, clicked, settings\)/);
   assert.match(main, /savedId: sessionDisplayId \?\? settings\.displayId/, 'la proposta di questa sessione non tocca le impostazioni');
   assert.match(main, /cancelId: q\.choices\.length/, 'Esc non è un clic su un monitor');
+});
+
+test('B98.3 prodotto per casa: nessuna domanda sulla rete all\'avvio e parole semplici; la fiera resta com\'era', async () => {
+  const { PRODOTTI } = await import('../src/prodotto.mjs');
+  assert.equal(PRODOTTI.fiera.domandaRete, true); assert.equal(PRODOTTI.generico.domandaRete, false);
+  // fiera: voci e testi di sempre
+  assert.deepEqual(vociRete(PRODOTTI.fiera).map(v => v.label), ['Apri la rete ai telefoni (firewall)…', 'Indirizzi e certificato per i telefoni…']);
+  const F = testiRete(PRODOTTI.fiera, { secondi: 30 });
+  assert.equal(F.domanda.message, 'I telefoni devono poter raggiungere questo computer.');
+  assert.match(F.domanda.detail, /entro 30 secondi/); assert.equal(F.nonRiuscita.message, 'Rete non aperta.'); assert.equal(F.riuscita, null);
+  // casa: stesse azioni, senza parole tecniche, e nessun testo per la domanda (non si fa)
+  const voci = vociRete(PRODOTTI.generico), G = testiRete(PRODOTTI.generico);
+  assert.deepEqual(voci.map(v => v.cmd), ['rete-apri', 'rete-indirizzi']);
+  assert.equal(G.domanda, undefined);
+  for (const t of [...voci.map(v => v.label), G.nonRiuscita.message, G.nonRiuscita.detail, G.riuscita.message, G.riuscita.detail]) assert.doesNotMatch(t, /firewall|certificat|rete locale|amministratore|aprire? la rete|NATPF/i, t);
+  // l'avvio guarda il prodotto, non chiede e basta
+  const main = fs.readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  assert.match(main, /if \(!\(await firewallReady\(\)\)\)\{ if \(P\.domandaRete === false\) log\([^)]*\); else await openFirewall\(\); \}/);
 });

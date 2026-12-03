@@ -116,12 +116,32 @@ export function motivoPronti({ modo = 'cpu', pronta = false, telefono = true, te
 // B96.3 (revisione UX del 29/11): i tre passi del telefono come li vede chi gioca, con lo stato vero di ciascuno (prima:
 // «tocca «Collega»», un pulsante che sul telefono non c'è, e «Telefono pronto» già a sensori accesi). Funzione pura:
 // { passi: [{ testo, stato: 'fatto'|'ora'|'dopo' }], riga } dagli stati del collegamento (connesso, sensori, pronto)
-export function passiTelefono({ connesso = false, sensori = false, pronto = false } = {}){
+// B98.3: la riga dice anche che cosa non va, con parole di tutti i giorni (prima restava «In attesa del telefono…» per
+// sempre): problema 'perso' | 'errore' | 'denied' | 'nomotion' | 'insecure' (stati di natpf_phone_racket), e dopo
+// ATTESA_TELEFONO_MS senza telefono il consiglio giusto per come è collegato il gioco (lan: rete di casa; altrimenti internet)
+export const ATTESA_TELEFONO_MS = 25000;
+export const PROBLEMI_TELEFONO = Object.freeze({
+  perso: 'Telefono scollegato: riapri la pagina sul telefono, si ricollega da solo.',
+  errore: 'Il collegamento non è pronto su questo computer: controlla che sia connesso alla rete, poi torna indietro e riprova.',
+  denied: 'Il telefono non ha dato i sensori. iPhone: ricarica la pagina e tocca «Consenti». Android: tocca il lucchetto accanto all\'indirizzo e consenti i sensori.',
+  nomotion: 'Questo browser non dà i sensori. Usa Chrome su Android o Safari su iPhone e inquadra di nuovo il codice.',
+  insecure: 'Il telefono ha aperto la pagina in modo non protetto e non può dare i sensori: inquadra di nuovo il codice.',
+  attesaLan: 'Il telefono non si collega? Mettilo sulla stessa Wi-Fi di questo computer e inquadra di nuovo il codice.',
+  attesaRete: 'Il telefono non si collega? Controlla che abbia internet e inquadra di nuovo il codice.',
+});
+export function problemaTelefono({ stato = '', telefono = '', connesso = false, attesaMs = 0, lan = false } = {}){
+  if (PROBLEMI_TELEFONO[telefono] && telefono !== 'perso' && telefono !== 'errore') return { tipo: telefono, testo: PROBLEMI_TELEFONO[telefono] };
+  if (stato === 'lost') return { tipo: 'perso', testo: PROBLEMI_TELEFONO.perso };
+  if (stato === 'error') return { tipo: 'errore', testo: PROBLEMI_TELEFONO.errore };
+  if (!connesso && attesaMs >= ATTESA_TELEFONO_MS) return { tipo: 'attesa', testo: lan ? PROBLEMI_TELEFONO.attesaLan : PROBLEMI_TELEFONO.attesaRete };
+  return null;
+}
+export function passiTelefono({ connesso = false, sensori = false, pronto = false, problema = null } = {}){
   const fatto = [connesso || sensori || pronto, sensori || pronto, pronto];
   const ora = fatto.indexOf(false);
   const testi = ['Inquadra il codice con la fotocamera del telefono', 'Sul telefono tocca «Attiva i sensori»', 'Tieni il telefono come una racchetta: si prepara da solo'];
   const riga = pronto ? 'Telefono pronto' : sensori ? 'Sensori attivi: la racchetta si sta preparando…' : connesso ? 'Telefono collegato ✓ Ora tocca «Attiva i sensori» sul telefono' : 'In attesa del telefono…';
-  return { passi: testi.map((testo, i) => ({ testo, stato: fatto[i] ? 'fatto' : i === ora ? 'ora' : 'dopo' })), riga };
+  return { passi: testi.map((testo, i) => ({ testo, stato: fatto[i] ? 'fatto' : i === ora ? 'ora' : 'dopo' })), riga: !pronto && problema?.testo ? problema.testo : riga, avviso: !pronto && !!problema?.testo };
 }
 // B96.4: stato dell'invito per chi ospita (funzione pura): { stato: 'attesa'|'ok'|'errore', testo, riprova }. Le parole sono
 // quelle di chi gioca (partita, amico), non room, host o Player 2
@@ -135,7 +155,7 @@ export function statoInvito({ url = '', dentro = false, pronto = false, nome = '
   return { stato: 'attesa', testo: 'In attesa del tuo amico: mandagli il link, lo apre sul suo computer o sulla sua TV.', riprova: false };
 }
 export const TESTO_COPIATO = 'Link copiato! Invialo al tuo amico per farlo entrare nella partita.';
-const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.stato === 'fatto' ? 'fatto' : p.stato === 'ora' ? 'ora' : ''}"${p.stato === 'ora' ? ' aria-current="step"' : ''}>${p.testo}</li>`).join('')}</ol><p class="ss-tel-riga" role="status">${P.riga}</p>`;
+const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.stato === 'fatto' ? 'fatto' : p.stato === 'ora' ? 'ora' : ''}"${p.stato === 'ora' ? ' aria-current="step"' : ''}>${p.testo}</li>`).join('')}</ol><p class="ss-tel-riga${P.avviso ? ' avviso' : ''}" role="status">${P.riga}</p>`;
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
   // (B97.9: «allenamento», la scelta del livello di Super Shot «Stadio», sopra il menu della lobby)
@@ -443,13 +463,19 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     testo('[data-ss-chi-lui]', m === 'cpu' ? 'Avversario' : m === 'friend' ? 'A distanza' : 'Player 2');
     return { io, lui };
   }
+  let attesaDa = 0;   // B98.3: da quando «Pronti» aspetta un telefono che non arriva
   function dipingiRacchetta(){
     const m = modo(), corpo = q('[data-ss-racc-corpo]'), pronta = racchettaPronta();
     // B90 (D4): nella sfida un amico chi invita con il telefono ha anche il QR del suo telefono finché non è collegato
     const telAmico = m === 'friend' && telefono() && !st().phoneLinked;
     const telPronto = telefonoPronto();
-    const P = passiTelefono({ connesso: !!st().phoneConnected, sensori: !!st().phoneLinked, pronto: telPronto });
-    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}`;
+    // B98.3: che cosa non va, se qualcosa non va (stato del collegamento, sensori negati, attesa lunga senza telefono)
+    const PL = ui?.phone?.state || {};
+    if (st().phoneConnected || schermataDaPasso(L?.step, interna) !== 'pronti' || !telefono()) attesaDa = 0; else if (!attesaDa) attesaDa = performance.now();
+    const guaio = problemaTelefono({ stato: PL.state, telefono: PL.phone, connesso: !!st().phoneConnected, attesaMs: attesaDa ? performance.now() - attesaDa : 0,
+      lan: !!ui?.phone?.lanOrigin || /[?&]lan=1(&|$)/.test(globalThis.location?.search || '') });
+    const P = passiTelefono({ connesso: !!st().phoneConnected, sensori: !!st().phoneLinked, pronto: telPronto, problema: guaio });
+    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}|${guaio?.tipo || ''}`;
     testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');
     if (corpo && corpo.dataset.k !== chiave){
       corpo.dataset.k = chiave;

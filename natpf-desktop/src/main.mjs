@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { DESKTOP, chooseDisplay, nextDisplay, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, readSettings, writeSettings,
+import { DESKTOP, chooseDisplay, nextDisplay, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, testiRete, readSettings, writeSettings,
   windowedBounds, needsRefit, displayToFollow, shortcutFor, fullscreenTarget, initialWanted, placeMode, UPDATE_ACTIONS,
   startupDisplayQuestion, displayAnswer, displaysState, displayPixels,
   COMMANDS, PAGE_COMMANDS, staffMenu, appMenu, menuCommands, contextMenuMode, navigationAllowed, downloadTarget, downloadAllowed,
@@ -377,7 +377,7 @@ async function openFirewall({ ask = true } = {}){
     let r = { response: 1 };
     try {
       r = await dialog.showMessageBox(win, { type: 'question', buttons: ['Apri la rete ai telefoni', 'Più tardi'], defaultId: 0, cancelId: 1, title: P.nome, signal: ctrl.signal,
-        message: 'I telefoni devono poter raggiungere questo computer.', detail: `Windows chiederà il permesso di amministratore per aprire ${P.nome} alla rete locale (solo dispositivi della stessa rete). Si fa una volta per ogni posizione del programma.\n\nSe nessuno risponde entro ${Math.round(waitMs/1000)} secondi il gioco parte lo stesso («Più tardi»): la rete si apre dopo con il tasto destro → «Rete per i telefoni».` });
+        ...testiRete(P, { secondi: Math.round(waitMs/1000) }).domanda });
     } catch (e){ log('domanda del firewall non riuscita', e.message); }
     clearTimeout(timer);
     if (ctrl.signal.aborted) log('firewall: nessuna risposta, più tardi');
@@ -386,7 +386,10 @@ async function openFirewall({ ask = true } = {}){
   const ok = await new Promise(resolve => execFile('powershell.exe', elevatedPowershellArgs(firewallCommand(process.execPath, RULE)), { windowsHide: true, timeout: 120000 }, err => resolve(!err)));
   const ready = await firewallReady();
   log('firewall', { richiesto: ok, pronto: ready, exe: process.execPath, regola: RULE });
-  if (!ready) dialog.showMessageBox(win, { type: 'warning', title: P.nome, message: 'Rete non aperta.', detail: 'Il gioco funziona, ma i telefoni potrebbero non collegarsi. Riprova con il tasto destro sul gioco → «Rete per i telefoni» → «Apri la rete ai telefoni», oppure chiedi a chi gestisce il PC.' });
+  // B98.3: nel prodotto per casa chi ha chiesto la riparazione dal menu vede anche l'esito buono, con parole semplici
+  const T = testiRete(P);
+  if (!ready) dialog.showMessageBox(win, { type: 'warning', title: P.nome, ...T.nonRiuscita });
+  else if (!ask && T.riuscita) dialog.showMessageBox(win, { type: 'info', title: P.nome, ...T.riuscita });
   return ready;
 }
 
@@ -678,7 +681,9 @@ async function main(){
   blocker = powerSaveBlocker.start('prevent-display-sleep');
   // firewall prima del server: con la regola già presente Windows non mostra il suo avviso (se lì si preme «Annulla»
   // Windows crea regole di blocco). L'installazione l'ha già creata; se qualcuno l'ha tolta, si chiede qui
-  if (!(await firewallReady())) await openFirewall();
+  // B98.3: nel prodotto per casa (Super Shot) nessuna domanda all'avvio: se la regola manca, a chiedere è Windows con il
+  // suo avviso di sempre; la riparazione resta nel menu («Il telefono non si collega?»)
+  if (!(await firewallReady())){ if (P.domandaRete === false) log('firewall: regola non trovata, nessuna domanda all\'avvio'); else await openFirewall(); }
   // B39 n. 5: porta occupata (8443 del gioco): finestra italiana con la porta vera, chi la tiene (se si sa), «Riprova» e
   // «Chiudi il programma»; lo stesso testo sulla pagina di avvio (sul ledwall). Prima l'errore inglese di Electron con il
   // solo «OK» (la 8080 dell'avvio guidato) o la 8443 sempre nominata, e il programma si chiudeva

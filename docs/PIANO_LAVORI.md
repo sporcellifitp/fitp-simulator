@@ -26,13 +26,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 **Checkpoint del 03/12/2026 · B98 Super Shot verso il rilascio consumer (in corso).**
 - Richiesta dell'utente del 03/12 dopo la prova della `prova-23`: revisione in dieci punti. Audit, piano a passi, decisioni
   da chiedere e stato in **`docs/b98/LEGGIMI.md`**; studio TV in `docs/b98/tv.md`.
-- Fatto e pubblicato: B98.1 (Chi gioca a due posti, `03f61f7`), B98.2 (telefono senza nome né lingua).
-- Verifiche dell'ultimo passo: gioco 2294/2294, sito 353/353, programma Windows 67/67, build fiera e generica, impronte
+- Fatto e pubblicato: B98.1 (Chi gioca a due posti, `03f61f7`), B98.2 (telefono senza nome né lingua, `1513c46`),
+  B98.3 (avvio senza domande sulla rete), B98.9 (studio TV).
+- Verifiche dell'ultimo passo: gioco 2295/2295, sito 354/354, programma Windows 67/67, build fiera e generica, impronte
   `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico).
-- **Prossima azione esatta:** B98.3 (avvio del programma Windows senza domande sulla rete: `natpf-desktop/src/main.mjs`,
-  `desktop-core.mjs` `ruleCoversExe`, `vociRete`, `testiRete`; `prodotto.mjs` `domandaRete`; `build/installatore.nsi`),
-  poi B98.4 (fine partita: `natpf_ss_stadio.js` `fineStadio`/`vestiFine`), B98.5 → B98.8 nell'ordine di
-  `docs/b98/LEGGIMI.md` §2. Le decisioni del §3 si chiedono all'utente una alla volta.
+- **Prossima azione esatta:** B98.4 (fine partita in tre livelli: `natpf_ss_stadio.js` `fineStadio`/`vestiFine`,
+  `natpf_match_stats.viewOf` con la colonna dell'avversario, `natpf-ss-stadio.css`; «Gioca ancora» anche dal telefono),
+  poi B98.5 → B98.8 nell'ordine di `docs/b98/LEGGIMI.md` §2. Le decisioni del §3 si chiedono all'utente una alla volta.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 
