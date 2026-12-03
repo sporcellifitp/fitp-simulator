@@ -857,7 +857,9 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] B97.10 minigiochi in J con l'anteprima del campo.
 - [x] B97.11 sblocchi e SuperCoin (e pagine della lobby in J, «Collega» compresa).
 - [x] B97.12 classifiche e opzioni in J.
-- [~] B97.13 stadio di J nelle Opzioni, prova completa, installer finale.
+- [x] B97.13a stadio di J come campo, scelto nelle Opzioni.
+- [x] B97.13b prova completa nel browser e correzioni (guida e fogli in J, menu quadrato e verticale).
+- [~] Installer finale (workflow «prova», menu=stadio), poi ritorno dall'utente.
 - [ ] B97.8 coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e
   SuperCoin · B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».

@@ -330,3 +330,15 @@ test('B97.13 lo stadio di J è un campo in più (solo aspetto) e si sceglie anch
   assert.ok(read('../natpf-ui.css').toString().includes('#title-modal #natpf-campo-row { display: none; }'), 'senza Stadio la riga resta nascosta');
   assert.ok(read('../natpf-ss-stadio.css').toString().includes('html[data-ss-stile="stadio"] #title-modal #natpf-campo-row:not(.hidden) { display: flex; }'));
 });
+
+test('B97.13 guida, telefono e ospite in J; menu leggibile anche in quadrato e in verticale (solo grafica)', () => {
+  const css = read('../natpf-ss-stadio.css').toString();
+  const fogli = 'html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam)';
+  for (const sel of ['.natpf-sheet {', '.sheet-title {', '.sheet-kicker {']) assert.ok(css.includes(`${fogli} ${sel}`), sel);
+  assert.match(css, /\.natpf-guide \.onb-ctrl \.seg-btn\[aria-pressed="true"\]/, 'la scelta Smartphone/Mouse resta visibile');
+  // quadrato e verticale: saldo più basso senza la parola, tessere senza rialzo, sottotitolo di Gioca su una riga
+  assert.match(css, /@container natpf \(max-aspect-ratio: 13\/9\) \{[^@]*\.st-saldo span \{ display: none; \}[^@]*:is\(\.ss-gioca, \.st-sfida\) \{ margin-top: 0; \}/);
+  assert.match(css, /@container natpf \(max-aspect-ratio: 4\/5\) \{[^@]*\.ss-gioca small \{ font-size: 1\.25cqh;/);
+  const b13 = css.slice(css.indexOf('/* B97.13'));
+  assert.doesNotMatch(b13.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(px|vw|vh)\b/);
+});

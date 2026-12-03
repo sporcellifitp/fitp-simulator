@@ -247,3 +247,14 @@ Riferimenti:
     Chromium: Opzioni, menu, minigiochi e partita sullo stadio.
   - Un giro della suite ha avuto 1 errore saltuario in «D3: la durata scelta…» (passa da solo e al giro successivo).
   - Non provato: Windows (prestazioni dello stadio sul PC dello stand), telefono vero.
+- [x] B97.13b (03/12): prova completa nel browser e caccia ai bug.
+  - Guida (`#natpf-onboarding`), foglio del telefono, ospite e camera dell'ospite in J: pannello bianco, titoli e pulsanti
+    di J. Corretto: nella guida il pulsante «Smartphone» scelto era invisibile (testo bianco su bianco).
+  - Menu nel quadrato (900×900): logo più basso, saldo più basso senza la parola «SuperCoin» (basta la moneta), tessere
+    senza rialzo (il link del codice non copre più «Sfida un amico»). Nel verticale (700×1000): logo su una riga sua,
+    tessere sotto il link, sottotitolo di Gioca su una riga.
+  - Provati senza difetti: Sfida un amico (Stesso schermo, Online) fino alle pagine dei telefoni, a 1280×720 e 900×900;
+    lucchetti e traguardo in Chi gioca con i personaggi 3D (programma desktop simulato nel browser).
+  - Prove: gioco 2281/2282 (1 saltata); sito 350/350; build ok.
+  - Punto aperto: le clip della guida (`public/guide/`) mostrano ancora l'arena della fiera; rigenerarle con lo Stadio
+    non è riuscito dallo script (il riscaldamento non parte nascondendo il menu). Non provati: Windows, telefono vero.

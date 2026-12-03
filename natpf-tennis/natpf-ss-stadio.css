@@ -125,6 +125,28 @@
   .ss.ss-stadio .st-modi { grid-template-columns: 1fr; }
 }
 
+/* B97.13 · area quadrata (prova completa): logo e pulsanti più bassi, così il saldo SuperCoin non finisce sotto il logo */
+@container natpf (max-aspect-ratio: 13/9) and (min-aspect-ratio: 401/500) {
+  .ss.ss-stadio .st-logo { height: 6cqh; }
+  .ss.ss-stadio .ss-strumenti { gap: 1cqh; }
+  .ss.ss-stadio :is(.ss-stato, .ss-tondo) { height: 6cqh; min-width: 6cqh; font-size: 1.8cqh; padding: 0 1.5cqh; }
+  .ss.ss-stadio .ss-tondo { font-size: 3cqh; }
+  .ss.ss-stadio .ss-tondo .st-ico { width: 3cqh; height: 3cqh; }
+}
+/* B97.13 · schermi verticali (prova completa): logo su una riga sua sopra i pulsanti (prima li copriva), pulsanti più
+   bassi, testo di GIOCA che sta nella tessera, tessere senza il rialzo (coprivano «Hai ricevuto un codice?») */
+@container natpf (max-aspect-ratio: 4/5) {
+  .ss.ss-stadio .st-logo { top: 3cqh; height: 5.4cqh; }
+  .ss.ss-stadio .ss-alto { top: 10.4cqh; }
+  .ss.ss-stadio .ss-strumenti { gap: 1cqh; }
+  .ss.ss-stadio :is(.ss-stato, .ss-tondo) { height: 5.6cqh; min-width: 5.6cqh; font-size: 1.7cqh; padding: 0 1.4cqh; }
+  .ss.ss-stadio .ss-tondo { font-size: 2.8cqh; }
+  .ss.ss-stadio .ss-tondo .st-ico { width: 2.8cqh; height: 2.8cqh; }
+  .ss.ss-stadio :is(.ss-gioca, .st-sfida) { margin-top: 0; }
+  .ss.ss-stadio .ss-gioca .display { font-size: 7.4cqh; }
+  .ss.ss-stadio .ss-gioca small { font-size: 1.25cqh; letter-spacing: 0.02em; }
+}
+
 /* ── B97.3 · Chi gioca e Pronti in J: titolo in una linguetta bianca, passi e pulsanti di J, striscia bianca in basso con
    i personaggi e il livello, Avanti lime; durate come tessere di J. Stessi elementi e gestori di natpf_super_shot.js. ── */
 .ss.ss-stadio .ss-titolo { background: var(--st-bianco); color: var(--st-inch); border-radius: var(--st-r); padding: 1.5cqh 3.2cqh 1.3cqh 2.6cqh; gap: 0.5cqh; }
@@ -686,3 +708,53 @@ html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] >
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row .lobby-ctrls { flex-wrap: wrap; justify-content: flex-end; gap: 0.8cqh; }
 /* B97.13 · riga «Campo» in Opzioni (lo stadio di J è uno dei campi) */
 html[data-ss-stile="stadio"] #title-modal #natpf-campo-row:not(.hidden) { display: flex; }
+
+/* B97.13 · fogli in J: guida «Come si gioca» e gli altri fogli del gioco (telefono, ospite, webcam) su pannello bianco.
+   Restano come sono quelli dello staff e della fiera (mai con lo Stadio), la pausa e il nickname (già vestiti) */
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam).natpf-sheet-backdrop { background: rgba(16, 19, 26, 0.55); backdrop-filter: none; -webkit-backdrop-filter: none; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .natpf-sheet { border: 0; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch);
+  box-shadow: inset 0 1.1cqh 0 var(--st-lime), 0 2cqh 6cqh rgba(16, 19, 26, 0.35); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .sheet-kicker { color: var(--st-muto); font: 800 1.8cqh/1 var(--st-t); letter-spacing: 0.1em; text-transform: uppercase; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .sheet-title { color: var(--st-inch); font: 900 6cqh/0.9 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; letter-spacing: 0; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) :is(.sheet-desc, p) { color: var(--st-muto); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) :is(.lobby-primary, .lobby-secondary, .lobby-ghost, .btn) { border: 0; border-radius: var(--st-r) !important; box-shadow: none; transform: none;
+  font: 900 2.6cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; letter-spacing: 0; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) :is(.btn:not(.lobby-primary):not(.guide-next), .lobby-secondary, .lobby-ghost) { background: var(--st-grigio); color: var(--st-inch); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) :is(.lobby-primary, .guide-next) { background: var(--st-lime); color: var(--st-inch); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) :is(.lobby-primary, .lobby-secondary, .lobby-ghost, .btn):is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.7cqh 0 var(--st-lime); transform: translateY(-0.7cqh); outline: none; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .lobby-seg { gap: 0.6cqh; padding: 0; border: 0; background: none; }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .lobby-seg .seg-btn { border: 0; border-radius: var(--st-r) !important; background: var(--st-grigio); color: var(--st-inch); box-shadow: none; font: 800 1.8cqh/1 var(--st-t); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .lobby-seg .seg-btn:is(.selected, [aria-pressed="true"], [aria-checked="true"]) { background: var(--st-inch); color: var(--st-bianco); box-shadow: inset 0 -0.6cqh 0 var(--st-lime); }
+html[data-ss-stile="stadio"] :is(#natpf-onboarding, #natpf-phone-modal, #natpf-guest-modal, #natpf-guest-cam) .lobby-seg .seg-btn::before { content: none; }
+/* guida: disegno su piastra blu notte, blocchi grigi con la riga lime (gioco: riga blu), puntini lime */
+html[data-ss-stile="stadio"] .natpf-guide .guide-close { border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-close:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); outline: none; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-viewport { border-radius: var(--st-r); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-card { background: none; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-media .guide-clip { border-radius: var(--st-r); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-card-title { color: var(--st-inch); font: 900 5cqh/0.95 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-card-title i { background: var(--st-lime); color: var(--st-inch); font-family: var(--st-d); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block { border: 0; border-radius: var(--st-r); background: var(--st-grigio); box-shadow: inset 0.6cqh 0 0 var(--st-lime); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block.guide-game { box-shadow: inset 0.6cqh 0 0 #2350A8; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block h4, html[data-ss-stile="stadio"] .natpf-guide .guide-game h4 { color: var(--st-muto); font: 800 1.6cqh/1 var(--st-t); letter-spacing: 0.1em; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block p { color: var(--st-inch); font-family: var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-game p { color: var(--st-muto); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block b { color: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-block kbd { border-color: var(--st-cemento); background: var(--st-bianco); color: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-dot::before { background: var(--st-cemento); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-dot.on::before { background: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-dot:focus-visible { outline-color: var(--st-lime); }
+html[data-ss-stile="stadio"] .natpf-guide .onb-ctrl { gap: 0.6cqh; padding: 0; border: 0; background: none; }
+html[data-ss-stile="stadio"] .natpf-guide .onb-ctrl .seg-btn { border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); box-shadow: none; font: 800 1.8cqh/1 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-guide .onb-ctrl .seg-btn[aria-pressed="true"] { background: var(--st-inch); color: var(--st-bianco); box-shadow: inset 0 -0.6cqh 0 var(--st-lime); }
+/* B97.13 · saldo SuperCoin nelle aree strette (dopo le regole del B97.11): più basso, senza la parola (basta la moneta);
+   nel quadrato le tessere senza il rialzo, come nel verticale */
+@container natpf (max-aspect-ratio: 13/9) {
+  .ss.ss-stadio .st-saldo { height: 6cqh; padding: 0 1.5cqh 0 1.2cqh; }
+  .ss.ss-stadio .st-saldo b { font-size: 3.2cqh; }
+  .ss.ss-stadio .st-saldo span { display: none; }
+  .ss.ss-stadio :is(.ss-gioca, .st-sfida) { margin-top: 0; }
+}
+@container natpf (max-aspect-ratio: 4/5) {
+  .ss.ss-stadio .st-saldo { height: 5.6cqh; }
+}

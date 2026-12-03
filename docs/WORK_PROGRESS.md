@@ -1369,3 +1369,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2280/2281 (1 saltata); sito 350/350; build generico e fiera ok; Chromium (Opzioni, menu, minigiochi,
   partita).
 - Non verificato: Windows, telefono vero.
+
+## 03/12/2026 · B97.13b prova completa e correzioni (Stadio)
+- File toccati: `natpf-ss-stadio.css` (guida, telefono, ospite in J; menu quadrato e verticale), test B97 +1.
+- Verifiche: gioco 2281/2282 (1 saltata); sito 350/350; build ok; Chromium 1280×720, 900×900, 700×1000 (menu, Sfida un
+  amico, pagine dei telefoni, Chi gioca con i lucchetti 3D a desktop simulato).
+- Non verificato: Windows, telefono vero; clip della guida ancora con l'arena della fiera.

@@ -64,8 +64,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   «Collega» compresa. Dettagli in `docs/b97/LEGGIMI.md`.
 - Fatto B97.12: Classifiche e Opzioni in J (solo grafica).
 - Fatto B97.13a: lo stadio di J è un campo in più (`TEMA_STADIO`), scelto dalla riga «Campo» delle Opzioni con lo Stadio.
-- Prossimo: **B97.13b** prova completa nel browser e caccia ai bug su tutto il percorso, poi installer finale (workflow
-  «prova», menu=stadio) e ritorno dall'utente.
+- Fatto B97.13b: prova completa nel browser (1280×720, 900×900, 700×1000) e correzioni: guida, foglio del telefono e
+  ospite in J (il pulsante «Smartphone» della guida era invisibile); menu quadrato e verticale (logo, saldo, tessere,
+  sottotitolo di Gioca). Provati anche Sfida un amico (Stesso schermo, Online), lucchetti in Chi gioca (desktop simulato),
+  pagine dei telefoni.
+- Prossimo: **installer finale** (workflow «prova», menu=stadio), poi ritorno dall'utente. Punto aperto noto: le clip della
+  guida mostrano ancora l'arena della fiera (non rigenerate con lo Stadio).
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.
