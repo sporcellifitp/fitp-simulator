@@ -2076,4 +2076,9 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   `natpf-b98-asciutto` controlla lunghezze e parole. Nel codice restano i nomi (`punti.cima`).
   `natpf_cal_view.js` si importa anche dalle prove del sito senza l'alias `@natpf/tennis`: non deve importare moduli che
   lo usano (per questo `PRESA_SEMPLICE` sta in `natpf_edition.js`).
+- **Presa in 3D sul telefono** (B98.12): la pagina del telefono non carica three.js. Mostra la figura del gioco come
+  striscia di fotogrammi (`site/tennis/presa-3d.webp`, tempi in `site/js/tennis/presa-3d.js`). Se cambia la posa della
+  presa si rifà con `node scripts/presa3d-fotogrammi.mjs` (da `natpf-tennis`). Un file nuovo della pagina del telefono
+  che non è un modulo JS va aggiunto a mano in `natpf-site-plugin.mjs` (`ENTRIES`, `ALLOWED`) e in
+  `tools/package-natpf.py`, altrimenti non arriva nei pacchetti.
 

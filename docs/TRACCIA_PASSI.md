@@ -909,7 +909,9 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] «Punta» al posto di «cima» in tutti i testi che si leggono (risposta dell'utente del 03/12: «sì, cima la odio,
       parla di punta del telefono oppure indica»): gioco, fiera, pagina del telefono, opzioni, diagnosi (non il registro
       interno delle partite).
-- [ ] Figura della presa in 3D anche sulla pagina del telefono (oggi disegno piatto) e testi corti sul telefono.
+- [x] B98.12 presa in 3D anche sulla pagina del telefono (striscia di fotogrammi del modello del gioco,
+      `site/tennis/presa-3d.webp`, solo `ed=generico`).
+- [ ] Pagina del telefono in Super Shot con i colori dello Stadio (oggi giallo su nero) e testi corti (B98.7).
 - [ ] B98.7 identità · B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

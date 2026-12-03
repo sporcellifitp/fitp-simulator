@@ -29,6 +29,8 @@ export class El {
   querySelector(sel){ if (!this._q.has(sel)){ const el = new El(sel); el.parentElement = new El(); this._q.set(sel, el); } return this._q.get(sel); }
   querySelectorAll(){ return []; }
   closest(){ return null; }
+  // (B98.12: il menu di Super Shot chiede se il fuoco è dentro di sé; a macchina carica partiva dentro queste prove)
+  contains(n){ return n === this; }
   focus(){} blur(){} setAttribute(){} getAttribute(){ return null; } insertAdjacentHTML(){} appendChild(){} prepend(){} insertBefore(){} remove(){} scrollBy(){}
   getBoundingClientRect(){ return { left: 0, top: 0, width: 0, height: 0 }; } play(){ return Promise.resolve(); } getContext(){ return null; }
 }

@@ -1499,3 +1499,18 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   le prove del sito).
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta): la fiera riceve i testi con la prossima versione.
 
+## 03/12/2026 · B98.12 presa in 3D sulla pagina del telefono (Super Shot)
+- File: `site/js/tennis/presa-3d.js` (nuovo), `site/tennis/presa-3d.webp` (nuovo, 69.306 byte, 6000×300),
+  `site/tennis/racchetta.html` (`#grip3d`), `site/js/tennis/racchetta.js`, `lingua.js` (una frase);
+  `natpf-tennis/scripts/presa3d-fotogrammi.mjs` (nuovo), `natpf-site-plugin.mjs` (`ENTRIES`, `ALLOWED`, `.webp`),
+  `tools/package-natpf.py`; prova `tools/test/b98-presa3d-telefono.test.mjs` (4).
+- Verifiche: gioco 2322/2322; sito 359/359; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica (la striscia è in `dist/natpf/tennis/`). Chromium 390×844 sulla pagina vera con `ed=generico`:
+  tre istanti della figura (aperta, chiusa, da dietro).
+- Non verificato: il riquadro dentro una calibrazione vera (mostrato a mano nella prova), telefono vero, Windows.
+- Nota: alla prima passata la suite ha dato 2321/2322: la prova B82.2 «l'host manda il suo rimbalzo» è caduta con
+  `el.contains is not a function` mentre giravano insieme build e impronte (da sola passava, 3 su 3). Il menu di Super
+  Shot era partito dentro la prova e l'elemento finto di `test/ui-world.mjs` non aveva `contains()`: aggiunto. Seconda
+  passata a macchina scarica: 2322/2322.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+

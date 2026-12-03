@@ -39,7 +39,7 @@ def package(output, commit='working-tree'):
                 elif target != 'three':
                     raise ValueError(f'Unexpected external import: {target}')
 
-    for relative in ('tennis/index.html', 'tennis/racchetta.html', 'tennis/build.json',
+    for relative in ('tennis/index.html', 'tennis/racchetta.html', 'tennis/build.json', 'tennis/presa-3d.webp',
                      'js/tennis/main.js', 'js/tennis/racchetta.js', '_headers',
                      'js/vendor/three.module.js', 'js/vendor/THREE-LICENSE.txt',
                      'js/vendor/peerjs.min.js', 'js/vendor/peerjs.LICENSE', 'js/vendor/qrcode.js'):

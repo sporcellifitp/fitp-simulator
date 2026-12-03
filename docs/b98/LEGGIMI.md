@@ -178,6 +178,7 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [x] **B98.6 Layout** (punto 1): passata su 16:9, 21:9, 4:3, quadrato e verticale; «Pronti» a tre colonne; angoli tondi.
 - [x] **B98.10 Presa e gesti in 3D vero** (richiesta del 03/12: «schermate per l'impugnatura 2d e poco comprensibili,
       go all out con modelli 3D»): `natpf_presa3d.js`, sulla posa del gioco.
+- [x] **B98.12 Presa in 3D sulla pagina del telefono**: la figura del gioco a fotogrammi, solo in Super Shot.
 - [x] **B98.11 Tutorial asciutti** (richieste del 03/12: «molto più asciutti, testi grandi e sintetici»; «non usare
       parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande; «punta» al posto di
       «cima» in tutti i testi, fiera e telefono compresi.
@@ -362,4 +363,20 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     pagina») restano. Il registro delle partite (`src/natpf/registro/`, `scripts/registro/`) non è toccato: sono dati e
     rapporti interni, e le prove del Worker confrontano il sorgente riga per riga con quello pubblicato. La prova `natpf-b98-asciutto` controlla che fuori dai commenti la parola non ci sia più.
   - La fiera riceve i testi nuovi con la prossima versione (non ne ho fatta una: si fa quando l'utente la chiede).
-  - Non fatto: la figura della presa sulla pagina del telefono è ancora il disegno piatto (con le scritte nuove).
+
+- **B98.12 (03/12) · La presa in 3D sulla pagina del telefono.**
+  - La pagina del telefono resta leggera (niente three.js): la figura è quella del gioco (`natpf_presa3d.js`)
+    fotografata in una striscia di 20 fotogrammi quadrati da 300 px, `site/tennis/presa-3d.webp` (69 KB). La rifà
+    `natpf-tennis/scripts/presa3d-fotogrammi.mjs` (Chromium, server di vite avviato da sé) quando cambia la posa.
+  - `site/js/tennis/presa-3d.js`: tempi dei fotogrammi (`PRESA_3D`: più fitti dove la mano si chiude) e lettore
+    (`lettorePresa`: scorre lo sfondo del riquadro, si ferma quando non si vede, specchio per i mancini).
+  - `racchetta.html` / `racchetta.js`: riquadro `#grip3d` al posto del disegno `#grip` nei passi «presa» e «tieni
+    fermo» della calibrazione, solo con `ed=generico`; scritta «Come un manico, punta in avanti.». Fiera: disegno di sempre.
+  - La striscia viaggia con la pagina: `natpf-site-plugin.mjs` (`ENTRIES`, `ALLOWED`, tipo `.webp`) e
+    `tools/package-natpf.py`.
+  - Prove: `tools/test/b98-presa3d-telefono` (4): tempi, file (WebP, misure, peso), lettore, pagina.
+  - Nel browser (390×844): pagina vera con `?ed=generico`, riquadro mostrato a mano, tre istanti (mano aperta, chiusa,
+    vista da dietro). **Non visto** dentro una calibrazione vera (l'emulazione non dà i sensori) né su un telefono.
+  - Resta: la pagina del telefono in Super Shot ha ancora i colori di prima (giallo su nero), non quelli dello Stadio
+    (B98.7).
+

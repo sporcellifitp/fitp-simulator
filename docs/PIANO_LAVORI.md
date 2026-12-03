@@ -37,13 +37,15 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi (stesso giorno): «punta» al posto di «cima» in tutti i testi che si leggono, fiera e pagina del telefono comprese
   (risposta dell'utente: «sì, cima la odio, parla di punta del telefono oppure indica»). Gioco 2322/2322, sito
   355/355, programma Windows 67/67, impronte invariate. La fiera riceve i testi con la prossima versione.
-- **Prossima azione esatta:** figura della presa in 3D e testi corti anche sulla **pagina del telefono** in Super Shot
-  (`site/js/tennis/grip-art.js`, figura `#grip` in `racchetta.html`; l'edizione arriva con `edizione-telefono.js`). Poi
-  B98.7 (identità: intro, avvisi, conto alla rovescia, calibrazione, foglio «Collega il telefono», Classifiche,
-  rivincita) e B98.8 (animazioni dei personaggi e Spogliatoio). Strumenti nello scratchpad della sessione
-  (`r1/layout.mjs`, `r1/asc.mjs`, `r1/tre.mjs`, `r1/p3.mjs`); se non c'è più si rifanno con Playwright sulla build
-  generica (`VITE_SS_MENU=stadio npm run build`, servita da `natpf-tennis/dist`). Le decisioni del §3 di
-  `docs/b98/LEGGIMI.md` si chiedono una alla volta.
+- Poi B98.12: la presa in 3D anche sulla pagina del telefono (striscia di fotogrammi del modello del gioco, solo
+  `ed=generico`). Gioco 2322/2322, sito 359/359, programma Windows 67/67, impronte invariate.
+- **Prossima azione esatta:** B98.7 identità, cominciando dalla **pagina del telefono** in Super Shot (colori dello
+  Stadio al posto del giallo su nero, `html[data-ed="generico"]` in `site/tennis/racchetta.html`, `TEMA_GENERICO` in
+  `edizione-telefono.js`), poi intro, avvisi, conto alla rovescia, calibrazione sul computer, foglio «Collega il
+  telefono», Classifiche, rivincita. Poi B98.8 (animazioni dei personaggi e Spogliatoio). Strumenti nello scratchpad
+  della sessione (`r1/layout.mjs`, `r1/asc.mjs`, `r1/tre.mjs`, `r1/p3.mjs`, `r1/tel3.mjs`); se non c'è più si rifanno con
+  Playwright sulla build generica (`VITE_SS_MENU=stadio npm run build`, servita da `natpf-tennis/dist`). Le decisioni
+  del §3 di `docs/b98/LEGGIMI.md` si chiedono una alla volta.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

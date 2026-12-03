@@ -16,6 +16,7 @@ import { swingMessage } from './swing-message.js';
 import { NATPF_BUILD } from './version.js';
 import { createWakeKeeper, createSensorWatch, createResumeVeil } from './phone-keep.js';
 import { gripSvg, GRIP } from './grip-art.js';
+import { lettorePresa } from './presa-3d.js';
 import { platformAccSign, createAccSign, normalizeSample, SIGN, createAxes } from './motion-sign.js';
 import { phoneView, gateOnCfg, gateOnProgress, gateRestore, gateNav, sensorOnGateOpen, sensorOnGateClose, sensorForCal, reportedSensor, tutorialTexts, tutConfirmable, countFlash, rematchOnMsg, rematchView, pauseNote, eventFlash, verdictText, veilText, trialOnMsg, TRIAL_TEXT, trialThresholds, nextOnMsg, nextTap, NEXT_REARM_MS, readyView, nameOnMsg, nameSubmit, NAME_REARM_MS, NAME_TEXT, standView, STAFF_HOLD, batteryAlert, standSignStep, tapVotesSign, handTap, handLabel, HAND_CONFIRM } from './phone-screen.js';
 import { touchLockActive, createTouchLockHistory, installStaffTouch } from './phone-touch-lock.js';
@@ -39,6 +40,8 @@ const ss = { get(k){ try { return JSON.parse(sessionStorage.getItem('natpf-simul
 // collegamento, al collegamento vale come un tocco; langArm: domanda aperta nel riquadro del telefono bloccato (due tocchi)
 // B98.2: in Super Shot la lingua la decide il gioco principale (lg nel QR, poi cfg): niente selettore e niente memoria
 const linguaGioco = linguaDalGioco(location.search);
+// B98.12: la presa in 3D (fotogrammi del modello del gioco) solo nel generico; nella fiera il disegno di sempre
+const presa3d = edizioneTelefono(location.search) === 'generico' && $('#grip3d') ? lettorePresa($('#grip3d')) : null;
 let lang = linguaGioco || readLang(), langPending = null, langDirty = false, langArm = null, langArmT = null;
 // testo nella lingua della pagina (i testi nascono in italiano: si traducono quando si scrivono)
 const L = s => phoneText(s, lang);
@@ -272,7 +275,10 @@ function paint(){
   paintShots();
   paintTut(v);
   const holding = viewScreen === 'cal' && sensor === 'cal' && (cal.state.step === 'grip' || cal.state.step === 'still');
-  show('#grip', holding && grip !== 'flat'); show('#gripFlat', holding && grip === 'flat');
+  // B98.12 (Super Shot): al posto del disegno piatto la presa in 3D del gioco, che si chiude sul telefono e gira
+  const tre = !!presa3d && holding && grip !== 'flat';
+  show('#grip', holding && grip !== 'flat' && !presa3d); show('#gripFlat', holding && grip === 'flat');
+  if (presa3d){ show('#grip3d', tre); if (tre){ presa3d.mano($('#hand').value); presa3d.start(); } else presa3d.stop(); }
   const dial = grip === 'flat' && face.ready && (viewScreen === 'ready' || (viewScreen === 'cal' && ['free', 'swings'].includes(cal.state.step)));
   show('#faceDial', dial); show('#faceTxt', dial);
   paintTouchLock();
@@ -327,7 +333,7 @@ function calUi(){
   if (cal.leading) ui('Preparati', 'Tieni il telefono come in partita, fermo.');
   else if (st.step === 'still' && grip === 'flat') ui('Pronto, fermo', 'Telefono in orizzontale nel palmo, display verso di te: il dorso guarda la rete come le corde. Resta fermo così per 2 secondi.');
   // stessi passi e stesse parole del computer (natpf_cal_view.js): si guarda il computer, qui c'è il riassunto
-  else if (st.step === 'still') ui('Tieni fermo', `${GRIP.short}. Guarda il computer.`);
+  else if (st.step === 'still') ui('Tieni fermo', presa3d ? 'Come un manico, punta in avanti.' : `${GRIP.short}. Guarda il computer.`);
   else if (st.step === 'grip') ui('La tua presa', 'Tienilo comodo, senza stringere.');
   else if (st.step === 'swings'){
     const plan = st.plan || calibrationPlan(st.options), w = plan[st.idx], stroke = (w === 'L') !== (st.options.hand === 'left') ? 'Dritto' : 'Rovescio';

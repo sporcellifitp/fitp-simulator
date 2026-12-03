@@ -146,7 +146,7 @@ export const PHONE_EXACT = [
   ['Preparati', 'Get ready'], ['Tra un attimo si calibra.', 'Calibration starts in a moment.'],
   ['Al servizio', 'Serving'], ['Pausa', 'Pause'], ['Pronto', 'Ready'], ['Pronto ✓', 'Ready ✓'], ['Partita', 'Match'], ['Sono pronto', 'I’m ready'],
   ['Tieni il telefono come in partita, fermo.', 'Hold the phone as in a match, still.'], ['Tieni fermo', 'Hold still'],
-  ['La tua presa', 'Your grip'], ['Tienilo comodo, senza stringere.', 'Hold it comfortably, without squeezing.'],
+  ['La tua presa', 'Your grip'], ['Come un manico, punta in avanti.', 'Like a handle, top forward.'], ['Tienilo comodo, senza stringere.', 'Hold it comfortably, without squeezing.'],
   ['Disteso nel palmo come un manico, punta in avanti', 'Lying in the palm like a handle, top forward'],
   ['Nel palmo, schermo verso di te, punta in avanti', 'In the palm, screen towards you, top forward'],
   ['Nel pugno come un martello, punta in avanti', 'In the fist like a hammer, top forward'],
