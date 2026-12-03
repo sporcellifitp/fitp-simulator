@@ -1,0 +1,188 @@
+# B98 · Super Shot verso il rilascio consumer: revisione di UX, collegamento, personaggi, animazioni, identità e fine partita
+
+Richiesta dell'utente del 03/12/2026 (dopo la prova dell'installer `prova-23` su Windows): dieci punti in quattro parti,
+metodo a fasi (audit → riferimenti → soluzioni → decisioni → implementazione → verifica). Solo edizione `generico`
+(Super Shot, stile «Stadio»). La fiera resta identica: impronte da controllare a ogni passo.
+
+Principi dell'utente: consumer first · less is more · coerenza visiva · naturalità · gameplay first · autonomia ·
+niente eredità inutili · verifica concreta. Le decisioni che cambiano il gameplay si chiedono, una alla volta, con
+problema, alternative e raccomandazione.
+
+Perché Super Shot sta nel repository di NATPF Simulator: è lo stesso codice con due «edizioni»
+(`natpf-tennis/src/natpf/edizioni/generico.js` = Super Shot, `torino-2026.js` = fiera). Si costruiscono due programmi
+diversi dallo stesso branch `natpf-simulator`; non c'è (ancora) un repository separato.
+
+## 1. Audit (03/12) · che cosa c'è davvero
+
+Fatto con sei letture del codice in parallelo e con il gioco aperto in Chromium (build `VITE_SS_MENU=stadio`, ponte del
+programma Windows simulato per i personaggi 3D, 1280×720 e 1920×1080; una partita intera giocata dal giocatore simulato).
+
+### 1.1 Collegamento del telefono nel programma Windows (punto 3) · la criticità più grave
+
+- Il programma Windows usa **solo la rete locale**, per tutte e due le edizioni: `natpf-desktop/src/main.mjs:147-165`
+  avvia il server `lan/server.mjs` (HTTPS 8443, `upstream:false`) e la pagina del certificato (HTTP 8081); il gioco si
+  apre su `https://localhost:8443/?lan=1` (`desktop-core.mjs:13`). `?lan=1` sceglie il trasporto (`lan-transport.js:2`,
+  `link.js:160,172`): segnalazione su WebSocket locale, WebRTC senza STUN/TURN.
+- Il QR porta a `https://192.168.x.x:8443/natpf/tennis/racchetta.html?lan=1&ed=generico` (`natpf_lan.js:10-19`,
+  `natpf_phone_racket.js:97-100,720`). Il certificato è firmato da una CA locale: **senza installare il certificato sul
+  telefono il browser mostra l'avviso di sicurezza** (pulsante «Prima volta su questo telefono», `index.html:675-681`).
+- La domanda all'avvio è un `dialog.showMessageBox` di Electron (`main.mjs:678-681`, `:379-380`): «I telefoni devono poter
+  raggiungere questo computer.» · «Apri la rete ai telefoni» / «Più tardi», poi UAC. Non guarda l'edizione.
+  `firewallReady()` (`:366-369`) legge `netsh … show rule` con `ruleCoversExe` (`desktop-core.mjs:235-238`), che cerca
+  `/(enabled|abilitat)[^\n]*:\s*(yes|sì|si)/`. **Causa probabile del ripetersi della domanda** (non provata su Windows):
+  `execFile` decodifica in UTF-8 l'uscita di netsh, che è nella code page OEM: «Sì» diventa «S�» e il controllo fallisce
+  anche con la regola dell'installer presente.
+- Altri punti tecnici visibili: secondo dialogo «Rete non aperta.» (`main.mjs:389`); menu «Rete per i telefoni» con
+  firewall, indirizzi e certificato (`desktop-core.mjs:14-15,322,333`, `main.mjs:393-397`); installer
+  (`build/installatore.nsi:58,219`); errore della porta (`desktop-core.mjs:429-433`).
+- Che cosa succede oggi: senza internet funziona sulla stessa Wi-Fi; con telefono e PC su reti diverse (4G, Wi-Fi ospiti,
+  isolamento dei dispositivi) non si collega mai; con il firewall chiuso il telefono riprova all'infinito.
+- «Sfida un amico» nel programma Windows passa dal relay del server locale (`lan/game-handler.mjs:32,40`): l'amico deve
+  essere sulla stessa rete. La partita online vera c'è solo nel sito (`natpf_p2p.js:18`, PeerJS).
+- Testi tecnici: `natpf_ui.js:575` (codice d'errore grezzo), `:581-586`, `:85-89`, `:738` (localhost, `npm run
+  dev:https`, `avvia-lan.cmd`); `natpf_versus.js:30-66` («server», «collegamento diretto»); `natpf_super_shot.js:130`;
+  telefono `link.js:67-75` («SBLOCCA LA RETE.cmd», firewall, hotspot, «versione LAN»), `edizione-telefono.js:18`.
+- Riconnessione: il telefono riprova da solo (1, 2 … 6 s, in LAN senza fine; `link-life.js:10,22-29`); il gioco va in
+  pausa e riprende con il conto alla rovescia rigiocando il punto (`natpf_ui.js:783-800`, `natpf_phone_watch.js:135-152`).
+
+### 1.2 Pagina del telefono (punti 2 e 5)
+
+- Percorso: link → attiva i sensori → (tutorial) → calibrazione → pronto (`phone-screen.js:26-80`, `racchetta.js:251-296`).
+- **Nome**: `#nameBox` «Come ti chiami?» (`racchetta.html:228-234`) quando il gioco manda `nm` in «Pronto per la
+  partita» (`natpf_ready_go.js:129,183-185`; telefono `phone-screen.js:48,72`). Nessun controllo dell'edizione: in Super
+  Shot lo chiede a ogni arrivo. Il gioco sa già il nome (`ui.events.nickname`, `natpf_events.js:168-172`) e il personaggio.
+- **Lingua**: tre selettori sul telefono (`#langBar` :163, `#langOptions` :206, `#langLock` :249; `racchetta.js:1165-1192`),
+  salvati in `natpf-simulator.lingua`. Il gioco non ha una lingua sua: i menu sono solo in italiano e i testi della
+  partita seguono la lingua del telefono (`natpf_lang.js:1-5`, `natpf_phone_racket.js:574,680-694`).
+- Canali già esistenti: QR con `lan|peer`, `ed=generico`, `#s=&k=`; messaggi `cfg{…,lg}` (gioco → telefono) e
+  `lang{l,k}`, `nm`, `dev{nm:1}` (telefono → gioco).
+- Resti della fiera sul telefono: `link.js:69-72`, titolo «NATPF» per un attimo (`racchetta.html:8,173`).
+- Opzioni del telefono che toccano i gesti: «Movimento: Naturale / Corto-compatto» (`#motionRange`), «Riconosci il gesto
+  solo mentre tengo premuto» (`#intentGate`), «Gioca con i tocchi».
+
+### 1.3 Scelta del personaggio (punto 6) · causa del difetto
+
+- **Il personaggio della CPU non si sceglie: è calcolato dal tuo.** 3D: `natpf_personaggi3d.js:88-94`
+  (`rivale3d = altro(id, 5)`, `listaPersonaggi3d`); generici: `natpf_personaggi_generici.js:262-263` (`rivaleDi`,
+  `looksGenerici`). Ogni clic sul nastro (`natpf_super_shot.js:783`) ricalcola anche l'avversario (`nomi()` :400).
+- Vale anche per il secondo giocatore dello «Stesso schermo» (nessuna scelta sua) e per l'amico online (ognuno vede la
+  sua coppia: la scelta non viaggia).
+- L'avversario calcolato può essere un personaggio ancora bloccato.
+- Nessun dato per personaggio oltre a nome e modello (niente statistiche: i personaggi sono solo aspetto).
+- Test che fissano la regola di oggi: `natpf-personaggi-b83` :194-209, :426; `natpf-b85-personaggi3d` :203-219;
+  `natpf-b95-identita` :27, :42; `natpf-b88-verso-fiera` :115; `natpf-b97-stadio` :76-78.
+- Nel browser: in «Chi gioca» il nastro è tagliato a destra (11 volti), la nota del livello è tagliata, le targhe dei nomi
+  coprono i piedi, il personaggio in primo piano tiene la racchetta davanti al viso.
+
+### 1.4 Opzioni (punto 7) · inventario
+
+Visibili in Super Shot (pagina Opzioni, `index.html:506-636`):
+
+| Voce | Chiave | Di base | Che cosa cambia | Proposta |
+|---|---|---|---|---|
+| Schermo intero (pulsante) | — | — | schermo | resta (il pulsante oggi è bianco su bianco: difetto) |
+| All'avvio: Schermo intero / Finestra | `natpf-tennis.fullscreen` | auto | **niente** in Super Shot | togliere |
+| Puntatore Normale / Grande | `natpf-tennis.puntatore` | Grande nel programma | freccia gialla da ledwall | togliere, Normale fisso |
+| Giochi con la mano Destra / Sinistra | `natpf-tennis.hand` | Destra | specchia il personaggio e i gesti | resta (personale) |
+| Segnale del momento giusto: Di base / Sì / No | `natpf-tennis.segnaleTempo` | auto | anello visivo, non i tempi | resta, due stati |
+| Scia della palla | `natpf-tennis.sciaPalla` | No | solo estetica | resta (estetica) |
+| Movimenti come nel video («PROVA») | `natpf-tennis.drittoVideo` | Sì | solo disegno dei colpi | togliere, Sì fisso |
+| Rimbalzo realistico («PROVA») | `natpf-tennis.rimbalzoRealistico` | No | **fisica** dopo il rimbalzo | **chiedere** |
+| Qualità grafica | `tennis-simulator.grafica` | Auto | prestazioni | resta |
+| Campo | `tennis-simulator.campo` | aperto | scena | resta |
+| Volumi | `natpf.audio` | 0,8 | audio | resta |
+| Telefono: «Dimentica pallonetto e palla corta imparati» | `natpf-tennis.specials` | — | **gesti** imparati | **chiedere** |
+| Rivedi l'intro | — | — | — | togliere dalle opzioni |
+
+Altrove: livello e durata (scelte di partita), «Cambia regole» (Singolare/Doppio, chi batte, visuale), foglio del
+telefono («Rifai i gesti», «Inverti direzioni», «Salta l'impugnatura», «Calibra con i gesti», «Salta la calibrazione»),
+pausa (musica, voce, visuale, schermo, moviola, ricalibra). Parametri dell'indirizzo che cambiano il gioco anche nella
+build consumer: `ritmo`, `lancio=prima`, `cal`, `dritto`, `grafica`, `diag`.
+
+### 1.5 Animazioni (punto 8) · come sono fatte
+
+- Nessuna clip registrata nei modelli (GLB con 0 animazioni, 24 ossa): tutto è codice, su tre strati.
+  - A · motore (fiera e Super Shot): `player_body_animation.js` (busto a molle, piedi, mani), `racket_kinematics.js`
+    (tabelle di pose per colpo: caricamento, frusta, chiusura; durata 0,28–0,35 s).
+  - B · «movenze» (solo Super Shot, `natpf_movenze.js`): tre clip del corpo intero ricavate da riprese vere (dritto,
+    rovescio a due mani, servizio; 18 punti a 24 fps), macchina a stati base → prepara → colpo → chiusura; passi piantati,
+    split-step, molle sui salti di posa.
+  - C · ossa dei personaggi 3D (`natpf_mascot_rig.js`): `poseMovenzeBody` scrive bacino, tre vertebre, testa, gambe e i
+    bersagli delle braccia (IK a due ossa); pugno risolto con i limiti del polso, racchetta messa nel pugno (`placeRacket`),
+    mano libera sul cuore della racchetta in attesa e nel rovescio.
+- La racchetta è figlia della radice dell'attore, non di un osso della mano: la mano la raggiunge (o la racchetta viene
+  riportata nel pugno).
+- La radice non gira mai in gioco (0 o π, a scatto solo a inizio punto); le torsioni sono di bacino e spalle.
+- **L'animazione è solo aspetto**: il contatto lo decide il gioco (`game_engine.js:2247,2672`, `natpf_skill.js:364-371`);
+  test «SOLO L'ASPETTO» in `natpf-b86-movenze` (:428).
+- Limiti già scritti (`docs/b86/movenze.md` §5, §8.6): niente clip per volée, slice, schiacciata, pallonetto, colpo in
+  corsa, risposta; rovescio cucito da due riprese; servizio 1,4–2,2 volte più veloce del vero; lato previsto male in
+  alcuni casi (cambio di lato tardivo = transizione rapida); racchetta in basso dopo un rovescio basso; piccolo scatto
+  del braccio sinistro in attesa al servizio; mano libera che salta all'inizio dell'esultanza.
+- Strumenti: `scripts/movenze/fluidita.mjs` (scatti per articolazione), `fogli-gioco.mjs` (fotogrammi da vicino),
+  `misura-gioco.mjs`.
+
+### 1.6 Fine partita (punto 10)
+
+- `hud_ui.js:334-411` riempie il vecchio `#victory-modal`; con lo Stadio `vestiFine` (`natpf_ss_stadio.js:196-246`) ci
+  mette sopra il pannello `st-fine` (titolo, risultato, tre righe, premio) e la striscia dei pulsanti.
+- Tempi: scritta di fine 2,6 s + attesa 1,8 s, poi il pannello entra in 0,34 s.
+- Statistiche disponibili per lato (`natpf_match_stats.js:167-177`): punti vinti e persi, %, ace, vincenti, errori (rete,
+  fuori, a vuoto), colpi, servizi, più veloce, colpi super, tempi (perfetto, anticipo, ritardo, buono), scambio più
+  lungo, serie. **Contro il computer c'è solo la colonna di chi gioca**: i numeri della CPU non si raccolgono.
+- Oggi si mostrano: colpo più veloce, colpi perfetti «x su y», power shot; premio in SuperCoin e prossimo personaggio.
+- Nel browser: pannello largo 45,8 % con righe quasi vuote, «CAMBIA PERSONAGGIO» che esce dalla sua tessera, striscia
+  bianca bassa alta 26,5 % con molto vuoto, quattro frasi di spiegazione, nessun confronto con l'avversario.
+- «Rivincita» apre `#natpf-rematch` con l'aspetto vecchio (blu, altri caratteri).
+
+### 1.7 Identità e coerenza (punto 9)
+
+- **Intro**: video dello stadio blu della fiera con il vecchio logo «Super SHOT» rosa e giallo e il pulsante giallo.
+- Due sistemi di impaginazione: le viste di Super Shot (menu, Chi gioca, Pronti, Spogliatoio) e le **pagine della vecchia
+  lobby** vestite in J (Opzioni, Classifiche, Allenamento, Minigiochi): titoli, pulsante «Indietro», «Come si gioca» e
+  «Esci da schermo intero» stanno in posti diversi.
+- Classifiche: testo con i nomi dei livelli della fiera («Bambini ×1 · Facile ×1,1 · Evento ×1,4»).
+- Ancora con l'aspetto vecchio (blu, Barlow, giallo e rosa): `#natpf-rematch`, `#natpf-toast` (anche per SuperCoin e
+  sblocchi), `#natpf-hand-notice`, `#natpf-prematch` (conto alla rovescia), `#natpf-trial`, `#natpf-calibra`,
+  `#natpf-wipe`, `#center-banner-layer`, `#natpf-hot-rally`, `#natpf-split-hud`, `#natpf-challenge-demo`,
+  `#companion-modal`, `#connect-certificate-dialog`, `#natpf-phone-hold`, `#natpf-popups`, `#natpf-cue-hint`,
+  `#natpf-serve-halo`, `#natpf-serve-hint`, `.natpf-cal-hint`, `.natpf-hold`, `#natpf-tastiera`.
+- Foglio «Collega il telefono»: cinque linguette «1 · Collega … 5 · Pronto», «Torna alla lobby», «Apri il link del
+  controller», doppione del QR di «Pronti».
+- Testi della fiera raggiungibili: `index.html:1150` (titolo del pulsante pausa: «pannello dello stand»), `:677`
+  («versione LAN classica», «PREPARA I TELEFONI»).
+
+### 1.8 Layout (punto 1)
+
+- Opzioni: righe larghe tutto il pannello con l'etichetta a sinistra e i pulsanti a destra (molto vuoto), pannello
+  tagliato in basso, pulsante dello schermo bianco su bianco.
+- Chi gioca: vedi 1.3. Pronti: sottotitolo tagliato («Fulmine contro …»).
+- Fine partita: vedi 1.6.
+- Da misurare su più formati (21:9, 16:9, 4:3, quadrato, verticale) e sul telefono (360×640, 390×844, 412×915).
+
+## 2. Soluzioni e passi
+
+Ordine: prima quello che non dipende da decisioni dell'utente.
+
+- [ ] **B98.1 Chi gioca a due posti** (punto 6): TU e AVVERSARIO scelti separatamente, posto attivo evidente, livello
+      accanto all'avversario; secondo giocatore dello «Stesso schermo» con la sua scelta.
+- [ ] **B98.2 Telefono senza domande** (punti 2 e 5): niente nome e niente lingua sul telefono in Super Shot; nome,
+      personaggio e lingua arrivano dal gioco (QR e `cfg`).
+- [ ] **B98.3 Avvio senza domande sulla rete** (punto 3, parte che non cambia l'architettura): in Super Shot nessun
+      dialogo all'avvio, lettura di netsh corretta, riparazione proposta solo se il telefono non si collega, parole semplici.
+- [ ] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica, dettaglio a richiesta, premio in una
+      riga, pulsanti proporzionati; rivincita nello stesso stile.
+- [ ] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta.
+- [ ] **B98.6 Layout** (punto 1): passata su tutti i formati.
+- [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
+- [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
+- [ ] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md`.
+
+## 3. Decisioni da prendere con l'utente (una alla volta)
+
+1. Collegamento del telefono nel programma Windows: via internet di base (come nel sito: niente certificato né firewall,
+   serve l'indirizzo pubblico del sito) con la rete locale come riserva, oppure solo rete locale.
+2. Rimbalzo realistico (fisica).
+3. Gesti imparati (pallonetto e palla corta): azzeramento.
+4. Opzioni del telefono che toccano i gesti (Movimento, «solo mentre tengo premuto», «Gioca con i tocchi»).
+5. Doppio contro il computer in «Cambia regole».
