@@ -924,3 +924,94 @@ html[data-ss-stile="stadio"] .natpf-guide .onb-ctrl .seg-btn[aria-pressed="true"
 @container natpf (max-aspect-ratio: 4/5) {
   .ss.ss-stadio .st-saldo { height: 5.6cqh; }
 }
+
+/* ── B98.13 · identità fuori dal menu (docs/b98/LEGGIMI.md §1.7) ──
+   I riquadri del gioco di prima (rivincita, avvisi, conto alla rovescia, prova, mano, scritte in campo, tastiera…) prendono
+   colori e caratteri da variabili (natpf-ui.css, :root). Con lo Stadio le variabili diventano quelle di J: inchiostro e
+   lavagna al posto del blu notte, lime al posto del giallo, Mona Sans e Figtree al posto di Barlow. Solo grafica. */
+:root[data-ss-stile="stadio"] {
+  --font-display: var(--st-d); --font-text: var(--st-t);
+  --ink-950: #0B0D12; --ink-900: var(--st-inch); --ink-800: var(--st-tab); --ink-700: var(--st-tab2);
+  --panel: rgba(16, 19, 26, 0.92); --panel-solid: var(--st-tab);
+  --line: rgba(201, 208, 217, 0.16); --line-strong: rgba(201, 208, 217, 0.34);
+  --text: var(--st-bianco); --text-2: var(--st-cemento); --text-3: #8A93A3;
+  --ball: var(--st-lime); --ball-ink: var(--st-inch); --pink: var(--st-aura); --blue: var(--st-blu);
+}
+/* Mona Sans è largo: nei riquadri di prima va stretto come nel menu, e dritto (non ha il corsivo) */
+:root[data-ss-stile="stadio"] :is(#natpf-rematch, #natpf-toast, #natpf-hand-notice, #natpf-prematch, #natpf-trial, #center-banner-layer,
+  #natpf-hot-rally, #natpf-split-hud, #natpf-challenge-demo, #companion-modal, #connect-certificate-dialog, #natpf-phone-hold,
+  #natpf-popups, #natpf-cue-hint, #natpf-serve-hint, .natpf-cal-hint, .natpf-hold, #natpf-tastiera) :is(*, *::before, *::after),
+:root[data-ss-stile="stadio"] :is(#natpf-toast, #natpf-hand-notice, #natpf-cue-hint, #natpf-serve-hint, #natpf-hot-rally) {
+  font-stretch: var(--st-stretto); font-style: normal;
+}
+/* avviso: targa chiara al centro sotto la barra in alto, grande, con il segno lime (prima una pillola scura e piccola
+   sopra i pulsanti del menu) */
+:root[data-ss-stile="stadio"] .natpf-toast { top: 14cqh; bottom: auto; max-width: 84cqw; padding: 1.8cqh 3cqh 1.8cqh 4.4cqh; border: 0;
+  border-radius: calc(var(--st-r) * 1.4); background: var(--st-bianco); color: var(--st-inch); box-shadow: 0 1.2cqh 3.4cqh rgba(16, 19, 26, 0.34);
+  font: 800 min(3.2cqh, 2.2cqw)/1.2 var(--st-t); }
+:root[data-ss-stile="stadio"] .natpf-toast::before { content: ""; position: absolute; left: 1.8cqh; top: 1.6cqh; bottom: 1.6cqh; width: 0.9cqh;
+  border-radius: 0.5cqh; background: var(--st-lime); box-shadow: inset 0 0 0 0.12cqh rgba(16, 19, 26, 0.18); }
+/* rivincita: scheda bianca come le altre finestre dello Stadio */
+:root[data-ss-stile="stadio"] .natpf-rematch { background: rgba(16, 19, 26, 0.62); -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ss-stile="stadio"] .rematch-card { border: 0; border-radius: calc(var(--st-r) * 2); background: var(--st-bianco); color: var(--st-inch);
+  box-shadow: 0 2cqh 6cqh rgba(16, 19, 26, 0.45); }
+:root[data-ss-stile="stadio"] .rematch-kicker { color: var(--st-muto); font-weight: 800; }
+:root[data-ss-stile="stadio"] :is(.rematch-title, .rematch-name, .rematch-tile b, .rematch-band) { font-weight: 900; }
+:root[data-ss-stile="stadio"] :is(.rematch-sub, .rematch-tile small) { color: var(--st-muto); }
+:root[data-ss-stile="stadio"] :is(.rematch-tile, .rematch-band) { border-color: var(--st-grigio); border-radius: calc(var(--st-r) * 1.4); background: var(--st-grigio); color: var(--st-inch); }
+:root[data-ss-stile="stadio"] :is(.rematch-tile, .rematch-band):hover { background: var(--st-cemento); }
+:root[data-ss-stile="stadio"] :is(.rematch-tile, .rematch-band).selected { border-color: var(--st-inch); background: var(--st-lime); color: var(--st-inch); box-shadow: none; }
+:root[data-ss-stile="stadio"] .rematch-tile.selected .rematch-icon { stroke: var(--st-inch); }
+:root[data-ss-stile="stadio"] .rematch-player + .rematch-player { border-top-color: var(--st-grigio); }
+:root[data-ss-stile="stadio"] .rematch-auto { color: var(--st-blu); }
+:root[data-ss-stile="stadio"] .rematch-btn { border-color: var(--st-cemento); border-radius: calc(var(--st-r) * 1.4); color: var(--st-inch); font-weight: 800; }
+:root[data-ss-stile="stadio"] .rematch-btn:hover { background: var(--st-grigio); color: var(--st-inch); }
+:root[data-ss-stile="stadio"] .rematch-btn.primary { border-color: var(--st-lime); background: var(--st-lime); color: var(--st-inch); box-shadow: 0 0.8cqh 0 rgba(16, 19, 26, 0.16); }
+:root[data-ss-stile="stadio"] .rematch-btn.primary:hover { background: #D6F65A; }
+:root[data-ss-stile="stadio"] :is(.rematch-tile, .rematch-band, .rematch-btn):focus-visible { outline-color: var(--st-blu); }
+
+/* ── B98.13 · intro nativa (natpf_intro.js, introNativa): niente video. Il marchio del menu sopra un campo disegnato qui,
+   in prospettiva, che sfuma nel buio; pallina lime che attraversa, pulsante lime. Animazioni in codice (regola delle
+   fondamenta), fermate da «riduci il movimento» come quelle dell'intro di prima ── */
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio { background: var(--st-inch); font-family: var(--st-t); }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio :is(.intro-video, .intro-still, .intro-title) { display: none; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-shade { inset: auto; left: 50%; bottom: -6cqh; width: 150cqh; height: 325cqh; transform-origin: 50% 100%;
+  transform: translateX(-50%) perspective(110cqh) rotateX(58deg); border: 0.9cqh solid var(--st-bianco); box-sizing: border-box;
+  box-shadow: 0 0 0 200cqh var(--st-blu);
+  background:
+    linear-gradient(var(--st-bianco), var(--st-bianco)) 12.5% 0 / 0.9cqh 100% no-repeat,
+    linear-gradient(var(--st-bianco), var(--st-bianco)) 87.5% 0 / 0.9cqh 100% no-repeat,
+    linear-gradient(var(--st-bianco), var(--st-bianco)) 50% 23.07% / 75% 0.9cqh no-repeat,
+    linear-gradient(var(--st-bianco), var(--st-bianco)) 50% 76.93% / 75% 0.9cqh no-repeat,
+    linear-gradient(var(--st-bianco), var(--st-bianco)) 50% 50% / 0.9cqh 53.86% no-repeat,
+    var(--st-campo); }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, var(--st-inch) 0%, var(--st-inch) 51%, rgba(16, 19, 26, 0.86) 60%, rgba(16, 19, 26, 0) 94%); }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-stage { z-index: 2; width: 92cqw; gap: 3cqh; padding: 15cqh 0 11cqh; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-logo { display: block; height: min(19cqh, 11cqw); aspect-ratio: 1779 / 285; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-tag { opacity: 1; font: 700 min(2.5cqh, 1.6cqw)/1.2 var(--st-t); letter-spacing: 0.3em; color: var(--st-cemento); text-shadow: none; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-tag::before { content: ""; display: block; width: 14cqh; height: 0.9cqh; margin: 0 auto 2.6cqh; border-radius: 0.5cqh; background: var(--st-lime); }
+/* pallina: entra da sinistra, rimbalza sul campo ed esce a destra */
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-stage::after { content: ""; position: absolute; left: -6cqh; bottom: 24cqh; width: 4.4cqh; height: 4.4cqh; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle at 35% 30%, #F1FFB0, var(--st-lime) 58%, #8FB300); box-shadow: 0 0 2.4cqh rgba(200, 240, 49, 0.5); }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-start { height: 8.6cqh; padding: 0 5cqh; border-radius: calc(var(--st-r) * 1.4); background: var(--st-lime); color: var(--st-inch);
+  font: 900 min(3.4cqh, 2.3cqw)/1 var(--st-d); font-stretch: var(--st-stretto); letter-spacing: 0.04em; box-shadow: 0 1cqh 0 rgba(0, 0, 0, 0.4); }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-start:focus-visible { outline: 0.5cqh solid var(--st-bianco); outline-offset: 0.6cqh; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio .intro-skip { right: 3cqh; bottom: 3cqh; height: 5.4cqh; padding: 0 2.6cqh; border: 0; border-radius: var(--st-r); background: var(--st-tab2); color: var(--st-bianco);
+  font: 700 min(2.2cqh, 1.5cqw)/1 var(--st-t); letter-spacing: 0.04em; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio:is(.mode-full, .mode-short) .intro-logo { animation: st-intro-marchio 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) 0.15s both; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio:is(.mode-full, .mode-short) .intro-tag { animation: st-intro-su 0.5s var(--ease) 0.75s both; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio:is(.mode-full, .mode-short) .intro-tag::before { animation: st-intro-riga 0.45s var(--ease) 0.6s both; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio.mode-full .intro-stage::after { animation: st-intro-palla 1.7s linear 0.3s both; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio.is-ready :is(.intro-logo, .intro-tag) { animation: none; opacity: 1; transform: none; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio.is-ready .intro-tag::before { animation: none; transform: none; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio.is-ready .intro-stage::after { animation: none; opacity: 0; }
+:root[data-ss-stile="stadio"] .natpf-intro.intro-stadio.is-ready .intro-start { animation: st-intro-respiro 1.6s ease-in-out infinite; }
+@keyframes st-intro-marchio { from { opacity: 0; transform: translateY(-4cqh) scale(1.18); } to { opacity: 1; transform: none; } }
+@keyframes st-intro-su { from { opacity: 0; transform: translateY(2cqh); } to { opacity: 1; transform: none; } }
+@keyframes st-intro-riga { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes st-intro-palla {
+  0% { opacity: 0; left: -6cqh; bottom: 40cqh; } 8% { opacity: 1; }
+  34% { left: 32%; bottom: 13cqh; animation-timing-function: ease-out; } 60% { left: 62%; bottom: 30cqh; animation-timing-function: ease-in; }
+  88% { opacity: 1; } 100% { opacity: 0; left: 104%; bottom: 16cqh; } }
+@keyframes st-intro-respiro { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.035); } }

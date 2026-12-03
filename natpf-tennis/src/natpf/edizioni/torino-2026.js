@@ -44,5 +44,7 @@ export default Object.freeze({
     racchetta: 'Racchetta · smartphone NATPF',
     certificato: 'certificato NATPF',
     tesseraTelefono: 'NATPF',
+    pausa: 'Pausa (Esc) · tenuto premuto 3 secondi: pannello dello stand',
+    certificatoLan: ' Nella versione LAN classica apri anche «PREPARA I TELEFONI» sul PC.',
   }),
 });

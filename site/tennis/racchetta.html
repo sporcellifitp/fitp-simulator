@@ -9,11 +9,19 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ff3d8b'/%3E%3Ccircle cx='44' cy='20' r='9' fill='%23e8ff3a'/%3E%3C/svg%3E">
 <style>
   :root{--bg:#071233;--panel:#13245a;--ink:#f3f6fb;--muted:#a6b6dc;--ball:#e8ff3a;--ok:#4cff8a;--warn:#ffc04d;--bad:#ff6b5e;--pink:#ff3d8b;--bg2:#12286e;--linea:#405b9b;--anello:#2a4590;--scuro:#0b1433;--spento:#2f3a5c}
-  /* B95.5 · Super Shot (ed=generico, edizione-telefono.js): i colori del gioco nuovo; la fiera resta con quelli di sopra */
-  html[data-ed="generico"]{--bg:#121212;--bg2:#262626;--panel:#262626;--muted:#c9c1ad;--ball:#FFD23F;--pink:#FF5DA2;--linea:#4d4d4d;--anello:#FFD23F;--scuro:#121212;--spento:#333333}
-  html[data-ed="generico"] #big{font-style:italic;font-weight:900;letter-spacing:.02em}
-  html[data-ed="generico"] #ring{background:radial-gradient(circle at 50% 40%,#333333,#1a1a1a)}
-  html[data-ed="generico"] .btn.big{box-shadow:0 0 0 4px rgba(255,210,63,.22)}
+  /* B95.5 · Super Shot (ed=generico, edizione-telefono.js): i colori del gioco nuovo; la fiera resta con quelli di sopra.
+     B98.13: sono quelli dello «Stadio» (natpf-ss-stadio.css: inchiostro, lavagna, lime), non più il giallo su nero */
+  html[data-ed="generico"]{--bg:#10131A;--bg2:#1C2230;--panel:#1C2230;--ink:#FFFFFF;--muted:#C9D0D9;--ball:#C8F031;--pink:#FF5A1F;--linea:#2A3242;--anello:#C8F031;--scuro:#10131A;--spento:#2A3242}
+  html[data-ed="generico"] #big{font-weight:900;letter-spacing:.01em}
+  html[data-ed="generico"] #ring{background:radial-gradient(circle at 50% 40%,#2A3242,#151922)}
+  html[data-ed="generico"] .btn.big{box-shadow:0 0 0 4px rgba(200,240,49,.22)}
+  html[data-ed="generico"] .btn{border-radius:18px}
+  html[data-ed="generico"] #tutDots i.seen{background:#C9D0D9}
+  html[data-ed="generico"] :is(#tutOk:disabled,#tutOk.off,#rematch:disabled){color:#8A93A3}
+  html[data-ed="generico"] :is(select,#nameInput){background:#FFFFFF}
+  html[data-ed="generico"] #phoneTouchLock{background:#10131A}
+  html[data-ed="generico"] #phoneTouchLock strong{color:#C8F031}
+  html[data-ed="generico"] #phoneTouchLock[data-slot="p2"] strong{color:#9FD3FF}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;height:100%;background:radial-gradient(circle at 50% 30%,var(--bg2),var(--bg) 70%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow:auto;
     -webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}

@@ -96,5 +96,8 @@ export default Object.freeze({
     racchetta: 'Racchetta · smartphone',
     certificato: 'certificato',
     tesseraTelefono: 'Racchetta',
+    // B98.13: testi della fiera che in Super Shot si potevano ancora leggere (suggerimento del pulsante di pausa, riga del certificato)
+    pausa: 'Pausa (Esc)',
+    certificatoLan: '',
   }),
 });

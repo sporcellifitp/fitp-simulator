@@ -178,6 +178,7 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [x] **B98.6 Layout** (punto 1): passata su 16:9, 21:9, 4:3, quadrato e verticale; «Pronti» a tre colonne; angoli tondi.
 - [x] **B98.10 Presa e gesti in 3D vero** (richiesta del 03/12: «schermate per l'impugnatura 2d e poco comprensibili,
       go all out con modelli 3D»): `natpf_presa3d.js`, sulla posa del gioco.
+- [x] **B98.13 Identità, primo pezzo**: telefono con i colori dello Stadio, intro nativa, avvisi, rivincita, testi della fiera.
 - [x] **B98.12 Presa in 3D sulla pagina del telefono**: la figura del gioco a fotogrammi, solo in Super Shot.
 - [x] **B98.11 Tutorial asciutti** (richieste del 03/12: «molto più asciutti, testi grandi e sintetici»; «non usare
       parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande; «punta» al posto di
@@ -379,4 +380,31 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     vista da dietro). **Non visto** dentro una calibrazione vera (l'emulazione non dà i sensori) né su un telefono.
   - Resta: la pagina del telefono in Super Shot ha ancora i colori di prima (giallo su nero), non quelli dello Stadio
     (B98.7).
+
+- **B98.13 (03/12) · Identità fuori dal menu, primo pezzo (punto 9).**
+  - **Pagina del telefono** (`site/tennis/racchetta.html`, `edizione-telefono.js`): con `ed=generico` i colori sono
+    quelli dello Stadio (inchiostro `#10131A`, lavagna `#1C2230`, lime `#C8F031`), non più giallo su nero; anche lo
+    schermo bloccato durante il gioco (prima blu con le scritte azzurre della fiera), l'icona e il colore della barra.
+    Titoli dritti (prima corsivi), pulsanti più tondi.
+  - **Intro nativa** (`natpf_intro.js`, `introNativa`): con lo Stadio non parte più il video dello stadio blu. Al suo posto
+    il marchio del menu sopra un campo disegnato in CSS in prospettiva, una pallina lime che rimbalza, il pulsante lime;
+    2,4 s e poi «premi un tasto» (prima 7,8 s). Animazioni in codice. La build dello Stadio non scarica più il video
+    (1,2 MB) né la sua ultima inquadratura (`scripts/edizione-plugin.mjs`, `introSenzaVideo`).
+  - **Variabili rivestite** (`natpf-ss-stadio.css`, fondo): i riquadri di prima prendono colori e caratteri dalle variabili
+    di `natpf-ui.css`; con lo Stadio diventano inchiostro, lime, Mona Sans e Figtree. Vale per rivincita, avvisi, conto
+    alla rovescia, prova, mano, scritte in campo, tastiera.
+  - **Avviso** (`#natpf-toast`): targa bianca con il segno lime, grande, al centro sotto la barra in alto (prima una
+    pillola scura e piccola sopra i pulsanti del menu). **Rivincita**: scheda bianca, scelta in lime.
+  - **Testi della fiera tolti**: Classifiche diceva «Bambini ×1 · Facile ×1,1 · Evento ×1,4», ora i nomi di Super Shot
+    (`scoreRule`, `natpf_match_stats.js`); suggerimento del pulsante di pausa («pannello dello stand») e riga del
+    certificato in LAN («PREPARA I TELEFONI») ora sono testi dell'edizione (`testi.pausa`, `testi.certificatoLan`).
+  - Prove: `natpf-b98-identita` (8), `tools/test/b95-telefono` aggiornata. Gioco 2330/2330, sito 359/359, programma Windows
+    67/67, impronte invariate, build fiera e generica.
+  - Nel browser (build generica, 1280×720): intro (ingresso, pallina, pulsante; nessuna richiesta del video), avviso nel
+    menu e in partita, rivincita, foglio del telefono; le undici schermate del menu confrontate prima e dopo il cambio
+    delle variabili: uguali (cambia solo il carattere dei tasti nella guida). Telefono a 390×844: cinque stati.
+  - **Non visto**: conto alla rovescia, prova, avviso della mano, sfida in due e tastiera con i colori nuovi (cambiano
+    con le variabili, non li ho aperti uno per uno); telefono vero; Windows.
+  - **Resta di B98.7**: foglio «Collega il telefono» (cinque linguette, «Torna alla lobby»), pagine della vecchia lobby
+    con «Indietro» e «Come si gioca» in posti diversi, testi corti sulla pagina del telefono.
 

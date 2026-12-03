@@ -39,13 +39,16 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   355/355, programma Windows 67/67, impronte invariate. La fiera riceve i testi con la prossima versione.
 - Poi B98.12: la presa in 3D anche sulla pagina del telefono (striscia di fotogrammi del modello del gioco, solo
   `ed=generico`). Gioco 2322/2322, sito 359/359, programma Windows 67/67, impronte invariate.
-- **Prossima azione esatta:** B98.7 identità, cominciando dalla **pagina del telefono** in Super Shot (colori dello
-  Stadio al posto del giallo su nero, `html[data-ed="generico"]` in `site/tennis/racchetta.html`, `TEMA_GENERICO` in
-  `edizione-telefono.js`), poi intro, avvisi, conto alla rovescia, calibrazione sul computer, foglio «Collega il
-  telefono», Classifiche, rivincita. Poi B98.8 (animazioni dei personaggi e Spogliatoio). Strumenti nello scratchpad
-  della sessione (`r1/layout.mjs`, `r1/asc.mjs`, `r1/tre.mjs`, `r1/p3.mjs`, `r1/tel3.mjs`); se non c'è più si rifanno con
-  Playwright sulla build generica (`VITE_SS_MENU=stadio npm run build`, servita da `natpf-tennis/dist`). Le decisioni
-  del §3 di `docs/b98/LEGGIMI.md` si chiedono una alla volta.
+- Poi B98.13: identità fuori dal menu, primo pezzo (telefono con i colori dello Stadio, intro nativa senza video,
+  avvisi e rivincita, variabili di `natpf-ui.css` rivestite sotto lo Stadio, testi della fiera tolti). Gioco 2330/2330, sito
+  359/359, programma Windows 67/67, impronte invariate.
+- **Prossima azione esatta:** resto di B98.7: aprire nel browser uno per uno conto alla rovescia, prova, avviso della
+  mano, sfida in due e tastiera (ora prendono i colori dalle variabili: correggere quello che stona), poi il foglio
+  «Collega il telefono» (cinque linguette, «Torna alla lobby») e i testi corti sulla pagina del telefono. Poi B98.8
+  (animazioni dei personaggi e Spogliatoio: `scripts/movenze/fogli-gioco.mjs`, `fluidita.mjs`). Strumenti nello
+  scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/intro.mjs`, `r1/telst.mjs`, `r1/partita.mjs`); se non
+  c'è più si rifanno con Playwright sulla build generica (`VITE_SS_MENU=stadio npm run build`, servita da
+  `natpf-tennis/dist`). Le decisioni del §3 di `docs/b98/LEGGIMI.md` si chiedono una alla volta.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

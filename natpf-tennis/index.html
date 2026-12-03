@@ -676,7 +676,7 @@
               <button id="connect-certificate" class="sheet-link" type="button" hidden>Prima volta su questo telefono</button>
               <dialog id="connect-certificate-dialog">
                 <h3>Prepara il telefono</h3>
-                <p>Installa il <span data-ed="testi.certificato">certificato</span> una volta, poi torna al QR del controller. Nella versione LAN classica apri anche «PREPARA I TELEFONI» sul PC.</p>
+                <p>Installa il <span data-ed="testi.certificato">certificato</span> una volta, poi torna al QR del controller.<span data-ed="testi.certificatoLan"></span></p>
                 <div id="connect-certificate-qr" class="natpf-qr"></div>
                 <p id="connect-certificate-url"></p>
                 <form method="dialog"><button>Chiudi</button></form>
@@ -1148,7 +1148,7 @@
     <!-- NATPF: pausa (src/natpf/natpf_pause.js): in partita l'HUD mostra solo tabellone, game ed esito del colpo -->
     <!-- B96.2 (Super Shot): schermo intero solo su richiesta, con questo pulsante in campo accanto alla pausa (natpf_screen.js) -->
     <button id="ss-fs-campo" class="natpf-pause-btn ss-fs-campo" type="button" aria-pressed="false" aria-label="Schermo intero" title="Schermo intero (F)"><svg class="fs-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg><span class="fs-label sr-only">Schermo intero</span></button>
-    <button id="natpf-pause-btn" class="natpf-pause-btn" type="button" aria-label="Pausa (Esc)" title="Pausa (Esc) · tenuto premuto 3 secondi: pannello dello stand"><span aria-hidden="true">❚❚</span></button>
+    <button id="natpf-pause-btn" class="natpf-pause-btn" type="button" aria-label="Pausa (Esc)" title="Pausa (Esc)" data-ed-attr="title:testi.pausa"><span aria-hidden="true">❚❚</span></button>
     <div id="natpf-pause" class="nt-modal-backdrop natpf-sheet-backdrop hidden" role="dialog" aria-labelledby="natpf-pause-title">
       <div class="natpf-sheet natpf-pause-sheet">
         <p class="sheet-kicker">Partita in pausa</p>

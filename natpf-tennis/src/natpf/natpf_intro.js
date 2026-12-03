@@ -34,11 +34,18 @@
 const $ = id => document.getElementById(id);
 const clock = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 import { trailerEvento } from './natpf_edition.js';   // B79: il trailer è del pacchetto dell'evento
+import { stileDaIndirizzo } from './natpf_ss_premium.js';
 
 export const INTRO_KEY = 'natpf-tennis.intro';
 // durata dell'animazione completa (ms) e di quella breve (sessione già vista): allineate alle animazioni dell'intro in natpf-ui.css
 export const INTRO_MS = { full: 7800, short: 1500 };
 // quale video si è visto nella sessione ('trailer' | 'intro'): la seconda volta il titolo sta sulla sua ultima inquadratura
+// B98.13 · Super Shot con lo «Stadio»: intro nativa, senza video. Il video di prima è lo stadio blu della fiera (audit
+// del 03/12: «sfondi ancora con sfondo blu» fuori dall'identità). Al suo posto il marchio del menu su un campo disegnato in
+// CSS (natpf-ss-stadio.css, .natpf-intro.intro-stadio), animato in codice. Fiera e gli altri stili: tutto come prima.
+export const INTRO_NATIVA_MS = 2400;
+export const LOGO_INTRO = './media/marchio/super-shot-d1-menu.svg';
+export const introNativa = (search = '') => stileDaIndirizzo(search) === 'stadio';
 export const INTRO_VIDEO_KEY = 'natpf-tennis.intro.video';
 export const TRAILER = Object.freeze({
   file: 'trailer-aad6b9311db4.mp4',                 // natpf-desktop/media/ (il nome porta i primi 12 caratteri dello sha256)
@@ -118,12 +125,26 @@ export const introStill = seenVideo => (seenVideo === 'trailer' ? TRAILER.still 
 const videoState = v => ({ rs: v?.readyState ?? null, net: v?.networkState ?? null, buf: bufferedEnd(v), t: v?.currentTime ?? null, err: v?.error ? `${v.error.code ?? ''} ${v.error.message || ''}`.trim() : null });
 
 export class NatpfIntro {
+  // (B98.13) veste l'intro nativa: classe, colori dello Stadio da subito (il menu li mette dopo), marchio, niente video
+  _vestiNativa(){
+    this.el.classList.add('intro-stadio');
+    try { document.documentElement.dataset.ssStile = 'stadio'; } catch {}
+    try { const v = $('intro-video'); v?.pause?.(); v?.removeAttribute?.('src'); v?.load?.(); } catch {}
+    try {
+      const palco = this.el.querySelector?.('.intro-stage');
+      if (palco?.insertAdjacentHTML && !palco.querySelector?.('.intro-logo')) palco.insertAdjacentHTML('afterbegin', `<img class="intro-logo" src="${LOGO_INTRO}" alt="" draggable="false">`);
+    } catch {}
+  }
   constructor({ onDone } = {}){
     this.el = $('natpf-intro'); this.onDone = onDone;
     let seen = false; try { seen = sessionStorage.getItem(INTRO_KEY) === '1'; } catch {}
     this.mode = introMode({ search: location.search, seen });
     this.ready = false; this.active = false; this.video = null; this.run = 0;
     if (!this.el) return;
+    this.nativa = introNativa(location.search);
+    if (this.nativa) this._vestiNativa();
+    // build con lo Stadio aperta con un altro stile (?menu=…): il video e l'immagine tolti dalla pagina tornano
+    else try { for (const e of this.el.querySelectorAll?.('[data-src]') || []) if (!e.getAttribute('src')) e.setAttribute('src', e.dataset.src); } catch {}
     this._key = e => this._input(e);
     this.el.addEventListener('pointerdown', e => { e.stopPropagation(); this._input(e); });
     $('intro-skip')?.addEventListener('click', e => { e.stopPropagation(); this.finishAnimation(); });
@@ -140,6 +161,7 @@ export class NatpfIntro {
     this._dropTrailer();
     window.addEventListener('keydown', this._key, true);
     clearTimeout(this._t); clearTimeout(this._w); clearTimeout(this._s);
+    if (this.nativa) return this._begin(mode, run, { fail: true });
     if (mode !== 'full'){
       // intro breve: solo il titolo sull'ultima inquadratura del video visto prima
       let seenVideo = null; try { seenVideo = sessionStorage.getItem(INTRO_VIDEO_KEY); } catch {}
@@ -230,7 +252,7 @@ export class NatpfIntro {
       v?.addEventListener?.('playing', () => clearTimeout(this._s)); v?.addEventListener?.('ended', () => clearTimeout(this._s));
       v?.addEventListener?.('error', () => { if (run === this.run && this.active){ clearTimeout(this._s); this._note('trailer: errore a metà', videoState(v)); this._dropTrailer(); this._still(INTRO_STILL); this._fail(run); this.finishAnimation(); } });
     }
-    clearTimeout(this._t); this._t = setTimeout(() => this.finishAnimation(), introDuration(mode, fail ? 0 : shiftMs));
+    clearTimeout(this._t); this._t = setTimeout(() => this.finishAnimation(), this.nativa && mode === 'full' ? INTRO_NATIVA_MS : introDuration(mode, fail ? 0 : shiftMs));
   }
   // video di prima non partito dopo l'avvio delle animazioni (riproduzione rifiutata): resta l'immagine finale
   _fail(run){ if (run === this.run && this.el){ this._note('immagine finale (nessun video)'); this.el.classList.add('no-video'); this.el.classList.remove('is-trailer'); this.video = null; } }

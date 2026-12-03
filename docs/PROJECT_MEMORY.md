@@ -2076,6 +2076,14 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   `natpf-b98-asciutto` controlla lunghezze e parole. Nel codice restano i nomi (`punti.cima`).
   `natpf_cal_view.js` si importa anche dalle prove del sito senza l'alias `@natpf/tennis`: non deve importare moduli che
   lo usano (per questo `PRESA_SEMPLICE` sta in `natpf_edition.js`).
+- **Identità dello Stadio fuori dal menu** (B98.13): i riquadri del gioco prendono colori e caratteri dalle variabili
+  di `natpf-ui.css` (`--ink-*`, `--panel*`, `--text*`, `--ball`, `--font-*`). In fondo a `natpf-ss-stadio.css` le stesse
+  variabili sono ridefinite sotto `:root[data-ss-stile="stadio"]`: un riquadro nuovo che usa le variabili ha l'aspetto
+  giusto in tutte e due le edizioni senza altro. Mona Sans non ha corsivo ed è largo: i riquadri di prima sono in un
+  elenco che li mette dritti e stretti (`font-stretch`), un riquadro nuovo va aggiunto lì.
+- **Intro di Super Shot** (B98.13): nativa, senza video (`introNativa`, classe `intro-stadio`); la build con
+  `VITE_SS_MENU=stadio` toglie dalla pagina l'indirizzo del video (`data-src`), `natpf_intro.js` lo rimette se si apre
+  un altro stile. La fiera ha il trailer e il video di sempre.
 - **Presa in 3D sul telefono** (B98.12): la pagina del telefono non carica three.js. Mostra la figura del gioco come
   striscia di fotogrammi (`site/tennis/presa-3d.webp`, tempi in `site/js/tennis/presa-3d.js`). Se cambia la posa della
   presa si rifà con `node scripts/presa3d-fotogrammi.mjs` (da `natpf-tennis`). Un file nuovo della pagina del telefono

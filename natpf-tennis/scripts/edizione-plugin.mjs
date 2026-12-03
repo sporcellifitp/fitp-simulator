@@ -13,12 +13,21 @@ export function edizioneDiCostruzione(env = process.env){
   if (!id) throw new Error(`[edizione] NATPF_EDIZIONE=${raw} non esiste: ${Object.keys(EDIZIONI).join(', ')}`);
   return id;
 }
-export function edizionePlugin({ id = edizioneDiCostruzione() } = {}){
-  const ed = EDIZIONI[id];
+// B98.13 · Super Shot costruito con lo «Stadio» (VITE_SS_MENU=stadio) ha l'intro nativa, senza video: la pagina non deve
+// scaricare il video di prima (1,2 MB) né la sua ultima inquadratura. L'indirizzo resta in data-src: natpf_intro.js lo
+// rimette se si apre un altro stile con ?menu=. Fiera e build senza lo Stadio: pagina identica a prima.
+export function introSenzaVideo(html){
+  return String(html)
+    .replace(/(<img class="intro-still") src=("[^"]*")/, '$1 data-src=$2')
+    .replace(/(<video class="intro-video" id="intro-video") src=("[^"]*")([^>]*?) preload="auto"/, '$1 data-src=$2$3 preload="none"');
+}
+export const stileDiCostruzione = (env = process.env) => String(env.VITE_SS_MENU || '').trim().toLowerCase();
+export function edizionePlugin({ id = edizioneDiCostruzione(), stile = stileDiCostruzione() } = {}){
+  const ed = EDIZIONI[id], nativa = id === 'generico' && stile === 'stadio';
   return {
     name: 'natpf-edizione',
     config: () => ({ define: { __NATPF_EDIZIONE__: JSON.stringify(id) } }),
-    transformIndexHtml: { order: 'pre', handler: html => applicaHtml(html, ed) },
+    transformIndexHtml: { order: 'pre', handler: html => (nativa ? introSenzaVideo(applicaHtml(html, ed)) : applicaHtml(html, ed)) },
     generateBundle(){ this.emitFile({ type: 'asset', fileName: 'edizione.json', source: JSON.stringify({ edizione: ed.id, nome: ed.nome }) + '\n' }); },
   };
 }

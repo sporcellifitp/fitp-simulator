@@ -16,7 +16,11 @@ test('B95.5 i valori di base delle variabili sono i colori di prima (fiera ident
 });
 
 test('B95.5 Super Shot: colori, anello, barra e icona solo con ed=generico', () => {
-  assert.match(STILE, /html\[data-ed="generico"\]\{--bg:#121212;--bg2:#262626;--panel:#262626;[^}]*--ball:#FFD23F;/);
+  // B98.13: i colori sono quelli dello «Stadio» (inchiostro e lime), come il menu sul computer
+  assert.match(STILE, /html\[data-ed="generico"\]\{--bg:#10131A;--bg2:#1C2230;--panel:#1C2230;[^}]*--ball:#C8F031;/);
+  assert.ok(!/FFD23F|#121212/i.test(STILE + TEMA_GENERICO.colore + TEMA_GENERICO.icona), 'niente più giallo su nero');
+  const gen = STILE.split('\n').filter(r => r.includes('html[data-ed="generico"]'));
+  assert.ok(gen.some(r => r.includes('#phoneTouchLock{background:#10131A}')), 'anche lo schermo durante il gioco');
   assert.equal(TESTI_TELEFONO.generico.marchio, 'SUPER SHOT');
   const attr = {}, meta = { setAttribute: (k, v) => { attr.meta = v; } }, icona = { setAttribute: (k, v) => { attr.icona = v; } };
   const big = { textContent: 'NATPF' };

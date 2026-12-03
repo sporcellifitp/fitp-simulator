@@ -17,7 +17,7 @@
 // non li riceve.
 // Funzioni pure in alto (le provano i test), poi la classe collegata al motore.
 import { finePunto } from './registro/registro_formato.js';
-import { CPU_LEVELS, LEVEL_NAME, OPPONENT_NAME, OPPONENT_REF, OPPONENTS_REF, levelText } from './natpf_who.js';
+import { CPU_LEVELS, LEVEL_NAME, OPPONENT_NAME, OPPONENT_REF, OPPONENTS_REF, levelText, levelName } from './natpf_who.js';
 import { gameWinner } from './natpf_fair_format.js';
 import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
 
@@ -32,6 +32,9 @@ const num = v => (Number.isFinite(+v) ? +v : 0);
 export const LEVEL_WEIGHT = Object.freeze({ bambini: 1, casual: 1.1, evento: 1.4, pro: 1.6, leggenda: 5 });
 // una riga, per la classifica e il documento
 export const SCORE_RULE = `Punteggio = % di punti vinti × livello (${CPU_LEVELS.map(l => `${LEVEL_NAME[l]} ×${String(LEVEL_WEIGHT[l]).replace('.', ',')}`).join(' · ')})`;
+// B98.13: la stessa frase con i nomi dei livelli dell'edizione (Super Shot: Lenta, Media, Su misura…; prima la pagina
+// «Classifiche» di Super Shot diceva «Bambini ×1 · Facile ×1,1 · Evento ×1,4»). Nella fiera è SCORE_RULE, carattere per carattere
+export const scoreRule = ed => `Punteggio = % di punti vinti × livello (${CPU_LEVELS.map(l => `${levelName(l, ed)} ×${String(LEVEL_WEIGHT[l]).replace('.', ',')}`).join(' · ')})`;
 export function matchScore({ level, won = 0, lost = 0 } = {}){
   const tot = num(won) + num(lost), w = LEVEL_WEIGHT[level];
   if (!tot || !w) return 0;

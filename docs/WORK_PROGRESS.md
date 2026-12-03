@@ -1514,3 +1514,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   passata a macchina scarica: 2322/2322.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
 
+## 03/12/2026 · B98.13 identità fuori dal menu, primo pezzo (Super Shot)
+- File: `site/tennis/racchetta.html`, `site/js/tennis/edizione-telefono.js` (colori dello Stadio con `ed=generico`);
+  `natpf-tennis/src/natpf/natpf_intro.js` (intro nativa), `scripts/edizione-plugin.mjs` (`introSenzaVideo`),
+  `natpf-ss-stadio.css` (variabili rivestite, avviso, rivincita, intro), `natpf_match_stats.js` (`scoreRule`),
+  `natpf_lobby.js`, `index.html` e le due edizioni (`testi.pausa`, `testi.certificatoLan`); prove
+  `test/natpf-b98-identita.test.mjs` (8, nuova), `tools/test/b95-telefono.test.mjs`.
+- Verifiche: gioco 2330/2330; sito 359/359; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; build
+  fiera (video e testi di prima nella pagina) e generica (nessun `src` del video). Chromium: intro, avviso, rivincita,
+  undici schermate del menu prima e dopo, telefono a 390×844.
+- Non verificato: conto alla rovescia, prova, mano, sfida in due e tastiera con i colori nuovi; telefono vero; Windows.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
