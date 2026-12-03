@@ -1361,3 +1361,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - File toccati: `natpf-ss-stadio.css` (righe, segmenti, volumi, classifica; righe non comprimibili), test B97 +1.
 - Verifiche: gioco 2278/2279 (1 saltata); sito 350/350; build generico e fiera ok; Chromium 1280×720, 900×900, 700×1000.
 - Non verificato: Windows.
+
+## 03/12/2026 · B97.13a Stadio di J come campo
+- File toccati: `src/natpf/natpf_campi.js` (nome e tavolozza), `src/natpf/natpf_campi_aperti.js` (`TEMA_STADIO`,
+  `decoroStadio`), `src/natpf/natpf_arena.js` (luci e costruttore), `src/natpf/edizioni/generico.js`, `index.html` e
+  `src/natpf/natpf_lobby.js` (riga «Campo» in Opzioni), `natpf-ui.css`, `natpf-ss-stadio.css`; test B81, B86, B97.
+- Verifiche: gioco 2280/2281 (1 saltata); sito 350/350; build generico e fiera ok; Chromium (Opzioni, menu, minigiochi,
+  partita).
+- Non verificato: Windows, telefono vero.

@@ -508,7 +508,92 @@ export const TEMA_CEMENTO = Object.freeze({
   decoro: decoroCemento,
 });
 
-export const TEMI_CAMPI = Object.freeze({ erba: TEMA_ERBA, terra: TEMA_TERRA, cemento: TEMA_CEMENTO });
+/* ---------- STADIO · lo stadio di J (B97.13) ---------- */
+// Scelta dell'utente del 02/12/2026 («Tutti e due»): lo stadio del prototipo J diventa un campo in più, accanto agli altri.
+// Stessi pezzi del costruttore comune (campo, rete, tribune con il pubblico, tabellone, arbitro, panchine); qui i colori
+// di J e l'anello alto a gradoni con i settori colorati e le bandiere (prototipi/super-shot-percorso/d/j/stadio.js).
+// Dietro le righe di fondo i gradoni sono blu scuri (palla alta in prima persona), i colori vivi stanno sui lati lunghi.
+const PS = PALETTE_CAMPI.stadio;
+export const COLORI_STADIO = Object.freeze({
+  ...COLORI_APERTO,
+  campo: hex(PS.campo), fuori: hex(PS.fuori), righe: hex(PS.righe), telo: hex(PS.telo),
+  muro: 0x14306b, cima: 0xffffff, piazza: 0xd7dce2, gradino: 0xe9edf2, passatoia: 0x2350a8, bianco: 0xffffff, pomello: 0xc8f031, fioriera: 0x2350a8,
+  blu: 0x2350a8, bluScuro: 0x183e8e, notte: 0x10131a, rosso: 0xd9434a, ocra: 0xe9b824, cemento: 0xc9d0d9, lime: 0xc8f031,
+});
+// settori dei gradoni dei lati lunghi (come la trama del prototipo) e dei fondi (scuri)
+export const SETTORI_STADIO = Object.freeze({
+  lati: Object.freeze([0x2350a8, 0xedf0f4, 0x2350a8, 0xd9434a, 0x2350a8, 0xedf0f4, 0x2350a8, 0xe9b824]),
+  fondi: Object.freeze([0x183e8e, 0x14306b, 0x183e8e, 0x1d2a52, 0x183e8e, 0x14306b, 0x183e8e, 0x1d2a52]),
+});
+function decoroStadio(o){
+  const { C, G, T, fermi, updaters, fondoTrib, ombre, istanze, tinta } = o;
+  const alta = G.y0 + (G.file - 1)*G.alzata, S = SETTORI_STADIO, n = S.lati.length, lungo = 48, passo = lungo/n;
+  /* anello alto a gradoni: cinque gradoni per lato, ogni gradone diviso in otto settori colorati (una mesh sola) */
+  for (const s of [-1, 1]){
+    for (let i = 0; i < 5; i++){
+      const h = alta + .9 + .62*(i + 1), x = s*(fondoTrib + 1.4 + 1.15*i);
+      for (let k = 0; k < n; k++) fermi.scatola(1.15, h, passo - .06, S.lati[(k + i) % n], x, h/2, -lungo/2 + passo*(k + .5));
+    }
+    // dietro i fondi: gradoni bassi e scuri, oltre il telo (dietro la camera della partita da una parte, lontani dall'altra)
+    for (let i = 0; i < 4; i++){
+      const h = 2.2 + .55*(i + 1), z = s*(T.z + 1.6 + 1.15*i), largo = 2*(fondoTrib + 1.4);
+      for (let k = 0; k < n; k++) fermi.scatola(largo/n - .06, h, 1.15, S.fondi[(k + i) % n], -largo/2 + largo/n*(k + .5), h/2, z);
+    }
+    // parapetto chiaro in cima ai lati lunghi, travi di cemento agli angoli
+    const xc = s*(fondoTrib + 1.4 + 1.15*4.5), hc = alta + .9 + .62*5;
+    fermi.scatola(.6, .5, lungo + 2, C.cemento, xc, hc + .25, 0);
+    ombre.scatola(Math.min(s*(fondoTrib + .8), xc), Math.max(s*(fondoTrib + .8), xc), 0, hc, -lungo/2, lungo/2, .25, 1.3);
+    for (const e of [-1, 1]) fermi.scatola(5.6, hc, 5.6, C.cemento, s*(fondoTrib + 3.7), hc/2, e*(lungo/2 + 2.8));
+  }
+  /* bandiere sul parapetto dei lati lunghi: sei per lato, sventolano piano (aste nella mesh ferma, drappi in una mesh a
+     istanze sola: a ogni fotogramma si girano dodici matrici) */
+  {
+    const colori = [C.rosso, C.ocra, C.blu, C.bianco, C.rosso, C.lime], pose = [];
+    for (const s of [-1, 1]){
+      const x = s*(fondoTrib + 1.4 + 1.15*4.5), y = alta + .9 + .62*5 + .5;
+      colori.forEach((c, i) => { const z = -20 + i*8; fermi.palo(.05, 3, C.cemento, x, y, z); pose.push({ x, y: y + 2.5, z, r0: s > 0 ? Math.PI/2 : -Math.PI/2, c, f: i + (s > 0 ? 6 : 0) }); });
+    }
+    const SU = new THREE.Vector3(0, 1, 0);
+    const im = istanze(new THREE.PlaneGeometry(1.5, .95).translate(.75, 0, 0), new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), pose, 'NatpfBandiere',
+      (p, V, Q, Sc) => { V.set(p.x, p.y, p.z); Q.setFromAxisAngle(SU, p.r0); Sc.set(1, 1, 1); tinta.set(p.c); });
+    const M = new THREE.Matrix4(), V = new THREE.Vector3(), Q = new THREE.Quaternion(), U = new THREE.Vector3(1, 1, 1);
+    updaters.push(t => {
+      pose.forEach((p, i) => { V.set(p.x, p.y, p.z); Q.setFromAxisAngle(SU, p.r0 + Math.sin(t*1.3 + p.f)*.25); im.setMatrixAt(i, M.compose(V, Q, U)); });
+      im.instanceMatrix.needsUpdate = true;
+    });
+  }
+}
+export const LUCE_STADIO = Object.freeze([18, 26, 10]);   // sole alto di giorno, come il turchese
+export const TEMA_STADIO = Object.freeze({
+  id: 'stadio',
+  colori: COLORI_STADIO,
+  cielo: Object.freeze({ stops: PS.cielo, coloriNuvole: Object.freeze(['#dceaf8', '#ffffff']), nuvole: Object.freeze([[.05, 24, 1.1], [.18, 34, .9], [.36, 28, 1.2], [.52, 22, .9], [.66, 36, 1], [.8, 26, 1.1], [.93, 32, .9], [.27, 50, .8], [.74, 54, .9]]) }),
+  sole: Object.freeze({ tappe: astroTappe('rgba(255,255,248,1)', 'rgba(255,250,228,.4)'), posizione: LUCE_STADIO, distanza: 170, scala: 50 }),
+  luce: LUCE_STADIO,
+  orizzonte: Object.freeze({ disegna: filare([['#7fb7c9', .5, .3, 12, .3], ['#4f8a6a', .72, .32, 18, 0]]), w: 1024, h: 128, ripeti: 4, raggio: 140, alto: 15, y: 6.2 }),
+  prato: Object.freeze({ colori: Object.freeze(['#3a9a5c', '#40a463']) }),
+  superficie: Object.freeze({ tipo: 'acrilico', ruvido: .55, riflessi: .3, brillo: .2 }),
+  scritteCampo: .9,
+  tele: Object.freeze({
+    chiaro: TELE_APERTO.chiaro,
+    cartelli: Object.freeze({ alto: '#2f63c4', mezzo: '#2350a8', basso: '#183e8e', testo: '#ffffff', palla: '#c8f031', filo: '#ffffff' }),
+    stendardi: Object.freeze({ alto: '#1c2230', mezzo: '#10131a', basso: '#0a0c11', testo: '#ffffff', palla: '#c8f031', filo: '#c8f031' }),
+  }),
+  ombrelloni: Object.freeze({ arbitro: Object.freeze([0x2350a8, 0xffffff]), panchine: Object.freeze([Object.freeze([0xd9434a, 0xffffff]), Object.freeze([0x2350a8, 0xffffff])]) }),
+  borse: Object.freeze([0xd9434a, 0x2350a8]),
+  raccattapalle: Object.freeze({ shirt: 0x2350a8, pants: 0xffffff }),
+  tribuna: Object.freeze({
+    misure: MISURE_APERTO.tribuna, cartelliDietro: false,   // dietro c'è l'anello alto
+    tinte: Object.freeze([0x2350a8, 0xedf0f4, 0xd9434a, 0xe9b824]),
+    gradino: 0xe9edf2, passatoia: 0x2350a8, parapetto: 0x2350a8, ringhiera: 0xc8f031,
+    maglie: Object.freeze([0xffffff, 0xffffff, 0x2350a8, 0x2350a8, 0xd9434a, 0xe9b824, 0xc8f031, 0x9cc1ee, 0x10131a, 0xedf0f4, 0x4aa3f2, 0xff8fb3, 0xff9f43, 0x2c4a6e, 0xf2f2f2, 0x183e8e]),
+    cappellini: Object.freeze([0xffffff, 0xd9434a, 0x2350a8]),
+    bandierine: Object.freeze([0xd9434a, 0xe9b824, 0x2350a8]),
+  }),
+  decoro: decoroStadio,
+});
+
+export const TEMI_CAMPI = Object.freeze({ erba: TEMA_ERBA, terra: TEMA_TERRA, cemento: TEMA_CEMENTO, stadio: TEMA_STADIO });
 
 /* ---------- bordo scuro della palla (solo sull'erba) ---------- */
 // Sull'erba la palla alta vista in prima persona passa davanti al cielo chiaro e alle nuvole e stacca meno che sul turchese

@@ -31,7 +31,7 @@ export default Object.freeze({
   // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso.
   // ambienti (B81): i campi che chi gioca sceglie dal menu prima della partita (natpf_campi.js), nell'ordine delle schede;
   // ambiente è quello di base (chi non ha mai scelto, o un valore salvato che non si conosce)
-  arena: Object.freeze({ grafiche: false, ambiente: 'aperto', ambienti: Object.freeze(['aperto', 'erba', 'terra', 'cemento']) }),
+  arena: Object.freeze({ grafiche: false, ambiente: 'aperto', ambienti: Object.freeze(['aperto', 'erba', 'terra', 'cemento', 'stadio']) }),   // B97.13: lo stadio di J
   // B82.2: chi gioca può accendere il rimbalzo realistico (Opzioni → «Rimbalzo realistico»); un pacchetto che non lo
   // dice (la fiera) non mostra la riga e gioca sempre con il rimbalzo di sempre (scelta dell'utente del 24/11)
   fisica: Object.freeze({ sceltaRimbalzo: true }),

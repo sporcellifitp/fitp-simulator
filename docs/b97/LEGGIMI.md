@@ -234,3 +234,16 @@ Riferimenti:
   - Corretto: nelle Opzioni le righe si schiacciavano (nel verticale si sovrapponevano e i volumi uscivano dalla riga).
   - Prove: gioco 2278/2279 (1 saltata); sito 350/350; build generico e fiera ok; Chromium 1280×720, 900×900, 700×1000.
   - Non provato: classifica con molti nomi su Windows.
+- [x] B97.13a (03/12): lo stadio di J è un campo in più («Tutti e due», scelta dell'utente del 02/12).
+  - Tema `TEMA_STADIO` del costruttore comune dei campi (`natpf_campi_aperti.js`): campo blu, fuori campo verde, cielo di
+    giorno, tribune con i colori di J, anello alto a gradoni con otto settori colorati sui lati lunghi (blu scuri dietro i
+    fondi, per la palla alta), bandiere che sventolano (una mesh a istanze), panchine e raccattapalle blu.
+  - Solo aspetto: misure, fisica, rimbalzi, CPU e camere uguali (prova B81: stesso scambio con lo stesso esito su ogni
+    campo, stadio compreso). Solo nel generico (`edizioni/generico.js`); la fiera resta col palazzetto.
+  - Scelta: riga «Campo» nelle Opzioni (solo con lo Stadio) con gli stessi pulsanti `[data-campo]` della lobby
+    (`setCampo`, si ricorda); il campo di base resta il Turchese.
+  - Prove: gioco 2280/2281 (1 saltata); test B81 e B86 estesi allo stadio (contrasto della palla, niente davanti alla
+    camera, mesh ≤ 26, triangoli e tele nel Basso non oltre il turchese); sito 350/350; build generico e fiera ok;
+    Chromium: Opzioni, menu, minigiochi e partita sullo stadio.
+  - Un giro della suite ha avuto 1 errore saltuario in «D3: la durata scelta…» (passa da solo e al giro successivo).
+  - Non provato: Windows (prestazioni dello stadio sul PC dello stand), telefono vero.

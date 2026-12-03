@@ -12,7 +12,7 @@ import { risolviLivello, leggiSceltaGrafica, salvaSceltaGrafica, sceltaValida, i
 import { impostaTettoPixel, renderPixelRatio } from './natpf_camera.js';
 import { vestiArenaGenerica } from './natpf_arena_generica.js';
 import { buildCampoAperto, costruisciAllAperto, SOLE_APERTO } from './natpf_campo_aperto.js';
-import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO, BORDO_PALLA_ERBA, creaBordoPalla } from './natpf_campi_aperti.js';
+import { TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, TEMA_STADIO, LUCE_ERBA, LUCE_TERRA, LUCE_CEMENTO, LUCE_STADIO, BORDO_PALLA_ERBA, creaBordoPalla } from './natpf_campi_aperti.js';
 import { leggiCampo } from './natpf_campi.js';
 
 // B79: grafiche dell'evento nell'arena (site/assets/arena/, caricate da arena.js con il nome del file sulla texture).
@@ -81,6 +81,13 @@ const CEMENTO_LIGHTS = {
   key: { color: 0xf4f6ff, intensity: 2.75, position: [...LUCE_CEMENTO] },
   fill: { color: 0x8fa4ff, intensity: .7, position: [-15, 18, -12] },
 };
+// B97.13 · lo stadio di J: giorno pieno come il turchese, un po' più di luce dal cielo (tribune chiare intorno)
+const STADIO_LIGHTS = {
+  background: 0xe3f3fd, fog: [0xdeeefb, 75, 240],
+  hemi: { sky: 0xb4dcff, ground: 0x5f9a78, intensity: 1.25 },
+  key: { color: 0xfff6e6, intensity: 2.5, position: [...LUCE_STADIO] },
+  fill: { color: 0xd2e6ff, intensity: .72, position: [-15, 16, -12] },
+};
 
 // B80 · AMBIENTI: dove si gioca. Lo sceglie il pacchetto dell'edizione (edizioni/*.js, arena.ambiente; natpf_edition.js,
 // ambienteArena()): la fiera gioca nel «palazzetto» (l'arena al chiuso di sempre, identica), il generico nell'«aperto».
@@ -114,6 +121,10 @@ export const AMBIENTI_CAMPI = Object.freeze({
     nome: 'cemento', luci: Object.freeze({ partita: CEMENTO_LIGHTS, prova: CEMENTO_LIGHTS }), rinforzo: Object.freeze({ hemi: 1.2, key: 1.08 }),
     ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
   }),
+  stadio: Object.freeze({
+    nome: 'stadio', luci: Object.freeze({ partita: STADIO_LIGHTS, prova: STADIO_LIGHTS }), rinforzo: Object.freeze({ hemi: 1, key: 1 }),
+    ombre: Object.freeze({ left: -26, right: 26, top: 24, bottom: -24, near: 4, far: 80 }),
+  }),
 });
 const TUTTI_GLI_AMBIENTI = Object.freeze({ ...AMBIENTI, ...AMBIENTI_CAMPI });
 // ambiente per nome; un nome sconosciuto o mancante vale il palazzetto
@@ -133,6 +144,7 @@ const COSTRUTTORI = Object.freeze({
   erba: (scene, o) => costruisciAllAperto(scene, TEMA_ERBA, o),
   terra: (scene, o) => costruisciAllAperto(scene, TEMA_TERRA, o),
   cemento: (scene, o) => costruisciAllAperto(scene, TEMA_CEMENTO, o),
+  stadio: (scene, o) => costruisciAllAperto(scene, TEMA_STADIO, o),
 });
 // texture di un materiale: quelle nelle sue proprietà (map, envMap, …), nelle uniform di un ShaderMaterial e nelle uniform
 // aggiunte agli shader di three (B86: rumore e maschere delle superfici, natpf_superfici.js, userData.natUniformi)

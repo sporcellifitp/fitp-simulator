@@ -17,6 +17,8 @@ export const CAMPI = Object.freeze({
   terra: Object.freeze({ nome: 'Terra rossa', luogo: 'Circolo mediterraneo' }),
   cemento: Object.freeze({ nome: 'Cemento', luogo: 'Stadio in città, di sera' }),
   palazzetto: Object.freeze({ nome: 'Palazzetto', luogo: 'Al chiuso' }),
+  // B97.13 · lo stadio di J (Super Shot «Stadio»): campo blu, fuori campo verde, tribune a settori colorati
+  stadio: Object.freeze({ nome: 'Stadio', luogo: 'Tribune a settori, di giorno' }),
 });
 export const nomeCampo = id => CAMPI[id]?.nome || '';
 
@@ -55,6 +57,10 @@ export const PALETTE_CAMPI = Object.freeze({
   // terra rossa: arancio cotto (scuro abbastanza per la palla), righe bianche appena sporche
   terra: Object.freeze({ campo: '#b5532a', fuori: '#ae4f27', segni: '#94401d', polvere: '#c56a3f', righe: '#f3ede2', telo: '#1b4632', terra: '#8c9d55',
     cielo: Object.freeze([[90, '#283c82'], [45, '#45569c'], [24, '#7a68a4'], [12, '#cf8572'], [5, '#f0a465'], [0, '#ffcc85']]) }),
+  // B97.13 · stadio di J: blu del campo e verde del fuori campo del prototipo, scuriti quanto basta perché la palla gialla
+  // stacchi almeno come sul turchese; cielo di giorno pieno sopra le tribune (chiaro solo sull'orizzonte)
+  stadio: Object.freeze({ campo: '#2558b8', fuori: '#1f7a46', righe: '#ffffff', telo: '#14306b', terra: '#3a9a5c',
+    cielo: Object.freeze([[90, '#1c58c8'], [40, '#2a6cd6'], [18, '#3b80e0'], [6, '#a9d6f7'], [0, '#e3f3fd']]) }),
   // cemento blu con il fuori campo viola, di sera sotto i fari
   cemento: Object.freeze({ campo: '#2459ab', fuori: '#3f2c74', righe: '#ffffff', telo: '#111833', terra: '#2d3140',
     cielo: Object.freeze([[90, '#050a1d'], [40, '#0b1535'], [15, '#1b2350'], [5, '#36295e'], [0, '#58386c']]) }),

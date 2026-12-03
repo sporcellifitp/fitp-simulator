@@ -19,7 +19,7 @@ import { CAMPO_KEY, CAMPI, PALETTE_CAMPI, leggiCampo, salvaCampo, campiDaSceglie
 import { installNatpfArena, AMBIENTI as AMBIENTI_B80, AMBIENTI_CAMPI, sceltaAmbiente, liberaAmbiente, textureDelMateriale } from '../src/natpf/natpf_arena.js';
 const AMBIENTI = { ...AMBIENTI_B80, ...AMBIENTI_CAMPI };
 import { buildCampoAperto, costruisciAllAperto, COLORI_APERTO, CIELO_APERTO, MISURE_APERTO, CAMERA_LIBERA, PALLA_GIALLA, contrasto, luminanza } from '../src/natpf/natpf_campo_aperto.js';
-import { TEMI_CAMPI, TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO } from '../src/natpf/natpf_campi_aperti.js';
+import { TEMI_CAMPI, TEMA_ERBA, TEMA_TERRA, TEMA_CEMENTO, TEMA_STADIO } from '../src/natpf/natpf_campi_aperti.js';
 import { GRAFICHE_GENERICHE } from '../src/natpf/natpf_arena_generica.js';
 const CARTELLA = fileURLToPath(new URL('..', import.meta.url));
 
@@ -50,11 +50,11 @@ const veri = (caso = casoFisso()) => {
 
 /* ---------- edizioni e memoria ---------- */
 test('B81: il generico ha quattro campi (turchese di base), la fiera solo il palazzetto e nessuna scelta', () => {
-  assert.deepEqual(EDIZIONI.generico.arena.ambienti, ['aperto', 'erba', 'terra', 'cemento']);
+  assert.deepEqual(EDIZIONI.generico.arena.ambienti, ['aperto', 'erba', 'terra', 'cemento', 'stadio']);   // B97.13: lo stadio di J
   assert.deepEqual(EDIZIONI['torino-2026'].arena.ambienti, ['palazzetto'], 'la fiera ha il palazzetto e basta');
   for (const id of ['erba', 'terra', 'cemento']) assert.equal(sceltaAmbiente(id), AMBIENTI_CAMPI[id]);
   assert.equal(sceltaAmbiente('luna'), AMBIENTI.palazzetto);
-  assert.deepEqual(con('generico', () => ambientiArena()), ['aperto', 'erba', 'terra', 'cemento']);
+  assert.deepEqual(con('generico', () => ambientiArena()), ['aperto', 'erba', 'terra', 'cemento', 'stadio']);
   assert.deepEqual(con('torino-2026', () => ambientiArena()), ['palazzetto']);
   assert.equal(con('generico', () => sceltaCampo()), true); assert.equal(con('torino-2026', () => sceltaCampo()), false);
   assert.deepEqual(campiDaScegliere(EDIZIONI['torino-2026']), ['palazzetto']);
@@ -64,7 +64,7 @@ test('B81: il generico ha quattro campi (turchese di base), la fiera solo il pal
   // ogni campo dell'elenco ha un ambiente (luci, ombre) e un nome in italiano
   for (const id of EDIZIONI.generico.arena.ambienti){ assert.ok(AMBIENTI[id], id); assert.ok(CAMPI[id]?.nome, id); }
   assert.deepEqual(['aperto', 'erba', 'terra', 'cemento'].map(id => CAMPI[id].nome), ['Turchese', 'Erba', 'Terra rossa', 'Cemento']);
-  for (const id of ['erba', 'terra', 'cemento']) assert.equal(TEMI_CAMPI[id].id, id);
+  for (const id of ['erba', 'terra', 'cemento', 'stadio']) assert.equal(TEMI_CAMPI[id].id, id);
 });
 
 test('B81: memoria della scelta: ultimo campo nel generico, sconosciuto → turchese; la fiera non legge e non scrive la chiave', () => {
@@ -154,7 +154,7 @@ test('B81: SOLO L\'ASPETTO: lo stesso scambio ha la stessa traiettoria e lo stes
   };
   const senza = gioca('senza').impronta;
   assert.ok(senza.punti === 6 && senza.scambi.split(',').length === 6 && senza.rimbalzi.length > 20, JSON.stringify(senza).slice(0, 300));
-  for (const c of ['aperto', 'erba', 'terra', 'cemento']) assert.deepEqual(gioca(c).impronta, senza, `${c}: stessa traiettoria e stesso esito`);
+  for (const c of ['aperto', 'erba', 'terra', 'cemento', 'stadio']) assert.deepEqual(gioca(c).impronta, senza, `${c}: stessa traiettoria e stesso esito`);
   // cambiando campo a ogni punto (terra, poi erba, cemento, turchese…)
   const cambi = gioca('cambi');
   assert.ok(cambi.cambi >= 4, `${cambi.cambi} cambi di campo`);
@@ -169,7 +169,7 @@ test('B81: la palla gialla stacca da ogni superficie almeno come sul turchese; r
   const A = PALETTE_CAMPI.aperto;
   assert.deepEqual([hex(A.campo), hex(A.fuori), hex(A.telo)], [COLORI_APERTO.campo, COLORI_APERTO.fuori, COLORI_APERTO.telo]);
   assert.deepEqual(A.cielo, CIELO_APERTO.map(([g, c]) => [g, c]));
-  const sup = { erba: [PALETTE_CAMPI.erba.campo, PALETTE_CAMPI.erba.strisce], terra: [PALETTE_CAMPI.terra.campo, PALETTE_CAMPI.terra.fuori, PALETTE_CAMPI.terra.segni], cemento: [PALETTE_CAMPI.cemento.campo, PALETTE_CAMPI.cemento.fuori] };
+  const sup = { erba: [PALETTE_CAMPI.erba.campo, PALETTE_CAMPI.erba.strisce], terra: [PALETTE_CAMPI.terra.campo, PALETTE_CAMPI.terra.fuori, PALETTE_CAMPI.terra.segni], cemento: [PALETTE_CAMPI.cemento.campo, PALETTE_CAMPI.cemento.fuori], stadio: [PALETTE_CAMPI.stadio.campo, PALETTE_CAMPI.stadio.fuori] };
   for (const [campo, colori] of Object.entries(sup)) for (const c of colori){
     const k = contrasto(P, c); assert.ok(k >= base, `${campo}: palla su ${c} ${k.toFixed(2)} (turchese ${base.toFixed(2)})`);
   }
@@ -189,7 +189,7 @@ test('B81: la palla gialla stacca da ogni superficie almeno come sul turchese; r
 });
 
 /* ---------- ambienti leggeri, nel codice, niente davanti alla camera ---------- */
-for (const [campo, tema] of Object.entries({ erba: TEMA_ERBA, terra: TEMA_TERRA, cemento: TEMA_CEMENTO })){
+for (const [campo, tema] of Object.entries({ erba: TEMA_ERBA, terra: TEMA_TERRA, cemento: TEMA_CEMENTO, stadio: TEMA_STADIO })){
   test(`B81 ${campo}: ambiente leggero, fatto nel codice, senza marchi; niente tra il campo e la camera; pubblico sui lati lunghi`, () => {
     const scene = new THREE.Scene(), T = tele();
     const A = costruisciAllAperto(scene, tema, { nome: 'Tennis Simulator', tela: T.tela, caso: casoFisso() });
@@ -235,7 +235,7 @@ for (const [campo, tema] of Object.entries({ erba: TEMA_ERBA, terra: TEMA_TERRA,
 
 test('B81: le ombre del sole (o dei fari) coprono campo e fuori campo in ogni campo; luci della sera più forti per i personaggi', () => {
   const M = MISURE_APERTO.muro;
-  for (const id of ['aperto', 'erba', 'terra', 'cemento']){
+  for (const id of ['aperto', 'erba', 'terra', 'cemento', 'stadio']){
     const A = AMBIENTI[id], s = A.ombre, l = new THREE.Vector3(...A.luci.partita.key.position), cam = new THREE.OrthographicCamera(s.left, s.right, s.top, s.bottom, s.near, s.far);
     cam.position.copy(l); cam.lookAt(0, 0, 0); cam.updateMatrixWorld(true); cam.updateProjectionMatrix();
     for (const x of [-M.x, M.x]) for (const z of [-M.z, M.z]) for (const y of [0, 3]){
@@ -253,7 +253,7 @@ test('B81: le ombre del sole (o dei fari) coprono campo e fuori campo in ogni ca
 
 /* ---------- anteprime e menu ---------- */
 test('B81: anteprime disegnate nel codice per ogni campo, con i colori del campo', () => {
-  for (const id of ['aperto', 'erba', 'terra', 'cemento']){
+  for (const id of ['aperto', 'erba', 'terra', 'cemento', 'stadio']){
     const x = finto(); disegnaAnteprima(x, ANTEPRIMA.w, ANTEPRIMA.h, id);
     const P = PALETTE_CAMPI[id];
     assert.ok(x.colori.has(P.campo) && x.colori.has(P.fuori) && x.colori.has(P.righe) && x.colori.has(P.telo), `${id}: ${[...x.colori].join(' ')}`);
@@ -273,7 +273,7 @@ test('B81: la lobby mostra la riga dei campi solo con più campi (fiera: nascost
     assert.equal(finta.courts, false); assert.ok(riga.classes.has('hidden')); assert.equal(riga.box.innerHTML, '');
     con('generico', () => NatpfLobby.prototype._buildCourts.call(finta));
     assert.equal(finta.courts, true); assert.ok(!riga.classes.has('hidden'));
-    assert.deepEqual([...riga.box.innerHTML.matchAll(/data-campo="(\w+)"/g)].map(m => m[1]), ['aperto', 'erba', 'terra', 'cemento']);
+    assert.deepEqual([...riga.box.innerHTML.matchAll(/data-campo="(\w+)"/g)].map(m => m[1]), ['aperto', 'erba', 'terra', 'cemento', 'stadio']);
     assert.match(riga.box.innerHTML, /Terra rossa/);
     // setCampo nella fiera non fa niente
     const f2 = { courts: false, engine: { natpfArena: { cambiaAmbiente(){ throw new Error('no'); } } }, paint(){} };

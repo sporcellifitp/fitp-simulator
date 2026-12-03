@@ -2532,3 +2532,6 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
 #title-modal .char-arrow:hover { background: rgba(255, 255, 255, 0.14); color: var(--text); }
 @container natpf (max-height: 640px) { #title-modal .match-char-row { padding-top: 4px; padding-bottom: 6px; } #title-modal .match-picks.con-personaggi .court-card .court-prev { max-height: 8.5cqh; } }
 @container natpf (max-width: 900px) { #title-modal .match-picks.con-personaggi { grid-template-columns: minmax(0, 1fr); } }
+
+/* B97.13 · riga «Campo» in Opzioni: solo con Super Shot «Stadio» (natpf-ss-stadio.css la mostra) */
+#title-modal #natpf-campo-row { display: none; }

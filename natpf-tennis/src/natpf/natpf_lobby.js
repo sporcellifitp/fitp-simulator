@@ -553,6 +553,9 @@ export class NatpfLobby {
       if (x) try { disegnaAnteprima(x, ANTEPRIMA.w, ANTEPRIMA.h, c.dataset.campo); } catch (err) { console.warn('[natpf-campi] anteprima', err); }
     }
     show(row, true);
+    // B97.13: gli stessi campi in Opzioni (riga visibile solo con lo Stadio: natpf-ss-stadio.css)
+    const opz = $('natpf-campo-opzioni');
+    if (opz){ opz.innerHTML = campi.map(id => `<button type="button" class="seg-btn" data-campo="${esc(id)}" role="radio" aria-checked="false" title="${esc(CAMPI[id]?.luogo || '')}">${esc(CAMPI[id]?.nome || id)}</button>`).join(''); show($('natpf-campo-row'), true); }
   }
   // scelta di un campo: si ricorda (solo il generico scrive la sua chiave) e si vede subito dietro il menu; l'ambiente di
   // prima esce dalla scena con la sua memoria (natpf_arena.cambiaAmbiente). Niente del gioco cambia: solo l'aspetto.

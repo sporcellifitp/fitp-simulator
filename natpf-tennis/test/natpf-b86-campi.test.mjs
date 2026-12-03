@@ -256,8 +256,9 @@ test('B86: superficie del campo: righe, bordo del campo, strisce e grana nello s
 
 /* ---------- ogni campo a ogni livello ---------- */
 // triangoli prima del B86 (docs/b86/campi.md: misure con le stesse prove)
-const PRIMA_B86 = { aperto: 179030, erba: 179166, terra: 183344, cemento: 133286 };
-const PRIMA_MB = { aperto: 8.79, erba: 9.17, terra: 8.92, cemento: 13.19 };
+// (B97.13: lo stadio di J è nato dopo il B86: nel Basso non deve pesare più del turchese)
+const PRIMA_B86 = { aperto: 179030, erba: 179166, terra: 183344, cemento: 133286, stadio: 179030 };
+const PRIMA_MB = { aperto: 8.79, erba: 9.17, terra: 8.92, cemento: 13.19, stadio: 8.79 };
 for (const livello of ORDINE_LIVELLI){
   test(`B86 livello ${livello}: ogni campo leggero (mesh, triangoli), tele piccole, righe nello shader, cielo calcolato`, () => {
     for (const [id, crea] of [['aperto', o => buildCampoAperto(new THREE.Scene(), o)], ...Object.entries(TEMI_CAMPI).map(([id, T]) => [id, o => costruisciAllAperto(new THREE.Scene(), T, o)])]){

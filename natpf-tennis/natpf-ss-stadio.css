@@ -684,3 +684,5 @@ html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="ra
 html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"]:focus-visible { outline-color: var(--st-lime); }
 html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > * { flex-shrink: 0; }
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row .lobby-ctrls { flex-wrap: wrap; justify-content: flex-end; gap: 0.8cqh; }
+/* B97.13 · riga «Campo» in Opzioni (lo stadio di J è uno dei campi) */
+html[data-ss-stile="stadio"] #title-modal #natpf-campo-row:not(.hidden) { display: flex; }

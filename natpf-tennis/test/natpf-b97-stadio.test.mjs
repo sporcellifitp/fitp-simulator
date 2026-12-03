@@ -316,3 +316,17 @@ test('B97.12 Classifiche e Opzioni in J: stesse pagine e controlli della lobby, 
   const b12 = css.slice(css.indexOf('/* B97.12'));
   assert.doesNotMatch(b12.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(px|vw|vh)\b/);
 });
+
+test('B97.13 lo stadio di J è un campo in più (solo aspetto) e si sceglie anche in Opzioni con lo Stadio', async () => {
+  const { CAMPI, PALETTE_CAMPI } = await import('../src/natpf/natpf_campi.js');
+  const { TEMI_CAMPI, SETTORI_STADIO } = await import('../src/natpf/natpf_campi_aperti.js');
+  const { EDIZIONI } = await import('../src/natpf/natpf_edition.js');
+  assert.equal(CAMPI.stadio.nome, 'Stadio'); assert.ok(PALETTE_CAMPI.stadio.campo);
+  assert.equal(TEMI_CAMPI.stadio.id, 'stadio'); assert.equal(SETTORI_STADIO.lati.length, SETTORI_STADIO.fondi.length);
+  assert.ok(EDIZIONI.generico.arena.ambienti.includes('stadio')); assert.ok(!EDIZIONI['torino-2026'].arena.ambienti.includes('stadio'), 'la fiera no');
+  const html = read('../index.html').toString(), lobby = read('../src/natpf/natpf_lobby.js').toString();
+  assert.match(html, /id="natpf-campo-row"[\s\S]*id="natpf-campo-opzioni"/);
+  assert.match(lobby, /\$\('natpf-campo-opzioni'\)[\s\S]*data-campo=/, 'stessi pulsanti [data-campo] della lobby (setCampo)');
+  assert.ok(read('../natpf-ui.css').toString().includes('#title-modal #natpf-campo-row { display: none; }'), 'senza Stadio la riga resta nascosta');
+  assert.ok(read('../natpf-ss-stadio.css').toString().includes('html[data-ss-stile="stadio"] #title-modal #natpf-campo-row:not(.hidden) { display: flex; }'));
+});
