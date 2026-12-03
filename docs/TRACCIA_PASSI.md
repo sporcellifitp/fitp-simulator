@@ -861,7 +861,8 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] B97.13b prova completa nel browser e correzioni (guida e fogli in J, menu quadrato e verticale).
 - [x] B97.13c prove e2e nel browser e riga dei campi.
 - [x] B97.13d clip della guida di Super Shot.
-- [~] Installer finale (workflow «prova», menu=stadio), poi ritorno dall'utente.
+- [x] Installer finale: `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`.
+- [ ] Prova dell'utente su Windows e con il telefono vero.
 - [ ] B97.8 coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e
   SuperCoin · B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».

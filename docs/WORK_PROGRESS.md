@@ -1388,3 +1388,7 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   (`guida.clip`), test B97 +1.
 - Verifiche: gioco 2282/2283 (1 saltata); sito 350/350; build ok; guida nel browser con le clip nuove.
 - Non verificato: Windows.
+
+## 03/12/2026 · Installer finale di Super Shot con lo Stadio
+- `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`; scaricato dal bucket: 200, peso giusto.
+- Non verificato: installazione e partita su Windows, telefono vero.

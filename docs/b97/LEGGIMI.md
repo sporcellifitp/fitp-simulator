@@ -276,3 +276,4 @@ Riferimenti:
     `GUIDE_DIR=generico node scripts/guide-clips.mjs 'http://127.0.0.1:3000/?ed=generico'` (lo script ora entra in campo
     anche dal menu di Super Shot). Pacchetti delle edizioni: voce `guida.clip` (fiera null: clip di sempre).
   - Nota: nelle clip c'è il giocatore del riscaldamento (personaggio classico), come nel riscaldamento del gioco.
+- [x] Installer finale con lo Stadio (03/12): `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`. Non provato su Windows né con un telefono vero.
