@@ -249,3 +249,59 @@ test('B97.10 collegato: Minigiochi apre la scelta solo con Stadio, Gioca usa pic
   assert.match(lobby, /diretto \? this\.startWarmup\(\) : this\.go\('controller'\)/);
   for (const sel of ['#natpf-nick .nick-sheet', '.natpf-challenge-hud {', '[data-page="result"] {']) assert.ok(css.includes(sel), sel);
 });
+
+test('B97.11 progressi: 6 personaggi liberi, traguardi per gli altri 5, oggetti con le SuperCoin, mai monete per i personaggi', async () => {
+  const PR = await import('../src/natpf/natpf_progressi.js');
+  const { PERSONAGGI_3D } = await import('../src/natpf/natpf_personaggi3d.js');
+  const { CATALOGO } = await import('../src/natpf/natpf_cosmetici.js');
+  const ids = Object.keys(PERSONAGGI_3D);
+  for (const id of [...PR.LIBERI, ...Object.keys(PR.TRAGUARDI_PERS)]) assert.ok(ids.includes(id), `personaggio ${id} esiste`);
+  assert.equal(PR.LIBERI.length + Object.keys(PR.TRAGUARDI_PERS).length, 11);
+  for (const [parte, prezzi] of Object.entries(PR.PREZZI)) for (const id of Object.keys(prezzi)) assert.ok((CATALOGO[parte] || []).some(o => o.id === id), `${parte}.${id} nel catalogo`);
+  const S = PR.nuovoStato();
+  assert.ok(PR.liberoPers(S, 'fulmine')); assert.ok(!PR.liberoPers(S, 'gamer'));
+  assert.equal(PR.traguardoPers(S, 'gamer').riga, 'Vinci 3 partite contro il computer · 0/3');
+  assert.equal(PR.statoOggetto(S, 'racchetta', 'base').stato, 'tuo');
+  assert.deepEqual(PR.statoOggetto(S, 'racchetta', 'lime'), { stato: 'compra', prezzo: 100, basta: false });
+  assert.equal(PR.compra(S, 'racchetta', 'lime').motivo, 'monete');
+  assert.equal(PR.statoOggetto(S, 'racchetta', 'ghiaccio').stato, 'speciale');
+  assert.equal(PR.compra(S, 'racchetta', 'ghiaccio').motivo, 'speciale', 'gli speciali non si comprano');
+  // tre vittorie al meglio di 5 contro Leggenda, 10 perfetti e un Power shot ciascuna
+  const giri = [];
+  for (let i = 0; i < 3; i++) giri.push(PR.registra(S, 'partita', { modo: 'cpu', vinta: true, perfetti: 10, aure: 1, livello: 'leggenda', durata: '5' }));
+  const r = giri[2];
+  assert.deepEqual(giri.map(g => g.nuovi), [['perline'], [], ['gamer', 'bicolore']], 'ogni personaggio una volta sola, quando arriva il traguardo');
+  assert.equal(r.monete, 40 + 20 + 10);
+  assert.equal(S.monete, 210);
+  assert.ok(S.sbloccati.includes('gamer') && S.sbloccati.includes('bicolore') && S.sbloccati.includes('perline'));
+  assert.equal(PR.statoOggetto(S, 'abiti', 'bianco').stato, 'tuo', 'speciale del meglio di 5');
+  assert.deepEqual(PR.compra(S, 'racchetta', 'lime'), { ok: true, prezzo: 100 }); assert.equal(S.monete, 110);
+  assert.equal(PR.compra(S, 'racchetta', 'lime').motivo, 'gia');
+  assert.equal(PR.registra(S, 'minigioco', { medal: 'gold' }).monete, 50);
+  assert.equal(PR.registra(S, 'minigioco', {}).monete, 20);
+  const a = PR.registra(S, 'allenamento', { completed: true, livello: 'base' });
+  assert.equal(a.monete, 30); assert.deepEqual(a.nuovi, ['ricciolo']);
+  assert.deepEqual(PR.registra(S, 'partita', { modo: 'split' }).nuovi, ['skater']);
+  assert.equal(PR.prossimoTraguardo(S), null, 'tutto sbloccato');
+  // stato da fuori: valori strani tornano quelli di partenza, oggetti e personaggi sconosciuti spariscono
+  const V = PR.validaStato({ monete: -5, conti: { vittorie: 'x' }, posseduti: { racchetta: ['lime', 'nessuno', 'lime'] }, sbloccati: ['gamer', 'fulmine', 'boh'] });
+  assert.equal(V.monete, 0); assert.equal(V.conti.vittorie, 0); assert.deepEqual(V.posseduti.racchetta, ['lime']); assert.deepEqual(V.sbloccati, ['gamer']);
+  const mem = new Map(), storage = { getItem: k => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  assert.ok(PR.salva(S, { storage })); assert.deepEqual(PR.leggi({ storage }), PR.validaStato(S));
+  assert.deepEqual(PR.leggi({ storage: { getItem: () => '{rotto' } }), PR.nuovoStato());
+});
+
+test('B97.11 collegato: lucchetti sui volti 3D, saldo nel menu, premio a fine partita, minigioco e allenamento', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  const ss = read('../src/natpf/natpf_super_shot.js').toString(), lobby = read('../src/natpf/natpf_lobby.js').toString(), css = read('../natpf-ss-stadio.css').toString();
+  const h = S.premioHtml({ monete: 52, nuovi: ['gamer'], prossimo: { testo: 'Vinci 3 partite', n: 1, ob: 3, riga: 'Vinci 3 partite · 1/3' } }, { saldo: 262, nomi: { gamer: 'Gamer' }, moneta: 'SuperCoin' });
+  assert.match(h, /\+52/); assert.match(h, /262/); assert.match(h, /Gamer/);
+  assert.match(S.premioHtml({ monete: 20, nuovi: [], prossimo: { testo: 'Vinci 3 partite', n: 1, ob: 3, riga: 'Vinci 3 partite · 1/3' } }, { saldo: 20, nomi: {}, moneta: 'SuperCoin' }), /Vinci 3 partite/);
+  assert.match(lobby, /natpf:minigioco-finito/); assert.match(lobby, /natpf:allenamento-finito/);
+  assert.match(ss, /import \* as PR from '\.\/natpf_progressi\.js'/);
+  assert.match(ss, /removeEventListener\?\.\('natpf:minigioco-finito', aMinigioco\)/);
+  assert.match(ss, /PR\.compra\(/);
+  for (const sel of ['.st-saldo', '.st-lucch', '.st-req', '.st-premio', '.rb-coin']) assert.ok(css.includes(sel), sel);
+  // il pallino di chi serve segue il tabellone (nascosto nella lobby), non resta da solo sullo schermo
+  assert.match(read('../natpf-round.css').toString(), /\.serving \.sb-serve \{[^}]*visibility: inherit;/);
+});

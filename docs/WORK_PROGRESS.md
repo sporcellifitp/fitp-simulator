@@ -1344,3 +1344,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   - Chromium a 1280×720, 900×900 e 700×1000.
 - Il processo di lavoro è ripartito a metà passo: nessuna perdita, le modifiche erano sul disco.
 - Non verificato: telefono vero, Windows.
+
+## 03/12/2026 · B97.11 Sblocchi e SuperCoin (Stadio)
+- File toccati:
+  - `src/natpf/natpf_progressi.js` (nuovo): stato, traguardi, prezzi, guadagni, acquisti, salvataggio;
+  - `src/natpf/natpf_lobby.js`: eventi `natpf:allenamento-finito` e `natpf:minigioco-finito`;
+  - `src/natpf/natpf_ss_stadio.js`: saldo, lucchetto, requisito, etichette degli oggetti, premio di fine partita;
+  - `src/natpf/natpf_super_shot.js`: collegamenti (lucchetti, Spogliatoio con acquisto, premi);
+  - `natpf-ss-stadio.css`: veste J di saldo, lucchetti, Spogliatoio, premio e pagine della lobby («Collega»);
+  - `natpf-round.css`: pallino di chi serve con `visibility: inherit`;
+  - test B97 +2, test B86 aggiornato.
+- Verifiche: gioco 2277/2278 (1 saltata); sito 350/350; build generico e fiera ok; Chromium 1280×720 e 900×900.
+- Non verificato: telefono vero, Windows, premio dell'allenamento con esercizi veri.

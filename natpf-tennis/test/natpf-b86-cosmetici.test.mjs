@@ -73,7 +73,8 @@ test('solo nel generico; solo grafica: nessun modulo del gioco li legge', () => 
   const dir = new URL('../src/', import.meta.url), usano = [];
   const giro = d => { for (const f of fs.readdirSync(d, { withFileTypes: true })){ const u = new URL(f.name + (f.isDirectory() ? '/' : ''), d); if (f.isDirectory()) giro(u); else if (/\.js$/.test(f.name) && /natpf_cosmetici/.test(fs.readFileSync(u, 'utf8')) && !/natpf_cosmetici/.test(f.name)) usano.push(f.name); } };
   giro(dir);
-  assert.deepEqual(usano.sort(), ['natpf_character.js', 'natpf_super_shot.js']);
+  // (B97.11: natpf_progressi dà i prezzi degli oggetti dello Spogliatoio, solo con lo Stadio; non tocca il gioco)
+  assert.deepEqual(usano.sort(), ['natpf_character.js', 'natpf_progressi.js', 'natpf_super_shot.js']);
   const mod = read('../src/natpf/natpf_cosmetici_modello.js');
   // si cambiano solo i materiali: niente geometrie, posizioni, scale
   assert.doesNotMatch(mod.replace(/\/\/[^\n]*/g, ''), /\.(position|scale|rotation)\.(set|copy)|geometry\s*=|new THREE\.(Mesh|.*Geometry)\(/);

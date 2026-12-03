@@ -101,6 +101,29 @@ export function anteprimaMini(field, id){
   } else if (id === 'precision') field.zone(PRECISION_ZONES[0]);
 }
 
+// B97.11 · SuperCoin e sblocchi (regole e numeri in natpf_progressi): la moneta è un tondo lime col bordo blu notte, il
+// lucchetto un'icona piena. Solo disegno: stati e conti arrivano dal modulo del gioco
+export const MONETA_HTML = '<i class="st-coin" aria-hidden="true"></i>';
+export const LUCCHETTO = '<svg class="st-lucch" viewBox="0 0 48 48" aria-hidden="true"><rect x="9" y="21" width="30" height="21" rx="3" fill="currentColor"/><path d="M15 21 v-6 a9 9 0 0 1 18 0 v6" fill="none" stroke="currentColor" stroke-width="6"/></svg>';
+export const saldoHtml = (n = 0, moneta = 'SuperCoin') => `${MONETA_HTML}<b>${Number(n) | 0}</b><span>${escS(moneta)}</span>`;
+// requisito di un personaggio chiuso: t = natpf_progressi.traguardoPers, nome del personaggio
+export const reqHtml = (t, nome = '') => (t ? `${LUCCHETTO}<span><small>${escS(nome)} si sblocca</small>${escS(t.testo)}</span><b>${t.n}/${t.ob}</b>` : '');
+// etichetta di un oggetto dello Spogliatoio: o = natpf_progressi.statoOggetto
+export function etichettaOggetto(o){
+  if (!o || o.stato === 'tuo') return '';
+  if (o.stato === 'speciale') return `<em class="st-ogg spec" title="${escS(o.riga)}">${LUCCHETTO}</em>`;
+  return `<em class="st-ogg${o.basta ? '' : ' poco'}">${MONETA_HTML}${o.prezzo}</em>`;
+}
+// premio di un'attività (fine partita, risultato del minigioco): p = natpf_progressi.registra + saldo; nomi: id → nome
+export function premioHtml(p, { saldo = 0, nomi = {}, moneta = 'SuperCoin' } = {}){
+  if (!p) return '';
+  const guad = `<div class="st-guad">${MONETA_HTML}<b>+${p.monete | 0}</b><span>${escS(moneta)} · ora ne hai ${saldo | 0}</span></div>`;
+  const nuovi = (p.nuovi || []).map(id => `<div class="st-nuovo"><small>Hai sbloccato</small><b class="display">${escS(nomi[id] || id)}</b></div>`).join('');
+  const pr = !nuovi && p.prossimo ? `<div class="st-pross"><small>Prossimo personaggio · ${escS(nomi[p.prossimo.id] || p.prossimo.id)}</small><span>${escS(p.prossimo.testo)}</span>`
+    + `<i class="barra"><i style="width:${Math.round(100 * p.prossimo.n / p.prossimo.ob)}%"></i></i><b>${p.prossimo.n}/${p.prossimo.ob}</b></div>` : '';
+  return `<div class="st-premio">${guad}${nuovi}${pr}</div>`;
+}
+
 // B97.4: nomi dei modi nei titoli. «In due qui» non c'è più nel menu: è «Sfida un amico» sullo stesso schermo (scelta
 // dell'utente del 02/12); il modo del gioco resta lo stesso (split, friend)
 export const NOMI_MODI = Object.freeze({ split: 'Sfida un amico · Stesso schermo', friend: 'Sfida un amico · Online' });
@@ -132,6 +155,10 @@ export function vestiMenu(el){
   const voci = { '[data-ss-allenamento]': 'allenamento', '[data-ss-minigiochi]': 'minigiochi', '[data-ss-classifiche]': 'classifiche', '[data-ss-spogliatoio]': 'spogliatoio' };
   for (const [s, n] of Object.entries(voci)){ const b = q(s); if (b && !b.querySelector('.st-ic')) b.insertAdjacentHTML('afterbegin', `<span class="st-ic">${icona(n)}</span>`); }
   const opz = q('[data-ss-opzioni]'); if (opz) opz.innerHTML = `${icona('opzioni')}<span class="st-opz-testo">Opzioni</span>`;
+  // B97.11: saldo delle SuperCoin in alto (menu e Spogliatoio; in «Chi gioca» la barra è già piena); il numero lo scrive natpf_super_shot
+  const str = q('.ss-strumenti'); if (str && !q('[data-st-saldo]')) str.insertAdjacentHTML('afterbegin', '<span class="st-saldo" data-st-saldo data-ss-vista="menu spogliatoio" role="status"></span>');
+  // e il requisito del personaggio chiuso che hai guardato in «Chi gioca» (vuoto: non si vede)
+  const facce = q('.ss-nastro'); if (facce && !q('[data-st-req]')) facce.insertAdjacentHTML('afterend', '<div class="st-req" data-st-req data-ss-vista="giocatore" aria-live="polite"></div>');
   // B97.9: titolo, Indietro e striscia bianca anche nella scelta del livello dell'Allenamento
   for (const n of el.querySelectorAll('.ss-titolo, [data-ss-indietro]')) if (n.dataset.ssVista && !n.dataset.ssVista.split(' ').includes('allenamento')) n.dataset.ssVista += ' allenamento minigiochi';
   // «In due qui» e «Sfida un amico» di oggi restano (nascosti dal foglio di stile) e li preme la scelta
@@ -200,14 +227,14 @@ export function fineStadio(base = {}, v = null, { durata = 0 } = {}){
 // sulla schermata di fine partita del gioco (#victory-modal): il pannello di J al posto di testa, card e riquadri (che
 // restano nella pagina, nascosti dal foglio di stile), icone nei pulsanti di sempre e «Cambia personaggio», che torna al
 // menu con il pulsante Menu del gioco e apre «Chi gioca» (cambia: funzione di natpf_super_shot)
-export function vestiFine(modale, base, v, { durata = 0, cambia = null } = {}){
+export function vestiFine(modale, base, v, { durata = 0, cambia = null, premio = '' } = {}){
   if (!modale) return false;
   const html = fineStadio(base, v, { durata });
   const card = modale.querySelector('.natpf-end-card');
   let pann = modale.querySelector('[data-st-fine]');
   if (!html || !card){ pann?.remove(); modale.classList.remove('st-fine'); return false; }
   if (!pann){ pann = document.createElement('div'); pann.className = 'st-fine'; pann.dataset.stFine = ''; card.insertBefore(pann, card.firstChild); }
-  pann.innerHTML = html;
+  pann.innerHTML = html + (premio || '');
   modale.classList.add('st-fine');
   modale.classList.toggle('st-fine-split', v.mode === 'split');
   const btns = modale.querySelector('.end-btns');

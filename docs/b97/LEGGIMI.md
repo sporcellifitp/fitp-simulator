@@ -200,5 +200,30 @@ Riferimenti:
     - gioco 2275/2276 (1 saltata); sito 350/350; build generico e fiera ok;
     - Chromium a 1280×720, 900×900 e 700×1000: anteprime, Indietro (i bersagli spariscono), nickname, Target Rush e
       Precision in campo, risultato.
-  - Non provati: telefono vero, pagina «Collega» (ancora da vestire in J, B97.13).
+  - Non provati: telefono vero, pagina «Collega» (vestita poi nel B97.11).
+- [x] B97.11 (03/12): sblocchi e SuperCoin, con lo Stadio (regole in `docs/super-shot-ui/sblocchi.md`).
+  - Modulo del gioco nuovo `src/natpf/natpf_progressi.js`: funzioni pure sullo stato, salvataggio sul computer
+    (`localStorage` «natpf-tennis.progressi»), niente rete.
+  - Personaggi 3D: 6 liberi subito; gli altri 5 si sbloccano solo con un traguardo, mai con le monete:
+    Ricciolo (Allenamento Base finito), Gamer (3 vittorie contro il computer), Skater (una partita in due), Bicolore
+    (25 colpi perfetti), Perline (vittoria contro Esperto o Leggenda).
+  - Spogliatoio: oggetti a prezzo fisso in SuperCoin (100-200), la versione base sempre libera; due speciali solo con un
+    traguardo (racchetta Ghiaccio: 5 POWER SHOT; abito Bianco: vittoria al meglio di 5). «Compra e salva · N».
+  - Guadagni, solo a fine attività: partita col computer 40 vinta e 20 persa, in due 30; +2 per colpo perfetto, +10 per
+    POWER SHOT; minigioco 20 + 10/20/30 per bronzo/argento/oro; allenamento finito 30. Niente premi a tempo, offerte,
+    scatole a sorpresa o soldi veri.
+  - Al primo avvio con lo Stadio il personaggio e gli oggetti già in uso diventano propri (nessuno perde ciò che aveva).
+  - Decisione: i lucchetti valgono solo sui personaggi 3D (programma Windows e vite dev). Nel browser di produzione i
+    20 personaggi generici restano tutti liberi. I numeri sono un primo bilanciamento da rivedere con partite vere.
+  - Grafica: saldo nella barra del menu e dello Spogliatoio, lucchetto e requisito sotto i volti chiusi, premio nella
+    fine partita (monete, saldo, sbloccati, prossimo traguardo con la barra), badge nel risultato del minigioco, avviso
+    a fine allenamento.
+  - Vestite in J anche le pagine della lobby (pannello bianco), «Collega il telefono» compresa; corretto il pallino di
+    chi serve che restava da solo in alto a sinistra con il tabellone nascosto (`natpf-round.css`, `visibility: inherit`).
+  - Prove:
+    - gioco 2277/2278 (1 saltata); sito 350/350; build generico e fiera ok; test B97 +2, test B86 aggiornato (il nuovo
+      modulo legge i prezzi del catalogo dei cosmetici);
+    - Chromium: lucchetti e requisito (dev :3000), Spogliatoio con prezzi e acquisto (140 → 40), fine partita (+122),
+      risultato del minigioco (+50 con l'oro), «Collega» a 1280×720 e 900×900.
+  - Non provati: telefono vero, Windows, premio dell'allenamento a fine esercizi veri (provato solo il conto).
 

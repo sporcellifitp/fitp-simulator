@@ -452,7 +452,8 @@
   visibility: hidden;
 }
 .natpf-scoreboard .serving .sb-serve {
-  visibility: visible;
+  /* inherit, non visible: col tabellone nascosto (lobby) il pallino non deve restare da solo sullo schermo (B97.11) */
+  visibility: inherit;
 }
 .natpf-scoreboard .sb-name {
   overflow: hidden;

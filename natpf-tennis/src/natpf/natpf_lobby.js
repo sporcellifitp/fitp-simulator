@@ -427,6 +427,7 @@ export class NatpfLobby {
     $('result-rank').textContent = r.guest ? 'Fuori classifica: hai giocato come Ospite' : `${r.rank}° posto su ${r.total} di oggi`;
     const c = challengeById(r.id);
     $('result-top').innerHTML = this.ui.events.top(r.id, 5).map((e, i) => `<li class="${i + 1 === r.rank ? 'me' : ''}"><b>${i + 1}</b><span>${esc(e.nick)}</span><em>${e.score} ${c.unit}</em></li>`).join('');
+    globalThis.dispatchEvent?.(new CustomEvent('natpf:minigioco-finito', { detail: r }));   // B97.11 (natpf_progressi), a pagina scritta
   }
   _resultAction(a){
     if (a === 'again'){ this.setMode('challenge'); this.startWarmup({ again: true }); return; }
@@ -1100,6 +1101,8 @@ export class NatpfLobby {
   // (B97.9: drills, gli esercizi di un livello dell'Allenamento di Super Shot «Stadio»; senza, tutti come sempre)
   startPractice(drills = null){ this.trainingDrills = Array.isArray(drills) && drills.length ? drills : null; this.setMode('training'); this.go(this.ui.controller === 'phone' && !this.state().phoneLinked ? 'connect' : 'warmup'); }
   onTrainingEnd({ completed, skipped, calibrated, stats }){
+    // B97.11: chi tiene i progressi (Super Shot «Stadio», natpf_progressi) sa che un allenamento è finito e quale livello era
+    if (this.mode === 'training') globalThis.dispatchEvent?.(new CustomEvent('natpf:allenamento-finito', { detail: { completed: !!completed, skipped: !!skipped, ids: (this.trainingDrills || []).map(d => d.id) } }));
     // calibrazione prima di una sfida (anche saltata: modalità semplice) → la sfida (B28: con «Giocando» prima gli scambi di prova)
     if (this.mode === 'challenge'){ this._startChallenge(); return; }
     if (completed) this.trainingDone = true;

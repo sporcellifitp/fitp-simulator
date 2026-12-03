@@ -33,8 +33,9 @@ import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
 import { creaFine3d } from './natpf_ss_fine3d.js';
 import { LIVELLI_ALLENAMENTO, drillsDelLivello } from './natpf_training.js';
-import { VISIBLE_MODES as MINIGIOCHI } from './natpf_arcade.js';   // B97.10: gli stessi di natpf_events.CHALLENGES
-import { markupStadio, vestiMenu, vestiFine, livelliHtml, minisHtml, schedaMiniHtml, anteprimaMini, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
+import { VISIBLE_MODES as MINIGIOCHI } from './natpf_arcade.js';
+import * as PR from './natpf_progressi.js';   // B97.11: sblocchi e SuperCoin (solo con lo Stadio)   // B97.10: gli stessi di natpf_events.CHALLENGES
+import { markupStadio, vestiMenu, vestiFine, livelliHtml, minisHtml, schedaMiniHtml, anteprimaMini, saldoHtml, reqHtml, etichettaOggetto, premioHtml, LUCCHETTO, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -198,6 +199,22 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   // B97 · «Stadio» (docs/b97/LEGGIMI.md): per ora solo l'aspetto (natpf-ss-stadio.css: caratteri e colori di J · Stadio)
   const stadio = stile === 'stadio';
   try { if (stadio) document.documentElement.dataset.ssStile = 'stadio'; } catch {}
+  // B97.11 · progressi (natpf_progressi, salvati su questo computer): solo con lo Stadio, cioè solo nell'edizione generica.
+  // Al primo avvio chi aveva già scelto un personaggio o un oggetto che ora si sblocca lo tiene (niente da perdere)
+  let P = null, reqId = null, premiato = null;
+  // (i lucchetti valgono per gli 11 personaggi 3D del programma Windows; con i personaggi generici del browser restano
+  // tutti liberi, monete e oggetti valgono lo stesso)
+  if (stadio){
+    let primo = false; try { primo = !globalThis.localStorage?.getItem?.(PR.PROGRESSI_KEY); } catch {}
+    P = PR.leggi();
+    if (primo){
+      const io = p3 ? getPersonaggio3d() : null; if (io && !PR.liberoPers(P, io)) P.sbloccati.push(io);
+      const c = cosmeticiSalvati(); for (const k of PARTI) if (c[k] && PR.statoOggetto(P, k, c[k]).stato !== 'tuo') P.posseduti[k].push(c[k]);
+      PR.salva(P);
+    }
+  }
+  const nomePers = id => PERSONAGGI_3D[id]?.nome || id;
+  const nomiPers = () => Object.fromEntries(ID_PERSONAGGI_3D.map(id => [id, nomePers(id)]));
   let fascia = premium ? fasciaOraria(new Date(), cerca) : null;
   const ridotto = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
   const moto = () => premium && movimentoConsentito({ livello: engine.natpfArena?.qualita?.livello ?? null, ridotto: ridotto(), search: cerca });
@@ -457,6 +474,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   function dipingi(){
     const s = schermataDaPasso(L?.step, interna);
     el.dataset.schermo = s || '';
+    if (P){ const sd = q('[data-st-saldo]'), h = saldoHtml(P.monete, PR.MONETA); if (sd && sd.dataset.h !== h){ sd.dataset.h = h; sd.innerHTML = h; sd.setAttribute('aria-label', `${P.monete} ${PR.MONETA}`); } }
     for (const n of qa('[data-ss-vista]')) n.hidden = !n.dataset.ssVista.split(' ').includes(s);
     const m = modo(), { io, lui } = nomi();
     // barra in alto
@@ -495,6 +513,16 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (esitoQ){ const t = esito && !esito.classList.contains('hidden') ? esito.textContent.trim() : ''; esitoQ.hidden = !t; if (t && esitoQ.textContent !== t) esitoQ.textContent = t; }
     // chi gioca
     if (p3){ const io3 = getPersonaggio3d(); for (const b of qa('[data-ss-pers3d]')){ const on = b.dataset.ssPers3d === io3; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
+    // B97.11: personaggi chiusi col lucchetto (si guardano, non si scelgono) e il requisito di quello guardato
+    if (P){
+      for (const b of qa('[data-ss-pers3d]')){
+        const id = b.dataset.ssPers3d, chiuso = !PR.liberoPers(P, id);
+        if (b.classList.contains('st-chiuso') !== chiuso){ b.classList.toggle('st-chiuso', chiuso); b.querySelector('.st-lucch')?.remove(); if (chiuso) b.insertAdjacentHTML('beforeend', LUCCHETTO); }
+        b.setAttribute('aria-label', chiuso ? `${nomePers(id)} · ${PR.traguardoPers(P, id)?.riga || 'da sbloccare'}` : nomePers(id));
+      }
+      const rq = q('[data-st-req]'), h = s === 'giocatore' && reqId ? reqHtml(PR.traguardoPers(P, reqId), nomePers(reqId)) : '';
+      if (rq && rq.dataset.h !== h){ rq.dataset.h = h; rq.innerHTML = h; }
+    }
     if (gen){ const id = getPersonaggio(); for (const b of qa('[data-ss-pers]')){ const on = b.dataset.ssPers === id; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
     const lv = LIVELLI.find(l => l.id === livello()) || LIVELLI[2];
     q('[data-ss-livello]').hidden = m !== 'cpu';
@@ -519,6 +547,12 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // nomi nella scena, sotto i personaggi
     posizionaNomi(s);
   }
+  // B97.11: quanto costa la bozza dello Spogliatoio (oggetti non ancora tuoi), se c'è un oggetto speciale e quanto manca
+  function contoBozza(){
+    const c = { totale: 0, speciale: '', mancano: 0 }; if (!P || !bozza) return c;
+    for (const k of PARTI){ const o = PR.statoOggetto(P, k, bozza[k]); if (o.stato === 'compra') c.totale += o.prezzo; else if (o.stato === 'speciale') c.speciale ||= o.riga; }
+    c.mancano = Math.max(0, c.totale - P.monete); return c;
+  }
   // ── Spogliatoio: racchetta, scarpe, abbigliamento con l'anteprima sul personaggio; Salva o Annulla ──
   function dipingiSpogliatoio(){
     if (!bozza) bozza = { ...cosmeticiSalvati() };
@@ -533,12 +567,20 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const box = q('[data-ss-campioni]'), k = `${parteCos}|${bozza[parteCos]}`;
     if (box.dataset.k !== k){
       box.dataset.k = k; box.setAttribute('aria-label', NOMI_PARTI[parteCos]);
-      box.innerHTML = CATALOGO[parteCos].map(v => { const on = v.id === bozza[parteCos]; return `<button type="button" role="radio" aria-checked="${on}" class="ss-campione${on ? ' scelta' : ''}" data-ss-cos="${esc(v.id)}"><i style="background:${campione(parteCos, v)}" aria-hidden="true"></i><span>${esc(v.nome)}</span></button>`; }).join('');
+      // (B97.11: prezzo in SuperCoin o lucchetto degli oggetti non ancora tuoi; si provano lo stesso sul personaggio)
+      box.innerHTML = CATALOGO[parteCos].map(v => { const on = v.id === bozza[parteCos], o = P ? PR.statoOggetto(P, parteCos, v.id) : null; return `<button type="button" role="radio" aria-checked="${on}" class="ss-campione${on ? ' scelta' : ''}${o && o.stato !== 'tuo' ? ' st-da-avere' : ''}" data-ss-cos="${esc(v.id)}"><i style="background:${campione(parteCos, v)}" aria-hidden="true"></i><span>${esc(v.nome)}</span>${etichettaOggetto(o)}</button>`; }).join('');
     }
     const salvato = uguali(bozza, cosmeticiSalvati());
-    testo('[data-ss-cos-stato]', salvato ? 'Salvato ✓' : 'Anteprima: non ancora salvata');
+    // B97.11: con gli oggetti da comprare «Salva» diventa «Compra e salva · N»; un oggetto speciale o le SuperCoin che
+    // mancano lo spengono, e la riga dice perché
+    const conto = contoBozza();
+    const statoTesto = salvato ? 'Salvato ✓' : conto.speciale ? `Si sblocca con un traguardo: ${conto.speciale}` : conto.mancano ? `Ti mancano ${conto.mancano} ${PR.MONETA}` : conto.totale ? `In prova · costa ${conto.totale} ${PR.MONETA}` : 'Anteprima: non ancora salvata';
+    testo('[data-ss-cos-stato]', statoTesto);
     q('[data-ss-cos-stato]').classList.toggle('ok', salvato);
-    q('[data-ss-cos-salva]').disabled = salvato; q('[data-ss-cos-annulla]').disabled = salvato;
+    q('[data-ss-cos-stato]').classList.toggle('no', !salvato && !!(conto.speciale || conto.mancano));
+    const sv = q('[data-ss-cos-salva]'), svT = conto.totale && !salvato ? `Compra e salva · ${conto.totale}` : 'Salva';
+    if (sv.textContent !== svT) sv.textContent = svT;
+    sv.disabled = salvato || !!conto.speciale || !!conto.mancano; q('[data-ss-cos-annulla]').disabled = salvato;
   }
   // le etichette dei nomi seguono i personaggi in scena (proiezione dei piedi sullo schermo)
   function posizionaNomi(s){
@@ -712,6 +754,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const timer = setInterval(sincronizza, 250);
 
   // B97.10: con le frecce (telecomando, tastiera) il minigioco col fuoco è quello scelto: scheda e campo cambiano subito
+  el.addEventListener('focusin', e => { const pf = P && e.target.closest?.('[data-ss-pers3d]'); if (pf){ const r = PR.liberoPers(P, pf.dataset.ssPers3d) ? null : pf.dataset.ssPers3d; if (r !== reqId){ reqId = r; dipingi(); } } });
   el.addEventListener('focusin', e => { const mn = stadio && e.target.closest?.('[data-st-mini]'); if (mn && miniScelto !== mn.dataset.stMini){ miniScelto = mn.dataset.stMini; dipingi(); } });
   // ── clic ──
   el.addEventListener('click', e => {
@@ -737,7 +780,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-racchetta]')){ if (modo() === 'split') L?.go?.('connect'); else if (telefono() && !st().phoneLinked && schermataDaPasso(L?.step, interna) !== 'pronti') vai('pronti'); else ui?.openPhone?.(); return; }
     if (on('[data-ss-indietro]')){ indietro(); return; }
     if (on('[data-ss-avanti]')){ vai('pronti'); return; }
-    const p = on('[data-ss-pers3d]'); if (p){ setPersonaggio3d(p.dataset.ssPers3d); posato = ''; dipingi(); return; }
+    const p = on('[data-ss-pers3d]'); if (p){ if (P && !PR.liberoPers(P, p.dataset.ssPers3d)){ reqId = p.dataset.ssPers3d; dipingi(); return; } reqId = null; setPersonaggio3d(p.dataset.ssPers3d); posato = ''; dipingi(); return; }
     const g = on('[data-ss-pers]'); if (g){ L?.setPersonaggio?.(g.dataset.ssPers); dipingi(); return; }
     const lv = on('[data-ss-liv]'); if (lv){ const i = LIVELLI.findIndex(l => l.id === livello()) + Number(lv.dataset.ssLiv); const n = LIVELLI[Math.max(0, Math.min(LIVELLI.length - 1, i))]; scelte.livello = n.id; ricorda(); applica(); dipingi(); return; }
     const d = on('[data-ss-durata]'); if (d){ avvia(d.dataset.ssDurata); return; }
@@ -753,7 +796,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-telefono-pannello]')){ ui?.openPhone?.(); return; }
     const pc = on('[data-ss-parte]'); if (pc && !pc.disabled){ parteCos = pc.dataset.ssParte; dipingi(); return; }
     const cs = on('[data-ss-cos]'); if (cs){ bozza = { ...(bozza || cosmeticiSalvati()), [parteCos]: cs.dataset.ssCos }; mostraAnteprima(bozza); engine.natpfBackdropDirty = true; dipingi(); return; }
-    if (on('[data-ss-cos-salva]')){ if (bozza){ const ok = confermaCosmetici(bozza); ui?.toast?.(ok ? 'Salvato' : 'Non riesco a salvare: le scelte valgono fino alla chiusura'); bozza = { ...cosmeticiSalvati() }; engine.natpfBackdropDirty = true; dipingi(); } return; }
+    if (on('[data-ss-cos-salva]')){ if (bozza){ if (P){ const cb = contoBozza(); if (cb.speciale || cb.mancano) return; for (const k of PARTI) PR.compra(P, k, bozza[k]); PR.salva(P); delete q('[data-ss-campioni]').dataset.k; } const ok = confermaCosmetici(bozza); ui?.toast?.(ok ? 'Salvato' : 'Non riesco a salvare: le scelte valgono fino alla chiusura'); bozza = { ...cosmeticiSalvati() }; engine.natpfBackdropDirty = true; dipingi(); } return; }
     if (on('[data-ss-cos-annulla]')){ bozza = { ...annullaAnteprima() }; engine.natpfBackdropDirty = true; dipingi(); return; }
     // B96.4: Copia link con conferma (se gli appunti non si possono usare, il link resta selezionato da copiare a mano)
     const cp = on('[data-ss-copia]');
@@ -803,9 +846,31 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   globalThis.addEventListener?.('natpf:victory', aFineMatch);
   // B97.7 «Stadio»: la fine partita di J sugli stessi numeri (subito, prima che la schermata si veda); «Cambia personaggio»
   // torna al menu con il pulsante Menu del gioco e apre «Chi gioca» con il modo di prima
+  // B97.11: premio della partita (una volta per partita), sotto i numeri della fine
+  const premioPartita = w => {
+    if (!P || !w?.stats?.cols?.length) return '';
+    if (premiato?.w !== w){
+      const v = w.stats, a = v.cols[0].sum || {}, m = v.mode === 'split' || v.mode === 'friend' ? v.mode : 'cpu';
+      const r = PR.registra(P, 'partita', { modo: m, vinta: m === 'split' ? !!a.won : !!w.won, perfetti: a.timing?.perfetto | 0, aure: a.superOk | 0, livello: livello(), durata: durata() });
+      PR.salva(P); premiato = { w, r };
+    }
+    return premioHtml(premiato.r, { saldo: P.monete, nomi: nomiPers(), moneta: PR.MONETA });
+  };
+  // minigiochi e allenamento: il premio nella pagina del risultato o in un avviso (stessi conti)
+  const premioAttivita = (tipo, u) => {
+    if (!P) return null;
+    const r = PR.registra(P, tipo, u); PR.salva(P); dipingi();
+    const nuovi = r.nuovi.map(nomePers).join(', ');
+    if (tipo === 'minigioco'){ const b = $('result-badges'); b?.insertAdjacentHTML('beforeend', `<span class="rb rb-coin">+${r.monete} ${PR.MONETA}</span>${nuovi ? `<span class="rb rb-nuovo">Hai sbloccato ${esc(nuovi)}</span>` : ''}`); }
+    else if (r.monete || nuovi) ui?.toast?.([r.monete ? `+${r.monete} ${PR.MONETA}` : '', nuovi ? `Hai sbloccato ${nuovi}!` : ''].filter(Boolean).join(' · '));
+    return r;
+  };
+  const aMinigioco = e => premioAttivita('minigioco', { medal: e?.detail?.medal || null });
+  const aAllenamento = e => { const ids = e?.detail?.ids || [], L = LIVELLI_ALLENAMENTO.find(l => l.ids.length === ids.length && l.ids.every(i => ids.includes(i))); premioAttivita('allenamento', { completed: !!e?.detail?.completed, livello: L?.id || null }); };
+  if (P){ globalThis.addEventListener?.('natpf:minigioco-finito', aMinigioco); globalThis.addEventListener?.('natpf:allenamento-finito', aAllenamento); }
   const fineStadio = () => {
     const w = engine.hud?.lastVictory;
-    vestiFine($('victory-modal'), w, w?.stats, { durata: Number(durata()) || 0, cambia: () => { $('btn-return-title')?.click(); setTimeout(() => vai('giocatore'), 60); } });
+    vestiFine($('victory-modal'), w, w?.stats, { durata: Number(durata()) || 0, premio: premioPartita(w), cambia: () => { $('btn-return-title')?.click(); setTimeout(() => vai('giocatore'), 60); } });
     // B97.8: il personaggio in campo esulta o accusa la sconfitta con le mosse del gioco (nello stesso schermo dal lato del P1)
     try { engine.natpfFineScena?.ferma?.(); engine.natpfFineScena = creaFine3d(engine, { vinta: w?.stats?.mode === 'split' ? !!w.stats.cols?.[0]?.sum?.won : !!w?.won, area: viewport }); } catch {}
   };
@@ -848,7 +913,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   const bottoneAFuoco = () => !!doc.activeElement && el.contains(doc.activeElement) && doc.activeElement.tagName === 'BUTTON';
 
-  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); globalThis.removeEventListener?.('natpf:victory', fineStadio); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
+  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); globalThis.removeEventListener?.('natpf:victory', fineStadio); globalThis.removeEventListener?.('natpf:minigioco-finito', aMinigioco); globalThis.removeEventListener?.('natpf:allenamento-finito', aAllenamento); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
   const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }),
     premium, fascia: () => fascia, movimento: () => moto(), anteprima: id => anteprima(id) };
   engine.natpfSuperShot = api; if (ui) ui.superShot = api;

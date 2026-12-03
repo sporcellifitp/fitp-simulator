@@ -300,7 +300,27 @@ html[data-ss-stile="stadio"] .natpf-challenge-hud .ch-lives i.on { background: v
    niente marchio e passi in alto (le schermate di J hanno la loro targa), campo visibile dietro, pulsanti come le piastre di J.
    Stessi elementi, testi e gestori della lobby: solo aspetto. */
 html[data-ss-stile="stadio"] #title-modal.natpf-lobby { background: linear-gradient(180deg, rgba(16, 19, 26, 0.2), rgba(16, 19, 26, 0.55)); backdrop-filter: none; font-family: var(--st-t); }
-html[data-ss-stile="stadio"] #title-modal .lobby-brand, html[data-ss-stile="stadio"] #title-modal .lobby-progress { visibility: hidden; }
+html[data-ss-stile="stadio"] #title-modal .lobby-brand, html[data-ss-stile="stadio"] #title-modal .lobby-progress { opacity: 0; pointer-events: none; }
+/* ogni pagina della lobby su un pannello bianco come i pannelli di J (il risultato ha regole sue, sotto) */
+html[data-ss-stile="stadio"] #title-modal .lobby-page:not([data-page="menu"]):not([data-page="result"]) { padding: 3.4cqh 3.6cqh; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch);
+  box-shadow: inset 0 1.1cqh 0 var(--st-lime), 0 2cqh 6cqh rgba(16, 19, 26, 0.35); gap: 2cqh; }
+html[data-ss-stile="stadio"] #title-modal .lobby-sub, html[data-ss-stile="stadio"] #title-modal .lobby-note { color: var(--st-muto); font: 600 2cqh/1.35 var(--st-t); }
+html[data-ss-stile="stadio"] #title-modal .lobby-bottom { background: none; border: 0; box-shadow: none; }
+html[data-ss-stile="stadio"] #title-modal .connect-panel { border: 0; border-radius: var(--st-r); background: var(--st-inch); backdrop-filter: none; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li { border: 0; border-radius: var(--st-r); background: rgba(255, 255, 255, 0.06); box-shadow: none; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li b { font-family: var(--st-d); font-stretch: var(--st-stretto); font-style: normal; font-weight: 900; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li > i { border-color: rgba(255, 255, 255, 0.4); font-family: var(--st-d); font-style: normal; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li:is(.on, .now, [aria-current]) { box-shadow: inset 0 0 0 0.4cqh var(--st-lime); }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li:is(.on, .now, [aria-current]) > i { background: var(--st-lime); border-color: var(--st-lime); color: var(--st-inch); }
+html[data-ss-stile="stadio"] #title-modal .sheet-link { color: #AEB8C8; }
+html[data-ss-stile="stadio"] #title-modal .connect-panel { color: #fff; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li b { color: #fff; font-size: 2.6cqh; }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li span { font: 500 2cqh/1.4 var(--st-t); }
+html[data-ss-stile="stadio"] #title-modal .connect-steps li span, html[data-ss-stile="stadio"] #title-modal .connect-steps li p { color: #C9D1DE; }
+html[data-ss-stile="stadio"] #title-modal .natpf-warn { border: 0; border-radius: var(--st-r); background: #FFF1C2; color: #5A4300; font: 600 1.9cqh/1.4 var(--st-t); }
+/* marchio e avanzamento sono nascosti: i pulsanti in alto stanno a destra senza le tre colonne (nel quadrato uscivano) */
+html[data-ss-stile="stadio"] #title-modal .lobby-top { display: flex; justify-content: flex-end; }
+html[data-ss-stile="stadio"] #title-modal .lobby-top :is(.lobby-brand, .lobby-progress) { position: absolute; }
 html[data-ss-stile="stadio"] #title-modal .lobby-top-actions button { height: 7.6cqh; padding: 0 2.2cqh; border: 0; border-radius: var(--st-r) !important; background: var(--st-bianco); color: var(--st-inch); box-shadow: none;
   font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; }
 html[data-ss-stile="stadio"] #title-modal :is(.lobby-primary, .lobby-secondary, .lobby-ghost):not(.lobby-top-actions *) { min-height: 7.4cqh; height: auto; padding: 0 2.8cqh; border: 0; border-radius: var(--st-r) !important; box-shadow: none; transform: none;
@@ -331,6 +351,71 @@ html[data-ss-stile="stadio"] #title-modal .ranking-list li :is(b, em) { color: v
 html[data-ss-stile="stadio"] #title-modal .ranking-list li.me { background: var(--st-inch); color: var(--st-bianco); }
 html[data-ss-stile="stadio"] #title-modal .ranking-list li.me :is(b, em) { color: var(--st-lime); }
 html[data-ss-stile="stadio"] #title-modal [data-page="result"] .welcome-actions { justify-content: flex-start; gap: 1cqw; margin-top: 1cqh; }
+
+/* ── B97.11 · SuperCoin e sblocchi (natpf_progressi): moneta lime col bordo blu notte, saldo in alto come le piastre di J,
+   lucchetti sui personaggi chiusi (si guardano, non si scelgono), prezzi negli oggetti, premio dopo ogni attività ── */
+.ss.ss-stadio .st-coin, html[data-ss-stile="stadio"] .st-coin { display: inline-block; flex: none; width: 2.8cqh; height: 2.8cqh; border-radius: 50%; background: var(--st-lime); box-shadow: inset 0 0 0 0.45cqh var(--st-inch); }
+.ss.ss-stadio .st-saldo { display: inline-flex; align-items: center; gap: 1cqh; height: 7.8cqh; padding: 0 2cqh 0 1.6cqh; border-radius: var(--st-r); background: rgba(255, 255, 255, 0.95); color: var(--st-inch); white-space: nowrap; }
+.ss.ss-stadio .st-saldo[hidden], .ss.ss-stadio .st-saldo:empty { display: none; }
+.ss.ss-stadio .st-saldo b { font: 900 4cqh/1 var(--st-d); font-stretch: var(--st-stretto); padding-top: 0.4cqh; }
+.ss.ss-stadio .st-saldo span { font: 800 1.6cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; color: var(--st-muto); }
+.ss.ss-stadio .st-lucch { width: 2.6cqh; height: 2.6cqh; flex: none; }
+.ss.ss-stadio .ss-faccia.st-chiuso img { filter: grayscale(1) brightness(0.9); opacity: 0.55; }
+.ss.ss-stadio .ss-faccia.st-chiuso .st-lucch { position: absolute; right: 0.6cqh; bottom: 0.6cqh; width: 2.8cqh; height: 2.8cqh; padding: 0.5cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); }
+.ss.ss-stadio .st-req { position: absolute; left: var(--st-m-x); bottom: 33cqh; display: flex; align-items: center; gap: 1.6cqh; max-width: 50cqw; padding: 1.4cqh 2cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); font: 700 2.2cqh/1.2 var(--st-t); }
+.ss.ss-stadio .st-req:empty, .ss.ss-stadio .st-req[hidden] { display: none; }
+.ss.ss-stadio .st-req .st-lucch { width: 3.4cqh; height: 3.4cqh; color: var(--st-lime); }
+.ss.ss-stadio .st-req small { display: block; margin-bottom: 0.4cqh; font: 800 1.5cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; color: #AEB8C8; }
+.ss.ss-stadio .st-req b { margin-left: auto; padding-left: 1.6cqh; font: 900 4.4cqh/1 var(--st-d); font-stretch: var(--st-stretto); color: var(--st-lime); }
+/* Spogliatoio come i pannelli bianchi di J: parti a segmenti, oggetti a tessera col prezzo, «Compra e salva» lime */
+.ss.ss-stadio[data-schermo="spogliatoio"] .ss-fascia { display: none; }
+.ss.ss-stadio .ss-spogliatoio { left: var(--st-m-x); top: 18cqh; bottom: auto; width: 40cqw; gap: 1.8cqh; padding: 2.6cqh 2.6cqh 2.8cqh; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch); box-shadow: 0 0.6cqh 2.4cqh rgba(16, 19, 26, 0.2); font-family: var(--st-t); }
+.ss.ss-stadio .ss-spogliatoio[hidden] { display: none; }
+.ss.ss-stadio .ss-parti { gap: 0; padding: 0.5cqh; border-radius: var(--st-r); background: var(--st-grigio); flex-wrap: nowrap; }
+.ss.ss-stadio .ss-parti button { flex: 1; min-height: 5.6cqh; padding: 0 1.4cqh; border: 0; border-radius: var(--st-r); background: none; color: var(--st-inch); box-shadow: none; font: 900 2.4cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
+.ss.ss-stadio .ss-parti button.scelta { background: var(--st-inch); color: var(--st-bianco); box-shadow: none; }
+.ss.ss-stadio .ss-parti button:disabled { color: var(--st-cemento); border: 0; }
+.ss.ss-stadio .ss-parti button:not(:disabled):not(.scelta):is(:hover, :focus-visible) { background: var(--st-bianco); outline: none; }
+.ss.ss-stadio .ss-cos-nota { color: var(--st-muto); font: 600 1.9cqh/1.3 var(--st-t); }
+.ss.ss-stadio .ss-campioni { gap: 1cqh; }
+.ss.ss-stadio .ss-campione { gap: 0.8cqh; padding: 1.6cqh 1cqh 1.4cqh; border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); box-shadow: none; transition: transform .16s, box-shadow .16s, background .16s; }
+.ss.ss-stadio .ss-campione i { width: 6.4cqh; height: 6.4cqh; border: 0.4cqh solid var(--st-inch); }
+.ss.ss-stadio .ss-campione span { font: 800 1.8cqh/1.1 var(--st-t); }
+.ss.ss-stadio .ss-campione.scelta { background: var(--st-bianco); box-shadow: inset 0 0 0 0.5cqh var(--st-inch); }
+.ss.ss-stadio .ss-campione.scelta::after { content: none; }
+.ss.ss-stadio .ss-campione:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-0.8cqh); box-shadow: 0 0.8cqh 0 var(--st-lime); outline: none; }
+.ss.ss-stadio .ss-campione:is(:hover, :focus-visible) i { border-color: var(--st-bianco); }
+.ss.ss-stadio .st-ogg { position: absolute; right: 0.7cqh; top: 0.7cqh; display: inline-flex; align-items: center; gap: 0.5cqh; height: 3.2cqh; padding: 0 0.9cqh 0 0.6cqh; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); font: 900 2cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; }
+.ss.ss-stadio .st-ogg .st-coin { width: 1.8cqh; height: 1.8cqh; box-shadow: inset 0 0 0 0.3cqh var(--st-inch); }
+.ss.ss-stadio .st-ogg.poco { background: var(--st-cemento); color: var(--st-inch); }
+.ss.ss-stadio .st-ogg.spec { padding: 0 0.6cqh; }
+.ss.ss-stadio .st-ogg.spec .st-lucch { width: 2cqh; height: 2cqh; color: var(--st-lime); }
+.ss.ss-stadio .ss-cos-azioni { gap: 1cqh; margin-top: 0.4cqh; }
+.ss.ss-stadio .ss-cos-stato { color: var(--st-muto); font: 700 1.9cqh/1.3 var(--st-t); }
+.ss.ss-stadio .ss-cos-stato.ok { color: var(--st-verde); }
+.ss.ss-stadio .ss-cos-stato.no { color: var(--st-rosso); }
+.ss.ss-stadio .ss-spogliatoio :is(.ss-pieno, .ss-secondario) { min-height: 7cqh; padding: 0 2.6cqh; border: 0; border-radius: var(--st-r) !important; box-shadow: none; transform: none; font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
+.ss.ss-stadio .ss-spogliatoio .ss-pieno { margin-left: auto; background: var(--st-lime); color: var(--st-inch); }
+.ss.ss-stadio .ss-spogliatoio .ss-secondario { background: var(--st-grigio); color: var(--st-inch); }
+.ss.ss-stadio .ss-spogliatoio :is(.ss-pieno, .ss-secondario):disabled { background: var(--st-grigio); color: var(--st-cemento); opacity: 1; }
+.ss.ss-stadio .ss-spogliatoio :is(.ss-pieno, .ss-secondario):not(:disabled):is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.8cqh 0 var(--st-lime); transform: translateY(-0.8cqh); outline: none; }
+/* premio: una riga sotto i numeri della fine partita (monete e prossimo personaggio, o chi hai sbloccato) */
+html[data-ss-stile="stadio"] #victory-modal .st-premio { display: flex; align-items: center; gap: 1.6cqh; margin-top: 1.2cqh; padding-top: 1.2cqh; border-top: 0.3cqh solid var(--st-grigio); }
+html[data-ss-stile="stadio"] .st-premio .st-guad { display: flex; align-items: center; gap: 0.8cqh; flex: none; }
+html[data-ss-stile="stadio"] .st-premio .st-guad b { font: 900 4cqh/1 var(--st-d); font-stretch: var(--st-stretto); padding-top: 0.4cqh; }
+html[data-ss-stile="stadio"] .st-premio .st-guad span { font: 800 1.5cqh/1.15 var(--st-t); letter-spacing: 0.06em; text-transform: uppercase; color: var(--st-muto); max-width: 12cqw; }
+html[data-ss-stile="stadio"] .st-premio :is(.st-nuovo, .st-pross) { flex: 1; min-width: 0; padding: 1cqh 1.4cqh; border-radius: var(--st-r); background: var(--st-grigio); }
+html[data-ss-stile="stadio"] .st-premio .st-nuovo { background: var(--st-lime); }
+html[data-ss-stile="stadio"] .st-premio small { display: block; font: 800 1.4cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; color: var(--st-muto); }
+html[data-ss-stile="stadio"] .st-premio .st-nuovo b { display: block; font: 900 3.4cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
+html[data-ss-stile="stadio"] .st-premio .st-pross { display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 1cqh; row-gap: 0.5cqh; }
+html[data-ss-stile="stadio"] .st-premio .st-pross small { grid-column: 1 / -1; }
+html[data-ss-stile="stadio"] .st-premio .st-pross > span { font: 700 1.8cqh/1.15 var(--st-t); }
+html[data-ss-stile="stadio"] .st-premio .st-pross > b { grid-row: 2 / 4; grid-column: 2; font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"] .st-premio .barra { display: block; height: 0.8cqh; border-radius: 0.4cqh; background: var(--st-cemento); overflow: hidden; }
+html[data-ss-stile="stadio"] .st-premio .barra i { display: block; height: 100%; background: var(--st-inch); }
+html[data-ss-stile="stadio"] #title-modal .result-badges .rb-coin { background: var(--st-inch); color: var(--st-lime); }
+html[data-ss-stile="stadio"] #title-modal .result-badges .rb-nuovo { background: var(--st-lime); color: var(--st-inch); }
 
 /* B97.9 · scheda dell'allenamento nei colori di J (natpf_training: stessi elementi e pulsanti). In alto le azioni non
    finiscono più sotto Pausa e Schermo intero; in basso la piastra blu notte con la riga lime */
