@@ -42,6 +42,15 @@ export const DRILLS = Object.freeze([
 ]);
 // Riscaldamento prima della partita: solo i colpi di base (il tutorial completo è «Allenamento» nel menu)
 export const WARMUP_IDS = Object.freeze(['forehand', 'backhand', 'serve']);
+// B97.9 · Allenamento a livelli (richiesta dell'utente del 02/12: «Base, Medio, Avanzato» al posto di tutte le lezioni in
+// fila): gruppi degli esercizi di sempre (DRILLS), nello stesso ordine. Con mouse e webcam i colpi speciali (solo telefono)
+// non ci sono: l'Avanzato resta vuoto e si mostra come «solo con il telefono»
+export const LIVELLI_ALLENAMENTO = Object.freeze([
+  Object.freeze({ id: 'base', nome: 'Base', breve: 'I colpi per giocare subito', ids: Object.freeze(['forehand', 'backhand', 'serve']) }),
+  Object.freeze({ id: 'medio', nome: 'Medio', breve: 'Dirigere la palla e venire a rete', ids: Object.freeze(['cross', 'line', 'volley']) }),
+  Object.freeze({ id: 'avanzato', nome: 'Avanzato', breve: 'Effetti e colpi da campione', ids: Object.freeze(['lob', 'drop', 'slice', 'smash', 'flat']) }),
+]);
+export const drillsDelLivello = (id, controller) => { const L = LIVELLI_ALLENAMENTO.find(l => l.id === id); return L ? drillsFor(controller).filter(d => L.ids.includes(d.id)) : []; };
 export const warmupDrills = controller => drillsFor(controller).filter(d => WARMUP_IDS.includes(d.id));
 // Lezione prima degli esercizi: presa, orientamento e mano, posizione di partenza (con l'animazione 3D)
 export const LESSON = Object.freeze([

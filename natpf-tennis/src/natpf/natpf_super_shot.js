@@ -32,7 +32,8 @@ import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE,
 import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
 import { creaFine3d } from './natpf_ss_fine3d.js';
-import { markupStadio, vestiMenu, vestiFine, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
+import { LIVELLI_ALLENAMENTO, drillsDelLivello } from './natpf_training.js';
+import { markupStadio, vestiMenu, vestiFine, livelliHtml, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -135,7 +136,8 @@ export const TESTO_COPIATO = 'Link copiato! Invialo al tuo amico per farlo entra
 const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.stato === 'fatto' ? 'fatto' : p.stato === 'ora' ? 'ora' : ''}"${p.stato === 'ora' ? ' aria-current="step"' : ''}>${p.testo}</li>`).join('')}</ol><p class="ss-tel-riga" role="status">${P.riga}</p>`;
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
-  if (step === 'menu') return interna === 'spogliatoio' ? 'spogliatoio' : 'menu';
+  // (B97.9: «allenamento», la scelta del livello di Super Shot «Stadio», sopra il menu della lobby)
+  if (step === 'menu') return interna === 'spogliatoio' || interna === 'allenamento' ? interna : 'menu';
   if (step === 'match') return interna === 'giocatore' ? 'giocatore' : 'pronti';
   return null;
 }
@@ -337,7 +339,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
 
   // ── navigazione interna ──
   function vai(s){
-    if (s === 'menu' || s === 'spogliatoio'){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
+    if (s === 'menu' || s === 'spogliatoio' || s === 'allenamento'){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
     else { interna = s; applica(); if (L?.step !== 'match') L?.go?.('match'); }
     regoleAperte = false; posato = ''; visto = null; sincronizza(); fuocoIniziale();
   }
@@ -346,13 +348,14 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (regoleAperte){ regoleAperte = false; dipingi(); return true; }
     if (s === 'pronti') vai('giocatore');
     else if (s === 'giocatore' || s === 'spogliatoio') vai(interna === 'spogliatoio' && tornaA === 'giocatore' ? 'giocatore' : 'menu');
+    else if (s === 'allenamento') vai('menu');
     else return false;
     return true;
   }
   let tornaA = 'menu';
   function fuocoIniziale(){
     const s = schermataDaPasso(L?.step, interna);
-    const b = s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
+    const b = s === 'allenamento' ? q('[data-st-livello]:not([disabled])') : s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
     try { b?.focus?.({ preventScroll: true }); } catch {}
   }
   // la durata scelta fa partire (come «Sono pronto» sul telefono): lo stesso «Gioca» della pagina; gli scambi di prova, se
@@ -466,6 +469,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (s === 'giocatore'){ testo('[data-ss-kicker]', nomeModo.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
     if (s === 'pronti'){ testo('[data-ss-kicker]', `${stadio && NOMI_MODI_STADIO[m] ? nomeModo.split(' · ')[1] : nomeModo} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }
     if (s === 'spogliatoio'){ testo('[data-ss-kicker]', 'IL TUO GIOCATORE'); testo('[data-ss-h1]', 'Spogliatoio'); }
+    if (s === 'allenamento'){
+      testo('[data-ss-kicker]', 'ALLENAMENTO'); testo('[data-ss-h1]', 'Scegli il livello');
+      const box = q('[data-st-livelli]'), html = livelliHtml(LIVELLI_ALLENAMENTO.map(l => ({ ...l, voci: drillsDelLivello(l.id, ui?.controller).map(d => d.label) })));
+      if (box && box.dataset.h !== html){ const f = doc.activeElement?.dataset?.stLivello; box.dataset.h = html; box.innerHTML = html; if (f) q(`[data-st-livello="${f}"]`)?.focus(); }
+    }
     // menu
     testo('[data-ss-riassunto]', riassunto({ modo: 'cpu', livello: scelte.livello, durata: scelte.durata }));
     q('[data-ss-codice-form]').hidden = !codiceAperto; q('[data-ss-codice]').hidden = codiceAperto;
@@ -695,7 +703,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-gioca]')){ scelte.modo = 'cpu'; ricorda(); vai('giocatore'); return; }
     const md = on('[data-ss-modo]'); if (md){ scelte.modo = md.dataset.ssModo; ricorda(); vai('giocatore'); return; }
     if (on('[data-ss-codice]')){ codiceAperto = true; dipingi(); setTimeout(() => q('#ss-codice-in')?.focus(), 30); return; }
-    if (on('[data-ss-allenamento]')){ L?.startPractice?.(); return; }
+    // B97.9 «Stadio»: prima la scelta del livello (Base, Medio, Avanzato), poi l'allenamento di sempre con quegli esercizi
+    if (on('[data-ss-allenamento]')){ if (stadio){ vai('allenamento'); return; } L?.startPractice?.(); return; }
+    const lvA = on('[data-st-livello]'); if (lvA){ if (!lvA.disabled){ interna = 'menu'; L?.startPractice?.(drillsDelLivello(lvA.dataset.stLivello, ui?.controller)); } return; }
     if (on('[data-ss-minigiochi]')){ L?.go?.('challenges'); return; }
     if (on('[data-ss-classifiche]')){ L?.go?.('ranking'); return; }
     if (on('[data-ss-spogliatoio]')){ tornaA = 'menu'; vai('spogliatoio'); return; }

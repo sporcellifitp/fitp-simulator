@@ -204,6 +204,55 @@
 .ss.ss-stadio .ss-tel-amico-riga { grid-template-columns: 11cqh minmax(0, 1fr); }
 .ss.ss-stadio .ss-tel-amico > b { font: 900 3cqh/1 var(--st-d); font-stretch: var(--st-stretto); text-transform: uppercase; }
 
+/* ── B97.9 · Allenamento a livelli: striscia bianca in basso con tre tessere (Base, Medio, Avanzato) e gli esercizi di
+   ciascuno; un livello senza esercizi per questa racchetta (colpi speciali: solo telefono) resta spento. Indietro sotto. ── */
+.ss.ss-stadio .st-allena { position: absolute; left: 0; right: 0; bottom: 0; height: 37cqh; background: var(--st-bianco); box-shadow: 0 -0.4cqh 1.6cqh rgba(16, 19, 26, 0.12); }
+.ss.ss-stadio .st-allena[hidden] { display: none; }
+.ss.ss-stadio .st-livelli { position: absolute; left: var(--st-m-x); right: var(--st-m-x); top: 3.2cqh; bottom: 16cqh; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2cqw; }
+.ss.ss-stadio .st-livello { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 0.7cqh; min-width: 0; padding: 2cqh 2cqh 1.8cqh;
+  border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); text-align: left; font-family: var(--st-t); cursor: pointer; transition: transform .16s, box-shadow .16s, background .16s; }
+.ss.ss-stadio .st-livello b { font: 900 6cqh/0.9 var(--st-d); text-transform: uppercase; }
+.ss.ss-stadio .st-livello small { font: 700 2.1cqh/1.2 var(--st-t); }
+.ss.ss-stadio .st-livello .st-voci { font: 600 1.7cqh/1.3 var(--st-t); color: var(--st-muto); }
+.ss.ss-stadio .st-livello .st-n { position: absolute; right: 2cqh; top: 2cqh; font: 800 1.6cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; color: var(--st-muto); }
+.ss.ss-stadio .st-tacche { position: absolute; left: 2cqh; top: 2cqh; display: flex; gap: 0.5cqh; align-items: flex-end; }
+.ss.ss-stadio .st-tacche i { width: 0.9cqh; height: 2.4cqh; border-radius: 0.3cqh; background: var(--st-cemento); }
+.ss.ss-stadio .st-tacche i:nth-child(1) { height: 1.4cqh; } .ss.ss-stadio .st-tacche i:nth-child(2) { height: 1.9cqh; }
+.ss.ss-stadio .st-tacche i.on { background: var(--st-inch); }
+.ss.ss-stadio .st-livello:not([disabled]):is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); transform: translateY(-1cqh); box-shadow: 0 1cqh 0 var(--st-lime); outline: none; }
+.ss.ss-stadio .st-livello:not([disabled]):is(:hover, :focus-visible) :is(.st-voci, .st-n) { color: #AEB8C8; }
+.ss.ss-stadio .st-livello:not([disabled]):is(:hover, :focus-visible) .st-tacche i.on { background: var(--st-lime); }
+.ss.ss-stadio .st-livello[disabled] { cursor: default; opacity: 0.55; }
+.ss.ss-stadio[data-schermo="allenamento"] .ss-indietro { position: relative; z-index: 1; }
+
+/* B97.9 · scheda dell'allenamento nei colori di J (natpf_training: stessi elementi e pulsanti). In alto le azioni non
+   finiscono più sotto Pausa e Schermo intero; in basso la piastra blu notte con la riga lime */
+html[data-ss-stile="stadio"] .natpf-coach { font-family: var(--st-t); }
+html[data-ss-stile="stadio"] .coach-top { top: 2.6cqh; left: 2cqw; right: 12cqw; gap: 1cqw; }
+html[data-ss-stile="stadio"] .coach-kicker { padding: 1.2cqh 1.6cqh; border: 0; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); backdrop-filter: none; font: 800 1.7cqh/1 var(--st-t); letter-spacing: 0.1em; }
+html[data-ss-stile="stadio"] .coach-stages li { border-radius: 0.3cqh; background: rgba(16, 19, 26, 0.35); }
+html[data-ss-stile="stadio"] .coach-stages li.done { background: var(--st-verde); }
+html[data-ss-stile="stadio"] .coach-stages li.on { height: 4.2cqh; padding: 0 1.4cqh; border-radius: var(--st-r); background: var(--st-lime); color: var(--st-inch); font: 900 2.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; }
+html[data-ss-stile="stadio"] .coach-actions .btn { height: 4.6cqh; padding: 0 1.8cqh; border: 0; border-radius: var(--st-r) !important; background: var(--st-bianco); color: var(--st-inch); backdrop-filter: none; box-shadow: none;
+  font: 900 2.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; }
+html[data-ss-stile="stadio"] .coach-actions .btn:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.7cqh 0 var(--st-lime); transform: translateY(-0.7cqh); outline: none; }
+html[data-ss-stile="stadio"] .coach-main { border: 0; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); box-shadow: inset 1.1cqh 0 0 var(--st-lime), 0 0.6cqh 2.4cqh rgba(16, 19, 26, 0.3); backdrop-filter: none; }
+html[data-ss-stile="stadio"] .coach-main[data-state="go"] { box-shadow: inset 1.1cqh 0 0 var(--st-lime), 0 0 0 0.5cqh rgba(200, 240, 49, 0.45); }
+html[data-ss-stile="stadio"] .coach-main[data-state="ok"] { box-shadow: inset 1.1cqh 0 0 var(--st-verde), 0 0.6cqh 2.4cqh rgba(16, 19, 26, 0.3); }
+html[data-ss-stile="stadio"] .coach-main[data-state="retry"] { box-shadow: inset 1.1cqh 0 0 var(--st-aura), 0 0.6cqh 2.4cqh rgba(16, 19, 26, 0.3); }
+html[data-ss-stile="stadio"] .coach-words b { font-family: var(--st-d); font-stretch: var(--st-stretto); font-style: normal; font-weight: 900; }
+html[data-ss-stile="stadio"] .coach-words small { color: #AEB8C8; font-family: var(--st-t); }
+html[data-ss-stile="stadio"] .coach-badge { border-radius: var(--st-r) !important; background: var(--st-tab2); color: var(--st-bianco); font-family: var(--st-d); font-stretch: var(--st-stretto); font-style: normal; }
+html[data-ss-stile="stadio"] .coach-main[data-state="go"] .coach-badge { background: var(--st-lime); color: var(--st-inch); }
+html[data-ss-stile="stadio"] .coach-main[data-state="ok"] .coach-badge { background: var(--st-verde); color: var(--st-bianco); }
+html[data-ss-stile="stadio"] .coach-main[data-state="retry"] .coach-badge { background: var(--st-aura); color: var(--st-bianco); }
+html[data-ss-stile="stadio"] .coach-demo, html[data-ss-stile="stadio"] .coach-lesson { border: 0; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch); backdrop-filter: none; }
+html[data-ss-stile="stadio"] .coach-demo header b, html[data-ss-stile="stadio"] .coach-lesson .lesson-title { font-family: var(--st-d); font-stretch: var(--st-stretto); font-style: normal; font-weight: 900; color: var(--st-inch); }
+html[data-ss-stile="stadio"] .coach-demo header span, html[data-ss-stile="stadio"] .coach-lesson .lesson-step { color: var(--st-muto); }
+html[data-ss-stile="stadio"] .coach-lesson .lesson-text { color: var(--st-inch); }
+html[data-ss-stile="stadio"] .coach-lesson .btn { border-radius: var(--st-r) !important; font-family: var(--st-d); font-stretch: var(--st-stretto); font-style: normal; text-transform: uppercase; }
+html[data-ss-stile="stadio"] .coach-lesson .btn-primary { background: var(--st-lime); color: var(--st-inch); border: 0; }
+
 /* ── B97.5 · partita: tabellone come A · Diretta (scelta dell'utente) in alto a sinistra, nei colori e caratteri di J;
    Pausa e Schermo intero come i pulsanti di J; Potenza ed Energia in basso a sinistra su piastre scure (scelta dell'utente
    dalla brand identity: binario scuro, molto più leggibile). Solo aspetto: dati, punteggio, soglie e tempi restano quelli
@@ -354,6 +403,10 @@ html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden
   .ss.ss-stadio .ss-durata b { font-size: 3.8cqh; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet { width: 62cqw; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary { font-size: 6.4cqh; }
+  .ss.ss-stadio .st-livello b { font-size: 4.4cqh; }
+  .ss.ss-stadio .st-livello .st-voci { display: none; }
+  .ss.ss-stadio .st-livello small { font-size: 1.8cqh; white-space: normal; }
+  html[data-ss-stile="stadio"] .coach-top { right: 19cqw; flex-wrap: wrap; }
   html[data-ss-stile="stadio"] #victory-modal .st-fine { width: 60cqw; padding: 2.2cqh 2.4cqw; }
   html[data-ss-stile="stadio"] #victory-modal .st-f-titolo { font-size: 6.2cqh; }
   html[data-ss-stile="stadio"] #victory-modal .st-ris { height: 7cqh; gap: 1cqh; padding: 0 1.6cqh; }

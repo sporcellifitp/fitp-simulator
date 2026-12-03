@@ -55,7 +55,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   pronto per essere giocato, finito in tutte le sue sfaccettature, senza bug, coerente visivamente, stile minimal ma
   essenziale».** Ordine: B97.8 → B97.13, poi prova completa e installer finale.
 - Fatto B97.8: coreografie di fine partita sul personaggio 3D in campo (`natpf_ss_fine3d.js`).
-- Prossimo: **B97.9 Allenamento Base/Medio/Avanzato** (gruppi delle lezioni esistenti, stile J).
+- Fatto B97.9: Allenamento a livelli Base, Medio e Avanzato (`natpf_training.LIVELLI_ALLENAMENTO`). La scheda
+  dell'allenamento è in stile J.
+- Prossimo: **B97.10 minigiochi in J con l'anteprima del campo**.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

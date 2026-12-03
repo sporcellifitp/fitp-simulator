@@ -183,3 +183,38 @@ test('B97.8 coreografie di fine partita: mosse del gioco sul personaggio in camp
   assert.match(read('../src/game_engine.js').toString(), /this\.natpfFineScena\?\.applica\?\.\(this, now\);\n {4}this\.render\(\);/);
   assert.match(read('../src/natpf/natpf_super_shot.js').toString(), /engine\.natpfFineScena = creaFine3d\(engine, \{ vinta:/);
 });
+
+test('B97.9 allenamento a livelli: esercizi del gioco divisi in Base, Medio, Avanzato; gli speciali solo col telefono', async () => {
+  const T = await import('../src/natpf/natpf_training.js');
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  assert.deepEqual(T.LIVELLI_ALLENAMENTO.map(l => l.id), ['base', 'medio', 'avanzato']);
+  const tutti = T.LIVELLI_ALLENAMENTO.flatMap(l => l.ids);
+  for (const id of tutti) assert.ok(T.DRILLS.some(d => d.id === id), `esercizio del gioco: ${id}`);
+  assert.equal(new Set(tutti).size, tutti.length, 'nessun esercizio ripetuto');
+  for (const c of ['mouse', 'phone']){
+    for (const l of T.LIVELLI_ALLENAMENTO){
+      const d = T.drillsDelLivello(l.id, c), ammessi = T.drillsFor(c);
+      for (const x of d) assert.ok(ammessi.includes(x), `${c} ${l.id} ${x.id}: stessi oggetti di drillsFor`);
+    }
+  }
+  assert.equal(T.drillsDelLivello('avanzato', 'mouse').length, 0, 'col mouse niente colpi speciali');
+  assert.equal(T.drillsDelLivello('avanzato', 'phone').length, 5);
+  assert.deepEqual(T.drillsDelLivello('boh', 'phone'), []);
+  const html = S.livelliHtml(T.LIVELLI_ALLENAMENTO.map(l => ({ ...l, voci: T.drillsDelLivello(l.id, 'mouse').map(d => d.label) })));
+  assert.equal((html.match(/data-st-livello=/g) || []).length, 3);
+  assert.match(html, /data-st-livello="avanzato" disabled/);
+  assert.match(html, /Solo con il telefono/);
+  assert.doesNotMatch(html, /data-st-livello="base" disabled/);
+});
+
+test('B97.9 collegato: Allenamento apre i livelli solo con Stadio, il livello parte con startPractice(drills) del gioco', () => {
+  const ss = read('../src/natpf/natpf_super_shot.js').toString(), lobby = read('../src/natpf/natpf_lobby.js').toString();
+  const css = read('../natpf-ss-stadio.css').toString();
+  assert.match(ss, /startPractice\?\.\(drillsDelLivello\(/);
+  assert.match(ss, /vai\('allenamento'\)/);
+  assert.match(lobby, /startPractice\(drills = null\)/);
+  assert.match(lobby, /drills: this\.trainingDrills \|\| null/);
+  assert.match(css, /html\[data-ss-stile="stadio"\] \.coach-top \{[^}]*right: 12cqw/, 'le azioni non vanno sotto Pausa');
+  assert.match(css, /html\[data-ss-stile="stadio"\] \.coach-main \{/);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(vw|vh)\b/);
+});

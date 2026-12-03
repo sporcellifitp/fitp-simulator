@@ -1028,7 +1028,7 @@ export class NatpfLobby {
     }
     // Allenamento dal menu: tutorial completo, sempre con la lezione su presa e posizione
     const full = this.mode === 'training';
-    if (full){ this.step = 'warmup'; this.el.dataset.step = 'warmup'; ui.training.introSeen = {}; ui.training.start({ intro: true }); return; }
+    if (full){ this.step = 'warmup'; this.el.dataset.step = 'warmup'; ui.training.introSeen = {}; ui.training.start({ intro: true, drills: this.trainingDrills || null }); return; }
     // «Riscaldati prima»: solo dritto, rovescio e servizio (con il telefono da calibrare, prima la calibrazione)
     if (warmup){ this.step = 'warmup'; this.el.dataset.step = 'warmup'; ui.training.start({ drills: warmupDrills(ui.controller) }); return; }
     // partita: telefono da calibrare (o pronto ma con il tutorial corto da vedere: visitatore nuovo con lo stesso telefono)
@@ -1095,7 +1095,8 @@ export class NatpfLobby {
     return true;
   }
   // compatibilità: l'onboarding propone ancora «Prova» → allenamento
-  startPractice(){ this.setMode('training'); this.go(this.ui.controller === 'phone' && !this.state().phoneLinked ? 'connect' : 'warmup'); }
+  // (B97.9: drills, gli esercizi di un livello dell'Allenamento di Super Shot «Stadio»; senza, tutti come sempre)
+  startPractice(drills = null){ this.trainingDrills = Array.isArray(drills) && drills.length ? drills : null; this.setMode('training'); this.go(this.ui.controller === 'phone' && !this.state().phoneLinked ? 'connect' : 'warmup'); }
   onTrainingEnd({ completed, skipped, calibrated, stats }){
     // calibrazione prima di una sfida (anche saltata: modalità semplice) → la sfida (B28: con «Giocando» prima gli scambi di prova)
     if (this.mode === 'challenge'){ this._startChallenge(); return; }

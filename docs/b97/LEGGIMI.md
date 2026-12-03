@@ -162,4 +162,23 @@ Riferimenti:
   - Area quadrata: pannello più stretto a sinistra, personaggio a destra; verticale: pannello largo in alto.
   - Prove: gioco 2271/2272 (1 saltata), sito 350/350, build ok; Chromium a 1280×720 (vittoria, sconfitta), 900×900,
     700×1000. Non verificato su Windows.
+- [x] B97.9 (03/12): Allenamento a livelli, con lo Stadio.
+  - `natpf_training.LIVELLI_ALLENAMENTO` divide gli esercizi del gioco in tre gruppi:
+    - Base: dritto, rovescio, servizio;
+    - Medio: incrociato, lungolinea, volée;
+    - Avanzato: pallonetto, smorzata, slice, schiacciata, piatto.
+  - `drillsDelLivello(id, controller)` filtra `drillsFor`: col mouse l'Avanzato resta spento, perché i colpi speciali
+    si fanno solo col telefono.
+  - «Allenamento» apre la vista `allenamento` (striscia bianca con le tre tessere). Il livello parte con
+    `startPractice(drills)` della lobby, che passa gli esercizi a `training.start` (stessi esercizi e controlli).
+  - La scheda dell'esercizio (`#natpf-coach`) è vestita in J:
+    - linguetta blu notte e tappa lime;
+    - azioni bianche spostate a sinistra di Pausa;
+    - piastra blu notte con la riga lime;
+    - lezione e demo su pannelli bianchi.
+  - Prove: gioco 2273/2274 (1 saltata); sito 350/350; build generico e fiera ok.
+  - Chromium a 1280×720 e 900×900: livelli, Base e Medio partono.
+  - Un primo giro della suite ha avuto 1 errore in «stesso schermo: scambi di prova» (tempo 17,0 s contro il limite
+    di 17). Il test passa da solo e passa al secondo giro completo: è un limite di tempo al margine, non viene da
+    questo passo.
 

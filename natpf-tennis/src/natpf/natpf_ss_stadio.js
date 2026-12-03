@@ -46,7 +46,22 @@ export function markupStadio(){
         <button type="button" class="st-modo" data-st-modo="friend"><span class="ic">${icona('online')}</span><b class="display">Online</b><small>Ognuno a casa sua: gli mandi un link</small></button>
       </div>
       <button type="button" class="st-chiudi" data-st-sfida-chiudi>‹ Indietro</button>
-    </div>`;
+    </div>
+    <section class="st-allena" data-ss-vista="allenamento" aria-label="Livelli dell'allenamento"><div class="st-livelli" data-st-livelli></div></section>`;
+}
+
+// B97.9 · Allenamento a livelli (Base, Medio, Avanzato: natpf_training.LIVELLI_ALLENAMENTO, gli esercizi di sempre). livelli:
+// [{ id, nome, breve, voci: [etichette degli esercizi per questa racchetta] }]; un livello senza esercizi (i colpi speciali
+// con mouse o webcam) resta visibile ma spento, con il motivo
+const ICONE_LIVELLO = Object.freeze({ base: 1, medio: 2, avanzato: 3 });
+export function livelliHtml(livelli = []){
+  return livelli.map((l, i) => {
+    const n = l.voci?.length || 0, tacche = Array.from({ length: 3 }, (_, k) => `<i class="${k < (ICONE_LIVELLO[l.id] || i + 1) ? 'on' : ''}"></i>`).join('');
+    return `<button type="button" class="st-livello" data-st-livello="${escS(l.id)}"${n ? '' : ' disabled'}>`
+      + `<span class="st-tacche" aria-hidden="true">${tacche}</span><b class="display">${escS(l.nome)}</b><small>${escS(l.breve)}</small>`
+      + `<span class="st-voci">${n ? l.voci.map(escS).join(' · ') : 'Solo con il telefono: sono i colpi speciali'}</span>`
+      + `<span class="st-n">${n ? `${n} ${n === 1 ? 'esercizio' : 'esercizi'}` : 'Con il telefono'}</span></button>`;
+  }).join('');
 }
 
 // B97.4: nomi dei modi nei titoli. «In due qui» non c'è più nel menu: è «Sfida un amico» sullo stesso schermo (scelta
@@ -60,6 +75,9 @@ export const POSE_STADIO = Object.freeze({
   'menu-v': Object.freeze({ io: [0, 0, 9.2], lui: [1.4, 0, -9.4], ryIo: 0.1, ryLui: 0, camera: [0, 2.1, 18.5], guarda: [0, 0.2, 3.0], fov: 44 }),
   // B97.3: Chi gioca con la striscia bianca in basso (un terzo dello schermo): stessi posti di POSE.giocatore, camera un po'
   // più indietro e più bassa, così i personaggi e i loro nomi stanno sopra la striscia
+  // B97.9: la scelta del livello dell'Allenamento con l'inquadratura del menu (la striscia bianca è un po' più alta)
+  allenamento: Object.freeze({ io: [-0.55, 0, 9.4], lui: [1.6, 0, -9.4], ryIo: 0.22, ryLui: 0, camera: [0.3, 1.9, 16.8], guarda: [0.3, -0.35, 3.0], fov: 36 }),
+  'allenamento-v': Object.freeze({ io: [0, 0, 9.2], lui: [1.4, 0, -9.4], ryIo: 0.1, ryLui: 0, camera: [0, 2.4, 18.5], guarda: [0, -0.4, 3.0], fov: 44 }),
   giocatore: Object.freeze({ io: [0.15, 0, 6.3], lui: [1.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [0.2, 1.3, 13.4], guarda: [0.65, 0.45, 6.2], fov: 30 }),
 });
 
@@ -74,6 +92,8 @@ export function vestiMenu(el){
   const voci = { '[data-ss-allenamento]': 'allenamento', '[data-ss-minigiochi]': 'minigiochi', '[data-ss-classifiche]': 'classifiche', '[data-ss-spogliatoio]': 'spogliatoio' };
   for (const [s, n] of Object.entries(voci)){ const b = q(s); if (b && !b.querySelector('.st-ic')) b.insertAdjacentHTML('afterbegin', `<span class="st-ic">${icona(n)}</span>`); }
   const opz = q('[data-ss-opzioni]'); if (opz) opz.innerHTML = `${icona('opzioni')}<span class="st-opz-testo">Opzioni</span>`;
+  // B97.9: titolo, Indietro e striscia bianca anche nella scelta del livello dell'Allenamento
+  for (const n of el.querySelectorAll('.ss-titolo, [data-ss-indietro]')) if (n.dataset.ssVista && !n.dataset.ssVista.split(' ').includes('allenamento')) n.dataset.ssVista += ' allenamento';
   // «In due qui» e «Sfida un amico» di oggi restano (nascosti dal foglio di stile) e li preme la scelta
   const modi = q('.ss-modi'), scelta = q('[data-st-sfida]');
   if (!modi || !scelta) return;

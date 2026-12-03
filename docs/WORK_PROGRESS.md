@@ -1314,3 +1314,20 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2271/2272 (1 saltata), sito 350/350, build generica e della fiera ok; Chromium a 1280×720, 900×900,
   700×1000 con partita vera fino alla fine.
 - Non verificato: Windows, TV.
+
+## 03/12/2026 · B97.9 Allenamento a livelli (Stadio)
+- File toccati:
+  - `src/natpf/natpf_training.js`: `LIVELLI_ALLENAMENTO` e `drillsDelLivello`;
+  - `src/natpf/natpf_lobby.js`: `startPractice(drills)`;
+  - `src/natpf/natpf_ss_stadio.js`: vista `allenamento`, `livelliHtml`, posa della camera;
+  - `src/natpf/natpf_super_shot.js`: navigazione e avvio del livello;
+  - `natpf-ss-stadio.css`: tessere e scheda dell'esercizio in J;
+  - test B97: +2.
+- Verifiche:
+  - gioco 2273/2274 (1 saltata);
+  - sito 350/350;
+  - build generico e fiera ok;
+  - Chromium a 1280×720 e 900×900.
+- Test che a volte fallisce: «stesso schermo: scambi di prova» (17,0 s contro il limite di 17) ha fallito una volta nella
+  suite completa, poi è passato da solo e al secondo giro.
+- Non verificato: Windows, telefono vero sul livello Avanzato.

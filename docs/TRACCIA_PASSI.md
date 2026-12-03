@@ -853,7 +853,8 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Installer di prova 21 (Stadio e POWER SHOT), sha256 `5a5f81b0…4f8f7c`.
 - Richiesta dell'utente: tutta la backlog fino al prodotto finito, poi tornare da lui.
 - [x] B97.8 coreografie di fine partita sui personaggi 3D.
-- [~] B97.9 Allenamento Base/Medio/Avanzato.
+- [x] B97.9 Allenamento Base/Medio/Avanzato (scheda dell'esercizio in stile J).
+- [~] B97.10 minigiochi in J con l'anteprima del campo.
 - [ ] B97.8 coreografie sui personaggi 3D nel gioco · B97.9 allenamento a livelli · B97.10 minigiochi · B97.11 sblocchi e
   SuperCoin · B97.12 classifiche e opzioni · B97.13 stadio e prova completa.
 - [x] Brand identity K, L, M **scartata** dall'utente (02/12 sera): «tutto da rifare, niente telefono, semplice e pulito».
