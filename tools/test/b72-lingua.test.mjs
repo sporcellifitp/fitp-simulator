@@ -76,10 +76,10 @@ test('B72 pagina del telefono: selettore IT | EN nella barra in alto, sotto la m
 
 test('B72 racchetta.js: tocco → testi subito nella lingua e messaggio al gioco; annuncio a ogni collegamento; cfg lg dal gioco; due tocchi nel riquadro bloccato', () => {
   assert.match(JS, /import \{ readLang, writeLang, phoneText, translateDom, langTap, langOnCfg, langMsg, isLang, LANG_CONFIRM \} from '\.\/lingua\.js';/);
-  assert.match(JS, /let lang = readLang\(\), langPending = null, langDirty = false, langArm = null, langArmT = null;/);
+  assert.match(JS, /let lang = linguaGioco \|\| readLang\(\), langPending = null, langDirty = false, langArm = null, langArmT = null;/);   // B98.2: in Super Shot la decide il gioco
   const set = JS.slice(JS.indexOf('function setLang('), JS.indexOf('function applyLang('));
   assert.match(set, /if \(linkState === 'on' && conn\?\.open\) send\(langMsg\(next\)\); else langDirty = true;/, 'il tocco va al gioco (o al prossimo collegamento)');
-  assert.match(set, /lang = next; writeLang\(lang\);\n  applyLang\(\);/, 'salvata sul telefono e applicata subito');
+  assert.match(set, /lang = next; if \(!linguaGioco\) writeLang\(lang\);\n  applyLang\(\);/, 'salvata sul telefono (non in Super Shot, B98.2) e applicata subito');
   const apply = JS.slice(JS.indexOf('function applyLang('), JS.indexOf('// un tocco nella barra'));
   assert.match(apply, /translateDom\(document\.body, lang/); assert.match(apply, /if \(lastUi\) ui\(\.\.\.lastUi\);/); assert.match(apply, /paint\(\); paintAlert\(\); paintVeil\(\);/);
   // annuncio con il racconto del dispositivo, una volta per collegamento

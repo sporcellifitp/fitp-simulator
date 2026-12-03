@@ -30,10 +30,18 @@ export function edizioneTelefono(search = ''){
 export const testiTelefono = (search = '') => TESTI_TELEFONO[edizioneTelefono(search)];
 // Lato del gioco: la parte «?…» dell'indirizzo del QR con l'edizione. generico falso → la stringa resta com'è
 // (i QR della fiera non cambiano di un carattere)
-export function searchConEdizione(search = '', generico = false){
+// B98.2: con la lingua del gioco principale ('it' | 'en') anche «lg=…»: la pagina del telefono la segue e non la chiede
+export const LINGUA_PARAM = 'lg';
+export function searchConEdizione(search = '', generico = false, lingua = null){
   if (!generico) return search || '';
   const s = String(search || '');
-  return `${s}${s.includes('?') ? '&' : '?'}${ED_PARAM}=${ED_GENERICO}`;
+  return `${s}${s.includes('?') ? '&' : '?'}${ED_PARAM}=${ED_GENERICO}${lingua === 'it' || lingua === 'en' ? `&${LINGUA_PARAM}=${lingua}` : ''}`;
+}
+// B98.2 · Lingua della pagina decisa dal gioco: solo nel generico. 'it' | 'en' dal QR (lg), 'it' se manca; null per la
+// fiera (lì la sceglie chi gioca, sul telefono)
+export function linguaDalGioco(search = ''){
+  if (edizioneTelefono(search) !== 'generico') return null;
+  try { const v = new URLSearchParams(search || '').get(LINGUA_PARAM); return v === 'en' ? 'en' : 'it'; } catch { return 'it'; }
 }
 // Mette sulla pagina i testi dell'edizione. Per la fiera non tocca niente (la pagina li ha già).
 export function applicaEdizioneTelefono(doc = globalThis.document, search = globalThis.location?.search || ''){

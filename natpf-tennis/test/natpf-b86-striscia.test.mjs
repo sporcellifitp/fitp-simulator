@@ -144,7 +144,11 @@ test('B86 stesso schermo: con la striscia UNA sola (copia del P2 vuota), nella l
     assert.match(sb, /class="sb-row sb-them serving"/);
     // P1 IT, P2 EN: testo a tutta larghezza in italiano (EN solo se tutti e due EN)
     assert.match(sb, /data-sb-tag="deuce"[^>]*>Parità</);
+    // B98.2: in Super Shot la lingua è quella del gioco, il telefono non la cambia più
     ui.phone._onPhoneLang('en');
+    ui.onScore(E.score, 2);
+    assert.match($('natpf-scoreboard').innerHTML, /data-sb-tag="deuce"[^>]*>Parità</, 'il telefono non cambia la lingua');
+    ui.phone.lang = 'en';                    // come con il gioco in inglese (?lingua=en)
     ui.onScore(E.score, 2);
     assert.match($('natpf-scoreboard').innerHTML, /data-sb-tag="deuce"[^>]*>Deuce</);
     assert.equal($('natpf-scoreboard-p2').innerHTML, '');

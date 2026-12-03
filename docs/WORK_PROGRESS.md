@@ -1396,3 +1396,25 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 ## 03/12/2026 · prova e2e del tabellone riallineata
 - File toccati: `tools/e2e/natpf-tabellone.mjs` (pausa per id; sigle dei personaggi nel generico).
 - Verifiche: `natpf-tabellone` 73/73 (prima 61/73). Nessun cambio al gioco: pacchetti uguali (prova 23).
+
+## 03/12/2026 · B98.1 «Chi gioca» a due posti (Super Shot)
+- File toccati: `natpf_personaggi3d.js`, `natpf_personaggi_generici.js`, `natpf_super_shot.js`, `natpf_lobby.js`,
+  `natpf-super-shot.css`, `natpf-ss-stadio.css`, test `natpf-b98-posti` (7), `docs/b98/LEGGIMI.md` (audit e piano).
+- Intervento: l'avversario è una scelta salvata a parte (`supershot.avversario3d`, `supershot.avversario`); prima era
+  calcolato dal personaggio di chi gioca e cambiava a ogni clic. Due targhe = due posti; solo generico.
+- Verifiche: gioco 2290/2290; sito verde; build fiera e generica; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  Chromium 1280×720 con i personaggi 3D. Commit `03f61f7`.
+- Non verificato: Windows, «Stesso schermo» e sfida online a occhio.
+
+## 03/12/2026 · B98.2 il telefono non chiede più nome e lingua (Super Shot)
+- File toccati: `natpf_edition.js` (`linguaGioco`, `telefonoChiedeNome`), `edizioni/generico.js` e `torino-2026.js`
+  (`lingua`, `telefono.chiedeNome`), `natpf_phone_racket.js`, `natpf_lang.js`, `site/js/tennis/edizione-telefono.js`
+  (`lg` nel QR, `linguaDalGioco`), `site/js/tennis/racchetta.js`, `site/tennis/racchetta.html`, `natpf-super-shot.css`
+  (pannello «La tua racchetta» a telefono collegato); test nuovi `natpf-b98-telefono` (4) e `tools/test/b98-telefono`
+  (3); aggiornati `b72-lingua`, `natpf-telefono-b79`, `natpf-b90-super-shot`, `natpf-b86-striscia`.
+- Verifiche: gioco 2294/2294; sito 353/353; build fiera e generica; impronte identiche; Chromium con gioco e pagina vera
+  del telefono collegati (telefono emulato): QR `?ed=generico&lg=it`, niente lingua né nome sul telefono.
+- Non verificato: telefono vero, percorso fino a «Pronto» (l'emulazione non dà i sensori), Windows.
+- Pacchetti: non rifatti in questo passo (nessuna versione nuova senza richiesta dell'utente); l'ultimo installer di
+  prova resta `prova-23`, senza B98.
+

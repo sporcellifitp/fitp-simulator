@@ -22,7 +22,7 @@ import * as THREE from 'three';
 import { createPhoneLink, testSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
-import { edizione, AURA_SHOT_TESTI } from './natpf_edition.js';
+import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome } from './natpf_edition.js';
 import { telefonoNoto, segnaTelefono, dimenticaTelefono } from './natpf_telefoni_noti.js';   // B96.8
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
@@ -102,7 +102,8 @@ export function phonePageUrl(location = window.location, origin = null){
 
 // B79.7 · parte «?…» dell'indirizzo del QR: quella di sempre (LAN, prove), più «ed=generico» quando il gioco è il
 // generico, così la pagina del telefono non dice «NATPF» (site/js/tennis/edizione-telefono.js). In fiera non cambia.
-export const phoneSearch = (search = testSearch(), ed = edizione()) => searchConEdizione(search, ed.id === 'generico');
+// B98.2: nel generico anche «lg=…» con la lingua del gioco principale: il telefono la segue e non la chiede
+export const phoneSearch = (search = testSearch(), ed = edizione(), lingua = linguaGioco(undefined, ed)) => searchConEdizione(search, ed.id === 'generico', lingua);
 
 // Swing NATPF → swing motore base. dir NATPF: +1 da destra a sinistra (dritto per un destro), -1 da sinistra a destra.
 // aim NATPF: -1 sinistra … +1 destra, nel riferimento del giocatore, come dirX del motore base (per P2 motore base specchia già).
@@ -571,7 +572,8 @@ export class NatpfPhoneRacket {
     // telefono non l'ha detta (pagina di prima: vale IT, natpf_lang.langOfPhone). La decide il gioco come la mano: quella
     // toccata sul telefono vale sempre; quella annunciata al collegamento solo se qui non si conosce ancora (un giocatore
     // nuovo la rimette a IT, natpf_lang.resetLangs, e il telefono la riceve in cfg lg). langListeners: chi ridisegna i testi
-    this.lang = null; this.langListeners = new Set();
+    // B98.2: nel generico la lingua è quella del gioco principale da subito (il telefono la riceve nel QR e in cfg)
+    this.lang = linguaGioco(); this.langListeners = new Set();
     // B41.2: posto dello stand di questo telefono ('p1' Telefono 1, 'p2' Telefono 2) con la modalità fiera, null per la
     // racchetta normale (QR a ogni abbinamento). Lo decide natpf_fiera.js (useStand)
     this.standSlot = null;
@@ -689,6 +691,8 @@ export class NatpfPhoneRacket {
   // il gioco ne ha già una diversa, per esempio IT dopo «Nuovo giocatore» con il telefono scollegato, la rimanda)
   _onPhoneLang(l, { link = false } = {}){
     if (l !== 'it' && l !== 'en') return;
+    // B98.2: nel generico decide il gioco; un telefono con un'altra lingua riceve quella del gioco
+    if (linguaGioco()){ if (l !== this.lang && this.connected) this.link.send(this._cfg()); return; }
     if (link && this.lang != null){ if (l !== this.lang && this.connected) this.link.send(this._cfg()); return; }
     if (!this.setLang(l, 'telefono') && this.connected) this.link.send(this._cfg());
   }
@@ -947,7 +951,8 @@ export class NatpfPhoneRacket {
     this.link.send({ t: 'bv', v: NATPF_BUILD });
   }
   // B54: la pagina del telefono sa chiedere il nome (dalle pagine del B54: dev nm 1)
-  get asksName(){ return !!this.device?.names; }
+  // B98.2: nel generico il nome non si chiede sul telefono (il gioco sa già chi gioca: personaggio e nickname)
+  get asksName(){ return !!this.device?.names && telefonoChiedeNome(); }
   onName(fn){ this.nameListeners.add(fn); return () => this.nameListeners.delete(fn); }
   // st { v, er } chiede il nome (v: il nome di adesso, '' per un giocatore nuovo; er: perché quello mandato non va), null
   // per togliere la richiesta. La stessa richiesta ripetuta (natpf_ready_go la rinnova ogni 100 ms) tiene il suo numero;

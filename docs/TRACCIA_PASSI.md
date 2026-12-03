@@ -893,7 +893,9 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] Audit (codice e gioco nel browser) e piano a passi.
 - [x] B98.1 «Chi gioca» a due posti: TU e AVVERSARIO scelti separatamente (prima l'avversario era calcolato da chi gioca
       e cambiava a ogni clic). Chiavi `supershot.avversario3d` e `supershot.avversario`, solo generico.
-- [ ] B98.2 telefono senza nome né lingua · B98.3 avvio senza domande sulla rete · B98.4 fine partita · B98.5 opzioni ·
-      B98.6 layout · B98.7 identità · B98.8 animazioni · B98.9 studio TV.
+- [x] B98.2 telefono senza nome né lingua: la lingua è quella del gioco (`linguaGioco()`, nel QR `&lg=it`), il nome non
+      si chiede (`telefonoChiedeNome()`); corretto il pannello «La tua racchetta» che si rompeva a telefono collegato.
+- [ ] B98.3 avvio senza domande sulla rete · B98.4 fine partita · B98.5 opzioni · B98.6 layout · B98.7 identità ·
+      B98.8 animazioni · B98.9 studio TV.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

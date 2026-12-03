@@ -144,12 +144,12 @@ async function prontiConTelefono(){
   ss.vai('giocatore'); ss.vai('pronti'); w.advance(300);
   link.cmd('skip'); w.advance(400);
   assert.equal(ss.schermata(), 'pronti'); assert.equal(ui.lobby.mode, 'cpu'); assert.ok(ui.trial.due({ split: false }), 'scambi di prova da fare');
-  assert.equal(nameAsks(link), 1, 'il nome si chiede una volta arrivando');
+  assert.equal(nameAsks(link), 0, 'B98.2: in Super Shot il telefono non chiede il nome (lo dà il gioco)');
   answerSkip(P); w.advance(300);
   assert.ok(link.sent.filter(m => m.t === 'nx').at(-1)?.rd === 1, 'poi «Sono pronto»');
   return { ...w, ss };
 }
-test('D3: «Sono pronto» sul telefono → scambi di prova → la partita parte da sola; il nome saltato non si richiede', async () => {
+test('D3: «Sono pronto» sul telefono → scambi di prova → la partita parte da sola; il telefono non chiede il nome', async () => {
   const w = await prontiConTelefono(), { E, ui, link, P, ss } = w;
   tapReady(P); w.advance(300);
   assert.ok(ui.trial.active, 'scambi di prova');
@@ -158,11 +158,11 @@ test('D3: «Sono pronto» sul telefono → scambi di prova → la partita parte 
   assert.equal(r.page, false, 'non si torna a «Pronti a giocare»');
   assert.equal(E.natpfMatchSeq, 1, 'la partita è partita senza un secondo «Sono pronto»');
   assert.equal(ss.inVista(), false);
-  assert.equal(nameAsks(link), 1, 'il nome non si richiede');
+  assert.equal(nameAsks(link), 0, 'il nome non si chiede');
   assert.equal(E.player.root.rotation.y, Math.PI, 'in partita verso la rete');
 });
 
-test('D3: la durata scelta sul computer fa lo stesso: scambi di prova e partita, il nome una volta sola', async () => {
+test('D3: la durata scelta sul computer fa lo stesso: scambi di prova e partita, senza chiedere il nome', async () => {
   const w = await prontiConTelefono(), { E, ui, link, ss } = w;
   assert.equal(ss.avvia('1'), true);
   w.advance(300);
@@ -171,7 +171,7 @@ test('D3: la durata scelta sul computer fa lo stesso: scambi di prova e partita,
   w.advance(1500);
   assert.equal(r.page, false, 'non si torna a «Pronti a giocare»');
   assert.equal(E.natpfMatchSeq, 1);
-  assert.equal(nameAsks(link), 1, 'il nome non si richiede');
+  assert.equal(nameAsks(link), 0, 'il nome non si chiede');
 });
 
 test('D3: la fiera resta come prima (B35): «Sono pronto» → scambi di prova → pagina «Pronto per la partita»', async () => {

@@ -53,6 +53,18 @@ export const persone3dAccese = () => edizione().personaggi?.persone3d === true; 
 export const attesa3dNascosta = () => edizione().personaggi?.attesa3d === 'nascosto';
 // B95.8: la webcam si offre a chi gioca (scelte, link, guida)? Nel generico no (la funzione resta)
 export const webcamPerTutti = () => edizione().controlli?.webcam !== false;
+// B98.2 (revisione del 03/12/2026: «il gioco deve recuperare le informazioni dal gioco principale», «niente menu della
+// lingua sul telefono»): lingua del gioco principale, che il telefono segue ('it' | 'en'); null = ogni telefono sceglie la
+// sua, come in fiera (B72). Oggi i menu di Super Shot sono solo in italiano: la lingua è quella del pacchetto, e
+// ?lingua=en nell'indirizzo la cambia per le prove (testi della partita e pagina del telefono)
+export function linguaGioco(search = globalThis.location?.search || '', ed = edizione()){
+  const base = ed?.lingua === 'it' || ed?.lingua === 'en' ? ed.lingua : null;
+  if (!base) return null;
+  try { const v = String(new URLSearchParams(search || '').get('lingua') || '').toLowerCase(); if (v === 'it' || v === 'en') return v; } catch {}
+  return base;
+}
+// B98.2: il telefono chiede il nome di chi gioca prima di «Sono pronto»? Nel generico no (il gioco sa già chi gioca)
+export const telefonoChiedeNome = (ed = edizione()) => ed?.telefono?.chiedeNome !== false;
 // B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
 export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;

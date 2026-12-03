@@ -19,7 +19,7 @@
 import { t as itText, scoreText as itScore } from './natpf_i18n.js';
 import { createTranslator, normLang, ofName, translateDom } from '@natpf/tennis/lingua.js';
 import { shortNames } from './natpf_scoreboard.js';
-import { AURA_SHOT_TESTI } from './natpf_edition.js';
+import { AURA_SHOT_TESTI, linguaGioco } from './natpf_edition.js';
 const NOME_SUPER = AURA_SHOT_TESTI.nome, NS = NOME_SUPER.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 export { normLang };
@@ -351,7 +351,8 @@ export const langKey = engine => { const v = langView(engine); return `${v.left}
 // (cfg al ricollegamento; il suo annuncio non vale più perché il gioco ora la conosce)
 export function resetLangs(ui, causa = 'nuovo giocatore'){
   const E = ui?.engine;
-  for (const p of [E?.natpfPhone, E?.natpfPhone2]) if (p?.setLang) p.setLang('it', causa);
+  // B98.2: nel generico si torna alla lingua del gioco principale (non per forza l'italiano)
+  for (const p of [E?.natpfPhone, E?.natpfPhone2]) if (p?.setLang) p.setLang(linguaGioco() || 'it', causa);
 }
 
 /* ---------- testi fissi della partita che cambiano con la lingua ---------- */

@@ -9,6 +9,6 @@ const con = (id, fn) => { impostaEdizione(id); try { return fn(); } finally { im
 test('B79.7: il QR del telefono porta «ed=generico» solo nel gioco generico; in fiera l\'indirizzo è quello di sempre', async () => {
   const { phoneSearch } = await import('../src/natpf/natpf_phone_racket.js');
   for (const s of ['', '?lan=1', '?peer=abc']) assert.equal(con('torino-2026', () => phoneSearch(s)), s);
-  assert.equal(con('generico', () => phoneSearch('')), '?ed=generico');
-  assert.equal(con('generico', () => phoneSearch('?lan=1')), '?lan=1&ed=generico');
+  assert.equal(con('generico', () => phoneSearch('')), '?ed=generico&lg=it');   // B98.2: anche la lingua del gioco
+  assert.equal(con('generico', () => phoneSearch('?lan=1')), '?lan=1&ed=generico&lg=it');
 });

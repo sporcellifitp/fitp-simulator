@@ -357,6 +357,9 @@ html:not(.con-super-shot) .ss-fs-campo { display: none !important; }
 .ss-passo li:not(.fatto):not(.ora) { opacity: 0.55; }
 .ss-passo li.ora::before { box-shadow: 0 0 0 0.4cqh var(--giallo, #FFD23F); }
 .ss-tel-riga { margin: 1.2cqh 0 0; font-size: var(--t-piccolo, 1.8cqh); font-weight: 700; }
+/* B98.2: la riga di stato sta sotto, a tutta larghezza. Prima stava nella prima colonna: con il testo lungo («Telefono
+   collegato ✓ Ora tocca…») la allargava e i passi finivano a larghezza zero, fuori dal pannello */
+.ss-racc-corpo > .ss-tel-riga { grid-column: 1 / -1; }
 [data-ss-motivo].avviso { animation: ss-avviso 0.9s ease 2; }
 @keyframes ss-avviso { 0%, 100% { transform: none; } 30% { transform: translateX(-0.6cqh); } 60% { transform: translateX(0.6cqh); } }
 

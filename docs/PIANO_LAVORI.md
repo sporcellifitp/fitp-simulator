@@ -23,7 +23,20 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
-**Checkpoint del 02/12/2026, nuova UI di Super Shot.**
+**Checkpoint del 03/12/2026 · B98 Super Shot verso il rilascio consumer (in corso).**
+- Richiesta dell'utente del 03/12 dopo la prova della `prova-23`: revisione in dieci punti. Audit, piano a passi, decisioni
+  da chiedere e stato in **`docs/b98/LEGGIMI.md`**; studio TV in `docs/b98/tv.md`.
+- Fatto e pubblicato: B98.1 (Chi gioca a due posti, `03f61f7`), B98.2 (telefono senza nome né lingua).
+- Verifiche dell'ultimo passo: gioco 2294/2294, sito 353/353, programma Windows 67/67, build fiera e generica, impronte
+  `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico).
+- **Prossima azione esatta:** B98.3 (avvio del programma Windows senza domande sulla rete: `natpf-desktop/src/main.mjs`,
+  `desktop-core.mjs` `ruleCoversExe`, `vociRete`, `testiRete`; `prodotto.mjs` `domandaRete`; `build/installatore.nsi`),
+  poi B98.4 (fine partita: `natpf_ss_stadio.js` `fineStadio`/`vestiFine`), B98.5 → B98.8 nell'ordine di
+  `docs/b98/LEGGIMI.md` §2. Le decisioni del §3 si chiedono all'utente una alla volta.
+- Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
+  `natpf-simulator`.
+
+**Checkpoint precedente (02/12/2026, nuova UI di Super Shot), tenuto per contesto.**
 - L'altro agente (01/12, branch `claude/exciting-hawking-dvrad4`) ha fatto dieci direzioni del menu, poi A · Diretta,
   J · Stadio e I · Studio su 15 schermate fino al match.
 - Il suo lavoro è portato su `natpf-simulator` con un merge di sole cartelle nuove: `docs/super-shot-ui/` e

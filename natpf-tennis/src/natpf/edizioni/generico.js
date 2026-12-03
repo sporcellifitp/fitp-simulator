@@ -64,6 +64,10 @@ export default Object.freeze({
   // automatico al primo tasto; si apre solo con un comando esplicito (pulsante in campo, F, pausa) e si chiude tornando
   // al menu. null = come sempre (la fiera: schermo intero al primo input)
   schermo: Object.freeze({ interoAutomatico: false }),
+  // B98.2 (revisione del 03/12): la pagina del telefono non chiede niente che il gioco sa già. lingua = lingua del gioco
+  // principale, che il telefono segue (niente selettore sul telefono); telefono.chiedeNome false = niente «Come ti chiami?»
+  lingua: 'it',
+  telefono: Object.freeze({ chiedeNome: false }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

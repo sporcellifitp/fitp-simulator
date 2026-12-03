@@ -166,8 +166,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 
 - [x] **B98.1 Chi gioca a due posti** (punto 6): TU e AVVERSARIO scelti separatamente, posto attivo evidente, livello
       accanto all'avversario; secondo giocatore dello «Stesso schermo» con la sua scelta.
-- [ ] **B98.2 Telefono senza domande** (punti 2 e 5): niente nome e niente lingua sul telefono in Super Shot; nome,
-      personaggio e lingua arrivano dal gioco (QR e `cfg`).
+- [x] **B98.2 Telefono senza domande** (punti 2 e 5): niente nome e niente lingua sul telefono in Super Shot; la lingua
+      arriva dal gioco (QR e `cfg`), il nome è quello scelto in «Chi gioca».
 - [ ] **B98.3 Avvio senza domande sulla rete** (punto 3, parte che non cambia l'architettura): in Super Shot nessun
       dialogo all'avvio, lettura di netsh corretta, riparazione proposta solo se il telefono non si collega, parole semplici.
 - [ ] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica, dettaglio a richiesta, premio in una
@@ -204,3 +204,26 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     se darebbe a chi gioca un personaggio chiuso.
   - Non verificato: Windows, «Stesso schermo» e sfida online a occhio, formati quadrato e verticale (passo B98.6).
   - Da fare più avanti: la scelta del personaggio nella sfida online deve viaggiare tra i due computer.
+
+- **B98.2 (03/12) · Il telefono non chiede più nome e lingua.**
+  - Una sola fonte per la lingua: `natpf_edition.linguaGioco()` (edizione `lingua: 'it'` nel generico, `null` in fiera;
+    `?lingua=en` per le prove). Il QR porta `&lg=it` (`edizione-telefono.js`: `searchConEdizione(…, lingua)`,
+    `linguaDalGioco`), il messaggio `cfg` la ripete; il gioco ignora il messaggio `lang` del telefono
+    (`natpf_phone_racket._onPhoneLang`) e gli rimanda la sua. `natpf_lang.resetLangs` riparte dalla lingua del gioco.
+  - Nome: `telefonoChiedeNome()` (edizione `telefono.chiedeNome: false` nel generico); `NatpfPhoneRacket.asksName` è
+    falso, quindi il gioco non manda mai `nm` al telefono. Il nome resta quello scritto in «Chi gioca».
+  - Pagina del telefono (`racchetta.html`, `racchetta.js`): con `ed=generico` la barra IT/EN, la lingua nelle Opzioni, il
+    lucchetto della lingua e il riquadro del nome non si vedono; la lingua del QR non si salva sul telefono.
+  - Difetto trovato provando: in «Pronti», a telefono collegato, il pannello «La tua racchetta» si rompeva (la riga di
+    stato allargava la prima colonna e i passi finivano a larghezza zero). Corretto in `natpf-super-shot.css`
+    (`.ss-racc-corpo > .ss-tel-riga { grid-column: 1 / -1 }`): colonne 180 px e 242 px, prima 422 px e 0.
+  - Scelta fatta: la lingua è quella del gioco e oggi è l'italiano, perché i menu esistono solo in italiano. Seguire la
+    lingua del telefono darebbe un telefono in inglese davanti a un gioco in italiano. Menu in inglese: da mettere in roadmap.
+  - Prove: `natpf-b98-telefono` (4), `tools/test/b98-telefono` (3); aggiornate `b72-lingua`, `natpf-telefono-b79`,
+    `natpf-b90-super-shot` (il nome non si chiede: 0 richieste) e `natpf-b86-striscia` (il telefono non cambia la lingua
+    del tabellone). Fiera: QR, nome e lingua come prima (stesse prove di sempre, verdi).
+  - Nel browser: gioco e pagina vera del telefono collegati tra loro (telefono emulato 390×844 e 412×915). QR con
+    `?ed=generico&lg=it`; sul telefono solo «Mano», «Attiva i sensori», «Gioca con i tocchi», «Opzioni».
+  - Non verificato: telefono vero; il percorso fino a «Pronto» (l'emulazione non dà i sensori: «Sensori negati»);
+    Windows. Non fatto in questo passo: il nome e il personaggio di chi gioca scritti sul telefono.
+

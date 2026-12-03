@@ -23,7 +23,7 @@ import { createSampleStats, createLockStats, createAppReader } from './phone-sta
 import { nativeBridge, createNativeMotion, NATIVI } from './sensori-nativi.js';
 import { parseStandPairing, createStandStore, standHello, standWelcome, standAnswer, standDenyText, newStandNonce, slotLabel } from './stand-pairing.js';
 // B72: lingua della pagina scelta qui (IT | EN), mandata al gioco e rimandata dal gioco (lingua.js)
-import { applicaEdizioneTelefono, testiTelefono, edizioneTelefono } from './edizione-telefono.js';
+import { applicaEdizioneTelefono, testiTelefono, edizioneTelefono, linguaDalGioco } from './edizione-telefono.js';
 import { readLang, writeLang, phoneText, translateDom, langTap, langOnCfg, langMsg, isLang, LANG_CONFIRM } from './lingua.js';
 
 const $ = s => document.querySelector(s);
@@ -37,7 +37,9 @@ const ss = { get(k){ try { return JSON.parse(sessionStorage.getItem('natpf-simul
 // telefono); il gioco la rimanda in cfg (lg) e la rimette a IT a ogni giocatore nuovo, come la mano. langPending: tocco
 // appena fatto che il gioco non ha ancora confermato (un cfg partito prima non lo annulla); langDirty: toccata senza
 // collegamento, al collegamento vale come un tocco; langArm: domanda aperta nel riquadro del telefono bloccato (due tocchi)
-let lang = readLang(), langPending = null, langDirty = false, langArm = null, langArmT = null;
+// B98.2: in Super Shot la lingua la decide il gioco principale (lg nel QR, poi cfg): niente selettore e niente memoria
+const linguaGioco = linguaDalGioco(location.search);
+let lang = linguaGioco || readLang(), langPending = null, langDirty = false, langArm = null, langArmT = null;
 // testo nella lingua della pagina (i testi nascono in italiano: si traducono quando si scrivono)
 const L = s => phoneText(s, lang);
 // B41 · telefono dello stand (modalità fiera): il posto abbinato resta su questo telefono (localStorage: tra un giorno e
@@ -1169,7 +1171,7 @@ function setLang(l, { from = 'tap' } = {}){
     if (linkState === 'on' && conn?.open) send(langMsg(next)); else langDirty = true;
   }
   if (next === lang){ paintLang(); return; }
-  lang = next; writeLang(lang);
+  lang = next; if (!linguaGioco) writeLang(lang);
   applyLang();
 }
 function applyLang(){

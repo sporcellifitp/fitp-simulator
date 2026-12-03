@@ -157,6 +157,8 @@
   #nameBox .btn{margin-top:0}
   #nameBox button:disabled{opacity:.55}
   @media(max-height:740px){#ring{width:min(54vw,170px)}#big{font-size:19px}#arrow{font-size:42px}#stage{gap:6px;min-height:170px}#grip{width:min(66vw,220px)}#sub{font-size:15px;min-height:0}.btn{padding:12px}.btn.big{font-size:23px;padding:18px}#standTag b{width:46px;height:46px;font-size:30px}}
+  /* B98.2 · Super Shot: la lingua e il nome arrivano dal gioco, la pagina non li chiede */
+  html[data-ed="generico"] :is(#langBar,#langOptions,#langLock,#nameBox){display:none!important}
 </style>
 </head>
 <body>
