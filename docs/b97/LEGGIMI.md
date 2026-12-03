@@ -258,3 +258,15 @@ Riferimenti:
   - Prove: gioco 2281/2282 (1 saltata); sito 350/350; build ok.
   - Punto aperto: le clip della guida (`public/guide/`) mostrano ancora l'arena della fiera; rigenerarle con lo Stadio
     non è riuscito dallo script (il riscaldamento non parte nascondendo il menu). Non provati: Windows, telefono vero.
+- [x] B97.13c (03/12): prove nel browser di tools/e2e sul codice di oggi.
+  - Corretto: la riga «Campo» della pagina «Partita» (menu classico) era a 4 colonne e lo stadio andava a capo; ora una
+    riga sola (3 colonne sotto i 640 di larghezza).
+  - Prove riallineate al prodotto di oggi: `natpf-b81-campi` (cinque campi; selettori ristretti alla riga della partita,
+    perché c'è anche la riga delle Opzioni), `natpf-b86-aura-shot` («POWER SHOT!»), `natpf-generico` (nome Super Shot,
+    battuta di base alternata del B95.7).
+  - Esiti: training-flow 21/21, menu 75/75, fine-partita 68/68, solo-mouse 42/42, chi-gioca 55/55, stesso-schermo-b25
+    57/57, classifica-fine 11/11, b83-personaggi 39/39, minigiochi-principianti 10/10, b81-campi 19/19 (stadio in partita),
+    b86 15/15, generico 41/41.
+  - Già così prima di B97 (provato sul commit precedente al B97.1): `natpf-tabellone` 61/73 (misure del tabellone di prima
+    del B86, da riallineare) e `natpf-split-ready` instabile (a volte il telefono mostra il conto 3-2-1 due volte; 2 volte
+    su 3 prima di B97, 1 su 2 oggi). Da guardare con due telefoni veri.

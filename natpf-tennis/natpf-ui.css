@@ -2471,7 +2471,7 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
    il nome, nella pagina «Pronto per la partita». Solo nel gioco con più campi (la riga parte nascosta: la mostra la lobby).
    Misure legate all'area del gioco (cqw/cqh, @container natpf): il gioco può stare in un'area del ledwall */
 #title-modal .match-court-row { flex-direction: column; align-items: stretch; gap: clamp(4px, 0.8cqh, 10px); padding: clamp(6px, 1cqh, 12px) clamp(8px, 1cqw, 14px); }
-#title-modal .court-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(6px, 0.8cqw, 14px); }
+#title-modal .court-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: clamp(6px, 0.8cqw, 14px); }
 #title-modal .court-card {
   position: relative; display: flex; flex-direction: column; align-items: stretch; gap: clamp(2px, 0.4cqh, 6px);
   padding: clamp(4px, 0.45cqw, 8px); border-radius: var(--r-m); border: 1px solid var(--line); background: rgba(13, 24, 56, 0.82);
@@ -2490,7 +2490,7 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
   background: var(--ball); color: var(--ball-ink); font: 800 clamp(11px, 1cqw, 15px)/1 var(--font-display);
 }
 @container natpf (max-height: 640px) { #title-modal .court-card .court-where { display: none; } #title-modal .court-card .court-prev { max-height: 8.5cqh; } #title-modal .match-court-row { padding-top: 4px; padding-bottom: 6px; } }
-@container natpf (max-width: 640px) { #title-modal .court-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container natpf (max-width: 640px) { #title-modal .court-cards { grid-auto-flow: row; grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 
 /* B83 · personaggi di Tennis Simulator (src/natpf/natpf_personaggi_generici.js): nella pagina «Pronto per la partita» il
    campo e il personaggio stanno fianco a fianco (#match-picks.con-personaggi, solo nel generico; nella fiera il contenitore

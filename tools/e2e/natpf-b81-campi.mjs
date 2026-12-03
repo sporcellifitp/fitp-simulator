@@ -24,7 +24,7 @@ import { launch, page, check, summary, SP } from './th.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), GAME = path.resolve(here, '../../natpf-tennis');
 const OUT = path.join(SP, 'b81'); mkdirSync(OUT, { recursive: true });
 const PARTI = process.env.B81_PARTI || 'ABC';
-const KEY = 'tennis-simulator.campo', CAMPI = ['aperto', 'erba', 'terra', 'cemento'];
+const KEY = 'tennis-simulator.campo', CAMPI = ['aperto', 'erba', 'terra', 'cemento', 'stadio'];
 // B81_CAMPI=erba,terra: solo quei campi nella parte B (il turchese serve per il confronto delle chiamate)
 const CAMPI_B = (process.env.B81_CAMPI || CAMPI.join(',')).split(',').filter(c => CAMPI.includes(c));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -68,12 +68,12 @@ try {
       const b = r.getBoundingClientRect();
       return { visibile: getComputedStyle(r).display !== 'none' && r.offsetParent !== null, campi: cards.map(c => c.dataset.campo), nomi: cards.map(c => c.querySelector('.court-name').textContent), scelto: cards.filter(c => c.classList.contains('selected')).map(c => c.dataset.campo), tinte, alto: Math.round(b.top), basso: Math.round(b.bottom), gioca: Math.round(document.getElementById('btn-start-match').getBoundingClientRect().top) };
     });
-    check('A: riga «Campo» nella pagina della partita, quattro schede con il nome in italiano, il turchese scelto', riga.visibile && riga.campi.join() === CAMPI.join() && riga.nomi.join() === 'Turchese,Erba,Terra rossa,Cemento' && riga.scelto.join() === 'aperto', JSON.stringify(riga));
+    check('A: riga «Campo» nella pagina della partita, cinque schede con il nome in italiano, il turchese scelto', riga.visibile && riga.campi.join() === CAMPI.join() && riga.nomi.join() === 'Turchese,Erba,Terra rossa,Cemento,Stadio' && riga.scelto.join() === 'aperto', JSON.stringify(riga));
     check('A: anteprime disegnate (ogni tela ha almeno 12 tinte)', riga.tinte.every(n => n >= 12), riga.tinte.join(' '));
     check('A: la riga sta tutta sopra la barra di «Gioca» (1280 × 720)', riga.basso <= riga.gioca, `${riga.alto}–${riga.basso}, Gioca ${riga.gioca}`);
     await p.screenshot({ path: `${OUT}/scelta-campi-1280x720.png` });
     // tastiera: fuoco sulla prima scheda, freccia a destra (il campo non cambia), Invio (sceglie)
-    await p.evaluate(() => document.querySelector('[data-campo="aperto"]').focus());
+    await p.evaluate(() => document.querySelector('#match-court-row [data-campo="aperto"]').focus());
     await p.keyboard.press('ArrowRight'); await p.waitForTimeout(300);
     const freccia = await p.evaluate(() => ({ fuoco: document.activeElement?.dataset?.campo, ambiente: __natpfTennis.natpfArena.ambiente }));
     check('A: con la freccia il fuoco passa all\'erba senza cambiare campo', freccia.fuoco === 'erba' && freccia.ambiente === 'aperto', JSON.stringify(freccia));
@@ -82,13 +82,13 @@ try {
     check('A: Invio sceglie l\'erba (dietro il menu, salvata, palla con il bordo scuro), si resta nella pagina', invio.ambiente === 'erba' && invio.salvato === 'erba' && invio.scelto === 'erba' && invio.pagina === 'match' && invio.visibile && invio.bordo, JSON.stringify(invio));
     await p.screenshot({ path: `${OUT}/scelta-campi-erba-1280x720.png` });
     // mouse
-    await p.click('[data-campo="terra"]'); await p.waitForTimeout(900);
+    await p.click('#match-court-row [data-campo="terra"]'); await p.waitForTimeout(900);
     const clic = await p.evaluate(k => ({ ambiente: __natpfTennis.natpfArena.ambiente, salvato: localStorage.getItem(k), bordi: __natpfTennis.ball.mesh.children.filter(o => o.name === 'NatpfBordoPalla').length }), KEY);
     check('A: un clic sceglie la terra rossa (il bordo della palla sparisce)', clic.ambiente === 'terra' && clic.salvato === 'terra' && clic.bordi === 0, JSON.stringify(clic));
     // memoria del disegno: cemento, poi cinque cambi che tornano al cemento
-    await p.click('[data-campo="cemento"]'); await p.waitForTimeout(700);
+    await p.click('#match-court-row [data-campo="cemento"]'); await p.waitForTimeout(700);
     const m0 = await memoria(p), giro = [];
-    for (const c of ['erba', 'aperto', 'terra', 'erba', 'cemento']){ await p.click(`[data-campo="${c}"]`); await p.waitForTimeout(500); giro.push({ campo: c, ...(await memoria(p)) }); }
+    for (const c of ['erba', 'aperto', 'terra', 'erba', 'cemento']){ await p.click(`#match-court-row [data-campo="${c}"]`); await p.waitForTimeout(500); giro.push({ campo: c, ...(await memoria(p)) }); }
     const m1 = giro.at(-1);
     numeri.memoria = { prima: m0, giro };
     check('A: dopo cinque cambi di campo la memoria del disegno è quella di prima (geometrie e texture liberate)', m1.geometrie === m0.geometrie && m1.texture === m0.texture && m1.oggetti === m0.oggetti, `prima ${JSON.stringify(m0)} · dopo ${JSON.stringify(m1)} · giro ${giro.map(g => `${g.campo} ${g.geometrie}/${g.texture}`).join(', ')}`);

@@ -1375,3 +1375,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2281/2282 (1 saltata); sito 350/350; build ok; Chromium 1280×720, 900×900, 700×1000 (menu, Sfida un
   amico, pagine dei telefoni, Chi gioca con i lucchetti 3D a desktop simulato).
 - Non verificato: Windows, telefono vero; clip della guida ancora con l'arena della fiera.
+
+## 03/12/2026 · B97.13c prove nel browser (tools/e2e) e riga dei campi
+- File toccati: `natpf-ui.css` (riga «Campo» su una riga sola), `tools/e2e/natpf-b81-campi.mjs`,
+  `tools/e2e/natpf-b86-aura-shot.mjs`, `tools/e2e/natpf-generico.mjs` (attese di oggi).
+- Verifiche: gioco 2281/2282 (1 saltata); sito 350/350; build ok; 12 prove e2e verdi (numeri in `docs/b97/LEGGIMI.md`).
+- Non verificato: `natpf-tabellone` (61/73, come prima di B97) e `natpf-split-ready` (instabile anche prima di B97).

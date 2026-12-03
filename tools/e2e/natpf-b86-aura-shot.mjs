@@ -258,7 +258,7 @@ try {
       await p.screenshot({ path: path.join(OUT, `pagina-aura-shot-f${String(extra).padStart(2, '0')}.png`) });
     }
     console.log('scritte al primo colpo super:', JSON.stringify(scritte));
-    check('la scritta del colpo dice «AURA SHOT!» e anche la barra della potenza', scritte.some(d => d.visibile && /AURA SHOT!/i.test(d.scritta)) && scritte.some(d => d.barra.some(b => /AURA SHOT!/i.test(b))), JSON.stringify(scritte));
+    check('la scritta del colpo dice «POWER SHOT!» (nome scelto il 02/12) e anche la barra della potenza', scritte.some(d => d.visibile && /POWER SHOT!/i.test(d.scritta)) && scritte.some(d => d.barra.some(b => /POWER SHOT!/i.test(b))), JSON.stringify(scritte));
     await ctx.close();
   }
   const registro = { seme: SEME, secondiDiGioco: SECONDI, query: QUERY, controlliDopoIlSuper: CONTROLLI,

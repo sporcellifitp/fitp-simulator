@@ -68,6 +68,7 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   ospite in J (il pulsante «Smartphone» della guida era invisibile); menu quadrato e verticale (logo, saldo, tessere,
   sottotitolo di Gioca). Provati anche Sfida un amico (Stesso schermo, Online), lucchetti in Chi gioca (desktop simulato),
   pagine dei telefoni.
+- Fatto B97.13c: prove e2e nel browser, riga dei campi su una riga, tre prove riallineate (dettagli in `docs/b97/LEGGIMI.md`).
 - Prossimo: **installer finale** (workflow «prova», menu=stadio), poi ritorno dall'utente. Punto aperto noto: le clip della
   guida mostrano ancora l'arena della fiera (non rigenerate con lo Stadio).
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da

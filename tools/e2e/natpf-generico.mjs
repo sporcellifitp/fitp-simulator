@@ -61,7 +61,7 @@ try {
     await ready(p);
     const tag = `${w}×${h}`;
     const intro = await p.evaluate(() => { const n = document.getElementById('natpf-intro'), f = n.querySelector('.intro-partners'); return { title: document.title, h1: n.querySelector('.intro-title').textContent.trim(), aria: n.getAttribute('aria-label'), partner: getComputedStyle(f).display, partnerHtml: f.innerHTML, ed: document.documentElement.dataset.edizione, active: !!__natpfTennis.natpfUi.intro?.active }; });
-    check(`A ${tag}: scheda e intro «Tennis Simulator», niente riga dei partner`, intro.title === 'Tennis Simulator' && intro.h1 === 'TennisSimulator' && intro.aria === 'Tennis Simulator' && intro.partner === 'none' && intro.partnerHtml === '' && intro.ed === 'generico', JSON.stringify(intro));
+    check(`A ${tag}: scheda e intro «Super Shot», niente riga dei partner`, intro.title === 'Super Shot' && intro.h1 === 'SuperShot' && intro.aria === 'Super Shot' && intro.partner === 'none' && intro.partnerHtml === '' && intro.ed === 'generico', JSON.stringify(intro));
     await p.waitForTimeout(9500);
     if (intro.active) await p.screenshot({ path: `${OUT}/intro-${w}x${h}.png` });
     const video = await p.evaluate(() => ({ video: __natpfTennis.natpfUi.intro?.video ?? null, plan: [...document.querySelectorAll('#natpf-intro video')].map(v => v.currentSrc || v.src) }));
@@ -72,7 +72,7 @@ try {
     await p.screenshot({ path: `${OUT}/menu-${w}x${h}.png` });
     const menu = await p.evaluate(() => { const m = document.getElementById('title-modal'); const vis = [...m.querySelectorAll('[data-page="menu"] *, .lobby-top *')].filter(e => e.children.length === 0 && e.offsetParent && e.textContent.trim()).map(e => e.textContent.trim());
       return { brand: m.querySelector('.menu-brand').textContent.trim(), partner: getComputedStyle(m.querySelector('.menu-partners')).display, text: vis.join(' | '), items: [...m.querySelectorAll('[data-page="menu"] .menu-item')].filter(e => e.offsetParent).map(e => e.dataset.menu), scroll: m.scrollHeight - m.clientHeight }; });
-    check(`A ${tag}: menu «Tennis Simulator» con le cinque voci, senza scorrere`, menu.brand === 'TennisSimulator' && menu.partner === 'none' && menu.items.length === 5 && menu.scroll <= 0, JSON.stringify({ brand: menu.brand, items: menu.items, scroll: menu.scroll }));
+    check(`A ${tag}: menu «Super Shot» con le cinque voci, senza scorrere`, menu.brand === 'SuperShot' && menu.partner === 'none' && menu.items.length === 5 && menu.scroll <= 0, JSON.stringify({ brand: menu.brand, items: menu.items, scroll: menu.scroll }));
     check(`A ${tag}: nessun nome dell'evento, dei partner, delle mascotte o dello stand nei testi del menu`, !EVENTO.test(menu.text), (menu.text.match(EVENTO) || [''])[0] + ' · ' + menu.text.slice(0, 200));
     // tutte le pagine del menu: nessun testo dell'evento in vista
     const pagine = {};
@@ -134,7 +134,7 @@ try {
       const [fair, bat, hot, duo, dbl, cal, osk, axes, aim, si] = await Promise.all(['natpf_fair_format', 'natpf_battuta', 'natpf_hot_rally', 'natpf_duo_rules', 'natpf_doubles', 'natpf_trial_learn', 'natpf_tastiera', 'natpf_gyro_axes', 'natpf_aim_level', 'natpf_stroke_intent'].map(I));
       const salvate = Object.entries(TARATURE).filter(([k, v]) => localStorage.getItem(k) === v).length;
       return { salvate, letti: { formato: fair.readFairMode(), battuta: bat.readServeRule(), caldo: hot.readHotRally(), lancio: duo.readAutoToss(), aperto: duo.readOpenCourt(), compagno: dbl.readPartnerMode(), calibrazione: cal.readSavedCalMode(), tastiera: osk.readOskMode(), assi: axes.readAxesMode(), mira: aim.readAimLevel() },
-        base: { formato: fair.FAIR_DEFAULT, battuta: bat.SERVE_RULE_DEFAULT, caldo: true, lancio: false, aperto: false, compagno: dbl.PARTNER_DEFAULT, calibrazione: cal.CAL_MODE_DEFAULT, tastiera: 'auto', assi: axes.AXES_DEFAULT, mira: si.aimLevelOf(null) },
+        base: { formato: fair.FAIR_DEFAULT, battuta: 'alternata',   /* B95.7: in Super Shot la battuta di base è alternata (regole dell'edizione) */ caldo: true, lancio: false, aperto: false, compagno: dbl.PARTNER_DEFAULT, calibrazione: cal.CAL_MODE_DEFAULT, tastiera: 'auto', assi: axes.AXES_DEFAULT, mira: si.aimLevelOf(null) },
         blocco: __natpfTennis.natpfUi.kiosk.touchLockEnabled };
     }, TARATURE);
     check('G: le tarature della fiera sono ancora salvate nel browser (non si cancellano)', staff.salvate === Object.keys(TARATURE).length, String(staff.salvate));
@@ -194,7 +194,7 @@ try {
     const qr = await p.evaluate(async () => { const P = await import('/src/natpf/natpf_phone_racket.js'); const s = P.phoneSearch(''); return { s, url: P.phonePageUrl(window.location) + s }; });
     check('H: l\'indirizzo del telefono nel gioco generico porta «ed=generico»', qr.s === '?ed=generico' && /\/natpf\/tennis\/racchetta\.html\?ed=generico$/.test(qr.url), JSON.stringify(qr));
     await ctx.close();
-    for (const [nome, search, titolo, vietato] of [['generico', '?ed=generico', 'Tennis Simulator · controller smartphone', /NATPF/], ['fiera (senza parametro)', '', 'NATPF Simulator · controller smartphone', /Tennis Simulator/]]){
+    for (const [nome, search, titolo, vietato] of [['generico', '?ed=generico', 'Super Shot · controller smartphone', /NATPF/], ['fiera (senza parametro)', '', 'NATPF Simulator · controller smartphone', /Tennis Simulator/]]){
       const t = await page(B, `${URL0}natpf/tennis/racchetta.html${search}`, { w: 390, h: 844, mobile: true });
       await t.p.waitForTimeout(1200);
       const v = await t.p.evaluate(() => ({ title: document.title, testo: document.body.innerText }));
