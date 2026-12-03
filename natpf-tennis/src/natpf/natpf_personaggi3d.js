@@ -8,7 +8,7 @@
 // compagni del doppio; se i nomi sono meno degli attori si ricomincia dal primo). Senza il parametro non cambia niente e
 // non si scarica niente. Con Lob & Drop in campo vincono le mascotte. Finché il modello non è arrivato (o se non arriva)
 // in campo resta il tennista di sempre. Documenti: docs/b85/personaggi-3d/LEGGIMI.md.
-import { persone3dAccese } from './natpf_edition.js';
+import { persone3dAccese, edizione } from './natpf_edition.js';
 export const PERSONAGGI3D_PARAM = 'personaggi3d';
 const file = id => `./media/personaggi/personaggio-${id}.glb`;
 // Serie cartoon per un pubblico Gen Z e più piccolo (richiesta dell'utente del 25/11: ragazzini, cultura pop, «aura»;
@@ -83,13 +83,37 @@ export function setPersonaggio3d(id, { storage = globalThis.localStorage, save =
   if (save) try { storage?.setItem(PERSONAGGIO3D_KEY, id); } catch {}
   return id;
 }
-export function resetPersonaggio3d(){ scelto = null; lista = null; }
+export function resetPersonaggio3d(){ scelto = null; lista = null; avversario = undefined; }
 // avversario e compagni: gli altri dell'elenco, a passi fissi (5, 3, 8 su 11: sempre quattro diversi)
 const altro = (id, n) => { const L = ID_PERSONAGGI_3D, i = Math.max(0, L.indexOf(id)); return L[(i + n) % L.length]; };
 export const rivale3d = id => altro(id, 5);
+// B98.1 (revisione del 03/12: «modificando il mio personaggio cambiava anche quello della CPU»): in Super Shot l'avversario
+// è una scelta sua, ricordata a parte (supershot.avversario3d). Prima era sempre calcolato da chi gioca (cinque posti più
+// avanti nell'elenco) e cambiava a ogni clic. Solo nel generico: la fiera non legge e non scrive questa chiave, e senza
+// una scelta vale la regola di sempre.
+export const AVVERSARIO3D_KEY = 'supershot.avversario3d';
+let avversario;
+const avversarioAcceso = (ed = edizione()) => ed?.id === 'generico';
+export function leggiAvversario3d({ storage = globalThis.localStorage, ed = edizione() } = {}){
+  if (!avversarioAcceso(ed)) return null;
+  try { const v = storage?.getItem(AVVERSARIO3D_KEY); return isPersonaggio3d(v) ? v : null; } catch { return null; }
+}
+export const getAvversario3d = () => (avversario === undefined ? (avversario = leggiAvversario3d()) : avversario);
+export function setAvversario3d(id, { storage = globalThis.localStorage, save = true, ed = edizione() } = {}){
+  if (!avversarioAcceso(ed) || !isPersonaggio3d(id)) return getAvversario3d();
+  avversario = id;
+  if (save) try { storage?.setItem(AVVERSARIO3D_KEY, id); } catch {}
+  return id;
+}
+// l'avversario in campo contro chi gioca: quello scelto se c'è ed è un altro, altrimenti quello di sempre
+export const avversario3dDi = (id, avv = getAvversario3d()) => (isPersonaggio3d(avv) && avv !== id ? avv : altro(id, 5));
 // [chi gioca, avversario, compagno, compagno dell'avversario] (stesso oggetto finché la scelta non cambia: si legge a ogni
-// fotogramma)
-export function listaPersonaggi3d(id = getPersonaggio3d()){
-  if (!lista || lista[0] !== id) lista = Object.freeze([id, altro(id, 5), altro(id, 3), altro(id, 8)]);
+// fotogramma). Sempre quattro diversi: i compagni sono i primi liberi tra quelli a 3, 8, 5, 1, 2 posti da chi gioca
+export function listaPersonaggi3d(id = getPersonaggio3d(), avv = getAvversario3d()){
+  const lui = avversario3dDi(id, avv);
+  if (!lista || lista[0] !== id || lista[1] !== lui){
+    const compagni = [3, 8, 5, 1, 2].map(n => altro(id, n)).filter((c, i, a) => c !== id && c !== lui && a.indexOf(c) === i);
+    lista = Object.freeze([id, lui, compagni[0], compagni[1]]);
+  }
   return lista;
 }

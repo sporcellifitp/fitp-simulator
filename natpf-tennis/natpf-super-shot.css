@@ -125,6 +125,14 @@
 .ss-faccia.scelta::after { content: "✓"; position: absolute; right: 0.4cqh; top: 0.4cqh; width: 3cqh; height: 3cqh; border-radius: 50%; display: grid; place-items: center;
   background: var(--giallo); color: var(--nero); font-size: 2cqh; font-weight: 800; border: 0.25cqh solid var(--nero); }
 .ss-faccia:focus-visible { outline-color: var(--blu); }
+/* B98.1 · «Chi gioca» a due posti: titolo del posto attivo sopra il nastro, targhe dei nomi che si premono, etichetta
+   sul volto dell'altro posto */
+.ss-nastro-zona { min-width: 0; position: relative; }
+.ss-posto-titolo { position: absolute; left: 0.6cqh; bottom: 100%; font-size: var(--t-piccolo); font-weight: 700; color: var(--fumo); white-space: nowrap; }
+button.ss-nome { background: none; border: 0; padding: 0; margin: 0; color: inherit; font: inherit; }
+.ss[data-schermo="giocatore"] > button.ss-nome:not(.fisso) { pointer-events: auto; cursor: pointer; }
+.ss-faccia.altro::before { content: attr(data-ss-tag); position: absolute; left: 0; top: 0; z-index: 1; padding: 0.3cqh 0.7cqh; background: var(--nero); color: var(--bianco); font-size: 1.5cqh; font-weight: 800; line-height: 1.1; border-bottom-right-radius: 0.8cqh; text-transform: uppercase; }
+.ss-livello .ss-sel-desc { font-weight: 600; text-transform: none; letter-spacing: 0; }
 .ss-livello { display: grid; gap: 1cqh; justify-items: end; }
 .ss-livello small { font-size: var(--t-piccolo); color: var(--fumo); font-weight: 700; }
 .ss-sel { display: flex; align-items: center; gap: 1.4cqh; }

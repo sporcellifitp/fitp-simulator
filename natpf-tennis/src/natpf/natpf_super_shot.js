@@ -18,9 +18,9 @@ import { p2pStatusText, parolePartita } from './natpf_versus.js';   // B96.4
 import { ROOM_WAIT_MS } from './natpf_lobby.js';   // B96.4
 import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
 import { webcamPerTutti } from './natpf_edition.js';   // B95.8
-import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d } from './natpf_personaggi3d.js';
+import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d, getAvversario3d, setAvversario3d, avversario3dDi } from './natpf_personaggi3d.js';
 import { edizione } from './natpf_edition.js';
-import { PERSONAGGI_GENERICI, getPersonaggio, rivaleDi, nomePersonaggio, personaggiAccesi } from './natpf_personaggi_generici.js';
+import { PERSONAGGI_GENERICI, getPersonaggio, nomePersonaggio, personaggiAccesi, getAvversario, setAvversario, avversarioDi } from './natpf_personaggi_generici.js';
 import { natpfPortraitSVG } from './natpf_portrait.js';
 import { OPPONENT_NAME } from './natpf_who.js';
 import { CATALOGO, PARTI, NOMI_PARTI, cosmeticiSalvati, mostraAnteprima, confermaCosmetici, annullaAnteprima, uguali } from './natpf_cosmetici.js';
@@ -177,12 +177,41 @@ export function vicinoInDirezione(rects, da, dir){
 // B95.6: tempi della striscia premium (ms): apertura con il mouse fermo sopra, chiusura dopo l'uscita, anteprima della voce
 // nella scena (la telecamera si muove solo se il mouse resta su una voce; prima 90 ms, a ogni voce sfiorata)
 export const STRISCIA = Object.freeze({ apri: 250, chiudi: 350, anteprima: 400 });
+// B98.1 · «Chi gioca» a due posti (revisione del 03/12/2026). Funzioni pure, provate in test/natpf-b98-posti.test.mjs.
+// Parole dei due posti secondo il modo: titolo sopra il nastro ed etichetta corta sul volto dell'altro posto
+export function etichettePosti(modo = 'cpu'){
+  const due = modo === 'split';
+  return {
+    io: { nome: due ? 'Player 1' : 'Tu', corta: due ? 'P1' : 'Tu', titolo: due ? 'Player 1 · scegli il personaggio' : 'Scegli il tuo personaggio' },
+    lui: { nome: due ? 'Player 2' : modo === 'friend' ? 'A distanza' : 'Avversario', corta: due ? 'P2' : 'Avv.', titolo: due ? 'Player 2 · scegli il personaggio' : 'Scegli l’avversario' },
+  };
+}
+// il lucchetto vale per chi gioca; per il secondo giocatore dello stesso schermo sì, per l'avversario del computer no
+// (contro un personaggio ancora chiuso si può sempre giocare)
+export const lucchettoVale = (modo, posto) => posto === 'io' || modo === 'split';
+// Un volto scelto per un posto: { io, lui } nuovi, oppure null se non si può (personaggio chiuso per quel posto, o lo
+// scambio darebbe a chi gioca un personaggio chiuso). Scegliere il personaggio dell'altro posto li scambia.
+export function sceltaPosto({ posto = 'io', id, io, lui, chiusoIo = () => false, chiusoLui = () => false } = {}){
+  if (!id) return null;
+  if (posto === 'io'){
+    if (chiusoIo(id)) return null;
+    if (id === lui) return chiusoLui(io) ? null : { io: id, lui: io };
+    return { io: id, lui };
+  }
+  if (chiusoLui(id)) return null;
+  if (id === io) return chiusoIo(lui) ? null : { io: lui, lui: id };
+  return { io, lui: id };
+}
 export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   if (!doc?.body) return null;
   const ui = engine.natpfUi, L = ui?.lobby, $ = id => doc.getElementById(id);
   const p3 = persone3dDisponibili({ evento: true }) && !personaggi3dSpenti(globalThis.location?.search), gen = !p3 && personaggiAccesi();
   // B95 (audit del 29/11): con i personaggi 3D la lista in campo vale da subito (prima arrivava solo al primo disegno del
   // menu e intanto si vedevano i tennisti del codice) e i modelli si precaricano tutti, prima i due in campo
+  // B98.1: l'avversario è una scelta sua. La prima volta si fissa quello di sempre, così cambiare il proprio personaggio
+  // non lo sposta più
+  if (p3 && !getAvversario3d()) setAvversario3d(avversario3dDi(getPersonaggio3d(), null));
+  if (gen && !getAvversario()) setAvversario(avversarioDi(getPersonaggio(), null));
   if (p3){
     const P = listaPersonaggi3d(getPersonaggio3d());
     setPersonaggi3d([...P]);
@@ -193,6 +222,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
   let scelte = leggiScelte(), interna = 'menu', miniScelto = null, miniMostrato = null, visto = null, posato = '', codiceAperto = false, regoleAperte = false;
   let parteCos = 'racchetta', bozza = null, schermoPrima = null;
+  // B98.1 · «Chi gioca» a due posti: 'io' (chi gioca, Player 1) o 'lui' (avversario, Player 2). Il nastro cambia il posto attivo
+  let posto = 'io';
   // B93 · «Minimal premium»: stile, fascia dell'ora e movimento (telecamera, pallina, ingresso) solo dove il disegno ce la fa
   const cerca = globalThis.location?.search || '';
   const stile = stileDaIndirizzo(cerca, { ed }), premium = stile === 'premium';
@@ -272,11 +303,13 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     </main>
 
     <section class="ss-scelta" data-ss-vista="giocatore" aria-label="Chi gioca">
-      <div class="ss-nastro${facce ? '' : ' ss-nascosto'}" role="radiogroup" aria-label="Il tuo personaggio">${facce}</div>
+      <div class="ss-nastro-zona${facce ? '' : ' ss-nascosto'}">
+        <small class="ss-posto-titolo" data-ss-posto-titolo></small>
+        <div class="ss-nastro" role="radiogroup" data-ss-nastro aria-label="Il tuo personaggio">${facce}</div>
+      </div>
       <div class="ss-livello" data-ss-livello>
-        <small>Livello dell'avversario</small>
+        <small>Livello dell'avversario<span class="ss-sel-desc" data-ss-liv-desc></span></small>
         <div class="ss-sel"><button type="button" class="f" data-ss-liv="-1" aria-label="Più facile">‹</button><b class="display" data-ss-liv-nome></b><button type="button" class="f" data-ss-liv="1" aria-label="Più difficile">›</button></div>
-        <span class="ss-sel-desc" data-ss-liv-desc></span>
       </div>
     </section>
 
@@ -307,8 +340,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       <div class="ss-cos-azioni"><span class="ss-cos-stato" data-ss-cos-stato role="status"></span><button type="button" class="ss-secondario" data-ss-cos-annulla>Annulla</button><button type="button" class="ss-pieno" data-ss-cos-salva>Salva</button></div>
     </section>
 
-    <div class="ss-nome io" data-ss-nome-io data-ss-vista="menu giocatore"><small data-ss-chi-io></small><b class="display" data-ss-io></b></div>
-    <div class="ss-nome lui" data-ss-nome-lui data-ss-vista="${vistaLui}"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></div>
+    <button type="button" class="ss-nome io" data-ss-nome-io data-ss-posto="io" data-ss-vista="menu giocatore"><small data-ss-chi-io></small><b class="display" data-ss-io></b></button>
+    <button type="button" class="ss-nome lui" data-ss-nome-lui data-ss-posto="lui" data-ss-vista="${vistaLui}"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></button>
 
     <footer class="ss-basso">
       <button type="button" class="ss-indietro" data-ss-indietro data-ss-vista="giocatore pronti spogliatoio">‹ Indietro</button>
@@ -360,6 +393,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   function vai(s){
     if (['menu', 'spogliatoio', 'allenamento', 'minigiochi'].includes(s)){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
     else { interna = s; applica(); if (L?.step !== 'match') L?.go?.('match'); }
+    if (s === 'giocatore') posto = 'io';
     regoleAperte = false; posato = ''; visto = null; sincronizza(); fuocoIniziale();
   }
   function indietro(){
@@ -393,12 +427,16 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     return true;
   }
 
+  // B98.1 · i due posti di «Chi gioca»
+  const postoAttivo = () => (modo() === 'friend' || !(p3 || gen) ? 'io' : posto);
+  const postiScelti = () => (p3 ? { io: getPersonaggio3d(), lui: avversario3dDi(getPersonaggio3d()) } : gen ? { io: getPersonaggio(), lui: avversarioDi(getPersonaggio()) } : null);
+
   // ── pittura ──
   function nomi(){
     const m = modo(), versus = m !== 'cpu';
     let io, lui;
     if (p3){ const P = listaPersonaggi3d(getPersonaggio3d()); setPersonaggi3d([...P]); io = PERSONAGGI_3D[P[0]]?.nome; lui = m === 'friend' ? 'Amico' : PERSONAGGI_3D[P[1]]?.nome; }
-    else if (gen){ const id = getPersonaggio(); io = nomePersonaggio(id); lui = m === 'friend' ? 'Amico' : nomePersonaggio(rivaleDi(id)); }
+    else if (gen){ const id = getPersonaggio(); io = nomePersonaggio(id); lui = m === 'friend' ? 'Amico' : nomePersonaggio(avversarioDi(id)); }
     else { io = ui?.events?.nickname || 'Tu'; lui = versus ? (m === 'friend' ? 'Amico' : 'Player 2') : OPPONENT_NAME; }
     testo('[data-ss-io]', io || 'Tu'); testo('[data-ss-lui]', lui || OPPONENT_NAME);
     testo('[data-ss-chi-io]', interna === 'menu' && !premium ? 'Il tuo giocatore' : versus ? 'Player 1' : 'Tu');
@@ -512,21 +550,28 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const esito = $('lobby-menu-result'), esitoQ = q('[data-ss-esito]');
     if (esitoQ){ const t = esito && !esito.classList.contains('hidden') ? esito.textContent.trim() : ''; esitoQ.hidden = !t; if (t && esitoQ.textContent !== t) esitoQ.textContent = t; }
     // chi gioca
-    if (p3){ const io3 = getPersonaggio3d(); for (const b of qa('[data-ss-pers3d]')){ const on = b.dataset.ssPers3d === io3; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
+    // B98.1: due posti. Il nastro segna il personaggio del posto attivo (✓) e, con un'etichetta, quello dell'altro posto
+    const dueP = postiScelti(), attivo = postoAttivo(), mioId = dueP?.[attivo], altroId = dueP?.[attivo === 'io' ? 'lui' : 'io'];
+    const segna = (b, id) => { const on = id === mioId, alt = !!dueP && m !== 'friend' && id === altroId; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); b.classList.toggle('altro', alt); if (alt) b.dataset.ssTag = etichettePosti(m)[attivo === 'io' ? 'lui' : 'io'].corta; else delete b.dataset.ssTag; };
+    if (p3) for (const b of qa('[data-ss-pers3d]')) segna(b, b.dataset.ssPers3d);
+    el.dataset.posto = attivo;
+    for (const k of ['io', 'lui']){ const n = q(`[data-ss-nome-${k}]`); if (n){ const scegli = s === 'giocatore' && !!dueP && !(k === 'lui' && m === 'friend'); n.classList.toggle('attivo', scegli && attivo === k); n.classList.toggle('fisso', !scegli); n.tabIndex = scegli ? 0 : -1; n.setAttribute('aria-pressed', String(scegli && attivo === k)); } }
+    testo('[data-ss-posto-titolo]', etichettePosti(m)[attivo].titolo);
+    q('[data-ss-nastro]')?.setAttribute('aria-label', etichettePosti(m)[attivo].titolo);
     // B97.11: personaggi chiusi col lucchetto (si guardano, non si scelgono) e il requisito di quello guardato
     if (P){
       for (const b of qa('[data-ss-pers3d]')){
-        const id = b.dataset.ssPers3d, chiuso = !PR.liberoPers(P, id);
+        const id = b.dataset.ssPers3d, chiuso = lucchettoVale(m, attivo) && !PR.liberoPers(P, id);
         if (b.classList.contains('st-chiuso') !== chiuso){ b.classList.toggle('st-chiuso', chiuso); b.querySelector('.st-lucch')?.remove(); if (chiuso) b.insertAdjacentHTML('beforeend', LUCCHETTO); }
         b.setAttribute('aria-label', chiuso ? `${nomePers(id)} · ${PR.traguardoPers(P, id)?.riga || 'da sbloccare'}` : nomePers(id));
       }
       const rq = q('[data-st-req]'), h = s === 'giocatore' && reqId ? reqHtml(PR.traguardoPers(P, reqId), nomePers(reqId)) : '';
       if (rq && rq.dataset.h !== h){ rq.dataset.h = h; rq.innerHTML = h; }
     }
-    if (gen){ const id = getPersonaggio(); for (const b of qa('[data-ss-pers]')){ const on = b.dataset.ssPers === id; b.classList.toggle('scelta', on); b.setAttribute('aria-checked', String(on)); } }
+    if (gen) for (const b of qa('[data-ss-pers]')) segna(b, b.dataset.ssPers);
     const lv = LIVELLI.find(l => l.id === livello()) || LIVELLI[2];
     q('[data-ss-livello]').hidden = m !== 'cpu';
-    testo('[data-ss-liv-nome]', lv.nome); testo('[data-ss-liv-desc]', lv.sotto);
+    testo('[data-ss-liv-nome]', lv.nome); testo('[data-ss-liv-desc]', lv.sotto ? ` · ${lv.sotto}` : '');
     q('[data-ss-liv="-1"]').disabled = LIVELLI.indexOf(lv) <= 0; q('[data-ss-liv="1"]').disabled = LIVELLI.indexOf(lv) >= LIVELLI.length - 1;
     // pronti
     if (s === 'pronti'){
@@ -780,8 +825,18 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-racchetta]')){ if (modo() === 'split') L?.go?.('connect'); else if (telefono() && !st().phoneLinked && schermataDaPasso(L?.step, interna) !== 'pronti') vai('pronti'); else ui?.openPhone?.(); return; }
     if (on('[data-ss-indietro]')){ indietro(); return; }
     if (on('[data-ss-avanti]')){ vai('pronti'); return; }
-    const p = on('[data-ss-pers3d]'); if (p){ if (P && !PR.liberoPers(P, p.dataset.ssPers3d)){ reqId = p.dataset.ssPers3d; dipingi(); return; } reqId = null; setPersonaggio3d(p.dataset.ssPers3d); posato = ''; dipingi(); return; }
-    const g = on('[data-ss-pers]'); if (g){ L?.setPersonaggio?.(g.dataset.ssPers); dipingi(); return; }
+    const pn = on('[data-ss-posto]'); if (pn && !pn.classList.contains('fisso')){ posto = pn.dataset.ssPosto; reqId = null; dipingi(); return; }
+    const p = on('[data-ss-pers3d]') || on('[data-ss-pers]');
+    if (p){
+      // B98.1: il volto va al posto attivo. Chi sceglie il personaggio dell'altro posto li scambia (in campo sempre due diversi)
+      const id = p.dataset.ssPers3d || p.dataset.ssPers, m = modo(), k = postoAttivo(), due = postiScelti(), chiuso = x => !!P && p3 && !PR.liberoPers(P, x);
+      const mossa = sceltaPosto({ posto: k, id, io: due.io, lui: due.lui, chiusoIo: chiuso, chiusoLui: lucchettoVale(m, 'lui') ? chiuso : () => false });
+      if (!mossa){ reqId = p3 ? id : null; dipingi(); return; }
+      reqId = null;
+      if (p3){ if (mossa.lui !== due.lui) setAvversario3d(mossa.lui); if (mossa.io !== due.io) setPersonaggio3d(mossa.io); posato = ''; }
+      else { if (mossa.lui !== due.lui) setAvversario(mossa.lui); if (mossa.io !== due.io) L?.setPersonaggio?.(mossa.io); else L?.aggiornaPersonaggi?.(); }
+      dipingi(); return;
+    }
     const lv = on('[data-ss-liv]'); if (lv){ const i = LIVELLI.findIndex(l => l.id === livello()) + Number(lv.dataset.ssLiv); const n = LIVELLI[Math.max(0, Math.min(LIVELLI.length - 1, i))]; scelte.livello = n.id; ricorda(); applica(); dipingi(); return; }
     const d = on('[data-ss-durata]'); if (d){ avvia(d.dataset.ssDurata); return; }
     if (on('[data-ss-regole]')){ regoleAperte = true; dipingi(); setTimeout(() => q('[data-ss-righe] button')?.focus(), 30); return; }

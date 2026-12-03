@@ -164,7 +164,7 @@ build consumer: `ritmo`, `lancio=prima`, `cal`, `dritto`, `grafica`, `diag`.
 
 Ordine: prima quello che non dipende da decisioni dell'utente.
 
-- [ ] **B98.1 Chi gioca a due posti** (punto 6): TU e AVVERSARIO scelti separatamente, posto attivo evidente, livello
+- [x] **B98.1 Chi gioca a due posti** (punto 6): TU e AVVERSARIO scelti separatamente, posto attivo evidente, livello
       accanto all'avversario; secondo giocatore dello «Stesso schermo» con la sua scelta.
 - [ ] **B98.2 Telefono senza domande** (punti 2 e 5): niente nome e niente lingua sul telefono in Super Shot; nome,
       personaggio e lingua arrivano dal gioco (QR e `cfg`).
@@ -186,3 +186,21 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 3. Gesti imparati (pallonetto e palla corta): azzeramento.
 4. Opzioni del telefono che toccano i gesti (Movimento, «solo mentre tengo premuto», «Gioca con i tocchi»).
 5. Doppio contro il computer in «Cambia regole».
+
+## 4. Stato
+
+- **B98.1 (03/12) · «Chi gioca» a due posti.**
+  - Dati: `natpf_personaggi3d.js` (`AVVERSARIO3D_KEY`, `getAvversario3d`, `setAvversario3d`, `avversario3dDi`,
+    `listaPersonaggi3d(id, avv)`), `natpf_personaggi_generici.js` (`AVVERSARIO_KEY`, `getAvversario`, `setAvversario`,
+    `avversarioDi`, `looksGenerici(…, avv)`). Solo generico; senza scelta vale la regola di sempre (fiera identica).
+  - Interfaccia (`natpf_super_shot.js`): le due targhe dei nomi sono i due posti e si premono; il nastro cambia il posto
+    attivo (titolo «Scegli il tuo personaggio» / «Scegli l'avversario», in due «Player 1 / Player 2»); il volto
+    dell'altro posto ha l'etichetta (Tu, Avv., P1, P2); scegliere il personaggio dell'altro posto li scambia; i lucchetti
+    valgono per chi gioca e per il secondo giocatore, non per l'avversario del computer. Funzioni pure `sceltaPosto`,
+    `etichettePosti`, `lucchettoVale`. Nella sfida online il posto dell'amico non si sceglie (la scelta non viaggia ancora).
+  - Layout: gli 11 volti stanno tutti nella striscia; la nota del livello sta sulla riga dell'etichetta (prima tagliata).
+  - Prove: `natpf-b98-posti` (7); gioco 2290/2290, sito verde, build fiera e generica ok, impronte identiche.
+  - Nel browser (1280×720, personaggi 3D): Lavanda per me e Aura resta; posto dell'avversario → Gamer; scambio rifiutato
+    se darebbe a chi gioca un personaggio chiuso.
+  - Non verificato: Windows, «Stesso schermo» e sfida online a occhio, formati quadrato e verticale (passo B98.6).
+  - Da fare più avanti: la scelta del personaggio nella sfida online deve viaggiare tra i due computer.

@@ -886,3 +886,14 @@ Scelta dell'utente: «Nel gioco vero». Piano e mappa in `docs/b97/LEGGIMI.md`. 
 - [x] Logo D1 (su una riga) nel gioco al posto dello stemma (B97.2c). L'icona resta da rivedere: per ora si lascia stare.
 - Decisioni (02/12): moneta «SuperCoin»; installer di prova alla fine del percorso; stadio di J da mostrare prima di
   scegliere.
+
+## 03/12 · B98 Super Shot verso il rilascio consumer (revisione in dieci punti) · GENERICO · in corso
+
+Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit, piano e decisioni in `docs/b98/LEGGIMI.md`.
+- [x] Audit (codice e gioco nel browser) e piano a passi.
+- [x] B98.1 «Chi gioca» a due posti: TU e AVVERSARIO scelti separatamente (prima l'avversario era calcolato da chi gioca
+      e cambiava a ogni clic). Chiavi `supershot.avversario3d` e `supershot.avversario`, solo generico.
+- [ ] B98.2 telefono senza nome né lingua · B98.3 avvio senza domande sulla rete · B98.4 fine partita · B98.5 opzioni ·
+      B98.6 layout · B98.7 identità · B98.8 animazioni · B98.9 studio TV.
+- [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
+      opzioni del telefono, doppio.

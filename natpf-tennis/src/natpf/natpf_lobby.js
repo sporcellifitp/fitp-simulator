@@ -605,6 +605,15 @@ export class NatpfLobby {
     this.ui.toast?.(`Personaggio: ${nomePersonaggio(p)}`);
     this.paint();
   }
+  // B98.1: l'avversario è cambiato (scelta a parte in «Chi gioca» di Super Shot): ritratti e tabellone si aggiornano
+  aggiornaPersonaggi(){
+    if (!this.chars) return;
+    const E = this.engine, l = castLooks(getCast(), !!E.isMultiplayer, E.playerRole === 'p2');
+    setPortraitLooks(l.player, l.opponent, l.playerPartner, l.opponentPartner);
+    E.natpfBackdropDirty = true;
+    this.ui.onScore?.(E.score, E.matchConfig?.gamesToWin);
+    this.paint();
+  }
   // B85.8 · personaggi 3D (natpf_personaggi3d.js): la voce «Personaggi 3D» nella riga «Personaggi» e il nastro con i
   // ritratti, solo dove ci sono i file (programma Windows della fiera, server di sviluppo). Altrove non si costruisce nulla.
   _buildChars3d(){

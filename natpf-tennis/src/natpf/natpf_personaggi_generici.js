@@ -294,21 +294,44 @@ export function setPersonaggio(id, { storage, save = true } = {}){
   return v;
 }
 // Per le prove: dimentica la scelta in uso (alla prossima lettura si rilegge la memoria)
-export function resetPersonaggio(){ attuale = null; }
+export function resetPersonaggio(){ attuale = null; avversario = undefined; cache.clear(); }
+
+/* ---------- avversario scelto (B98.1) ---------- */
+// Revisione del 03/12/2026 («modificando il mio personaggio cambiava anche quello della CPU»): l'avversario è una scelta
+// sua, ricordata a parte. Senza una scelta vale la regola di sempre (rivaleDi). Solo il generico (personaggi accesi).
+export const AVVERSARIO_KEY = 'supershot.avversario';
+let avversario;
+export function leggiAvversario({ storage, ed = edizione() } = {}){
+  if (!personaggiAccesi(ed)) return null;
+  try { const v = memoria(storage)?.getItem(AVVERSARIO_KEY); return personaggioNoto(v) ? v : null; } catch { return null; }
+}
+export const getAvversario = () => (avversario === undefined ? (avversario = leggiAvversario()) : avversario);
+export function setAvversario(id, { storage, save = true } = {}){
+  if (!personaggiAccesi() || !personaggioNoto(id)) return getAvversario();
+  avversario = id;
+  if (save) try { memoria(storage)?.setItem(AVVERSARIO_KEY, id); } catch {}
+  for (const fn of ascolta) try { fn(getPersonaggio()); } catch (err) { console.warn('[natpf-personaggi-generici]', err); }
+  return id;
+}
+// l'avversario in campo contro chi gioca: quello scelto se c'è ed è un altro, altrimenti quello di sempre
+export const avversarioDi = (id, avv = getAvversario()) => (personaggioNoto(avv) && avv !== id ? avv : rivaleDi(id));
 
 // Aspetto dei quattro attori in campo (chiavi dell'aspetto = id dei personaggi). Lo stesso oggetto per la stessa
 // situazione: si chiede a ogni fotogramma (niente allocazioni). guest: sul computer di chi è stato invitato (sfida tra due
 // computer) chi gioca lì sta dalla parte dell'avversario: il SUO personaggio va su quel lato.
 const cache = new Map();
-export function looksGenerici(scelto = getPersonaggio(), multiplayer = false, guest = false){
-  const id = personaggioNoto(scelto) ? scelto : PERSONAGGIO_BASE, k = multiplayer ? (guest ? 2 : 1) : 0;
-  let righe = cache.get(id);
-  if (!righe) cache.set(id, righe = []);
+export function looksGenerici(scelto = getPersonaggio(), multiplayer = false, guest = false, avv = getAvversario()){
+  const id = personaggioNoto(scelto) ? scelto : PERSONAGGIO_BASE, altro = avversarioDi(id, avv), k = multiplayer ? (guest ? 2 : 1) : 0, ck = `${id}|${altro}`;
+  let righe = cache.get(ck);
+  if (!righe) cache.set(ck, righe = []);
   let v = righe[k];
   if (!v){
-    const mio = id, altro = rivaleDi(id);
+    const mio = id;
     const [player, opponent] = guest && multiplayer ? [altro, mio] : [mio, altro];
-    v = Object.freeze({ player, opponent, playerPartner: compagnoDi(player), opponentPartner: compagnoDi(opponent) });
+    // compagni del doppio: quelli di sempre, o il primo libero dell'elenco se coincidono con uno dei due in campo
+    const libero = (c, presi) => (presi.includes(c) ? ID_PERSONAGGI.find(x => !presi.includes(x)) : c);
+    const playerPartner = libero(compagnoDi(player), [player, opponent]), opponentPartner = libero(compagnoDi(opponent), [player, opponent, playerPartner]);
+    v = Object.freeze({ player, opponent, playerPartner, opponentPartner });
     righe[k] = v;
   }
   return v;
