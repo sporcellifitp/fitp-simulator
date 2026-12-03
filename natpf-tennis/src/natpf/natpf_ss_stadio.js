@@ -8,6 +8,7 @@
 // Le funzioni che scrivono HTML sono pure (provate in test/natpf-b97-stadio.test.mjs); vestiMenu lavora sul DOM del menu.
 
 import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
+import { rushTarget, PRECISION_ZONES, nextMedal, MEDAL_LABEL } from './natpf_arcade.js';
 
 // icone disegnate in codice, griglia 48 × 48 (le stesse del prototipo: famiglia «linea» e «pieno»)
 const LINEA = Object.freeze({
@@ -23,6 +24,9 @@ const LINEA = Object.freeze({
   tachimetro: '<path d="M7 34 A17 17 0 1 1 41 34"/><path d="M24 31 L33 19"/>',
   spunta: '<path d="M9 25 L19 35 L39 13"/>',
   menu: '<path d="M30 9 L15 24 L30 39"/>',
+  // B97.10 minigiochi: zona a terra (Precision) e catena (Combo)
+  zona: '<ellipse cx="24" cy="30" rx="18" ry="8"/><ellipse cx="24" cy="30" rx="8" ry="3.4"/><path d="M24 8 V26"/><path d="M24 8 L34 12 L24 16"/>',
+  catena: '<rect x="5" y="17" width="22" height="14" rx="7"/><rect x="21" y="17" width="22" height="14" rx="7"/>',
 });
 const PIENO = Object.freeze({ gioca: '<path d="M15 9 L39 24 L15 39 Z"/>', fulmine: '<path d="M27 4 L10 27 H22 L19 44 L38 19 H26 Z"/>' });
 export function icona(nome, famiglia = 'linea'){
@@ -47,7 +51,9 @@ export function markupStadio(){
       </div>
       <button type="button" class="st-chiudi" data-st-sfida-chiudi>‹ Indietro</button>
     </div>
-    <section class="st-allena" data-ss-vista="allenamento" aria-label="Livelli dell'allenamento"><div class="st-livelli" data-st-livelli></div></section>`;
+    <section class="st-allena" data-ss-vista="allenamento" aria-label="Livelli dell'allenamento"><div class="st-livelli" data-st-livelli></div></section>
+    <div class="st-mini-scheda" data-ss-vista="minigiochi" data-st-mini-scheda aria-live="polite"></div>
+    <section class="st-allena st-minis" data-ss-vista="minigiochi" aria-label="Minigiochi"><div class="st-fila-mini" data-st-minis></div></section>`;
 }
 
 // B97.9 · Allenamento a livelli (Base, Medio, Avanzato: natpf_training.LIVELLI_ALLENAMENTO, gli esercizi di sempre). livelli:
@@ -64,6 +70,37 @@ export function livelliHtml(livelli = []){
   }).join('');
 }
 
+// B97.10 · Minigiochi in J: i minigiochi che si scelgono (natpf_events.CHALLENGES, stessi id, nomi, regole e medaglie), una
+// tessera per gioco e «Gioca» nella striscia, la scheda del gioco scelto sopra; nel campo l'anteprima con i bersagli e le
+// zone veri del gioco (natpf_targets.TargetField, natpf_arcade.rushTarget e PRECISION_ZONES)
+export const ICONE_MINI = Object.freeze({ rush: 'minigiochi', precision: 'zona', combo: 'catena', survival: 'minigiochi', radar: 'tachimetro' });
+export const datoMini = c => c?.time ? `${c.time} secondi` : c?.balls ? `${c.balls} palle` : '';
+export function minisHtml(lista = [], scelto = null){
+  const sc = lista.find(c => c.id === scelto) || lista[0];
+  return lista.map(c => `<button type="button" class="st-mini${c === sc ? ' scelto' : ''}" data-st-mini="${escS(c.id)}" role="radio" aria-checked="${c === sc}">`
+      + `<span class="ic">${icona(ICONE_MINI[c.id] || 'minigiochi')}</span><b class="display">${escS(c.label)}</b><small>${escS(datoMini(c))}</small></button>`).join('')
+    + (sc ? `<button type="button" class="st-mini-gioca" data-st-mini-gioca><span class="ic">${icona('gioca', 'pieno')}</span><b class="display">Gioca</b><small>${escS(sc.label)}</small></button>` : '');
+}
+// rec: natpf_events.record(id) ({ best, medal } o null): record personale e prossima medaglia, come la lobby
+export function schedaMiniHtml(c, rec = null){
+  if (!c) return '';
+  const nx = nextMedal(c.id, rec?.best ?? 0);
+  const riga = rec?.best != null ? `Record ${rec.best} ${c.unit}${nx ? ` · ${MEDAL_LABEL[nx.medal]} a ${nx.need}` : ' · tutte le medaglie'}` : `${MEDAL_LABEL.bronze} a ${c.medals[0]} ${c.unit}`;
+  return `<b class="display">${escS(c.label)}</b><p>${escS(c.short)}</p><ul>${(c.facts || []).map(f => `<li>${escS(f)}</li>`).join('')}</ul>`
+    + `<span class="st-mini-rec${rec?.medal ? ` m-${escS(rec.medal)}` : ''}">${escS(riga)}</span>`;
+}
+// anteprima nel campo: field è il TargetField del gioco (ui.events.field). Bersagli sempre uguali (estrazione fissa), già
+// cresciuti (il menu non fa avanzare il gioco); Combo non mette niente nel campo, come durante il gioco
+export function anteprimaMini(field, id){
+  if (!field) return;
+  field.clear();
+  if (id === 'rush'){
+    let x = 7; const rnd = () => (x = (x * 16807) % 2147483647) / 2147483647;
+    const presi = [];
+    for (let i = 0; i < 4; i++){ const t = rushTarget(i ? 0.3 : 0, rnd, presi); presi.push(t); const T = field.add({ ...t, move: null }); T.root.scale.setScalar(1); T.age = 1; }
+  } else if (id === 'precision') field.zone(PRECISION_ZONES[0]);
+}
+
 // B97.4: nomi dei modi nei titoli. «In due qui» non c'è più nel menu: è «Sfida un amico» sullo stesso schermo (scelta
 // dell'utente del 02/12); il modo del gioco resta lo stesso (split, friend)
 export const NOMI_MODI = Object.freeze({ split: 'Sfida un amico · Stesso schermo', friend: 'Sfida un amico · Online' });
@@ -77,6 +114,9 @@ export const POSE_STADIO = Object.freeze({
   // più indietro e più bassa, così i personaggi e i loro nomi stanno sopra la striscia
   // B97.9: la scelta del livello dell'Allenamento con l'inquadratura del menu (la striscia bianca è un po' più alta)
   allenamento: Object.freeze({ io: [-0.55, 0, 9.4], lui: [1.6, 0, -9.4], ryIo: 0.22, ryLui: 0, camera: [0.3, 1.9, 16.8], guarda: [0.3, -0.35, 3.0], fov: 36 }),
+  // B97.10: minigiochi, il campo dall'alto da dietro al tuo personaggio, con la metà lontana (bersagli e zone) sopra la striscia
+  minigiochi: Object.freeze({ io: [-0.55, 0, 10.6], lui: [16, 0, -20], ryIo: 0.1, ryLui: 0, camera: [-2.6, 11.5, 6.5], guarda: [-4.6, -2.2, -8.2], fov: 46 }),
+  'minigiochi-v': Object.freeze({ io: [-0.4, 0, 10.6], lui: [16, 0, -20], ryIo: 0.1, ryLui: 0, camera: [0, 14, 19], guarda: [0, -2.4, -3.5], fov: 50 }),
   'allenamento-v': Object.freeze({ io: [0, 0, 9.2], lui: [1.4, 0, -9.4], ryIo: 0.1, ryLui: 0, camera: [0, 2.4, 18.5], guarda: [0, -0.4, 3.0], fov: 44 }),
   giocatore: Object.freeze({ io: [0.15, 0, 6.3], lui: [1.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [0.2, 1.3, 13.4], guarda: [0.65, 0.45, 6.2], fov: 30 }),
 });
@@ -93,7 +133,7 @@ export function vestiMenu(el){
   for (const [s, n] of Object.entries(voci)){ const b = q(s); if (b && !b.querySelector('.st-ic')) b.insertAdjacentHTML('afterbegin', `<span class="st-ic">${icona(n)}</span>`); }
   const opz = q('[data-ss-opzioni]'); if (opz) opz.innerHTML = `${icona('opzioni')}<span class="st-opz-testo">Opzioni</span>`;
   // B97.9: titolo, Indietro e striscia bianca anche nella scelta del livello dell'Allenamento
-  for (const n of el.querySelectorAll('.ss-titolo, [data-ss-indietro]')) if (n.dataset.ssVista && !n.dataset.ssVista.split(' ').includes('allenamento')) n.dataset.ssVista += ' allenamento';
+  for (const n of el.querySelectorAll('.ss-titolo, [data-ss-indietro]')) if (n.dataset.ssVista && !n.dataset.ssVista.split(' ').includes('allenamento')) n.dataset.ssVista += ' allenamento minigiochi';
   // «In due qui» e «Sfida un amico» di oggi restano (nascosti dal foglio di stile) e li preme la scelta
   const modi = q('.ss-modi'), scelta = q('[data-st-sfida]');
   if (!modi || !scelta) return;

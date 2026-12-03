@@ -330,12 +330,14 @@ export class NatpfLobby {
     this.paint();
   }
   /* ---------- sfide, nickname, classifica ---------- */
-  pickChallenge(id){
+  // diretto (B97.10, Super Shot «Stadio»: la racchetta si sceglie nella barra in alto): dopo il nickname niente pagina
+  // «Con cosa giochi?», si va in campo come dall'Allenamento (startWarmup: prima «Collega» se il telefono non è collegato)
+  pickChallenge(id, { diretto = false } = {}){
     // solo i minigiochi visibili (natpf_arcade.HIDDEN_MODES: Radar e Survival nascosti dal 30/10)
     if (!pickableChallenge(id)) return;
     this.challenge = id; this.setMode('challenge');
     // solo il nickname: chiesto una volta per visitatore (il chiosco lo dimentica quando lo stand torna libero)
-    this.askNickname(() => this.go('controller'));
+    this.askNickname(() => diretto ? this.startWarmup() : this.go('controller'));
   }
   // newPlayer («Nuovo giocatore», natpf_new_player.js, B18): il passo del nome di chi arriva, con la mano; il nome serve
   // anche alla schermata finale («Vince Marco!»).

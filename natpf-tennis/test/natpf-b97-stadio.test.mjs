@@ -218,3 +218,34 @@ test('B97.9 collegato: Allenamento apre i livelli solo con Stadio, il livello pa
   assert.match(css, /html\[data-ss-stile="stadio"\] \.coach-main \{/);
   assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(vw|vh)\b/);
 });
+
+test('B97.10 minigiochi in J: tessere dei minigiochi del gioco, scheda con record e medaglie, anteprima coi bersagli veri', async () => {
+  const S = await import('../src/natpf/natpf_ss_stadio.js');
+  const { VISIBLE_MODES, PRECISION_ZONES } = await import('../src/natpf/natpf_arcade.js');
+  const html = S.minisHtml(VISIBLE_MODES, 'precision');
+  assert.equal((html.match(/data-st-mini="/g) || []).length, VISIBLE_MODES.length);
+  assert.match(html, /class="st-mini scelto" data-st-mini="precision"/);
+  assert.match(html, /data-st-mini-gioca[\s\S]*Precision/);
+  assert.equal(S.datoMini({ time: 60 }), '60 secondi'); assert.equal(S.datoMini({ balls: 10 }), '10 palle');
+  const rush = VISIBLE_MODES.find(c => c.id === 'rush');
+  assert.match(S.schedaMiniHtml(rush, null), /Bronzo a 250 punti/);
+  assert.match(S.schedaMiniHtml(rush, { best: 700, medal: 'silver' }), /Record 700 punti · Oro a 1100/);
+  // campo finto con l'interfaccia di natpf_targets.TargetField
+  const scale = { v: 0, setScalar(x){ this.v = x; } };
+  const F = { added: [], zones: [], cleared: 0, clear(){ this.cleared++; this.added = []; this.zones = []; }, add(t){ const T = { ...t, root: { scale: { ...scale } } }; this.added.push(T); return T; }, zone(z){ this.zones.push(z); } };
+  S.anteprimaMini(F, 'rush'); assert.equal(F.added.length, 4); assert.ok(F.added.every(T => T.root.scale.v === 1 && T.move === null && T.z < 0), 'bersagli fermi e cresciuti nella metà lontana');
+  const primi = F.added.map(T => [T.x, T.z]); S.anteprimaMini(F, 'rush'); assert.deepEqual(F.added.map(T => [T.x, T.z]), primi, 'sempre la stessa anteprima');
+  S.anteprimaMini(F, 'precision'); assert.deepEqual(F.zones, [PRECISION_ZONES[0]]); assert.equal(F.added.length, 0);
+  S.anteprimaMini(F, 'combo'); assert.equal(F.added.length + F.zones.length, 0, 'Combo: campo vuoto come in gioco');
+  assert.ok(S.POSE_STADIO.minigiochi && S.POSE_STADIO['minigiochi-v']);
+});
+
+test('B97.10 collegato: Minigiochi apre la scelta solo con Stadio, Gioca usa pickChallenge del gioco senza la vecchia pagina', () => {
+  const ss = read('../src/natpf/natpf_super_shot.js').toString(), lobby = read('../src/natpf/natpf_lobby.js').toString(), css = read('../natpf-ss-stadio.css').toString();
+  assert.match(ss, /if \(stadio\)\{ vai\('minigiochi'\); return; \} L\?\.go\?\.\('challenges'\)/);
+  assert.match(ss, /pickChallenge\?\.\(miniScelto, \{ diretto: true \}\)/);
+  assert.match(ss, /VISIBLE_MODES as MINIGIOCHI/);
+  assert.match(lobby, /pickChallenge\(id, \{ diretto = false \} = \{\}\)/);
+  assert.match(lobby, /diretto \? this\.startWarmup\(\) : this\.go\('controller'\)/);
+  for (const sel of ['#natpf-nick .nick-sheet', '.natpf-challenge-hud {', '[data-page="result"] {']) assert.ok(css.includes(sel), sel);
+});

@@ -1331,3 +1331,16 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Test che a volte fallisce: «stesso schermo: scambi di prova» (17,0 s contro il limite di 17) ha fallito una volta nella
   suite completa, poi è passato da solo e al secondo giro.
 - Non verificato: Windows, telefono vero sul livello Avanzato.
+
+## 03/12/2026 · B97.10 Minigiochi in J (Stadio)
+- File toccati:
+  - `src/natpf/natpf_ss_stadio.js`: vista, `minisHtml`, `schedaMiniHtml`, `anteprimaMini`, posa della camera, icone;
+  - `src/natpf/natpf_super_shot.js`: navigazione, scelta col fuoco, anteprima e pulizia del campo, avvio;
+  - `src/natpf/natpf_lobby.js`: `pickChallenge(id, { diretto })`;
+  - `natpf-ss-stadio.css`: tessere, scheda, nickname, riquadro del minigioco, pagine della lobby e risultato;
+  - test B97: +2.
+- Verifiche:
+  - gioco 2275/2276 (1 saltata); sito 350/350; build generico e fiera ok;
+  - Chromium a 1280×720, 900×900 e 700×1000.
+- Il processo di lavoro è ripartito a metà passo: nessuna perdita, le modifiche erano sul disco.
+- Non verificato: telefono vero, Windows.

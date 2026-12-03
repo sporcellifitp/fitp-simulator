@@ -57,7 +57,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.8: coreografie di fine partita sul personaggio 3D in campo (`natpf_ss_fine3d.js`).
 - Fatto B97.9: Allenamento a livelli Base, Medio e Avanzato (`natpf_training.LIVELLI_ALLENAMENTO`). La scheda
   dell'allenamento è in stile J.
-- Prossimo: **B97.10 minigiochi in J con l'anteprima del campo**.
+- Fatto B97.10: Minigiochi in J con l'anteprima nel campo. Bersagli e zone sono quelli veri del gioco. Sono in J anche il
+  foglio del nickname, il riquadro del minigioco e il risultato.
+- Prossimo: **B97.11 sblocchi e SuperCoin** (regole in `docs/super-shot-ui/sblocchi.md`, prototipo
+  `d/s/progressi.js`).
+- Resta da vestire in J (va fatto nel B97.13): la pagina «Collega» della lobby, che compare se si sceglie il telefono non
+  ancora collegato.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

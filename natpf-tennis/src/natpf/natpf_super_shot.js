@@ -33,7 +33,8 @@ import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
 import { creaFine3d } from './natpf_ss_fine3d.js';
 import { LIVELLI_ALLENAMENTO, drillsDelLivello } from './natpf_training.js';
-import { markupStadio, vestiMenu, vestiFine, livelliHtml, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
+import { VISIBLE_MODES as MINIGIOCHI } from './natpf_arcade.js';   // B97.10: gli stessi di natpf_events.CHALLENGES
+import { markupStadio, vestiMenu, vestiFine, livelliHtml, minisHtml, schedaMiniHtml, anteprimaMini, POSE_STADIO, NOMI_MODI as NOMI_MODI_STADIO } from './natpf_ss_stadio.js';
 import { CAMPO_KEY, campiDaScegliere, salvaCampo } from './natpf_campi.js';
 
 export const SS_PARAM = 'menu';
@@ -137,7 +138,8 @@ const passiHtml = P => `<ol class="ss-passo">${P.passi.map(p => `<li class="${p.
 // quale schermata del Super Shot corrisponde al passo della lobby (null: non si vede, c'è la pagina della lobby)
 export function schermataDaPasso(step, interna = 'menu'){
   // (B97.9: «allenamento», la scelta del livello di Super Shot «Stadio», sopra il menu della lobby)
-  if (step === 'menu') return interna === 'spogliatoio' || interna === 'allenamento' ? interna : 'menu';
+  // (B97.10: «minigiochi», la scelta del minigioco con l'anteprima nel campo, anche lei sopra il menu della lobby)
+  if (step === 'menu') return ['spogliatoio', 'allenamento', 'minigiochi'].includes(interna) ? interna : 'menu';
   if (step === 'match') return interna === 'giocatore' ? 'giocatore' : 'pronti';
   return null;
 }
@@ -188,7 +190,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     engine.natpfPrimiPersonaggi = Promise.all(P.slice(0, 2).map(k => loadMascotModel(k)));
   }
   const ed = edizione(), titolo = ed?.titolo || { forte: 'Super', leggero: 'Shot' };
-  let scelte = leggiScelte(), interna = 'menu', visto = null, posato = '', codiceAperto = false, regoleAperte = false;
+  let scelte = leggiScelte(), interna = 'menu', miniScelto = null, miniMostrato = null, visto = null, posato = '', codiceAperto = false, regoleAperte = false;
   let parteCos = 'racchetta', bozza = null, schermoPrima = null;
   // B93 · «Minimal premium»: stile, fascia dell'ora e movimento (telecamera, pallina, ingresso) solo dove il disegno ce la fa
   const cerca = globalThis.location?.search || '';
@@ -339,7 +341,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
 
   // ── navigazione interna ──
   function vai(s){
-    if (s === 'menu' || s === 'spogliatoio' || s === 'allenamento'){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
+    if (['menu', 'spogliatoio', 'allenamento', 'minigiochi'].includes(s)){ interna = s; if (L?.step !== 'menu') L?.go?.('menu'); }
     else { interna = s; applica(); if (L?.step !== 'match') L?.go?.('match'); }
     regoleAperte = false; posato = ''; visto = null; sincronizza(); fuocoIniziale();
   }
@@ -348,14 +350,16 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (regoleAperte){ regoleAperte = false; dipingi(); return true; }
     if (s === 'pronti') vai('giocatore');
     else if (s === 'giocatore' || s === 'spogliatoio') vai(interna === 'spogliatoio' && tornaA === 'giocatore' ? 'giocatore' : 'menu');
-    else if (s === 'allenamento') vai('menu');
+    else if (s === 'allenamento' || s === 'minigiochi') vai('menu');
     else return false;
     return true;
   }
   let tornaA = 'menu';
+  // il minigioco parte come dalla pagina della lobby; i bersagli dell'anteprima li toglie natpf_events.start (field.clear)
+  function giocaMini(){ if (!miniScelto) return; interna = 'menu'; miniMostrato = null; ui?.events?.field?.clear?.(); L?.pickChallenge?.(miniScelto, { diretto: true }); }
   function fuocoIniziale(){
     const s = schermataDaPasso(L?.step, interna);
-    const b = s === 'allenamento' ? q('[data-st-livello]:not([disabled])') : s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
+    const b = s === 'allenamento' ? q('[data-st-livello]:not([disabled])') : s === 'minigiochi' ? q('.st-mini.scelto') || q('[data-st-mini]') : s === 'menu' ? q('[data-ss-gioca]') : s === 'giocatore' ? q('[data-ss-avanti]') : s === 'pronti' ? q('.ss-durata.primaria') || q('[data-ss-durata]') : s === 'spogliatoio' ? q('.ss-campione.scelta') || q('[data-ss-parte]') : q('[data-ss-indietro]');
     try { b?.focus?.({ preventScroll: true }); } catch {}
   }
   // la durata scelta fa partire (come «Sono pronto» sul telefono): lo stesso «Gioca» della pagina; gli scambi di prova, se
@@ -474,6 +478,16 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       const box = q('[data-st-livelli]'), html = livelliHtml(LIVELLI_ALLENAMENTO.map(l => ({ ...l, voci: drillsDelLivello(l.id, ui?.controller).map(d => d.label) })));
       if (box && box.dataset.h !== html){ const f = doc.activeElement?.dataset?.stLivello; box.dataset.h = html; box.innerHTML = html; if (f) q(`[data-st-livello="${f}"]`)?.focus(); }
     }
+    if (s === 'minigiochi'){
+      testo('[data-ss-kicker]', 'MINIGIOCHI'); testo('[data-ss-h1]', 'Scegli il gioco');
+      if (!MINIGIOCHI.some(c => c.id === miniScelto)) miniScelto = (MINIGIOCHI.find(c => c.id === L?.challenge) || MINIGIOCHI[0])?.id;
+      const c = MINIGIOCHI.find(x => x.id === miniScelto);
+      const box = q('[data-st-minis]'), html = minisHtml(MINIGIOCHI, miniScelto);
+      if (box && box.dataset.h !== html){ const f = doc.activeElement?.dataset?.stMini; box.dataset.h = html; box.innerHTML = html; if (f) q(`[data-st-mini="${f}"]`)?.focus(); }
+      const sch = q('[data-st-mini-scheda]'), hs = schedaMiniHtml(c, ui?.events?.record?.(miniScelto));
+      if (sch && sch.dataset.h !== hs){ sch.dataset.h = hs; sch.innerHTML = hs; }
+      if (miniMostrato !== miniScelto){ miniMostrato = miniScelto; anteprimaMini(ui?.events?.field, miniScelto); engine.natpfBackdropDirty = true; }
+    } else if (miniMostrato){ miniMostrato = null; ui?.events?.field?.clear?.(); engine.natpfBackdropDirty = true; }
     // menu
     testo('[data-ss-riassunto]', riassunto({ modo: 'cpu', livello: scelte.livello, durata: scelte.durata }));
     q('[data-ss-codice-form]').hidden = !codiceAperto; q('[data-ss-codice]').hidden = codiceAperto;
@@ -697,6 +711,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   const timer = setInterval(sincronizza, 250);
 
+  // B97.10: con le frecce (telecomando, tastiera) il minigioco col fuoco è quello scelto: scheda e campo cambiano subito
+  el.addEventListener('focusin', e => { const mn = stadio && e.target.closest?.('[data-st-mini]'); if (mn && miniScelto !== mn.dataset.stMini){ miniScelto = mn.dataset.stMini; dipingi(); } });
   // ── clic ──
   el.addEventListener('click', e => {
     const t = e.target, on = s => t.closest?.(s);
@@ -706,7 +722,11 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // B97.9 «Stadio»: prima la scelta del livello (Base, Medio, Avanzato), poi l'allenamento di sempre con quegli esercizi
     if (on('[data-ss-allenamento]')){ if (stadio){ vai('allenamento'); return; } L?.startPractice?.(); return; }
     const lvA = on('[data-st-livello]'); if (lvA){ if (!lvA.disabled){ interna = 'menu'; L?.startPractice?.(drillsDelLivello(lvA.dataset.stLivello, ui?.controller)); } return; }
-    if (on('[data-ss-minigiochi]')){ L?.go?.('challenges'); return; }
+    // B97.10 «Stadio»: la scelta del minigioco con l'anteprima nel campo, poi il percorso di sempre (pickChallenge: nome,
+    // racchetta, collega, in campo); senza Stadio la pagina dei minigiochi della lobby
+    if (on('[data-ss-minigiochi]')){ if (stadio){ vai('minigiochi'); return; } L?.go?.('challenges'); return; }
+    const mn = on('[data-st-mini]'); if (mn){ if (miniScelto === mn.dataset.stMini && e.detail === 0) giocaMini(); else { miniScelto = mn.dataset.stMini; dipingi(); } return; }
+    if (on('[data-st-mini-gioca]')){ giocaMini(); return; }
     if (on('[data-ss-classifiche]')){ L?.go?.('ranking'); return; }
     if (on('[data-ss-spogliatoio]')){ tornaA = 'menu'; vai('spogliatoio'); return; }
     if (on('[data-ss-personalizza]')){ tornaA = 'giocatore'; interna = 'spogliatoio'; L?.go?.('menu'); posato = ''; sincronizza(); return; }

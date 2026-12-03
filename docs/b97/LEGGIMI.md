@@ -181,4 +181,24 @@ Riferimenti:
   - Un primo giro della suite ha avuto 1 errore in «stesso schermo: scambi di prova» (tempo 17,0 s contro il limite
     di 17). Il test passa da solo e passa al secondo giro completo: è un limite di tempo al margine, non viene da
     questo passo.
+- [x] B97.10 (03/12): Minigiochi in J, con lo Stadio.
+  - «Minigiochi» apre la vista `minigiochi` (striscia bianca): una tessera per ogni minigioco che si sceglie
+    (`natpf_arcade.VISIBLE_MODES`, gli stessi della lobby) e «Gioca» lime.
+  - Sopra c'è la scheda del gioco scelto: regole, record e prossima medaglia (`nextMedal`).
+  - Nel campo c'è l'anteprima con gli oggetti veri del gioco (`TargetField` di `natpf_events`):
+    - Target Rush: quattro bersagli di `rushTarget`, sempre gli stessi;
+    - Precision: la prima zona di `PRECISION_ZONES`;
+    - Combo: campo vuoto, come in gioco.
+    La camera guarda la metà lontana del campo. Con le frecce la scelta segue il fuoco, Invio sulla tessera scelta fa
+    partire il gioco.
+  - «Gioca» chiama `pickChallenge(id, { diretto: true })`: nickname, poi `startWarmup`. Non passa più dalla vecchia
+    pagina «Con cosa giochi?», perché la racchetta si sceglie nella barra. Senza Stadio non cambia niente.
+  - Vestiti in J anche il foglio del nickname, il riquadro del minigioco in partita e la pagina del risultato:
+    - la barra della lobby è senza marchio e senza passi;
+    - i pulsanti sono piastre.
+  - Prove:
+    - gioco 2275/2276 (1 saltata); sito 350/350; build generico e fiera ok;
+    - Chromium a 1280×720, 900×900 e 700×1000: anteprime, Indietro (i bersagli spariscono), nickname, Target Rush e
+      Precision in campo, risultato.
+  - Non provati: telefono vero, pagina «Collega» (ancora da vestire in J, B97.13).
 
