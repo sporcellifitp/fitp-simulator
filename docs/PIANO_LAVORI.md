@@ -72,8 +72,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.13d: clip della guida di Super Shot dal suo campo (prima mostravano la fiera).
 - Fatto: **installer finale con lo Stadio**: `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`.
   https://pub-96b3cd8975b6434aaeac3ecfcca14a19.r2.dev/prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe
-- Prossimo: **prova dell'utente su Windows e con il telefono vero** (B97 finito nel browser). Punti noti: prova e2e
-  `natpf-tabellone` da riallineare al tabellone del B86; `natpf-split-ready` instabile (anche prima di B97);
+- Scelta dell'utente (03/12): prova lui la 23 su Windows; intanto solo lavoro che non cambia il gioco.
+- Prossimo: **prova dell'utente su Windows e con il telefono vero** (B97 finito nel browser). Punti noti (la prova e2e
+  `natpf-tabellone` è riallineata, 73/73): `natpf-split-ready` instabile (anche prima di B97);
   icona del marchio da rivedere quando l'utente vuole.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre

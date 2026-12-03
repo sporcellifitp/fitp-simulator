@@ -1392,3 +1392,7 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 ## 03/12/2026 · Installer finale di Super Shot con lo Stadio
 - `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`; scaricato dal bucket: 200, peso giusto.
 - Non verificato: installazione e partita su Windows, telefono vero.
+
+## 03/12/2026 · prova e2e del tabellone riallineata
+- File toccati: `tools/e2e/natpf-tabellone.mjs` (pausa per id; sigle dei personaggi nel generico).
+- Verifiche: `natpf-tabellone` 73/73 (prima 61/73). Nessun cambio al gioco: pacchetti uguali (prova 23).

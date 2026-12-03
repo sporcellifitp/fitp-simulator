@@ -70,7 +70,7 @@ const read = p => p.evaluate(() => {
   const extra = [...document.querySelectorAll('.natpf-scoreboard .sb-foot, .natpf-scoreboard .sb-rule')].filter(vis).length + (seen(fmtEl) ? 1 : 0) + (seen(labEl) ? 1 : 0)
     + (fmtEl && !fmtEl.closest('.sb-sr') ? 1 : 0) + (labEl && !labEl.closest('.sb-sr') ? 1 : 0);
   return { visible: vis(sb), rows, format: fmtEl?.textContent || '', label: labEl?.textContent || '', tag: sbTag, extra, secco: /secco/i.test(document.body.innerText), fmtInk: ink(fmtEl), labInk: ink(labEl, true), box: b ? { x: Math.round(b.left), y: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) } : null,
-    fs: sb ? parseFloat(getComputedStyle(sb).fontSize) : 0, p2: rc(p2), same: !!p2 && p2.textContent === sb?.textContent, pause: rc(document.querySelector('.natpf-pause-btn')),
+    fs: sb ? parseFloat(getComputedStyle(sb).fontSize) : 0, p2: rc(p2), same: !!p2 && p2.textContent === sb?.textContent, pause: rc(document.getElementById('natpf-pause-btn')),
     sbBox: rc(boxEl), cells, cellFs: cells.length ? parseFloat(getComputedStyle(sb.querySelector('[data-sb-points]')).fontSize) : 0, head: !!sb?.querySelector('.sb-head'), tagOn, nameCut, split: document.body.classList.contains('natpf-split') };
 });
 // B43: l'etichetta sta tutta dentro il riquadro scuro (.sb-box), sotto le righe, intera (non accorciata), maiuscola, di almeno
@@ -169,7 +169,7 @@ async function generico(){
     await setScore(p, { playerPoints: 1, opponentPoints: 0, playerGames: 1, opponentGames: 0, server: 'player' }, 2);
     let v = await leggiStriscia(p);
     check('generico: radice data-edizione="generico" con data-ed-striscia; striscia in Barlow Condensed 800 corsivo, fascia nera, ombra piena senza sfocatura', v.root.ed === 'generico' && v.root.striscia && /Barlow Condensed/.test(v.font) && v.style === 'italic' && v.weight === '800' && v.rowBg === NERO && /drop-shadow\(rgba\(18, 18, 18, 0\.9\) [\d.]+px [\d.]+px 0px\)/.test(v.filter), JSON.stringify({ root: v.root, font: v.font, style: v.style, weight: v.weight, rowBg: v.rowBg, filter: v.filter }));
-    check('generico 1440×900: sigle «TU» a sinistra e «AVV» a destra (nomi interi nel title), game 1-0, punti 15-0, serve chi gioca (pallina solo a sinistra), etichetta «Al meglio di 3» gialla nel mezzo', v.me.short === 'TU' && v.me.full === 'Tu' && v.them.short === 'AVV' && v.them.full === 'Avversario' && v.me.g === '1' && v.them.g === '0' && v.me.pt === '15' && v.them.pt === '0' && v.me.serving && !v.them.serving && v.tag.text === 'Al meglio di 3' && v.tag.kind === 'format' && v.tag.bg === GIALLO && v.me.ptBg === CREMA, fmtS(v));
+    check('generico 1440×900: sigle dei personaggi scelti (B83: Leo e Omar di base, prima «TU» e «AVV»), game 1-0, punti 15-0, serve chi gioca (pallina solo a sinistra), etichetta «Al meglio di 3» gialla nel mezzo', v.me.short === 'LEO' && v.them.short === 'OMAR' && v.me.g === '1' && v.them.g === '0' && v.me.pt === '15' && v.them.pt === '0' && v.me.serving && !v.them.serving && v.tag.text === 'Al meglio di 3' && v.tag.kind === 'format' && v.tag.bg === GIALLO && v.me.ptBg === CREMA, fmtS(v));
     await foto('1440-servo-io');
     await setScore(p, { playerPoints: 2, opponentPoints: 3, playerGames: 0, opponentGames: 1, server: 'opponent' }, 2);
     v = await leggiStriscia(p);

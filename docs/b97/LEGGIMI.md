@@ -277,3 +277,6 @@ Riferimenti:
     anche dal menu di Super Shot). Pacchetti delle edizioni: voce `guida.clip` (fiera null: clip di sempre).
   - Nota: nelle clip c'è il giocatore del riscaldamento (personaggio classico), come nel riscaldamento del gioco.
 - [x] Installer finale con lo Stadio (03/12): `prove/Super-Shot-Setup-2026-11-28.1-prova-23.exe` (esecuzione 23, commit `14b189d3`), 133.253.935 B, sha256 `334afc3d…119233f`. Non provato su Windows né con un telefono vero.
+- [x] Prova `natpf-tabellone` riallineata (03/12): 73/73. Non era il tabellone: la prova cercava la pausa con la classe
+  `.natpf-pause-btn`, che dal B96 ha anche il pulsante «Schermo intero» (nascosto in fiera); ora la cerca per id. Nel
+  generico le sigle sono i personaggi scelti (B83: LEO e OMAR di base). Nessun cambio al gioco.
