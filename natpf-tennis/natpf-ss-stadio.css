@@ -649,3 +649,38 @@ html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden
    proprietà «font» scritta per intero rimette la larghezza normale, quindi questa regola va dopo) */
 .ss.ss-stadio :is(.display, .st-sfida b, .ss-altro b, .st-modo b, .st-chiudi, .st-scelta-sfida h2, .st-opz-testo, .ss-tondo, .ss-titolo h1, .ss-indietro, .ss-secondario, .ss-avanti, .ss-sel b, .ss-sel button.f, .ss-nome b, .ss-racchetta h2, .ss-durate h2, .ss-durata b) { font-stretch: var(--st-stretto); }
 .ss.ss-stadio .ss-gioca .display { font-stretch: 75%; }
+
+/* B97.12 · Classifiche e Opzioni in J (pagine `ranking` e `options` della lobby: stessi controlli del gioco, solo grafica).
+   Righe grigio chiaro sul pannello bianco, scelte a segmenti come lo Spogliatoio: la scelta è blu notte, niente ✓ */
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row { min-height: 6.6cqh; padding: 0.9cqh 1.2cqh 0.9cqh 2.2cqh; border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row + .lobby-row { margin-top: 0; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] { gap: 0.8cqh; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] .page-head { margin-bottom: 1.2cqh; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-label { color: var(--st-inch); font: 800 2.2cqh/1.15 var(--st-t); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-page .lobby-note { color: var(--st-muto); font: 600 1.9cqh/1.35 var(--st-t); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg { gap: 0.6cqh; padding: 0; border: 0; background: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-cap { color: var(--st-muto); font: 800 1.5cqh/1 var(--st-t); letter-spacing: 0.08em; text-transform: uppercase; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice) { height: 5cqh; padding: 0 1.8cqh; border: 0; border-radius: var(--st-r); background: var(--st-bianco); color: var(--st-inch); box-shadow: inset 0 0 0 0.2cqh #D5DAE2;
+  font: 800 1.9cqh/1 var(--st-t); transform: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):is(.selected, [aria-pressed="true"], [aria-checked="true"], .on) { background: var(--st-inch); color: var(--st-bianco); box-shadow: inset 0 -0.6cqh 0 var(--st-lime); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn:is(.selected, [aria-pressed="true"], [aria-checked="true"])::before { content: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):is(:hover, :focus-visible):not(.selected, [aria-pressed="true"], [aria-checked="true"]) { background: var(--st-inch); color: var(--st-bianco); box-shadow: none; outline: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):focus-visible { outline: 0.4cqh solid var(--st-lime); outline-offset: 0.3cqh; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn.seg-fs { background: var(--st-bianco); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn .fs-ico { color: currentColor; }
+/* classifica: schede dei giochi a segmenti, elenco largo quanto il pannello */
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="ranking"] .ranking-tabs { justify-content: flex-start; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="ranking"] .ranking-list { width: 100%; max-width: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="ranking"] .ranking-list li { min-height: 6.4cqh; padding: 0 2.2cqh; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="ranking"] .ranking-note { color: var(--st-muto); font: 600 1.9cqh/1.35 var(--st-t); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] { overflow-y: auto; scrollbar-width: thin; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice) { border-radius: var(--st-r) !important; }
+/* volumi: cursori blu notte su grigio, valori leggibili sulla riga chiara */
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row { color: var(--st-muto); font: 700 1.8cqh/1 var(--st-t); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row output { color: var(--st-inch); font: 900 2.2cqh/1 var(--st-d); font-stretch: var(--st-stretto); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"] { background: linear-gradient(90deg, var(--st-inch) var(--v, 50%), var(--st-cemento) var(--v, 50%)); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"]::-webkit-slider-thumb { background: var(--st-lime); border: 0.4cqh solid var(--st-inch); box-shadow: none; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"]::-moz-range-thumb { background: var(--st-lime); border: 0.4cqh solid var(--st-inch); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"]:focus-visible { outline-color: var(--st-lime); }
+html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > * { flex-shrink: 0; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row .lobby-ctrls { flex-wrap: wrap; justify-content: flex-end; gap: 0.8cqh; }

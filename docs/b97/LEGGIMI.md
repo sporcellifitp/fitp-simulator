@@ -227,3 +227,10 @@ Riferimenti:
       risultato del minigioco (+50 con l'oro), «Collega» a 1280×720 e 900×900.
   - Non provati: telefono vero, Windows, premio dell'allenamento a fine esercizi veri (provato solo il conto).
 
+- [x] B97.12 (03/12): Classifiche e Opzioni in J, con lo Stadio (pagine `ranking` e `options` della lobby, stessi
+  controlli: solo grafica).
+  - Righe grigio chiaro sul pannello bianco; le scelte sono segmenti bianchi e la scelta attiva è blu notte con la riga
+    lime, senza «✓»; cursori dei volumi blu notte con il pomello lime; classifica larga quanto il pannello.
+  - Corretto: nelle Opzioni le righe si schiacciavano (nel verticale si sovrapponevano e i volumi uscivano dalla riga).
+  - Prove: gioco 2278/2279 (1 saltata); sito 350/350; build generico e fiera ok; Chromium 1280×720, 900×900, 700×1000.
+  - Non provato: classifica con molti nomi su Windows.

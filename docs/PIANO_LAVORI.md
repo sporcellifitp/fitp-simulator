@@ -62,8 +62,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Fatto B97.11: sblocchi e SuperCoin (`natpf_progressi.js`): 6 personaggi liberi e 5 con traguardi (solo 3D), oggetti
   dello Spogliatoio con le SuperCoin, premi a fine partita, minigioco e allenamento. Vestite in J le pagine della lobby,
   «Collega» compresa. Dettagli in `docs/b97/LEGGIMI.md`.
-- Prossimo: **B97.12 Classifiche e Opzioni in J** (pagine `ranking` e `options` della lobby, con lo Stadio). Poi B97.13:
-  ambiente stadio di J nelle Opzioni, prova completa e caccia ai bug, installer finale (workflow «prova», menu=stadio).
+- Fatto B97.12: Classifiche e Opzioni in J (solo grafica).
+- Prossimo: **B97.13**: ambiente stadio di J nelle Opzioni («Tutti e due»), prova completa e caccia ai bug, installer
+  finale (workflow «prova», menu=stadio), poi si torna dall'utente.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

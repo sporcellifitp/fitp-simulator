@@ -305,3 +305,14 @@ test('B97.11 collegato: lucchetti sui volti 3D, saldo nel menu, premio a fine pa
   // il pallino di chi serve segue il tabellone (nascosto nella lobby), non resta da solo sullo schermo
   assert.match(read('../natpf-round.css').toString(), /\.serving \.sb-serve \{[^}]*visibility: inherit;/);
 });
+
+test('B97.12 Classifiche e Opzioni in J: stesse pagine e controlli della lobby, solo grafica con lo Stadio', () => {
+  const css = read('../natpf-ss-stadio.css').toString(), html = read('../index.html').toString();
+  for (const p of ['ranking', 'options']) assert.match(html, new RegExp(`data-page="${p}"`));
+  const j = 'html[data-ss-stile="stadio"].con-super-shot #title-modal';
+  for (const sel of ['.lobby-row {', '.lobby-seg :is(.seg-btn, .nt-green-choice) {', '[data-page="ranking"] .ranking-list {', '.vol-row input[type="range"] {', '[data-page="options"] > * { flex-shrink: 0; }']) assert.ok(css.includes(`${j} ${sel}`), sel);
+  assert.ok(css.includes('::before { content: none; }'), 'niente ✓ sulle scelte: la scelta è il segmento blu notte');
+  // solo misure dello schermo (cqh/cqw), niente px, vw o vh nelle regole del B97.12
+  const b12 = css.slice(css.indexOf('/* B97.12'));
+  assert.doesNotMatch(b12.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(px|vw|vh)\b/);
+});
