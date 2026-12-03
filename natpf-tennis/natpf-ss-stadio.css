@@ -720,7 +720,11 @@ html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn:is(.selected, [aria-pressed="true"], [aria-checked="true"])::before { content: none; }
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):is(:hover, :focus-visible):not(.selected, [aria-pressed="true"], [aria-checked="true"]) { background: var(--st-inch); color: var(--st-bianco); box-shadow: none; outline: none; }
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg :is(.seg-btn, .nt-green-choice):focus-visible { outline: 0.4cqh solid var(--st-lime); outline-offset: 0.3cqh; }
-html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn.seg-fs { background: var(--st-bianco); }
+/* (B98.5: «Schermo intero» è un comando, non una scelta: sempre chiaro con il testo scuro; prima a schermo intero il testo
+   diventava bianco su bianco) */
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn.seg-fs,
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn.seg-fs[aria-pressed="true"] { background: var(--st-bianco); color: var(--st-inch); box-shadow: inset 0 0 0 0.2cqh #D5DAE2; gap: 0.8cqh; }
+html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn.seg-fs:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); box-shadow: none; }
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-seg .seg-btn .fs-ico { color: currentColor; }
 /* classifica: schede dei giochi a segmenti, elenco largo quanto il pannello */
 html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="ranking"] .ranking-tabs { justify-content: flex-start; }
@@ -738,6 +742,29 @@ html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="ra
 html[data-ss-stile="stadio"].con-super-shot #title-modal .vol-row input[type="range"]:focus-visible { outline-color: var(--st-lime); }
 html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > * { flex-shrink: 0; }
 html[data-ss-stile="stadio"].con-super-shot #title-modal .lobby-row .lobby-ctrls { flex-wrap: wrap; justify-content: flex-end; gap: 0.8cqh; }
+/* B98.5 · Opzioni compatte: su uno schermo largo due colonne, tutto in vista senza scorrere. Ordine per argomento:
+   schermo e grafica, campo, come giochi, audio, telefono. Più stretto di 21:20 resta la colonna sola che scorre */
+@container natpf (min-aspect-ratio: 21/20) {
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"].on { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; gap: 0.8cqh 1cqw; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > * { grid-column: 1 / -1; order: 20; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .page-head { order: 0; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row { grid-column: auto; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row-screen { order: 1; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > #natpf-grafica-row { order: 2; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > #natpf-fullscreen-status { order: 3; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > #natpf-campo-row { order: 4; grid-column: 1 / -1; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row:has([data-natpf-hand]) { order: 5; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row:has([data-natpf-cue]) { order: 6; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row:has([data-natpf-trail]) { order: 7; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > #natpf-rimbalzo-row { order: 8; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row-volumes { order: 9; grid-column: 1 / -1; align-items: center; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > .lobby-row:has([data-option="specials"]) { order: 10; grid-column: 1 / -1; }
+  /* volumi su una riga: Musica, Effetti, Voci affiancati */
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] .vol-group { display: flex; flex: 1; gap: 2cqw; min-width: 0; margin-left: 2cqw; }
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] .vol-row { flex: 1; min-width: 0; grid-template-columns: auto minmax(0, 1fr) 3.4cqh; gap: 1cqh; }
+  /* (le righe vuote dei messaggi non occupano una riga della griglia) */
+  html[data-ss-stile="stadio"].con-super-shot #title-modal [data-page="options"] > p:empty { display: none; }
+}
 /* B97.13 · riga «Campo» in Opzioni (lo stadio di J è uno dei campi) */
 html[data-ss-stile="stadio"] #title-modal #natpf-campo-row:not(.hidden) { display: flex; }
 

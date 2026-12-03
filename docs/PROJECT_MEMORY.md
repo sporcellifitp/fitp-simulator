@@ -2054,4 +2054,7 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **«Gioca ancora» diretto** (B98.4): edizione `finePartita.rivincitaDiretta`. Contro il computer la partita riparte
   subito (`NatpfRematch.direct`), anche dal telefono: messaggio `rm` con `so: 1`, risposta `rm y` come per la rivincita
   dello stesso schermo. L'offerta al telefono vale solo con la schermata finale in vista.
+- **Opzioni con il valore fisso** (B98.5): edizione `opzioni.puntatore` e `opzioni.movimentiVideo`. Un valore fisso vale
+  più di quello salvato e la voce si nasconde con il CSS di Super Shot (`html.con-super-shot`); in fiera sono `null` e
+  le voci si scelgono. Una voce nuova da togliere solo a casa segue la stessa strada: chiave nell'edizione più regola CSS.
 

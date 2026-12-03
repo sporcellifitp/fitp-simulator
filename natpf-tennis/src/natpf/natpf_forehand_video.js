@@ -27,6 +27,7 @@
 // somme e sei esponenziali per personaggio e per fotogramma.
 
 /* ---------- interruttore ---------- */
+import { movimentiVideoFissi } from './natpf_edition.js';   // B98.5
 // Opzioni → «Dritto come nel video (prova): Sì · No», di base Sì, salvata. ?dritto=video|prima vale più della scelta
 // salvata finché la pagina resta aperta con quell'indirizzo (per confrontare senza toccare il menu), e non la cambia.
 export const FV_KEY = 'natpf-tennis.drittoVideo';
@@ -34,9 +35,11 @@ export const FV_PARAM = 'dritto';
 export function forehandVideoParam(search = globalThis.location?.search){
   try { const v = new URLSearchParams(search || '').get(FV_PARAM); return v === 'video' ? true : v === 'prima' ? false : null; } catch { return null; }
 }
-export function readForehandVideo({ storage = globalThis.localStorage, search = globalThis.location?.search } = {}){
+// (B98.5: fisso = valore deciso dall'edizione, vale più di quello salvato; l'indirizzo resta per i confronti)
+export function readForehandVideo({ storage = globalThis.localStorage, search = globalThis.location?.search, fisso = movimentiVideoFissi() } = {}){
   const q = forehandVideoParam(search);
   if (q != null) return q;
+  if (typeof fisso === 'boolean') return fisso;
   try { return storage?.getItem(FV_KEY) !== '0'; } catch { return true; }
 }
 export function writeForehandVideo(on, { storage = globalThis.localStorage } = {}){

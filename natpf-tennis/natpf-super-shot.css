@@ -340,6 +340,10 @@ html.con-super-shot #title-modal .lobby-tile.selected .tile-desc { color: rgba(1
 /* B95.4 · in Super Shot niente cose della fiera nelle pagine della lobby: area Ledwall e calibrazione del ledwall (Opzioni),
    «Nuovo giocatore» (fine partita e risultato dei minigiochi), Diagnostica nella pausa (strumento dello staff) */
 html.con-super-shot :is(.lobby-row-screen:has([data-natpf-screen]), #screen-note, #btn-new-player, [data-result="new"], [data-pause="diag"]) { display: none !important; }
+/* B98.5 · e niente voci da ledwall o di prova nelle Opzioni: «All'avvio» (in Super Shot non fa niente), «Puntatore» (freccia
+   gialla da ledwall: qui sempre Normale, edizione opzioni.puntatore), «Movimenti come nel video» (sempre Sì, edizione
+   opzioni.movimentiVideo), «Rivedi l'intro» */
+html.con-super-shot :is(#natpf-fs-start, .lobby-row:has([data-natpf-pointer]), .lobby-row:has([data-natpf-dritto]), [data-option="intro"]) { display: none !important; }
 
 /* B95.8 · niente webcam per chi gioca a Super Shot (la funzione resta): scelta «Webcam» nelle pagine della lobby, link
    «Senza telefono? Usa la webcam», «Una webcam per due» nello stesso schermo, pulsante della webcam nell'HUD */

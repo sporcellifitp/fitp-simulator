@@ -67,6 +67,9 @@ export function linguaGioco(search = globalThis.location?.search || '', ed = edi
 export const telefonoChiedeNome = (ed = edizione()) => ed?.telefono?.chiedeNome !== false;
 // B98.4: contro il computer «Gioca ancora» rigioca subito (anche dal telefono)? In fiera no: prima il livello (B47)
 export const rivincitaDiretta = (ed = edizione()) => ed?.finePartita?.rivincitaDiretta === true;
+// B98.5: voci delle Opzioni con il valore fisso nell'edizione (e quindi nascoste). null = si scelgono, come in fiera
+export const puntatoreFisso = (ed = edizione()) => (ed?.opzioni?.puntatore === 'normale' || ed?.opzioni?.puntatore === 'grande' ? ed.opzioni.puntatore : null);
+export const movimentiVideoFissi = (ed = edizione()) => (typeof ed?.opzioni?.movimentiVideo === 'boolean' ? ed.opzioni.movimentiVideo : null);
 // B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
 export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;

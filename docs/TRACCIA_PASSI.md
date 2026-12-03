@@ -900,6 +900,8 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.9 studio TV in `docs/b98/tv.md`.
 - [x] B98.4 fine partita in tre livelli (esito, confronto con l'avversario in grafica, dettagli a richiesta) e «Gioca
       ancora» che riparte subito, anche dal telefono (`finePartita.rivincitaDiretta`, solo generico).
-- [ ] B98.5 opzioni · B98.6 layout · B98.7 identità · B98.8 animazioni.
+- [x] B98.5 opzioni: via «All'avvio», «Puntatore», «Movimenti come nel video», «Rivedi l'intro»; puntatore normale
+      fisso; pagina a due colonne senza scorrere; pulsante dello schermo leggibile.
+- [ ] B98.6 layout · B98.7 identità · B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

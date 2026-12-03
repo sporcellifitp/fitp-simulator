@@ -11,9 +11,11 @@
 //     vede del ledwall) o uscito dalla finestra, una freccia sul bordo dell'area indica dove sta.
 // Funzioni pure in testa (provate con node:test).
 import { viewport } from './natpf_screen.js';
+import { puntatoreFisso } from './natpf_edition.js';   // B98.5
 export const POINTER_KEY = 'natpf-tennis.puntatore';
 export const POINTER = Object.freeze({ share: 0.055, min: 48, max: 128, fieldMs: 3000, menuMs: 10000, edgeMargin: 10 });
-export const pointerPref = (v, { desktop = false } = {}) => (v === 'normale' || v === 'grande' ? v : desktop ? 'grande' : 'normale');
+// (B98.5: fisso = valore deciso dall'edizione, vale più di quello salvato: in Super Shot sempre Normale)
+export const pointerPref = (v, { desktop = false, fisso = null } = {}) => (fisso === 'normale' || fisso === 'grande' ? fisso : v === 'normale' || v === 'grande' ? v : desktop ? 'grande' : 'normale');
 // lato del cursore grande (px CSS, pari): il 5,5 % dell'altezza dell'area, tra 48 e 128 (Chromium non accetta cursori più
 // grandi di 128 px)
 export const pointerSize = areaH => {
@@ -74,7 +76,7 @@ export class NatpfCursor {
     this.engine = engine; this.ui = ui;
     const doc = globalThis.document, win = globalThis.window;
     this.desktop = !!win?.natpfDesktop;
-    this.pref = pointerPref(store.get(), { desktop: this.desktop });
+    this.pref = pointerPref(store.get(), { desktop: this.desktop, fisso: puntatoreFisso() });
     this.lastMove = globalThis.performance?.now?.() ?? 0; this.hidden = false; this.size = 0; this.pos = null; this.outside = false; this.wasInField = false;
     this.html = doc?.documentElement;
     if (doc?.createElement && doc.body){
@@ -97,6 +99,7 @@ export class NatpfCursor {
     this._t = setInterval(() => this.tick(), 250);
   }
   set(v){
+    if (puntatoreFisso()) return;   // B98.5: deciso dall'edizione, la voce non c'è
     this.pref = pointerPref(v, { desktop: this.desktop }); store.set(this.pref); this.apply();
     this.ui.toast?.(this.pref === 'grande' ? 'Puntatore grande: freccia gialla; in campo sparisce dopo 3 secondi fermo' : 'Puntatore normale');
   }

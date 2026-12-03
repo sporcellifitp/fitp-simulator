@@ -173,7 +173,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
       telefono e nell'installer. Resta la decisione 1 del §3 (certificato sul telefono: si toglie solo passando da internet).
 - [x] **B98.4 Fine partita** (punto 10): esito e risultato, tre confronti in grafica con l'avversario, dettaglio a
       richiesta, premio in una riga, pulsanti proporzionati; «Gioca ancora» riparte subito, anche dal telefono.
-- [ ] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta.
+- [x] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta. Restano da
+      decidere con l'utente «Rimbalzo realistico» e «Dimentica pallonetto e palla corta imparati» (§3, 2 e 3).
 - [ ] **B98.6 Layout** (punto 1): passata su tutti i formati.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
@@ -281,4 +282,21 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     pulsanti; «Dettagli» e ritorno; «Gioca ancora» → partita 2 sullo 0-0 senza finestre in mezzo.
   - Non verificato: Windows, telefono vero («Gioca ancora» sul telefono è provato solo nei test), fine partita dello
     stesso schermo e della sfida online a occhio, sconfitta nei formati quadrato e verticale.
+
+- **B98.5 (03/12) · Opzioni senza le voci della fiera.**
+  - Tolte dalla pagina di Super Shot: «All'avvio» (non faceva niente), «Puntatore» (freccia gialla da ledwall),
+    «Movimenti come nel video» (prova del B23), «Rivedi l'intro». Le voci restano nel codice e in fiera.
+  - Valori fissi nell'edizione (`opzioni.puntatore: 'normale'`, `opzioni.movimentiVideo: true`; `puntatoreFisso()`,
+    `movimentiVideoFissi()`): valgono più di una scelta salvata prima. Nel programma Windows di Super Shot il puntatore
+    è quello normale (prima, di base, la freccia gialla grande dello stand).
+  - Pulsante «Schermo intero»: testo scuro su chiaro anche a schermo intero (prima bianco su bianco).
+  - Pagina a due colonne sugli schermi larghi (da 21:20 in su), ordinata per argomento (schermo e grafica, campo, come
+    giochi, volumi su una riga, telefono): a 1280×720 e 1024×768 sta tutta senza scorrere (prima 825 px in 526).
+    Quadrato e verticale: una colonna che scorre.
+  - Restano in pagina, in attesa della decisione dell'utente: «Rimbalzo realistico» (fisica) e «Dimentica pallonetto e
+    palla corta imparati» (gesti). «Segnale del momento giusto» e «Scia della palla» restano (aiuto visivo, estetica).
+  - Prove: `natpf-b98-opzioni` (4); Chromium a 1280×720, 1024×768, 900×900, 700×1000 (nessuna riga che esce).
+  - Visto e rimandato a B98.6: nei formati quadrato e verticale la scritta «SUPER SHOT» del fondo passa sopra il bordo
+    basso del pannello delle Opzioni.
+  - Non verificato: Windows (puntatore normale nel programma, riga «Aggiornamenti» nella griglia).
 

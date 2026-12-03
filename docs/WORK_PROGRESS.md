@@ -1443,3 +1443,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: Windows, telefono vero, fine partita dello stesso schermo e della sfida online a occhio.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
 
+## 03/12/2026 · B98.5 opzioni senza le voci della fiera (Super Shot)
+- File toccati: le due edizioni (`opzioni`), `natpf_edition.js` (`puntatoreFisso`, `movimentiVideoFissi`),
+  `natpf_cursor.js` (`pointerPref` con `fisso`, `set` fermo), `natpf_forehand_video.js` (`readForehandVideo` con
+  `fisso`), `natpf-super-shot.css` (voci nascoste), `natpf-ss-stadio.css` (pulsante dello schermo, due colonne); test
+  `natpf-b98-opzioni` (nuovo, 4).
+- Verifiche: gioco 2305/2305; sito 355/355; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; build fiera e generica.
+  Chromium: Opzioni a 1280×720 (428 px in 428, prima 825 in 526) e 1024×768 senza scorrere; 900×900 e 700×1000 una
+  colonna che scorre; nessuna riga che esce.
+- Non verificato: Windows (puntatore normale nel programma, riga «Aggiornamenti»).
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
+

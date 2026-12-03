@@ -72,6 +72,10 @@ export default Object.freeze({
   // computer «Gioca ancora» rigioca subito la stessa partita (stesso livello; il livello si cambia dal menu), anche dal
   // telefono. false (la fiera): prima la scelta del livello (B47, natpf_rematch.js)
   finePartita: Object.freeze({ rivincitaDiretta: true }),
+  // B98.5 (revisione del 03/12: «impostazioni ereditate dalla fiera»): voci delle Opzioni che a casa non servono e non si
+  // mostrano, con il valore fisso. puntatore 'normale' = niente freccia gialla da ledwall (natpf_cursor.js);
+  // movimentiVideo true = i colpi disegnati come nel video, sempre (natpf_forehand_video.js). null (la fiera): si scelgono
+  opzioni: Object.freeze({ puntatore: 'normale', movimentiVideo: true }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

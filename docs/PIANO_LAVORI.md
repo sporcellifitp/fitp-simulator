@@ -28,13 +28,15 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   da chiedere e stato in **`docs/b98/LEGGIMI.md`**; studio TV in `docs/b98/tv.md`.
 - Fatto e pubblicato: B98.1 (Chi gioca a due posti, `03f61f7`), B98.2 (telefono senza nome né lingua, `1513c46`),
   B98.3 (avvio senza domande sulla rete) e B98.9 (studio TV) in `4dc91e9`, B98.4 (fine partita in tre livelli e «Gioca
-  ancora» diretto, anche dal telefono).
-- Verifiche dell'ultimo passo: gioco 2301/2301, sito 355/355, programma Windows 67/67, build fiera e generica, impronte
-  `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico).
-- **Prossima azione esatta:** B98.5 (opzioni, parte sicura: nascondere in Super Shot «All'avvio», «Puntatore»,
-  «Movimenti come nel video», «Rivedi l'intro»; pulsante dello schermo intero leggibile; pagina compatta. Le voci stanno
-  in `natpf-tennis/index.html` 500-640, le regole che le nascondono in `natpf-super-shot.css` riga 342), poi
-  B98.6 → B98.8 nell'ordine di `docs/b98/LEGGIMI.md` §2. Le decisioni del §3 si chiedono all'utente una alla volta.
+  ancora» diretto, anche dal telefono, `34927b2`), B98.5 (opzioni senza le voci della fiera, pagina compatta).
+- Verifiche dell'ultimo passo: gioco 2305/2305, sito 355/355, programma Windows 67/67 (al B98.4), build fiera e
+  generica, impronte `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico).
+- **Prossima azione esatta:** B98.6 (layout su tutti i formati). Strumento nello scratchpad della sessione
+  (`r1/layout.mjs`: giro di menu, Chi gioca, Pronti, Sfida, Spogliatoio, Allenamento, Minigiochi, Classifiche, Opzioni,
+  guida, con foto e misure di testi tagliati o fuori schermo); se lo scratchpad non c'è più si rifà con Playwright sulla
+  build generica servita da `natpf-tennis/dist`. Difetti già visti: sottotitolo di «Pronti» tagliato, scritta «SUPER
+  SHOT» sopra il bordo del pannello delle Opzioni in quadrato e verticale, guida «Come si gioca» con testi fuori
+  schermo a 1280×720. Poi B98.7 e B98.8 (`docs/b98/LEGGIMI.md` §2). Le decisioni del §3 si chiedono una alla volta.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 
