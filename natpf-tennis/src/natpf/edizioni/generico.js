@@ -55,7 +55,9 @@ export default Object.freeze({
   regole: Object.freeze({ battuta: 'alternata' }),
   // B97.13d · clip della guida «Come si gioca» (natpf_onboarding.js) dal campo di Super Shot, senza i marchi della fiera:
   // public/guide/generico/*.jpg (scripts/guide-clips.mjs con GUIDE_DIR=generico). null (la fiera): public/guide/*.jpg
-  guida: Object.freeze({ clip: 'guide/generico' }),
+  // B98.11 · asciutta: guida, schede dei gesti e lezioni con una riga grande per scheda (richiesta dell'utente del 03/12:
+  // «tutorial molto più asciutti, testi grandi e sintetici»); nella fiera i testi di sempre
+  guida: Object.freeze({ clip: 'guide/generico', asciutta: true }),
   // B95.8 (29/11, richiesta dell'utente: «togli i riferimenti alla webcam, tieni la funzionalità ma toglila perché non deve
   // essere utilizzata dal consumer finale»): webcam false = nessuna scelta né scritta della webcam nell'interfaccia (la
   // funzione resta nel codice, per esempio per le prove); null = come sempre
@@ -76,6 +78,8 @@ export default Object.freeze({
   // mostrano, con il valore fisso. puntatore 'normale' = niente freccia gialla da ledwall (natpf_cursor.js);
   // movimentiVideo true = i colpi disegnati come nel video, sempre (natpf_forehand_video.js). null (la fiera): si scelgono
   opzioni: Object.freeze({ puntatore: 'normale', movimentiVideo: true }),
+  // B98.10: presa e gesti del telefono mostrati in 3D vero (natpf_presa3d.js) al posto della figura piatta
+  dimostrazioni: Object.freeze({ treD: true }),
   livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):

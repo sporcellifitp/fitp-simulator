@@ -28,15 +28,20 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   da chiedere e stato in **`docs/b98/LEGGIMI.md`**; studio TV in `docs/b98/tv.md`.
 - Fatto e pubblicato: B98.1 (Chi gioca a due posti, `03f61f7`), B98.2 (telefono senza nome né lingua, `1513c46`),
   B98.3 (avvio senza domande sulla rete) e B98.9 (studio TV) in `4dc91e9`, B98.4 (fine partita in tre livelli e «Gioca
-  ancora» diretto, anche dal telefono, `34927b2`), B98.5 (opzioni senza le voci della fiera, pagina compatta).
-- Verifiche dell'ultimo passo: gioco 2305/2305, sito 355/355, programma Windows 67/67 (al B98.4), build fiera e
-  generica, impronte `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico).
-- **Prossima azione esatta:** B98.6 (layout su tutti i formati). Strumento nello scratchpad della sessione
-  (`r1/layout.mjs`: giro di menu, Chi gioca, Pronti, Sfida, Spogliatoio, Allenamento, Minigiochi, Classifiche, Opzioni,
-  guida, con foto e misure di testi tagliati o fuori schermo); se lo scratchpad non c'è più si rifà con Playwright sulla
-  build generica servita da `natpf-tennis/dist`. Difetti già visti: sottotitolo di «Pronti» tagliato, scritta «SUPER
-  SHOT» sopra il bordo del pannello delle Opzioni in quadrato e verticale, guida «Come si gioca» con testi fuori
-  schermo a 1280×720. Poi B98.7 e B98.8 (`docs/b98/LEGGIMI.md` §2). Le decisioni del §3 si chiedono una alla volta.
+  ancora» diretto, `34927b2`), B98.5 (opzioni senza le voci della fiera, `0bfa789`), poi in un commit solo B98.6
+  (layout su tutti i formati, angoli tondi), B98.10 (presa e gesti in 3D vero, `natpf_presa3d.js`) e B98.11 (tutorial
+  asciutti, niente «cima»).
+- Verifiche dell'ultimo passo: gioco 2321/2321, sito 355/355, programma Windows 67/67, build fiera e generica,
+  impronte `afbcac23abc18ad4` (fiera) e `62f5d8e1fff28dfb` (generico); schermate viste in Chromium a 1280×720,
+  1024×768, 800×800 e 600×860.
+- **Prossima azione esatta:** parole semplici e presa in 3D anche sulla **pagina del telefono** in Super Shot
+  (`site/js/tennis/grip-art.js`, `lingua.js`, `main.js`, figura `#grip` in `racchetta.html`; l'edizione arriva con
+  `edizione-telefono.js`): niente «cima», testi corti. Prima chiedere all'utente se «cima» va tolta anche dai testi
+  della fiera (oggi invariati). Poi B98.7 (identità: intro, avvisi, conto alla rovescia, calibrazione, foglio «Collega
+  il telefono», Classifiche, rivincita) e B98.8 (animazioni dei personaggi e Spogliatoio). Strumenti nello scratchpad
+  della sessione (`r1/layout.mjs`, `r1/asc.mjs`, `r1/tre.mjs`, `r1/p3.mjs`); se non c'è più si rifanno con Playwright
+  sulla build generica (`VITE_SS_MENU=stadio npm run build`, servita da `natpf-tennis/dist`). Le decisioni del §3 di
+  `docs/b98/LEGGIMI.md` si chiedono una alla volta.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

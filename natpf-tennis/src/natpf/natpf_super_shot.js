@@ -19,7 +19,8 @@ import { ROOM_WAIT_MS } from './natpf_lobby.js';   // B96.4
 import { cueLivelliDiBase } from './natpf_timing_cue.js';   // B95.4
 import { webcamPerTutti } from './natpf_edition.js';   // B95.8
 import { PERSONAGGI_3D, ID_PERSONAGGI_3D, ritratto3d, getPersonaggio3d, setPersonaggio3d, listaPersonaggi3d, persone3dDisponibili, setPersonaggi3d, getAvversario3d, setAvversario3d, avversario3dDi } from './natpf_personaggi3d.js';
-import { edizione } from './natpf_edition.js';
+import { edizione, gesti3D } from './natpf_edition.js';
+import { getPresa3D } from './natpf_presa3d.js';   // B98.10: presa e colpo in 3D vero nel riquadro «La tua racchetta»
 import { PERSONAGGI_GENERICI, getPersonaggio, nomePersonaggio, personaggiAccesi, getAvversario, setAvversario, avversarioDi } from './natpf_personaggi_generici.js';
 import { natpfPortraitSVG } from './natpf_portrait.js';
 import { OPPONENT_NAME } from './natpf_who.js';
@@ -139,8 +140,9 @@ export function problemaTelefono({ stato = '', telefono = '', connesso = false, 
 export function passiTelefono({ connesso = false, sensori = false, pronto = false, problema = null } = {}){
   const fatto = [connesso || sensori || pronto, sensori || pronto, pronto];
   const ora = fatto.indexOf(false);
-  const testi = ['Inquadra il codice con la fotocamera del telefono', 'Sul telefono tocca «Attiva i sensori»', 'Tieni il telefono come una racchetta: si prepara da solo'];
-  const riga = pronto ? 'Telefono pronto' : sensori ? 'Sensori attivi: la racchetta si sta preparando…' : connesso ? 'Telefono collegato ✓ Ora tocca «Attiva i sensori» sul telefono' : 'In attesa del telefono…';
+  // (B98.11: tre righe corte, richiesta dell'utente del 03/12 «testi grandi e sintetici»)
+  const testi = ['Inquadra il codice con il telefono', 'Tocca «Attiva i sensori»', 'Impugnalo come una racchetta'];
+  const riga = pronto ? 'Telefono pronto' : sensori ? 'Sensori attivi: la racchetta si sta preparando…' : connesso ? 'Collegato ✓ Ora tocca «Attiva i sensori»' : 'In attesa del telefono…';
   return { passi: testi.map((testo, i) => ({ testo, stato: fatto[i] ? 'fatto' : i === ora ? 'ora' : 'dopo' })), riga: !pronto && problema?.testo ? problema.testo : riga, avviso: !pronto && !!problema?.testo };
 }
 // B96.4: stato dell'invito per chi ospita (funzione pura): { stato: 'attesa'|'ok'|'errore', testo, riprova }. Le parole sono
@@ -274,7 +276,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   const el = doc.createElement('div');
   el.id = 'natpf-ss'; el.className = premium ? 'ss ss-premium' : stadio ? 'ss ss-stadio' : 'ss'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', ed?.nome || 'Super Shot');
   if (premium){ el.dataset.fascia = fascia; el.classList.toggle('vetro', moto()); }
-  const vistaLui = premium ? 'menu giocatore' : 'giocatore';
+  // (B98.6, Stadio: in «Pronti» i due personaggi restano in vista tra i due riquadri, con le loro targhe)
+  const vistaLui = premium ? 'menu giocatore' : stadio ? 'giocatore pronti' : 'giocatore';
+  const vistaIo = stadio ? 'menu giocatore pronti' : 'menu giocatore';
   // la striscia di vetro con le voci (si apre passandoci sopra o con il fuoco), il VS tra i personaggi e la pallina
   const extraPremium = !premium ? '' : `
     <div class="ssp-vs display" data-ssp-vs data-ss-vista="menu" aria-hidden="true"><span>VS</span></div>
@@ -360,7 +364,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       <div class="ss-cos-azioni"><span class="ss-cos-stato" data-ss-cos-stato role="status"></span><button type="button" class="ss-secondario" data-ss-cos-annulla>Annulla</button><button type="button" class="ss-pieno" data-ss-cos-salva>Salva</button></div>
     </section>
 
-    <button type="button" class="ss-nome io" data-ss-nome-io data-ss-posto="io" data-ss-vista="menu giocatore"><small data-ss-chi-io></small><b class="display" data-ss-io></b></button>
+    <button type="button" class="ss-nome io" data-ss-nome-io data-ss-posto="io" data-ss-vista="${vistaIo}"><small data-ss-chi-io></small><b class="display" data-ss-io></b></button>
     <button type="button" class="ss-nome lui" data-ss-nome-lui data-ss-posto="lui" data-ss-vista="${vistaLui}"><small data-ss-chi-lui></small><b class="display" data-ss-lui></b></button>
 
     <footer class="ss-basso">
@@ -464,6 +468,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     return { io, lui };
   }
   let attesaDa = 0;   // B98.3: da quando «Pronti» aspetta un telefono che non arriva
+  // B98.10: la dimostrazione 3D del riquadro (solo dove l'edizione la chiede e WebGL c'è; altrimenti null: resta com'era)
+  let mostra3D = null;
+  const tre3D = () => { if (!gesti3D() || typeof document === 'undefined') return null; const d = getPresa3D('pronti'); return d.available ? d : null; };
   function dipingiRacchetta(){
     const m = modo(), corpo = q('[data-ss-racc-corpo]'), pronta = racchettaPronta();
     // B90 (D4): nella sfida un amico chi invita con il telefono ha anche il QR del suo telefono finché non è collegato
@@ -497,12 +504,19 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       } else if (!telefono()){
         corpo.innerHTML = `<p class="ss-istruzione">${ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce, Q ed E mirano, ↑ lancia la palla'}</p><button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono</button>`;
       } else if (pronta && telPronto){
-        corpo.innerHTML = `<p class="ss-pronto-ok"><i aria-hidden="true">✓</i> Telefono pronto</p><p class="ss-nota">Puoi partire anche dal telefono con «Sono pronto».</p><button type="button" class="ss-link" data-ss-telefono-pannello>Ricalibra o cambia telefono</button>`;
+        // B98.10: con il telefono pronto, il colpo in 3D («muovilo così») accanto alla conferma
+        corpo.innerHTML = `${tre3D() ? '<div class="ss-presa3d" data-ss-presa3d="forehand"><b>Muovilo così</b></div>' : ''}<p class="ss-pronto-ok"><i aria-hidden="true">✓</i> Telefono pronto</p><p class="ss-nota">Puoi partire anche dal telefono con «Sono pronto».</p><button type="button" class="ss-link" data-ss-telefono-pannello>Ricalibra o cambia telefono</button>`;
       } else {
-        corpo.innerHTML = `<div class="ss-qr" data-ss-qr></div>
+        // B98.10: collegato il telefono il codice non serve più: al suo posto la presa in 3D (mano, dita, verso della cima)
+        corpo.innerHTML = `${st().phoneConnected && tre3D() ? '<div class="ss-presa3d" data-ss-presa3d="grip"></div>' : '<div class="ss-qr" data-ss-qr></div>'}
           ${passiHtml(P)}
           ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}`;
       }
+    }
+    {
+      const box = q('[data-ss-presa3d]'), d = box && tre3D();
+      if (d){ d.mount(box); d.play(box.dataset.ssPresa3d, { hand: ui?.hand?.hand || 'right', speed: box.dataset.ssPresa3d === 'grip' ? 1 : 'auto' }); mostra3D = d; }
+      else if (mostra3D){ mostra3D.stop(); mostra3D = null; }
     }
     if (m === 'split'){
       ui?.split?.paint?.();
@@ -553,7 +567,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     // (B97.4 «Stadio»: «In due qui» e «Sfida un amico» si chiamano Sfida un amico · Stesso schermo / · Online)
     const nomeModo = (stadio && NOMI_MODI_STADIO[m]) || (MODI[m] || MODI.cpu).nome;
     if (s === 'giocatore'){ testo('[data-ss-kicker]', nomeModo.toUpperCase()); testo('[data-ss-h1]', 'Chi gioca?'); }
-    if (s === 'pronti'){ testo('[data-ss-kicker]', `${stadio && NOMI_MODI_STADIO[m] ? nomeModo.split(' · ')[1] : nomeModo} · ${io} contro ${lui}`.toUpperCase()); testo('[data-ss-h1]', 'Pronti a giocare'); }
+    if (s === 'pronti'){ testo('[data-ss-kicker]', kickerPronti({ modo: stadio && NOMI_MODI_STADIO[m] ? nomeModo.split(' · ')[1] : nomeModo, io, lui, corto: stadio })); testo('[data-ss-h1]', 'Pronti a giocare'); }
     if (s === 'spogliatoio'){ testo('[data-ss-kicker]', 'IL TUO GIOCATORE'); testo('[data-ss-h1]', 'Spogliatoio'); }
     if (s === 'allenamento'){
       testo('[data-ss-kicker]', 'ALLENAMENTO'); testo('[data-ss-h1]', 'Scegli il livello');
@@ -680,8 +694,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       if (a && b && vs){ vs.style.left = `${Math.round((a.x + b.x) / 2)}px`; vs.style.top = `${Math.round((a.y + b.y) / 2)}px`; }
       return;
     }
-    if (s === 'menu' || s === 'giocatore') metti('[data-ss-nome-io]', engine.player);
-    if (s === 'giocatore') metti('[data-ss-nome-lui]', engine.opponent);
+    const due = s === 'giocatore' || (stadio && s === 'pronti');
+    if (s === 'menu' || due) metti('[data-ss-nome-io]', engine.player);
+    if (due) metti('[data-ss-nome-lui]', engine.opponent);
   }
 
   // ── la scena: i personaggi in posa e la camera, secondo la schermata e le proporzioni dello schermo ──
@@ -769,7 +784,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     for (const s of engine.starParticles || []){ s.active = false; if (s.mesh) s.mesh.visible = false; }
     // stelline e gocce delle emozioni dei personaggi (player_facial_fx.js: festa dopo un punto, sudore)
     for (const s of [...(engine.facialFX?.emoteParticles || []), ...(engine.facialFX?.sweatDrops || [])]){ s.active = false; if (s.mesh) s.mesh.visible = false; }
-    try { engine.swingVfx?.update?.(30); } catch {}
+    // B98.6: e la scia della racchetta. update(30) da solo aggiungeva un campione nella posa nuova del menu: restava un nastro
+    // traslucido dalla posizione di gioco a quella del menu (visto in «Chi gioca», «Pronti», Spogliatoio, Allenamento)
+    try { engine.swingVfx?.update?.(30); engine.swingVfx?.clearAllTrails?.(); } catch {}
     // anche l'aura (fiammelle e scintille della card, anello a terra) messa in posa ferma da un menu di prima
     const S = engine.natpfAura;
     if (S){ S.ferma = null; for (const k of Object.keys(S.t || {})) delete S.t[k]; for (const fx of Object.values(S.fx || {})) if (fx?.group) fx.group.visible = false; for (const a of Object.values(S.anello || {})) if (a) a.visible = false; }
@@ -1014,6 +1031,10 @@ export function testiSenzaFiera(doc = globalThis.document){
 }
 
 // Pose e camere per schermata (metri; camera ferma). I personaggi stanno a destra della fascia del menu.
+// B98.6 · riga sopra «Pronti a giocare». Con lo Stadio i nomi dei due stanno già sulle targhe dei personaggi in scena: resta
+// il modo («Contro il computer»), che entra sempre nel riquadro (prima «… · FULMINE CONTRO …» veniva tagliato)
+export const kickerPronti = ({ modo = '', io = '', lui = '', corto = false } = {}) => (corto ? String(modo) : `${modo} · ${io} contro ${lui}`).toUpperCase();
+
 export const POSE = Object.freeze({
   menu: Object.freeze({ io: [1.25, 0, 6.3], lui: [40, 0, 6.0], ryIo: -0.18, ryLui: 0, camera: [-0.55, 1.45, 11.0], guarda: [-0.15, 1.05, 6.2], fov: 30 }),
   'menu-v': Object.freeze({ io: [0, 0, 6.3], lui: [40, 0, 6.0], ryIo: 0, ryLui: 0, camera: [0, 1.6, 14.4], guarda: [0, -0.25, 6.3], fov: 38 }),

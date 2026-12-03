@@ -141,7 +141,8 @@ export const UPPER_PROFILE = Object.freeze({ shoulder: 44, elbow: 36, sleeve: .4
 export const BAND = Object.freeze({ from: .045, to: .13 });
 export const CUFF = .56;
 const mm = v => v.map(x => x/1000);
-function fingerChain(f, palmN = HAND.palmN){
+// (esportata dal B98.10: natpf_presa3d.js apre e chiude le dita con la stessa catena)
+export function fingerChain(f, palmN = HAND.palmN){
   const d0 = norm(f.dir), k = norm(cross(d0, palmN)), pts = [f.mcp.slice()];
   let ang = 0, p = f.mcp.slice();
   for (let i = 0; i < 3; i++){ ang += f.flex[i]*D; p = add(p, mul(rotateAbout(d0, k, ang), f.L[i])); pts.push(p); }

@@ -25,7 +25,7 @@ import { NatpfServeCoach } from './natpf_serve_coach.js';
 import { NatpfHotRallyHud } from './natpf_hot_rally.js';
 import { NatpfDiag } from './natpf_diag.js';
 import { NatpfRegistro } from './natpf_registro.js';
-import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico, rivincitaDiretta } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
+import { edizione, standAcceso, tabelloneStriscia, schermoInteroAutomatico, rivincitaDiretta, guidaAsciutta, PRESA_SEMPLICE } from './natpf_edition.js';   // B79 (B86: tabellone a striscia)
 import { NatpfIntro } from './natpf_intro.js';
 import { NatpfEvents } from './natpf_events.js';
 import { installMatchStats } from './natpf_match_stats.js';
@@ -181,7 +181,7 @@ export class NatpfUi {
     this._buildSetup();
     this._bindPhoneModal();
     this._bindStart();
-    this.onboarding = new NatpfOnboarding({ getController: () => this.controller, onPractice: () => this.lobby.startPractice(), onOpen: () => this._syncPause(), onClose: () => this._syncPause() });
+    this.onboarding = new NatpfOnboarding({ getController: () => this.controller, getHand: () => this.hand?.hand || 'right', onPractice: () => this.lobby.startPractice(), onOpen: () => this._syncPause(), onClose: () => this._syncPause() });
     this.lobby = this.flow = new NatpfLobby(engine, this, this.onboarding);
     // B86 · Super Shot (natpf_super_shot.js): l'interfaccia nuova dell'edizione generica, accesa di base (?menu=vecchio
     // rimette il menu di prima); la fiera resta con la pagina dello stand. Il Campo base del B85 solo con ?menu=campobase.
@@ -1073,7 +1073,7 @@ export class NatpfUi {
     if (L.state === 'lost'){ status = L.vis === false ? 'Telefono scollegato con lo schermo spento: riaccendilo e torna alla pagina, si ricollega da solo' : 'Telefono scollegato: riapri la pagina sul telefono, si ricollega da solo'; tag = 'Scollegato'; }
     if (L.state === 'error'){ status = `Connessione non disponibile (${L.error}). Riprova o verifica la connessione a internet.`; tag = 'Errore'; }
     if (step === 'collega' && p.connected){ status = 'Collegato: sul telefono tocca «Attiva i sensori»'; tag = 'Collegato'; }
-    if (step === 'impugna'){ status = cal.grip ? 'Presa letta ✓ resta così un attimo…' : `Tieni fermo il telefono. ${GRIP.short}.`; hint = 'Senza stringere: va bene anche da seduti.'; tag = 'Impugnatura'; }
+    if (step === 'impugna'){ status = cal.grip ? 'Presa letta ✓ resta così un attimo…' : `Tieni fermo il telefono. ${guidaAsciutta() ? PRESA_SEMPLICE.short : GRIP.short}.`; hint = 'Senza stringere: va bene anche da seduti.'; tag = 'Impugnatura'; }
     if (step === 'prova'){ status = 'Fai i gesti che chiede il telefono: un colpetto a sinistra o a destra, poi fermati.'; hint = cal.idle ? 'Non sento movimenti: un gesto più deciso, oppure sul telefono scegli i tocchi.' : 'Basta un gesto naturale.'; tag = 'Calibrazione'; }
     if (step === 'verifica'){
       const r = cal.review;

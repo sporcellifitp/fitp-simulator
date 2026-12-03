@@ -147,6 +147,9 @@ export const POSE_STADIO = Object.freeze({
   'minigiochi-v': Object.freeze({ io: [-0.4, 0, 10.6], lui: [16, 0, -20], ryIo: 0.1, ryLui: 0, camera: [0, 14, 19], guarda: [0, -2.4, -3.5], fov: 50 }),
   'allenamento-v': Object.freeze({ io: [0, 0, 9.2], lui: [1.4, 0, -9.4], ryIo: 0.1, ryLui: 0, camera: [0, 2.4, 18.5], guarda: [0, -0.4, 3.0], fov: 44 }),
   giocatore: Object.freeze({ io: [0.15, 0, 6.3], lui: [1.55, 0, 6.05], ryIo: 0.12, ryLui: -0.22, camera: [0.2, 1.3, 13.4], guarda: [0.65, 0.45, 6.2], fov: 30 }),
+  // B98.6: «Pronti a giocare» con i due personaggi in vista al centro, tra «La tua racchetta» e la durata (prima stavano
+  // dietro i riquadri e se ne vedevano solo le gambe). In verticale e nel quadrato restano dietro il velo e i riquadri
+  pronti: Object.freeze({ io: [-0.5, 0, 6.3], lui: [0.62, 0, 6.1], ryIo: 0.2, ryLui: -0.25, camera: [-0.2, 1.25, 13.1], guarda: [-0.2, 0.82, 6.2], fov: 30 }),
 });
 
 // sul DOM del menu di Super Shot: icone nei pulsanti di oggi, la tessera «Sfida un amico» che apre la scelta del modo e la

@@ -163,7 +163,8 @@ test('B93 Super Shot senza premium: niente struttura né comportamenti nuovi; il
   assert.match(ss, /const extraPremium = !premium \? '' :/);
   // (B97: terzo stile «stadio»; senza stile la classe resta 'ss' come prima)
   assert.match(ss, /el\.className = premium \? 'ss ss-premium' : stadio \? 'ss ss-stadio' : 'ss'/);
-  assert.match(ss, /const vistaLui = premium \? 'menu giocatore' : 'giocatore';/);
+  // (B98.6: con lo stile «Stadio» la targa dell'avversario si vede anche in «Pronti»; senza premium né stadio resta 'giocatore')
+  assert.match(ss, /const vistaLui = premium \? 'menu giocatore' : stadio \? 'giocatore pronti' : 'giocatore';/);
   // (B97.2: con lo stile «stadio» la posa di J, poi come prima; senza stile la posa di sempre)
   assert.match(ss, /const P = premium \? posaPremium\(s, vert\) : \(stadio && \(POSE_STADIO\[vert \? `\$\{s\}-v` : s\] \|\| POSE_STADIO\[s\]\)\) \|\| POSE\[vert \? `\$\{s\}-v` : s\] \|\| POSE\[s\] \|\| POSE\.menu;/);
   const css = read('../natpf-super-shot-premium.css').replace(/\/\*[\s\S]*?\*\//g, '');

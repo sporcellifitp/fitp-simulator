@@ -23,7 +23,8 @@
 // poi ×0,5 «Rallentato» e tempo reale alternati (brief §5.4).
 // Dal B21 (11/11) dietro la scheda, a modale aperta, due clip di gioco sfocate in ciclo (natpf_tutorial_bg.js): solo uno
 // sfondo, i gesti restano l'animazione 3D e le foto; a modale chiusa i video sono fermi.
-import { GESTURES } from './natpf_gesture_motion.js';
+import { GESTURES, gestureCues } from './natpf_gesture_motion.js';
+import { guidaAsciutta, gesti3D } from './natpf_edition.js';
 import { PHOTOS } from './natpf_media.js';
 import { TutorialBackdrop } from './natpf_tutorial_bg.js';
 import { GRIP } from '@natpf/tennis/grip-art.js';
@@ -85,9 +86,11 @@ export function tutorialProgress(st){
 // riga in fondo alla modale: cosa fare adesso. after: cosa succede dopo «ho capito» ('cal' calibrazione con i gesti, 'play'
 // esercizi o partita, 'ready' pronto nello stesso schermo); half: stesso schermo («il tuo telefono»). B28: la stessa frase
 // dall'inizio alla fine (si chiude quando si vuole); all (tutte le schede viste) non cambia più niente
-export function tutorialWait({ mode = 'phone', after = 'cal', half = false } = {}){
+// corto (B98.11, Super Shot): solo che cosa toccare
+export function tutorialWait({ mode = 'phone', after = 'cal', half = false, corto = false } = {}){
   if (mode !== 'phone') return '';
   const tel = half ? 'tuo telefono' : 'telefono';
+  if (corto) return `Quando vuoi: «Tutto chiaro» sul ${tel}`;
   const then = after === 'ready' ? 'sei pronto' : after === 'play' ? 'si gioca' : 'si calibra';
   return `Sfoglia con ‹ › · quando vuoi tocca «Tutto chiaro» sul ${tel} (o la X): poi ${then}.`;
 }
@@ -157,7 +160,8 @@ export class NatpfTutorial {
     this.root.querySelector('.tut-close')?.classList.toggle('hidden', mode !== 'review');
     const k = this.root.querySelector('.tut-kicker'); if (k) k.textContent = [player, mode === 'phone' ? 'Come si gioca' : 'Rivedi i gesti'].filter(Boolean).join(' · ');
     clearInterval(this.timer); this.timer = setInterval(() => this.tick(), TUTORIAL.tickMs);
-    this.bg?.start();
+    // B98.11 (Super Shot): niente clip di gioco dietro la scheda (sono del campo della fiera): velo pieno
+    if (!guidaAsciutta()) this.bg?.start();
     this.paint(); this._progress();
   }
   // cosa succede dopo «ho capito» (lo stato del telefono può cambiare mentre la modale è aperta)
@@ -234,7 +238,7 @@ export class NatpfTutorial {
     if (next){ next.disabled = st.idx >= n - 1; next.classList.toggle('off', st.idx >= n - 1); }
     for (const dot of this.root.querySelectorAll('.tut-dot')){ const i = +dot.dataset.dot; dot.classList.toggle('on', i === st.idx); dot.classList.toggle('seen', st.visited.has(i)); }
     this.root.classList.toggle('all-seen', !!st.all);
-    const w = $('.tut-wait'); if (w) w.textContent = tutorialWait({ mode: this.opts.mode, after: this.opts.after, half: this.half });
+    const w = $('.tut-wait'); if (w) w.textContent = tutorialWait({ mode: this.opts.mode, after: this.opts.after, half: this.half, corto: guidaAsciutta() });
     // X in alto a destra: sempre accesa (B28)
     const x = $('.tut-x');
     if (x){
@@ -253,19 +257,23 @@ export class NatpfTutorial {
     if (key === this.paintKey) return;
     this.paintKey = key;
     const name = $('.tut-name'), text = $('.tut-text'), cues = $('.tut-cues');
+    // B98.11 (Super Shot): scheda asciutta, il nome del gesto e due indicazioni grandi; niente paragrafo
+    const asc = guidaAsciutta(); this.root.classList.toggle('asciutto', asc);
     if (name) name.textContent = c.title;
-    if (text){ text.textContent = c.text || ''; text.classList.toggle('hidden', !c.text); }
+    if (text){ text.textContent = asc ? '' : c.text || ''; text.classList.toggle('hidden', asc || !c.text); }
     // (B44: nella scheda «Servizio», accanto al lancio, la stessa icona che in partita sta accanto a chi batte)
-    if (cues) cues.innerHTML = c.cues.map((x, i) => `<li>${c.id === 'serve' && i === 0 ? serveHintHtml('in-card') : ''}${esc(x)}</li>`).join('');
+    if (cues) cues.innerHTML = (asc ? gestureCues(c.id, true) : c.cues).map((x, i) => `<li>${c.id === 'serve' && i === 0 && !asc ? serveHintHtml('in-card') : ''}${esc(x)}</li>`).join('');
     const media = $('.tut-media'), stage = $('.tut-3d');
     const mkey = `${c.id}|${hand}`;
-    if (c.photo){
+    // B98.10 (Super Shot): con la presa in 3D vero la foto non serve (è una mano allo stand della fiera)
+    const foto = !!c.photo && !(gesti3D() && d?.available);
+    if (foto){
       if (media && media.dataset.key !== mkey){ media.dataset.key = mkey; media.innerHTML = `<img class="tut-photo${hand === 'left' ? ' mirror' : ''}" src="${PHOTOS.grip.src}" alt="${esc(PHOTOS.grip.alt)}" />`; }
     } else if (media){ media.dataset.key = ''; media.innerHTML = ''; }
-    media?.classList.toggle('hidden', !c.photo);
+    media?.classList.toggle('hidden', !foto);
     // presa: foto e animazione 3D dell'impugnatura insieme; gli altri: animazione 3D nel riquadro 16:10
     this.root.classList.toggle('no-3d', !d);
-    this.root.classList.toggle('no-media', !d && !c.photo);
+    this.root.classList.toggle('no-media', !d && !foto);
     if (!d){ this.demoOn = false; return; }
     if (stage){
       d.mount(stage);

@@ -15,8 +15,9 @@
 import * as THREE from 'three';
 import { calSide, calPrompt, CAL_VIEW_EMPTY } from './natpf_cal_view.js';
 import { gripSvg, GRIP } from '@natpf/tennis/grip-art.js';
-import { getGestureDemo } from './natpf_gesture_demo.js';
-import { GESTURES } from './natpf_gesture_motion.js';
+import { demoGesti as getGestureDemo, getPresa3D } from './natpf_presa3d.js';   // B98.10: in Super Shot la dimostrazione è in 3D vero
+import { gesti3D, guidaAsciutta } from './natpf_edition.js';
+import { GESTURES, gestureCues } from './natpf_gesture_motion.js';
 import { PHOTOS, lessonPhotos } from './natpf_media.js';
 import { NatpfTutorial, tutorialSetFor, tutorialResumeAfterShort } from './natpf_tutorial.js';
 import { serveHintHtml } from './natpf_serve_hint.js';
@@ -40,6 +41,15 @@ export const DRILLS = Object.freeze([
   { id: 'smash', label: 'Schiacciata', need: 1, shot: 'smash', phoneOnly: true, learn: false, maxTries: 4, demo: 'smash', hint: { phone: 'Palla alta: braccio in alto, poi giù deciso prima del rimbalzo' } },
   { id: 'flat', label: 'Colpo piatto', need: 1, shot: 'flat', phoneOnly: true, learn: false, maxTries: 4, feed: 'forehand', demo: 'flat', hint: { phone: 'Come il dritto, ma più veloce e senza alzare la mano' } },
 ]);
+// B98.11 · suggerimento asciutto di un esercizio con il telefono (Super Shot, natpf_edition.guidaAsciutta): poche parole,
+// le stesse cose del suggerimento intero (hint.phone)
+export const SUGGERIMENTI_CORTI = Object.freeze({
+  forehand: 'Ruota quando la palla arriva', backhand: 'Stessa rotazione, dall’altro lato',
+  serve: 'Alza per lanciare, poi colpisci in alto', cross: 'Colpisci un attimo prima', line: 'Colpisci un attimo dopo',
+  volley: 'Gesto corto, palla al volo', lob: 'Dal basso verso l’alto', drop: 'Dall’alto, lento e morbido',
+  slice: 'Dall’alto, deciso', smash: 'Braccio in alto, poi giù deciso', flat: 'Come il dritto, più veloce',
+});
+export const drillHint = (d, ctrl, corto = false) => (corto && ctrl === 'phone' && SUGGERIMENTI_CORTI[d?.id]) || d?.hint?.[ctrl] || '';
 // Riscaldamento prima della partita: solo i colpi di base (il tutorial completo è «Allenamento» nel menu)
 export const WARMUP_IDS = Object.freeze(['forehand', 'backhand', 'serve']);
 // B97.9 · Allenamento a livelli (richiesta dell'utente del 02/12: «Base, Medio, Avanzato» al posto di tutte le lezioni in
@@ -54,9 +64,10 @@ export const drillsDelLivello = (id, controller) => { const L = LIVELLI_ALLENAME
 export const warmupDrills = controller => drillsFor(controller).filter(d => WARMUP_IDS.includes(d.id));
 // Lezione prima degli esercizi: presa, orientamento e mano, posizione di partenza (con l'animazione 3D)
 export const LESSON = Object.freeze([
-  { id: 'grip', demo: 'grip', title: GRIP.name, text: GRIP.ui.lessonGrip },
-  { id: 'hand', demo: 'ready', title: 'Orientamento e mano', text: GRIP.ui.lessonHand, hand: true },
-  { id: 'ready', demo: 'ready', title: 'Posizione di partenza', text: 'A 1,5–2 m dallo schermo, al centro, braccio rilassato. Stessa presa per calibrazione e partita.' },
+  // corto (B98.11): la riga asciutta di Super Shot (natpf_edition.guidaAsciutta)
+  { id: 'grip', demo: 'grip', title: GRIP.name, text: GRIP.ui.lessonGrip, corto: 'Come un manico. Pollice lungo il bordo.' },
+  { id: 'hand', demo: 'ready', title: 'Orientamento e mano', text: GRIP.ui.lessonHand, hand: true, corto: 'Con quale mano giochi?' },
+  { id: 'ready', demo: 'ready', title: 'Posizione di partenza', text: 'A 1,5–2 m dallo schermo, al centro, braccio rilassato. Stessa presa per calibrazione e partita.', corto: 'A due metri dallo schermo, braccio rilassato.' },
 ]);
 export const WEBCAM_LESSON = Object.freeze([
   { id: 'ready', title: 'Posizione di partenza', text: 'Tra 1 e 4 m dalla webcam, al centro. La mano che colpisce resta sempre visibile.' },
@@ -73,7 +84,7 @@ export function liveFeedback(drill, natpf, { side = null, hand = 'right' } = {})
   const power = Number.isFinite(natpf.power) ? Math.max(0, Math.min(1, natpf.power)) : null, aim = Number.isFinite(natpf.wrist) ? natpf.wrist : null;
   const out = (ok, tip = '') => ({ ok, recognized, tip, power, aim });
   const rtl = (want) => ((want === 'forehand') !== (hand === 'left') ? 'da destra verso sinistra' : 'da sinistra verso destra');
-  if (drill.id === 'serve') return out(true, 'Gesto riconosciuto: colpisci quando la palla è in cima');
+  if (drill.id === 'serve') return out(true, guidaAsciutta() ? 'Bene: colpisci quando la palla è in alto' : 'Gesto riconosciuto: colpisci quando la palla è in cima');
   if (drill.shot){
     if (shot === drill.shot) return out(true);
     const tips = {
@@ -693,7 +704,14 @@ export class NatpfTraining {
     const P = this.ui.phone, lost = c === 'phone' && P && (!P.connected || (!this.tutorialOpen && P.state?.phone && !['cal', 'ready'].includes(P.state.phone)));
     const grip = $('#coach-grip'), showGrip = c === 'phone' && !!this.cal && this.view.stage === 'still' && !lost;
     // foto reale della presa (base nel palmo, cima in avanti); la figura disegnata resta se la foto non si carica
-    if (grip && showGrip && grip.dataset.hand !== hand){
+    // B98.10 (Super Shot): la presa in 3D vero al posto della foto, mentre il telefono misura i sensori
+    const tre = grip && showGrip && gesti3D() && typeof document !== 'undefined' ? getPresa3D('presa') : null;
+    if (tre?.available){
+      if (grip.dataset.hand !== `3d|${hand}`){ grip.innerHTML = ''; grip.dataset.hand = `3d|${hand}`; grip.classList.add('coach-grip-3d'); }
+      tre.mount(grip); tre.play('grip', { hand, speed: 1 }); this._tre = tre;
+    } else if (this._tre && !showGrip){ this._tre.stop(); this._tre = null; }
+    if (tre?.available){ /* fatto */ }
+    else if (grip && showGrip && grip.dataset.hand !== hand){
       grip.innerHTML = `<img class="coach-grip-photo${hand === 'left' ? ' mirror' : ''}" src="${PHOTOS.grip.src}" alt="${PHOTOS.grip.alt}" />`;
       if (grip.firstChild) grip.firstChild.onerror = () => { grip.innerHTML = gripSvg({ compact: true, hand, cls: 'coach-grip-art' }); };
       grip.dataset.hand = hand;
@@ -712,7 +730,7 @@ export class NatpfTraining {
       if (!d) view = { kicker: mode, title: 'Completato ✓', sub: '', state: 'ok', dir: null, count: '' };
       else {
         const hot = isHot(this.engine);
-        view = { kicker: `${mode} · ${this.idx + 1} di ${this.drills.length}`, title: d.label, sub: flash ? flash.text : d.hint[ctrl], state: flash ? (flash.ok ? 'ok' : 'retry') : hot ? 'go' : 'wait',
+        view = { kicker: `${mode} · ${this.idx + 1} di ${this.drills.length}`, title: d.label, sub: flash ? flash.text : drillHint(d, ctrl, guidaAsciutta()), state: flash ? (flash.ok ? 'ok' : 'retry') : hot ? 'go' : 'wait',
           dir: c === 'phone' && d.cue ? sideWant(d.cue, hand) : null, count: `${Math.min(this.progress.done, d.need)} di ${d.need}`, dots: Array.from({ length: d.need }, (_, i) => i < this.progress.done ? 'done' : '') };
       }
     }
@@ -733,7 +751,7 @@ export class NatpfTraining {
     const L = this.lesson, st = L.steps[L.idx], last = L.idx === L.steps.length - 1;
     const set = (sel, v) => { const el = $(sel); if (el && el.textContent !== v) el.textContent = v; };
     set('#coach-lesson-step', `Passo ${L.idx + 1} di ${L.steps.length}`);
-    set('#coach-lesson-title', st.title); set('#coach-lesson-text', st.text);
+    set('#coach-lesson-title', st.title); set('#coach-lesson-text', (guidaAsciutta() && st.corto) || st.text);
     set('#coach-lesson-next', last ? (this.cal ? 'Calibra ›' : 'Inizia ›') : 'Avanti ›');
     const back = $('#coach-lesson-back'); if (back) back.disabled = L.idx === 0;
     show($('#coach-lesson-hand'), !!st.hand);
@@ -796,7 +814,7 @@ export class NatpfTraining {
       card.dataset.key = key;
       if (title) title.textContent = g.label;
       // (B44: nell'esercizio «Servizio» accanto al lancio la stessa icona che in campo sta accanto a chi batte)
-      if (cues) cues.innerHTML = g.cues.map((c, i) => `<li>${id === 'serve' && i === 0 ? serveHintHtml('in-card') : ''}${c}</li>`).join('');
+      if (cues) cues.innerHTML = gestureCues(id, guidaAsciutta()).map((c, i) => `<li>${id === 'serve' && i === 0 && !guidaAsciutta() ? serveHintHtml('in-card') : ''}${c}</li>`).join('');
       card.classList.toggle('no-webgl', !demo.available);
     }
   }

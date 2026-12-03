@@ -20,7 +20,7 @@ import { splitVisible } from './natpf_split.js';
 import { webcamOpenError } from './natpf_webcam_watch.js';
 
 import { NatpfTutorial, tutorialCards } from './natpf_tutorial.js';
-import { getGestureDemo } from './natpf_gesture_demo.js';
+import { demoGesti as getGestureDemo } from './natpf_presa3d.js';   // B98.10
 import { BAND_DEFAULT, bandOf, helpFor, helpSentence, helpLabel, readOpenCourt } from './natpf_duo_rules.js';
 import { slotView, splitSlot, startGate, waitingText, bothNames, cancelText, createCountdown, paintSlot, paintBoard, defaultName, READY_COUNTDOWN_MS } from './natpf_ready.js';
 const $ = id => document.getElementById(id);

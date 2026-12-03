@@ -1726,6 +1726,12 @@ html.natpf-area body { position: fixed; left: var(--area-x); top: var(--area-y);
 .natpf-guide .guide-game p { font-size: clamp(15px, 0.75cqw + 1.2cqh, 22px); color: var(--text-2); }
 .natpf-guide .guide-block b { font-weight: 700; color: #fff; }
 .natpf-guide .guide-block kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.4em; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: rgba(255, 255, 255, 0.08); color: var(--text); font: 700 0.85em/1.3 var(--font-display); text-align: center; }
+/* B98.11 · guida asciutta (Super Shot, natpf_edition.guidaAsciutta): titolo di poche parole e UNA riga grande */
+.asciutta .natpf-guide .guide-card-title { font-size: clamp(30px, 1.8cqw + 3.6cqh, 76px); }
+.asciutta .natpf-guide .guide-card { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
+.natpf-guide .guide-riga { margin: 0; font: 600 clamp(20px, 1.2cqw + 2.3cqh, 44px)/1.22 var(--font-text); color: var(--text); text-wrap: balance; }
+.natpf-guide .guide-riga b { font-weight: 800; color: #fff; }
+.natpf-guide .guide-riga kbd { display: inline-block; min-width: 1.6em; padding: 0.05em 0.4em; border-radius: 6px; border: 1px solid var(--line-strong); border-bottom-width: 3px; background: rgba(255, 255, 255, 0.08); color: var(--text); font: 700 0.85em/1.3 var(--font-display); text-align: center; }
 .natpf-guide .q-g { color: var(--q-green); }
 .natpf-guide .q-y { color: var(--q-yellow); }
 .natpf-guide .q-r { color: var(--q-red); }
@@ -1857,6 +1863,10 @@ html.natpf-area body { position: fixed; left: var(--area-x); top: var(--area-y);
 .natpf-tutorial .tut-cues { margin: 0; padding-left: 1.1em; }
 .natpf-tutorial .tut-cues li { margin: .5em 0; font-size: clamp(14px, 1.55cqw, 26px); line-height: 1.28; }
 .natpf-tutorial .tut-cues li::marker { color: var(--ball); }
+/* B98.11 · scheda asciutta: due indicazioni grandi, senza paragrafo */
+.natpf-tutorial.asciutto .tut-cues { padding-left: 0; list-style: none; }
+.natpf-tutorial.asciutto .tut-cues li { margin: .55em 0; font-size: clamp(18px, 2.3cqw, 44px); font-weight: 800; line-height: 1.12; }
+.natpf-tutorial.asciutto.half .tut-cues li { font-size: clamp(14px, 1.5cqw, 26px); }
 .natpf-tutorial .tut-foot { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 1.4cqw; }
 .natpf-tutorial .tut-arrow { box-sizing: border-box; width: clamp(48px, 5cqw, 92px); height: clamp(48px, 5cqw, 92px); border-radius: 50%;
   border: 0; background: var(--ball); color: var(--ball-ink); cursor: pointer; display: grid; place-items: center; padding: 0 0 .12em;

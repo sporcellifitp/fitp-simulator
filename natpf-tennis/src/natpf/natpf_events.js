@@ -15,7 +15,7 @@ import { TargetField } from './natpf_targets.js';
 import { feedForLevel } from './natpf_ball_machine.js';
 import { trainingDirection } from './natpf_training.js';
 import { viewport } from './natpf_screen.js';
-import { getGestureDemo } from './natpf_gesture_demo.js';
+import { demoGesti as getGestureDemo } from './natpf_presa3d.js';   // B98.10
 import { GESTURES } from './natpf_gesture_motion.js';
 import { matchScore } from './natpf_match_stats.js';
 import { LEVEL_NAME } from './natpf_who.js';

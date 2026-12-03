@@ -70,6 +70,13 @@ export const rivincitaDiretta = (ed = edizione()) => ed?.finePartita?.rivincitaD
 // B98.5: voci delle Opzioni con il valore fisso nell'edizione (e quindi nascoste). null = si scelgono, come in fiera
 export const puntatoreFisso = (ed = edizione()) => (ed?.opzioni?.puntatore === 'normale' || ed?.opzioni?.puntatore === 'grande' ? ed.opzioni.puntatore : null);
 export const movimentiVideoFissi = (ed = edizione()) => (typeof ed?.opzioni?.movimentiVideo === 'boolean' ? ed.opzioni.movimentiVideo : null);
+// B98.10: presa e gesti del telefono in 3D vero (natpf_presa3d.js). Fiera: false, resta il disegno di prima
+// B98.11: guida, schede dei gesti e lezioni asciutte (una riga grande per scheda)? Nel generico sì, nella fiera i testi di sempre
+export const guidaAsciutta = (ed = edizione()) => ed?.guida?.asciutta === true;
+// la presa detta con parole semplici, dove il gioco la ricorda in una riga (calibrazione). Sta qui e non con i gesti
+// perché natpf_cal_view.js si importa anche dalle prove del sito, senza l'alias @natpf/tennis
+export const PRESA_SEMPLICE = Object.freeze({ short: 'Come un manico, puntato in avanti', still: 'Fermo, come un manico: misuro i sensori' });
+export const gesti3D = (ed = edizione()) => ed?.dimostrazioni?.treD === true;
 // B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
 export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;
 export const graficheArena = () => edizione().arena?.grafiche === true;

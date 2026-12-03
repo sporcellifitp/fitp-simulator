@@ -20,7 +20,9 @@
   --st-inch: #10131A; --st-lime: #C8F031; --st-bianco: #FFFFFF; --st-grigio: #E9EDF2; --st-cemento: #C9D0D9; --st-muto: #566070;
   --st-cielo: #9FD3FF; --st-campo: #2B6CD4; --st-fuori: #2F9E5B; --st-rosso: #D9434A; --st-giallo: #E9B824; --st-blu: #2350A8;
   --st-tab: #1C2230; --st-tab2: #2A3242; --st-aura: #FF5A1F; --st-verde: #2DBE60;
-  --st-d: "Mona Sans", "Khand", "Arial Narrow", sans-serif; --st-stretto: 82%; --st-t: "Figtree", "Segoe UI", sans-serif; --st-r: 0.56cqh;
+  --st-d: "Mona Sans", "Khand", "Arial Narrow", sans-serif; --st-stretto: 82%; --st-t: "Figtree", "Segoe UI", sans-serif;
+  /* raggio degli angoli di tutta la UI. B98.6 (utente, 03/12: «bordi tondi per la UI più che squadrati»): da 0.56cqh a 1.6cqh */
+  --st-r: 1.6cqh;
 }
 /* il menu di oggi con i colori e i caratteri di J: l'accento giallo diventa lime, il nero il blu notte, la carta bianca */
 .ss.ss-stadio {
@@ -645,26 +647,96 @@ html[data-ss-stile="stadio"]:has(#victory-modal.st-fine:not(.hidden)) .natpf-pau
 /* rivincita chiesta dai telefoni (stesso schermo): una piastra scura accanto alla scheda, in alto */
 html[data-ss-stile="stadio"] #victory-modal.st-fine #victory-rematch:not(.hidden) { position: absolute; left: calc(100% + 2cqw); top: 0; width: max-content; max-width: 38cqw; margin: 0; padding: 1.6cqh 2cqh; background: var(--st-inch); color: var(--st-bianco); border-radius: var(--st-r); font: 700 2.4cqh/1.3 var(--st-t); }
 
+/* B98.6 · «Pronti a giocare» sugli schermi larghi: tre colonne. A sinistra «La tua racchetta», al centro i due personaggi
+   con le loro targhe (prima nascosti dietro i riquadri), a destra la durata in un riquadro bianco. Il velo scuro resta
+   solo come sfumatura ai lati */
+@container natpf (min-aspect-ratio: 21/20) {
+  .ss.ss-stadio .ss-velo { background: linear-gradient(90deg, rgba(16, 19, 26, 0.5), rgba(16, 19, 26, 0.08) 38%, rgba(16, 19, 26, 0.08) 66%, rgba(16, 19, 26, 0.5)); }
+  .ss.ss-stadio .ss-pronto { grid-template-columns: minmax(0, 33cqw) minmax(0, 1fr) minmax(0, 27cqw); gap: 2cqw; }
+  .ss.ss-stadio .ss-pronto .ss-durate { grid-column: 3; background: var(--st-bianco); color: var(--st-inch); border-radius: var(--st-r); padding: 3.2cqh; }
+  .ss.ss-stadio .ss-durate h2 { color: var(--st-inch); font-size: 3.4cqh; margin-bottom: 1.6cqh; }
+  .ss.ss-stadio .ss-durata-lista { gap: 1cqh; }
+  .ss.ss-stadio .ss-durata { min-height: 8.6cqh; padding: 0 2cqh; }
+  .ss.ss-stadio .ss-durata b { font-size: min(4.2cqh, 2.5cqw); }
+  .ss.ss-stadio .ss-durata span { font-size: min(1.8cqh, 1.1cqw); }
+  .ss.ss-stadio .ss-motivo { display: block; margin-top: 1.4cqh; font-size: 1.9cqh; }
+  .ss.ss-stadio .ss-regole { color: var(--st-muto); font-size: 1.8cqh; margin-top: 1.2cqh; }
+  .ss.ss-stadio .ss-regole .ss-link { color: var(--st-inch); }
+  .ss.ss-stadio[data-schermo="pronti"] .ss-nome b { font-size: 4.2cqh; }
+  /* (la colonna della racchetta è più stretta di prima: QR e passi un poco più piccoli, i passi non vanno a capo ogni due parole) */
+  .ss.ss-stadio .ss-pronto .ss-racchetta { padding: 2.8cqh; }
+  .ss.ss-stadio .ss-pronto .ss-racc-corpo { gap: 1.8cqh 1.6cqw; }
+  .ss.ss-stadio .ss-pronto .ss-qr { width: 21cqh; height: 21cqh; }
+  .ss.ss-stadio .ss-pronto .ss-passo li { font-size: min(2.8cqh, 1.6cqw); }
+}
+/* quadrato e verticale: in «Pronti» i personaggi stanno dietro i riquadri, quindi niente targhe */
+@container natpf not (min-aspect-ratio: 21/20) {
+  .ss.ss-stadio[data-schermo="pronti"] .ss-nome { display: none !important; }
+}
+/* B98.6 · tablet in orizzontale (4:3 e simili): nell'intestazione non c'è posto per i passi «Chi gioca — Pronti» accanto
+   al titolo (il titolo andava a capo e si tagliava): via i passi, il titolo resta su una riga */
+@container natpf (min-aspect-ratio: 21/20) and (max-aspect-ratio: 3/2) {
+  .ss.ss-stadio .ss-passi { display: none; }
+  .ss.ss-stadio .ss-pronto { grid-template-columns: minmax(0, 34cqw) minmax(0, 1fr) minmax(0, 29cqw); gap: 1.4cqw; }
+  .ss.ss-stadio .ss-racchetta, .ss.ss-stadio .ss-pronto .ss-durate { padding: 2.4cqh; }
+  .ss.ss-stadio .ss-racchetta h2 { font-size: 3.6cqh; }
+  /* i personaggi stanno stretti tra i due riquadri: le targhe finivano sopra «Cambia regole» */
+  .ss.ss-stadio[data-schermo="pronti"] .ss-nome { display: none !important; }
+  /* Chi gioca: tutti i volti nella striscia; Minigiochi: «Gioca» non esce dalla sua tessera */
+  .ss.ss-stadio .ss-nastro { gap: 0.6cqw; }
+  .ss.ss-stadio .ss-faccia { min-width: 0; }
+  .ss.ss-stadio .st-mini b { font-size: min(4.6cqh, 2.5cqw); white-space: normal; }
+  .ss.ss-stadio .st-mini-gioca b { font-size: min(10cqh, 6.2cqw); }
+}
+.ss.ss-stadio .ss-titolo h1 { white-space: nowrap; }
+/* B98.6 · quadrato e verticale (tablet in piedi): le misure seguono la larghezza, non solo l'altezza */
+@container natpf not (min-aspect-ratio: 21/20) {
+  /* intestazione: titolo su una riga accanto agli strumenti */
+  .ss.ss-stadio .ss-titolo h1 { font-size: min(4cqh, 3.8cqw); }
+  /* Chi gioca: i volti stanno tutti nella striscia, i tre pulsanti in basso stanno nella riga */
+  .ss.ss-stadio .ss-nastro { gap: 0.8cqw; }
+  .ss.ss-stadio .ss-faccia { min-width: 0; }
+  .ss.ss-stadio .ss-faccia.st-chiuso .st-lucch { width: min(2.8cqh, 3.2cqw); height: min(2.8cqh, 3.2cqw); padding: 0.3cqh; }
+  .ss.ss-stadio .ss-indietro, .ss.ss-stadio .ss-secondario { height: 7.4cqh; padding: 0 2.4cqw; font-size: min(3.4cqh, 3.6cqw); }
+  .ss.ss-stadio .ss-avanti { height: 9cqh; padding: 0 3.4cqw; font-size: min(5.6cqh, 5.4cqw); }
+  /* Pronti: QR e passi affiancati, così racchetta e durata stanno insieme nella pagina senza scorrere */
+  .ss.ss-stadio .ss-pronto { gap: 1.6cqh; }
+  .ss.ss-stadio .ss-racchetta { padding: 2.2cqh 2.4cqh; gap: 1.2cqh; }
+  .ss.ss-stadio .ss-racchetta h2, .ss.ss-stadio .ss-durate h2 { font-size: min(3.4cqh, 4.4cqw); margin-bottom: 1.2cqh; }
+  .ss.ss-stadio .ss-racc-corpo { grid-template-columns: auto minmax(0, 1fr); justify-items: start; gap: 1.2cqh 2.4cqw; }
+  .ss.ss-stadio .ss-qr { width: min(17cqh, 30cqw); height: min(17cqh, 30cqw); }
+  .ss.ss-stadio .ss-durata-lista { gap: 1cqh; }
+  .ss.ss-stadio .ss-durata { min-height: 7cqh; }
+  .ss.ss-stadio .ss-motivo { font-size: 1.9cqh; padding: 1cqh 1.4cqh; }
+  .ss.ss-stadio .ss-pronto .ss-durate { margin-top: 1.2cqh; }
+  /* Spogliatoio: il riquadro largo quanto la pagina, in basso (prima largo il 40 %: schede e testi uscivano) */
+  .ss.ss-stadio .ss-spogliatoio { left: var(--st-m-x); right: var(--st-m-x); width: auto; top: auto; bottom: 12.5cqh; }
+  .ss.ss-stadio .ss-campioni { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .ss.ss-stadio .ss-campione { padding: 1.4cqh 0.4cqw 1.2cqh; }
+  .ss.ss-stadio .ss-campione span { font-size: min(1.8cqh, 1.9cqw); overflow-wrap: anywhere; }
+  /* Allenamento e Minigiochi: i nomi stanno nelle tessere */
+  .ss.ss-stadio .st-livello { padding: 1.6cqh 1.6cqw 1.6cqh; }
+  .ss.ss-stadio .st-livello b { font-size: min(4.4cqh, 5cqw); }
+  .ss.ss-stadio .st-livello .st-n { position: static; order: -1; font-size: min(1.6cqh, 2cqw); }
+  .ss.ss-stadio .st-fila-mini { gap: 1cqw; }
+  .ss.ss-stadio .st-mini { padding: 1.4cqh 1.2cqw; }
+  .ss.ss-stadio .st-mini b { font-size: min(3.4cqh, 2.7cqw); white-space: normal; }
+  .ss.ss-stadio .st-mini small { font-size: min(1.7cqh, 1.8cqw); letter-spacing: 0.04em; }
+  .ss.ss-stadio .st-mini-gioca { width: 24cqw; padding: 1.6cqh 1.6cqw; }
+  .ss.ss-stadio .st-mini-gioca b { font-size: min(10cqh, 7cqw); }
+  .ss.ss-stadio .st-mini-gioca small { font-size: min(2.1cqh, 2cqw); }
+}
 /* area quadrata o verticale (stessa soglia di natpf-super-shot.css): titolo più piccolo, Pronti un po' più in basso */
 @container natpf not (min-aspect-ratio: 21/20) {
   .ss.ss-stadio .ss-titolo { padding: 1cqh 2cqh 0.9cqh; }
-  .ss.ss-stadio .ss-titolo h1 { font-size: 4cqh; }
   .ss.ss-stadio .ss-titolo small { font-size: 1.6cqh; }
   .ss.ss-stadio .ss-pronto { top: 17cqh; }
   .ss.ss-stadio .ss-durata b { font-size: 3.8cqh; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet { width: 62cqw; }
   html[data-ss-stile="stadio"] #natpf-pause .natpf-pause-sheet .sheet-actions button.lobby-primary { font-size: 6.4cqh; }
-  .ss.ss-stadio .st-livello b { font-size: 4.4cqh; }
   .ss.ss-stadio .st-livello .st-voci { display: none; }
   .ss.ss-stadio .st-livello small { font-size: 1.8cqh; white-space: normal; }
-  .ss.ss-stadio .st-mini { padding: 1.6cqh 1.4cqh 1.6cqh; }
-  .ss.ss-stadio .st-mini b { font-size: min(3.8cqh, 2.5cqw); }
-  .ss.ss-stadio .st-mini small { font-size: min(1.6cqh, 1.4cqw); }
   .ss.ss-stadio .st-mini .ic { width: 3.8cqh; height: 3.8cqh; }
-  .ss.ss-stadio .st-mini-gioca { width: 24cqw; }
-  .ss.ss-stadio .st-mini-gioca { padding: 1.6cqh 1.8cqh; }
-  .ss.ss-stadio .st-mini-gioca b { font-size: min(7cqh, 5.4cqw); }
-  .ss.ss-stadio .st-mini-gioca small { font-size: min(2cqh, 1.6cqw); }
   .ss.ss-stadio .st-mini-scheda { width: 62cqw; bottom: 40cqh; padding: 1.8cqh 2cqh; }
   .ss.ss-stadio .st-mini-scheda b { font-size: 4.6cqh; }
   .ss.ss-stadio .st-mini-scheda ul { display: none; }
@@ -800,6 +872,41 @@ html[data-ss-stile="stadio"] .natpf-guide .guide-block p { color: var(--st-inch)
 html[data-ss-stile="stadio"] .natpf-guide .guide-game p { color: var(--st-muto); }
 html[data-ss-stile="stadio"] .natpf-guide .guide-block b { color: var(--st-inch); }
 html[data-ss-stile="stadio"] .natpf-guide .guide-block kbd { border-color: var(--st-cemento); background: var(--st-bianco); color: var(--st-inch); }
+/* B98.11 · schede dei gesti (natpf_tutorial.js: «Come si gioca» con il telefono, «Rivedi i gesti») nello stile Stadio:
+   scheda bianca grande, nome del gesto in grande, due indicazioni; niente clip della fiera dietro */
+html[data-ss-stile="stadio"] .natpf-tutorial { background: rgba(16, 19, 26, 0.84); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-card { --tw: min(86cqw, 150cqh); height: min(calc(var(--tw) * 0.56), 88cqh); gap: 2cqh; padding: 3cqh 2.6cqw; border: 0; border-radius: calc(var(--st-r) * 1.4); background: var(--st-bianco); color: var(--st-inch); box-shadow: 0 0.9cqh 0 var(--st-lime); font-family: var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-kicker { color: var(--st-muto); font: 800 min(1.8cqh, 1.4cqw)/1 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-count { color: var(--st-muto); font: 800 min(2cqh, 1.5cqw)/1 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-name { margin-top: 0.6cqh; color: var(--st-inch); font: 900 min(8.4cqh, 5.2cqw)/0.95 var(--st-d); font-stretch: var(--st-stretto); font-style: normal; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-x { border: 0; border-radius: var(--st-r); background: var(--st-grigio); color: var(--st-inch); box-shadow: none; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-x:is(:hover, :focus-visible) { background: var(--st-inch); color: var(--st-bianco); filter: none; outline: none; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-body { gap: 2.6cqw; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-stage { border-radius: var(--st-r); background: var(--st-grigio); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-text { color: var(--st-muto); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-cues li { color: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-cues li::marker { color: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-tutorial.asciutto .tut-cues li { margin: 1.8cqh 0; padding: 0.4cqh 0 0.4cqh 1.6cqh; box-shadow: inset 0.7cqh 0 0 var(--st-lime); font: 800 min(5cqh, 2.9cqw)/1.1 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-tutorial.asciutto.half .tut-cues li { font-size: min(3.2cqh, 1.7cqw); margin: 1cqh 0; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-arrow { border: 0; border-radius: var(--st-r); background: var(--st-inch); color: var(--st-bianco); box-shadow: 0 0.6cqh 0 var(--st-lime); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-arrow:disabled, html[data-ss-stile="stadio"] .natpf-tutorial .tut-arrow.off { background: var(--st-grigio); color: var(--st-muto); box-shadow: none; opacity: 0.6; }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-dot { background: var(--st-cemento); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-dot.seen { background: var(--st-muto); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-dot.on { background: var(--st-inch); }
+html[data-ss-stile="stadio"] .natpf-tutorial .tut-wait, html[data-ss-stile="stadio"] .natpf-tutorial.all-seen .tut-wait { color: var(--st-muto); font: 700 min(2.4cqh, 1.7cqw)/1.2 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-tutorial.half .tut-card { --tw: min(44cqw, 100cqh); height: min(calc(var(--tw) * 1.02), 84cqh); padding: 2.2cqh 1.6cqw; }
+html[data-ss-stile="stadio"] .natpf-tutorial.half .tut-name { font-size: min(5.4cqh, 3cqw); }
+@container natpf (max-aspect-ratio: 5/4) {
+  html[data-ss-stile="stadio"] .natpf-tutorial .tut-card { --tw: 90cqw; height: min(calc(var(--tw) * 1.1), 86cqh); }
+  html[data-ss-stile="stadio"] .natpf-tutorial .tut-name { font-size: min(6cqh, 8cqw); }
+  html[data-ss-stile="stadio"] .natpf-tutorial.asciutto .tut-cues li { font-size: min(3.6cqh, 5cqw); margin: 1cqh 0; }
+}
+/* B98.11 · guida asciutta: titolo grande, una riga, le parole chiave evidenziate di lime */
+html[data-ss-stile="stadio"] .asciutta .natpf-guide .guide-card-title { font-size: min(9cqh, 5.2cqw); }
+html[data-ss-stile="stadio"] .asciutta .natpf-guide .guide-copy { gap: 2.4cqh; }
+html[data-ss-stile="stadio"] .natpf-guide .guide-riga { color: var(--st-inch); font: 600 min(5.4cqh, 3.2cqw)/1.2 var(--st-t); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-riga b { color: var(--st-inch); background: linear-gradient(transparent 58%, var(--st-lime) 58%); }
+html[data-ss-stile="stadio"] .natpf-guide .guide-riga kbd { border-color: var(--st-cemento); background: var(--st-grigio); color: var(--st-inch); }
 html[data-ss-stile="stadio"] .natpf-guide .guide-dot::before { background: var(--st-cemento); }
 html[data-ss-stile="stadio"] .natpf-guide .guide-dot.on::before { background: var(--st-inch); }
 html[data-ss-stile="stadio"] .natpf-guide .guide-dot:focus-visible { outline-color: var(--st-lime); }

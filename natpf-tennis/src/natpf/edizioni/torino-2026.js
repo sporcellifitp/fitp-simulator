@@ -25,12 +25,13 @@ export default Object.freeze({
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
   colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
   regole: Object.freeze({ battuta: null }),
-  guida: Object.freeze({ clip: null }),   // B97.13d: clip della guida di sempre (public/guide/*.jpg)
+  guida: Object.freeze({ clip: null, asciutta: false }),   // B97.13d: clip della guida di sempre (public/guide/*.jpg)
   controlli: Object.freeze({ webcam: null }),   // B95.8: la webcam si sceglie come sempre
   lingua: null,   // B98.2: in fiera ogni telefono sceglie la sua lingua (B72)
   telefono: Object.freeze({ chiedeNome: null }),   // B98.2: il nome si chiede sul telefono, come sempre (B54)
   finePartita: Object.freeze({ rivincitaDiretta: false }),   // B98.4: dopo «Rivincita» la scelta del livello (B47)
   opzioni: Object.freeze({ puntatore: null, movimentiVideo: null }),   // B98.5: in fiera puntatore e movimenti si scelgono nelle Opzioni
+  dimostrazioni: Object.freeze({ treD: false }),   // B98.10: in fiera restano la figura e l'animazione di prima
   schermo: Object.freeze({ interoAutomatico: null }),   // B96.2: schermo intero al primo input, come sempre   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
   livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre

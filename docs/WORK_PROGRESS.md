@@ -1454,3 +1454,29 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: Windows (puntatore normale nel programma, riga «Aggiornamenti»).
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
 
+## 03/12/2026 · B98.6 layout e angoli tondi, B98.10 presa e gesti in 3D, B98.11 tutorial asciutti (Super Shot)
+- Richieste dell'utente del 03/12: schermate dell'impugnatura in 3D («2d e poco comprensibili»), angoli tondi, tutorial
+  «molto più asciutti, testi grandi e sintetici», «non usare parole come "cima"».
+- File toccati (gioco): `natpf-ss-stadio.css` (`--st-r`, «Pronti» a tre colonne, formati stretti, guida asciutta, schede
+  dei gesti nello stile Stadio), `natpf-ui.css` (regole neutre della guida e delle schede asciutte), `natpf-presa3d.css`
+  (nuovo), `index.html` (foglio nuovo), `natpf_presa3d.js` (nuovo), `natpf_gesture_pose.js` (`fingerChain` esportata),
+  `natpf_gesture_motion.js` (`CUES_CORTE`, `gestureCues`), `natpf_onboarding.js` (`gesto` nei passi, `GUIDA_CORTA`,
+  `_paint3D`), `natpf_tutorial.js` (scheda asciutta, niente foto né clip dietro nel generico), `natpf_training.js`
+  (3D nella lezione, `SUGGERIMENTI_CORTI`, `drillHint`, `corto`), `natpf_cal_view.js`, `natpf_ui.js`, `natpf_events.js`,
+  `natpf_split_ui.js` (`demoGesti`), `natpf_super_shot.js` (3D nel pannello della racchetta, passi corti, scia tolta,
+  vista dei personaggi in «Pronti»), `natpf_ss_stadio.js` (`POSE_STADIO.pronti`), `natpf_edition.js` e le due edizioni
+  (`dimostrazioni.treD`, `guida.asciutta`); `prototipi/presa-3d/` (banco di prova).
+- Test nuovi: `natpf-b98-layout` (3), `natpf-b98-presa3d` (7), `natpf-b98-asciutto` (6); aggiornato `natpf-b93-premium`
+  (riga del sorgente cambiata, comportamento uguale).
+- Verifiche: gioco 2321/2321; sito 355/355; programma Windows 67/67; impronte `afbcac23abc18ad4` (fiera) e
+  `62f5d8e1fff28dfb` (generico); build fiera e generica. Chromium sulla build generica: giri di tutte le schermate a
+  1280×720 e 1024×768 senza testi tagliati o fuori schermo; «Pronti», Allenamento e Minigiochi a 1024×768 e 600×860
+  puliti; guida (telefono e tastiera), schede dei gesti 1, 3, 5, «Pronti» collegato e pronto a 1280×720, 1024×768 e
+  800×800 con il 3D in vista.
+- Errori trovati per strada: i limiti in `px` nel foglio Stadio fanno fallire le prove B97 (tolti); `natpf_cal_view.js`
+  importato dalle prove del sito non può dipendere dall'alias `@natpf/tennis` (testo spostato in `natpf_edition.js`).
+- Non verificato: Windows, telefono vero, TV; mancini a occhio; il 3D nell'allenatore, negli eventi, nello stesso
+  schermo e durante una calibrazione vera (collegato, non visto).
+- Non fatto: pagina del telefono (figura della presa ancora piatta, testi con «cima»); testi della fiera invariati.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
+

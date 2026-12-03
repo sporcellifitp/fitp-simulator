@@ -175,7 +175,11 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
       richiesta, premio in una riga, pulsanti proporzionati; «Gioca ancora» riparte subito, anche dal telefono.
 - [x] **B98.5 Opzioni** (punto 7, parte sicura): via le voci senza effetto o da ledwall, pagina compatta. Restano da
       decidere con l'utente «Rimbalzo realistico» e «Dimentica pallonetto e palla corta imparati» (§3, 2 e 3).
-- [ ] **B98.6 Layout** (punto 1): passata su tutti i formati.
+- [x] **B98.6 Layout** (punto 1): passata su 16:9, 21:9, 4:3, quadrato e verticale; «Pronti» a tre colonne; angoli tondi.
+- [x] **B98.10 Presa e gesti in 3D vero** (richiesta del 03/12: «schermate per l'impugnatura 2d e poco comprensibili,
+      go all out con modelli 3D»): `natpf_presa3d.js`, sulla posa del gioco.
+- [x] **B98.11 Tutorial asciutti** (richieste del 03/12: «molto più asciutti, testi grandi e sintetici»; «non usare
+      parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
 - [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
@@ -299,4 +303,57 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
   - Visto e rimandato a B98.6: nei formati quadrato e verticale la scritta «SUPER SHOT» del fondo passa sopra il bordo
     basso del pannello delle Opzioni.
   - Non verificato: Windows (puntatore normale nel programma, riga «Aggiornamenti» nella griglia).
+
+- **B98.6 (03/12) · Layout su tutti i formati e angoli tondi.**
+  - Angoli: una sola variabile `--st-r` (`natpf-ss-stadio.css`), ora `1.6cqh` (richiesta dell'utente: «preferisco dei
+    bordi tondi per la UI più che squadrati»).
+  - «Pronti a giocare» sugli schermi larghi: tre colonne (racchetta, personaggi, durata), durate in un pannello bianco,
+    targhe dei nomi; in 4:3 le targhe e i passi in alto non si vedono (non c'è spazio). Posa dei due personaggi
+    `POSE_STADIO.pronti` (`natpf_ss_stadio.js`).
+  - Formati stretti (quadrato, verticale): titoli e pulsanti con `min(cqh, cqw)`, QR accanto ai passi, Spogliatoio con il
+    pannello in basso a sei colonne, etichette dei minigiochi su due righe.
+  - Difetto trovato: accanto alla racchetta, nei menu, un fascio traslucido. Era la scia del colpo
+    (`RacketRibbonTrail_player`) tirata dalla posizione di gioco alla posa del menu. `pulisciEffetti()` ora chiama
+    `swingVfx.clearAllTrails()`.
+  - Prove: `natpf-b98-layout` (3). Giri nel browser con foto e misure (testi tagliati, fuori schermo, piccoli):
+    1280×720 e 1024×768 puliti; 600×860 e 800×800 solo righe della pagina Opzioni, che scorre; 1280×540 testi piccoli
+    in Classifiche e Opzioni.
+  - Non verificato: Windows, TV, monitor veri.
+
+- **B98.10 (03/12) · Presa e gesti in 3D vero.**
+  - `natpf_presa3d.js`: figura a solidi (braccio, mano con le dita, telefono, busto, testa, gambe) costruita sulla posa
+    del gioco `gesturePose`/`gestureRig` (`natpf_gesture_pose.js`): la stessa che il telefono simulato riconosce. Non è
+    un'altra animazione: se cambia la posa, cambia la figura. `NatpfPresa3D` ha la stessa interfaccia di
+    `NatpfGestureDemo` (`mount`, `play`, `stop`, `setSize`).
+  - Presa: la mano si apre e si chiude sul telefono (`aperturaPresa`), camera che gira tra le due viste della scheda,
+    tre etichette con la riga che indica il punto. Colpi: scia del telefono, arco del gesto, palla, fase («Carica»,
+    «Al rallentatore»).
+  - Dove si vede (solo generico, `dimostrazioni.treD` → `gesti3D()`; nella fiera il disegno di sempre):
+    «Pronti» (al posto del QR appena il telefono è collegato, poi «Muovilo così»), guida «Come si gioca» (presa a
+    tutto riquadro, negli altri passi «Fai così» accanto alla clip), schede dei gesti, lezione e allenatore, eventi e
+    stesso schermo (`demoGesti()` al posto di `getGestureDemo()`). Senza WebGL resta il disegno di prima.
+  - Banco di prova: `natpf-tennis/prototipi/presa-3d/` (importa dal gioco).
+  - Prove: `natpf-b98-presa3d` (7): mano chiusa = presa del gioco punto per punto, solidi sulla posa per ogni gesto,
+    avambraccio lungo `ARM.fore`, telefono con le misure di `PHONE`, inquadratura e specchio per i mancini.
+  - Nel browser (Chromium, 1280×720 e 1024×768): presa aperta e chiusa, dritto, rovescio, servizio, pallonetto nel banco
+    di prova; nel gioco costruito «Pronti» collegato e pronto, guida passi 1, 3, 5, schede dei gesti 1, 3, 5.
+  - Non verificato: mancini a occhio (la logica è provata), il 3D durante una calibrazione vera, nell'allenatore, negli
+    eventi e nello stesso schermo (collegati e coperti dalla suite, non visti); Windows; telefono vero.
+  - Non fatto: la figura della presa sulla pagina del telefono (`#grip`, ancora il disegno piatto).
+
+- **B98.11 (03/12) · Tutorial asciutti e parole semplici.**
+  - Interruttore dell'edizione `guida.asciutta` → `guidaAsciutta()` (generico sì, fiera no: nella fiera i testi di sempre).
+  - Guida «Come si gioca» (`natpf_onboarding.js`, `GUIDA_CORTA`): per ogni passo un titolo di due o tre parole e UNA riga
+    grande, al posto dei riquadri «Cosa fai tu» e «Cosa succede in campo». Parole chiave evidenziate di lime.
+  - Schede dei gesti (`natpf_tutorial.js`): niente paragrafo, due indicazioni grandi (`CUES_CORTE` in
+    `natpf_gesture_motion.js`), riga in fondo «Quando vuoi: «Tutto chiaro» sul telefono». Nello stile Stadio (scheda
+    bianca, prima era ancora scura e gialla), senza le clip della fiera dietro e senza la foto della mano allo stand.
+  - Lezione ed esercizi (`natpf_training.js`): `corto` nella lezione, `SUGGERIMENTI_CORTI` e `drillHint()` negli esercizi
+    con il telefono. «Pronti»: i tre passi del collegamento in tre righe corte.
+  - Parole: niente «cima» né «dorso» del telefono nei testi di Super Shot. Si dice «come un manico», «puntato in
+    avanti», «questo lato in avanti», «retro del telefono». La prova lo controlla sui testi corti.
+  - Prove: `natpf-b98-asciutto` (6). Nel browser a 1280×720 e 1024×768: guida (telefono e tastiera), schede 1, 3, 5.
+  - Restano con la parola «cima» (non toccati): i testi della fiera, la pagina del telefono (`site/js/tennis/grip-art.js`,
+    `lingua.js`, `main.js`), l'opzione «Direzione dei colpi», la pagina «Collega» di prima e lo stesso schermo.
+    Da decidere con l'utente se toglierla anche dalla fiera; la pagina del telefono in Super Shot è il prossimo passo.
 

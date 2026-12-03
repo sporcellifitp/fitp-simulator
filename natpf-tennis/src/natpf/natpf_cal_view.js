@@ -1,5 +1,6 @@
 // percorso relativo (non l'alias @natpf): questo modulo è usato anche dai test del sito (tools/test), senza l'alias
 import { GRIP } from '../../../site/js/tennis/grip-art.js';
+import { guidaAsciutta, PRESA_SEMPLICE } from './natpf_edition.js';
 // Calibrazione del telefono vista dal computer: una funzione pura degli eventi del telefono (calibration.js).
 // Il telefono decide i passi (fermo → due gesti → verifica); il computer mostra sempre lo stesso passo, con la
 // stessa freccia, nello stesso momento. Prima il computer aveva un suo percorso (palla lanciata, rallentata, «gesto
@@ -44,7 +45,7 @@ export const calSide = (want, hand = 'right') => ((want === 'L') !== (hand === '
 const ARROW = { L: '←', R: '→' };
 const WHY = { piccolo: 'Troppo piccolo: un colpetto più deciso', direzione: 'Era nell’altro verso' };
 export function calPrompt(v, hand = 'right'){
-  if (v.stage === 'still') return { title: 'Tieni fermo il telefono', sub: v.note === 'fermo' ? GRIP.ui.stillMoved : GRIP.ui.still, state: 'wait', arrow: '', dir: null };
+  if (v.stage === 'still') return { title: 'Tieni fermo il telefono', sub: v.note === 'fermo' ? GRIP.ui.stillMoved : guidaAsciutta() ? PRESA_SEMPLICE.still : GRIP.ui.still, state: 'wait', arrow: '', dir: null };
   if (v.stage === 'gesture'){
     const side = calSide(v.want, hand), title = side === 'forehand' ? 'Dritto' : 'Rovescio', arrow = ARROW[v.want] || '';
     const move = v.want === 'L' ? 'verso sinistra' : 'verso destra';

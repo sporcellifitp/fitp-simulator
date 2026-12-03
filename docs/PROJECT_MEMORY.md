@@ -2057,4 +2057,21 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **Opzioni con il valore fisso** (B98.5): edizione `opzioni.puntatore` e `opzioni.movimentiVideo`. Un valore fisso vale
   più di quello salvato e la voce si nasconde con il CSS di Super Shot (`html.con-super-shot`); in fiera sono `null` e
   le voci si scelgono. Una voce nuova da togliere solo a casa segue la stessa strada: chiave nell'edizione più regola CSS.
+- **Angoli e «Pronti»** (B98.6): il raggio degli angoli di tutto lo stile Stadio è `--st-r` (`natpf-ss-stadio.css`,
+  `1.6cqh`): si cambia lì e basta. Nel foglio Stadio niente `px`, `vw`, `vh` (lo controllano le prove B97). Quando un
+  personaggio passa dal campo a un menu `pulisciEffetti()` deve togliere anche le scie del colpo
+  (`swingVfx.clearAllTrails()`), altrimenti resta un nastro tra le due posizioni.
+- **Presa e gesti in 3D vero** (B98.10): `natpf_presa3d.js` disegna una figura a solidi sopra `gesturePose`/`gestureRig`
+  (`natpf_gesture_pose.js`), cioè sulla posa che il telefono simulato riconosce: una sola verità per il gesto. Edizione
+  `dimostrazioni.treD` → `gesti3D()`. Chi mostra un gesto chiede `demoGesti(chiave)` (3D nel generico con WebGL,
+  altrimenti `getGestureDemo`, il disegno di sempre). Mancini: figura sempre destra, tela specchiata. Le etichette
+  della presa sono in `ETICHETTE_PRESA`.
+- **Tutorial asciutti e parole semplici** (B98.11): edizione `guida.asciutta` → `guidaAsciutta()`. I testi corti stanno
+  accanto a quelli interi e dicono le stesse cose: `GUIDA_CORTA` (guida), `CUES_CORTE` e `gestureCues(id, corte)`
+  (gesti), `SUGGERIMENTI_CORTI` e `drillHint()` (esercizi), `corto` nella lezione, `PRESA_SEMPLICE` (calibrazione). Regole
+  dell'utente (03/12): testi grandi e sintetici, una riga per scheda; **niente parole come «cima»** (né «dorso») per il
+  telefono: «come un manico», «puntato in avanti», «questo lato in avanti», «retro del telefono». Un testo nuovo per chi
+  gioca a casa segue queste regole; la prova `natpf-b98-asciutto` controlla lunghezze e parole.
+  `natpf_cal_view.js` si importa anche dalle prove del sito senza l'alias `@natpf/tennis`: non deve importare moduli che
+  lo usano (per questo `PRESA_SEMPLICE` sta in `natpf_edition.js`).
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Presa 3D · banco di prova</title>
+<!-- B98.10 · banco di prova della presa e dei gesti in 3D (natpf_presa3d.js): importa il modulo del gioco, non lo copia.
+     ?id=grip|ready|forehand|backhand|serve|…  &mano=left  &t=secondi (fermo a quell'istante)  &T=secondi (camera) -->
+<style>
+  html, body { margin: 0; height: 100%; background: #e9edf2; font-family: "Figtree", "Segoe UI", sans-serif; }
+  #griglia { display: grid; grid-template-columns: repeat(var(--col, 1), 1fr); gap: 12px; padding: 12px; box-sizing: border-box; height: 100%; }
+  .riquadro { position: relative; background: linear-gradient(180deg, #ffffff, #dfe5ee); border-radius: 18px; overflow: hidden; min-height: 0; }
+  .riquadro b { position: absolute; left: 12px; top: 8px; font-size: 13px; z-index: 3; }
+</style>
+<link rel="stylesheet" href="../../natpf-presa3d.css" />
+</head>
+<body>
+<div id="griglia"></div>
+<script type="module">
+import { NatpfPresa3D } from '../../src/natpf/natpf_presa3d.js';
+const q = new URLSearchParams(location.search), ids = (q.get('id') || 'grip').split(','), mano = q.get('mano') === 'left' ? 'left' : 'right';
+const G = document.getElementById('griglia'); G.style.setProperty('--col', String(Math.min(4, ids.length)));
+window.demo = [];
+for (const id of ids){
+  const r = document.createElement('div'); r.className = 'riquadro'; r.innerHTML = `<b>${id}</b>`; G.appendChild(r);
+  const d = new NatpfPresa3D(); d.mount(r); d.play(id, { hand: mano, speed: q.get('v') ? +q.get('v') : 'auto' }); window.demo.push(d);
+  if (q.has('t')){ d.stop(); d.t = +q.get('t'); d.T = +(q.get('T') || 0); d._disegna(); }
+}
+window.pronto = true;
+</script>
+</body>
+</html>

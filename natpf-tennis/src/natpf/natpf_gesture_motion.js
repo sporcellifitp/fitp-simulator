@@ -120,6 +120,29 @@ export const GESTURES = Object.freeze({
   line: { id: 'line', label: 'Lungolinea', stroke: S.forehand, preYaw: -22, ball: 'ground', aim: 1, expect: { shot: ['topspin'], side: 'forehand', aim: 1 },
     cues: ['Cima girata verso l’esterno', 'Colpisci un attimo dopo il solito', 'La palla corre lungo il tuo lato'] },
 });
+
+// B98.11 · indicazioni asciutte (Super Shot, natpf_edition.guidaAsciutta): al massimo due per gesto, poche parole, da leggere
+// a tre metri. Sono le indicazioni di sopra accorciate, non altre: dicono le stesse cose che il telefono riconosce.
+// Parole di tutti i giorni (richiesta dell'utente del 03/12: «non usare parole come "cima", non si capiscono»): niente
+// «cima» né «dorso» del telefono; «come un manico», «puntato in avanti», «retro» (prova: natpf-b98-asciutto).
+export const CUES_CORTE = Object.freeze({
+  ready: ['Braccio rilassato lungo il fianco', 'Telefono lungo l’avambraccio'],
+  grip: ['Come un manico', 'Pollice lungo il bordo'],
+  forehand: ['Ruota attorno a te', 'Schermo verso la palla'],
+  backhand: ['Stessa rotazione, dall’altro lato', 'Retro del telefono verso la palla'],
+  flat: ['Come il dritto, più veloce', 'Gesto più corto'],
+  volley: ['Gesto corto', 'Palla al volo'],
+  lob: ['Dal basso verso l’alto', 'La mano sale davvero'],
+  drop: ['Dall’alto verso il basso', 'Lento e morbido'],
+  slice: ['Dall’alto verso il basso', 'Deciso, non lento'],
+  sliceBackhand: ['Dall’alto, dal lato del rovescio', 'Deciso, non lento'],
+  smash: ['Braccio in alto, poi giù deciso', 'Prima del rimbalzo'],
+  serve: ['Alza: lanci la palla', 'Colpisci quando è in alto'],
+  cross: ['Telefono verso il centro', 'Colpisci un attimo prima'],
+  line: ['Telefono verso l’esterno', 'Colpisci un attimo dopo'],
+});
+// indicazioni di un gesto da mostrare: asciutte o complete
+export const gestureCues = (id, corte = false) => (corte && CUES_CORTE[id]) || GESTURES[id]?.cues || [];
 export const gestureById = id => GESTURES[id] || null;
 
 /* ---------- vettori ---------- */

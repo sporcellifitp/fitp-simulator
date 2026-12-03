@@ -1,0 +1,26 @@
+/* B98.10 · presa e gesti del telefono in 3D (natpf_presa3d.js): il riquadro, le etichette che seguono la figura, la fase */
+.presa3d { position: relative; width: 100%; height: 100%; min-height: 0; overflow: hidden; background: linear-gradient(180deg, #ffffff, #dfe5ee); border-radius: inherit; }
+.presa3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.presa3d-etichette { position: absolute; inset: 0; pointer-events: none; }
+.presa3d-et { position: absolute; left: 0; top: 0; padding: 0.35em 0.8em; border-radius: 999px; background: #10131A; color: #fff;
+  font: 800 clamp(11px, 3.4cqw, 15px)/1.1 "Figtree", "Segoe UI", sans-serif; white-space: nowrap; opacity: 0; transition: opacity .25s; box-shadow: 0 0.25em 0 #C8F031; }
+.presa3d-et.on { opacity: 1; }
+.presa3d-linee { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.presa3d-linee line { stroke: #10131A; stroke-width: 2; transition: opacity .25s; }
+.presa3d-linee circle { fill: #C8F031; stroke: #10131A; stroke-width: 2; transition: opacity .25s; }
+.presa3d-fase { position: absolute; left: 50%; bottom: 4%; margin: 0; transform: translateX(-50%); padding: 0.35em 0.9em; border-radius: 999px; background: #10131A; color: #C8F031;
+  font: 900 clamp(11px, 3.6cqw, 16px)/1 "Figtree", "Segoe UI", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; white-space: nowrap; pointer-events: none; }
+.presa3d { container-type: inline-size; }
+
+/* guida «Come si gioca»: nella scheda della presa il 3D prende il posto della figura piatta; nelle altre sta accanto alla clip */
+.guide-media.con-3d { position: relative; }
+.guide-media.con-3d .guide-art:has(~ .guide-3d.intera) { display: none; }
+.guide-3d { position: absolute; left: 3%; bottom: 5%; width: 37%; aspect-ratio: 4 / 5; border-radius: 1.6cqh; overflow: hidden; box-shadow: 0 0 0 0.35cqh #10131A, 0 1cqh 0 0 #C8F031; }
+.guide-3d.intera { position: relative; left: auto; bottom: auto; width: 100%; aspect-ratio: 16 / 9; box-shadow: none; }
+.guide-3d > b, .ss-presa3d > b { position: absolute; left: 0.7em; top: 0.6em; z-index: 2; padding: 0.3em 0.7em; border-radius: 999px; background: #C8F031; color: #10131A;
+  font: 900 clamp(10px, 1.7cqh, 15px)/1 "Figtree", "Segoe UI", sans-serif; letter-spacing: 0.06em; text-transform: uppercase; }
+/* «Pronti a giocare», riquadro «La tua racchetta»: il 3D al posto del codice (telefono collegato) o accanto a «Telefono pronto» */
+.ss-presa3d { position: relative; width: 21cqh; height: 21cqh; border-radius: 1.6cqh; overflow: hidden; }
+.ss-presa3d[data-ss-presa3d="forehand"] { width: 100%; height: 30cqh; grid-column: 1 / -1; }
+/* calibrazione («fermo: misuro i sensori»): la presa in 3D al posto della foto */
+.coach-grip.coach-grip-3d { position: relative; width: 100%; height: 26cqh; min-height: 150px; border-radius: 1.6cqh; overflow: hidden; }
