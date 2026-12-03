@@ -8,7 +8,7 @@
 import { webcamPerTutti } from './natpf_edition.js';   // B95.8
 import { gripSvg, GRIP_TEXT } from '@natpf/tennis/grip-art.js';
 import { serveHintHtml } from './natpf_serve_hint.js';
-import { auraShot, AURA_SHOT_TESTI } from './natpf_edition.js';
+import { auraShot, AURA_SHOT_TESTI, edizione } from './natpf_edition.js';
 const $ = id => document.getElementById(id);
 export const GUIDE_CONTROLLERS = Object.freeze([['phone', 'Smartphone'], ['webcam', 'Webcam'], ['mouse', 'Mouse e tastiera']]);
 export const ONBOARDING_KEY = 'natpf-tennis.onboarded';
@@ -62,7 +62,9 @@ export function swipeDirection(dx, dy){
   if (!Number.isFinite(dx) || Math.abs(dx) < SWIPE_PX || Math.abs(dx) < Math.abs(dy || 0)*1.3) return 0;
   return dx < 0 ? 1 : -1;
 }
-const clipHtml = id => `<div class="guide-clip" style="--frames:${GUIDE_CLIPS[id]};background-image:url('./guide/${id}.jpg')" role="img" aria-label="Clip del gioco"></div>`;
+// cartella delle clip dell'edizione (B97.13d: Super Shot ha le sue, la fiera quelle di sempre)
+export const cartellaClip = (ed = edizione()) => (/^guide\/[a-z0-9-]+$/.test(ed?.guida?.clip || '') ? ed.guida.clip : 'guide');
+const clipHtml = id => `<div class="guide-clip" style="--frames:${GUIDE_CLIPS[id]};background-image:url('./${cartellaClip()}/${id}.jpg')" role="img" aria-label="Clip del gioco"></div>`;
 const plain = html => String(html).replace(/<[^>]+>/g, '');
 
 export class NatpfOnboarding {

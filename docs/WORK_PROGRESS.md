@@ -1381,3 +1381,10 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   `tools/e2e/natpf-b86-aura-shot.mjs`, `tools/e2e/natpf-generico.mjs` (attese di oggi).
 - Verifiche: gioco 2281/2282 (1 saltata); sito 350/350; build ok; 12 prove e2e verdi (numeri in `docs/b97/LEGGIMI.md`).
 - Non verificato: `natpf-tabellone` (61/73, come prima di B97) e `natpf-split-ready` (instabile anche prima di B97).
+
+## 03/12/2026 · B97.13d clip della guida di Super Shot
+- File toccati: `public/guide/generico/*.jpg` (5 clip nuove), `scripts/guide-clips.mjs` (GUIDE_DIR, ingresso in campo nel
+  generico), `src/natpf/natpf_onboarding.js` (`cartellaClip`), `src/natpf/edizioni/generico.js` e `torino-2026.js`
+  (`guida.clip`), test B97 +1.
+- Verifiche: gioco 2282/2283 (1 saltata); sito 350/350; build ok; guida nel browser con le clip nuove.
+- Non verificato: Windows.

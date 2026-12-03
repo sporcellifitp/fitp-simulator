@@ -8,7 +8,8 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const OUT = path.join(ROOT, 'public/guide');
+// GUIDE_DIR=generico: clip di un'edizione in public/guide/<edizione>/ (B97.13d: Super Shot ha le sue, senza i marchi della fiera)
+const OUT = path.join(ROOT, 'public/guide', process.env.GUIDE_DIR || '');
 const URL_ = process.argv[2] || 'http://127.0.0.1:3000/';
 const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const FRAMES = 12, W = 320, H = 180;
@@ -26,8 +27,14 @@ await page.evaluate(() => {
   if (!ui.testInput) ui.toggleTestInput();
   ui.selectController('mouse', { open: false });
   ui.lobby.go('warmup');
+  // B97.13d: nel generico (Super Shot) «go('warmup')» resta sulla pagina della partita: si entra in campo con il
+  // riscaldamento della lobby, come da «Allenamento», con un nome già dato e il menu chiuso
+  if (!ui.training.active){
+    ui.events.nickname ||= 'Ada'; ui.onboarding?.close?.(); E.natpfSuperShot?.chiudi?.();
+    ui.lobby.startWarmup({ warmup: true });
+  }
   const st = document.createElement('style');
-  st.textContent = '#natpf-coach,#coach-gesture,#natpf-pause-btn,#natpf-toast,.center-banner-layer{display:none!important}';
+  st.textContent = '#natpf-coach,#coach-gesture,#natpf-pause-btn,#natpf-toast,.center-banner-layer,#natpf-ss,#title-modal,.natpf-sheet-backdrop{display:none!important}';
   document.head.appendChild(st);
 });
 await page.waitForTimeout(2500);

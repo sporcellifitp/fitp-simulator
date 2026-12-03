@@ -69,8 +69,8 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   sottotitolo di Gioca). Provati anche Sfida un amico (Stesso schermo, Online), lucchetti in Chi gioca (desktop simulato),
   pagine dei telefoni.
 - Fatto B97.13c: prove e2e nel browser, riga dei campi su una riga, tre prove riallineate (dettagli in `docs/b97/LEGGIMI.md`).
-- Prossimo: **installer finale** (workflow «prova», menu=stadio), poi ritorno dall'utente. Punto aperto noto: le clip della
-  guida mostrano ancora l'arena della fiera (non rigenerate con lo Stadio).
+- Fatto B97.13d: clip della guida di Super Shot dal suo campo (prima mostravano la fiera).
+- Prossimo: **installer finale** (workflow «prova», menu=stadio), poi ritorno dall'utente.
 - Brand identity: scartate K, L, M e A, B, C. Logo scelto: **Divisa netta (D1)**, già nel menu (B97.2c). L'icona è da
   rivedere più avanti (l'utente: «lasciala stare al momento»). Restano fermi Mona Sans (nel gioco) e l'HUD con piastre
   scure (B97.5). Le schermate approvate non si toccano.

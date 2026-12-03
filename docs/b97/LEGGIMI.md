@@ -270,3 +270,9 @@ Riferimenti:
   - Già così prima di B97 (provato sul commit precedente al B97.1): `natpf-tabellone` 61/73 (misure del tabellone di prima
     del B86, da riallineare) e `natpf-split-ready` instabile (a volte il telefono mostra il conto 3-2-1 due volte; 2 volte
     su 3 prima di B97, 1 su 2 oggi). Da guardare con due telefoni veri.
+- [x] B97.13d (03/12): clip della guida «Come si gioca» di Super Shot.
+  - Prima la guida di Super Shot mostrava il palazzetto della fiera con i marchi dell'evento. Ora l'edizione generica ha le
+    sue clip in `public/guide/generico/` (campo Turchese, cartelloni Super Shot), riprese dal gioco vero con
+    `GUIDE_DIR=generico node scripts/guide-clips.mjs 'http://127.0.0.1:3000/?ed=generico'` (lo script ora entra in campo
+    anche dal menu di Super Shot). Pacchetti delle edizioni: voce `guida.clip` (fiera null: clip di sempre).
+  - Nota: nelle clip c'è il giocatore del riscaldamento (personaggio classico), come nel riscaldamento del gioco.

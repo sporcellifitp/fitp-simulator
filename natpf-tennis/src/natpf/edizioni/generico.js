@@ -53,6 +53,9 @@ export default Object.freeze({
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della
   // battuta di base (natpf_battuta.js): 'alternata' = un battitore per game come nel tennis; null = quella della fiera
   regole: Object.freeze({ battuta: 'alternata' }),
+  // B97.13d · clip della guida «Come si gioca» (natpf_onboarding.js) dal campo di Super Shot, senza i marchi della fiera:
+  // public/guide/generico/*.jpg (scripts/guide-clips.mjs con GUIDE_DIR=generico). null (la fiera): public/guide/*.jpg
+  guida: Object.freeze({ clip: 'guide/generico' }),
   // B95.8 (29/11, richiesta dell'utente: «togli i riferimenti alla webcam, tieni la funzionalità ma toglila perché non deve
   // essere utilizzata dal consumer finale»): webcam false = nessuna scelta né scritta della webcam nell'interfaccia (la
   // funzione resta nel codice, per esempio per le prove); null = come sempre

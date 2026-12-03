@@ -342,3 +342,15 @@ test('B97.13 guida, telefono e ospite in J; menu leggibile anche in quadrato e i
   const b13 = css.slice(css.indexOf('/* B97.13'));
   assert.doesNotMatch(b13.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(px|vw|vh)\b/);
 });
+
+test('B97.13d clip della guida: Super Shot dalle sue (campo di Super Shot, nessun marchio della fiera), la fiera da quelle di sempre', async () => {
+  const { cartellaClip, GUIDE_CLIPS } = await import('../src/natpf/natpf_onboarding.js');
+  const { EDIZIONI } = await import('../src/natpf/natpf_edition.js');
+  assert.equal(cartellaClip(EDIZIONI.generico), 'guide/generico');
+  assert.equal(cartellaClip(EDIZIONI['torino-2026']), 'guide');
+  assert.equal(cartellaClip({ guida: { clip: '../fuori' } }), 'guide', 'solo cartelle sotto guide/');
+  for (const c of ['guide', 'guide/generico']) for (const id of Object.keys(GUIDE_CLIPS)){
+    const b = fs.readFileSync(new URL(`../public/${c}/${id}.jpg`, import.meta.url));
+    assert.ok(b[0] === 0xff && b[1] === 0xd8 && b.length > 20000 && b.length < 400000, `${c}/${id}.jpg`);
+  }
+});
