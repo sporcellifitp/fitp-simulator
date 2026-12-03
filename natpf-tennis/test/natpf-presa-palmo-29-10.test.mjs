@@ -1,6 +1,6 @@
 // Segnalazione del 29/10 pomeriggio (diagnostica 131307, stesso schermo, con la foto della presa di riferimento):
 //   1. «la pallina finisce quasi sempre al centro, indipendentemente dal movimento»;
-//   2. presa di riferimento: base del telefono nel palmo, cima in avanti, schermo verso l'alto (non più in piedi nel pugno);
+//   2. presa di riferimento: base del telefono nel palmo, punta in avanti, schermo verso l'alto (non più in piedi nel pugno);
 //   3. schiacciata e pallonetto che non riescono;
 //   4. vicino alla rete il colpo finisce in rete, niente colpi potenti o angolati.
 // Cause trovate e corrette (WORK_PROGRESS, «Diagnostica 131307»): direzione del piatto letta dal dorso del telefono (con il
@@ -24,7 +24,7 @@ import { ENGINE_SHOT } from '../src/natpf/natpf_gestures.js';
 
 const D = Math.PI/180, DT = 1/120, SIDE = 4.115;
 
-// presa di riferimento: dallo schermo verso chi gioca, la cima in avanti di tilt gradi (schermo in alto e indietro),
+// presa di riferimento: dallo schermo verso chi gioca, la punta in avanti di tilt gradi (schermo in alto e indietro),
 // poi un rollio attorno all'asse lungo (la foto: schermo un poco girato)
 function palm(p, { tilt = 65, roll = 0 } = {}){
   p.pose([1, 0, 0], -tilt);
@@ -49,7 +49,7 @@ function play(p, g, hand){
 }
 const SHOTS = ['forehand', 'backhand', 'flat', 'volley', 'lob', 'drop', 'slice', 'smash', 'cross', 'line'];
 
-test('presa nel palmo (cima in avanti 50–80°, schermo in alto, rollio ±25°): ogni gesto del tutorial è il colpo mostrato, destro e mancino', () => {
+test('presa nel palmo (punta in avanti 50–80°, schermo in alto, rollio ±25°): ogni gesto del tutorial è il colpo mostrato, destro e mancino', () => {
   for (const hand of ['right', 'left']) for (const tilt of [50, 65, 80]) for (const roll of [-25, 25]) for (const id of SHOTS){
     const g = GESTURES[id], p = player(hand, { tilt, roll });
     if (g.expect.aim) for (let i = 0; i < 3; i++) play(p, GESTURES.forehand, hand);
@@ -66,7 +66,7 @@ test('direzione del piatto con la presa nel palmo: il polso che ruota sul manico
   // filtro d'orientamento da solo: telefono fermo nella presa, poi (a) 40° di rotazione attorno all'asse lungo (polso che
   // prona), (b) 20° attorno alla verticale. Imbardata letta dalla rotazione attorno alla verticale (scomposizione
   // swing-twist), non dalla normale del dorso, che con il dorso verso il basso girava con il polso
-  const tilt = 65*D, up = [0, Math.cos(tilt), Math.sin(tilt)];   // alto nel riferimento del telefono (cima in avanti)
+  const tilt = 65*D, up = [0, Math.cos(tilt), Math.sin(tilt)];   // alto nel riferimento del telefono (punta in avanti)
   const run = turns => {
     const f = createFaceTracker({ quietHold: 1e9 }); f.setRest(up.map(v => v*9.81));
     let t = 0; const feed = (w, ms) => { for (const end = t + ms; t < end; t += 1000/60) f.feed({ t, rot: [w[2], w[0], w[1]] }); };

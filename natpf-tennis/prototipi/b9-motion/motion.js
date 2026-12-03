@@ -203,7 +203,7 @@ export function rotSpeed(id, t, hand = 'right'){
 /* ---------- palla ---------- */
 const G = 9.81, R_BALL = .034;
 export const BALL_R = R_BALL;
-// palla dei colpi: arriva da lontano con un rimbalzo e incontra la cima del telefono nell'istante del picco
+// palla dei colpi: arriva da lontano con un rimbalzo e incontra la punta del telefono nell'istante del picco
 // (= contatto); poi riparte nella direzione del colpo. Restituisce la posizione (m, campo) o null.
 export function strokeBall(id, t, contactPoint, { hand = 'right' } = {}){
   const P = plan(id); if (!P.contact) return null;
@@ -227,8 +227,8 @@ export function strokeBall(id, t, contactPoint, { hand = 'right' } = {}){
   const v = id === 'lob' ? [.4*m, 7.2, -6.5] : id === 'drop' ? [.2*m, 2.6, -3.2] : id === 'backhand' ? [.9*m, 2.2, -13] : [-1.2*m, 2.4, -14];
   return [C[0] + v[0]*dt, C[1] + v[1]*dt - .5*G*dt*dt, C[2] + v[2]*dt];
 }
-// palla del servizio: lasciata alla fine del lancio dalla cima del telefono, colmo nell'istante della battuta, dove la
-// incontra la cima del telefono (gravità scalata: la modale scala l'altezza, mai il tempo — specifica §2.5)
+// palla del servizio: lasciata alla fine del lancio dalla punta del telefono, colmo nell'istante della battuta, dove la
+// incontra la punta del telefono (gravità scalata: la modale scala l'altezza, mai il tempo — specifica §2.5)
 export function serveBall(t, releasePoint, apexPoint){
   const P = plan('serve'), T = P.T;
   if (t < T.tossEnd - .001) return null;

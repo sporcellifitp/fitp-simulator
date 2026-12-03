@@ -9,7 +9,7 @@ const { skillLevel } = await import('../../../src/natpf/natpf_skill.js');
 const { strokePower } = await import('../../../src/natpf/natpf_stroke_intent.js');
 const NO = await import('../../../src/natpf/natpf_stroke_outcome.js');
 const NI = await import('../../../src/natpf/natpf_impact.js');
-// B36.0: scarto della cima e mira piena dagli stessi sorteggi; colpi con la regola nuova della direzione (../b36/simulati.mjs)
+// B36.0: scarto della punta e mira piena dagli stessi sorteggi; colpi con la regola nuova della direzione (../b36/simulati.mjs)
 const { cimaSimulata, contaColpo } = await import('../b36/simulati.mjs');
 export { PROFILES, createHeadlessEngine, mulberry32, gauss, NO, NI };
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -40,7 +40,7 @@ export function mkIntent(e, who, P, rng, opts = {}){
   const special = rng() < (P.specials || 0);
   const shot = opts.shot || (special ? (V.oppZ > -9 ? 'lob' : 'slice') : 'topspin');
   const rise = opts.rise ?? (shot === 'lob' ? .8 : shot === 'slice' ? -.4 : shot === 'flat' ? 0 : .3);
-  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena
+  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della punta e mira piena
   const cima = cimaSimulata(P, face, aimed, gauss(rng));
   const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise, face: cima.face, faceCred: cima.faceCred };   // B36.3: faceCred
   if (opts.riseRef != null) intent.riseRef = opts.riseRef;

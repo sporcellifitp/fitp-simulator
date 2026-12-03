@@ -150,7 +150,7 @@ export const riseRefOf = (profile, dir) => (profile && !profile.simple && (dir =
 // prona, letti all'inizio palle corte, diventano colpi normali (escluderle tutte, con 'drop' in skip, lasciava palle
 // corte per tutta la partita 31 combinazioni in più su 324 di presa, polso, ampiezza e velocità del telefono simulato)
 // 29/10 pomeriggio: anche con la calibrazione, dopo «verified» colpi in quel verso vale quella imparata giocando. Con il
-// telefono nel palmo e la cima in avanti la calibrazione dava al rovescio +0,30 e in partita il rovescio normale scendeva
+// telefono nel palmo e la punta in avanti la calibrazione dava al rovescio +0,30 e in partita il rovescio normale scendeva
 // (mediana −0,45): 15 rovesci su 21 erano tagliati, e i colpi dal basso verso l'alto non arrivavano al pallonetto
 export const RISE_LEARN = Object.freeze({ min: 3, verified: 5, keep: 9, skip: Object.freeze(['lob', 'smash']) });
 // Colpo tipico di chi gioca (velocità al picco, °/s): la mediana dei colpi dello scambio oltre «from», da «min» colpi in
@@ -1207,7 +1207,7 @@ export class NatpfPhoneRacket {
   // riordinata (Android con «Corretti»), 0 lasciata com'era (iPhone, o «Come prima»), senza = pagina del telefono di prima
   // (quelle del B74 lo dicevano solo con «Corretti»; dal B77 sempre; una scheda nuova su Android dice 0 provvisorio, che
   // _onDevice salta, e 1 dopo il primo cfg: non c'è niente da azzerare).
-  // Quando cambia tra riordinata e no, la cima, la salita e il piatto imparati con l'altro ordine non valgono più e ripartono,
+  // Quando cambia tra riordinata e no, la punta, la salita e il piatto imparati con l'altro ordine non valgono più e ripartono,
   // con quello che si era imparato dagli scambi di prova (come al cambio del segno); il telefono, se era calibrato, rifà la
   // calibrazione da sé. true se è cambiato
   // «dev» del telefono. (Revisione del B77: axesWait = scheda del telefono che non ha ancora ricevuto il cfg; il suo ordine

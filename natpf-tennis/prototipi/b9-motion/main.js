@@ -15,7 +15,7 @@ const CARDS = [
   { id: 'grip', name: 'Presa', cue: { right: 'Il dorso del telefono appoggia sul palmo: il pollice lungo un bordo, le dita sull\'altro. Schermo verso di te.' } },
   { id: 'forehand', name: 'Dritto', cue: { right: 'Il tuo colpo normale: il braccio gira come una porta, da destra a sinistra. Polso fermo.', left: 'Il tuo colpo normale: il braccio gira come una porta, da sinistra a destra. Polso fermo.' } },
   { id: 'backhand', name: 'Rovescio', cue: { right: 'Dal fianco sinistro verso destra: il braccio attraversa il corpo. Polso fermo.', left: 'Dal fianco destro verso sinistra: il braccio attraversa il corpo. Polso fermo.' } },
-  { id: 'serve', name: 'Servizio', cue: { right: 'Lancia: la mano sale. Poi braccio sopra la testa e giù deciso quando la palla è in cima.' } },
+  { id: 'serve', name: 'Servizio', cue: { right: 'Lancia: la mano sale. Poi braccio sopra la testa e giù deciso quando la palla è in alto.' } },
   { id: 'lob', name: 'Pallonetto', cue: { right: 'Dal basso verso l\'alto, come un lancio da sotto: la mano sale molto.' } },
   { id: 'drop', name: 'Palla corta', cue: { right: 'Una carezza: la mano scende piano e lo schermo si apre verso il cielo. Niente fretta.' } },
 ];
@@ -452,7 +452,7 @@ function gripCam(t, mirror){
 
 /* ---------- strati didattici ---------- */
 const tipOf = (pose, k = 1) => add(pose.pos, qrot(pose.q, [0, HH*k, 0]));
-// punto di contatto con la palla: davanti alla faccia del telefono che guarda la palla in arrivo (−z), verso la cima
+// punto di contatto con la palla: davanti alla faccia del telefono che guarda la palla in arrivo (−z), verso la punta
 function contactPoint(id){
   const P = plan(id), pose = gesturePose(id, P.contact), n = qrot(pose.q, [0, 0, 1]), s = dot(n, [0, 0, -1]) >= 0 ? 1 : -1;
   return add(add(pose.pos, qrot(pose.q, [0, HH*.72, 0])), mul(n, s*(HD + BALL_R)));
@@ -522,8 +522,8 @@ function render(t){
   if (!SK.figure) drawFigure(c, cam, pose, st);
   if (ballX && !ballFirst) drawBall(c, cam, ballX, spin, st);
   drawImpact(c, cam, id, P, t);
-  // etichette dei fantasmi: oltre la cima, verso l'esterno dell'arco (lontano dalla spalla)
-  // etichette dei fantasmi fuori dall'arco: dal centro del percorso della cima verso la cima del fantasma
+  // etichette dei fantasmi: oltre la punta, verso l'esterno dell'arco (lontano dalla spalla)
+  // etichette dei fantasmi fuori dall'arco: dal centro del percorso della punta verso la punta del fantasma
   // l'etichetta si spegne mentre il telefono vivo passa sopra il suo fantasma (non copre mai il gesto)
   const ctr = pathCentre(cam, id, P), lc = cam.p(pose.pos), plen = Math.hypot(...['x', 'y'].map(a => cam.p(tipOf(pose))[a] - cam.p(tipOf(pose, -1))[a]));
   for (const g of ghosts){
@@ -579,7 +579,7 @@ function drawGhost(c, cam, pose, a, key){
   if (g.R) c.drawImage(g.cv, g.R.x, g.R.y, g.R.w, g.R.h, g.R.x, g.R.y, g.R.w, g.R.h); else c.drawImage(g.cv, g.x, g.y);
   c.restore();
 }
-// freccia del verso lungo il percorso della cima nella parte veloce (per il servizio: lancio e battuta)
+// freccia del verso lungo il percorso della punta nella parte veloce (per il servizio: lancio e battuta)
 function drawArrows(c, cam, id, P, t){
   const segs = id === 'serve' ? [[P.T.load, P.T.tossEnd], [P.T.hitStart, P.T.end]] : [[P.T.load, P.T.end]];
   const vis = 1 - sstep(P.T.back, P.T.home, t) + sstep(P.T.home + .15, P.total, t);
@@ -599,7 +599,7 @@ function drawArrows(c, cam, id, P, t){
     c.restore();
   }
 }
-// scia della cima: nastro tra la cima e un punto più in basso sul telefono, negli ultimi 0,24 s del gesto, che si
+// scia della punta: nastro tra la punta e un punto più in basso sul telefono, negli ultimi 0,24 s del gesto, che si
 // dissolve con l'età e con la velocità (compare solo nella parte veloce)
 function drawTrail(c, cam, id, t){
   const N = 30, dt = .3/N, A = [], B = [], w = [];
@@ -614,7 +614,7 @@ function drawTrail(c, cam, id, t){
     c.beginPath(); c.moveTo(A[i].x, A[i].y); c.lineTo(A[i + 1].x, A[i + 1].y); c.lineTo(B[i + 1].x, B[i + 1].y); c.lineTo(B[i].x, B[i].y); c.closePath();
     c.fillStyle = css(mix(WHITE, BALL, Math.min(1, age*2)), .5*a); c.fill();
   }
-  // filo luminoso della cima
+  // filo luminoso della punta
   c.lineCap = 'round';
   for (let i = 0; i < N; i++){
     const age = i/N, a = (1 - age)**1.3*Math.min(w[i], w[i + 1]); if (a < .01) continue;
@@ -680,7 +680,7 @@ function renderGrip(c, t, mirror, k){
   ];
   const notesB = [
     { X: rig.heel[2].p, text: 'Dorso del telefono nel palmo', dx: 1, dy: .55 },
-    { X: T([0, HH, 0]), text: 'Cima in avanti e in alto', dx: -1, dy: -.4 },
+    { X: T([0, HH, 0]), text: 'Punta in avanti e in alto', dx: -1, dy: -.4 },
     { X: rig.fingers[0].pts[2], text: 'Le dita avvolgono il bordo', dx: -1, dy: .5 },
   ];
   const u = (t % 8)/8, showA = u < .32 ? sstep(.03, .09, u)*(1 - sstep(.28, .32, u)) : 0, showB = u > .5 && u < .82 ? sstep(.53, .59, u)*(1 - sstep(.78, .82, u)) : 0;
@@ -695,7 +695,7 @@ function renderGrip(c, t, mirror, k){
     });
     c.restore();
   }
-  pill(c, st.W/2, st.H*.93, a < .5 ? 'Come la vedi tu' : 'Di lato: la cima in avanti', { size: Math.round(11*k), bg: 'rgba(8,14,40,.6)' });
+  pill(c, st.W/2, st.H*.93, a < .5 ? 'Come la vedi tu' : 'Di lato: la punta in avanti', { size: Math.round(11*k), bg: 'rgba(8,14,40,.6)' });
 }
 
 /* ---------- interfaccia della modale ---------- */

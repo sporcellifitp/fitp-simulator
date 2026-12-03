@@ -12,7 +12,7 @@ import { directionSpan, lateSpanOf, slowFactor } from '../src/natpf/natpf_stroke
 import { dirModelOf, usedNewRule, DIR_MODELS, DIR_DEFAULT } from '../src/natpf/natpf_direction.js';
 
 const storageFinto = () => { const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => { m.set(k, String(v)); }, removeItem: k => { m.delete(k); } }; };
-// colpo del telefono con la forma: piatto face (−1…+1), scarto della cima dev (gradi)
+// colpo del telefono con la forma: piatto face (−1…+1), scarto della punta dev (gradi)
 const colpoTel = (face, dev) => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: dev, peak: 800, typical: 780, aimFull: 17,
     intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face, conf: 1 } } });
@@ -59,7 +59,7 @@ test('B36.0: sul motore vero il registro scrive il primo rimbalzo vero e «fuori
     assert.equal(colpi.length, casi.length);
     assert.deepEqual(colpi.map(c => ({ rx: c.rx, rz: c.rz, fu: c.fu })), attesi.map(a => ({ rx: a.rx, rz: a.rz, fu: a.fu })));
     assert.ok(attesi.some(a => a.fu) && attesi.some(a => a.rx != null && !a.fu), `dentro e fuori tra i casi: ${JSON.stringify(attesi)}`);
-    // piatto e scarto della cima del gesto, tempo in finestre dell'esito; il modello «classica» nella partita
+    // piatto e scarto della punta del gesto, tempo in finestre dell'esito; il modello «classica» nella partita
     assert.deepEqual(colpi.map(c => c.pf), casi.map(([f]) => f));
     assert.deepEqual(colpi.map(c => c.dv), casi.map(([f]) => +(3 + 14*f).toFixed(1)));
     for (const [i, c] of colpi.entries()) assert.ok(Math.abs(c.tu - casi[i][1]) < .02, `tempo ${c.tu} contro ${casi[i][1]}`);
@@ -69,7 +69,7 @@ test('B36.0: sul motore vero il registro scrive il primo rimbalzo vero e «fuori
 });
 
 /* ---------- giocatori simulati che vedono la direzione (scripts/audit/b36/simulati.mjs) ---------- */
-test('B36.0: scarto della cima dei giocatori simulati — inversa esatta del piatto del gioco, senza il tetto; «gira tanto» oltre la mira piena', async () => {
+test('B36.0: scarto della punta dei giocatori simulati — inversa esatta del piatto del gioco, senza il tetto; «gira tanto» oltre la mira piena', async () => {
   const { devOfFace, FACE_DEAD } = await import('../src/natpf/natpf_direction.js');
   const { faceAimFromDev, INTENT } = await import('../src/natpf/natpf_stroke_intent.js');
   const { cimaSimulata } = await import('../scripts/audit/b36/simulati.mjs');
@@ -80,7 +80,7 @@ test('B36.0: scarto della cima dei giocatori simulati — inversa esatta del pia
   const P = { wristSd: .3 }, a = cimaSimulata(P, .4, true, 1.5);
   assert.equal(a.face, Math.max(-1, Math.min(1, .4 + 1.5*.3))); assert.equal(a.aimFull, 17); assert.equal(a.aimDev, +(3 + (.4 + 1.5*.3)*14).toFixed(1));
   assert.equal(cimaSimulata(P, 0, false, 0).aimDev, 0);
-  // «gira tanto» (30 ± 12°): quando mira la cima gira di 30° (piatto di oggi tagliato a 1), quando non mira come gli altri
+  // «gira tanto» (30 ± 12°): quando mira la punta gira di 30° (piatto di oggi tagliato a 1), quando non mira come gli altri
   const G = { wristSd: .3, giro: 30, giroSd: 12 };
   assert.equal(cimaSimulata(G, -.6, true, 0).aimDev, -30); assert.equal(cimaSimulata(G, -.6, true, 0).face, -1);
   assert.equal(cimaSimulata(G, .6, true, 1).aimDev, 42); assert.equal(cimaSimulata(G, .6, false, 0).aimDev, +(3 + .6*14).toFixed(1));
@@ -90,12 +90,12 @@ test('B36.0: scarto della cima dei giocatori simulati — inversa esatta del pia
 // ora mandano anche natpf.aimDev e natpf.aimFull, giocano identici, punto per punto e colpo per colpo.
 // B48: impronte riprese dopo il servizio della CPU vario (direzione ed effetto a ogni livello, a Casual e Bambini mai più
 // veloce di chi gioca) e la smorzata della Leggenda al più una ogni 8 colpi: le partite cambiano per quelli (prima 39e0eab60444,
-// 3c9754821f05, 3e60257b2773, 3d0b93d57253, 71ff6a88fcb7). Lo scarto della cima continua a non cambiare niente: la regola
+// 3c9754821f05, 3e60257b2773, 3d0b93d57253, 71ff6a88fcb7). Lo scarto della punta continua a non cambiare niente: la regola
 // nuova della direzione resta a 0 colpi.
 // B48.1: riprese di nuovo per i rimbalzi del servizio della CPU nei terzi e i servizi profondi (Pro, Evento, Leggenda;
 // Bambini con «T» e largo nei loro terzi); Casual non cambia, e la risposta al servizio dopo il rimbalzo (natpf_impact) da
 // sola non le cambiava (prima e3ef8874f1f7, 41e2692020f2, c9a0543602ef, b56e5d5a6586)
-test('B36.0: rally-balance con lo scarto della cima — partite identiche alla base, colpi contati, nessuno con la regola nuova', async () => {
+test('B36.0: rally-balance con lo scarto della punta — partite identiche alla base, colpi contati, nessuno con la regola nuova', async () => {
   const { createHash } = await import('node:crypto');
   const { simulate, PHONE_PROFILES } = await import('../scripts/audit/rally-balance.mjs');
   const sha = x => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 12);
@@ -108,7 +108,7 @@ test('B36.0: rally-balance con lo scarto della cima — partite identiche alla b
   // i primi tre profili del telefono restano quelli delle impronte (b20, b25, b37); i nuovi in fondo
   assert.deepEqual(Object.keys(PHONE_PROFILES).slice(0, 4), ['tennista', 'amatore', 'bambino', 'umano']);
   for (const k of ['medioTel', 'giraTanto', 'giraTanto40']) assert.ok(PHONE_PROFILES[k]?.swing, k);
-  // il gesto arriva al motore con lo scarto della cima e la mira piena
+  // il gesto arriva al motore con lo scarto della punta e la mira piena
   let visto = null;
   simulate({ profile: 'giraTanto', difficulty: 'pro', points: 12, seed: 3, onStep: e => { const L = e.natpfLastRacket; if (L?.who === 'player' && L.aimFull) visto = L; } });
   assert.equal(visto?.aimFull, 17);
@@ -127,7 +127,7 @@ test('B36.0: banco della direzione sul rimbalzo vero — fuori come l’arbitro,
   // tre posizioni: la palla arriva a chi colpisce dove sta
   const dx = D.strike(colpoTel(0, 3), { e, u: 0, posizione: 2.4, giudice: 'rimbalzo' }), sx = D.strike(colpoTel(0, 3), { e, u: 0, posizione: -2.4, giudice: 'rimbalzo' });
   assert.ok(dx.hitX > 2.5 && sx.hitX < -1.5 && dx.bx > sx.bx, `${dx.hitX} ${sx.hitX} ${dx.bx} ${sx.bx}`);
-  // attesa della posa «pronto»: con la cima ferma 2 s il gioco legge meno giro (la posa «pronto» lo assorbe)
+  // attesa della posa «pronto»: con la punta ferma 2 s il gioco legge meno giro (la posa «pronto» lo assorbe)
   const A = D.attesaB36({ semi: 1, attese: [0, 2000] });
   assert.equal(A[0].giroPct, 100); assert.ok(A[1].giroPct < 90 && A[1].dx < 0, JSON.stringify(A));
   const S = D.serieB36({ semi: 2, models: ['piatto'], wants: ['cross'] });

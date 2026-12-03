@@ -20,7 +20,7 @@ export const INTENT = Object.freeze({
                      // 23/10 un dritto da 1005 °/s in top spin (piano 0,65, salita 0,63) è diventato un pallonetto in rete
   // Con la salita abituale (calibrazione o, dopo qualche colpo, imparata giocando): la testa sale almeno lobRelMin e
   // lobRel più del proprio colpo normale, con lo swing più verticale che orizzontale (|piano| fino a lobRelPlane).
-  // 29/10 pomeriggio: con il telefono nel palmo e la cima in avanti i colpi normali di chi gioca scendono (salita
+  // 29/10 pomeriggio: con il telefono nel palmo e la punta in avanti i colpi normali di chi gioca scendono (salita
   // −0,3…0) e i suoi gesti dal basso verso l'alto arrivavano a 0,53–0,64 con il piano a 0,47–0,61: tre su quattro
   // restavano top spin. Il top spin pieno di chi ha la salita abituale 0,3 (0,63, piano 0,65) resta un top spin
   lobRelMin: .5, lobRel: .45, lobRelPlane: .7,
@@ -103,7 +103,7 @@ export const swingReach = angle => (Number.isFinite(angle) ? clamp((angle - INTE
 // Tipo di colpo dalla forma. ballHigh: la palla all'impatto sarà alta (zona della schiacciata); se non si sa, null.
 // riseRef: salita abituale dei propri colpi normali in quel verso (imparata giocando o dalla calibrazione,
 // natpf_phone_racket.habitualRise). Con il telefono in verticale nel pugno il polso che prona abbassa la testa della
-// racchetta virtuale anche nel colpo normale (presa del 19/10), con il telefono nel palmo e la cima in avanti il colpo
+// racchetta virtuale anche nel colpo normale (presa del 19/10), con il telefono nel palmo e la punta in avanti il colpo
 // normale scende (29/10): top spin e piatto si leggono rispetto a questa; tagliato e schiacciata si spostano solo per
 // diventare più difficili, il pallonetto si misura sopra il proprio colpo normale. Senza (null) le soglie assolute.
 // Restituisce { shot, conf (margine 0…1 dalla soglia più vicina), why }, più byShape: true quando il colpo è riconosciuto
@@ -203,10 +203,10 @@ export const aimFullOf = level => AIM_FULL[aimLevelOf(level)];
 // livello dai gradi della mira piena (diagnostica: ogni colpo registra i gradi con cui è stato letto), null se non è uno dei tre
 export const aimLevelFromFull = deg => AIM_LEVELS.find(k => AIM_FULL[k] === deg) || null;
 
-// Credibilità della cima, 0…1 (B36.3, docs/b77/direzione-b36-3.md): la fiducia che il piatto dà da sempre allo scarto della
+// Credibilità della punta, 0…1 (B36.3, docs/b77/direzione-b36-3.md): la fiducia che il piatto dà da sempre allo scarto della
 // cima dal proprio colpo abituale. Piena (1) fino a INTENT.faceTrust (45°), in calo fino a 0 a faceTrust + faceTrustSpan
 // (60°); 0 se lo scarto manca (centro della mira non ancora imparato, gesto verticale, telefono senza direzione). Con la
-// direzione «Nuova» decide quanto il colpo segue la cima e quanto il momento del colpo, come «Classica»
+// direzione «Nuova» decide quanto il colpo segue la punta e quanto il momento del colpo, come «Classica»
 // (natpf_stroke_outcome.strokeOutcome, natpf_direction.credOf)
 export const faceCredFromDev = dev => (Number.isFinite(dev) ? 1 - clamp((Math.abs(dev) - INTENT.faceTrust)/INTENT.faceTrustSpan) : 0);
 
@@ -230,7 +230,7 @@ export function faceAimFromDev(dev, full = null){
 //   la palla alta (la schiacciata resta quella)
 //   aimFull: gradi della mira piena (sensibilità della mira scelta dallo staff, AIM_FULL); null = la base (17°)
 //   axesFixed (B77): il telefono riordina gli assi del giroscopio (classifyStroke: regola «pallonetto da gesto forte»)
-// Restituisce anche faceCred (B36.3): la credibilità della cima dallo stesso scarto (faceCredFromDev)
+// Restituisce anche faceCred (B36.3): la credibilità della punta dallo stesso scarto (faceCredFromDev)
 export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, headingDev = null, riseRef = null, personal = null, aimFull = null, axesFixed = false } = {}){
   if (!s?.shape) return null;
   const useRaw = Number.isFinite(s.rawPeak) && (Number.isFinite(rawRef) || !Number.isFinite(ref));
@@ -252,7 +252,7 @@ export function strokeIntent(s, { ref = null, rawRef = null, ballHigh = null, he
     rise: finite(s.shape.rise), plane: finite(s.shape.plane), tilt: finite(s.shape.tilt), roll: finite(s.shape.roll),
     riseRef: Number.isFinite(riseRef) ? +clamp(riseRef, INTENT.riseRefMin, INTENT.riseRefMax).toFixed(3) : null,
     face: faceAimFromDev(headingDev, aimFull),
-    // B36.3: credibilità della cima (0…1) con cui il piatto qui sopra è stato letto; 0 se lo scarto manca
+    // B36.3: credibilità della punta (0…1) con cui il piatto qui sopra è stato letto; 0 se lo scarto manca
     faceCred: +faceCredFromDev(headingDev).toFixed(3),
   };
 }

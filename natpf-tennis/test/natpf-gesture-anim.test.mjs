@@ -109,7 +109,7 @@ const phoneOnScreen = (cam, pose) => {
   const a = cam.p(GP.add(pose.pos, GP.qrot(pose.q, [0, GP.PHONE.h/2, 0]))), b = cam.p(GP.add(pose.pos, GP.qrot(pose.q, [0, -GP.PHONE.h/2, 0])));
   return Math.hypot(a.x - b.x, a.y - b.y);
 };
-test('disegno: nelle pose chiave il telefono non è mai di taglio (schermo o dorso a ≥ 25° dalla linea di vista), a 448×280 è lungo ≥ 60 px all\'impatto, la palla tocca la cima (≤ 1 raggio) e «Impatto» è scritto in quell\'istante', () => {
+test('disegno: nelle pose chiave il telefono non è mai di taglio (schermo o dorso a ≥ 25° dalla linea di vista), a 448×280 è lungo ≥ 60 px all\'impatto, la palla tocca la punta (≤ 1 raggio) e «Impatto» è scritto in quell\'istante', () => {
   for (const id of GP.POSE_IDS){
     const P = GP.gesturePlan(id);
     if (P.still) continue;
@@ -272,7 +272,7 @@ test('primo piano dell’impatto: schermo nei colpi di dritto, dorso nei rovesci
         assert.equal(C.text, GP.IMPACT_FACE[id] > 0 ? 'Palla sullo SCHERMO' : 'Palla sul DORSO', tag);
         assert.ok(C.faceToClose < 60, `${tag}: faccia che colpisce a ${C.faceToClose.toFixed(0)}° dalla camera del primo piano`);
         // il centro della palla visto dal primo piano cade DENTRO il profilo del telefono, lontano dai bordi (revisione del 10/11:
-        // a 45° di lato il centro dei colpi di dritto cadeva oltre la cima e la palla si leggeva «accanto al telefono»)
+        // a 45° di lato il centro dei colpi di dritto cadeva oltre la punta e la palla si leggeva «accanto al telefono»)
         assert.ok(C.ballOn.inside && Math.abs(C.ballOn.x) <= (GP.PHONE.w/2 - .009)*100 && Math.abs(C.ballOn.y) <= (GP.PHONE.h/2 - .01)*100, `${tag}: centro della palla sulla faccia a (${C.ballOn.x}; ${C.ballOn.y}) cm`);
         assert.ok(C.faceToClose <= 50, `${tag}: primo piano a ${C.faceToClose.toFixed(0)}° dalla normale della faccia`);
         if (GP.IMPACT_FACE[id] > 0) assert.ok(C.faceToClose <= 22, `${tag}: schermo visto a ${C.faceToClose.toFixed(0)}° dalla normale (frontale)`);

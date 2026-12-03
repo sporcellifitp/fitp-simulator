@@ -381,7 +381,7 @@ test('punto 2 · casella «Al servizio» appena sopra la testa misurata (un picc
   const v = { x: 0, y: 0, w: 640, h: 720 }, low = serveTagPoint(new THREE.Vector3(0, 0, 10), cam, v), high = serveTagPoint(new THREE.Vector3(0, 0, 10), cam, v, serveTagHeight(2.4));
   assert.ok(high.y < low.y, `più in alto sullo schermo: ${high.y} < ${low.y}`);
 });
-test('punto 2 · la cima si affina nei primi istanti del servizio (racchetta che sale), poi resta ferma', () => {
+test('punto 2 · la punta si affina nei primi istanti del servizio (racchetta che sale), poi resta ferma', () => {
   const { e, M } = markerEngine(); e.elapsedTime = 10;
   const root = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(.5, 1.9, .5)), racket = new THREE.Mesh(new THREE.BoxGeometry(.3, .3, .05));
   body.position.y = .95; racket.position.y = 1.6; root.add(body, racket); e.player.root = root;
@@ -395,7 +395,7 @@ test('punto 2 · la cima si affina nei primi istanti del servizio (racchetta che
   pose(2.6); e.elapsedTime += SERVE_MARK.settle;                    // passato il tempo (lancio, colpo): ferma
   assert.ok(Math.abs(M.top(e.player) - 2.15) < 1e-6);
   assert.ok(Math.abs(M.tagHeight(e.player) - 2.15 - SERVE_MARK.tagGap) < 1e-6);
-  // solo mesh con la pelle (nessuna rigida in vista): l'affinamento non tocca la cima (non la porta a quella di base)
+  // solo mesh con la pelle (nessuna rigida in vista): l'affinamento non tocca la punta (non la porta a quella di base)
   const { e: e4, M: M4 } = markerEngine(); e4.elapsedTime = 5;
   const sk = new THREE.Group(); sk.add(Object.assign(new THREE.Mesh(new THREE.BoxGeometry(.4, 1.7, .4)), { isSkinnedMesh: true, boundingBox: null, computeBoundingBox(){ this.geometry.computeBoundingBox(); this.boundingBox = this.geometry.boundingBox.clone(); } }));
   sk.children[0].position.y = .85; e4.player.root = sk;

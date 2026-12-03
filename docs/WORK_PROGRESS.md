@@ -1480,3 +1480,22 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non fatto: pagina del telefono (figura della presa ancora piatta, testi con «cima»); testi della fiera invariati.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta); l'ultimo installer di prova resta `prova-23`.
 
+## 03/12/2026 · «Punta» al posto di «cima» in tutti i testi (FIERA e Super Shot)
+- Richiesta dell'utente: «sì, cima la odio, parla di punta del telefono oppure indica proprio che è meglio. Trova una
+  terminologia in italiano che sia di uso comune».
+- Intervento: sostituzione guidata delle frasi (non dei nomi nel codice): testi del gioco
+  (`natpf_gesture_motion.js`, `natpf_training.js`, `natpf_direction.js`, `natpf_gesture_demo.js`, `natpf_gesture_pose.js`,
+  `index.html`, diagnosi), pagina del telefono (`site/js/tennis/grip-art.js`, `lingua.js`, `main.js`,
+  `racchetta.js`), script dei rapporti, e le prove che fissano quelle frasi. «cima in avanti» → «punta in avanti»; «la
+  cima del telefono» → «la punta del telefono»; «la palla è in cima» → «in alto» / «nel punto più alto». Etichetta della
+  presa in 3D: «Punta in avanti», con la riga che parte dalla punta.
+- Prova nuova in `natpf-b98-asciutto` (7 in tutto): in 14 file con i testi che si leggono, fuori dai commenti, «cima»
+  non c'è.
+- Errore per strada: cambiati anche i commenti del registro delle partite, tre prove del Worker rosse (confrontano il
+  sorgente con quello pubblicato): registro riportato com'era, non è un testo per chi gioca.
+- Verifiche: gioco 2322/2322; sito 355/355; programma Windows 67/67; impronte `afbcac23abc18ad4` e
+  `62f5d8e1fff28dfb`; build fiera e generica (nei due pacchetti costruiti la frase «cima in avanti» non c'è più).
+- Non verificato: Windows, telefono vero. La pagina del telefono non è stata riguardata nel browser dopo il cambio (solo
+  le prove del sito).
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta): la fiera riceve i testi con la prossima versione.
+

@@ -44,7 +44,7 @@ test('segno dei sensori: i tocchi con il telefono in verticale lo confermano o l
   assert.equal(v.sign, 1);
 });
 
-// presa a martello (cima in avanti, display di lato), calibrazione rapida con il braccio o «Salta», poi dritti e rovesci
+// presa a martello (punta in avanti, display di lato), calibrazione rapida con il braccio o «Salta», poi dritti e rovesci
 function play({ ios = false, fix = false, skip = false, seed = 3 } = {}){
   const p = simPhone({ seed, shape: true, ios, fix });
   p.pose([0, 1, 0], 90); p.pose([1, 0, 0], -80); p.rest(500, 4);

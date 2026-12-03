@@ -54,7 +54,7 @@ async function game({ cast, w = 1920, h = 1080, query = 'intro=0' }){
   await p.waitForTimeout(800);
   return { ctx, p, errs };
 }
-// al servizio: partita vera, poi ciclo fermo, 80 passi del gioco a mano (1,33 s: la cima di chi batte si affina per 1,2 s)
+// al servizio: partita vera, poi ciclo fermo, 80 passi del gioco a mano (1,33 s: la punta di chi batte si affina per 1,2 s)
 // con le matrici aggiornate come farebbe il disegno, e un solo disegno vero (con la grafica in software lo stesso schermo con
 // i modelli 3D a 1920×1080 può durare secondi a fotogramma); misure a schermo della casella, della testa (anche la sagoma
 // vera: tutti i vertici visibili proiettati), del tabellone e del riquadro. mode: 'cpu' (contro la CPU), 'schermo' (stesso
@@ -185,7 +185,7 @@ const cost = p => p.evaluate(() => {
 // aspetto del B35b: fondo giallo accento, scritta blu scura in corsivo maiuscolo, angoli tondi (pillola), bordo scuro
 const YELLOW = 'rgb(232, 255, 58)', NAVY = 'rgb(7, 18, 51)';
 const looksB35 = t => !!t && /Al servizio/.test(t.text) && t.bg === YELLOW && t.color === NAVY && t.italic === 'italic' && t.upper === 'uppercase' && t.radius >= t.h/2 - 1 && /rgba\(5, 10, 28, 0\.9\)/.test(t.shadow);
-// appena sopra la testa: il fondo della casella sopra la cima del personaggio (1 px di tolleranza), non più lontano della
+// appena sopra la testa: il fondo della casella sopra la punta del personaggio (1 px di tolleranza), non più lontano della
 // sua altezza (né sotto la testa né lontana), centrata su chi batte (3 px); il fondo è il punto proiettato (tagHeight)
 const overHead = (t, v) => !!t && v.head.on && t.b <= v.head.y + 1 && v.head.y - t.b <= Math.max(16, t.h) && Math.abs(t.x - v.head.x) <= 3 && Math.abs(t.b - v.anchor.y) <= 2
   // e con la sagoma vera: il fondo della casella non scende sotto il punto più alto del personaggio (2 px di tolleranza: il

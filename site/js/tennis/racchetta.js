@@ -340,7 +340,7 @@ function calUi(){
 }
 function phaseText(){
   if (grip === 'flat' && phase === 'play') return 'Colpisci quando la palla arriva alla racchetta: gira il piatto verso dove vuoi mandarla, aprilo per il lob, chiudilo per il coperto.';
-  return { menu: 'Guarda il computer per iniziare.', toss: 'Colpisci quando la palla è in cima al lancio.', serve: 'Alza il telefono (o tocca lo schermo): lanci la palla. Poi colpisci quando è in alto.', play: 'Colpisci quando la palla arriva alla racchetta.', pause: phaseNote || 'Partita in pausa: guarda il computer. Se non riparte, tocca «Ricollega».', over: 'Partita finita: guarda il computer.' }[phase] || '';
+  return { menu: 'Guarda il computer per iniziare.', toss: 'Colpisci quando la palla è nel punto più alto.', serve: 'Alza il telefono (o tocca lo schermo): lanci la palla. Poi colpisci quando è in alto.', play: 'Colpisci quando la palla arriva alla racchetta.', pause: phaseNote || 'Partita in pausa: guarda il computer. Se non riparte, tocca «Ricollega».', over: 'Partita finita: guarda il computer.' }[phase] || '';
 }
 function flash(cls, big, sub, ms = 650, arrow = ''){ ui(big, sub, cls, arrow); clearTimeout(flashT); flashT = setTimeout(() => { flashT = null; paint(); }, ms); }
 

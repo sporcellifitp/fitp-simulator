@@ -20,8 +20,8 @@ export const SERVE_MARK = Object.freeze({
   // m: cima del personaggio (misurata sul modello: testa, o racchetta se è più alta), tenuta tra min e max; senza modello
   // il valore di base, che con tagGap dà i 2,25 m di prima del B37
   head: Object.freeze({ min: 1.6, max: 2.9, fallback: 2.13 }),
-  tagGap: .12,                                                     // m tra la cima del personaggio e il fondo della casella «Al servizio»
-  settle: 1.2,                                                     // s di gioco dalla prima misura in cui la cima si affina (un giro della racchetta che oscilla)
+  tagGap: .12,                                                     // m tra la punta del personaggio e il fondo della casella «Al servizio»
+  settle: 1.2,                                                     // s di gioco dalla prima misura in cui la punta si affina (un giro della racchetta che oscilla)
   ahead: Object.freeze({ min: -.5, max: 1 }),                      // m: profondità della parte più alta rispetto al centro (+ verso la rete)
   box: Object.freeze({ line: .14, inset: .06, fill: .2, pulse: .14, hz: 1.1, y: .03 }),   // contorno e rientro (m), riempimento, impulso
 });
@@ -48,7 +48,7 @@ export function serveMarkOn(engine){
 // circa 1,8–1,9 m): contandoli, come nel B37, la casella sarebbe stata mezzo metro sopra la testa. Mesh con la pelle (modelli
 // 3D) nella posa di adesso. refine: solo le mesh rigide (le mesh con la pelle costano qualche millisecondo: migliaia di
 // vertici da piegare) e con le matrici dell'ultimo disegno, senza ricalcolarle (non tocca niente del gioco).
-// Con la cima anche dove sta in profondità: la parte più alta può essere davanti al centro del personaggio (con Lob & Drop
+// Con la punta anche dove sta in profondità: la parte più alta può essere davanti al centro del personaggio (con Lob & Drop
 // la racchetta alzata, 0,5–0,7 m verso la rete) e, vista dalla camera alta dietro chi batte, una cosa più avanti sale sullo
 // schermo: a parità di altezza la racchetta arrivava alla casella messa sopra il centro. Per le mesh rigide vicine alla
 // cima (8 cm) il vertice più alto vero, con la sua profondità: il riquadro di un telaio inclinato ha il centro più indietro
@@ -82,7 +82,7 @@ function visibleTop(root, refine = false){
 const clampTop = t => Math.max(SERVE_MARK.head.min, Math.min(SERVE_MARK.head.max, t));
 const side = actor => (actor?.sideSign < 0 ? -1 : 1);
 const aheadOf = (actor, z) => Math.max(SERVE_MARK.ahead.min, Math.min(SERVE_MARK.ahead.max, ((actor.pos?.z || 0) - z)*side(actor)));
-// cima e profondità della parte più alta che si vede ({ top, ahead }); senza modello la cima di base, al centro
+// cima e profondità della parte più alta che si vede ({ top, ahead }); senza modello la punta di base, al centro
 export function measureTop(actor){
   const root = actor?.root;
   if (!root?.isObject3D) return { top: SERVE_MARK.head.fallback, ahead: 0 };
@@ -90,7 +90,7 @@ export function measureTop(actor){
   return Number.isFinite(h.y) ? { top: clampTop(h.y - (actor.pos?.y || 0)), ahead: aheadOf(actor, h.z) } : { top: SERVE_MARK.head.fallback, ahead: 0 };
 }
 export const headTop = actor => measureTop(actor).top;
-// altezza (m da terra) del fondo della casella «Al servizio»: appena sopra la cima del personaggio. È il punto che il motore
+// altezza (m da terra) del fondo della casella «Al servizio»: appena sopra la punta del personaggio. È il punto che il motore
 // e lo stesso schermo proiettano; la casella sta sopra quel punto (translate(-50%, -100%) in styles.css)
 export const serveTagHeight = top => top + SERVE_MARK.tagGap;
 
@@ -126,7 +126,7 @@ export class NatpfServeMarker {
       if (root?.isObject3D && now - c.t0 >= 0 && now - c.t0 < SERVE_MARK.settle){
         // (cima e profondità tenute al massimo ognuna per conto suo: la casella resta sopra la racchetta che oscilla
         // avanti e indietro; vista dal fondo opposto più avanti vuol dire più vicino e più in basso: qualche pixel)
-        // (nessuna mesh rigida in vista: niente da affinare, non la cima di base)
+        // (nessuna mesh rigida in vista: niente da affinare, non la punta di base)
         const h = visibleTop(root, true);
         if (Number.isFinite(h.y)){
           const top = clampTop(h.y - (actor.pos?.y || 0)), ahead = aheadOf(actor, h.z);
@@ -162,7 +162,7 @@ export class NatpfServeMarker {
     this.fillMat.opacity = M.box.fill + M.box.pulse*k;
     this.lineMat.opacity = .8 + .2*k;
   }
-  // altezza (m da terra) del fondo della casella «Al servizio» sopra chi batte: la cima del suo personaggio più tagGap
+  // altezza (m da terra) del fondo della casella «Al servizio» sopra chi batte: la punta del suo personaggio più tagGap
   tagHeight(actor){
     return serveTagHeight(this.top(actor));
   }

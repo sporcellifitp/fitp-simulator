@@ -7,14 +7,14 @@
 //     (game_engine.natpfReadDir: dirModelFor; dalla revisione del B73 anche all'inizio di minigiochi, riscaldamento e
 //     scambi di prova) e scritto nel registro in ogni riga «partita» e «minigioco» (campo dir);
 //   - colpo giocato con la regola nuova: lo dice l'esito del colpo (out.rule === 'nuova'; campo nr della riga «colpo»);
-//     dalla B36.3 l'esito porta anche la credibilità della cima (out.cred, 0…1; campo cr della riga «colpo»).
+//     dalla B36.3 l'esito porta anche la credibilità della punta (out.cred, 0…1; campo cr della riga «colpo»).
 //
-// Tappa B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md, richiesta dell'utente del 20/11: «vai avanti»).
+// Tappa B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md, richiesta dell'utente del 20/11: «vai avanti»).
 // Interruttore dello staff «Direzione dei colpi: Classica · Nuova» nel pannello dello stand, accanto a «Mira del telefono».
 // «Classica» è il valore di base e il gioco di sempre, identico. Con «Nuova», solo per i colpi dei telefoni con la forma del
 // colpo (intenzione dal telefono, non ricostruita: webcam, mouse, tastiera e telefoni vecchi restano con la regola di oggi)
-// e non per la schiacciata (il piano la lascia com'è), quando la cima è credibile (B36.3, qui sotto):
-//   • la cima comanda: la mira è il piatto (natpf_stroke_intent.faceAimFromDev, la curva di oggi: piena alla mira piena
+// e non per la schiacciata (il piano la lascia com'è), quando la punta è credibile (B36.3, qui sotto):
+//   • la punta comanda: la mira è il piatto (natpf_stroke_intent.faceAimFromDev, la curva di oggi: piena alla mira piena
 //     dello staff, 17/20/23°, poi in calo tra 45° e 60°) meno c · 0,3 · tempo (DIRECTION.timeWeight; c = +1 dritto del
 //     destro e rovescio del mancino, −1 l'altro lato). Oggi il tempo pesa quanto il piatto (1);
 //   • niente spinta naturale verso l'incrociato (DIRECTION.natural 0; oggi 0,1);
@@ -27,10 +27,10 @@
 //
 // Tappa B36.3 «Cima non credibile → tempo pieno come Classica» (B77, docs/b77/direzione-b36-3.md; decisione dell'utente del
 // 22/11: «Nuova» resta accesa allo stand, con la B36.3 ridefinita così rispetto al piano, che la chiamava «Riferimento della
-// mira»). Allo stand, con «Nuova» accesa il 21/11 (276 partite), la cima non era credibile in metà dei colpi (metà entro
+// mira»). Allo stand, con «Nuova» accesa il 21/11 (276 partite), la punta non era credibile in metà dei colpi (metà entro
 // ±48°, 52,7% oltre 45°): quei colpi avevano piatto 0 e il tempo che pesava solo 0,3, cioè la palla al centro (palle oltre
-// 2,5 m dal centro 54% → 27%: «campo chiuso»). Ora ogni colpo con la regola nuova ha una CREDIBILITÀ DELLA CIMA cred (0…1):
-// la fiducia che il piatto dà da sempre allo scarto della cima (natpf_stroke_intent.faceCredFromDev: 1 fino a 45°, in calo
+// 2,5 m dal centro 54% → 27%: «campo chiuso»). Ora ogni colpo con la regola nuova ha una CREDIBILITÀ DELLA PUNTA cred (0…1):
+// la fiducia che il piatto dà da sempre allo scarto della punta (natpf_stroke_intent.faceCredFromDev: 1 fino a 45°, in calo
 // fino a 0 a 60°; 0 se lo scarto manca: centro della mira non ancora imparato, gesto verticale, telefono senza direzione).
 // La porta l'intenzione (campo faceCred) e la riporta l'esito (campo cred, solo con rule: 'nuova'):
 //   • cred 1: la regola nuova qui sopra, identica alla B36.1;
@@ -52,7 +52,7 @@ export const DIR_MODELS = Object.freeze(['classica', 'nuova']);
 export const DIR_DEFAULT = 'classica';
 export const dirModelOf = engine => (DIR_MODELS.includes(engine?.natpfDirModel) ? engine.natpfDirModel : DIR_DEFAULT);
 export const usedNewRule = out => out?.rule === 'nuova';
-// Giocatori simulati dei banchi (B36.0): lo scarto della cima in gradi (natpf.aimDev) che dà un piatto f, l'inversa di
+// Giocatori simulati dei banchi (B36.0): lo scarto della punta in gradi (natpf.aimDev) che dà un piatto f, l'inversa di
 // natpf_stroke_intent.faceAimFromDev (zona morta INTENT.faceDead, mira piena a `full` gradi). Senza il tetto: f oltre ±1
 // (il piatto che il gioco di oggi taglia a ±1) è uno scarto oltre la mira piena, come una persona che gira di più
 export const FACE_DEAD = 3;
@@ -66,7 +66,7 @@ export const DIRECTION = Object.freeze({ timeWeight: .3, natural: 0, follow: 0 }
 // natpf_stroke_outcome.eventIntent mette derived) e colpo che non sia la schiacciata
 export const newRuleFor = (model, intent, shot = intent?.shot) =>
   model === 'nuova' && !!intent && typeof intent === 'object' && !intent.derived && String(shot || '').toUpperCase() !== 'SMASH';
-// B36.3: credibilità della cima di un colpo con la regola nuova (0…1), dal campo faceCred dell'intenzione
+// B36.3: credibilità della punta di un colpo con la regola nuova (0…1), dal campo faceCred dell'intenzione
 // (natpf_stroke_intent.strokeIntent); senza il campo, o con un valore che non è un numero, 0: la palla di «Classica».
 // credRules.off: la B36.3 si spegne SOLO nelle prove di confronto e nei banchi («Nuova» della B36.1, la regola di prima:
 // credibilità sempre 1), come serveChoiceRules.off e netPlayRules.off; nel gioco è sempre accesa
@@ -90,10 +90,10 @@ export const dirModelFor = ({ forced = null, storage = globalThis.localStorage }
 
 // pannello dello stand: scritta del pulsante e avviso dopo il clic (funzioni pure). B36.3 (decisione dell'utente del 22/11:
 // «Nuova» resta accesa allo stand): la voce non dice più «in lavorazione, non da provare» (B36.1, piano §8); dice in breve
-// cosa fa, anche quando la cima non si legge bene. Il valore di base resta «Classica» (DIR_DEFAULT)
+// cosa fa, anche quando la punta non si legge bene. Il valore di base resta «Classica» (DIR_DEFAULT)
 export const dirButton = model => (dirModelFrom(model) === 'nuova' ? 'Nuova' : 'Classica');
 export const dirToast = model => `${dirModelFrom(model) === 'nuova'
-  ? 'Direzione dei colpi: Nuova. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica'
+  ? 'Direzione dei colpi: Nuova. La punta del telefono decide la direzione; quando la punta non si legge bene decide il momento del colpo, come nella Classica'
   : 'Direzione dei colpi: Classica, come sempre'}. Vale dalla prossima partita o minigioco; resta salvata`;
 
 // Zona del rimbalzo per chi colpisce (banchi e prove; la parola sullo schermo arriva con la B36.6): x nel riferimento di chi

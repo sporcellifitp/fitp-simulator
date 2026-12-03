@@ -1,8 +1,8 @@
 // B36.0 (docs/b36/misure-b36-0.md): i giocatori simulati dei banchi vedono la direzione del telefono.
-//   cimaSimulata  piatto letto di un colpo simulato e, dagli stessi numeri, lo scarto della cima in gradi (natpf.aimDev) e
+//   cimaSimulata  piatto letto di un colpo simulato e, dagli stessi numeri, lo scarto della punta in gradi (natpf.aimDev) e
 //                 la mira piena (natpf.aimFull), come li manda il telefono. Un sorteggio solo (g, normale standard, preso
 //                 dal banco nello stesso punto di sempre): con «Classica» il motore non usa aimDev e le impronte restano
-//                 identiche. Profili «gira tanto» (giro, giroSd): quando mirano girano la cima di giro ± giroSd gradi
+//                 identiche. Profili «gira tanto» (giro, giroSd): quando mirano girano la punta di giro ± giroSd gradi
 //   contaColpo    quanti colpi della racchetta simulata hanno usato la regola nuova della direzione
 //                 (natpf_direction.usedNewRule sull'esito). Lo contano rally-balance.simulate, b19/due-umani.play,
 //                 b19/due-umani-distanza.match e direzione-telefono.mjs, così ogni banco costruito sopra di loro lo dice
@@ -10,9 +10,9 @@
 //                 impronte restano le stesse; sotto `node --test` niente riga: i test leggono out.direzione). Oggi la
 //                 regola nuova non c'è: 0 colpi. Dalla B36.1 un test fallisce se con «Nuova» restano 0.
 // B36.3 (B77, docs/b77/direzione-b36-3.md):
-//   faceCred      cimaSimulata dà anche la credibilità della cima dello scarto simulato (natpf_stroke_intent.faceCredFromDev),
+//   faceCred      cimaSimulata dà anche la credibilità della punta dello scarto simulato (natpf_stroke_intent.faceCredFromDev),
 //                 che i banchi mettono nell'intenzione come fa il telefono (intent.faceCred);
-//   CIMA_STAND    «cima come allo stand»: l'errore di lettura dello scarto della cima visto nel registro dello stand;
+//   CIMA_STAND    «cima come allo stand»: l'errore di lettura dello scarto della punta visto nel registro dello stand;
 //   REGOLE_B36    le tre regole che i banchi confrontano; conRegola accende quella voluta per la durata di una misura.
 import { usedNewRule, devOfFace, FACE_DEAD, credRules } from '../../../src/natpf/natpf_direction.js';
 import { AIM_FULL, faceAimFromDev, faceCredFromDev } from '../../../src/natpf/natpf_stroke_intent.js';
@@ -20,7 +20,7 @@ import { AIM_FULL, faceAimFromDev, faceCredFromDev } from '../../../src/natpf/na
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const giro180 = a => { while (a > 180) a -= 360; while (a < -180) a += 360; return a; };
 // «Cima come allo stand» (B36.3). Registro dello stand del 21/11/2026 (276 partite con «Nuova»): metà dei colpi ha lo scarto
-// della cima entro ±48°, il 52,7% oltre 45° (i file non ci sono più: restano questi due numeri, docs/PROJECT_MEMORY.md
+// della punta entro ±48°, il 52,7% oltre 45° (i file non ci sono più: restano questi due numeri, docs/PROJECT_MEMORY.md
 // «B75»). Modello DICHIARATO: lo scarto letto dal telefono è quello voluto dal giocatore simulato più un errore di lettura
 // normale, di media 0 e deviazione standard `sd` gradi, riportato in ±180°. Una normale di media 0 e deviazione 71,2° dà
 // tutti e due i numeri: metà entro ±48,0° (0,6745 × 71,2) e 52,7% oltre 45°; oltre 60° (credibilità 0) il 39,9%, tra 45° e
@@ -67,7 +67,7 @@ if (process.env.NATPF_B36_1 === '1') credRules.off = true;
 export const REGOLA = { colpi: 0, nuova: 0 };
 let armato = false;
 // out: l'esito del colpo (natpfLastRacket.out); conti: i conti del banco (out.direzione), facoltativi
-// (B36.3: tra i colpi con la regola nuova, quanti con la cima non del tutto credibile, credMeno: cred < 1, e per niente,
+// (B36.3: tra i colpi con la regola nuova, quanti con la punta non del tutto credibile, credMeno: cred < 1, e per niente,
 // credZero: cred 0; i due conti nascono solo con il primo colpo nuovo: con «Classica» i conti restano quelli di sempre)
 export function contaColpo(out, conti = null){
   const nuova = usedNewRule(out), meno = nuova && out.cred < 1 ? 1 : 0, zero = nuova && out.cred === 0 ? 1 : 0;

@@ -81,7 +81,7 @@ test('in campo: il personaggio 3D prende il posto del tennista con il profilo «
     assert.equal(a.natpfPersona3d, id); assert.equal(a.natpfMascot3dOn, true); assert.equal(rig.key, id);
     assert.equal(rig.profile.id, 'persona');
     assert.equal(a.model.visible, false, 'tennista nascosto');
-    // altezza in campo: la cima della testa a ~1,86 m (profilo), qualunque sia l'altezza del modello
+    // altezza in campo: la punta della testa a ~1,86 m (profilo), qualunque sia l'altezza del modello
     const top = world(bone(a, 'head_end')).y;
     assert.ok(top > 1.6 && top < 2.0, `${id}: cima della testa a ${top.toFixed(2)} m`);
   }

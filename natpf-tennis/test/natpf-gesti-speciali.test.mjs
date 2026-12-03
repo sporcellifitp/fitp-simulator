@@ -57,8 +57,8 @@ test('niente colpi in più: il rientro della mano dopo un tagliato o un dritto n
   }
 });
 
-test('telefono capovolto nel pugno (la cima in basso): il pallonetto resta un pallonetto, come con il telefono dritto', () => {
-  // prima la testa della racchetta virtuale era sempre la cima del telefono: con la cima in basso puntava in basso e il
+test('telefono capovolto nel pugno (la punta in basso): il pallonetto resta un pallonetto, come con il telefono dritto', () => {
+  // prima la testa della racchetta virtuale era sempre la punta del telefono: con la punta in basso puntava in basso e il
   // pallonetto si leggeva come un colpo normale (salita 0,2–0,4)
   const LOBG = { axis: [1, .25, 0], peak: 420, ms: 320, rc: [.3, -.55, -.3] }, DROPG = { axis: [-1, .35, 0], peak: 260, ms: 300, rc: [.3, -.35, -.45] };
   for (const flip of [false, true]) for (const tilt of [0, 30]){

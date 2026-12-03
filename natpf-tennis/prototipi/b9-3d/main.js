@@ -27,7 +27,7 @@ const CARDS = {
   ready: ['Posizione di partenza', 'Gomito piegato, mano davanti alla pancia, telefono fermo: ogni colpo parte da qui e torna qui.'],
   forehand: ['Dritto', 'Porta la mano verso destra, poi chiudi il braccio come una porta: sempre più veloce fino alla palla, poi accompagna.'],
   backhand: ['Rovescio', 'Mano davanti all’anca sinistra, poi apri il braccio verso destra: la velocità massima arriva sulla palla.'],
-  serve: ['Servizio', 'Lancia (la mano sale in avanti), porta la mano sopra la testa e colpisci quando la palla è in cima.'],
+  serve: ['Servizio', 'Lancia (la mano sale in avanti), porta la mano sopra la testa e colpisci quando la palla è in alto.'],
   lob: ['Pallonetto', 'Dal basso verso l’alto, senza fretta: la mano sale mentre colpisce.'],
   drop: ['Palla corta', 'Un colpo corto e morbido: la mano va avanti piano e si ferma presto.'],
   flat: ['Piatto', 'Il tuo dritto, più veloce e più secco.'],
@@ -172,10 +172,10 @@ const trailGeo = new THREE.BufferGeometry();
 trailGeo.setAttribute('position', new THREE.BufferAttribute(trailPos, 3));
 trailGeo.setAttribute('color', new THREE.BufferAttribute(trailCol, 4));
 { const ix = []; for (let i = 0; i < TRAIL_N - 1; i++){ const a = 2*i; ix.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } trailGeo.setIndex(ix); }
-// La scia sta dove è passata la cima, quindi spesso DAVANTI al telefono (che si allontana dalla camera): sullo schermo
+// La scia sta dove è passata la punta, quindi spesso DAVANTI al telefono (che si allontana dalla camera): sullo schermo
 // coprirebbe il telefono all'impatto. La sua profondità si sposta indietro di TRAIL_BIAS lungo il raggio della camera
 // (stessa posizione sullo schermo): il telefono e la mano la coprono, come una scia di movimento dietro l'oggetto.
-const TRAIL_BIAS = .20;   // 12 cm non bastavano all'impatto del dritto (la cima fa ~16 cm in 20 ms verso la rete)
+const TRAIL_BIAS = .20;   // 12 cm non bastavano all'impatto del dritto (la punta fa ~16 cm in 20 ms verso la rete)
 const trailMat = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
 trailMat.onBeforeCompile = sh => {
   sh.vertexShader = sh.vertexShader.replace('#include <project_vertex>', '#include <project_vertex>\n' +
@@ -355,7 +355,7 @@ function applyPose(t){
   const st = boneState(bind, pos, P.q);
   st.bones.forEach((b, i) => { bones[i].position.set(b.p[0], b.p[1], b.p[2]); bones[i].quaternion.set(b.q[0], b.q[1], b.q[2], b.q[3]); });
   phone.group.position.set(pos[0], pos[1], pos[2]); phone.group.quaternion.set(P.q[0], P.q[1], P.q[2], P.q[3]);
-  // scia della cima del telefono
+  // scia della punta del telefono
   const p = planFor(id);
   const camRig = rig.worldToLocal(camera.position.clone());
   const pts = [], spd = [];

@@ -4,7 +4,7 @@
 //   gesturePose(id, t, { hand, grip }) → { pos, q, phase, label, u, speed, contact, cycle, trunk, chain }
 //   gesturePlan(id, { grip })          → { total, contact, tossPeak, T, keys, phases, peak, travel, ball, ... }
 //   gestureRig(pose, { hand })         → busto, spalla, gomito, polso, dita e pollice nel campo (dati del disegno)
-//   gestureBall(id, t, { hand })       → posizione della palla (arriva sulla cima del telefono nell'istante del contatto)
+//   gestureBall(id, t, { hand })       → posizione della palla (arriva sulla punta del telefono nell'istante del contatto)
 //
 // È la posa del telefono che l'animazione DISEGNA e che test/natpf-gesture-pose.test.mjs fa leggere al telefono simulato
 // completo (test/pose-sensors.mjs → test/phone-sim.mjs: rilevatore vero, forma del colpo, calibrazione rapida, mappatura
@@ -86,7 +86,7 @@ export const mirrorPos = p => [-p[0], p[1], p[2]];
 export const mirrorQ = q => [q[0], -q[1], -q[2], q[3]];
 
 /* ---------- presa ---------- */
-// grip: 'palmo' | 'martello' (GRIP_POSE) | { lean, tilt } (presa nel palmo con la cima lean gradi verso l'interno e tilt
+// grip: 'palmo' | 'martello' (GRIP_POSE) | { lean, tilt } (presa nel palmo con la punta lean gradi verso l'interno e tilt
 // gradi in avanti, come test/arm-sim.photoGrip) | { euler }. Predefinita: la presa insegnata (GRIP_STYLE). È
 // l'orientamento del telefono nella posizione di partenza; nella mano il telefono resta poi rigido (gripInHand).
 export function gripQuat(grip = GRIP_STYLE){
@@ -159,7 +159,7 @@ export function localHand(H){
 // come un manico; il dorso sul palmo, il pugno attorno alla metà bassa, le quattro dita attorno al bordo lungo sinistro
 // (−x: in mano è il bordo inferiore) con i polpastrelli sul bordo del vetro, il pollice disteso lungo il bordo destro (+x:
 // in alto), il polso dietro la base (y −118 mm), dritto: l'avambraccio (polso → gomito) prosegue l'asse lungo del telefono
-// girato di GRIP_POSE.racchetta.cock gradi verso il pollice (la cima è più in alto della base). Stesso formato di HAND.
+// girato di GRIP_POSE.racchetta.cock gradi verso il pollice (la punta è più in alto della base). Stesso formato di HAND.
 export const HAND_RACCHETTA = Object.freeze({
   wrist: [12, -118, -27], wristR: [27, 19],
   heel: [[30, -96, -22, 20], [2, -100, -23, 18], [14, -70, -25, 22]],
@@ -216,27 +216,27 @@ export function armChain(j, breath = 0){
 const REST_HAND = armChain(REST).hand;
 // Scheda «Presa» con la presa a racchetta (B17.1 passo B2, decisione dell'utente del 09/11 sera: «come la mia impugnatura del
 // video»; correzione dopo la revisione): il telefono nella mano come MISURATO nei colpi (PHONE_IN_HAND_VIDEO) nella posa delle
-// foto dell'utente (docs/b17/presa-foto.md: il telefono lungo l'avambraccio come un manico, cima in avanti e alzata di ~20°,
+// foto dell'utente (docs/b17/presa-foto.md: il telefono lungo l'avambraccio come un manico, punta in avanti e alzata di ~20°,
 // quattro dita attorno al bordo inferiore, pollice lungo il bordo superiore, polso dritto). Risolta per quei vincoli (cima in
 // avanti e 20° in su, bordo del pollice in alto, schermo un poco in alto, polso dritto fl = dv = 0, gomito al fianco, mano
 // davanti all’anca destra, avambraccio fuori dal busto: scripts/video/ottimizza.mjs --presa): gomito al fianco, avambraccio in avanti, polso a (0,23; 1,09;
 // −0,28). Con la presa misurata lo schermo guarda verso l’interno (verso sinistra e 22° in su), il dorso verso destra: come
 // nelle foto («davanti», presa da davanti a sinistra, vede lo schermo; «dietro», da dietro a destra, il dorso).
 // Prima la scheda mostrava il primo piano del video (1–5 s: telefono di traverso davanti al petto, schermo verso la camera,
-// cima verso la sinistra di chi gioca: REST_RACCHETTA_PRIMO_PIANO): lì l'utente MOSTRA lo schermo alla camera, e con la mano
+// punta verso la sinistra di chi gioca: REST_RACCHETTA_PRIMO_PIANO): lì l'utente MOSTRA lo schermo alla camera, e con la mano
 // disegnata (HAND_RACCHETTA, dalle foto: pollice sul bordo +x) il pollice veniva SOTTO e le dita sopra, il contrario del
-// video e della foto; con il pollice in alto e lo schermo verso la camera la cima va verso la DESTRA di chi gioca e la
+// video e della foto; con il pollice in alto e lo schermo verso la camera la punta va verso la DESTRA di chi gioca e la
 // presa misurata chiede il gomito alzato davanti al petto e la rotazione dell'omero al limite (−88…−97°): misure in
 // docs/b17/ottimizzazione.md §1.
 export const REST_RACCHETTA = Object.freeze({ tau: 0, lat: 0, y: 0, p: 30.1, e: 8, r: 1.4, b: 79.3, pro: 16.9, fl: 0, dv: 0 });
 // alternativa (non usata): il primo piano del video, 1–5 s (mano a (0,05; 1,16; −0,30), schermo a 18° dalla direzione dello
-// schermo di gioco, cima verso la sinistra; pollice in BASSO: la punta del pollice a 1,07 m, sotto il polso a 1,16 m)
+// schermo di gioco, punta verso la sinistra; pollice in BASSO: la punta del pollice a 1,07 m, sotto il polso a 1,16 m)
 export const REST_RACCHETTA_PRIMO_PIANO = Object.freeze({ tau: 0, lat: 0, y: 0, p: 64.3, e: 46.8, r: 74.9, b: 83.4, pro: 165, fl: -21.5, dv: 12.2 });
 export const REST_RACCHETTA_FOTO = Object.freeze({ tau: 0, lat: 0, y: 0, p: -38.7, e: 12.9, r: -40, b: 90.1, pro: 76.4, fl: 0, dv: 0 });
 // Posizione di partenza dei COLPI e della scheda «Posizione di partenza» con la presa a racchetta (B17.1, passo B, giro 2):
 // la stessa posizione della mano di REST (telefono davanti al petto, gomito al fianco) con il polso quasi dritto (flesso 9°,
 // non deviato) e l'avambraccio pronato di 36° (REST: 27°/−12°/24°), così il telefono prosegue l'avambraccio come nelle
-// foto (cima in avanti-sinistra e 22° in su, pollice in alto, schermo verso chi gioca e in su). Scelta MISURATA con il
+// foto (punta in avanti-sinistra e 22° in su, pollice in alto, schermo verso chi gioca e in su). Scelta MISURATA con il
 // telefono simulato su tutte le schede e gli esercizi della mira (destro e mancino, due calibrazioni, 0,8×/1×/1,25×):
 // nel piano (fl, pro) la zona fl 8–10 × pro 35–38 non dà nessun errore (144/144), fl 12 o pro ≤ 32 danno la palla corta
 // o il lungolinea letti in due colpi a 1,25×; con REST (polso piegato di 27°) il piatto con la calibrazione del braccio
@@ -258,11 +258,11 @@ const isRacket = grip => grip === 'racchetta' || (typeof grip === 'string' && !G
 // Posizione di partenza dei colpi DAL VIDEO (gesti-video.json «ready», 9,4–9,7 s, fermo: velocità 2D ≤ 0,16 m/s): MEDIA
 // degli angoli misurati nel tratto (media_angoli, polso compreso: pro 89, fl −23,5, dv −26,7 da Hands, decisione dell'utente
 // del 09/11 sera «la partenza come nel video»). Braccio che pende al fianco destro, avambraccio in avanti e in basso, mano
-// all'anca (0,16; 0,95; 0,00), con la presa misurata (PHONE_IN_HAND_VIDEO) la cima in avanti e in basso e lo schermo verso
+// all'anca (0,16; 0,95; 0,00), con la presa misurata (PHONE_IN_HAND_VIDEO) la punta in avanti e in basso e lo schermo verso
 // la coscia. È la partenza delle coreografie dal video (CHOREO_VIDEO) e della scheda «Posizione di partenza».
 export const REST_VIDEO = Object.freeze({ tau: -5.9, lat: 3, y: 0.0127, p: -74.7, e: 18, r: 2.5, b: 62.9, pro: 89, fl: -23.5, dv: -26.7 });
 // presa nella mano: il telefono rigido nel palmo, orientato in modo che nella posizione di partenza sia esattamente
-// gripQuat(grip) (per la presa nel palmo: schermo = normale del palmo, cima girata ~30° verso il pollice, come la foto;
+// gripQuat(grip) (per la presa nel palmo: schermo = normale del palmo, punta girata ~30° verso il pollice, come la foto;
 // per la racchetta è PHONE_IN_HAND_RACCHETTA)
 export const gripInHand = (grip = GRIP_STYLE) => isRacket(grip) ? PHONE_IN_HAND_RACCHETTA : qmul(qconj(REST_HAND), gripQuat(grip));
 
@@ -427,7 +427,7 @@ export const CHOREO = Object.freeze({
 // non è osservabile e la ricostruzione saltava di 140° tra due pose del rovescio). PASSO C (09/11): spalla (p, e, r),
 // gomito e polso (pro, fl, dv) RISOLTI insieme per la posizione misurata di polso e gomito E per l'orientamento del telefono
 // che il video mostra (lettura dell'analisi §1.1 e dei fogli V-*: dritto con lo schermo verso la camera per tutto il colpo e
-// la cima a destra in carica, in alto alla fine; servizio con lo schermo in avanti sopra la testa; tagliati con lo schermo che
+// la punta a destra in carica, in alto alla fine; servizio con lo schermo in avanti sopra la testa; tagliati con lo schermo che
 // si apre verso l'alto; scratchpad b17c/ik-solve.mjs, errori in docs/b17/gesti-dal-video.md). Prima il polso era tenuto a
 // quello della partenza e da una camera frontale il telefono era di taglio (0–19° alla fine del dritto). Il riconoscimento
 // non legge comunque questo insieme (posa-dal-video.md §3: VIDEO_CARDS vuoto), quindi qui conta la fedeltà al video. `tC` =
@@ -602,7 +602,7 @@ export const CAMERAS = Object.freeze({
   // presa nel palmo: dagli occhi di chi gioca e di lato; presa a racchetta (viewsBy, passo B2): dallo schermo di gioco come il
   // primo piano del video (schermo in vista) e da davanti a destra (di lato e dall'alto: mano e telefono di traverso; da
   // destra di profilo, come prima, il telefono era di taglio con la posa del primo piano)
-  grip: Object.freeze({ views: Object.freeze([[-.36, .78, .5], [.85, .4, .35]]), viewsBy: Object.freeze({ racchetta: Object.freeze([[-.6, .15, -.78], [.7, .35, -.62]]) }), mirrorBy: Object.freeze({ racchetta: true }), dist: 1.0, seq: Object.freeze([3, 1.5, 3, 1.5]), read: 'pollice sul bordo destro, dita attorno al sinistro, cima in avanti e verso l\u2019interno' }),
+  grip: Object.freeze({ views: Object.freeze([[-.36, .78, .5], [.85, .4, .35]]), viewsBy: Object.freeze({ racchetta: Object.freeze([[-.6, .15, -.78], [.7, .35, -.62]]) }), mirrorBy: Object.freeze({ racchetta: true }), dist: 1.0, seq: Object.freeze([3, 1.5, 3, 1.5]), read: 'pollice sul bordo destro, dita attorno al sinistro, punta in avanti e verso l\u2019interno' }),
   ready: Object.freeze({ dir: [-.5, .55, .67], dist: 2.4, frameBody: 'neck', read: 'telefono fermo davanti allo sterno, gomito al fianco' }),
   forehand: Object.freeze({ dir: [-.791, .259, .554], dist: 3.6, follow: Object.freeze({ window: .25, mix: .5, mixSmall: .65, size: .4 }), frame: 'swing', read: 'spalle che girano, mano che scende sotto la palla, colpo dal basso verso l\u2019alto attorno al corpo, fine davanti alla spalla sinistra' }),
   flat: Object.freeze({ dir: [-.148, .819, .554], dist: 3.6, follow: Object.freeze({ window: .25, mix: .5, mixSmall: .8, size: .4 }), frame: 'swing', read: 'come il dritto, più veloce e più piatto' }),
@@ -645,8 +645,8 @@ export const CAMERAS_VIDEO = Object.freeze({
   forehand: Object.freeze({ dir: [-.462, -.383, -.8], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .1, mix: .9, mixSmall: .9, size: .37, arrow: .025 }), frame: 'swing', read: 'dall\u2019anca destra il braccio si distende di lato, arco da destra a sinistra, all\u2019impatto lo schermo verso la palla, fine davanti al viso' }),
   // incrociato (passo B3): 5° più di lato e più alta del dritto (az 35°, el −17,5°): con il piatto girato verso il centro e lo
   // schermo verso la rete la fine era di taglio (23°) con la camera del dritto
-  cross: Object.freeze({ dir: [-.547, -.301, -.781], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .1, mix: .9, mixSmall: .9, size: .32, arrow: .012 }), frame: 'swing', read: 'come il dritto, con il polso girato: cima e schermo verso il centro' }),
-  line: Object.freeze({ dir: [-.462, -.383, -.8], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .1, mix: .9, mixSmall: .9, size: .37, arrow: .025 }), frame: 'swing', read: 'come il dritto, con il polso piegato indietro: cima e schermo verso l\u2019esterno' }),
+  cross: Object.freeze({ dir: [-.547, -.301, -.781], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .1, mix: .9, mixSmall: .9, size: .32, arrow: .012 }), frame: 'swing', read: 'come il dritto, con il polso girato: punta e schermo verso il centro' }),
+  line: Object.freeze({ dir: [-.462, -.383, -.8], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .1, mix: .9, mixSmall: .9, size: .37, arrow: .025 }), frame: 'swing', read: 'come il dritto, con il polso piegato indietro: punta e schermo verso l\u2019esterno' }),
   backhand: Object.freeze({ dir: [.602, .501, -.622], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .25, mix: .6, mixSmall: .8, size: .36 }), frame: 'swing', read: 'a una mano, il dritto dall\u2019altro lato: dall\u2019anca sinistra il braccio si distende, arco da sinistra a destra, all\u2019impatto il dorso del telefono verso la palla, il braccio libero si apre dietro' }),
   slice: Object.freeze({ dir: [-.07, -.035, -.997], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .25, mix: .6, mixSmall: .8, size: .4 }), read: 'dalla spalla destra in basso in diagonale, schermo che si apre verso l\u2019alto' }),
   sliceBackhand: Object.freeze({ dir: [.602, .501, -.622], dist: 3.6, mirror: true, whole: true, follow: Object.freeze({ window: .25, mix: .6, mixSmall: .8, size: .4 }), read: 'il tagliato dall\u2019altro lato: dalla spalla sinistra in basso a destra, all\u2019impatto il dorso del telefono verso la palla' }),
@@ -1101,12 +1101,12 @@ export function fingersOverGlass(){
 
 /* ---------- palla ---------- */
 const G = 9.81;
-// punto di contatto (destro): davanti alla faccia del telefono che guarda la palla in arrivo (−z), verso la cima
+// punto di contatto (destro): davanti alla faccia del telefono che guarda la palla in arrivo (−z), verso la punta
 function contactPoint(P){
   const p = P.raw(P.contact), n = qrot(p.q, [0, 0, 1]), s = dot(n, [0, 0, -1]) >= 0 ? 1 : -1;
   return add(add(p.pos, qrot(p.q, [0, PHONE.h/2*.72, 0])), mul(n, s*(PHONE.d/2 + BALL_R)));
 }
-// palla del colpo (destro): arriva (dopo il rimbalzo, al volo o alta) e incontra la cima del telefono nell'istante del
+// palla del colpo (destro): arriva (dopo il rimbalzo, al volo o alta) e incontra la punta del telefono nell'istante del
 // picco (= contatto), poi riparte nella direzione del colpo
 function strokeBall(P, t){
   const C = contactPoint(P), dt = t - P.contact;
@@ -1138,10 +1138,10 @@ function strokeBall(P, t){
   const v = (V[P.id] || [-1.2, 2.4, -14]).map(x => x*BALL_OUT);
   return [C[0] + v[0]*dt, C[1] + v[1]*dt - .5*G*dt*dt, C[2] + v[2]*dt];
 }
-// palla del servizio (destro): appoggiata sul vetro del telefono (verso la cima, a un raggio dal vetro lungo la normale
+// palla del servizio (destro): appoggiata sul vetro del telefono (verso la punta, a un raggio dal vetro lungo la normale
 // dello schermo: tocca il telefono senza entrarci) dall'inizio del ciclo fino al picco del lancio, quando il telefono è
 // più veloce e comincia a frenare: lì la palla si stacca con la velocità che ha (≈ quella del punto d'appoggio) e sale
-// fino al colmo nell'istante della battuta, dove la incontra la cima del telefono. La modale scala l'altezza (gravità
+// fino al colmo nell'istante della battuta, dove la incontra la punta del telefono. La modale scala l'altezza (gravità
 // ridotta), mai il tempo (specifica §2.5).
 export const SERVE_BALL_REST = Object.freeze([0, PHONE.h*.22, PHONE.d/2 + BALL_R]);   // punto d'appoggio (riferimento del telefono)
 const restOn = p => add(p.pos, qrot(p.q, SERVE_BALL_REST));

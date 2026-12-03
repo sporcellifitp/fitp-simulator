@@ -3,7 +3,7 @@
 // come muovere il cellulare»).
 //
 // Una figura a solidi (three.js, la stessa libreria del gioco): telefono con schermo e fotocamere, mano con le dita che
-// si chiudono attorno al bordo, avambraccio, braccio, busto, testa, gambe e braccio libero, palla, scia della cima e arco
+// si chiudono attorno al bordo, avambraccio, braccio, busto, testa, gambe e braccio libero, palla, scia della punta e arco
 // del colpo. La camera gira attorno alla figura: è il giro che fa capire il volume (prima due viste piatte).
 //
 // FONDAMENTA (CLAUDE.md, regola del 02/12): la posa NON si inventa qui. Ogni fotogramma si legge da
@@ -58,8 +58,8 @@ export function aperturaPresa(t, ciclo){
 }
 // le tre cose da guardare nella presa: punto della figura e testo
 export const ETICHETTE_PRESA = Object.freeze([
-  // (parole semplici, richiesta dell'utente del 03/12: niente «cima»; la riga indica il lato del telefono)
-  Object.freeze({ id: 'cima', testo: 'Questo lato in avanti' }),
+  // (richiesta dell'utente del 03/12: si dice «punta» del telefono e la si indica: la riga parte dalla punta)
+  Object.freeze({ id: 'cima', testo: 'Punta in avanti' }),
   Object.freeze({ id: 'pollice', testo: 'Pollice lungo il bordo' }),
   Object.freeze({ id: 'dita', testo: 'Dita sotto, attorno al bordo' }),
 ]);
@@ -188,7 +188,7 @@ function bustoGeo(){
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setIndex(idx); g.computeVertexNormals();
   return g;
 }
-// schermo del telefono: una freccia verso la cima e un anello, simmetrici (allo specchio restano uguali)
+// schermo del telefono: una freccia verso la punta e un anello, simmetrici (allo specchio restano uguali)
 function schermoTexture(){
   if (typeof document === 'undefined') return null;
   const c = document.createElement('canvas'); c.width = 160; c.height = 328; const x = c.getContext('2d'); if (!x) return null;
@@ -247,7 +247,7 @@ export class Scena3D {
     const ot = ombraTexture();
     this.ombra = new THREE.Mesh(new THREE.CircleGeometry(.62, 40), new THREE.MeshBasicMaterial(ot ? { map: ot, transparent: true, depthWrite: false } : { color: 0x10131a, transparent: true, opacity: .12, depthWrite: false }));
     this.ombra.rotation.x = -Math.PI/2; this.ombra.position.y = .002; this.figura.add(this.ombra);
-    // scia della cima (nastro tra cima e base del telefono negli ultimi istanti) e arco del colpo con la punta
+    // scia della punta (nastro tra cima e base del telefono negli ultimi istanti) e arco del colpo con la punta
     this.sciaN = 18;
     const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(this.sciaN*2*3), 3)); sg.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(this.sciaN*2*4), 4));
     const si = []; for (let i = 0; i < this.sciaN - 1; i++){ const a = i*2; si.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } sg.setIndex(si);

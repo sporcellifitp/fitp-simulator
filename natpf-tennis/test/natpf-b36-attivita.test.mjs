@@ -12,7 +12,7 @@ import { DIR_KEY } from '../src/natpf/natpf_direction.js';
 import { lateSpanOf, directionSpan, slowFactor } from '../src/natpf/natpf_stroke_outcome.js';
 import { skillLevel } from '../src/natpf/natpf_skill.js';
 
-// colpo del telefono con la forma del colpo (piatto 0,5, scarto della cima 10°)
+// colpo del telefono con la forma del colpo (piatto 0,5, scarto della punta 10°)
 const colpoTel = () => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: 10, peak: 800, typical: 780, aimFull: 17,
     intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: .5, conf: 1 } } });

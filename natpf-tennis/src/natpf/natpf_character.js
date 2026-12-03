@@ -112,7 +112,7 @@ const sphere = (opts, w = 20, h = 14) => place(new THREE.SphereGeometry(1, w, h)
 const lathe = (pts, scaleZ = 1, segments = 32) =>
   place(new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), segments), { s: [1, 1, scaleZ] });
 const merge = list => { const g = mergeGeometries(list); list.forEach(x => x.dispose()); return g; };
-// Cilindro lungo 1 dalla base (y = 0) alla cima (y = 1): si allunga con scale.y per seguire un segmento.
+// Cilindro lungo 1 dalla base (y = 0) alla punta (y = 1): si allunga con scale.y per seguire un segmento.
 const unitCylinder = (rBase, rTop) => new THREE.CylinderGeometry(rTop, rBase, 1, 14, 1, true).translate(0, 0.5, 0);
 
 let GEO = null;

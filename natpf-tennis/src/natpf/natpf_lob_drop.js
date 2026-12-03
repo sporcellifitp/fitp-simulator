@@ -108,7 +108,7 @@ function geometries(){
     dropLabel: patch(D, 0.02), lobLabel: patch(L, 0.02, 0.03),   // quella di Lob sta sopra la tesa
     // viso: disco (sfera schiacciata) per contorno e iride, anello degli occhiali, ponte, bocca aperta e lingua
     disc: new THREE.SphereGeometry(1, 18, 12),
-    // calotta con il polo in avanti (z), la cima nell'origine e il bordo di raggio 1
+    // calotta con il polo in avanti (z), la punta nell'origine e il bordo di raggio 1
     rim: place(new THREE.SphereGeometry(1, 24, 5, 0, Math.PI*2, 0, EYE_RIM_CAP), { r: [Math.PI/2, 0, 0] }).translate(0, 0, -1).scale(1/Math.sin(EYE_RIM_CAP), 1/Math.sin(EYE_RIM_CAP), 1/Math.sin(EYE_RIM_CAP)),
     ring: new THREE.TorusGeometry(1, 0.085, 8, 28),
     bridge: place(new THREE.CylinderGeometry(0.0055, 0.0055, 1, 8), { r: [0, 0, Math.PI/2] }),

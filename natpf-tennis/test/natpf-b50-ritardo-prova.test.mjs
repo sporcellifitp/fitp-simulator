@@ -39,13 +39,13 @@ test('B50: stima robusta con campioni mancanti, colpi anomali e riferimento del 
 const seeded = seed => { let s = seed >>> 0 || 1; return () => ((s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296); };
 const gauss = (rnd, sd) => sd * Math.sqrt(-2 * Math.log(1 - rnd())) * Math.cos(2 * Math.PI * rnd());
 
-test('B50: la palla tocca terra al contatto, è più alta a metà intervallo, sparisce dopo la cima di un catch', () => {
+test('B50: la palla tocca terra al contatto, è più alta a metà intervallo, sparisce dopo la punta di un catch', () => {
   for (let seed = 0; seed < 50; seed++){
     const plan = lagPlan(seed);
     for (const c of plan.cycles){
       const start = c.touch - c.T, mid = start + c.T / 2;
       if (c.kind === 'catch'){
-        assert.equal(ballY(plan, mid + .01), null, 'dopo la cima del catch la palla non si vede');
+        assert.equal(ballY(plan, mid + .01), null, 'dopo la punta del catch la palla non si vede');
         const next = plan.cycles[c.i + 1];
         if (next) assert.equal(ballY(plan, c.touch + .1), null, 'riappare solo 0,15 s dopo il contatto del catch');
         continue;

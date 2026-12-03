@@ -69,7 +69,7 @@ async function frameInfo(id, t, W, H, hand = 'right'){
     const n = GP.qrot(R.q, [0, 0, 1]), view = GP.norm(GP.sub(cam.eye, R.pos)), edge = Math.asin(Math.min(1, Math.abs(GP.dot(n, view))))*180/Math.PI;
     const tip = cam.p(GP.add(R.pos, GP.qrot(R.q, [0, GP.PHONE.h/2, 0]))), base = cam.p(GP.add(R.pos, GP.qrot(R.q, [0, -GP.PHONE.h/2, 0])));
     const F = info.figure, dpr = d.st.dpr, fr = F ? { x0: F.rect.x/dpr, y0: F.rect.y/dpr, x1: (F.rect.x + F.rect.w)/dpr, y1: (F.rect.y + F.rect.h)/dpr } : null;
-    // palla: distanza dalla cima del telefono (bordo alto) in raggi, nello spazio
+    // palla: distanza dalla punta del telefono (bordo alto) in raggi, nello spazio
     let ballTip = null;
     if (info.ball){ const l = GP.qrot(GP.qconj(R.q), GP.sub(info.ball, R.pos)), dx = Math.max(0, Math.abs(l[0]) - GP.PHONE.w/2), dy = GP.PHONE.h/2 - l[1], dz = Math.abs(l[2]); ballTip = (Math.hypot(dx, Math.max(0, dy), dz) - GP.BALL_R)/GP.BALL_R; }
     const labels = (info.ghosts || []).filter(g => g.labelBox).map(g => g.labelBox);
@@ -124,7 +124,7 @@ const TITLES = { grip: 'Presa', ready: 'Posizione', forehand: 'Dritto', backhand
 const row = (id, hand = 'right', pick = null) => ({ id, hand, title: TITLES[id] + (hand === 'left' ? ' (mancino)' : ''), moments: pick ? MOMENTS[id].filter((_, i) => pick.includes(i)) : MOMENTS[id] });
 const SIZES = (process.env.SOLO || '640x400,448x280,200x200,1600x1000').split(',').map(s => s.split('x').map(Number));
 
-// il colpo resta nel quadro (brief §5.3): tempo con la cima del telefono fuori dallo stadio su tutto il ciclo, con la
+// il colpo resta nel quadro (brief §5.3): tempo con la punta del telefono fuori dallo stadio su tutto il ciclo, con la
 // palla fuori vicino al contatto (−100…+50 ms: la palla arriva da 9 m e riparte veloce; servizio dal lancio al contatto)
 // e punti della freccia della parte veloce che contiene il contatto fuori dallo stadio
 async function inFrame(W, H){

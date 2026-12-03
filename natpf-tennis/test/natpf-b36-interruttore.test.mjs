@@ -1,10 +1,10 @@
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md): l'interruttore «Direzione dei colpi: Classica · Nuova».
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md): l'interruttore «Direzione dei colpi: Classica · Nuova».
 //   - con «Classica» (il valore di base) l'esito del colpo è IDENTICO a prima: impronta di 10 000 colpi a caso
 //     (test/b36-casi.mjs) presa sulla base 09cdac6b (2026-11-19.1), prima della regola nuova;
 //   - intenzioni ricostruite (webcam, mouse, tastiera, telefoni senza la forma) e schiacciata: sempre la regola di oggi,
 //     anche con «Nuova»;
-//   - B36.3 (B77, docs/b77/direzione-b36-3.md): la regola nuova vale quanto la cima è credibile (intent.faceCred, come lo
-//     manda il telefono: 1 fino a 45° di scarto). Qui le prove della B36.1 usano la cima credibile; con la cima non
+//   - B36.3 (B77, docs/b77/direzione-b36-3.md): la regola nuova vale quanto la punta è credibile (intent.faceCred, come lo
+//     manda il telefono: 1 fino a 45° di scarto). Qui le prove della B36.1 usano la punta credibile; con la punta non
 //     credibile o lo scarto che manca il colpo resta del modello «Nuova» ma la palla è quella di «Classica»
 //     (natpf-b36-3-credibilita.test.mjs);
 //   - l'opzione è dello stand (salvata, di base «Classica») e il motore la legge a inizio partita: cambiarla in partita vale
@@ -78,11 +78,11 @@ test('B36.1: opzione dello stand — «Classica» di base, salvata, «Nuova» (d
   assert.equal(DIR.dirModelFor({ storage: st }), 'nuova'); assert.equal(DIR.dirModelFor({ forced: 'classica', storage: st }), 'classica'); assert.equal(DIR.dirModelFor({ forced: 'x', storage: st }), 'nuova');
   assert.equal(DIR.DIR_KEY, 'natpf-tennis.direzione');
   // B36.3 (B77, decisione dell'utente del 22/11: «Nuova» resta accesa allo stand): la voce non dice più «in lavorazione,
-  // non da provare»; dice in breve cosa fa, compresa la cima che non si legge bene. Di base resta «Classica»
+  // non da provare»; dice in breve cosa fa, compresa la punta che non si legge bene. Di base resta «Classica»
   assert.equal(DIR.DIR_DEFAULT, 'classica', 'il valore di base resta «Classica»');
   assert.equal(DIR.dirButton('classica'), 'Classica'); assert.equal(DIR.dirButton('nuova'), 'Nuova'); assert.equal(DIR.dirButton('boh'), 'Classica');
   // (revisione del B73: vale anche per i minigiochi, il riscaldamento e gli scambi di prova che cominciano dopo)
-  assert.equal(DIR.dirToast('nuova'), 'Direzione dei colpi: Nuova. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita o minigioco; resta salvata');
+  assert.equal(DIR.dirToast('nuova'), 'Direzione dei colpi: Nuova. La punta del telefono decide la direzione; quando la punta non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita o minigioco; resta salvata');
   assert.equal(DIR.dirToast('classica'), 'Direzione dei colpi: Classica, come sempre. Vale dalla prossima partita o minigioco; resta salvata');
   for (const m of ['nuova', 'classica']) assert.doesNotMatch(`${DIR.dirButton(m)} ${DIR.dirToast(m)}`, /in lavorazione|non da provare/i, m);
   assert.equal(DIR.DIR_WIP, undefined, 'niente più scritta «in lavorazione»');
@@ -91,13 +91,13 @@ test('B36.1: opzione dello stand — «Classica» di base, salvata, «Nuova» (d
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8'), btn = html.match(/<button type="button" data-staff="dir" title="([^"]*)"><span>([^<]*)<\/span><b>([^<]*)<\/b><\/button/);
   assert.ok(btn, 'pulsante «Direzione dei colpi» nel pannello dello stand');
   assert.deepEqual([btn[2], btn[3]], ['Direzione dei colpi', 'Classica']);
-  assert.equal(btn[1], 'Classica (di base): la direzione dei colpi come sempre. Nuova: la cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita e resta salvata: il chiosco e «Nuovo giocatore» non la cambiano.');
+  assert.equal(btn[1], 'Classica (di base): la direzione dei colpi come sempre. Nuova: la punta del telefono decide la direzione; quando la punta non si legge bene decide il momento del colpo, come nella Classica. Vale dalla prossima partita e resta salvata: il chiosco e «Nuovo giocatore» non la cambiano.');
   assert.doesNotMatch(html.slice(html.indexOf('id="natpf-staff"')), /in lavorazione|non da provare/i, 'nel pannello dello stand nessuna scritta «in lavorazione»');
   assert.deepEqual({ ...DIR.DIRECTION }, { timeWeight: .3, natural: 0, follow: 0 });
 });
 
-// colpo del telefono con la forma: piatto face (−1…+1), scarto della cima dev (gradi; null = centro non ancora imparato) e,
-// dallo scarto, la credibilità della cima (B36.3: faceCred, come la manda il telefono)
+// colpo del telefono con la forma: piatto face (−1…+1), scarto della punta dev (gradi; null = centro non ancora imparato) e,
+// dallo scarto, la credibilità della punta (B36.3: faceCred, come la manda il telefono)
 const colpoTel = (face, dev, extra = {}) => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: dev, peak: 800, typical: 780, aimFull: 17,
     intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face, faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } }, ...extra });
@@ -129,7 +129,7 @@ test('B36.1: il motore legge la direzione a inizio partita (cambiarla in partita
     // B36.3: centro della mira non ancora imparato (aimDev nullo): piatto 0 e credibilità 0. Il colpo resta del modello
     // «Nuova» (rule: il registro lo conta), ma la palla è quella di «Classica» (prima: piatto 0 con la regola nuova)
     const senza = colpo(e, colpoTel(0, null));
-    assert.deepEqual([senza.rule, senza.cred], ['nuova', 0], 'scarto della cima che manca: modello «Nuova», credibilità 0');
+    assert.deepEqual([senza.rule, senza.cred], ['nuova', 0], 'scarto della punta che manca: modello «Nuova», credibilità 0');
     assert.equal(colpo(e, { source: 'audit', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: .5 }).rule, undefined, 'mouse e tastiera: regola di oggi');
     assert.equal(colpo(e, { source: 'webcam', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: .5, natpf: { aim: 'swing', shot: 'topspin', source: 'webcam', latency: 0, hand: 'right', wrist: .5 } }).rule, undefined, 'webcam (intenzione ricostruita): regola di oggi');
     // il forzato a mano (test e banchi: natpfDirRule) comanda sulla scelta salvata
@@ -192,7 +192,7 @@ test('B36.1 (revisione B73): il colpo super scatta allo stesso modo con «Classi
   assert.ok(on > 3000 && nuoviSuper > 1000 && altrove > .9*nuoviSuper, `super ${on}, con la regola nuova ${nuoviSuper}, palla altrove ${altrove}`);
 });
 
-test('B36.1 (revisione B73): nel motore, con «Nuova» il super su una palla alta (gesto 0,95) è lo stesso super di «Classica», ma va dove dice la cima', () => {
+test('B36.1 (revisione B73): nel motore, con «Nuova» il super su una palla alta (gesto 0,95) è lo stesso super di «Classica», ma va dove dice la punta', () => {
   const tiro = (dir, dev, tau) => {
     const real = Math.random; Math.random = () => .5;
     try {
@@ -219,7 +219,7 @@ test('B36.1 (revisione B73): nel motore, con «Nuova» il super su una palla alt
     if (Math.abs(n.out.x - c.out.x) > .1) diversi++;
   }
   assert.equal(diversi, 2, 'cima al centro: con «Nuova» il tempo pesa meno e la palla va da un’altra parte');
-  // B36.3: lo stesso super con lo scarto della cima che manca: scatta uguale, e la palla è quella di «Classica»
+  // B36.3: lo stesso super con lo scarto della punta che manca: scatta uguale, e la palla è quella di «Classica»
   for (const tau of [-.04, .04]){
     const c = tiro('classica', null, tau), n = tiro('nuova', null, tau);
     assert.equal(n.super, 'alta'); assert.deepEqual([n.out.rule, n.out.cred], ['nuova', 0]);

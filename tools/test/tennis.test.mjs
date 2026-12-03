@@ -208,7 +208,7 @@ test('arcade: giocatore lontano (rete, altro computer): il punto aspetta il suo 
   const ev2 = play(s2.core, [], 3);
   assert.equal(ev2.find(e => e.type === 'miss').why, 'nessuno'); assert.equal(ev2.find(e => e.type === 'point').team, 1);
 });
-test('arcade: servizio col lancio — in cima al lancio è perfetto, lancio non colpito si riprende senza penalità', () => {
+test('arcade: servizio col lancio — nel punto più alto è perfetto, lancio non colpito si riprende senza penalità', () => {
   const mk = () => new ArcadeMatch({ teams: [[{ human: true, id: 'me' }], [{ id: 'cpu' }]], firstServer: 0, rng: mulberry32(5) });
   const dt = 1/240, idle = { move: { x: 0, y: 0 } };
   let c = mk(); c.update(dt, { ...idle, toss: {} }); let ev = [];

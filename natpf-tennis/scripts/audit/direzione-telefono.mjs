@@ -11,7 +11,7 @@
 // sinistra; il rovescio del destro gira da sinistra a destra: l'incrociato va a destra), il lungolinea è «contro».
 // Come la persona lo chiede (modelli del gesto, tutti nel riferimento del campo):
 //   piatto   la racchetta (il telefono) girata all'impatto verso dove vuole la palla, ±12° (come insegna il tutorial:
-//            «cima verso il centro» per l'incrociato, «verso l'esterno» per il lungolinea), tempo solito;
+//            «punta verso il centro» per l'incrociato, «verso l'esterno» per il lungolinea), tempo solito;
 //   polso    l'arco dello swing spostato in avanti nel verso del colpo (impatto più avanti, la racchetta «tira» verso
 //            l'incrociato) o trattenuto (lungolinea), ±12°, senza girare il corpo prima;
 //   tempo    solo il tempo: un attimo prima (incrociato) o dopo (lungolinea), ±0,4 della finestra;
@@ -32,8 +32,8 @@
 //     di ±4°, ±8° e ±15°; errore del seme degli scambi di prova (telefono simulato, rumore di posa e di velocità); stessa
 //     mira con un'attesa della posa «pronto» di 0, 0,5, 1 e 2 s; colpi con la regola nuova (oggi 0).
 //   node --import ./test/register.mjs scripts/audit/direzione-telefono.mjs --b36 [--quick] [--json=file]
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md): --dir=nuova gioca tutto il banco con la direzione «Nuova»
-// (engine.natpfDirRule; di base «Classica», come sempre). Modello del gesto nuovo «insegnato»: la cima girata di 15° (circa
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md): --dir=nuova gioca tutto il banco con la direzione «Nuova»
+// (engine.natpfDirRule; di base «Classica», come sempre). Modello del gesto nuovo «insegnato»: la punta girata di 15° (circa
 // 0,85 della mira piena, come la insegnerà la B36.6), tempo solito
 import { pathToFileURL } from 'node:url';
 import { writeFileSync } from 'node:fs';
@@ -91,7 +91,7 @@ const contactOf = (hand, side) => (side === 'forehand' ? 1 : -1)*(hand === 'left
 // Un colpo con il braccio. turn: corpo e polso girati attorno alla verticale prima del colpo (gradi, + a destra, come
 // colpi.gesture); shift: arco dello swing spostato nel verso del colpo (gradi, + = impatto più avanti nel verso dello swing).
 // Il telefono sa da che parte arriva la palla (verso atteso) come in partita.
-// attesa (B36.0): ms fermi con la cima già girata prima del colpo (posa «pronto» che segue il telefono fermo); 0 come sempre
+// attesa (B36.0): ms fermi con la punta già girata prima del colpo (posa «pronto» che segue il telefono fermo); 0 come sempre
 export function stroke(p, { side = 'forehand', turn = 0, shift = 0, k = 1, R = Math.random, attesa = 0 } = {}){
   const hand = p.hand || 'right', S = strokesOf(hand)[side], fh = hand === 'left' ? -1 : 1;
   p.det.setPrepMode(true); p.det.setExpect((side === 'forehand' ? fh : -fh)*(p.learner?.sign ?? 1));
@@ -162,7 +162,7 @@ export const got = r => (!r ? 'perso' : r.netFault ? 'rete' : r.fuori ? 'fuori' 
 // della mira riparte: servono altri 3 colpi per verso)
 // late: tempo spostato di tanto (unità della finestra, − ritardo; senza il limite ±0,95), come uno schermo in ritardo non
 // misurato; aimFull: gradi della mira piena (opzione «Mira» dello stand: alta 17, media 20, bassa 23)
-// cima (B36.3): 'stand' = «cima come allo stand»: lo scarto della cima di ogni colpo delle prove (non dei colpi che
+// cima (B36.3): 'stand' = «cima come allo stand»: lo scarto della punta di ogni colpo delle prove (non dei colpi che
 // imparano) riletto con l'errore di lettura dello stand (b36/simulati.CIMA_STAND; un sorteggio in più, solo con l'opzione)
 export function match({ cal = 'prova', hand = 'right', seed = 1, n = 4, model = 'naturale', noise = 'buono', difficulty = 'pro', run = 0, lateral = .6, warm = 8, late = 0, aimFull = null, posizione = 0, giudice = 'bersaglio', dir = DIR, cima = null, tempoSd = null } = {}){
   const p = CALS[cal].make(seed, hand); p.hand = hand;
@@ -276,7 +276,7 @@ export function semeB36({ semi = 20, persone = ['adulto', 'bambino', 'impreciso'
   }
   return out;
 }
-// stessa mira con l'attesa della posa «pronto»: la cima girata di `giro` gradi verso l'incrociato, poi ferma `attesa` ms
+// stessa mira con l'attesa della posa «pronto»: la punta girata di `giro` gradi verso l'incrociato, poi ferma `attesa` ms
 // prima del colpo; tempo a 0, senza rumore; dritti e rovesci. Scarto letto dal gioco e dove rimbalza la palla (verso
 // l'incrociato), rispetto all'attesa 0
 export function attesaB36({ semi = 8, attese = [0, 500, 1000, 2000], giro = 15, hand = 'right', cal = 'prova', dir = DIR } = {}){
@@ -337,7 +337,7 @@ export function mainB36({ quick = QUICK } = {}){
   for (const r of E) console.log(`${r.persona.padEnd(16)} ${r.percorso.padEnd(20)} |errore| medio ${f1(r.medio)}°, metà sotto ${f1(r.p50)}°, 9 su 10 sotto ${f1(r.p90)}°, massimo ${f1(r.max)}°, oltre 8° ${r.oltre8}% (${r.versi} versi${r.senzaSeme ? `, senza seme ${r.senzaSeme}` : ''})`);
   const semiAtt = quick ? 4 : 8;
   console.log(`
--- Stessa mira con l'attesa della posa «pronto»: cima girata di 15° verso l'incrociato e tenuta ferma prima del colpo (tempo a 0, ${semiAtt} telefoni, dritti e rovesci, rimbalzo vero) --`);
+-- Stessa mira con l'attesa della posa «pronto»: punta girata di 15° verso l'incrociato e tenuta ferma prima del colpo (tempo a 0, ${semiAtt} telefoni, dritti e rovesci, rimbalzo vero) --`);
   const A = attesaB36({ semi: semiAtt }); json.attesa = A;
   for (const r of A) console.log(`attesa ${f1(r.attesa/1000)} s: scarto letto ${f1(r.giro)}° (${r.giroPct}% di quello senza attesa), palla a ${f2(r.x)} m verso l'incrociato (${r.dx >= 0 ? '+' : ''}${f2(r.dx)} m)${r.persi ? `, colpi persi ${r.persi}` : ''}`);
   console.log(`

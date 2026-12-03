@@ -28,9 +28,9 @@ export { calSide };
 export const DRILLS = Object.freeze([
   { id: 'forehand', label: 'Dritto', need: 2, cue: 'forehand', demo: 'forehand', hint: { phone: 'Ruota in orizzontale, dall’esterno verso il corpo, quando la palla arriva', webcam: 'Swing quando la palla arriva alla racchetta', mouse: 'Spazio quando la palla arriva' } },
   { id: 'backhand', label: 'Rovescio', need: 2, cue: 'backhand', demo: 'backhand', hint: { phone: 'Palla sull’altro lato: stessa rotazione, verso opposto', webcam: 'Swing verso l’altro lato', mouse: 'Spazio o trascina verso l’altro lato' } },
-  { id: 'serve', label: 'Servizio', need: 1, demo: 'serve', hint: { phone: 'Alza il telefono per lanciare la palla, poi colpisci dall’alto quando è in cima', webcam: 'Alza la mano per lanciare, poi swing in alto', mouse: '↑ o W per lanciare, poi Spazio' } },
-  { id: 'cross', label: 'Incrociato', need: 1, direction: 'cross', feed: 'forehand', demo: 'cross', hint: { phone: 'Cima verso il centro e colpisci un attimo prima: la palla va nell’altra metà', webcam: 'Colpisci prima: manda la palla nell’altra metà del campo', mouse: 'Mira nell’altra metà del campo, oltre il centro' } },
-  { id: 'line', label: 'Lungolinea', need: 1, direction: 'line', feed: 'forehand', demo: 'line', hint: { phone: 'Cima verso l’esterno e colpisci un attimo dopo: la palla corre lungo il tuo lato', webcam: 'Colpisci un attimo dopo: manda la palla lungo il tuo lato', mouse: 'Mira lungo il lato da cui colpisci' } },
+  { id: 'serve', label: 'Servizio', need: 1, demo: 'serve', hint: { phone: 'Alza il telefono per lanciare la palla, poi colpisci dall’alto quando è in alto', webcam: 'Alza la mano per lanciare, poi swing in alto', mouse: '↑ o W per lanciare, poi Spazio' } },
+  { id: 'cross', label: 'Incrociato', need: 1, direction: 'cross', feed: 'forehand', demo: 'cross', hint: { phone: 'Punta verso il centro e colpisci un attimo prima: la palla va nell’altra metà', webcam: 'Colpisci prima: manda la palla nell’altra metà del campo', mouse: 'Mira nell’altra metà del campo, oltre il centro' } },
+  { id: 'line', label: 'Lungolinea', need: 1, direction: 'line', feed: 'forehand', demo: 'line', hint: { phone: 'Punta verso l’esterno e colpisci un attimo dopo: la palla corre lungo il tuo lato', webcam: 'Colpisci un attimo dopo: manda la palla lungo il tuo lato', mouse: 'Mira lungo il lato da cui colpisci' } },
   // volée: il giocatore aspetta a rete, la palla si prende al volo (il motore lo decide dalla posizione, natpf_impact)
   { id: 'volley', label: 'Volée', need: 1, volley: true, feed: 'forehand', demo: 'volley', maxTries: 4, hint: { phone: 'A rete: gesto corto, palla al volo prima del rimbalzo', webcam: 'Sei a rete: swing corto, palla al volo', mouse: 'Sei a rete: Spazio prima che la palla rimbalzi' } },
   // colpi speciali (solo smartphone): il gioco impara il TUO pallonetto e la TUA palla corta (soglie personali,
@@ -84,7 +84,7 @@ export function liveFeedback(drill, natpf, { side = null, hand = 'right' } = {})
   const power = Number.isFinite(natpf.power) ? Math.max(0, Math.min(1, natpf.power)) : null, aim = Number.isFinite(natpf.wrist) ? natpf.wrist : null;
   const out = (ok, tip = '') => ({ ok, recognized, tip, power, aim });
   const rtl = (want) => ((want === 'forehand') !== (hand === 'left') ? 'da destra verso sinistra' : 'da sinistra verso destra');
-  if (drill.id === 'serve') return out(true, guidaAsciutta() ? 'Bene: colpisci quando la palla è in alto' : 'Gesto riconosciuto: colpisci quando la palla è in cima');
+  if (drill.id === 'serve') return out(true, guidaAsciutta() ? 'Bene: colpisci quando la palla è in alto' : 'Gesto riconosciuto: colpisci quando la palla è in alto');
   if (drill.shot){
     if (shot === drill.shot) return out(true);
     const tips = {
@@ -703,7 +703,7 @@ export class NatpfTraining {
     // (con la modale del tutorial aperta il telefono aspetta il tutorial, «tut»: non è scollegato)
     const P = this.ui.phone, lost = c === 'phone' && P && (!P.connected || (!this.tutorialOpen && P.state?.phone && !['cal', 'ready'].includes(P.state.phone)));
     const grip = $('#coach-grip'), showGrip = c === 'phone' && !!this.cal && this.view.stage === 'still' && !lost;
-    // foto reale della presa (base nel palmo, cima in avanti); la figura disegnata resta se la foto non si carica
+    // foto reale della presa (base nel palmo, punta in avanti); la figura disegnata resta se la foto non si carica
     // B98.10 (Super Shot): la presa in 3D vero al posto della foto, mentre il telefono misura i sensori
     const tre = grip && showGrip && gesti3D() && typeof document !== 'undefined' ? getPresa3D('presa') : null;
     if (tre?.available){

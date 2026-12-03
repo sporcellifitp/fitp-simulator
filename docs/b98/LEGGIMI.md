@@ -179,7 +179,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [x] **B98.10 Presa e gesti in 3D vero** (richiesta del 03/12: «schermate per l'impugnatura 2d e poco comprensibili,
       go all out con modelli 3D»): `natpf_presa3d.js`, sulla posa del gioco.
 - [x] **B98.11 Tutorial asciutti** (richieste del 03/12: «molto più asciutti, testi grandi e sintetici»; «non usare
-      parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande.
+      parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande; «punta» al posto di
+      «cima» in tutti i testi, fiera e telefono compresi.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
 - [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
@@ -350,10 +351,15 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     bianca, prima era ancora scura e gialla), senza le clip della fiera dietro e senza la foto della mano allo stand.
   - Lezione ed esercizi (`natpf_training.js`): `corto` nella lezione, `SUGGERIMENTI_CORTI` e `drillHint()` negli esercizi
     con il telefono. «Pronti»: i tre passi del collegamento in tre righe corte.
-  - Parole: niente «cima» né «dorso» del telefono nei testi di Super Shot. Si dice «come un manico», «puntato in
-    avanti», «questo lato in avanti», «retro del telefono». La prova lo controlla sui testi corti.
+  - Parole dei testi corti: «come un manico», «punta in avanti», «retro del telefono» (niente «dorso»).
   - Prove: `natpf-b98-asciutto` (6). Nel browser a 1280×720 e 1024×768: guida (telefono e tastiera), schede 1, 3, 5.
-  - Restano con la parola «cima» (non toccati): i testi della fiera, la pagina del telefono (`site/js/tennis/grip-art.js`,
-    `lingua.js`, `main.js`), l'opzione «Direzione dei colpi», la pagina «Collega» di prima e lo stesso schermo.
-    Da decidere con l'utente se toglierla anche dalla fiera; la pagina del telefono in Super Shot è il prossimo passo.
-
+  - **«Punta» al posto di «cima», dappertutto** (risposta dell'utente del 03/12: «sì, cima la odio, parla di punta del
+    telefono oppure indica proprio che è meglio»). La parte alta del telefono si chiama **punta** in tutti i testi che
+    si leggono: gioco, fiera, pagina del telefono (`grip-art.js`, `lingua.js`, `main.js`, `racchetta.js`), opzione
+    «Direzione dei colpi», pagina «Collega», sessione di diagnosi. Della palla si dice «in alto»
+    o «nel punto più alto». Dove si può la punta si indica: l'etichetta «Punta in avanti» della presa in 3D ha la riga
+    che parte dalla punta. Nel codice i nomi (`punti.cima`, `C.cima`) e i commenti con altri sensi («in cima alla
+    pagina») restano. Il registro delle partite (`src/natpf/registro/`, `scripts/registro/`) non è toccato: sono dati e
+    rapporti interni, e le prove del Worker confrontano il sorgente riga per riga con quello pubblicato. La prova `natpf-b98-asciutto` controlla che fuori dai commenti la parola non ci sia più.
+  - La fiera riceve i testi nuovi con la prossima versione (non ne ho fatta una: si fa quando l'utente la chiede).
+  - Non fatto: la figura della presa sulla pagina del telefono è ancora il disegno piatto (con le scritte nuove).

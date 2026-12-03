@@ -7,7 +7,7 @@
 // 12, contro 7 su 8 e 14 su 16 dei P2 Android delle sessioni prima).
 //
 // Il segno parte dal sistema (iPhone/iPad: −1) e si conferma con i tocchi sullo schermo: chi tocca il telefono lo tiene
-// quasi sempre in verticale davanti a sé, con la cima in alto, quindi l'asse y dell'accelerazione con la gravità è
+// quasi sempre in verticale davanti a sé, con la punta in alto, quindi l'asse y dell'accelerazione con la gravità è
 // positivo con il segno giusto. Bastano SIGN.votes tocchi concordi per correggere un telefono che fa diversamente
 // (un browser che cambiasse convenzione in futuro).
 export const SIGN = Object.freeze({ votes: 4, agree: .8, minY: 5, g: [7.5, 12] });

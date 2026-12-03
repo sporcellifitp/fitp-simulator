@@ -75,7 +75,7 @@ export const movimentiVideoFissi = (ed = edizione()) => (typeof ed?.opzioni?.mov
 export const guidaAsciutta = (ed = edizione()) => ed?.guida?.asciutta === true;
 // la presa detta con parole semplici, dove il gioco la ricorda in una riga (calibrazione). Sta qui e non con i gesti
 // perché natpf_cal_view.js si importa anche dalle prove del sito, senza l'alias @natpf/tennis
-export const PRESA_SEMPLICE = Object.freeze({ short: 'Come un manico, puntato in avanti', still: 'Fermo, come un manico: misuro i sensori' });
+export const PRESA_SEMPLICE = Object.freeze({ short: 'Come un manico, punta in avanti', still: 'Fermo, come un manico: misuro i sensori' });
 export const gesti3D = (ed = edizione()) => ed?.dimostrazioni?.treD === true;
 // B96.2: schermo intero automatico al primo input? Nel generico no (solo con un comando esplicito)
 export const schermoInteroAutomatico = () => edizione().schermo?.interoAutomatico !== false;

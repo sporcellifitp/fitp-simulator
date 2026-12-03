@@ -1,4 +1,4 @@
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md) e B36.3 «Cima non credibile → tempo pieno come Classica»
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md) e B36.3 «Cima non credibile → tempo pieno come Classica»
 // (B77, docs/b77/direzione-b36-3.md): la stessa misura con le tre regole della direzione, «Classica», «Nuova B36.1» (PRIMA:
 // «Nuova» con la B36.3 spenta) e «Nuova B36.3» (DOPO: quella del gioco). SIMULAZIONE (telefono simulato con il braccio,
 // giocatori simulati, motore vero senza grafica): non persone.
@@ -6,7 +6,7 @@
 //   node --import ./test/register.mjs scripts/audit/b36/confronto-regole.mjs fuori [stand]   fuori a Esperta e Leggenda (≈ 1 min)
 //   node --import ./test/register.mjs scripts/audit/b36/confronto-regole.mjs partite [profili] [livelli] [punti]   (≈ 5 min)
 //   node --import ./test/register.mjs scripts/audit/b36/confronto-regole.mjs stand [profili] [livelli] [punti] [visitatori]   (≈ 6 min)
-// «stand» (e «fuori stand»): con la «cima come allo stand» (b36/simulati.CIMA_STAND: lo scarto della cima letto con un errore
+// «stand» (e «fuori stand»): con la «cima come allo stand» (b36/simulati.CIMA_STAND: lo scarto della punta letto con un errore
 // normale di deviazione 71,2°, cioè metà dei colpi entro ±48° e 52,7% oltre 45°, i due numeri del registro dello stand del
 // 21/11; i giocatori simulati fanno lo stesso gesto con le tre regole, come chi gioca allo stand senza sapere quale è accesa).
 // «stand» gioca come allo stand anche le partite: tanti visitatori, ognuno pochi punti (di base 60 visitatori da 8 punti per
@@ -61,7 +61,7 @@ export function fuori({ cima = null, regole = REGOLE_B36, livelli = ['pro', 'leg
 
 // partite dei giocatori simulati contro la CPU (rally-balance): punti vinti, colpi per punto, palle oltre 2,5 m dal centro
 // (sul bersaglio del motore), quota delle tre celle di 1 m più colpite, punti persi con la propria palla fuori o in rete,
-// colpi con la regola nuova e, tra questi, con la cima non del tutto credibile (cred < 1) e per niente (cred 0).
+// colpi con la regola nuova e, tra questi, con la punta non del tutto credibile (cred < 1) e per niente (cred 0).
 // cima 'stand': «cima come allo stand» (in fondo la distribuzione dello scarto letto, misurata)
 export function righePartite({ profili = ['tennista', 'amatore', 'bambino', 'umano', 'medioTel', 'giraTanto', 'giraTanto40'], livelli = ['bambini', 'casual', 'evento', 'pro', 'leggenda'], points = 150, seeds = [7, 11, 23], cima = null, regole = REGOLE_B36 } = {}){
   const righe = [], scarti = [];
@@ -79,7 +79,7 @@ export function righePartite({ profili = ['tennista', 'amatore', 'bambino', 'uma
   return { righe, scarti: a.length ? { colpi: a.length, meta: a[a.length >> 1], entro48: +pct(a.filter(v => v <= 48).length, a.length), oltre45: +pct(a.filter(v => v > 45).length, a.length), oltre60: +pct(a.filter(v => v >= 60).length, a.length) } : null };
 }
 export function partite(o = {}){
-  if (o.cima === 'stand') console.log(`== «cima come allo stand»: scarto della cima letto con un errore normale di deviazione ${CIMA_STAND.sd}° (riportato in ±180°); stesso gesto con le tre regole ==`);
+  if (o.cima === 'stand') console.log(`== «cima come allo stand»: scarto della punta letto con un errore normale di deviazione ${CIMA_STAND.sd}° (riportato in ±180°); stesso gesto con le tre regole ==`);
   console.log('livello    profilo      regola        punti  vinti%  colpi/p  oltre2,5m%  3celle%  persi fuori/rete%  colpi nuovi   cred<1%  cred0%');
   const { righe, scarti } = righePartite(o);
   for (const r of righe) console.log(`${r.difficulty.padEnd(10)} ${r.profile.padEnd(12)} ${NOME_REGOLA[r.regola].padEnd(13)} ${String(r.punti).padStart(5)} ${r.vinti.toFixed(1).padStart(7)} ${r.colpiPunto.toFixed(2).padStart(8)} ${r.larghi.toFixed(1).padStart(11)} ${String(r.top3).padStart(8)} ${r.persiFuori.toFixed(1).padStart(18)}  ${`${r.nuovi}/${r.colpi}`.padEnd(12)} ${String(r.credMeno ?? '–').padStart(8)} ${String(r.credZero ?? '–').padStart(7)}`);
@@ -90,7 +90,7 @@ export function partite(o = {}){
     console.log(`${NOME_REGOLA[g].padEnd(13)} ${media(rs, 'vinti').padStart(6)} ${(rs.reduce((a, r) => a + r.colpiPunto, 0)/rs.length).toFixed(2).padStart(8)} ${media(rs, 'larghi').padStart(11)} ${media(rs, 'persiFuori').padStart(18)} ${(cr.length ? media(cr, 'credMeno') : '–').padStart(8)} ${(cr.length ? media(cr, 'credZero') : '–').padStart(7)}`); }
   for (const lv of [...new Set(righe.map(r => r.difficulty))]){ console.log(`-- ${lv} --`); for (const g of regole){ const rs = righe.filter(r => r.regola === g && r.difficulty === lv);
     console.log(`${NOME_REGOLA[g].padEnd(13)} ${media(rs, 'vinti').padStart(6)} ${(rs.reduce((a, r) => a + r.colpiPunto, 0)/rs.length).toFixed(2).padStart(8)} ${media(rs, 'larghi').padStart(11)} ${media(rs, 'persiFuori').padStart(18)}`); } }
-  if (scarti) console.log(`\nscarto della cima letto (colpi del telefono con «${NOME_REGOLA[regole[0]]}», ${scarti.colpi} colpi): metà entro ±${scarti.meta.toFixed(1)}°, entro ±48° ${scarti.entro48}%, oltre 45° ${scarti.oltre45}%, da 60° in su ${scarti.oltre60}%  (stand, 21/11: metà entro ±48°, 52,7% oltre 45°)`);
+  if (scarti) console.log(`\nscarto della punta letto (colpi del telefono con «${NOME_REGOLA[regole[0]]}», ${scarti.colpi} colpi): metà entro ±${scarti.meta.toFixed(1)}°, entro ±48° ${scarti.entro48}%, oltre 45° ${scarti.oltre45}%, da 60° in su ${scarti.oltre60}%  (stand, 21/11: metà entro ±48°, 52,7% oltre 45°)`);
   return { righe, scarti };
 }
 

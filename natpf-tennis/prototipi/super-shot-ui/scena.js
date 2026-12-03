@@ -184,7 +184,7 @@ export function creaScena(canvas){
         o.material = o.material.clone();
       }
     });
-    // altezza dalle ossa (il riquadro della mesh compressa e con pelle non è affidabile): dalla punta dei piedi alla cima
+    // altezza dalle ossa (il riquadro della mesh compressa e con pelle non è affidabile): dalla punta dei piedi alla punta
     // della testa
     modello.updateMatrixWorld(true);
     const wy = n => { const b = ossaClone[n]; if (!b) return null; const v = new THREE.Vector3(); b.getWorldPosition(v); return v.y; };

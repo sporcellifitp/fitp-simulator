@@ -85,7 +85,7 @@ export function directionNotes(R){
   if (!R.colpi) return ['Nessun colpo con un «voluto»: usa la prova guidata della diagnostica, o i segni Maiusc+M tra un blocco e l’altro con --blocchi.'];
   for (const d of ['incrociato', 'lungolinea']){
     const p = P[d]; if (!p) continue;
-    if (p.piattoGiusto != null && p.piattoGiusto < 50) notes.push(`${d}: il telefono era girato verso ${d === 'incrociato' ? 'l’incrociato' : 'il lungolinea'} solo nel ${p.piattoGiusto} % dei colpi (piatto mediano ${p.piattoMediano}): la direzione la decide soprattutto dove punta il telefono al momento del colpo, la cima verso il centro per incrociare, verso l’esterno per il lungolinea.`);
+    if (p.piattoGiusto != null && p.piattoGiusto < 50) notes.push(`${d}: il telefono era girato verso ${d === 'incrociato' ? 'l’incrociato' : 'il lungolinea'} solo nel ${p.piattoGiusto} % dei colpi (piatto mediano ${p.piattoMediano}): la direzione la decide soprattutto dove punta il telefono al momento del colpo, la punta verso il centro per incrociare, verso l’esterno per il lungolinea.`);
     if (p.tempoGiusto != null && p.tempoGiusto < 30 && p.piattoGiusto >= 50) notes.push(`${d}: il piatto era giusto ma il tempo andava dall’altra parte (mediano ${p.tempoMediano}): ${d === 'incrociato' ? 'colpisci un attimo prima' : 'colpisci un attimo dopo'}.`);
   }
   if (R.segnoGirato) notes.push('Sensori del telefono con il segno al contrario (scambi di prova): dalla correzione B35a anche la direzione del piatto si gira; con una versione precedente incrociato e lungolinea erano scambiati.');

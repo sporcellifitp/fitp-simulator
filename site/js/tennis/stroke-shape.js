@@ -29,7 +29,7 @@ const rotate = (q, v) => qmul(qmul(q, [v[0], v[1], v[2], 0]), qconj(q)).slice(0,
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const D = Math.PI/180;
 
-// seno dell'angolo sotto l'orizzontale oltre il quale la cima del telefono a riposo vale «capovolto» (30°)
+// seno dell'angolo sotto l'orizzontale oltre il quale la punta del telefono a riposo vale «capovolto» (30°)
 const STROKE_FLIP = .5;
 export const SHAPE = Object.freeze({
   racket: .45,        // m: dalla mano alla testa della racchetta virtuale
@@ -44,8 +44,8 @@ export const SHAPE = Object.freeze({
 export function strokeShape(hist, up, { peakT, racket = SHAPE.racket } = {}){
   if (!Array.isArray(hist) || hist.length < 4 || !up || !Number.isFinite(peakT)) return null;
   const U = unit(up);
-  // la testa della racchetta virtuale è la cima del telefono (l'estremità che esce dal pugno), tranne con il telefono
-  // chiaramente capovolto (cima più di 30° sotto l'orizzontale, a riposo): chi lo tiene con la cima in basso nel pugno
+  // la testa della racchetta virtuale è la punta del telefono (l'estremità che esce dal pugno), tranne con il telefono
+  // chiaramente capovolto (cima più di 30° sotto l'orizzontale, a riposo): chi lo tiene con la punta in basso nel pugno
   // aveva la testa che puntava in basso e il pallonetto si leggeva come un colpo normale (23/10, sera). Prima bastava la
   // cima appena sotto l'orizzontale: con l'impugnatura a martello (telefono in avanti, 29/10) 15° in giù invertivano
   // pallonetto e palla corta, tagliato e top spin

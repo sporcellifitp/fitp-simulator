@@ -86,11 +86,11 @@ test('posizione di partenza (presa nel palmo): telefono davanti allo sterno con 
 
 // B17.1 passo B2 (decisione dell'utente del 09/11 sera, «come la mia impugnatura del video»): il telefono nella mano è quello
 // MISURATO nei colpi del video (PHONE_IN_HAND_VIDEO, rigido in tutte le schede della racchetta); la scheda «Presa»
-// (REST_RACCHETTA) lo mostra nella posa delle foto: gomito al fianco, telefono lungo l'avambraccio, cima in avanti e in alto,
+// (REST_RACCHETTA) lo mostra nella posa delle foto: gomito al fianco, telefono lungo l'avambraccio, punta in avanti e in alto,
 // polso dritto, il bordo del pollice in ALTO e le dita sotto (come nel video e nella foto; correzione dopo la revisione: con
 // il primo piano del video il pollice disegnato stava sotto); GRIP_POSE.racchetta.euler è quella posa nel campo; la
 // partenza dei colpi è la posa ferma del video
-test('presa a racchetta: la presa misurata nel video, rigida nella mano; scheda «Presa» con la cima in avanti, il pollice in alto e le dita sotto; GRIP_POSE.racchetta.euler = posa della scheda', () => {
+test('presa a racchetta: la presa misurata nel video, rigida nella mano; scheda «Presa» con la punta in avanti, il pollice in alto e le dita sotto; GRIP_POSE.racchetta.euler = posa della scheda', () => {
   const p = gesturePose('grip', 1, { grip: 'racchetta', rig: true }), c = p.chain, rig = p.rig;
   const tip = qrot(p.q, [0, 1, 0]), screen = qrot(p.q, [0, 0, 1]), thumbEdge = qrot(p.q, [1, 0, 0]);
   assert.ok(tip[2] < -.85 && tip[1] > .2, `cima ${tip}: in avanti e in alto`);

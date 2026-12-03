@@ -180,7 +180,7 @@ export class ArcadeMatch extends MatchCore {
   updateToss(){
     const s = this.serverP, T = this.toss, tt = this.t - T.t0, b = this.ball, { fz, rx } = axes(s);
     b.p = { x: s.x + rx*.3, y: tossY(tt), z: s.z + fz*.25 }; b.v = { x: 0, y: ARC.TOSS.vy - 9.81*tt, z: 0 }; b.spin = {x:0,y:0,z:0}; b.held = false;
-    const Tc = T.t0 + TOSS_APEX;                                          // si colpisce in cima al lancio
+    const Tc = T.t0 + TOSS_APEX;                                          // si colpisce nel punto più alto
     const cand = s.swings.filter(w => w.at >= Tc - .45 && w.at <= Tc + .35);
     const best = cand.reduce((a, w) => !a || Math.abs(w.at - Tc) < Math.abs(a.at - Tc) ? w : a, null);
     if (best && (best.at >= Tc - .1 || this.t >= Tc + s.grace + .03)){

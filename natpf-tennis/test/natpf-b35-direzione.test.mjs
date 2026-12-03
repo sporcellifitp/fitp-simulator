@@ -129,7 +129,7 @@ test('analisi della sessione registrata: voluto → ottenuto, piatto e tempo nel
   assert.equal(R.perVoluto.incrociato.piattoGiusto, 0); assert.equal(R.perVoluto.incrociato.piattoMediano, -.5); assert.equal(R.oltreTardi, 100);
   assert.ok(R.segnoGirato);
   const notes = R.diagnosi.join('\n');
-  assert.match(notes, /cima verso il centro/); assert.match(notes, /ritardo dello schermo/); assert.match(notes, /segno al contrario/);
+  assert.match(notes, /punta verso il centro/); assert.match(notes, /ritardo dello schermo/); assert.match(notes, /segno al contrario/);
   // blocchi tra i segni Maiusc+M: dritti lungolinea poi rovesci incrociati, colpi buoni
   t = 0; const ev2 = [];
   for (let i = 0; i < 3; i++) ev2.push(k({ n: i, lato: 1, piatto: .6, tempo: -.2, x: 2.4, z: -9.6 }));

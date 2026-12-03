@@ -65,7 +65,7 @@ test('camere che seguono meno negli stadi grandi (mixSmall): a 448×280 il telef
   }
 });
 
-// testa di racchetta fantasma (B14): prototipo SPENTO di serie, decide l'utente. Con la presa nel palmo la cima del
+// testa di racchetta fantasma (B14): prototipo SPENTO di serie, decide l'utente. Con la presa nel palmo la punta del
 // telefono all'impatto punta in avanti: la testa che la prolunga punterebbe alla rete e la palla cadrebbe sulla gola
 // (docs/b14/camera-dritto.md §4). Qui solo che resti spenta e che, accesa, si disegni senza errori.
 test('testa di racchetta fantasma: spenta di serie; accesa si disegna (contesto 2D finto) senza cambiare la posa', async () => {

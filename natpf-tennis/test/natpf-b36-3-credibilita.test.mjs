@@ -1,6 +1,6 @@
 // B36.3 «Cima non credibile → tempo pieno come Classica» (B77, docs/b77/direzione-b36-3.md; decisione dell'utente del 22/11).
-// Con la direzione «Nuova» ogni colpo dei telefoni con la forma ha una CREDIBILITÀ DELLA CIMA `cred` (0…1): la fiducia che
-// natpf_stroke_intent.faceAimFromDev dà allo scarto della cima (piena fino a 45°, in calo fino a 0 a 60°; 0 se lo scarto
+// Con la direzione «Nuova» ogni colpo dei telefoni con la forma ha una CREDIBILITÀ DELLA PUNTA `cred` (0…1): la fiducia che
+// natpf_stroke_intent.faceAimFromDev dà allo scarto della punta (piena fino a 45°, in calo fino a 0 a 60°; 0 se lo scarto
 // manca). L'intenzione la porta nel campo faceCred, l'esito nel campo cred (solo con rule: 'nuova').
 //   - cred 1: la regola nuova della B36.1, IDENTICA (impronta di 10 000 colpi presa sulla base 2600953, prima della B36.3, e
 //     i numeri della tabella del §2 di docs/b73/direzione-b36-1.md);
@@ -28,7 +28,7 @@ const senzaCred = o => { const { cred, ...resto } = o; return resto; };
 const conCred = (c, faceCred) => ({ ...c, intent: { ...c.intent, faceCred }, dir: 'nuova' });
 const nuovaPer = c => !c.intent.derived && String(c.intent.shot).toUpperCase() !== 'SMASH';
 
-test('B36.3: credibilità della cima — la stessa fiducia di faceAimFromDev: 1 fino a 45°, in calo fino a 0 a 60°, 0 se lo scarto manca', () => {
+test('B36.3: credibilità della punta — la stessa fiducia di faceAimFromDev: 1 fino a 45°, in calo fino a 0 a 60°, 0 se lo scarto manca', () => {
   assert.equal(INTENT.faceTrust, 45); assert.equal(INTENT.faceTrustSpan, 15);
   for (const dev of [0, 3, 10, 17, 30, 44.9, 45, -45, -12]) assert.equal(faceCredFromDev(dev), 1, `${dev}°`);
   assert.ok(Math.abs(faceCredFromDev(48) - .8) < 1e-12 && Math.abs(faceCredFromDev(52.5) - .5) < 1e-12 && Math.abs(faceCredFromDev(-57) - .2) < 1e-12);
@@ -47,7 +47,7 @@ test('B36.3: credibilità della cima — la stessa fiducia di faceAimFromDev: 1 
   assert.equal(faceAimFromDev(null), 0); assert.equal(faceAimFromDev(undefined), 0);
 });
 
-test('B36.3: l’intenzione del telefono porta la credibilità della cima (faceCred) accanto al piatto (face)', () => {
+test('B36.3: l’intenzione del telefono porta la credibilità della punta (faceCred) accanto al piatto (face)', () => {
   const s = { peak: 800, angle: 80, shape: { rise: .3, plane: .9, tilt: 0, roll: 0 } };
   for (const [dev, cred] of [[0, 1], [10, 1], [45, 1], [48, .8], [52.5, .5], [60, 0], [120, 0], [null, 0], [undefined, 0]]){
     const it = strokeIntent(s, { headingDev: dev });
@@ -72,7 +72,7 @@ const esito = ({ dev = 0, full = 17, timing = 0, contact = 1, hitX = .6, level =
   strokeOutcome({ intent: { shot: 'topspin', power: .5, depth: .5, rise: .3, face: faceAimFromDev(dev, full), faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 }, timing, lateSpan: .08, ballVz: 18, contact, hitX, hitZ: 11, quality: .92, level: skillLevel(level), dir, ...o });
 
 test('B36.3: cima credibile (cred 1) — i numeri della B36.1, identici (tabella del §2 di docs/b73/direzione-b36-1.md)', () => {
-  // [scarto della cima, tempo (s: −0,08 = ritardo pieno, +0,08 = un attimo prima), Classica, Nuova]
+  // [scarto della punta, tempo (s: −0,08 = ritardo pieno, +0,08 = un attimo prima), Classica, Nuova]
   for (const [dev, timing, classica, nuova] of [[0, 0, -.149, 0], [0, -.08, 3.59, 1.095], [0, .08, -2.016, -.584], [10, 0, 1.604, 1.825], [17, 0, 3.305, 3.59], [17, .08, 1.672, 3.066], [30, 0, 3.305, 3.59], [45, .08, 1.672, 3.066]]){
     const n = esito({ dev, timing }), c = esito({ dev, timing, dir: null });
     assert.equal(c.x, classica, `Classica, cima ${dev}°, tempo ${timing}`); assert.equal(n.x, nuova, `Nuova, cima ${dev}°, tempo ${timing}`);
@@ -87,7 +87,7 @@ test('B36.3: cred 1 su 10 000 colpi a caso = «Nuova» della B36.1 (impronta del
   assert.equal(sha(classica), BASE_CLASSICA, 'senza dir');
   for (const fc of [1, .5, 0]) assert.equal(sha(casi.map(c => strokeOutcome({ ...conCred(c, fc), dir: 'classica' }))), BASE_CLASSICA, `dir «classica» con faceCred ${fc} nell'intenzione`);
   assert.ok(classica.every(o => !('rule' in o) && !('cred' in o)), 'con la regola di sempre l’esito non ha né rule né cred');
-  // «Nuova» con la cima credibile: la B36.1, colpo per colpo (tolto il solo campo nuovo cred)
+  // «Nuova» con la punta credibile: la B36.1, colpo per colpo (tolto il solo campo nuovo cred)
   const piena = casi.map(c => strokeOutcome(conCred(c, 1)));
   assert.equal(sha(piena.map(senzaCred)), BASE_NUOVA_B36_1, 'cred 1: esito della B36.1');
   for (const [i, c] of casi.entries()){
@@ -158,16 +158,16 @@ test('B36.3: in mezzo (0 < cred < 1) la palla cade tra «Classica» e la B36.1, 
   }
 });
 
-// Continuità sullo scarto della cima, da 0° a 90° (e dall'altra parte), con la catena vera scarto → piatto e credibilità.
+// Continuità sullo scarto della punta, da 0° a 90° (e dall'altra parte), con la catena vera scarto → piatto e credibilità.
 // Soglie, misurate il 22/11 su una griglia più larga di questa (9,8 milioni di colpi: quattro livelli, palla fino a 5 m dal
 // centro, qualità 0,92 e 0,55, tempi da −0,2 a +0,3 s, ritmo e ritardo abituale): il gioco di sempre sposta la palla al più
 // di 0,37 m per grado («Classica», all'uscita dalla zona morta) e 0,26 m (B36.1). Con la B36.3 nella fascia 45–60° cala il
-// piatto e insieme cresce il peso del tempo: quando vanno in versi opposti (cima girata da una parte, tempo dall'altra) la
+// piatto e insieme cresce il peso del tempo: quando vanno in versi opposti (punta girata da una parte, tempo dall'altra) la
 // palla attraversa più campo negli stessi 15°: al più 0,551 m per grado e 0,058 m per 0,1°. Mai un gradino: a passi di 0,1°
 // il salto è un decimo di quello per grado. La profondità segue il punto d'atterraggio (colpo in diagonale, incrociato
 // stretto): al più 0,113 m per 0,1° (0,078 con «Classica»)
 const PER_GRADO = .56, PER_DECIMO = .06, PROF_PER_DECIMO = .13;
-test('B36.3: continuità da 0° a 90° — nessun salto del punto d’atterraggio (né della profondità) al crescere dello scarto della cima', () => {
+test('B36.3: continuità da 0° a 90° — nessun salto del punto d’atterraggio (né della profondità) al crescere dello scarto della punta', () => {
   let max = 0, maxDove = '', maxProf = 0, maxGrado = 0, n = 0;
   // a passi di 0,1° da 0° a 90°, dalle due parti
   for (const level of ['casual', 'pro', 'leggenda']) for (const contact of [1, -1]) for (const hitX of [-2.4, .6, 5]) for (const timing of [-.12, -.04, 0, .08, .25]) for (const rhythm of [0, -.5]) for (const segno of [1, -1]){
@@ -208,7 +208,7 @@ test('B36.3: continuità da 0° a 90° — nessun salto del punto d’atterraggi
   assert.equal(pc, 0);
 });
 
-// colpo del telefono con la forma, come lo manda natpf_phone_racket.natpfSwingToEngine: scarto della cima dev (gradi; null =
+// colpo del telefono con la forma, come lo manda natpf_phone_racket.natpfSwingToEngine: scarto della punta dev (gradi; null =
 // centro della mira non ancora imparato), piatto e credibilità dallo scarto
 const colpoTel = (dev, { hand = 'right', side = 'forehand', full = 17, shot = 'topspin' } = {}) => ({ source: 'natpf-phone', side, shotType: shot, speed: 1.2, dirX: 0, timing: null,
   natpf: { aim: 'swing', shot, power: .5, latency: 0, hand, aimDev: dev, peak: 800, typical: 780, aimFull: full,
@@ -230,13 +230,13 @@ function nelMotore(ev, { who = 'p1', tau = 0, lat = .6, x = 0, dir = 'nuova', pr
   } finally { Math.random = real; }
 }
 
-test('B36.3 nel motore: con «Nuova» la cima credibile comanda come nella B36.1; non credibile o che manca, la palla è quella di «Classica» (ritmo compreso)', () => {
+test('B36.3 nel motore: con «Nuova» la punta credibile comanda come nella B36.1; non credibile o che manca, la palla è quella di «Classica» (ritmo compreso)', () => {
   const ritmo = [.05, .05, .05, .05, .05, .05];    // sei colpi sempre un po' in anticipo: il ritmo di «Classica»
   for (const tau of [-.05, 0, .06]) for (const prima of [[], ritmo]){
     // credibile: regola nuova piena, palla diversa da «Classica»
     const n10 = nelMotore(colpoTel(10), { tau, prima }), c10 = nelMotore(colpoTel(10), { tau, prima, dir: 'classica' });
     assert.deepEqual([n10.out.rule, n10.out.cred, n10.out.x0], ['nuova', 1, 0]); assert.deepEqual([c10.out.rule, c10.out.cred], [undefined, undefined]);
-    assert.notEqual(n10.E, c10.E, `tempo ${tau}: con la cima credibile la palla segue la regola nuova`);
+    assert.notEqual(n10.E, c10.E, `tempo ${tau}: con la punta credibile la palla segue la regola nuova`);
     // non credibile (oltre 60°) e scarto che manca (centro non imparato, gesto verticale, telefono senza direzione)
     for (const dev of [70, -120, null]){
       const n = nelMotore(colpoTel(dev), { tau, prima }), c = nelMotore(colpoTel(dev), { tau, prima, dir: 'classica' });

@@ -75,7 +75,7 @@ export function createFaceTracker(opts = {}){
     const n = rotate(q, [0, 0, -1]), y = rotate(q, [0, 1, 0]);
     // imbardata: rotazione di tutto il telefono attorno alla verticale dalla posa di riposo (scomposizione swing-twist),
     // non la direzione orizzontale della normale del dorso. Con la presa di riferimento del 29/10 (base del telefono nel
-    // palmo, cima in avanti, schermo verso l'alto) il dorso guarda in basso: la sua proiezione orizzontale girava con il
+    // palmo, punta in avanti, schermo verso l'alto) il dorso guarda in basso: la sua proiezione orizzontale girava con il
     // polso (pronazione) più che con la direzione del colpo. Rigiocando i sensori di quattro sessioni (presa inclinata e
     // verticale) la dispersione dei colpi dello stesso verso scende circa della metà e le direzioni oltre 60° dal centro,
     // non credibili, da 36 a 11 (WORK_PROGRESS, «Direzione del piatto con la presa nel palmo»)

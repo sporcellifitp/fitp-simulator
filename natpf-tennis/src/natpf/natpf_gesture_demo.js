@@ -1,7 +1,7 @@
 // Dimostrazione dei gesti del tutorial (B13, sulla catena fisica del braccio; prima B9 ramo C): disegno illustrato 2,5D
 // in Canvas 2D del braccio intero dalla spalla (manica, gomito, avambraccio), della mano e del telefono (162 × 79 × 8,6
 // mm, Android grande), con l'accenno del busto e della testa (sagoma tenue che gira con il busto) e gli strati didattici:
-// freccia del verso, scia della cima, fantasmi a contorno delle pose chiave, palla, lampo all'impatto, fase scritta e
+// freccia del verso, scia della punta, fantasmi a contorno delle pose chiave, palla, lampo all'impatto, fase scritta e
 // curva della velocità di rotazione con il picco = impatto (docs/b9/giudizio-animazione.md §5, docs/b13/gesti-nuovi.md).
 //
 // La posa si legge SOLO da natpf_gesture_pose.gesturePose (la stessa che test/natpf-gesture-pose e
@@ -326,7 +326,7 @@ export function motion(id, grip = GRIP_STYLE, set = undefined){
   const T = { P, n, tip, mid, base, elb, speed, pts, ptsBody: body.length ? pts.concat(body) : pts, ptsWhole: whole.length ? whole.concat(pts) : null, peak: max, peakI: at, set, C };
   // arco della freccia del verso: cima un poco oltre il telefono nella parte veloce (servizio: lancio e battuta). Con la
   // camera che segue la mano (servizio, schiacciata, pallonetto: la mano percorre più di quanto la camera inquadra) solo
-  // la parte veloce attorno al contatto e più vicino alla cima, perché resti nel quadro
+  // la parte veloce attorno al contatto e più vicino alla punta, perché resti nel quadro
   const follow = !!C.follow, k = follow ? 1.06 : 1.36;
   const na = C.follow?.arrow ?? (C.frame === 'swing' ? .045 : .06), near = [P.contact - na, P.contact + na];
   const segs = P.kind === 'serve' ? [[P.T.load, P.T.tossEnd], near] : P.kind === 'stroke' ? [follow ? near : [P.T.inv, P.T.end]] : [];
@@ -605,7 +605,7 @@ const RK = (() => {
   const chordX = x => { const k = Math.sqrt(Math.max(0, 1 - (x/a)**2))*b; return [[x, cy - k, 0], [x, cy + k, 0]]; };
   const chordY = y => { const k = Math.sqrt(Math.max(0, 1 - ((y - cy)/b)**2))*a; return [[-k, y, 0], [k, y, 0]]; };
   const strings = [-.5, 0, .5].map(f => chordX(f*a)).concat([-.55, -.18, .18, .55].map(f => chordY(cy + f*b)));
-  // gola: dai due angoli della cima del telefono all'ovale (a ±30% della larghezza)
+  // gola: dai due angoli della punta del telefono all'ovale (a ±30% della larghezza)
   const y0 = cy - b*Math.cos(Math.asin(.3));
   const throatL = [[[-PHONE.w*.32, PHONE.h/2, 0], [-a*.3, y0, 0]], [[PHONE.w*.32, PHONE.h/2, 0], [a*.3, y0, 0]]];
   return { rim, strings, throat: throatL };
@@ -944,7 +944,7 @@ function drawBallThrough(c, cam, X, spin, st, hullPts, alpha){
 // tagliato e nel pallonetto, in alto a destra nella palla corta) e dopo il colpo, quando è lontana (palla vagante nella
 // schiacciata)
 // Nel servizio, dal lancio al contatto, la palla è il soggetto: resta visibile finché il centro è nel quadro (a 448×280
-// la cima del lancio sfiora il bordo alto e con la sfumatura piena spariva proprio nel «Braccio in alto»)
+// la punta del lancio sfiora il bordo alto e con la sfumatura piena spariva proprio nel «Braccio in alto»)
 function ballAlphaAt(cam, X, st, P, t){
   const p = cam.p(X), r = cam.rad(X, BALL_R), d = Math.min(p.x, st.W - p.x, p.y, st.H - p.y) - r;
   const toss = P.kind === 'serve' && (P.contact == null || t <= P.contact);
@@ -978,13 +978,13 @@ function drawImpact(c, cam, X, dt, st){
   }
   c.restore();
 }
-// scia della cima: nastro tra la cima e un punto più in basso, ultimi 0,3 s, larghezza e luce proporzionali alla velocità,
+// scia della punta: nastro tra la punta e un punto più in basso, ultimi 0,3 s, larghezza e luce proporzionali alla velocità,
 // testa sfumata negli ultimi 20 ms (il telefono la copre: si disegna prima della figura)
 function drawTrail(c, cam, M, t, st){
   const N = 30, dt = .3/N, A = [], B = [], w = [];
   for (let i = 0; i <= N; i++){
     const tt = t - i*dt, s = sampleAt(M.speed, M, tt), a = cam.p(sampleAt(M.tip, M, tt)), m = cam.p(sampleAt(M.mid, M, tt)), k = Math.min(1, s/900);
-    // larghezza proporzionale alla velocità: dalla cima verso il punto più basso del telefono
+    // larghezza proporzionale alla velocità: dalla punta verso il punto più basso del telefono
     A.push(a); B.push({ x: a.x + (m.x - a.x)*(.25 + .75*k), y: a.y + (m.y - a.y)*(.25 + .75*k) }); w.push(sstep(90, 380, s)*(.35 + .65*k));
   }
   c.save(); c.globalCompositeOperation = 'lighter';
@@ -1013,7 +1013,7 @@ function clipRun(P, x0, x1, y0, y1){
   }
   return cur.length > best.length ? cur : best;
 }
-// freccia tratteggiata del verso lungo il percorso della cima nella parte veloce: cresce durante la carica, poi resta
+// freccia tratteggiata del verso lungo il percorso della punta nella parte veloce: cresce durante la carica, poi resta
 function drawArrows(c, cam, M, t, st){
   // visibile dalla carica al ritorno, spenta fino alla carica dopo (prima si riaccendeva alla fine del ciclo e spariva di
   // colpo al giro: uno scatto a ogni ciclo). Servizio: la freccia della battuta cresce dopo il lancio, non insieme
@@ -1125,10 +1125,10 @@ export function ghostAlpha(P, keys, i, t, follow){
 // dall'istante del contatto e per circa un secondo del gesto compare un riquadro con il fermo immagine dell'impatto visto da
 // vicino dalla parte della palla (la palla appoggiata sulla faccia che colpisce, la scritta «Palla sullo SCHERMO» o «Palla sul
 // DORSO»). La camera del primo piano guarda la faccia che colpisce da vicino alla normale (revisione del 10/11: a 45° di lato il
-// centro della palla, che sta 3,8 cm davanti al vetro verso la cima, cadeva sul bordo e oltre la cima e la palla si leggeva «accanto al
+// centro della palla, che sta 3,8 cm davanti al vetro verso la punta, cadeva sul bordo e oltre la punta e la palla si leggeva «accanto al
 // telefono»): per lo schermo IMPACT_CLOSE.side = 12° di lato verso la camera principale e IMPACT_CLOSE.tilt = −16° (dalla parte della
 // cima, così il centro della palla si proietta dentro il vetro: (±0,7; 5,0) cm dal centro), 20° dalla normale. Per il dorso
-// (rovescio, tagliato di rovescio, pallonetto, palla corta) tiltBack/sideBack: 30° verso la CIMA e 38° di lato (centro a (∓2,7; 3,6) cm),
+// (rovescio, tagliato di rovescio, pallonetto, palla corta) tiltBack/sideBack: 30° verso la PUNTA e 38° di lato (centro a (∓2,7; 3,6) cm),
 // perché il palmo sta sul dorso e, guardato dalla parte del fondo, la mano più vicina alla camera copriva il dorso (provati
 // 35°/20°, 10°/45°, 0°/65°: fogli nello scratchpad b17C2). A 1,1 m, con la mano intera nel quadro; specchiata come la camera
 // principale. La palla nel primo piano è velata (0,6) con il contorno pieno: copre quasi tutta la larghezza del telefono. Il riquadro si disegna una volta per scheda, mano e misura e poi si copia (costo di
@@ -1332,7 +1332,7 @@ export class NatpfGestureDemo {
     const text = impactCloseText(id);
     // dove il centro della palla cade sulla faccia che colpisce, visto dalla camera del primo piano (raggio dall'occhio al
     // centro della palla fino al piano della faccia, nel riferimento del telefono, cm dal centro): dentro il profilo del
-    // telefono la palla si legge sulla faccia (revisione del passo C2: a 45° di lato il centro cadeva oltre la cima)
+    // telefono la palla si legge sulla faccia (revisione del passo C2: a 45° di lato il centro cadeva oltre la punta)
     const ballOn = (() => { const e = qrot(qconj(Rc.q), sub(ccam.eye, Rc.pos)), c = qrot(qconj(Rc.q), sub(ball, Rc.pos)), zf = (c[2] >= 0 ? 1 : -1)*HD, s = (zf - e[2])/(c[2] - e[2]);
       const px = e[0] + s*(c[0] - e[0]), py = e[1] + s*(c[1] - e[1]); return { x: +(px*100).toFixed(1), y: +(py*100).toFixed(1), inside: Math.abs(px) < HW && Math.abs(py) < HH }; })();
     pill(x, sti, w/2, 4 + cap/2, text, { size: u, fg: '#e3ff36', bg: 'rgba(5,10,28,.88)', border: 'rgba(227,255,54,.55)' });
@@ -1498,7 +1498,7 @@ export class NatpfGestureDemo {
       : sstep(-2*u, u, Math.min(A.x, st.W - A.x, A.y, st.H*(1 - HUD_H) - A.y)))*back;
     // si spegne con il suo contorno (.38·a): niente etichette orfane; spenta del tutto non occupa posto (né per le altre
     // etichette né per la prova delle etichette sul soggetto)
-    // servizio: l'etichetta del lancio si spegne prima della battuta (sopra la cima del telefono finiva sul lampo e sulla scia)
+    // servizio: l'etichetta del lancio si spegne prima della battuta (sopra la punta del telefono finiva sul lampo e sulla scia)
     const serveOff = PT.contact != null && motion(this.id, this.grip, this.set).P.kind === 'serve' ? 1 - sstep(PT.contact - .3, PT.contact - .08, this._tNow ?? 0) : 1;
     const la = Math.min(1, g.a*1.4)*sstep(.12, .45, g.a)*vis*(g.edge ?? 1)*serveOff;
     if (la <= .01) return;
@@ -1574,7 +1574,7 @@ export class NatpfGestureDemo {
     const st = this.st;
     pill(c, st, st.W/2, st.H - u*1.6, 'Fermo e rilassato: è la posa di partenza di ogni colpo', { size: u, bg: 'rgba(8,14,40,.7)' });
   }
-  // presa: le due viste con i richiami (pollice, dita, schermo; di lato palmo e cima in avanti)
+  // presa: le due viste con i richiami (pollice, dita, schermo; di lato palmo e punta in avanti)
   _grip(c, cam, pose, t, u){
     const st = this.st, H_ = handFor(this.grip), F = drawFigure(c, cam, pose, st, H_), rig = F.rig;
     this.info = { t, cam, pose: this.pose(t), figure: F };
@@ -1588,7 +1588,7 @@ export class NatpfGestureDemo {
     ];
     const notesB = [
       { X: rig.heel[2].p, text: racket ? 'Disteso nel palmo, lungo l\u2019avambraccio' : palm ? 'Dorso del telefono nel palmo' : 'Come il manico di un martello', dx: 1, dy: .5 },
-      { X: T([0, HH, 0]), text: 'Cima in avanti e in alto', dx: -1, dy: -.45 },
+      { X: T([0, HH, 0]), text: 'Punta in avanti e in alto', dx: -1, dy: -.45 },
     ];
     const C = CAMERAS.grip, P = C.seq.reduce((x, y) => x + y, 0), uu = ((t % P) + P) % P;
     const showA = sstep(.15, .45, uu)*(1 - sstep(C.seq[0] - .3, C.seq[0], uu));
@@ -1604,7 +1604,7 @@ export class NatpfGestureDemo {
       });
       c.restore();
     }
-    pill(c, st, st.W/2, st.H - u*1.5, a < .5 ? (racket ? 'Come allo specchio' : 'Come la vedi tu') : 'Di lato: la cima in avanti', { size: u, bg: 'rgba(8,14,40,.7)' });
+    pill(c, st, st.W/2, st.H - u*1.5, a < .5 ? (racket ? 'Come allo specchio' : 'Come la vedi tu') : 'Di lato: la punta in avanti', { size: u, bg: 'rgba(8,14,40,.7)' });
   }
   dispose(){
     this.stop(); this.canvas?.remove?.();

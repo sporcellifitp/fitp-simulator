@@ -1,4 +1,4 @@
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md), con l'interfaccia vera sul motore senza disegno
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md), con l'interfaccia vera sul motore senza disegno
 // (ui-world.mjs: sostituisce variabili globali, per questo è un file a sé):
 //   - sfida tra due computer: l'host manda la direzione dei colpi nello snapshot (campo dir) e il computer del P2 la usa per
 //     la previsione locale del suo colpo; un host di prima (senza il campo) lascia «Classica», la regola di oggi;
@@ -39,8 +39,8 @@ test('B36.1, sfida tra due computer: l’host manda la direzione dei colpi nello
   }
 });
 
-// colpo del telefono con la forma, scarto della cima dev (gradi; null: centro della mira non ancora imparato); piatto e
-// credibilità della cima (B36.3: faceCred) dallo scarto, come li manda il telefono
+// colpo del telefono con la forma, scarto della punta dev (gradi; null: centro della mira non ancora imparato); piatto e
+// credibilità della punta (B36.3: faceCred) dallo scarto, come li manda il telefono
 const colpoTel = dev => ({ source: 'natpf-phone', side: 'forehand', shotType: 'topspin', speed: 1.2, dirX: 0, timing: null, role: 'p2',
   natpf: { aim: 'swing', shot: 'topspin', power: .5, latency: 0, hand: 'right', aimDev: dev, peak: 800, typical: 780, aimFull: 17,
     intent: { shot: 'topspin', power: .5, typePower: .5, depth: .5, rise: .3, face: faceAimFromDev(dev), faceCred: +faceCredFromDev(dev).toFixed(3), conf: 1 } } });
@@ -74,7 +74,7 @@ test('B36.1, computer del P2: vale la direzione dell’host (anche con «Nuova»
   const nuova = prova();
   assert.equal(nuova.out.rule, 'nuova', 'previsione del P2 con la regola nuova dell’host');
   assert.equal(nuova.out.cred, 1, 'cima credibile (B36.3): la regola nuova piena');
-  // B36.3 sul computer del P2: scarto della cima che manca o non credibile → colpo del modello «Nuova» con credibilità 0
+  // B36.3 sul computer del P2: scarto della punta che manca o non credibile → colpo del modello «Nuova» con credibilità 0
   const senza = prova(null), lontana = prova(80);
   assert.deepEqual([senza.out.rule, senza.out.cred, lontana.out.rule, lontana.out.cred], ['nuova', 0, 'nuova', 0]);
   snap({ dir: 'classica' });
@@ -82,7 +82,7 @@ test('B36.1, computer del P2: vale la direzione dell’host (anche con «Nuova»
   const classica = prova();
   assert.equal(classica.out.rule, undefined, 'con l’host su «Classica» la regola di oggi'); assert.equal(classica.out.cred, undefined);
   assert.notEqual(classica.E, nuova.E, 'la palla prevista cambia con la regola dell’host');
-  // … e con la cima non credibile la previsione del P2 è la palla di «Classica» (la stessa che calcola l'host)
+  // … e con la punta non credibile la previsione del P2 è la palla di «Classica» (la stessa che calcola l'host)
   assert.equal(prova(null).E, senza.E, 'scarto che manca: stessa palla con le due regole dell’host'); assert.equal(prova(80).E, lontana.E);
 });
 
@@ -96,7 +96,7 @@ test('B36.1, pannello dello stand: «Direzione dei colpi» Classica ↔ Nuova, s
   assert.equal(localStorage.getItem(DIR_KEY), 'nuova');
   assert.equal(voce().textContent, 'Nuova');
   assert.equal(voce().parentElement.classList.contains('on'), true, '«Nuova» si vede accesa');
-  assert.match($('natpf-toast').textContent, /^Direzione dei colpi: Nuova\. La cima del telefono decide la direzione; quando la cima non si legge bene decide il momento del colpo, come nella Classica\. Vale dalla prossima partita o minigioco; resta salvata$/);
+  assert.match($('natpf-toast').textContent, /^Direzione dei colpi: Nuova\. La punta del telefono decide la direzione; quando la punta non si legge bene decide il momento del colpo, come nella Classica\. Vale dalla prossima partita o minigioco; resta salvata$/);
   assert.doesNotMatch(`${voce().textContent} ${$('natpf-toast').textContent}`, /in lavorazione|non da provare/i);
   // il chiosco azzera chi gioca, non lo stand
   K.reset();

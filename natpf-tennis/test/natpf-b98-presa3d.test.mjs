@@ -68,7 +68,7 @@ test('B98.10: scheda «Presa»: mano aperta con il telefono staccato, poi chiusa
   assert.ok(vicino(aperta.telefono.pos, add(pose.pos, qrot(pose.q, STACCO))), 'aperta: telefono staccato dal palmo verso lo schermo');
   assert.ok(len(sub(aperta.telefono.pos, pose.pos)) > .06 && vicino(chiusa.telefono.pos, gesturePose('grip', 3).pos));
   for (const e of ETICHETTE_PRESA) assert.ok(chiusa.punti[e.id]?.every(Number.isFinite) && e.testo.length > 5, e.id);
-  // la cima è davvero in avanti (verso lo schermo di gioco, −z) rispetto alla base, e più in alto
+  // la punta è davvero in avanti (verso lo schermo di gioco, −z) rispetto alla base, e più in alto
   assert.ok(chiusa.punti.cima[2] < chiusa.punti.base[2] && chiusa.punti.cima[1] > chiusa.punti.base[1]);
 });
 

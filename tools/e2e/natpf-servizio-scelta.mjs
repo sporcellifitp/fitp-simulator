@@ -142,7 +142,7 @@ try {
   check('guida «Come si gioca», scheda «Il servizio»: prima del punto più alto al centro, dopo larga', /prima del punto più alto la palla va al centro, dopo va larga/i.test(guide), guide.slice(0, 300));
   await game.screenshot({ path: `${SP}/servizio-scelta-guida-1280x720.png` });
   // la stessa riga nel riquadro «Guarda e ripeti» dell'esercizio «Servizio» dell'allenamento (telefono collegato)
-  await game.evaluate(() => { const U = __natpfTennis.natpfUi; U.onboarding?.close?.(); U.training.start({ guest: true, drills: [{ id: 'serve', label: 'Servizio', need: 1, demo: 'serve', hint: { phone: 'Alza il telefono per lanciare la palla, poi colpisci dall’alto quando è in cima' } }] }); });
+  await game.evaluate(() => { const U = __natpfTennis.natpfUi; U.onboarding?.close?.(); U.training.start({ guest: true, drills: [{ id: 'serve', label: 'Servizio', need: 1, demo: 'serve', hint: { phone: 'Alza il telefono per lanciare la palla, poi colpisci dall’alto quando è in alto' } }] }); });
   const cardShown = await game.waitForFunction(() => { const c = document.getElementById('coach-demo'); return c && !c.classList.contains('hidden') && document.querySelectorAll('#coach-demo-cues li').length >= 4; }, null, { timeout: 8000 }).then(() => true, () => false);
   for (const [w, h] of [[1920, 1080], [1280, 720], [720, 720]]){
     await game.setViewportSize({ width: w, height: h }); await game.waitForTimeout(450);

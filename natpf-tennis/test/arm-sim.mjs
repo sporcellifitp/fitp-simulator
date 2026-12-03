@@ -13,7 +13,7 @@ const dot = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2];
 const rot = (v, a, ang) => { const c = Math.cos(ang), s = Math.sin(ang), k = cross(a, v), d = dot(a, v); return v.map((x, j) => x*c + k[j]*s + a[j]*d*(1 - c)); };
 // presa: display a destra (side 1) o a sinistra (−1), asse lungo inclinato in avanti di tilt gradi dalla verticale
 export function grip(p, { tilt = 30, side = 1 } = {}){ p.pose([0, 1, 0], 90*side); p.pose([1, 0, 0], -tilt); p.rest(500, 4); }
-// presa di riferimento dal 29/10 (foto dell'utente): base nel palmo, schermo verso chi gioca, poi la cima in avanti di
+// presa di riferimento dal 29/10 (foto dell'utente): base nel palmo, schermo verso chi gioca, poi la punta in avanti di
 // tilt gradi dalla verticale (lo schermo guarda in alto e indietro) e un rollio attorno all'asse lungo
 export function palmGrip(p, { tilt = 65, roll = 0 } = {}){
   p.pose([1, 0, 0], -tilt);
@@ -21,7 +21,7 @@ export function palmGrip(p, { tilt = 65, roll = 0 } = {}){
   p.rest(500, 4);
 }
 // presa insegnata dal 04/11 (foto dell'utente): telefono nel palmo con lo schermo verso chi gioca (identità di phone-sim),
-// la cima inclinata verso l'interno di lean gradi (nel piano dello schermo: a sinistra per il destro) e poi in avanti di
+// la punta inclinata verso l'interno di lean gradi (nel piano dello schermo: a sinistra per il destro) e poi in avanti di
 // tilt gradi, come GRIP_POSE.palmo di natpf_gesture_motion.js
 export function photoGrip(p, { lean = 35, tilt = 40, hand = 'right' } = {}){
   p.pose([0, 0, 1], lean*(hand === 'left' ? -1 : 1));

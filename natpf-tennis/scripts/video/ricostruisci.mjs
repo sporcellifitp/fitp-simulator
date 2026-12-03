@@ -95,7 +95,7 @@ const camToField = v => [-v[0], -v[1], v[2]];
 /* ---------- presa: il telefono rigido nella mano ---------- */
 // Riferimento della mano della catena: −y verso le dita, −z normale del palmo (fuori dal palmo), +x lato del pollice.
 // Telefono: +y cima, +z normale dello schermo, +x bordo destro guardando lo schermo.
-// Presa «in piedi nel pugno, schermo in avanti» (upright, come nella diagnostica dell'utente): la cima lungo il pollice
+// Presa «in piedi nel pugno, schermo in avanti» (upright, come nella diagnostica dell'utente): la punta lungo il pollice
 // (+x mano), lo schermo dalla parte della normale del palmo (il dorso del telefono sta su dita e palmo): rotazione di 180°
 // attorno a (1, 1, 0)/√2. Il parametro --grip=auto la raffina sui fotogrammi con la macchia dello schermo (sotto).
 const GRIP_UPRIGHT = qaxis([1, 1, 0], Math.PI);

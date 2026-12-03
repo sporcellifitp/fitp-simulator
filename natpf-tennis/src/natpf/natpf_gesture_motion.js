@@ -10,7 +10,7 @@
 // attorno alla verticale prima del colpo (mira: positivo = piatto girato a sinistra).
 // Presa insegnata: quella scelta in site/js/tennis/grip-art.js (GRIP_STYLE). Dal 04/11/2026 la presa nel palmo della foto
 // dell'utente: schermo verso chi gioca, cima ~35° verso l'interno e ~40° in avanti (rollback: 'martello', il pugno sulla
-// base, cima in avanti, display di lato). Il riconoscimento regge tutte e due e le prese di prima (in piedi nel pugno;
+// base, punta in avanti, display di lato). Il riconoscimento regge tutte e due e le prese di prima (in piedi nel pugno;
 // base nel palmo con lo schermo in alto): test/natpf-gesture-demo.test.mjs e test/natpf-presa-palmo-29-10.test.mjs.
 import { GRIP_STYLE } from '@natpf/tennis/grip-art.js';
 
@@ -19,16 +19,16 @@ import { GRIP_STYLE } from '@natpf/tennis/grip-art.js';
 // schermo (natpf_serve_coach). Colpire prima del punto più alto del lancio manda la palla verso il centro (alla «T»),
 // dopo verso l'esterno (larga)
 export const SERVE_CHOICE = 'Prima del punto più alto: palla al centro · dopo: larga';
-export const GRIP_TILT = 80;     // gradi: cima del telefono in avanti dalla verticale nell'impugnatura a martello
+export const GRIP_TILT = 80;     // gradi: punta del telefono in avanti dalla verticale nell'impugnatura a martello
 // Posa del telefono nella mano per l'animazione 3D, Euler XYZ in gradi a partire dal telefono dritto con lo schermo verso
-// chi gioca (come test/phone-sim.mjs): prima la rotazione attorno a z (cima verso l'interno), poi attorno a x (in avanti).
+// chi gioca (come test/phone-sim.mjs): prima la rotazione attorno a z (punta verso l'interno), poi attorno a x (in avanti).
 // racchetta (B17.1, foto dell'utente del 09/11, docs/b17/presa-foto.md): il telefono disteso lungo l'avambraccio come il
-// manico di una racchetta, cima in avanti e alzata di `cock` gradi rispetto all'avambraccio (verso il pollice), dorso sul
+// manico di una racchetta, punta in avanti e alzata di `cock` gradi rispetto all'avambraccio (verso il pollice), dorso sul
 // palmo, quattro dita attorno al bordo lungo inferiore, pollice disteso lungo il bordo lungo superiore, polso dritto. È
 // definita nel riferimento della MANO della catena (natpf_gesture_pose.PHONE_IN_HAND_RACCHETTA: dal passo B2 la presa
 // MISURATA nei colpi del video; `cock` resta per l'alternativa delle foto PHONE_IN_HAND_FOTO); `euler` è la posa nel campo
 // che ne risulta nella posa della scheda «Presa» REST_RACCHETTA (come nelle foto: gomito al fianco, telefono lungo
-// l'avambraccio, cima in avanti e in alto, pollice in alto, schermo verso l'interno), verificata dal test
+// l'avambraccio, punta in avanti e in alto, pollice in alto, schermo verso l'interno), verificata dal test
 // natpf-gesture-physics (scarto < 0,01°)
 export const GRIP_POSE = Object.freeze({
   racchetta: Object.freeze({ cock: 20, euler: [-69.918, -66.694, 0.071] }),
@@ -58,15 +58,15 @@ const S = Object.freeze({
 // indicazioni della presa (posizione di partenza e impugnatura) per ciascuna presa insegnabile
 const GRIP_CUES = Object.freeze({
   // posizione di partenza come nel video dell'utente (B17.1 passo B2, REST_VIDEO): braccio che pende, mano all'anca destra
-  racchetta: { ready: ['Braccio rilassato lungo il fianco, mano all’anca', 'Telefono lungo l’avambraccio, cima in avanti e in basso', 'Pollice in avanti, schermo verso la gamba'],
+  racchetta: { ready: ['Braccio rilassato lungo il fianco, mano all’anca', 'Telefono lungo l’avambraccio, punta in avanti e in basso', 'Pollice in avanti, schermo verso la gamba'],
     // le prime due concordate con l'utente (docs/b17/presa-foto.md); la terza diceva «schermo verso lo schermo di gioco»: con la
     // presa MISURATA nel video (decisione del 09/11 sera) e il telefono in avanti lungo l'avambraccio lo schermo guarda verso
     // l'interno (docs/b17/ottimizzazione.md §1; verso lo schermo di gioco va all'impatto dei colpi)
-    grip: ['Telefono disteso nel palmo, cima in avanti', 'Dita sotto, attorno al bordo', 'Pollice in alto lungo il bordo, schermo verso l’interno'] },
-  palmo: { ready: ['Il telefono nel palmo, schermo verso di te', 'Cima in avanti e un poco verso l’interno', 'Braccio rilassato, di fronte allo schermo'],
-    grip: ['Nel palmo, le dita attorno alla parte bassa', 'Pollice sul bordo, lontano dallo schermo', 'Cima in avanti, verso lo schermo'] },
-  martello: { ready: ['Il telefono nel pugno, come un martello', 'Cima in avanti, display di lato', 'Braccio rilassato, di fronte allo schermo'],
-    grip: ['Come il manico di un martello', 'Cima in avanti, verso lo schermo', 'Bordo stretto in alto, display di lato'] },
+    grip: ['Telefono disteso nel palmo, punta in avanti', 'Dita sotto, attorno al bordo', 'Pollice in alto lungo il bordo, schermo verso l’interno'] },
+  palmo: { ready: ['Il telefono nel palmo, schermo verso di te', 'Punta in avanti e un poco verso l’interno', 'Braccio rilassato, di fronte allo schermo'],
+    grip: ['Nel palmo, le dita attorno alla parte bassa', 'Pollice sul bordo, lontano dallo schermo', 'Punta in avanti, verso lo schermo'] },
+  martello: { ready: ['Il telefono nel pugno, come un martello', 'Punta in avanti, display di lato', 'Braccio rilassato, di fronte allo schermo'],
+    grip: ['Come il manico di un martello', 'Punta in avanti, verso lo schermo', 'Bordo stretto in alto, display di lato'] },
 });
 
 // Indicazioni dei colpi con la presa a racchetta (B17.1 passo B3, correzioni dalla revisione): dicono quello che il disegno
@@ -116,18 +116,19 @@ export const GESTURES = Object.freeze({
   serve: { id: 'serve', label: 'Servizio', toss: S.toss, stroke: S.smash, ball: 'toss', ballHigh: true, expect: { messages: 2 },
     cues: ['1 · Alza il telefono: lanci la palla', '2 · Aspetta che arrivi in alto', '3 · Colpisci dall’alto, deciso', SERVE_CHOICE] },
   cross: { id: 'cross', label: 'Incrociato', stroke: S.forehand, preYaw: 22, ball: 'ground', aim: -1, expect: { shot: ['topspin'], side: 'forehand', aim: -1 },
-    cues: ['Cima girata verso il centro', 'Colpisci un attimo prima del solito', 'La palla va nell’altra metà del campo'] },
+    cues: ['Punta girata verso il centro', 'Colpisci un attimo prima del solito', 'La palla va nell’altra metà del campo'] },
   line: { id: 'line', label: 'Lungolinea', stroke: S.forehand, preYaw: -22, ball: 'ground', aim: 1, expect: { shot: ['topspin'], side: 'forehand', aim: 1 },
-    cues: ['Cima girata verso l’esterno', 'Colpisci un attimo dopo il solito', 'La palla corre lungo il tuo lato'] },
+    cues: ['Punta girata verso l’esterno', 'Colpisci un attimo dopo il solito', 'La palla corre lungo il tuo lato'] },
 });
 
 // B98.11 · indicazioni asciutte (Super Shot, natpf_edition.guidaAsciutta): al massimo due per gesto, poche parole, da leggere
 // a tre metri. Sono le indicazioni di sopra accorciate, non altre: dicono le stesse cose che il telefono riconosce.
-// Parole di tutti i giorni (richiesta dell'utente del 03/12: «non usare parole come "cima", non si capiscono»): niente
-// «cima» né «dorso» del telefono; «come un manico», «puntato in avanti», «retro» (prova: natpf-b98-asciutto).
+// Parole di tutti i giorni (richieste dell'utente del 03/12: «non usare parole come "cima", non si capiscono»; «parla di
+// punta del telefono oppure indica»): la parte alta del telefono si chiama «punta», in tutto il gioco e sul telefono; qui
+// niente «dorso» («retro del telefono») (prova: natpf-b98-asciutto).
 export const CUES_CORTE = Object.freeze({
   ready: ['Braccio rilassato lungo il fianco', 'Telefono lungo l’avambraccio'],
-  grip: ['Come un manico', 'Pollice lungo il bordo'],
+  grip: ['Come un manico, punta in avanti', 'Pollice lungo il bordo'],
   forehand: ['Ruota attorno a te', 'Schermo verso la palla'],
   backhand: ['Stessa rotazione, dall’altro lato', 'Retro del telefono verso la palla'],
   flat: ['Come il dritto, più veloce', 'Gesto più corto'],
@@ -138,8 +139,8 @@ export const CUES_CORTE = Object.freeze({
   sliceBackhand: ['Dall’alto, dal lato del rovescio', 'Deciso, non lento'],
   smash: ['Braccio in alto, poi giù deciso', 'Prima del rimbalzo'],
   serve: ['Alza: lanci la palla', 'Colpisci quando è in alto'],
-  cross: ['Telefono verso il centro', 'Colpisci un attimo prima'],
-  line: ['Telefono verso l’esterno', 'Colpisci un attimo dopo'],
+  cross: ['Punta verso il centro', 'Colpisci un attimo prima'],
+  line: ['Punta verso l’esterno', 'Colpisci un attimo dopo'],
 });
 // indicazioni di un gesto da mostrare: asciutte o complete
 export const gestureCues = (id, corte = false) => (corte && CUES_CORTE[id]) || GESTURES[id]?.cues || [];
@@ -215,7 +216,7 @@ export function strokePose(s, t, { hand = 'right', short = false, preYaw = 0 } =
   return { hand: handPos, axis: A, phi, wristAxis: WA, psi: wristAngle(st, t, tl)*D, preYaw: (hand === 'left' ? -preYaw : preYaw)*D, speed: strokeSpeed(st, t, tl), tl };
 }
 // Servizio: lancio (gesto verso l'alto, lento) e battuta (dall'alto, deciso) nella stessa linea del tempo; la palla sale
-// dopo il lancio e la battuta arriva quando è in cima. Restituisce le due fasi e l'altezza della palla.
+// dopo il lancio e la battuta arriva quando è in alto. Restituisce le due fasi e l'altezza della palla.
 export function serveTimeline(g = GESTURES.serve){
   const a = strokeTimeline(g.toss, { hold: .5, pause: 0, rest: .05 }), b = strokeTimeline(g.stroke, { hold: 0, pause: .9 });
   // la battuta parte quando il lancio ha finito la parte veloce; la palla è in cima a metà della battuta

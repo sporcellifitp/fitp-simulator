@@ -32,7 +32,7 @@ function play(p, g, hand){
 }
 const SHOTS = ['forehand', 'backhand', 'flat', 'volley', 'lob', 'drop', 'slice', 'smash', 'cross', 'line'];
 
-test('tutorial: ogni gesto animato è riconosciuto dal gioco come il colpo mostrato (destro e mancino, impugnatura a martello con la cima da 20° sopra a 15° sotto l\'orizzontale, display fuori o dentro)', () => {
+test('tutorial: ogni gesto animato è riconosciuto dal gioco come il colpo mostrato (destro e mancino, impugnatura a martello con la punta da 20° sopra a 15° sotto l\'orizzontale, display fuori o dentro)', () => {
   for (const hand of ['right', 'left']) for (const tilt of [70, GRIP_TILT, 90, 105]) for (const inward of [false, true]) for (const id of SHOTS){
     const g = GESTURES[id], p = player(hand, { tilt, inward });
     // mira: prima tre colpi normali (centro del piatto abituale), come in partita
@@ -47,9 +47,9 @@ test('tutorial: ogni gesto animato è riconosciuto dal gioco come il colpo mostr
   }
 });
 
-// Presa insegnata dal 04/11 (foto dell'utente, GRIP_POSE.palmo): nel palmo con lo schermo verso chi gioca, la cima verso
+// Presa insegnata dal 04/11 (foto dell'utente, GRIP_POSE.palmo): nel palmo con lo schermo verso chi gioca, la punta verso
 // l'interno di 20–50° e in avanti di 25–55°. Prima del 04/11 il piatto della dimostrazione (asse perfettamente orizzontale)
-// era letto come top spin con la cima molto verso l'interno: ora è «il dritto, ma più veloce»
+// era letto come top spin con la punta molto verso l'interno: ora è «il dritto, ma più veloce»
 test('presa nel palmo della foto (04/11): ogni gesto animato è riconosciuto come il colpo mostrato (destro e mancino, cima 20–50° verso l\'interno e 25–55° in avanti)', () => {
   const { lean, tilt } = GRIP_POSE.palmo;
   assert.deepEqual([lean, tilt], [35, 40]);
@@ -66,7 +66,7 @@ test('presa nel palmo della foto (04/11): ogni gesto animato è riconosciuto com
 });
 
 // Richiesta del 29/10: «il telefono in mano non rimane mai fisso nell'impugnatura verticale, tende a inclinarsi in
-// avanti». Nei registri, prima dei colpi, il telefono era inclinato di 30–90° dalla verticale. Stessi gesti con la cima
+// avanti». Nei registri, prima dei colpi, il telefono era inclinato di 30–90° dalla verticale. Stessi gesti con la punta
 // del telefono molto in avanti, e con la presa che cambia tra la calibrazione e il gioco
 // prese di prima: in piedi nel pugno (display di lato, 15–75°) e base nel palmo con lo schermo in alto (50–80°)
 test('prese di prima (in piedi nel pugno fino a 75°, anche diversa da quella della calibrazione; base nel palmo): ogni gesto resta il colpo mostrato', () => {
@@ -99,7 +99,7 @@ test('tutorial: il servizio animato sono due gesti (lancio e battuta) e il telef
     assert.equal(p.msgs.length - b, g.expect.messages, `${hand}${photo ? ' palmo' : ''}: ${p.msgs.length - b} messaggi`);
   }
   const st = serveTimeline();
-  assert.ok(st.apex > st.toss.hit && st.apex < st.total, 'la palla è in cima durante la battuta');
+  assert.ok(st.apex > st.toss.hit && st.apex < st.total, 'la palla è in alto durante la battuta');
   assert.ok(tossBall(st.apex, st) > tossBall(st.toss.hit + .1, st), 'la palla sale fino alla battuta');
 });
 

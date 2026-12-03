@@ -2069,9 +2069,11 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **Tutorial asciutti e parole semplici** (B98.11): edizione `guida.asciutta` → `guidaAsciutta()`. I testi corti stanno
   accanto a quelli interi e dicono le stesse cose: `GUIDA_CORTA` (guida), `CUES_CORTE` e `gestureCues(id, corte)`
   (gesti), `SUGGERIMENTI_CORTI` e `drillHint()` (esercizi), `corto` nella lezione, `PRESA_SEMPLICE` (calibrazione). Regole
-  dell'utente (03/12): testi grandi e sintetici, una riga per scheda; **niente parole come «cima»** (né «dorso») per il
-  telefono: «come un manico», «puntato in avanti», «questo lato in avanti», «retro del telefono». Un testo nuovo per chi
-  gioca a casa segue queste regole; la prova `natpf-b98-asciutto` controlla lunghezze e parole.
+  dell'utente (03/12): testi grandi e sintetici, una riga per scheda; **la parola «cima» non si usa mai** («la odio, non
+  si capisce»): la parte alta del telefono è la **punta** («punta in avanti», «punta verso il centro»), in tutti i
+  prodotti (gioco, fiera, pagina del telefono), e dove si può si indica con una riga o una freccia; della palla si dice
+  «in alto». Nei testi corti niente «dorso»: «retro del telefono». Un testo nuovo segue queste regole; la prova
+  `natpf-b98-asciutto` controlla lunghezze e parole. Nel codice restano i nomi (`punti.cima`).
   `natpf_cal_view.js` si importa anche dalle prove del sito senza l'alias `@natpf/tennis`: non deve importare moduli che
   lo usano (per questo `PRESA_SEMPLICE` sta in `natpf_edition.js`).
 

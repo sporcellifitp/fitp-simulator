@@ -507,7 +507,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         // B98.10: con il telefono pronto, il colpo in 3D («muovilo così») accanto alla conferma
         corpo.innerHTML = `${tre3D() ? '<div class="ss-presa3d" data-ss-presa3d="forehand"><b>Muovilo così</b></div>' : ''}<p class="ss-pronto-ok"><i aria-hidden="true">✓</i> Telefono pronto</p><p class="ss-nota">Puoi partire anche dal telefono con «Sono pronto».</p><button type="button" class="ss-link" data-ss-telefono-pannello>Ricalibra o cambia telefono</button>`;
       } else {
-        // B98.10: collegato il telefono il codice non serve più: al suo posto la presa in 3D (mano, dita, verso della cima)
+        // B98.10: collegato il telefono il codice non serve più: al suo posto la presa in 3D (mano, dita, verso della punta)
         corpo.innerHTML = `${st().phoneConnected && tre3D() ? '<div class="ss-presa3d" data-ss-presa3d="grip"></div>' : '<div class="ss-qr" data-ss-qr></div>'}
           ${passiHtml(P)}
           ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}`;

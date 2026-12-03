@@ -1,10 +1,10 @@
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md): proprietà della regola nuova della direzione («Nuova»,
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md): proprietà della regola nuova della direzione («Nuova»,
 // solo telefoni con la forma del colpo). Peso del tempo 0,3, niente spinta naturale, punto neutro al centro, ritmo fuori
-// dalla direzione (resta il ritardo abituale); curva della cima, bordi, aria e profondità come oggi.
-// B36.3 (B77, docs/b77/direzione-b36-3.md): tutto questo vale con la cima CREDIBILE (scarto fino a 45°: intent.faceCred 1,
-// come lo manda il telefono). Con la cima non credibile (oltre 60°, o scarto nullo: prima «piatto 0 con la regola nuova») la
+// dalla direzione (resta il ritardo abituale); curva della punta, bordi, aria e profondità come oggi.
+// B36.3 (B77, docs/b77/direzione-b36-3.md): tutto questo vale con la punta CREDIBILE (scarto fino a 45°: intent.faceCred 1,
+// come lo manda il telefono). Con la punta non credibile (oltre 60°, o scarto nullo: prima «piatto 0 con la regola nuova») la
 // palla è quella di «Classica»; in mezzo una miscela: le prove sono in natpf-b36-3-credibilita.test.mjs.
-//   - monotonia: più si gira la cima, più la palla va da quella parte, fino alla mira piena dello staff (17/20/23°), a ogni
+//   - monotonia: più si gira la punta, più la palla va da quella parte, fino alla mira piena dello staff (17/20/23°), a ogni
 //     tempo dentro la finestra, da ogni posizione, a ogni livello, sul bersaglio del motore e sul rimbalzo vero;
 //   - specchio: dritto e rovescio, destro e mancino, P1 e P2 danno la stessa palla allo specchio;
 //   - determinismo: stessi ingressi, stesso esito;
@@ -19,12 +19,12 @@ import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { DIRECTION, zoneOf, devOfFace } from '../src/natpf/natpf_direction.js';
 
 const LIVELLI = ['casual', 'pro', 'leggenda', '1v1'];
-// esito della regola nuova per un colpo del telefono con lo scarto della cima dev (gradi), mira piena full, tempo timing (s);
-// piatto e credibilità della cima dallo scarto, come li manda il telefono (natpf_stroke_intent.strokeIntent)
+// esito della regola nuova per un colpo del telefono con lo scarto della punta dev (gradi), mira piena full, tempo timing (s);
+// piatto e credibilità della punta dallo scarto, come li manda il telefono (natpf_stroke_intent.strokeIntent)
 const esito = ({ dev = 0, full = 17, timing = 0, contact = 1, hitX = .6, level = 'pro', dir = 'nuova', face = faceAimFromDev(dev, full), faceCred = +faceCredFromDev(dev).toFixed(3), ...o } = {}) =>
   strokeOutcome({ intent: { shot: 'topspin', power: .5, depth: .5, rise: .3, face, faceCred, conf: 1 }, timing, lateSpan: .08, ballVz: 18, contact, hitX, hitZ: 11, quality: .92, level: skillLevel(level), dir, ...o });
 
-test('B36.1: monotonia — girando di più la cima la palla va di più da quella parte, fino alla mira piena (17°, 20°, 23°)', () => {
+test('B36.1: monotonia — girando di più la punta la palla va di più da quella parte, fino alla mira piena (17°, 20°, 23°)', () => {
   for (const full of [AIM_FULL.alta, AIM_FULL.media, AIM_FULL.bassa]) for (const level of LIVELLI) for (const contact of [1, -1]) for (const hitX of [-2.4, 0, .6, 2.4]) for (const timing of [-.06, -.03, 0, .04, .08]){
     let prev = null;
     for (let dev = 0; dev <= full + 1e-9; dev += .5){
@@ -41,7 +41,7 @@ test('B36.1: monotonia — girando di più la cima la palla va di più da quella
     const a = esito({ dev: full, full, timing, contact, hitX, level }), b = esito({ dev: -full, full, timing, contact, hitX, level });
     assert.ok(a.x > b.x, `mira ${full}° ${level}: ${b.x} < ${a.x}`);
   }
-  // la curva della cima è quella di oggi: piena dalla mira piena a 45°, poi in calo fino a 60° (niente gradini nuovi).
+  // la curva della punta è quella di oggi: piena dalla mira piena a 45°, poi in calo fino a 60° (niente gradini nuovi).
   // B36.3: oltre 45° cala anche la credibilità, e a 60° (piatto 0, credibilità 0) la palla è quella di «Classica» con la
   // cima dritta (un poco incrociata e verso la palla), non più il centro della B36.1
   const at = dev => esito({ dev }).x;
@@ -49,7 +49,7 @@ test('B36.1: monotonia — girando di più la cima la palla va di più da quella
   assert.equal(at(60), esito({ dev: 60, dir: null }).x); assert.equal(at(60), esito({ dev: 0, dir: null }).x); assert.notEqual(at(60), at(0));
 });
 
-test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, punto neutro al centro, ritmo fuori dalla direzione', () => {
+test('B36.1: la punta comanda — tempo che pesa 0,3, niente spinta naturale, punto neutro al centro, ritmo fuori dalla direzione', () => {
   const xMax = assistOf(skillLevel('pro')).xMax;
   // cima dritta e colpo a tempo: la palla al centro, da qualunque posizione (oggi: un poco incrociata e verso la palla)
   for (const hitX of [-3, 0, .6, 3]) for (const contact of [1, -1]){
@@ -63,7 +63,7 @@ test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, pun
     assert.ok(Math.abs(o.aim - (-contact*DIRECTION.timeWeight*t)) < 2e-3, `tempo ${timing}: mira ${o.aim}`);
     assert.ok(Math.abs(o.x) <= DIRECTION.timeWeight*xMax + 1e-3, `tempo ${timing}: x ${o.x}`);
   }
-  // cima girata e tempo contro: la palla resta dal lato della cima (oggi passava dall'altra parte)
+  // punta girata e tempo contro: la palla resta dal lato della punta (oggi passava dall'altra parte)
   for (const contact of [1, -1]){
     const cross = -contact, early = .08, late = -.08;   // incrociato: per il dritto del destro a sinistra (−)
     const oCross = esito({ dev: cross*17, contact, timing: late }), oLine = esito({ dev: -cross*17, contact, timing: early });
@@ -78,14 +78,14 @@ test('B36.1: la cima comanda — tempo che pesa 0,3, niente spinta naturale, pun
   // … il ritardo abituale (B35a, lag) invece resta: sposta il tempo come oggi
   const lagged = esito({ dev: 8, timing: -.06, rhythmLag: RHYTHM.lagMax });
   assert.ok(lagged.lag > 0 && lagged.x !== esito({ dev: 8, timing: -.06 }).x, 'il ritardo abituale conta ancora');
-  // scarto della cima nullo (centro non imparato, gesto verticale, telefono senza direzione): piatto 0 e credibilità 0.
+  // scarto della punta nullo (centro non imparato, gesto verticale, telefono senza direzione): piatto 0 e credibilità 0.
   // B36.3: il colpo resta del modello «Nuova» (rule) ma la palla è quella di «Classica» (prima, con la B36.1, piatto 0 con
   // la regola nuova: la palla entro 1,1 m dal centro, e allo stand il campo si è chiuso)
   assert.equal(faceAimFromDev(null), 0); assert.equal(faceAimFromDev(undefined), 0); assert.equal(faceCredFromDev(null), 0);
   const nul = esito({ dev: null, timing: .05 }), nulC = esito({ dev: null, timing: .05, dir: null });
   assert.deepEqual([nul.rule, nul.cred], ['nuova', 0]); assert.equal(nul.x, nulC.x, `aimDev nullo: ${nul.x}`);
   assert.ok(Math.abs(nul.x) > DIRECTION.timeWeight*xMax, 'il tempo con peso pieno porta la palla più in là di 1,1 m');
-  // la cima piena dà la mira piena, senza spinta naturale (bordi, profondità e spinta oltre la finestra «come oggi»: prova a
+  // la punta piena dà la mira piena, senza spinta naturale (bordi, profondità e spinta oltre la finestra «come oggi»: prova a
   // parte, qui sotto, a parità di mira e di punto neutro)
   assert.equal(esito({ dev: 17 }).aim, 1);
   // zone (banchi e prove): lungolinea dalla parte del colpo, incrociato dall'altra, centro entro 1,25 m
@@ -156,7 +156,7 @@ test('B36.1: specchio nel motore — P1 e P2, destro e mancino; determinismo', (
     const p1 = nelMotore(colpoTel(dev), { tau }), p2 = nelMotore(colpoTel(dev), { who: 'p2', tau });
     assert.equal(p1.out.rule, 'nuova'); assert.equal(p2.out.rule, 'nuova');
     assert.equal(p2.E, -p1.E, `P1/P2 ${dev}° ${tau}`); assert.equal(p2.N, -p1.N);
-    // mancino: il suo dritto (palla alla sua sinistra) con la cima girata allo specchio
+    // mancino: il suo dritto (palla alla sua sinistra) con la punta girata allo specchio
     const sx = nelMotore(colpoTel(-dev, { hand: 'left' }), { tau, lat: -.6 });
     assert.equal(sx.out.rule, 'nuova'); assert.equal(sx.E, -p1.E === 0 ? 0 : -p1.E, `mancino ${dev}° ${tau}`); assert.equal(sx.N, p1.N);
     // rovescio del destro (palla alla sua sinistra) = dritto del mancino
@@ -176,7 +176,7 @@ test('B36.1: il tempo da solo sposta la palla al più di circa un metro (rimbalz
     for (const r of [c, lo, hi]){ assert.equal(r.fuori, false); assert.equal(r.failed, false); }
     assert.ok(Math.abs(lo.bx - c.bx) <= 1 && Math.abs(hi.bx - c.bx) <= 1, `posizione ${posizione}: ${lo.bx} / ${c.bx} / ${hi.bx}`);
     assert.ok(Math.abs(lo.xBersaglio) <= DIRECTION.timeWeight*OUTCOME.xMax + 1e-3 && Math.abs(hi.xBersaglio) <= DIRECTION.timeWeight*OUTCOME.xMax + 1e-3);
-    // monotonia anche sul rimbalzo vero: la cima girata fino alla mira piena sposta la palla, a tempo
+    // monotonia anche sul rimbalzo vero: la punta girata fino alla mira piena sposta la palla, a tempo
     let prev = -Infinity;
     for (const dev of [0, 4, 8, 12, 17]){ const r = D.strike(colpoTel(dev), { e, u: 0, posizione, giudice: 'rimbalzo' }); assert.ok(r.bx > prev, `posizione ${posizione}, ${dev}°: ${r.bx} dopo ${prev}`); prev = r.bx; }
   }
@@ -201,9 +201,9 @@ test('B36.1: i banchi dei giocatori simulati con «Nuova» giocano la regola nuo
   const DD = await import('../scripts/audit/b19/due-umani-distanza.mjs');
   const dd = DD.match({ seed: 2, dir: 'nuova' });
   assert.ok(dd.direzione.nuova > 0 && dd.direzione.nuova >= .9*dd.direzione.colpi, JSON.stringify(dd.direzione));
-  // chi mira con «Nuova» gira la cima verso il lato libero e colpisce a tempo (inversa della regola nuova)
+  // chi mira con «Nuova» gira la punta verso il lato libero e colpisce a tempo (inversa della regola nuova)
   let visti = 0;
   simulate({ profile: 'tennista', difficulty: 'pro', points: 8, seed: 9, dir: 'nuova', onStep: e => { const L = e.natpfLastRacket; if (L?.who === 'player' && L !== e.__visto){ e.__visto = L; if (L.out.rule === 'nuova' && Math.abs(L.intent.face) >= .6) visti++; } } });
-  assert.ok(visti >= 5, `colpi mirati con la cima: ${visti}`);
+  assert.ok(visti >= 5, `colpi mirati con la punta: ${visti}`);
   assert.equal(devOfFace(1, 17), 17);
 });

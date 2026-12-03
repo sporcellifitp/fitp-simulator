@@ -906,8 +906,10 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.10 presa e gesti in 3D vero (`natpf_presa3d.js`, sulla posa del gioco; solo generico, `gesti3D()`).
 - [x] B98.11 tutorial asciutti (`guidaAsciutta()`): guida, schede dei gesti, lezione ed esercizi con una riga grande;
       schede dei gesti nello stile Stadio; niente «cima» né «dorso» nei testi di Super Shot.
-- [ ] Parole semplici anche sulla pagina del telefono in Super Shot (`site/js/tennis/grip-art.js`, `lingua.js`,
-      `main.js`) e figura della presa in 3D sul telefono. Da chiedere: togliere «cima» anche dalla fiera?
+- [x] «Punta» al posto di «cima» in tutti i testi che si leggono (risposta dell'utente del 03/12: «sì, cima la odio,
+      parla di punta del telefono oppure indica»): gioco, fiera, pagina del telefono, opzioni, diagnosi (non il registro
+      interno delle partite).
+- [ ] Figura della presa in 3D anche sulla pagina del telefono (oggi disegno piatto) e testi corti sul telefono.
 - [ ] B98.7 identità · B98.8 animazioni.
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

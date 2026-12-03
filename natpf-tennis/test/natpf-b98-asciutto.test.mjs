@@ -83,3 +83,19 @@ test('B98.11 · il codice mostra i testi corti solo con l’interruttore e il CS
   assert.match(st, /\.asciutta \.natpf-guide \.guide-card-title \{ font-size: min\(9cqh, 5\.2cqw\); \}/);
   assert.match(st, /\.natpf-tutorial\.asciutto \.tut-cues li \{[^}]*font: 800 min\(5cqh, 2\.9cqw\)/);
 });
+
+test('B98.11 · «cima» non si legge più da nessuna parte: gioco, fiera e pagina del telefono dicono «punta»', () => {
+  // (richiesta dell'utente del 03/12: «cima la odio, parla di punta del telefono oppure indica»). Si guardano i testi,
+  // non i commenti: in questi file, fuori dai commenti, la parola non c'è più.
+  const leggi = f => readFileSync(new URL(f, import.meta.url), 'utf8');
+  const senzaCommenti = t => t.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(r => r.replace(/(^|\s)\/\/\s.*$/, '')).join('\n');
+  for (const f of ['../index.html', '../src/natpf/natpf_gesture_motion.js', '../src/natpf/natpf_training.js', '../src/natpf/natpf_direction.js',
+    '../src/natpf/natpf_onboarding.js', '../src/natpf/natpf_gesture_demo.js', '../src/natpf/natpf_gesture_pose.js', '../src/natpf/natpf_super_shot.js',
+    '../src/natpf/diag/diag_protocol.js', '../../site/js/tennis/grip-art.js', '../../site/js/tennis/lingua.js', '../../site/js/tennis/main.js',
+    '../../site/js/tennis/racchetta.js', '../../site/tennis/racchetta.html']){
+    const brutte = senzaCommenti(leggi(f)).split('\n').filter(r => /\bcima\b/i.test(r));
+    assert.deepEqual(brutte.map(x => x.trim().slice(0, 90)), [], f);
+  }
+  assert.match(GESTURES.grip.cues.join(' '), /punta in avanti/);
+  assert.equal(ETICHETTE_PRESA[0].testo, 'Punta in avanti');
+});

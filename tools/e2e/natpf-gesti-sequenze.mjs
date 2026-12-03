@@ -1,7 +1,7 @@
 // NATPF motore base (natpf-tennis/): fotogrammi IN SEQUENZA dell'animazione dei gesti (revisione artistica B9 ramo C,
 // docs/b9/animazione-c.md §6). Per ogni scheda N fotogrammi equidistanti su un ciclo (N ≥ 12) disegnati da
 // natpf_gesture_demo.js, in fogli 4 colonne: per giudicare ritmo, easing, anticipazione, accompagnamento e scatti, oltre
-// all'anatomia. Più le misure del moto a 60 fps sul disegno (salto massimo per fotogramma di cima del telefono,
+// all'anatomia. Più le misure del moto a 60 fps sul disegno (salto massimo per fotogramma di punta del telefono,
 // etichette dei fantasmi e camera) che i fogli fermi non mostrano.
 //   cd tools/e2e && CHROMIUM_PATH=/percorso/chrome GAME_PORT=3811 OUT=/cartella node natpf-gesti-sequenze.mjs
 //   SIZES=640x400,448x280  HANDS=right,left  N=16  IDS=forehand,serve  STRIP=1 (striscia 1600×1000)
@@ -69,7 +69,7 @@ async function seqSheet(id, hand, W, H, scale, times = null){
   return file;
 }
 
-// moto a 60 fps sul disegno: salto massimo per fotogramma (px, frazione della larghezza) di cima del telefono, centro
+// moto a 60 fps sul disegno: salto massimo per fotogramma (px, frazione della larghezza) di punta del telefono, centro
 // della camera (cx, cy e bersaglio proiettato) ed etichette dei fantasmi (che non devono saltare: si spostano solo con
 // il soggetto o restano ferme)
 async function motionStats(id, hand, W, H){

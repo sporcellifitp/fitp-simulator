@@ -73,7 +73,7 @@ const PHONE_INIT = () => {
     swing(sign, { peak = 750, dur = 240, wrist = 0 } = {}){ this.start = this.q.slice(); return this.run(u => ({ rot: [wrist*Math.sin(Math.PI*Math.max(0, u*1.4 - .2))**2, 0, sign*peak*Math.sin(Math.PI*u)**2], acc: [0, 0, -4*Math.sin(Math.PI*u)] }), dur); },
     back(){ return this.returnTo(this.start || this.q); },
     // pallonetto: il telefono inclinato in avanti (presa del 19/10, 35°) e portato giù per metà corsa (lentamente), poi
-    // il braccio che sale fa ruotare la cima all'indietro attorno al lato corto con la mano che sale: all'impatto, a
+    // il braccio che sale fa ruotare la punta all'indietro attorno al lato corto con la mano che sale: all'impatto, a
     // metà corsa, la testa è ancora davanti e sale (come in test/phone-sim.mjs); poi si torna dritti
     lob(){ const q0 = this.q.slice(), tilt = 35 + 650*.24/4, rate = 60; return this.run(() => [0, -rate, 0], tilt/rate*1000).then(() => this.still(300))
       .then(() => this.run(u => ({ rot: [0, 650*Math.sin(Math.PI*u)**2, 150*Math.sin(Math.PI*u)**2], accW: [0, 9*Math.sin(2*Math.PI*u), -2*Math.sin(Math.PI*u)] }), 240))

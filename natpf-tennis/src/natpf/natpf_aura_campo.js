@@ -29,7 +29,7 @@ import { auraShot } from './natpf_edition.js';
 export const AURA = Object.freeze({ kmh: 110, durata: 1.15, entra: 0.12, esce: 0.35, altezza: 1.86 });
 // B86 · «Aura shot»: durata, entrata e uscita (s); anello: raggio a terra dall'inizio alla fine (m); palla: raggio della palla
 // con il suo alone (m) e margine (frazione del raggio sullo schermo oltre cui un pezzo è acceso pieno) per lasciaPalla;
-// testa: dalla testa alla cima della sagoma (m); alta: altezza della sagoma tra questi valori (m)
+// testa: dalla testa alla punta della sagoma (m); alta: altezza della sagoma tra questi valori (m)
 // alone: larghezza e altezza (frazioni dell'altezza della sagoma), distanza dietro il centro (m), opacità; fiamme: quanto
 // più grandi delle fiammelle della card
 export const AURA_SHOT = Object.freeze({ durata: 0.7, entra: 0.06, esce: 0.28, anello: Object.freeze([0.55, 1.35]), palla: 0.09, margine: 1.6,

@@ -53,10 +53,10 @@ export const SERVE_TYPES = {
   pianoStretto: { power: .5, tau: 0, tight: true },
 };
 // Modelli del servizio dal telefono per le partite normali (--naturale --servizio=…). Sono IPOTESI, non dati di persone:
-// forza media e deviazione (0,5 = il proprio colpo tipico), tempo medio e deviazione (s; negativo = dopo la cima del
+// forza media e deviazione (0,5 = il proprio colpo tipico), tempo medio e deviazione (s; negativo = dopo la punta del
 // lancio), deviazione del piatto, quota di servizi cercati sulla riga.
 //   insegnato   come nel tutorial, a tempo (157 km/h)
-//   tardi       un principiante: colpisce in media 0,3 s dopo la cima (q medio 0,8), forza un poco sotto
+//   tardi       un principiante: colpisce in media 0,3 s dopo la punta (q medio 0,8), forza un poco sotto
 //   piano       gesto piano e un po' in ritardo (142 km/h)
 //   forte       forza 0,8 a tempo, direzione del servizio insegnato
 //   forteLinee  forza 0,88 a tempo, 7 servizi su 10 cercati sulla riga (esterno o «T»)

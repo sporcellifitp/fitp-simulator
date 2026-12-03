@@ -277,9 +277,9 @@ export class DiagRecorder {
         // webcam), gradi della mira piena con cui il telefono ha letto il piatto; colpi dell'allenamento (riscaldamento
         // compreso) e dei minigiochi segnati, perché non sono una partita
         mano: L.hand || null, fonte: L.source || null, ...(Number.isFinite(L.aimFull) ? { miraPiena: L.aimFull } : {}),
-        // B36.1: colpo con la regola nuova della direzione («la cima comanda»: solo con «Nuova» e il telefono con la forma)
+        // B36.1: colpo con la regola nuova della direzione («la punta comanda»: solo con «Nuova» e il telefono con la forma)
         ...(usedNewRule(O) ? { regola: 'nuova' } : {}),
-        // B36.3: credibilità della cima del colpo con la regola nuova (0 = la palla di «Classica» … 1 = regola nuova piena)
+        // B36.3: credibilità della punta del colpo con la regola nuova (0 = la palla di «Classica» … 1 = regola nuova piena)
         ...(usedNewRule(O) && Number.isFinite(O.cred) ? { credibilita: O.cred } : {}),
         ...(R.ui?.training?.active || R.ui?.trial?.active ? { allenamento: true } : {}), ...(R.ui?.trial?.active ? { prova: true } : {}), ...(R.ui?.events?.active ? { minigioco: true } : {}) });
       return out;

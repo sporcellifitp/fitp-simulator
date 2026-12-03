@@ -279,9 +279,9 @@ function onEvent(e, view){
       break;
     case 'bounce': S.mark(e.x, e.z); sound(.45, 'bounce'); break;
     case 'net': if (e.tape) flash('Nastro!', '', 800); sound(.5, 'net'); break;
-    case 'serveReady': if (mine) hint('Al servizio: un movimento lancia la palla, il secondo la colpisce in cima'); if (mine) phoneSend({ t: 'ph', ph: 'serve' }); break;
-    case 'toss': if (mine){hint('Ora colpisci quando la palla è in cima');phoneSend({t:'ph',ph:'toss'});} break;
-    case 'tossCaught': if (mine){ hint('Palla ripresa: rilancia quando vuoi'); phoneSend({t:'ph',ph:'serve'}); if (e.why !== 'nessuno') timing('miss', e.why === 'presto' ? 'Troppo presto' : 'Troppo tardi', 'Colpisci quando la palla è in cima'); } break;
+    case 'serveReady': if (mine) hint('Al servizio: un movimento lancia la palla, il secondo la colpisce in alto'); if (mine) phoneSend({ t: 'ph', ph: 'serve' }); break;
+    case 'toss': if (mine){hint('Ora colpisci quando la palla è in alto');phoneSend({t:'ph',ph:'toss'});} break;
+    case 'tossCaught': if (mine){ hint('Palla ripresa: rilancia quando vuoi'); phoneSend({t:'ph',ph:'serve'}); if (e.why !== 'nessuno') timing('miss', e.why === 'presto' ? 'Troppo presto' : 'Troppo tardi', 'Colpisci quando la palla è in alto'); } break;
     case 'contact':
       if (!mine) break;
       A.stats.contacts++; if (e.label === 'perfetto') A.stats.perfect++;

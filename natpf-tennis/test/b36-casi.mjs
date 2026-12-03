@@ -1,4 +1,4 @@
-// B36.1 «La cima comanda (interna)» (docs/b73/direzione-b36-1.md): 10 000 colpi a caso, sempre gli stessi, per l'esito del
+// B36.1 «La punta comanda (interna)» (docs/b73/direzione-b36-1.md): 10 000 colpi a caso, sempre gli stessi, per l'esito del
 // colpo di chi gioca (natpf_stroke_outcome.strokeOutcome). Servono alla prova «con Classica l'esito è identico a prima»
 // (natpf-b36-interruttore.test.mjs): l'impronta di questi casi è stata presa sulla base 09cdac6b (2026-11-19.1), prima
 // della regola nuova. Non è un file di prove (node --test prende solo test/*.test.mjs).

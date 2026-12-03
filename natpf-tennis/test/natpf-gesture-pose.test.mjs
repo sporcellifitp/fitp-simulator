@@ -92,10 +92,10 @@ test('fedeltà: imitazione più lenta (0,8×) e più veloce (1,25×): resta il c
   assert.deepEqual(bad, [], bad.join('\n'));
 });
 
-// Prese di chi imita diverse da quella mostrata (specifica §6.1, brief §5.6): nel palmo con la cima 20–50° verso
-// l'interno e 25–55° in avanti. Unico limite: il PIATTO con la cima a 50° verso l'interno. Il piatto è «il proprio dritto
+// Prese di chi imita diverse da quella mostrata (specifica §6.1, brief §5.6): nel palmo con la punta 20–50° verso
+// l'interno e 25–55° in avanti. Unico limite: il PIATTO con la punta a 50° verso l'interno. Il piatto è «il proprio dritto
 // più veloce»: forza ≥ 0,62 e salita della testa entro ±0,12 da quella abituale (natpf_stroke_intent flatRise), che il
-// gioco tiene in conto al massimo fino a 0,30 (riseRefMax). Con la cima a 50° verso l'interno e il raggio del braccio
+// gioco tiene in conto al massimo fino a 0,30 (riseRefMax). Con la punta a 50° verso l'interno e il raggio del braccio
 // disegnato (0,46 m) il dritto sale di 0,36–0,75: oltre 0,42 il piatto non si distingue dal top spin (limite del
 // riconoscimento, docs/b9/posa-gesti.md §Limiti). Il test verifica che, dove succede, la causa sia proprio questa.
 test('fedeltà: prese nel palmo di chi imita da 20° a 50° verso l\'interno e da 25° a 55° in avanti (unico limite documentato: il piatto a 50°, per la salita abituale)', () => {
@@ -187,7 +187,7 @@ test('tempi dei colpi (brief §5.4): picco = contatto, picco e ampiezza, prepara
   }
 });
 
-test('servizio continuo (difetto (a) della specifica §5): lancio 300 °/s, raccordo ≤ 90 °/s senza salti, battuta 700 °/s 0,69 s dopo il picco del lancio, nel colmo della palla, sulla cima del telefono (presa nel palmo; a racchetta: servizio dal video, test «insieme del video»)', () => {
+test('servizio continuo (difetto (a) della specifica §5): lancio 300 °/s, raccordo ≤ 90 °/s senza salti, battuta 700 °/s 0,69 s dopo il picco del lancio, nel colmo della palla, sulla punta del telefono (presa nel palmo; a racchetta: servizio dal video, test «insieme del video»)', () => {
   for (const grip of ['palmo']){
   const o = { grip }, { P, rows, max } = speedRows('serve', o), T = P.T;
   const toss = max(T.load, T.tossEnd), hit = max(T.hitStart, T.end), link = max(T.tossEnd, T.hitStart);
@@ -408,7 +408,7 @@ test('mancino: specchio esatto del destro (posizione, orientamento, palla, schel
   }
 });
 
-test('fasi e momenti chiave per il disegno: in ordine, coprono il ciclo, «Impatto» per ±30 ms attorno al contatto; palla sulla cima del telefono nell\'istante del contatto', () => {
+test('fasi e momenti chiave per il disegno: in ordine, coprono il ciclo, «Impatto» per ±30 ms attorno al contatto; palla sulla punta del telefono nell\'istante del contatto', () => {
   for (const id of GP.POSE_IDS){
     const P = gesturePlan(id);
     assert.equal(P.phases[0].from, 0); assert.ok(Math.abs(P.phases.at(-1).to - P.total) < 1e-9);
@@ -419,7 +419,7 @@ test('fasi e momenti chiave per il disegno: in ordine, coprono il ciclo, «Impat
     assert.notEqual(gesturePose(id, P.contact - .04).phase, 'impatto');
     assert.notEqual(gesturePose(id, P.contact + .04).phase, 'impatto');
     assert.ok(P.keys.some(k => Math.abs(k.t - P.contact) < 1e-9 && k.label === 'Impatto'));
-    // la palla incontra la faccia del telefono vicino alla cima (centro della palla a un raggio dal vetro)
+    // la palla incontra la faccia del telefono vicino alla punta (centro della palla a un raggio dal vetro)
     const pose = gesturePose(id, P.contact), C = gestureContactPoint(id), loc = GP.qrot(GP.qconj(pose.q), sub(C, pose.pos));
     assert.ok(len(sub(gestureBall(id, P.contact), C)) < 1e-9, `${id}: palla al contatto`);
     assert.ok(Math.abs(Math.abs(loc[2]) - (GP.PHONE.d/2 + GP.BALL_R)) < 1e-9 && loc[1] > GP.PHONE.h*.3 && loc[1] < GP.PHONE.h/2, `${id}: punto di contatto ${loc}`);

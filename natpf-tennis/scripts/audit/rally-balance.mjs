@@ -33,7 +33,7 @@ export const PHONE_PROFILES = {
   // B36.0 (docs/b36/misure-b36-0.md), in fondo perché i banchi delle impronte prendono i primi tre profili:
   //   medioTel     «medio con il telefono»: il «medio» dei banchi (qui sopra solo con mouse e tastiera, cieco alla regola
   //                del telefono) con il telefono, come b19/due-umani.PROF.medio;
-  //   giraTanto    «gira tanto»: quando mira gira la cima di giro ± giroSd gradi (30 ± 12°, oltre la mira piena di 17°),
+  //   giraTanto    «gira tanto»: quando mira gira la punta di giro ± giroSd gradi (30 ± 12°, oltre la mira piena di 17°),
   //   giraTanto40  e 40 ± 12° (criterio 5 del piano B36: calamite con «gira tanto»)
   medioTel:    { swing: true, prep: .55, intent: .55, timingSd: .09,  wristSd: .3, peak: 790, peakSd: 155, rel: .7, specials: .06 },
   giraTanto:   { swing: true, prep: .55, intent: .8,  timingSd: .075, wristSd: .3, peak: 700, peakSd: 160, rel: .7, specials: .04, giro: 30, giroSd: 12 },
@@ -66,7 +66,7 @@ function phoneIntent(e, P, rng){
     // segue la palla (natpf_stroke_outcome.js). Dal 23/10 il tempo copre da una riga all'altra: si mira soprattutto con
     // il tempo (in anticipo l'incrociato, in ritardo il lungolinea, dentro la finestra del livello) e il piatto
     // corregge il resto. Prima (regola vecchia) metà con il tempo e il lungolinea quasi tutto con il piatto
-    // B36.1, regola nuova: punto neutro al centro, la cima porta tutta la mira e il colpo resta a tempo (tau 0; il tempo
+    // B36.1, regola nuova: punto neutro al centro, la punta porta tutta la mira e il colpo resta a tempo (tau 0; il tempo
     // pesa solo 0,3 e con lo stesso sorteggio del punto voluto, così le partite «Classica» restano identiche)
     const aim = aimForLanding(open*(.7 + rng()*.3)*xMax, nuova ? 0 : neutralX(e.ball.targetLanding.x, xMax), xMax);
     if (nuova) face = clamp(aim/OUTCOME.faceAim, -1, 1);
@@ -79,8 +79,8 @@ function phoneIntent(e, P, rng){
   const peak = Math.max(150, P.peak + gauss(rng)*P.peakSd), power = strokePower(peak);
   const special = rng() < (P.specials || 0);
   const shot = special ? (e.opponent.pos.z > -9 ? 'lob' : 'slice') : 'topspin';
-  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena (b36/simulati.mjs)
-  // B36.3: la credibilità della cima dallo stesso scarto (intent.faceCred, come la manda il telefono); con la «cima come
+  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della punta e mira piena (b36/simulati.mjs)
+  // B36.3: la credibilità della punta dallo stesso scarto (intent.faceCred, come la manda il telefono); con la «cima come
   // allo stand» (P.cimaErr gradi) lo scarto letto ha in più l'errore di lettura dello stand (un sorteggio in più, solo allora)
   const cima = cimaSimulata(P, face, aimed, gauss(rng), P.cimaErr ? { errore: gauss(rng)*P.cimaErr } : undefined);
   const intent = { shot, power: +power.toFixed(3), depth: +(power*.91).toFixed(3), rise: shot === 'lob' ? .8 : shot === 'slice' ? -.4 : .3, face: cima.face, faceCred: cima.faceCred };
@@ -183,7 +183,7 @@ export function simulate({ profile = 'medio', difficulty = 'casual', points = 20
       if (pending && pending.res == null && e.ball.lastHitter === 'opponent'){ pending.res = 'ripresa'; pending.hitZ = +Math.abs(e.opponent.pos.z).toFixed(2); pending.run = +Math.abs(e.opponent.pos.x - pending.cpuX).toFixed(2); }
       if (pending && pending.res === 'ripresa' && e.ball.lastHitter === 'player') pending = null;
       if (lr && lr !== lastSeenRacket && lr.who === 'player'){ lastSeenRacket = lr; const k = lr.out?.shot || '?'; K.shots[k] = (K.shots[k] || 0) + 1; if (lr.volley) K.volleys++; if (lr.out?.failed) K.failed++; contaColpo(lr.out, out.direzione);
-        // B36.3, «cima come allo stand»: lo scarto della cima letto in ogni colpo del telefono (per controllare la distribuzione)
+        // B36.3, «cima come allo stand»: lo scarto della punta letto in ogni colpo del telefono (per controllare la distribuzione)
         if (P.cimaErr && !lr.intent?.derived && Number.isFinite(intent?.swing?.natpf?.aimDev)) (out.direzione.scarti ||= []).push(intent.swing.natpf.aimDev);
         out.shots.push(pending = { x: +e.ball.targetLanding.x.toFixed(2), z: +e.ball.targetLanding.z.toFixed(2), cpuX: +e.opponent.pos.x.toFixed(2), cpuZ: +e.opponent.pos.z.toFixed(2), res: null });
         out.moves.push({ contactX: +e.player.pos.x.toFixed(2), contactZ: +e.player.pos.z.toFixed(2), targetX: +e.player.targetPos.x.toFixed(2), targetZ: +e.player.targetPos.z.toFixed(2), volley: !!lr.volley, landingX: +e.ball.targetLanding.x.toFixed(2), landingZ: +e.ball.targetLanding.z.toFixed(2) }); }

@@ -2534,7 +2534,7 @@ export class NatpfTennisEngine {
     // ritmo di chi colpisce (natpf_stroke_outcome.createRhythm): la direzione si misura attorno al suo tempo abituale
     const rhythms = (this.natpfRhythm ||= { player: NO.createRhythm(), p2: NO.createRhythm() }), rhythm = rhythms[toward === 1 ? "p2" : "player"];
     // B36.1: con la direzione «Nuova» (this.natpfDirModel, letta a inizio partita) i colpi dei telefoni con la forma seguono
-    // la cima (natpf_direction.js); con «Classica», e per webcam, mouse, tastiera e telefoni vecchi, l'esito di sempre
+    // la punta (natpf_direction.js); con «Classica», e per webcam, mouse, tastiera e telefoni vecchi, l'esito di sempre
     let out = NO.strokeOutcome({ intent: { ...intent, shot }, timing: e.natpfTau, lateSpan: e.natpfLateSpan, ballVz: b.vel.z, contact, hitX, hitZ: Math.abs(b.pos.z), quality, touch: Q.reach * Q.stretch * Q.pace, pressure: pressure0, hotPress, rhythm: rhythm.value, rhythmLag: rhythm.lag, contactY: b.pos.y, volley, net: Math.abs(p.pos.z) < 5, shortBall, level: lv, dir: this.natpfDirModel });
     rhythm.add(out.t, e.natpfTau);
     out = ND.helpOutcome(out, help); // B25: lo stesso oggetto senza aiuto

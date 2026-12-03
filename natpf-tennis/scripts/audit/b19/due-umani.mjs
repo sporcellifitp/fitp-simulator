@@ -10,7 +10,7 @@ export const NO = await import("../../../src/natpf/natpf_stroke_outcome.js");
 export const NS = await import("../../../src/natpf/natpf_skill.js");
 export const SI = await import("../../../src/natpf/natpf_stroke_intent.js");
 const { strokePower, INTENT } = SI;
-// B36.0: scarto della cima e mira piena dagli stessi sorteggi; colpi con la regola nuova della direzione (../b36/simulati.mjs)
+// B36.0: scarto della punta e mira piena dagli stessi sorteggi; colpi con la regola nuova della direzione (../b36/simulati.mjs)
 const { cimaSimulata, contaColpo } = await import("../b36/simulati.mjs");
 export const mulberry32 = H.mulberry32, gauss = H.gauss;
 const cl = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -23,7 +23,7 @@ export const PROF = {
   umano:     { prep: .55, intent: .5,  tSd: .075, wSd: .3,  peak: 700,  pSd: 160, spec: .04, after: .25, afterSd: .05 },
   impreciso: { prep: .2,  intent: .1,  tSd: .16,  wSd: .55, peak: 535,  pSd: 200, spec: 0 },
   bambino:   { prep: .1,  intent: 0,   tSd: .14,  wSd: .45, peak: 380,  pSd: 90,  spec: 0 },
-  // B36.0 (docs/b36/misure-b36-0.md): «gira tanto», quando mira gira la cima di giro ± giroSd gradi (oltre la mira piena)
+  // B36.0 (docs/b36/misure-b36-0.md): «gira tanto», quando mira gira la punta di giro ± giroSd gradi (oltre la mira piena)
   giraTanto:   { prep: .55, intent: .8, tSd: .075, wSd: .3, peak: 700, pSd: 160, spec: .04, giro: 30, giroSd: 12 },
   giraTanto40: { prep: .55, intent: .8, tSd: .075, wSd: .3, peak: 700, pSd: 160, spec: .04, giro: 40, giroSd: 12 },
 };
@@ -37,7 +37,7 @@ function makeSwing(e, me, other, sgn, P, rng){
   const tac = P.tac || '';
   const aims = tac === 'centro' ? false : tac === 'mira' ? true : rng() < P.intent;
   // B36.1: con la direzione «Nuova» della partita (e.natpfDirModel) chi mira usa l'inversa della regola nuova: punto neutro
-  // al centro, la cima porta tutta la mira e il colpo resta a tempo (stessi sorteggi: con «Classica» tutto identico)
+  // al centro, la punta porta tutta la mira e il colpo resta a tempo (stessi sorteggi: con «Classica» tutto identico)
   const nuova = e.natpfDirModel === 'nuova';
   if (aims){
     const open = other.pos.x*sgn >= 0 ? -1 : 1;
@@ -64,7 +64,7 @@ function makeSwing(e, me, other, sgn, P, rng){
   else if (tac !== 'solotop' && rng() < (P.spec || 0)){ shot = Math.abs(other.pos.z) < 9 ? 'lob' : 'slice'; rise = shot === 'lob' ? .8 : -.4; }
   if (live && shot !== 'lob' && peak >= 200){ live.push(peak); if (live.length > 24) live.shift(); }
   const power = strokePower(peak, typ), typePower = strokePower(peak, typ, INTENT.classGain);
-  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della cima e mira piena
+  // B36.0: piatto letto (lo stesso sorteggio di sempre) e, dagli stessi numeri, scarto della punta e mira piena
   const cima = cimaSimulata(P, face, aims, gauss(rng), { sd: P.wSd });
   const intent = { shot, power: +power.toFixed(3), typePower: +typePower.toFixed(3), depth: +(power*.91).toFixed(3), rise, conf: 1, face: cima.face, faceCred: cima.faceCred };   // B36.3: faceCred
   return { lead: tau + gauss(rng)*P.tSd + (P.bias || 0) + (P.netLag || 0), after: P.after ? P.after - tau + gauss(rng)*(P.afterSd || 0) : null, sent: false,

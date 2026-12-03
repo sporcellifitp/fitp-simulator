@@ -14,7 +14,7 @@
 // Ricerca: strategia evolutiva (1+λ) con passo per variabile e regola del successo (le letture sono a gradini: Nelder–Mead
 // puro si ferma sui pianori), più partenze; il migliore è scritto in <out>/<id>.json a ogni miglioramento (si riprende con
 // --from). Scarto dalla forma del video misurato in cm (mano e gomito alle pose chiave, traiettoria della mano a tempo
-// normalizzato), gradi (cima e schermo del telefono contro quelli ricostruiti dal video, a bassa confidenza) e secondi.
+// normalizzato), gradi (punta e schermo del telefono contro quelli ricostruiti dal video, a bassa confidenza) e secondi.
 //
 // Uso (dalla cartella natpf-tennis; il JSON del video è docs/b17/gesti-video.json del repository):
 //   node --import ./test/register.mjs scripts/video/ottimizza.mjs --card=forehand --out=DIR [--evals=1500] [--seed=1]
@@ -401,7 +401,7 @@ export function evaluate(id, choreo, { plans = basePlans(), stop = 3, also = ALS
 }
 
 /* ---------- partenza: la coreografia del video con la presa misurata ---------- */
-// polso alle pose chiave risolto perché cima e schermo del telefono siano quelli ricostruiti dal video (con la presa del video)
+// polso alle pose chiave risolto perché punta e schermo del telefono siano quelli ricostruiti dal video (con la presa del video)
 function wristFor(J, tip, screen){
   let best = null;
   const f = w => { const j = { ...J, pro: w[0], fl: w[1], dv: w[2] }; let c = 0; for (const k of WRK){ const [a, b] = JOINT_LIMITS[k]; if (j[k] < a) c += (a - j[k])**2; if (j[k] > b) c += (j[k] - b)**2; }
@@ -428,8 +428,8 @@ export function impactInit(card, base, lim = 20, armd = 12, tipT = null){
     for (const k of K){ const [a, b] = JOINT_LIMITS[k]; if (j[k] < a + 3) c += 10*(a + 3 - j[k])**2; if (j[k] > b - 3) c += 10*(j[k] - b + 3)**2;
       if (!WRK.includes(k)){ const d = Math.abs(j[k] - C0[k]) - armd; if (d > 0) c += 10*d*d; } }
     const ch = GP.armChain(j), q = qmul(ch.hand, G), a = GP.faceAngleOf(card, q);
-    // tipT (--tipLike): la cima come quella del dritto (o del rovescio) all'impatto, così il colpo gira il telefono attorno allo
-    // stesso asse del telefono (con la cima verso l'altra parte il piatto girato era letto dal lato del rovescio, misurato)
+    // tipT (--tipLike): la punta come quella del dritto (o del rovescio) all'impatto, così il colpo gira il telefono attorno allo
+    // stesso asse del telefono (con la punta verso l'altra parte il piatto girato era letto dal lato del rovescio, misurato)
     const tc = tipT ? .05*angDeg(qrot(q, [0, 1, 0]), tipT)**2 : 0;
     return c + tc + 4*Math.max(0, a - (lim - 8))**2 + (len(sub(ch.W, ch0.W))*100/2)**2 + .5*(len(sub(ch.E, ch0.E))*100/8)**2; };
   let best = null;
@@ -446,7 +446,7 @@ export function impactInit(card, base, lim = 20, armd = 12, tipT = null){
 
 /* ---------- partenza allo specchio (correzioni del passo B3) ---------- */
 // Pose chiave B, C, F del rovescio (o del tagliato di rovescio) risolte con il braccio destro perché il polso sia allo specchio
-// (x → −x) di quello della scheda F (il dritto, o il tagliato di dritto) nelle sue pose chiave, con la cima del telefono allo
+// (x → −x) di quello della scheda F (il dritto, o il tagliato di dritto) nelle sue pose chiave, con la punta del telefono allo
 // specchio e il dorso dove il dritto ha lo schermo; nella posa C la faccia che colpisce entro lim − 8° dalla rete e la distanza
 // spalla–polso ≥ reach; articolazioni ≥ 3° dai limiti, avambraccio fuori dal busto, la carica e la fine vicine alla posa C negli
 // angoli del busto (niente giri di 130° del busto tra carica e impatto). Restituisce { B, C, F, info }.
@@ -564,7 +564,7 @@ async function main(){
   const fore = (CARD === 'cross' || CARD === 'line') && WITH ? loadSol(path.join(WITH, 'forehand.json')) : null;
   let base = baseFor(CARD, opts, { fore: fore ? solutionChoreo('forehand', fore) : null }), inited = false;
   // --initFrom=<scheda>: pose chiave B, C, F di partenza prese dalla soluzione di un'altra scheda (--with), scritte in opts.init
-  // (passo B3: piatto e volée dal dritto nuovo, con lo schermo già verso la rete e la cima come il dritto)
+  // (passo B3: piatto e volée dal dritto nuovo, con lo schermo già verso la rete e la punta come il dritto)
   if (arg('initFrom', null) && !opts.init){
     const k = arg('initFrom'), s = WITH && loadSol(path.join(WITH, `${k}.json`)), c = s ? solutionChoreo(k, s) : GP.CHOREO_VIDEO[k];
     opts.init = Object.fromEntries(['B', 'C', 'F'].map(K => [K, Object.fromEntries(JOINTS.map(j => [j, c[K][j]]))]));
@@ -652,7 +652,7 @@ function emit(dir){
   const foreSol = loadSol(path.join(dir, 'forehand.json')), fore = foreSol ? solutionChoreo('forehand', foreSol) : null;
   if (aims.length) console.log('export const AIM_TURN_VIDEO = Object.freeze({ ' + aims.map(([id, s]) => `${id}: Object.freeze(${lit(Object.fromEntries(Object.entries(solutionChoreo(id, s, { fore }).aim).map(([k, v]) => [k, +v.toFixed(2)])))})`).join(', ') + ' });');
 }
-// --presa: posa della scheda «Presa» con la presa misurata (REST_RACCHETTA): la cima in avanti e alzata di --up gradi (20), il
+// --presa: posa della scheda «Presa» con la presa misurata (REST_RACCHETTA): la punta in avanti e alzata di --up gradi (20), il
 // bordo del pollice in alto (≥ 0,85), schermo un poco in alto (≥ 0,2), polso dritto (fl, dv → 0), gomito al fianco (sotto 1,12 m), telefono davanti all'anca
 // destra (centro a (0,2 ± 0,1; 1,1 ± 0,08; −0,35…−0,6) m), avambraccio fuori dal busto, articolazioni ≥ 8° dai limiti. Nelder–Mead da più partenze.
 function nelderMead(f, x0, step, iters = 6000){
