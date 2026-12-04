@@ -1592,3 +1592,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   Chromium (Pixel 7 emulato): it «Gesti Normali/Piccoli», en «Swings Normal/Small», fiera «Movimento Naturale/Corto / compatto».
 - Non verificato: telefono vero.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98 decisione 5: doppio contro il computer
+- Decisione dell'utente (04/12): «tienilo così». Nessun cambio al codice.
+- Verifica: build generica in Chromium 1280×720 con il formato doppio: quattro personaggi 3D in campo, tabellone «TU+COM /
+  AVV», con il gioco automatico servizio, scambio e punto (0-1), nessun errore nella pagina.
+- Non verificato: doppio giocato con il telefono vero.

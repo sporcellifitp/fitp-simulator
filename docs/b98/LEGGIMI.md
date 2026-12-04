@@ -197,7 +197,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 3. ~~Gesti imparati~~ **Deciso il 04/12: via il pulsante da Super Shot; l'azzeramento resta automatico** (B98.16).
 4. ~~Opzioni del telefono che toccano i gesti~~ **Deciso il 04/12: restano, con nomi semplici** (B98.17: «Gesti:
    Normali / Piccoli», «Colpisci solo con il dito sullo schermo»; valori e riconoscimento invariati, fiera con i nomi di prima).
-5. Doppio contro il computer in «Cambia regole».
+5. ~~Doppio contro il computer~~ **Deciso il 04/12: resta com'è** (singolare di base, doppio a scelta, compagno che colpisce
+   da solo; la scelta «Con il tuo gesto» resta solo in fiera). Provato nel browser: quattro personaggi 3D, scambio, punto.
 
 ## 4. Stato
 

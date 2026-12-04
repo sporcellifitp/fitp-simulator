@@ -60,8 +60,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi B98.17 (04/12, decisione dell'utente: opzioni dei gesti sul telefono con nomi semplici): «Gesti: Normali / Piccoli»,
   «Colpisci solo con il dito sullo schermo» (in inglese Swings / Normal / Small, Hit only with a finger on the screen), solo
   `ed=generico`. Gioco (prove dei testi del telefono) 8/8, sito 366/366, build generica, testi visti su telefono emulato.
-- **Prossima azione esatta:** chiedere la decisione 5 del §3 di `docs/b98/LEGGIMI.md` (doppio contro il computer in
-  «Cambia regole»), poi B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Decisione 5 (04/12): il doppio contro il computer resta com'è. Provato nella build generica (Chromium 1280×720): quattro
+  personaggi 3D, «TU+COM / AVV», servizio, scambio e punto; nessun cambio al codice. Le cinque decisioni del §3 sono chiuse.
+- **Prossima azione esatta:** B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

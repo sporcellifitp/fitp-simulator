@@ -926,4 +926,4 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       tolto da Super Shot (azzeramento automatico).
 - [x] B98.17 decisione 4: opzioni dei gesti sul telefono con nomi semplici («Gesti: Normali / Piccoli», «Colpisci solo con
       il dito sullo schermo»), solo Super Shot; valori e riconoscimento invariati.
-- [ ] Decisione dell'utente ancora da chiedere: doppio contro il computer.
+- [x] Decisione 5: il doppio contro il computer resta com'è (provato nel browser: quattro personaggi, scambio, punto).

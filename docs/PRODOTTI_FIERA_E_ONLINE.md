@@ -111,6 +111,7 @@ Registro delle richieste in §3.
 | 04/12 | Programma Windows di Super Shot: telefono via internet di base, rete di casa come riserva (B98.15) | ONLINE (Super Shot) | fatto; da provare su Windows con il sito pubblicato |
 | 04/12 | «Rimbalzo realistico» resta, spento di base; via «Dimentica pallonetto e palla corta imparati» (B98.16) | ONLINE (Super Shot) | fatto |
 | 04/12 | Opzioni dei gesti sul telefono con nomi semplici (B98.17) | ONLINE (Super Shot) | fatto |
+| 04/12 | Doppio contro il computer: resta com'è | ONLINE (Super Shot) | deciso, nessun cambio |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 
