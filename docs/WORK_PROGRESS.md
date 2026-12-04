@@ -1721,3 +1721,21 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2351/2351, sito 376/376, programma Windows 73/73. Installer: lo costruisce e pubblica il
   workflow «Tennis Simulator eseguibili Windows» al push (esito in una voce dopo).
 - Non verificato: «Cerca aggiornamenti» su un PC Windows vero.
+
+## 04/12/2026 · B98 2026-12-04.1 pubblicata; versione 2026-12-04.2 (fine minigioco, motto)
+- 2026-12-04.1: run «Tennis Simulator eseguibili Windows» 47353378694 verde, `tennis-simulator/latest.json` = 2026-12-04.1
+  (133.342.948 B, sha256 `2de4ae4ba61d2082950fa1d811f5048357aff32352688b1f42b62fd572d9cd3e`); fiera: run 47353378825 con
+  `stato-fiera` verde e installer saltato.
+- Fine minigioco (segnalazione con schermata): scheda bianca Stadio larga `min(62cqw, 120cqh)` dentro `.lobby-stage`
+  larga al più 1040 px: su 1920×1080 era 1190 px, centrata, usciva a sinistra tagliata. Riprodotta con il flusso vero
+  (`events.start('precision')` → `finish()`); corretta con `max-width: 100%` (`natpf-tennis/natpf-ss-stadio.css`).
+  Provata a 1000×683, 1366×768, 1920×1080, 2560×1440: scheda dentro la colonna.
+- Motto: `.intro-tag` nascosto nell'intro Stadio (scelta dell'utente «Nessun motto»); la fiera non cambia.
+- Versione: `site/js/tennis/version.js`, `site/tennis/build.json` → 2026-12-04.2; riga in `natpf-desktop/novita.txt`.
+- Verifiche: gioco 2351/2351, sito 376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`.
+- Gioco a rete (segnalazione «va molto spesso a rete e ci rimane»): banco `audit:rete`, 200 punti × 2 semi, casual/pro ×
+  tennista/amatore. Rete% (colpi della CPU con chi gioca entro 7 m): Super Shot 14,7 / 6 / 9 / 7 contro fiera 7,5 / 5,1 /
+  6,9 / 5,3; volée per game 0,58 / 0,85 / 0,96 / 1,55 contro 0,34 / 0,64 / 0,92 / 1,37. Giocatori simulati, non persone.
+  Nessun cambio: domanda all'utente.
+- Non verificato: l'aggiornamento su un PC Windows vero; il gioco a rete con il telefono vero.
+

@@ -942,7 +942,11 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       solo un messaggio che rimanda al computer (scelta dell'utente).
 - [ ] versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.
-- [~] Versione **2026-12-04.1 solo Super Shot** (richiesta dell'utente: aggiornare il programma installato con «Cerca
+- [x] Versione **2026-12-04.1 solo Super Shot** (richiesta dell'utente: aggiornare il programma installato con «Cerca
       aggiornamenti»; fiera trattenuta con `NATPF_CANALE_FIERA`; installer e sito di pari passo): zip del sito fatto e
-      provato (24.505.758 B, sha256 `79f38a06…`); [ ] push e pubblicazione nel canale `tennis-simulator/` dal workflow,
-      controllo di `tennis-simulator/latest.json` sul bucket.
+      provato (24.505.758 B, sha256 `79f38a06…`); [x] pubblicata (`ce2df58`, run 47353378694, `latest.json` =
+      2026-12-04.1); fiera saltata (run 47353378825).
+- [~] Versione **2026-12-04.2 solo Super Shot**: scheda di fine minigioco tagliata sugli schermi larghi (corretta, provata
+      in Chromium a 1000, 1366, 1920 e 2560 px), motto tolto dall'intro (scelta «Nessun motto»). Gioco 2351/2351, sito
+      376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`. [ ] pubblicazione dal workflow, zip.
+- [ ] Gioco a rete in Super Shot (segnalazione dell'utente: «va molto spesso a rete e ci rimane»): domanda all'utente.

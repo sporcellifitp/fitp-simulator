@@ -96,9 +96,17 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Versione 2026-12-04.1 **solo Super Shot** (richiesta e scelta dell'utente del 04/12): fiera trattenuta
   (`NATPF_CANALE_FIERA: trattenuto`), canale di Super Shot aperto, build del canale con il menu Stadio; zip del sito della
   stessa versione (24.505.758 B, sha256 `79f38a06…`). Regola: installer e sito sempre di pari passo.
-- **Prossima azione esatta:** dopo il push, seguire il workflow «Tennis Simulator eseguibili Windows» (deve pubblicare
-  `tennis-simulator/Tennis-Simulator-Setup-2026-12-04.1.exe` e `latest.json`) e controllare che «NATPF Simulator
-  eseguibili Windows» risulti saltato (fiera trattenuta); poi resto di B98.7 e riepilogo finale B98.
+- 2026-12-04.1 pubblicata (`ce2df58`): run «Tennis Simulator eseguibili Windows» 47353378694 verde, `tennis-simulator/latest.json`
+  = 2026-12-04.1 (installer 133.342.948 B, sha256 `2de4ae4b…cd3e`); run della fiera 47353378825 con l'installer saltato.
+- Versione 2026-12-04.2 solo Super Shot (segnalazioni dell'utente del 04/12): scheda bianca di fine minigioco tagliata a
+  sinistra sugli schermi larghi (`max-width: 100%` in `natpf-ss-stadio.css`: la colonna `.lobby-stage` è al più 1040 px)
+  e motto «Tennis 3D · il telefono è la racchetta» tolto dall'intro Stadio (scelta dell'utente: «Nessun motto»).
+- Domanda aperta all'utente: personaggio che va spesso a rete e ci resta (regola B31 `approachOf`, comune con la fiera).
+  Banco `audit:rete` (giocatori simulati): Super Shot rete% 14,7 contro 7,5 della fiera (casual/tennista), volée/game
+  0,58 contro 0,34. Nessun cambio al gioco senza la sua risposta; la fiera resta identica.
+- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.2 (deve
+  pubblicare `tennis-simulator/latest.json` = 2026-12-04.2), consegnare lo zip della stessa versione; poi la scelta
+  dell'utente sul gioco a rete (solo Super Shot, con banco e test); poi resto di B98.7 e riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
