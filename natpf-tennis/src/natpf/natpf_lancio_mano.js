@@ -16,7 +16,7 @@
 //     schermo) da lontano e mai sopra la grandezza di sempre (`massimo`, la scala 1,65 della palla del motore).
 // Funzioni pure o quasi (three.js per i vettori), provate in test/natpf-b94-lancio.test.mjs.
 import * as THREE from 'three';
-import { edizione, lancioVy, LANCIO, giocoForzatoVal } from './natpf_edition.js';
+import { edizione, lancioVy, LANCIO, giocoForzatoVal, lancioSopra } from './natpf_edition.js';
 import { BALL_RADIUS } from './natpf_character.js';
 import { impostaCaricaPrevista } from './natpf_movenze.js';
 
@@ -34,7 +34,8 @@ impostaCaricaPrevista(() => lancioMano()?.carica || 0);
 export const RAGGIO_VERO = 0.0335;                     // m: palla da tennis vera (6,54–6,86 cm di diametro)
 export const PARTENZA_FIERA = 1.18;                    // m: altezza da cui il motore lancia da sempre
 // colmo del lancio del pacchetto (dalla partenza di sempre con la sua velocità): lo stesso con la carica
-export const colmo = (v0 = lancioVy()) => PARTENZA_FIERA + v0*v0/(2*LANCIO.g);
+// (B98: più lancioSopra, il colpo in discesa; la palla di riferimento è in natpf_edition.pallaServizio)
+export const colmo = (v0 = lancioVy()) => PARTENZA_FIERA + v0*v0/(2*LANCIO.g) + lancioSopra();
 // velocità verticale al rilascio perché la palla arrivi al colmo di sempre
 export const velocitaRilascio = (y, v0 = lancioVy()) => Math.sqrt(Math.max(0.25, 2*LANCIO.g*(colmo(v0) - y)));
 // versi di chi batte nel mondo: avanti (verso la rete, in z) e lato della mano libera (in x). Il destro lancia con la

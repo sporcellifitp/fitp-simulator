@@ -114,6 +114,7 @@ Registro delle richieste in §3.
 | 04/12 | Doppio contro il computer: resta com'è | ONLINE (Super Shot) | deciso, nessun cambio |
 | 04/12 | Doppio: «Tu» sul tabellone al posto di «Tu + compagno» (B98.18) | ONLINE (Super Shot) | fatto |
 | 04/12 | Via il saltello in attesa (split-step) (B98.19) | ONLINE (Super Shot) | fatto |
+| 04/12 | Lancio del servizio più alto, colpo in discesa (B98.20) | ONLINE (Super Shot) | fatto; da provare con il telefono vero |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

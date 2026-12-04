@@ -3,7 +3,8 @@ import * as i from "three";
 import { fvPre, fvPost } from "./natpf/natpf_forehand_video.js";
 import { svPre, svPost } from "./natpf/natpf_strokes_video.js";
 import { ripristinaToy } from "./natpf/natpf_movenze_toy.js"; // B86 movenze (solo generico)
-import { quotaLancio } from "./natpf/natpf_contatto_visivo.js"; // B86: lancio più basso del generico (nella fiera non cambia niente)
+import { quotaServizio } from "./natpf/natpf_contatto_visivo.js"; // (B98: dalla palla di riferimento del lancio)
+import { pallaServizio } from "./natpf/natpf_edition.js"; // B86: lancio più basso del generico (nella fiera non cambia niente)
 export const MII_RIG_PIVOTS = Object.freeze({
   HIP: new i.Vector3(0, 0.56, 0),
   NECK_WORLD: new i.Vector3(0, 1.18, 0),
@@ -484,7 +485,7 @@ export function updatePlayerBodyAnimation(t, o, s = {}) {
     z = i.MathUtils.clamp(-g * 0.038 - V * 0.005, -0.3, 0.3),
     F = T && typeof T.stanceSideBlend == "number" ? i.MathUtils.lerp(-0.08, 0.12, T.stanceSideBlend) : -0.06;
   if (S === "SERVE_TOSS" && l && !D) {
-    const a = h ? i.MathUtils.clamp((quotaLancio(h.pos.y) - 1.1) / 2.1, 0, 1) : 0.65;
+    const a = h ? i.MathUtils.clamp((quotaServizio(h) - 1.1) / 2.1, 0, 1) : 0.65;
     (F = -0.38 * a), (N -= 0.18 * a), (z -= 0.08 * a), (y += 0.025 * a);
   } else if (D) {
     const a = i.MathUtils.smoothstep(X, 0, 0.65),
@@ -804,8 +805,8 @@ function ue(
     } else if (o.reaction.type === "clap" && clapTarget(t, o.reaction.timer, pe)) (r = pe.x), (R = pe.y), (g = pe.z), (_ = -0.2), (V = -0.5), (U = 0.4);
     else (r = 0.28), (R = 0.64), (g = 0.18), (_ = 0.55), (U = 0.18);
   else if (S === "SERVE_TOSS" && d) {
-    const c = h ? i.MathUtils.clamp((quotaLancio(h.pos.y) - 1.12) / 1.95, 0, 1) : 0.75,
-      p = h && h.vel && h.vel.y < -0.15 ? i.MathUtils.lerp(1, 0.58, 1 - c) : c;
+    const c = h ? i.MathUtils.clamp((quotaServizio(h) - 1.12) / 1.95, 0, 1) : 0.75,
+      p = h && h.vel && pallaServizio(h).vy < -0.15 ? i.MathUtils.lerp(1, 0.58, 1 - c) : c;
     (r = i.MathUtils.lerp(0.24, 0.26, p)),
       (R = i.MathUtils.lerp(u, 1.48, p)),
       (g = i.MathUtils.lerp(m, 0.28, p)),

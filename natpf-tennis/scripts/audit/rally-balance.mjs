@@ -7,6 +7,7 @@
 import { pathToFileURL } from 'node:url';
 import { createHeadlessEngine, mulberry32, gauss } from './headless-engine.mjs';
 import { skillLevel } from '../../src/natpf/natpf_skill.js';
+import { pallaServizio } from '../../src/natpf/natpf_edition.js';   // B98: chi gioca batte rispetto al punto del colpo (colpo in discesa)
 import { strokePower } from '../../src/natpf/natpf_stroke_intent.js';
 import { OUTCOME, lateSpanOf, directionSpan, assistOf, neutralX, aimForLanding } from '../../src/natpf/natpf_stroke_outcome.js';
 import { cimaSimulata, contaColpo, CIMA_STAND } from './b36/simulati.mjs';
@@ -46,7 +47,7 @@ const DT = 1/120;
 // B86: il servizio dei profili (senza il telefono) si batte .55 s dopo il lancio, cioè 0,14 s prima del colmo con il lancio
 // della fiera (6,32 m/s). Con un lancio diverso (il generico: 5,4 m/s, colmo 0,1 s prima) chi gioca batte allo stesso
 // istante rispetto al colmo che vede: si sposta della differenza dei tempi al colmo (0 esatto nella fiera, numeri di sempre)
-const tossLead = e => e.ball.vel.y/9.15 - 6.32/9.15;
+const tossLead = e => pallaServizio(e.ball).vy/9.15 - 6.32/9.15;
 
 // Colpo del telefono (modello «racchetta virtuale», natpf_stroke_intent.js e natpf_stroke_outcome.js): chi sa giocare
 // sceglie il lato libero con il tempo (dentro la finestra della direzione del livello) e con il piatto, con il suo
@@ -143,7 +144,7 @@ export function simulate({ profile = 'medio', difficulty = 'casual', points = 20
     let intent = null, serveAt = null, servePlan = null, lastSeenShot = null, lastSeenCpu = null, lastSeenRacket = null, lastSeenPlan = null, bounceAt = null;
     for (let t = 0; t < maxSeconds && out.points < points; t += DT){
       if (e.phase === 'SERVE_STANCE'){ intent = null; bounceAt = null; if (e.score.server === 'player' && e.phaseTimer > .6){ e._handleUserTossInput({}); if (serve){ servePlan = serve(e, rng); serveAt = null; } else serveAt = e.elapsedTime + (.55 + tossLead(e)) + gauss(rng)*P.timingSd*.6; } }
-      if (e.phase === 'SERVE_TOSS' && e.score.server === 'player' && servePlan && e.phaseTimer >= .16 && e.ball.vel.y/9.15 <= servePlan.tau){
+      if (e.phase === 'SERVE_TOSS' && e.score.server === 'player' && servePlan && e.phaseTimer >= .16 && pallaServizio(e.ball).vy/9.15 <= servePlan.tau){
         const sp = servePlan; servePlan = null; e._handleUserSwingInput(sp.swing);
       }
       if (e.phase === 'SERVE_TOSS' && e.score.server === 'player' && serveAt != null && e.elapsedTime >= serveAt){

@@ -21,6 +21,7 @@
 // B72 (19/11): da qui anche la casella «Al servizio» che lampeggia e l'alone dopo SERVE_HALO.afterS s fermi
 // (natpf_serve_alert.js), con la stessa fotografia del gioco e lo stesso tempo fermo (idle).
 import { autoTossNext } from './natpf_duo_rules.js';
+import { pallaServizio } from './natpf_edition.js';   // B98: tempo al colpo dalla palla di riferimento (colpo in discesa)
 import { NatpfServeHint } from './natpf_serve_hint.js';
 import { viewport } from './natpf_screen.js';
 import { SERVE_CHOICE } from './natpf_gesture_motion.js'; // B48: la regola della direzione del servizio dal telefono
@@ -131,13 +132,13 @@ export class NatpfServeCoach {
     const T = U.training, drill = !E.autoPlayMode && !!T?.active && !T.cal && !T.lesson && T.drill?.id === 'serve' && !U.lobby?.visible;
     // chi serve gioca qui: nello stesso schermo tutti e due, altrimenti il lato di questo computer (la CPU non è mai locale)
     const mine = (inMatch && (split || sc.server === local)) || (drill && sc.server === local);
-    const vy = E.ball?.vel?.y, guest = E.playerRole === 'p2' && !!E.isMultiplayer && !split;
+    const vy = E.ball?.vel?.y, vyRif = E.ball ? pallaServizio(E.ball).vy : vy, guest = E.playerRole === 'p2' && !!E.isMultiplayer && !split;
     // stesso schermo: due telefoni o una webcam per due (natpf_split_ui.input); revisione B18: prima sempre «telefono»
     const controller = split ? (U.split?.webcam ? 'webcam' : 'phone') : (U.controller || 'phone');
     return { phase: E.phase, mine, drill, split, side: split ? (sc.server === 'opponent' ? 'right' : 'left') : 'center', server: sc.server,
       // nome di chi batte, solo nello stesso schermo (richiamo per nome, B20)
       name: split ? (E.natpfSplitNames?.[sc.server === 'opponent' ? 'p2' : 'p1'] || (sc.server === 'opponent' ? 'Player 2' : 'Player 1')) : '',
-      controller, tossT: Number.isFinite(vy) ? vy/SERVE_COACH.gravity : null, now: E.elapsedTime || 0,
+      controller, tossT: Number.isFinite(vyRif) ? vyRif/SERVE_COACH.gravity : null, now: E.elapsedTime || 0,
       ballY: E.ball?.pos?.y ?? null, ballVy: Number.isFinite(vy) ? vy : null,
       // segnali del motore; il computer del P2 nella sfida tra due computer non fa la fisica (riceve lo stato): null
       tossMisses: guest ? null : E.natpfTossMisses || 0, match: guest ? null : E.natpfMatchSeq || 0,

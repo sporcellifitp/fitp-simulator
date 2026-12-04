@@ -124,7 +124,7 @@ test('B94 agganci: motore, movenze, personaggi 3D e del codice; il disegno della
   const eng = read('../src/game_engine.js');
   assert.match(eng, /const LM = lancioMano\(\);\n\s+if \(LM\) \{\n\s+if \(this\.natpfCarica\) return;/);
   assert.match(eng, /this\._natpfLancioParte\(e, auto\);\n\s+\}/, 'fiera: il lancio di sempre');
-  assert.match(eng, /pos \? this\.ball\.pos\.copy\(pos\) : this\.ball\.pos\.set\(e\.pos\.x \+ t, 1\.18, e\.pos\.z - e\.sideSign \* 0\.22\),\n\s+this\.ball\.vel\.set\(0, vy != null \? vy : lancioVy\(\), 0\),/);
+  assert.match(eng, /pos \? this\.ball\.pos\.copy\(pos\) : this\.ball\.pos\.set\(e\.pos\.x \+ t, 1\.18, e\.pos\.z - e\.sideSign \* 0\.22\),\n\s+this\.ball\.vel\.set\(0, vy != null \? vy : lancioVyVero\(\), 0\),/);   // (B98: lancioVyVero, lancioVy più lancioSopra)
   assert.match(eng, /bp = \(this\._natpfBpMano \|\| \(this\._natpfBpMano = new o\.Vector3\(\)\)\)\.copy\(P\);/, 'vettore a parte per la palla in mano');
   const mov = read('../src/natpf/natpf_movenze.js');
   assert.match(mov, /if \(C && C\.actor === actor && engine\.phase === 'SERVE_STANCE'\) return Math\.max\(0, C\.dur - C\.t\);/);

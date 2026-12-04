@@ -187,7 +187,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [~] **B98.8 Animazioni** (punto 8): [x] personaggi del menu vivi e che guardano la telecamera (B98.8a);
   [x] racchetta a riposo lungo il fianco nel menu (B98.8b); [~] diagnosi in partita (`docs/b98/animazioni.md`): misure
-  fatte, lancio della CPU continuo (B98.8d); [ ] fogli da vicino (presa, attesa, torsioni).
+  fatte, lancio della CPU continuo (B98.8d); [x] saltello in attesa tolto (B98.19); [x] lancio più alto, colpo in
+  discesa (B98.20, §6 di `animazioni.md`); [ ] fogli da vicino (presa, attesa, torsioni).
 - [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
 
 ## 3. Decisioni da prendere con l'utente (una alla volta)

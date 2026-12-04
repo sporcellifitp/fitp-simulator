@@ -38,7 +38,8 @@ export default Object.freeze({
   // B86 · regole del gioco approvate dall'utente il 26/11 perché i personaggi sembrino naturali (natpf_edition.js, GIOCO_FIERA;
   // misure in docs/b86/cpu-servizio.md): la CPU colpisce la palla a 0,7 m davanti a sé (fiera 1,32) e il lancio del servizio
   // sale a 2,8 m (5,4 m/s; fiera 6,32 m/s, 3,39 m). Le finestre del servizio rispetto al colmo restano quelle della fiera
-  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4 }),
+  // B98 (scelta dell'utente del 04/12): la palla sale 0,5 m sopra il punto del colpo (colmo a 3,3 m) e si colpisce in discesa
+  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5 }),
   // B94 (29/11/2026): lancio con la palla nella mano (carica in s, rilascio [lato, altezza, avanti] in m da chi batte, braccio
   // teso sopra il rilascio in m) e palla in proporzione (diametro minimo rispetto all'altezza dello schermo, scala massima
   // del modello della palla): natpf_lancio_mano.js

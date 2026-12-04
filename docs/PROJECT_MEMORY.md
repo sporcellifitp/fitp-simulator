@@ -2106,3 +2106,11 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   all'avvio (`telefonoInternetPronto`, 4 s: pagina 2xx e server PeerJS sotto 500), altrimenti rete locale. Il sito
   (`sitoTelefono` del prodotto, percorso fisso `/natpf/tennis/racchetta.html`) va pubblicato alla stessa versione del
   programma. La fiera non ha `sitoTelefono`.
+
+- **Palla di riferimento del servizio** (B98.20, solo Super Shot): `gioco.lancioSopra` dell'edizione (generico 0,5 m,
+  fiera 0). La palla vera sale `lancioSopra` sopra l'altezza di colpo (`altezzaColpo()`, quella del lancio basso del B86)
+  con `lancioVyVero()`; **ogni regola del servizio** (finestra del colpo, battuta della CPU e dell'automatico, servizio
+  debole, lancio mancato, direzione, indicatore, posa e contatto visivo) legge `pallaServizio(ball)`, cioè la palla vera
+  spostata in avanti di `ritardoContatto()` = √(2·sopra/g). Il colpo arriva in discesa con i tempi di prima. Con
+  `lancioSopra` 0 `pallaServizio` restituisce la palla vera: fiera identica. Codice nuovo sul servizio: usare
+  `pallaServizio`, non `ball.pos.y`/`ball.vel.y` (tranne il disegno della palla e lo sguardo in prima persona).

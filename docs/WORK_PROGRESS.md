@@ -1623,3 +1623,18 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - File: `natpf-tennis/src/natpf/natpf_movenze.js` (`impostaSplitStep`, `splitStepAttivo`), `test/natpf-b86-movenze.test.mjs`
   (le prove del meccanismo lo accendono; la partita vera ora chiede zero split-step).
 - Verifiche: gioco 2350/2350; impronte invariate; build generica; misura in `docs/b98/animazioni.md` §5.
+
+## 04/12/2026 · B98.20 lancio più alto, colpo in discesa (Super Shot)
+- Richiesta dell'utente (04/12): «lancio del servizio cambia l'altezza del lancio e fixalo» → scelta «Più alta, colpo in
+  discesa». Dettaglio e misure: `docs/b98/animazioni.md` §6.
+- File: `natpf-tennis/src/natpf/natpf_edition.js` (`lancioSopra`, `altezzaColpo`, `ritardoContatto`, `lancioVyVero`,
+  `pallaServizio`), `edizioni/generico.js` (`lancioSopra: 0.5`), `edizioni/torino-2026.js` (`lancioSopra: 0`),
+  `game_engine.js` (regole del servizio sulla palla di riferimento, lancio con `lancioVyVero`, lancio mancato anche a
+  0,4 m), `natpf_movenze.js`, `natpf_lancio_mano.js` (colmo), `natpf_serve_coach.js`, `natpf_contatto_visivo.js`
+  (`quotaServizio`), `racket_kinematics.js`, `player_body_animation.js`, `scripts/audit/rally-balance.mjs` e
+  `b86-cpu-servizio.mjs` (battuta della CPU e di chi gioca separate); prove `natpf-b86-cpu-servizio`, `natpf-b86-movenze`,
+  `natpf-b94-lancio`, `natpf-b86-aura-shot` (seme 11: col seme 9 un solo colpo super, la prova non diceva niente).
+- Verifiche: gioco 2351/2351, sito 366/366, programma Windows 72/72, build fiera e generica; impronta della fiera
+  `afbcac23abc18ad4` identica, generico `76edd043d524558f` (nuova: cambia il lancio). Battuta CPU 2,89 m, chi gioca 3,05–3,29 m.
+  Lancio nella posa 8,0 → 0,7 scatti al secondo, nel 3D 20,6 → 3,1; clip del lancio p95 2,66× → 1,27×.
+- Non verificato: con il telefono vero (tempo del colpo da sentire in mano), a occhio da vicino.

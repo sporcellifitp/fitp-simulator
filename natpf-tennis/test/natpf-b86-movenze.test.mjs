@@ -10,7 +10,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
-import { impostaEdizione, EDIZIONI, lancioVy, LANCIO, GIOCO_FIERA } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, EDIZIONI, lancioVy, LANCIO, GIOCO_FIERA, pallaServizio, lancioVyVero } from '../src/natpf/natpf_edition.js';
 import { quotaLancio, LANCIO_DA } from '../src/natpf/natpf_contatto_visivo.js';
 import { CLIP_DATI } from '../src/natpf/natpf_movenze_dati.js';
 import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, impostaRovescioSpecchiato, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta,
@@ -421,8 +421,9 @@ test('lancio più basso del generico: le sfumature del lancio (braccio, busto, r
   assert.ok(prima[0] < 0.82 && prima[1] < 0.86, 'senza la correzione braccio e busto si fermavano all\'80–85%');
   // i quattro punti del codice passano dalla quota riportata
   const src = f => fs.readFileSync(path.join(CARTELLA, f), 'utf8');
-  assert.equal((src('src/player_body_animation.js').match(/quotaLancio\(h\.pos\.y\)/g) || []).length, 2);
-  assert.equal((src('src/racket_kinematics.js').match(/quotaLancio\(c\.pos\.y\)/g) || []).length, 1);
+  // (B98: dalla palla di riferimento del lancio, quotaServizio = quotaLancio della palla che si colpisce al colmo)
+  assert.equal((src('src/player_body_animation.js').match(/quotaServizio\(h\)/g) || []).length, 2);
+  assert.equal((src('src/racket_kinematics.js').match(/quotaServizio\(c\)/g) || []).length, 1);
   assert.equal((src('src/game_engine.js').match(/NV\.quotaLancio\(this\.ball\.pos\.y\)/g) || []).length, 1);
   impostaEdizione(null);
 });
@@ -541,10 +542,11 @@ test('fluidità · servizio: chi batte non è mai fermo nell\'attesa; se il lanc
     assert.ok(ferma*dt < 0.25, `${cpu ? 'CPU' : 'chi gioca'}: nell'attesa mai fermo per più di ${(ferma*dt).toFixed(2)} s`);
     if (cpu) assert.ok(lancioPrevisto(engine, actor) === 0 && Math.abs(st.t - rilascio(c)) < 0.02, `al lancio la clip è al rilascio della palla (${st.t.toFixed(3)} su ${rilascio(c).toFixed(3)})`);
     else assert.equal(lancioPrevisto(engine, actor), -1, 'il lancio di chi gioca non si prevede');
-    engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: actor.pos.x, y: 1.18, z: actor.pos.z }); Object.assign(b.vel, { x: 0, y: 5.4, z: 0 });
-    for (let i = 0; i < 40; i++){
+    // (B98: la palla sale fino a 0,5 m sopra il punto del colpo; la CPU batte quando quella di riferimento è al colmo)
+    engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: actor.pos.x, y: 1.18, z: actor.pos.z }); Object.assign(b.vel, { x: 0, y: lancioVyVero(), z: 0 });
+    for (let i = 0; i < 70; i++){
       engine.elapsedTime += dt; engine.phaseTimer += dt; b.vel.y -= 9.15*dt; b.pos.y += b.vel.y*dt;
-      if (!rk.swingActive && (cpu ? b.vel.y <= 0.25 : i === 27)){ Object.assign(rk, { swingActive: true, swingElapsed: 0.3*0.38, swingDuration: 0.38, swingSide: 'overhead', swingShotType: 'serve', isServe: true }); engine.phase = 'RALLY'; }
+      if (!rk.swingActive && (cpu ? pallaServizio(b).vy <= 0.25 : i === 27 + 20)){ Object.assign(rk, { swingActive: true, swingElapsed: 0.3*0.38, swingDuration: 0.38, swingSide: 'overhead', swingShotType: 'serve', isServe: true }); engine.phase = 'RALLY'; }
       else if (rk.swingActive) rk.swingElapsed += dt;
       const t0 = st.t; st = aggiornaMovenze(engine, actor, dt, k); Q.push(Float32Array.from(st.J));
       if (tLancio == null) tLancio = st.t;
@@ -573,12 +575,13 @@ test('fluidità · chi risponde al servizio: più largo e basso, molleggia, entr
   assert.ok(largo > base.largo + 0.1*k, `più largo: ${largo.toFixed(2)} m invece di ${base.largo.toFixed(2)}`);
   assert.ok(ymax < base.y - 0.02*k, `più basso: bacino a ${ymax.toFixed(2)} m invece di ${base.y.toFixed(2)}`);
   assert.ok(ymax - ymin > 0.004*k, `molleggia (${((ymax - ymin)*1000).toFixed(0)} mm)`);
-  engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: altro.pos.x, y: 1.18, z: altro.pos.z }); Object.assign(b.vel, { x: 0, y: 5.4, z: 0 });
+  // (B98: lancio fino a 0,5 m sopra il punto del colpo; la CPU batte quando la palla di riferimento è al colmo)
+  engine.phase = 'SERVE_TOSS'; engine.phaseTimer = 0; Object.assign(b.pos, { x: altro.pos.x, y: 1.18, z: altro.pos.z }); Object.assign(b.vel, { x: 0, y: lancioVyVero(), z: 0 });
   const z0 = st.J[2]; let splitA = null, zMax = -Infinity;
-  for (let i = 0; i < 34 && b.vel.y > 0.25; i++){
+  for (let i = 0; i < 80 && pallaServizio(b).vy > 0.25; i++){
     engine.elapsedTime += dt; engine.phaseTimer += dt; b.vel.y -= 9.15*dt; b.pos.y += b.vel.y*dt;
     st = aggiornaMovenze(engine, actor, dt, k); zMax = Math.max(zMax, st.J[2]);
-    if (splitA == null && st.split > 0) splitA = b.vel.y/9.15 - MOV.colpoServizio;
+    if (splitA == null && st.split > 0) splitA = pallaServizio(b).vy/9.15 - MOV.colpoServizio;
   }
   assert.ok(zMax > z0 + 0.06*k, `entra di un passo mentre la palla sale (bacino avanti di ${((zMax - z0)*100).toFixed(0)} cm)`);
   assert.ok(splitA != null && splitA > 0.06 && splitA < 0.14, `split-step ${(splitA*1000).toFixed(0)} ms prima del colpo della CPU`);

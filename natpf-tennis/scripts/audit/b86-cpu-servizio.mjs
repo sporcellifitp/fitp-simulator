@@ -70,21 +70,24 @@ export function watch({ profile = 'medio', difficulty = 'pro', points = 200, see
   return Object.assign(R, { points: out.points, won: out.won, rallies: out.rallies, reasons: out.reasons });
 }
 
+const mediana = v => (v.length ? [...v].sort((a, b) => a - b)[v.length >> 1] : null);
 // Impronta della partita fissa (la stessa funzione misurata sul gioco di prima: fiera afbcac23abc18ad4)
 export function impronta(){
-  const r6 = v => Math.round(v*1e6)/1e6, cpu = [], serves = [];
+  const r6 = v => Math.round(v*1e6)/1e6, cpu = [], serves = [], chi = [];   // (chi: B98, fuori dall'impronta)
   const out = simulate({ profile: 'medio', difficulty: 'pro', points: 40, seed: 86, setup: e => {
     const ret = e._executeOpponentReturn.bind(e);
     e._executeOpponentReturn = a => { cpu.push([r6(e.ball.pos.z - a.pos.z), r6(e.ball.pos.y)]); return ret(a); };
     const hit = e._executeServeHit.bind(e);
-    e._executeServeHit = (a, ev) => { const y = e.ball.pos.y; hit(a, ev); serves.push([r6(y), r6(e.ball.vel.length())]); };
+    e._executeServeHit = (a, ev) => { const y = e.ball.pos.y; hit(a, ev); serves.push([r6(y), r6(e.ball.vel.length())]); chi.push(a === e.opponent ? 'cpu' : 'gioca'); };
   } });
   const hash = createHash('sha256').update(JSON.stringify({ rallies: out.rallies, reasons: out.reasons, won: out.won, cpu, serves })).digest('hex').slice(0, 16);
   // (la CPU sta nella metà con z negativa: z palla − z CPU > 0 è la palla davanti a lei, verso la rete)
   const dz = cpu.map(c => Math.abs(c[0])).sort((a, b) => a - b), davanti = cpu.filter(c => c[0] >= 0).map(c => c[0]);
   return { edizione: edizione().id, punti: out.points, vinti: out.won, colpiCpu: cpu.length, servizi: serves.length, hash,
     dzMediana: dz[dz.length >> 1], dzMax: dz.at(-1), davantiMax: Math.max(...davanti), dietro: cpu.length - davanti.length,
-    battutaMediana: serves.map(s => s[0]).sort((a, b) => a - b)[serves.length >> 1] };
+    battutaMediana: serves.map(s => s[0]).sort((a, b) => a - b)[serves.length >> 1],
+    // B98: altezza mediana della battuta della CPU e di chi gioca (con il colpo in discesa chi gioca batte un po' prima, più in alto)
+    battutaCpu: mediana(serves.filter((s, i) => chi[i] === 'cpu').map(s => s[0])), battutaGioca: mediana(serves.filter((s, i) => chi[i] === 'gioca').map(s => s[0])) };
 }
 
 export function summary(runs){

@@ -70,17 +70,17 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   3,0 scatti al secondo). Il lancio di chi batte corre a 2–2,7 volte per i tempi del gioco (non toccati). Gioco 2350/2350,
   impronte invariate, build fiera e generica.
 - Poi (04/12, risposte dell'utente): B98.19 saltello in attesa tolto (`impostaSplitStep`, spento di base). Gioco 2350/2350,
-  impronte invariate. Da fare subito: lancio del servizio più alto (autorizzato: «cambia l'altezza del lancio e fixalo»),
-  «dorso» → «retro» o «parte retrostante» nei testi lunghi, istruzioni del sito, versione TV (app sul telefono +
-  mirroring: lo schermo diventa il gioco, il telefono il telecomando). Le prove le fa l'utente alla fine.
-- **Prossima azione esatta:** lancio del servizio (§1 sopra), poi B98.8, fogli da vicino: sistemare la vista «lato» di `scripts/movenze/fogli-gioco.mjs`
-  (oggi esce la telecamera di gioco, personaggio tagliato), poi resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
-  torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
-  vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
-  scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,
-  `r1/telst.mjs`, `r1/partita.mjs`); se non c'è più si rifanno con Playwright sulla build generica
-  (`VITE_SS_MENU=stadio npm run build`, servita da `natpf-tennis/dist`). Le decisioni del §3 di `docs/b98/LEGGIMI.md` si
-  chiedono una alla volta.
+  impronte invariate.
+- Poi B98.20 (04/12, «cambia l'altezza del lancio e fixalo», scelta «Più alta, colpo in discesa»): palla di riferimento
+  del servizio (`pallaServizio`, `lancioSopra` 0,5 m solo generico). Gioco 2351/2351, sito 366/366, programma Windows
+  72/72, build fiera e generica; impronta della fiera `afbcac23abc18ad4` identica, generico `76edd043d524558f`. Lancio
+  nel 3D 20,6 → 3,1 scatti al secondo (`docs/b98/animazioni.md` §6). Le prove vere le fa l'utente alla fine.
+- **Prossima azione esatta:** «dorso» → «retro» nei testi lunghi (fiera: `natpf_gesture_motion.js` STROKE_CUES,
+  `natpf_gesture_demo.js` FACE_TEXT e presa nel palmo, pagina del telefono `lingua.js`/`racchetta.js`/`racchetta.html`,
+  prove `natpf-gesture-anim` e `tools/e2e/natpf-gesti-*`); poi istruzioni del sito all'utente (zip Stadio alla versione
+  del programma, `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` da aggiornare: oggi dice menu premium); poi versione TV (app sul
+  telefono + mirroring: la TV diventa il gioco, il telefono il telecomando: studio in `docs/b98/tv.md` da estendere);
+  poi B98.8 fogli da vicino (vista «lato» di `scripts/movenze/fogli-gioco.mjs`), resto di B98.7, riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

@@ -18,7 +18,7 @@
 // Tutto è posa: giunti nel sistema della radice dell'attore (metri, +z verso la rete, +x la sinistra del giocatore,
 // destro: racchetta a x < 0; per i mancini specchia chi disegna, come per le parti del motore). Niente di quello che
 // legge la partita cambia: non si scrive mai su palla, attori, swing, tempi, né si usa Math.random.
-import { edizione, cpuImpatto, LANCIO } from './natpf_edition.js';
+import { edizione, cpuImpatto, LANCIO, pallaServizio } from './natpf_edition.js';
 import { CLIP_DATI } from './natpf_movenze_dati.js';
 
 export const G = Object.freeze({ pelvis: 0, chest: 1, head: 2, lsh: 3, lel: 4, lwr: 5, rsh: 6, rel: 7, rwr: 8, lhip: 9, lkn: 10, lank: 11, ltoe: 12, rhip: 13, rkn: 14, rank: 15, rtoe: 16, nose: 17 });
@@ -534,7 +534,8 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
         if (!lancioNoto(engine, actor) && st.t < rilascio(c)){ st.t = rilascio(c); forza = true; }
       }
       st.lancioT += h;
-      const tau = Math.max(0.03, (b?.vel?.y || 0)/LANCIO.g - (lancioNoto(engine, actor) ? MOV.colpoServizio : MOV.colpoUmano));
+      // (B98: s al colpo dalla palla di riferimento: con il colpo in discesa il lancio dura di più e la clip va al suo passo)
+      const tau = Math.max(0.03, (b?.vel ? pallaServizio(b).vy : 0)/LANCIO.g - (lancioNoto(engine, actor) ? MOV.colpoServizio : MOV.colpoUmano));
       const t1 = avanza(T, st.t, fine, tau, MOV.lancioMax, h);
       st.t += (t1 - st.t)*liscio(c01(st.lancioT/0.08 + 0.15));
       st.corto = 0;
@@ -599,7 +600,7 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
   const puoSplit = fase === 'base' || fase === 'chiusura' || (fase === 'prepara' && st.tPrep < 0.2), recente = now - st.splitIni < 0.45;
   let split = false;
   if (ph === 'RALLY' && chi && chi !== actor && L.at !== st.splitAt && Math.sign(chi.sideSign || 1) !== Math.sign(actor.sideSign || 1) && now - L.at < 0.12){ st.splitAt = L.at; split = puoSplit && !recente; }
-  if (ph === 'SERVE_TOSS' && altroBatte && b?.vel && b.vel.y/LANCIO.g < MOV.splitAnticipo + (lancioNoto(engine, servente) ? MOV.colpoServizio : MOV.colpoUmano)){
+  if (ph === 'SERVE_TOSS' && altroBatte && b?.vel && pallaServizio(b).vy/LANCIO.g < MOV.splitAnticipo + (lancioNoto(engine, servente) ? MOV.colpoServizio : MOV.colpoUmano)){
     const id = now - (engine.phaseTimer || 0);
     if (Math.abs(id - st.splitToss) > 0.05){ st.splitToss = id; split = split || !recente; }
   }

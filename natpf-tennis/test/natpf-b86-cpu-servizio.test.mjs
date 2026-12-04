@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 import * as THREE from 'three';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
-import { impostaEdizione, impostaGioco, cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio } from '../src/natpf/natpf_edition.js';
 import { legendStep, legendState } from '../src/natpf/natpf_legend.js';
 import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 
@@ -26,8 +26,9 @@ const IMPRONTA_FIERA = 'afbcac23abc18ad4';
 
 test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 6,32 m/s come sempre)', t => {
   conEdizione(t, 'torino-2026');
-  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4 });
-  assert.deepEqual({ ...TORINO.gioco }, { cpuImpatto: 1.32, lancioVy: 6.32 });
+  // (B98: lancioSopra, il colpo in discesa, solo nel generico; la fiera 0 come se non ci fosse)
+  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5 });
+  assert.deepEqual({ ...TORINO.gioco }, { cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0 });
   assert.deepEqual({ ...GIOCO_FIERA }, { ...TORINO.gioco });
   assert.equal(cpuImpatto(), 1.32); assert.equal(lancioVy(), 6.32);
   assert.ok(Object.is(lancioScarto(), 0), 'nella fiera le soglie del lancio restano i numeri di sempre');
@@ -43,7 +44,7 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
 
 test('B86 fiera identica: la partita fissa ha l\'impronta del gioco di prima; il generico con i valori della fiera è la stessa partita', () => {
   // (B94: la carica del lancio con la palla nella mano è la terza regola del generico: carica=0 la spegne)
-  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0');
+  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0');
   assert.equal(fiera.edizione, 'torino-2026');
   assert.equal(fiera.hash, IMPRONTA_FIERA, JSON.stringify(fiera));
   assert.equal(forzato.edizione, 'generico');
@@ -62,7 +63,10 @@ test('B86 generico: in uno scambio simulato la CPU colpisce la palla a 0,6–0,7
   // nei banchi, docs/b86/cpu-servizio.md) resta rara
   assert.ok(g.dietro <= 0.1*g.colpiCpu, `dietro ${g.dietro} su ${g.colpiCpu}`);
   assert.ok(g.dzMediana >= 0.55 && g.dzMediana <= 0.8, `mediana ${g.dzMediana}`);
-  assert.ok(g.battutaMediana > 2.7 && g.battutaMediana < 2.85, `battuta a ${g.battutaMediana} m`);
+  // B98 (colpo in discesa): la CPU batte appena dopo che la palla, salita a 3,3 m, ricade al punto del colpo (2,8 m);
+  // chi gioca batte come prima rispetto al punto del colpo (di solito 0,1–0,2 s prima), quindi un po' più in alto
+  assert.ok(g.battutaCpu > 2.8 && g.battutaCpu < 2.95, `battuta della CPU a ${g.battutaCpu} m`);
+  assert.ok(g.battutaGioca > 2.8 && g.battutaGioca < 3.3, `battuta di chi gioca a ${g.battutaGioca} m`);
 });
 
 // lancio del servizio nel motore senza disegno: colmo, istante del colmo, lancio a vuoto, battuta della CPU
@@ -74,7 +78,7 @@ function lancio(server = 'player'){
   e._startServeToss(server === 'player' ? e.player : e.opponent);
   const DT = 1/120, r = { colmo: 0, tColmo: 0, vy0: e.ball.vel.y, aVuoto: null, battuta: null };
   for (let t = 0; t < 3 && e.phase === 'SERVE_TOSS'; t += DT){
-    const y = e.ball.pos.y, tau = e.ball.vel.y/9.15;
+    const y = e.ball.pos.y, tau = pallaServizio(e.ball).vy/9.15;   // (B98: s al punto del colpo; nella fiera al colmo)
     e.step(DT);
     if (e.phase === 'SERVE_TOSS' && e.ball.pos.y > r.colmo){ r.colmo = e.ball.pos.y; r.tColmo = t + DT; }
     if (e.phase === 'SERVE_STANCE') r.aVuoto = { y, tau, t };
@@ -83,24 +87,28 @@ function lancio(server = 'player'){
   return r;
 }
 
-test('B86 lancio: colmo a 2,8 m nel generico (3,39 m nella fiera), finestre uguali rispetto al colmo', t => {
+test('B86 lancio: colpo a 2,8 m nel generico (3,39 m nella fiera), finestre uguali rispetto al colpo; B98: la palla sale a 3,3 m e si colpisce in discesa', t => {
   conEdizione(t, 'torino-2026');
   const fiera = lancio(), fieraCpu = lancio('opponent');
   // (le regole del B86, senza la carica del lancio del B94: natpf-b94-lancio.test.mjs)
   impostaEdizione('generico'); impostaGioco({ carica: 0 });
   const gen = lancio(), genCpu = lancio('opponent');
-  assert.equal(fiera.vy0, 6.32); assert.equal(gen.vy0, 5.4);
+  // B98: nel generico la palla parte più veloce (fino a 0,5 m sopra il punto del colpo, lancioVyVero) e il colmo è a 3,3 m
+  assert.equal(fiera.vy0, 6.32); assert.ok(Math.abs(gen.vy0 - Math.sqrt(5.4**2 + 2*9.15*0.5)) < 1e-9, String(gen.vy0));
   assert.ok(Math.abs(fiera.colmo - 3.39) < 0.03, `fiera ${fiera.colmo}`);
-  assert.ok(Math.abs(gen.colmo - 2.8) < 0.03, `generico ${gen.colmo}`);
-  assert.ok(Math.abs(fiera.tColmo - 0.69) < 0.02 && Math.abs(gen.tColmo - 0.59) < 0.02, `${fiera.tColmo} ${gen.tColmo}`);
-  // lancio senza battuta: si torna al servizio allo stesso istante dopo il colmo (nella fiera a 0,95 m, nel generico più in basso)
+  assert.ok(Math.abs(gen.colmo - 3.3) < 0.04, `generico ${gen.colmo}`);
+  assert.ok(Math.abs(fiera.tColmo - 0.69) < 0.02 && Math.abs(gen.tColmo - 0.68) < 0.02, `${fiera.tColmo} ${gen.tColmo}`);
+  // lancio senza battuta: nella fiera a 0,95 m; nel generico la palla vera arriva a 0,4 m quando quella di riferimento è
+  // ancora sopra: si torna al servizio lì, circa 0,46 s dopo il punto del colpo (la finestra della battuta in ritardo, 0,3 s
+  // per il gesto debole e «Colpisci!» fino a 0,32 s, ci sta)
   assert.ok(fiera.aVuoto && gen.aVuoto, 'lancio a vuoto');
-  assert.ok(Math.abs(fiera.aVuoto.tau - gen.aVuoto.tau) < 0.02, `τ ${fiera.aVuoto.tau} ${gen.aVuoto.tau}`);
-  assert.ok(fiera.aVuoto.y > 0.9 && gen.aVuoto.y < fiera.aVuoto.y - 0.5, `${fiera.aVuoto.y} ${gen.aVuoto.y}`);
-  // la CPU batte appena prima del colmo, nello stesso istante rispetto al colmo, a 2,8 m invece di 3,39
+  assert.ok(fiera.aVuoto.y > 0.9 && gen.aVuoto.y <= 0.45 && gen.aVuoto.y > 0.3, `${fiera.aVuoto.y} ${gen.aVuoto.y}`);
+  assert.ok(gen.aVuoto.tau < -0.4 && gen.aVuoto.tau > -0.52, `τ ${gen.aVuoto.tau}`);
+  // la CPU batte allo stesso istante rispetto al punto del colpo: nella fiera al colmo (3,39 m), nel generico quando la palla
+  // ricade a circa 2,8 m
   assert.ok(fieraCpu.battuta && genCpu.battuta, 'battuta della CPU');
   assert.ok(Math.abs(fieraCpu.battuta.tau - genCpu.battuta.tau) < 0.01 && genCpu.battuta.tau >= 0 && genCpu.battuta.tau < 0.04, `${fieraCpu.battuta.tau} ${genCpu.battuta.tau}`);
-  assert.ok(Math.abs(genCpu.battuta.y - 2.8) < 0.04 && Math.abs(fieraCpu.battuta.y - 3.39) < 0.04, `${fieraCpu.battuta.y} ${genCpu.battuta.y}`);
+  assert.ok(Math.abs(genCpu.battuta.y - 2.85) < 0.06 && Math.abs(fieraCpu.battuta.y - 3.39) < 0.04, `${fieraCpu.battuta.y} ${genCpu.battuta.y}`);
 });
 
 // servizio dal telefono «con la forma» (come scripts/audit/servizio.mjs) battuto a tau secondi dal colmo (+ prima)
@@ -112,7 +120,7 @@ function servizio(tau, power = .5){
   const swing = { source: 'audit', side: 'overhead', shotType: 'topspin', speed: .8 + power*.85, dirX: 0,
     natpf: { aim: 'swing', shot: 'topspin', intent: { shot: 'topspin', power, depth: power, rise: -.08, plane: .5, face: 0 }, power, latency: 0, hand: 'right' } };
   for (let t = 0; t < 3 && e.phase === 'SERVE_TOSS'; t += 1/120){
-    if (e.phaseTimer >= .16 && e.ball.vel.y/9.15 <= tau){ e._handleUserSwingInput(swing); break; }
+    if (e.phaseTimer >= .16 && pallaServizio(e.ball).vy/9.15 <= tau){ e._handleUserSwingInput(swing); break; }   // (B98: rispetto al punto del colpo)
     e.step(1/120);
   }
   return e.phase === 'RALLY' ? { ...e.natpfLastServe, y: e.ball.pos.y } : null;
@@ -124,7 +132,10 @@ test('B86 servizio dal telefono: allo stesso istante rispetto al colmo stesso vo
   const fiera = TAU.map(x => servizio(x));
   impostaEdizione('generico'); impostaGioco({ carica: 0 });   // (B86, senza la carica del B94)
   const gen = TAU.map(x => servizio(x));
+  // (B98: 0,5 s dopo il punto del colpo la palla vera del generico è già ricaduta: lancio a vuoto, niente servizio)
+  assert.equal(gen[TAU.indexOf(-.5)], null, 'generico, τ −0,5: la palla è già a terra');
   TAU.forEach((x, i) => {
+    if (x === -.5) return;
     const a = fiera[i], b = gen[i];
     assert.ok(a && b, `τ ${x}: servizio battuto (${!!a}, ${!!b})`);
     assert.equal(b.grade, a.grade, `τ ${x}`);

@@ -118,7 +118,8 @@ test('B86 · solo l\'aspetto: lo stesso scambio con l\'aura accesa e senza aura 
 });
 
 test('B86 · nel generico l\'aura solo sui colpi super: nessuna sui colpi normali (anche oltre 110 km/h); palla mai coperta, anello sempre sotto la palla', t => {
-  const r = scambio({ aura: true, seed: 9, points: 24 });
+  // (seme 11 dal B98.20: con il lancio più alto del generico il seme 9 dava un solo colpo super, la prova non diceva niente)
+  const r = scambio({ aura: true, seed: 11, points: 24 });
   t.diagnostic(`colpi super ${r.M.super}, aure ${r.conta.aure}, colpi normali oltre ${AURA.kmh} km/h ${r.M.kmh110} (in fiera avrebbero acceso l'aura), pezzi×camere controllati ${r.M.controlli}, spenti per la palla ${r.M.spenti}, palla coperta ${r.M.coperta}`);
   assert.ok(r.M.super >= 2 && r.M.kmh110 >= 10, `super ${r.M.super}, colpi normali oltre ${AURA.kmh} km/h ${r.M.kmh110}`);
   assert.equal(r.conta.aure, r.M.super);

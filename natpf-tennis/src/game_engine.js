@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -1610,7 +1610,7 @@ export class NatpfTennisEngine {
       // lancio (all'istante del gesto) ne decide la qualità; un gesto nella prima parte della salita fa ancora parte
       // del lancio. Prima lo swing aspettava il punto più alto: sempre «POWER SERVE»
       if (!this.autoPlayMode) {
-        const tau = this.ball.vel.y / L.GRAVITY + NS.eventLatency(e);
+        const tau = pallaServizio(this.ball).vy / L.GRAVITY + NS.eventLatency(e); // (B98: palla di riferimento, natpf_edition)
         if (tau > NO.SERVE.ignoreBefore) return;
         // NATPF: gesto debole (assestamento dopo il lancio, preparazione) prima di serveWait dopo il colmo: si aspetta la
         // battuta vera; se non arriva vale questo (natpf_impact.WEAK). Il 23/10 tre servizi su 13 erano battuti da gesti di
@@ -1849,7 +1849,7 @@ export class NatpfTennisEngine {
       // ignorato, gesto debole in attesa della battuta vera, natpfWeakServeP2). Diagnostica 142438 (C3): prima il P2
       // batteva sempre «POWER» con la palla in un punto a caso del quadrato. Senza il campo natpf (webcam, tastiera) come prima
       if (e.natpf && e.natpf.aim === "swing" && !e.timing) {
-        const tau = this.ball.vel.y / L.GRAVITY + NS.eventLatency(e);
+        const tau = pallaServizio(this.ball).vy / L.GRAVITY + NS.eventLatency(e); // (B98: palla di riferimento, natpf_edition)
         if (tau > NO.SERVE.ignoreBefore) return;
         if (NI.weakSwing(e) && tau > -NI.WEAK.serveWait) { this.natpfWeakServeP2 ||= { evt: e, tau }; return; }
         this.natpfWeakServeP2 = null;
@@ -1969,7 +1969,7 @@ export class NatpfTennisEngine {
     // B86: velocità del lancio dal pacchetto (fiera 6,32 m/s, colmo a 3,39 m; generico 5,4 m/s, colmo a 2,8 m). Le soglie in
     // altezza del lancio scritte per la fiera scendono di lancioScarto (natpf_edition.js): stessi secondi dal colmo
     pos ? this.ball.pos.copy(pos) : this.ball.pos.set(e.pos.x + t, 1.18, e.pos.z - e.sideSign * 0.22),
-      this.ball.vel.set(0, vy != null ? vy : lancioVy(), 0),
+      this.ball.vel.set(0, vy != null ? vy : lancioVyVero(), 0), // (B98: lancioVyVero = lancioVy senza lancioSopra, la fiera)
       (this.ball.inPlay = !1),
       this.facialFX && this.facialFX.setExpression(e, "focused_squint", 1.4),
       this.audioEngine && this.audioEngine.playServeToss();
@@ -1977,10 +1977,12 @@ export class NatpfTennisEngine {
   // Palla del lancio nel primo tratto della salita (webcam «argon», Player 2 senza telefono, dimostrazione): lo swing aspetta
   // che salga (pendingServeSwing). B86: le altezze della fiera (1,45–2,25 m) meno lancioScarto, come le altre del lancio
   _natpfTossRising() {
+    // (B98: palla di riferimento, natpf_edition.pallaServizio; con il colpo in discesa all'inizio sta sotto terra)
     const dh = lancioScarto(),
-      y = this.ball.pos.y;
+      P = pallaServizio(this.ball),
+      y = P.y;
     // (B94: con la palla nella mano il lancio parte dal rilascio, più in alto: conta dalla partenza)
-    return y >= (lancioMano() ? 0 : 1.45 - dh) && y < 2.25 - dh && this.ball.vel.y > 0.5;
+    return y >= (lancioMano() ? -Infinity : 1.45 - dh) && y < 2.25 - dh && P.vy > 0.5;
   }
   // B94: un passo della carica del lancio (palla nella mano, fase SERVE_STANCE): la palla segue il percorso della mano;
   // finita la carica parte dal rilascio verso il colmo di sempre. true finché la carica è in corso
@@ -1998,7 +2000,8 @@ export class NatpfTennisEngine {
   }
   _executeServeHit(e, t = {}) {
     // B86: altezze del lancio della fiera abbassate di lancioScarto (0 nella fiera): stessi secondi dal colmo
-    const i = this.ball.pos.y,
+    // (B98: le soglie leggono la palla di riferimento; la palla parte da dove è davvero)
+    const i = pallaServizio(this.ball).y,
       dh = lancioScarto();
     if (i < 1.25 - dh) return;
     this.pendingServeSwing = null;
@@ -3308,36 +3311,38 @@ export class NatpfTennisEngine {
       this.ball.pos.addScaledVector(this.ball.vel, e), (this.ball.vel.y -= L.GRAVITY * e);
       // B86: le altezze del lancio (colmo 3,35 m e le soglie sotto) sono quelle della fiera meno lancioScarto (0 nella fiera):
       // con il lancio più basso del generico restano agli stessi secondi dal colmo
+      // B98: le regole del lancio leggono la palla di riferimento (P, natpf_edition.pallaServizio: la palla vera nella fiera)
       const dh = lancioScarto(),
-        t = o.MathUtils.clamp((this.ball.pos.y - 1.15) / (3.35 - dh - 1.15), 0, 1);
+        P = pallaServizio(this.ball, this.natpfPallaRif || (this.natpfPallaRif = {})),
+        t = o.MathUtils.clamp((P.y - 1.15) / (3.35 - dh - 1.15), 0, 1);
       if (
         (this.hud.updateTimingGauge({
           cursorNormalized: t * 0.52,
           modeTitle: "SERVE APEX TIMING",
-          speedText: this.ball.pos.y >= 2.05 - dh ? "SWEET SPOT!" : "RISING...", // NATPF B34: niente km/h finti (scheda nascosta)
+          speedText: P.y >= 2.05 - dh ? "SWEET SPOT!" : "RISING...", // NATPF B34: niente km/h finti (scheda nascosta)
         }),
-        this.pendingServeSwing && (this.ball.pos.y >= 2.68 - dh || this.ball.vel.y <= 0.35))
+        this.pendingServeSwing && (P.y >= 2.68 - dh || P.vy <= 0.35))
       ) {
         const { actor: i, evt: a } = this.pendingServeSwing;
         (this.pendingServeSwing = null), this._executeServeHit(i, a);
         return;
       }
       // NATPF: gesto debole in attesa della battuta vera, che non è arrivata entro serveWait dopo il colmo: vale lui
-      if (this.natpfWeakServe && this.ball.vel.y / L.GRAVITY < -NI.WEAK.serveWait) {
+      if (this.natpfWeakServe && P.vy / L.GRAVITY < -NI.WEAK.serveWait) {
         const w = this.natpfWeakServe;
         (this.natpfWeakServe = null), this._executeServeHit(this.player, { ...w.evt, natpfServeTau: w.tau });
         return;
       }
       // … e quello del Player 2 al suo servizio
-      if (this.natpfWeakServeP2 && this.ball.vel.y / L.GRAVITY < -NI.WEAK.serveWait) {
+      if (this.natpfWeakServeP2 && P.vy / L.GRAVITY < -NI.WEAK.serveWait) {
         const w = this.natpfWeakServeP2;
         (this.natpfWeakServeP2 = null), this._executeServeHit(this.opponent, { ...w.evt, natpfServeTau: w.tau });
         return;
       }
       if (
         ((this.score.server === "opponent" && !this.isMultiplayer) || this.autoPlayMode) &&
-        this.ball.vel.y <= 0.25 &&
-        this.ball.pos.y >= 2.75 - dh
+        P.vy <= 0.25 &&
+        P.y >= 2.75 - dh
       ) {
         const i = this.score.server === "player" ? this.player : this.opponent;
         // NATPF: servizio vario della CPU (Leggenda: natpf_legend.js; Pro: natpf_skill.cpuServeEvent)
@@ -3345,7 +3350,7 @@ export class NatpfTennisEngine {
         return;
       }
       // B25: servizio automatico (dopo due lanci automatici a vuoto di fila): al colmo batte il gioco, morbido e in campo
-      if (this.natpfAutoLive === "serve" && this.ball.vel.y <= 0.25 && this.ball.pos.y >= 2.75 - dh) {
+      if (this.natpfAutoLive === "serve" && P.vy <= 0.25 && P.y >= 2.75 - dh) {
         const sv = this.score.server === "player" ? this.player : this.opponent;
         this._executeServeHit(sv, ND.autoServeEvent(sv === this.opponent ? this.natpfP2Hand || "right" : "right"));
         return;
@@ -3354,7 +3359,8 @@ export class NatpfTennisEngine {
       // (prima restava ferma a mezz'aria, 0,95 m, dove era scesa); il messaggio lo danno il grande schermo e il telefono
       // (natpf_serve_coach.js), poi si rilancia. B86: 0,95 m − lancioScarto, lo stesso istante dopo il colmo (nel generico la
       // palla scende fino a 0,36 m: la finestra della battuta in ritardo resta quella della fiera)
-      if (this.ball.pos.y <= 0.95 - dh && this.ball.vel.y < 0) {
+      // (B98: con il colpo in discesa la palla vera arriva a terra prima di quella di riferimento: si ferma a 0,4 m)
+      if ((P.y <= 0.95 - dh && P.vy < 0) || (ritardoContatto() > 0 && this.ball.pos.y <= 0.4 && this.ball.vel.y < 0)) {
         const sv = this.score.server === "player" ? this.player : this.opponent;
         (this.phase = "SERVE_STANCE"),
           (this.phaseTimer = 0),

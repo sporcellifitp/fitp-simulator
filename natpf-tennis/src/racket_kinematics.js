@@ -1,6 +1,7 @@
 import * as e from "three";
 import { ripristinaToy } from "./natpf/natpf_movenze_toy.js"; // B86 movenze (solo generico)
-import { quotaLancio } from "./natpf/natpf_contatto_visivo.js"; // B86: lancio più basso del generico (nella fiera non cambia niente)
+import { quotaServizio } from "./natpf/natpf_contatto_visivo.js"; // (B98: dalla palla di riferimento del lancio)
+// (prima: import { quotaLancio }) // B86: lancio più basso del generico (nella fiera non cambia niente)
 const U = new e.Vector3(-0.36, 0.9, 0.16),
   W = new e.Euler(0.36, -0.22, 0.48, "XYZ"),
   Z = new e.Vector3(0.33, 0.82, 0.14),
@@ -906,7 +907,7 @@ export class RacketKinematicsController {
           M.set(0.2, 0.92 + Math.cos(A * 7.8) * 0.025, 0.26);
       } else if (d === "SERVE_TOSS" && S) {
         const i = ee.serve.overhead,
-          g = c ? p((quotaLancio(c.pos.y) - 1.15) / 1.65, 0, 1) : 0.85,
+          g = c ? p((quotaServizio(c) - 1.15) / 1.65, 0, 1) : 0.85,
           T = Y(g);
         V.lerpVectors(U, i.windupPos, T),
           (V.y += X * 0.015),

@@ -18,7 +18,7 @@
 // spostano solo perno della racchetta e pose, nel sistema della radice. Lo stato dello swing (racketKinematics) avanza
 // solo nel tempo del disegno (come per chi gioca): niente di quello che legge la partita.
 import * as THREE from 'three';
-import { edizione, lancioVy, GIOCO_FIERA } from './natpf_edition.js';
+import { edizione, lancioVy, GIOCO_FIERA, pallaServizio } from './natpf_edition.js';
 
 export const CONTATTO = Object.freeze({
   skip: 0.3,          // frazione dello swing nell'istante del colpo (l'impatto delle pose è a 0,34: un fotogramma dopo)
@@ -110,6 +110,9 @@ export function installaContattoVisivo(engine){
 // si fermavano a metà: qui la salita si riporta in proporzione (stessa frazione della salita = stessa quota di allora).
 // Nella fiera restituisce y tale e quale (rapporto 1 esatto): niente cambia.
 export const LANCIO_DA = 1.18;
+// B98: quota della palla di riferimento del lancio (natpf_edition.pallaServizio: con il colpo in discesa la palla che arriva
+// al colmo quando quella vera arriva al colpo), riportata al lancio della fiera. Nella fiera: la quota della palla vera
+export const quotaServizio = ball => quotaLancio(pallaServizio(ball).y);
 export function quotaLancio(y, vy = lancioVy()){
   const k = (vy*vy)/(GIOCO_FIERA.lancioVy*GIOCO_FIERA.lancioVy);
   return k === 1 || !(k > 0) || !Number.isFinite(y) ? y : LANCIO_DA + (y - LANCIO_DA)/k;
@@ -123,7 +126,8 @@ export function saltoServizio(engine, actor){
   const b = engine?.ball, S = engine?.score, srv = S?.server === 'player' ? engine?.player : engine?.opponent;
   if (!b || !actor) return 0;
   if (engine.phase === 'SERVE_TOSS' && actor === srv && b.vel){
-    const tA = Math.max(0, b.vel.y)/9.15, u = Math.min(1, Math.max(0, 1 - tA/CONTATTO.saltoPrima));
+    // (B98: s al colpo, dalla palla di riferimento)
+    const tA = Math.max(0, pallaServizio(b).vy)/9.15, u = Math.min(1, Math.max(0, 1 - tA/CONTATTO.saltoPrima));
     return CONTATTO.salto*Math.sin(u*Math.PI/2);
   }
   const c = actor.natpfContatto, now = engine.elapsedTime ?? 0, age = now - (c?.at ?? -1);

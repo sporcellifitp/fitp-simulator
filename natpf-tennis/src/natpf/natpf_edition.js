@@ -97,7 +97,10 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //   cpuImpatto: distanza lungo il campo (m, |z palla − z CPU|) a cui la CPU colpisce la palla in arrivo (fiera 1,32: la
 //               palla ripartiva a 1,3 m davanti al corpo, lontana dalla racchetta)
 //   lancioVy:   velocità verticale del lancio del servizio (m/s, da 1,18 m; fiera 6,32: colmo a 3,39 m nel motore)
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32 });
+//   lancioSopra: B98 (scelta dell'utente del 04/12: «più alta, colpo in discesa»): metri di cui la palla del lancio sale
+//               sopra il punto del colpo e ricade. Il colpo resta all'altezza del colmo di lancioVy (generico 2,8 m), ma ci
+//               arriva in discesa, ritardoContatto() secondi dopo il colmo vero (fiera 0: colpo al colmo, come sempre)
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -112,6 +115,25 @@ export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 // nella fiera (le soglie restano i numeri di sempre)
 export const LANCIO = Object.freeze({ g: 9.15 });
 export const lancioScarto = (vy = lancioVy()) => (GIOCO_FIERA.lancioVy*GIOCO_FIERA.lancioVy - vy*vy)/(2*LANCIO.g);
+// B98 · lancio più alto con il colpo in discesa (lancioSopra). Tutte le regole del servizio (battuta della CPU, finestre del
+// gesto e di «Colpisci!», voto, lancio a vuoto, disegno) sono scritte per una palla che si colpisce al colmo: leggono la
+// PALLA DI RIFERIMENTO, cioè la palla di sempre (colmo all'altezza del colpo) spostata nel tempo in modo che arrivi al colmo
+// quando la palla vera arriva al punto del colpo. Così i tempi del servizio rispetto al colpo restano quelli di prima.
+// Nella fiera (lancioSopra 0) la palla di riferimento è la palla vera, numero per numero
+export const lancioSopra = (ed = edizione()) => Math.max(0, giocoVal('lancioSopra', ed));
+export const LANCIO_PARTENZA = 1.18;                  // m: da dove il motore lancia da sempre (senza la palla nella mano)
+export const altezzaColpo = (vy = lancioVy()) => LANCIO_PARTENZA + vy*vy/(2*LANCIO.g);
+// s tra il colmo vero e il colpo (0 nella fiera)
+export const ritardoContatto = (ed = edizione()) => { const s = lancioSopra(ed); return s > 0 ? Math.sqrt(2*s/LANCIO.g) : 0; };
+// velocità del lancio dalla partenza di sempre fino al colmo vero (altezza del colpo + lancioSopra)
+export const lancioVyVero = (ed = edizione()) => { const v = lancioVy(ed), s = lancioSopra(ed); return s > 0 ? Math.sqrt(v*v + 2*LANCIO.g*s) : v; };
+// palla di riferimento: { y, vy } (out riusato). Senza lancioSopra: la palla vera
+export function pallaServizio(ball, out = {}){
+  const y = ball?.pos?.y, vy = ball?.vel?.y, D = ritardoContatto();
+  if (!(D > 0) || !Number.isFinite(vy)){ out.y = y; out.vy = vy; return out; }
+  out.vy = vy + LANCIO.g*D; out.y = altezzaColpo() - out.vy*out.vy/(2*LANCIO.g);
+  return out;
+}
 // B80 · dove si gioca: il nome dell'ambiente scritto nel pacchetto (natpf_arena.js, AMBIENTI: 'palazzetto' al chiuso,
 // 'aperto' il campo turchese di giorno); un pacchetto che non lo dice gioca nel palazzetto
 export const ambienteArena = (ed = edizione()) => (typeof ed.arena?.ambiente === 'string' ? ed.arena.ambiente : 'palazzetto');

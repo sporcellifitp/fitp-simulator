@@ -51,3 +51,31 @@ le misure qui sotto (`4baa62f2…`), quindi palla, colpi e tempi non cambiano.
   Restano il molleggio, l'appoggio largo e il passo avanti di chi risponde.
 - Misura (24 punti): partita intera posa 1,5 → 1,6, 3D 6,4 → 6,7 scatti al secondo; mai fermi; attesa → preparazione
   3D 3,9 → 4,8 (lo split preparava il primo passo): da guardare con i fogli da vicino.
+
+## 6. Lancio più alto, colpo in discesa (B98.20, solo Super Shot)
+
+- Richiesta dell'utente del 04/12: «lancio del servizio cambia l'altezza del lancio e fixalo»; scelta: «Più alta, colpo in
+  discesa». Risolve il §3: la clip del lancio non deve più correre.
+- Come: nuovo valore dell'edizione `gioco.lancioSopra` (generico 0,5 m; fiera 0, cioè nessun cambiamento). La palla vera
+  sale 0,5 m sopra l'altezza di colpo (colmo ≈ 3,3 m invece di 2,8 m; `lancioVyVero()` = √(5,4² + 2·9,15·0,5) ≈ 6,2 m/s)
+  e il colpo arriva mentre ridiscende. Tutte le regole del servizio (finestra del colpo, battuta della CPU e
+  dell'automatico, servizio debole, lancio mancato, direzione, indicatore, posa) leggono una **palla di riferimento**
+  (`natpf_edition.pallaServizio`): la palla vera spostata in avanti di D = √(2·0,5/g) ≈ 0,33 s, cioè il lancio basso di
+  prima. Così i tempi di gioco restano quelli del B86, ma l'occhio vede un lancio più alto e la clip ha 0,33 s in più.
+  Lancio mancato: anche quando la palla vera scende sotto 0,4 m.
+- Fiera: `lancioSopra` 0 → `pallaServizio` restituisce la palla vera; impronta `afbcac23abc18ad4` identica.
+- Misura (24 punti, posa / 3D, scatti al secondo; la traiettoria del generico cambia: nuova impronta `76edd043d524558f`):
+
+| situazione | prima (B98.19) | dopo (B98.20) |
+|---|---|---|
+| tutta la partita | 1,6 / 6,7 | **1,3 / 5,9** |
+| attesa → lancio | 2,7 / 3,0 | **0 / 0** |
+| servizio · lancio | 8,0 / 20,6 | **0,7 / 3,1** |
+| servizio · colpo | 3,4 / 24,6 | **1,6 / 17,1** |
+| velocità della clip nel lancio (p95) | 2,66× | **1,27×** |
+
+  (Il lancio dura di più: 10 → 19,9 s in 24 punti, cioè circa 0,33 s in più a servizio.)
+
+- Altezza di battuta: CPU 2,89 m (mediana), chi gioca (simulato) 3,05–3,29 m, cioè 0,1–0,28 s prima del contatto di
+  riferimento. Prove: `natpf-b86-cpu-servizio`, `natpf-b86-movenze`, `natpf-b94-lancio`. **Non provato** con il telefono
+  vero: il tempo del gesto di battuta è lo stesso di prima per costruzione, ma va sentito in mano.
