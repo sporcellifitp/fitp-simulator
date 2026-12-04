@@ -25,7 +25,7 @@
 // Orologi: ogni secondo il computer chiede l'ora al telefono e tiene la stima col viaggio più breve; così l'istante del
 // colpo (il picco del movimento, misurato sul telefono) si porta sull'orologio del computer senza dipendere da quando il
 // computer, magari impegnato a disegnare, riesce a leggere il messaggio.
-import { LanPeer, isLanMode } from './lan-transport.js';
+import { LanPeer, isLanMode, isPhoneLanMode } from './lan-transport.js';
 import { decodeSensor } from './sensor-packet.js';
 import { createRacketMotion } from './racket-motion.js';
 import { phoneInputTime } from './input-time.js';
@@ -97,6 +97,8 @@ export function netWhy(n, { lan = isLanMode(), casa = paginaDiCasa() } = {}){
 
 // solo il parametro di prova passa al telefono e all'amico, nient'altro dell'indirizzo
 export const testSearch = () => { if (isLanMode()) return '?lan=1'; const m = /[?&](peer=[^&#]+)/.exec(location.search); return m ? '?' + m[1] : ''; };
+// B98.15: per il QR del telefono: con «tel=internet» la pagina del telefono non va in LAN (niente ?lan=1)
+export const phoneTestSearch = () => { if (isPhoneLanMode()) return '?lan=1'; const m = /[?&](peer=[^&#]+)/.exec(location.search); return m ? '?' + m[1] : ''; };
 
 let libP = null;
 export const loadPeer = () => libP || (libP = new Promise((res, rej) => {
@@ -169,7 +171,7 @@ export function createPhoneLink({ stand = null } = {}){
   // computer nasce una volta sola e la pagina può restare aperta per giorni (chiosco, ledwall): senza queste chiamate
   // dopo 24 h i collegamenti nuovi del telefono avrebbero usato credenziali scadute. Non si aspetta: le credenziali
   // nuove (o, se scadute, le sole strade di base) arrivano nella configurazione del Peer (followIce)
-  const renewIce = () => { if (!isLanMode()) iceReady().catch(() => null); };
+  const renewIce = () => { if (!isPhoneLanMode()) iceReady().catch(() => null); };
   async function run(){
     if (sgate) return runStand();
     if (peer && !peer.destroyed){ renewIce(); return; }
@@ -178,7 +180,7 @@ export function createPhoneLink({ stand = null } = {}){
     try {
       // libreria e TURN nostri (niente in LAN) insieme: l'attesa delle credenziali (al massimo 2,5 s) non si somma al
       // caricamento della libreria. Un errore o un ritardo delle credenziali non ferma il collegamento
-      const Peer = isLanMode() ? LanPeer : (await Promise.all([loadPeer(), iceReady().catch(() => null)]))[0];
+      const Peer = isPhoneLanMode() ? LanPeer : (await Promise.all([loadPeer(), iceReady().catch(() => null)]))[0];
       if (epoch !== startEpoch) return;
       peer = new Peer(session, peerConfig());
       peer.on('open', () => set({ state: conn ? 'connected' : 'waiting' }));
@@ -190,7 +192,7 @@ export function createPhoneLink({ stand = null } = {}){
   }
   // Peer della libreria (PeerJS via internet, LanPeer in LAN) per un indirizzo
   const makePeer = async id => {
-    const Peer = isLanMode() ? LanPeer : (await Promise.all([loadPeer(), iceReady().catch(() => null)]))[0];
+    const Peer = isPhoneLanMode() ? LanPeer : (await Promise.all([loadPeer(), iceReady().catch(() => null)]))[0];
     return new Peer(id, peerConfig());
   };
   // B41.2 · posto dello stand: in ascolto all'indirizzo fisso solo se il posto è abbinato (senza, nessun indirizzo: si
@@ -480,7 +482,7 @@ export function createPhoneLink({ stand = null } = {}){
     on(k, f){ (handlers[k] ||= []).push(f); return this; },
     start,
     // QR del collegamento: niente per un posto dello stand (sul ledwall il pubblico non deve trovare un QR che valga)
-    url(){ return sgate ? null : pairingUrl(new URL('racchetta.html', location.href).href, testSearch(), session, gate.token); },
+    url(){ return sgate ? null : pairingUrl(new URL('racchetta.html', location.href).href, phoneTestSearch(), session, gate.token); },
     get token(){ return sgate ? null : gate.token; },
     // B41.1 · posto dello stand (null per la racchetta normale)
     get stand(){ return sgate ? { slot: sgate.slot, paired: sgate.paired, session: sgate.session } : null; },
@@ -513,8 +515,8 @@ export function createPhoneLink({ stand = null } = {}){
     },
     // «Rifiuta»: quel telefono non entra, il foglio torna al QR (nuovo)
     standRefuse(){ if (!sgate || !pairPending) return false; dropPending('refused'); setStand({ request: null }); setTimeout(syncPairPeer, 300); return true; },
-    motion(now = performance.now()){ const sample = racketMotion.sample(now); return sample ? { ...sample, rtt: clock.rtt ?? L.rtt, transport: isLanMode() ? 'lan-webrtc' : 'webrtc' } : null; },
-    get transport(){ return isLanMode() ? 'lan-webrtc' : 'webrtc'; },
+    motion(now = performance.now()){ const sample = racketMotion.sample(now); return sample ? { ...sample, rtt: clock.rtt ?? L.rtt, transport: isPhoneLanMode() ? 'lan-webrtc' : 'webrtc' } : null; },
+    get transport(){ return isPhoneLanMode() ? 'lan-webrtc' : 'webrtc'; },
     // strada attuale del collegamento con il telefono (null se non collegato o non ancora letta)
     get route(){ return conn ? L.route || null : null; },
     // diagnostica: frequenza e età dell'ultimo arrivo per tipo di messaggio (fo, sw, bin, sm, rs…), orologio

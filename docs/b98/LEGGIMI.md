@@ -191,8 +191,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 
 ## 3. Decisioni da prendere con l'utente (una alla volta)
 
-1. Collegamento del telefono nel programma Windows: via internet di base (come nel sito: niente certificato né firewall,
-   serve l'indirizzo pubblico del sito) con la rete locale come riserva, oppure solo rete locale.
+1. ~~Collegamento del telefono nel programma Windows~~ **Deciso dall'utente il 04/12: internet di base, rete di casa come
+   riserva; sito https://super-shot.pages.dev** → fatto in B98.15.
 2. Rimbalzo realistico (fisica).
 3. Gesti imparati (pallonetto e palla corta): azzeramento.
 4. Opzioni del telefono che toccano i gesti (Movimento, «solo mentre tengo premuto», «Gioca con i tocchi»).
@@ -470,3 +470,29 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
   - Verificato nel browser: tutti e sei con la racchetta lungo il fianco. Prove `natpf-b98-vita` (12); gioco 2343/2343
     (prima della prova aggiunta, che da sola passa), sito 359/359, programma Windows 67/67, impronte invariate.
   - **Non visto**: i cinque personaggi ancora bloccati (Ricciolo, Gamer, Skater, Bicolore, Perline).
+
+- **B98.15 (04/12) · Telefono via internet nel programma Windows di Super Shot (decisione 1 del §3).**
+  - Decisione dell'utente: «internet di base, rete di casa come riserva»; indirizzo del sito: `super-shot.pages.dev`.
+  - Come: il programma serve il gioco in LAN come sempre (`/?lan=1`); all'avvio controlla in 4 s che rispondano la pagina
+    del telefono sul sito (`https://super-shot.pages.dev/natpf/tennis/racchetta.html`) e il server pubblico di
+    collegamento (PeerJS). Se sì apre il gioco con `&tel=internet&phone=<pagina>`, se no come prima (rete di casa). La
+    scelta va nel registro del programma («collegamento del telefono»). Con `tel=internet` cambia **solo** il telefono
+    (`isPhoneLanMode`, `phoneTestSearch` in `site/js/tennis/`): QR verso la pagina pubblica senza `lan=1`, PeerJS al posto
+    del collegamento LAN, niente pulsante del certificato né consigli della rete locale. Sfida tra due computer e
+    telecomando restano in LAN. La fiera non ha `sitoTelefono`: identica.
+  - File: `natpf-desktop/src/prodotto.mjs` (`sitoTelefono`), `src/desktop-core.mjs` (`paginaTelefonoDi`, `percorsoGioco`,
+    `telefonoInternetPronto`), `src/main.mjs`; `site/js/tennis/lan-transport.js`, `site/js/tennis/link.js`;
+    `natpf-tennis/src/natpf/natpf_phone_racket.js`, `natpf_ui.js`, `natpf_super_shot.js`. Prove:
+    `natpf-desktop/test/telefono-internet.test.mjs` (5), `tools/test/b98-telefono-internet.test.mjs` (4).
+  - Verifiche: gioco 2344/2344, sito 363/363, LAN 15/15, programma Windows 72/72, build fiera e generica, impronte
+    invariate. Nel browser (build generica): con `?lan=1&tel=internet&phone=…` il QR è
+    `https://super-shot.pages.dev/natpf/tennis/racchetta.html?ed=generico&lg=it#…`, il gioco si registra sul server
+    pubblico, trasporto `webrtc`; con la pagina del telefono della build al posto di quella pubblica un telefono emulato
+    (Pixel 7) si è **collegato davvero via internet** («Collegato al computer», 105 ms). Senza `tel` tutto come prima.
+  - **Non verificato**: il programma Windows vero (Electron, `net.fetch`); `super-shot.pages.dev` da qui non si
+    raggiunge (il proxy della sessione risponde 502: il sito potrebbe non essere ancora pubblicato); telefono vero.
+  - **Da sapere**: la pagina del telefono ora viene dal sito, non dal programma. Il sito va aggiornato alla stessa
+    versione del programma (zip Cloudflare insieme all'installer); con versioni diverse la pagina si ricarica una volta
+    sola e poi funziona con i messaggi che conosce. Reti che bloccano il collegamento diretto (Wi-Fi per gli ospiti):
+    senza un TURN nostro per Super Shot il telefono può non collegarsi via internet; in quel caso oggi non si torna da
+    soli alla rete di casa (la riserva scatta solo all'avvio, se il sito o il server non rispondono).

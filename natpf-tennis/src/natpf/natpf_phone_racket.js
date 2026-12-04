@@ -19,7 +19,7 @@
 // racchetta in gioco segue l'orientamento del piatto (racketTiltFromFace).
 import { NATPF_BUILD } from '@natpf/tennis/version.js';
 import * as THREE from 'three';
-import { createPhoneLink, testSearch } from '@natpf/tennis/link.js';
+import { createPhoneLink, phoneTestSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
 import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome } from './natpf_edition.js';
@@ -103,7 +103,7 @@ export function phonePageUrl(location = window.location, origin = null){
 // B79.7 · parte «?…» dell'indirizzo del QR: quella di sempre (LAN, prove), più «ed=generico» quando il gioco è il
 // generico, così la pagina del telefono non dice «NATPF» (site/js/tennis/edizione-telefono.js). In fiera non cambia.
 // B98.2: nel generico anche «lg=…» con la lingua del gioco principale: il telefono la segue e non la chiede
-export const phoneSearch = (search = testSearch(), ed = edizione(), lingua = linguaGioco(undefined, ed)) => searchConEdizione(search, ed.id === 'generico', lingua);
+export const phoneSearch = (search = phoneTestSearch(), ed = edizione(), lingua = linguaGioco(undefined, ed)) => searchConEdizione(search, ed.id === 'generico', lingua);
 
 // Swing NATPF → swing motore base. dir NATPF: +1 da destra a sinistra (dritto per un destro), -1 da sinistra a destra.
 // aim NATPF: -1 sinistra … +1 destra, nel riferimento del giocatore, come dirX del motore base (per P2 motore base specchia già).

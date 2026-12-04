@@ -51,7 +51,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   2343/2343, sito 359/359, programma Windows 67/67, impronte invariate.
 - Poi B98.8c (04/12): la racchetta a riposo gira nel pugno verso terra (Aura, Blu e Treccine la tenevano di traverso).
   Sei personaggi sbloccati visti nel browser. Impronte invariate, gioco 2343/2343 + 1 prova nuova.
-- **Prossima azione esatta:** B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.15 (04/12, decisione dell'utente: telefono via internet di base nel programma Windows di Super Shot, rete di
+  casa come riserva, sito `super-shot.pages.dev`): controllo all'avvio, `tel=internet` solo per il telefono. Gioco
+  2344/2344, sito 363/363, LAN 15/15, programma Windows 72/72, impronte invariate; collegamento vero via internet
+  provato nel browser. Non provato su Windows; il sito da qui non risponde (502 del proxy).
+- **Prossima azione esatta:** chiedere la decisione 2 del §3 di `docs/b98/LEGGIMI.md` (rimbalzo realistico), poi B98.8,
+  resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

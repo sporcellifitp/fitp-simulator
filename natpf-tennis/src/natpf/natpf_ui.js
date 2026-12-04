@@ -3,6 +3,7 @@ import { NatpfPartnerRing } from './natpf_partner_ring.js';
 // mouse/tastiera del motore base) e della visuale, pannello di collegamento del telefono con le fasi della calibrazione
 // NATPF (collega → impugna → prova → verifica → pronto), invito del Player 2 per il 1v1 tra due computer.
 // I testi del collegamento seguono quelli di site/js/tennis/main.js.
+import { telefonoViaInternet } from '@natpf/tennis/lan-transport.js';   // B98.15
 import { controllerTiles, viewTiles, controllerStatus } from './natpf_tiles.js';
 import { NatpfOnboarding } from './natpf_onboarding.js';
 import { NatpfLobby } from './natpf_lobby.js';
@@ -565,7 +566,8 @@ export class NatpfUi {
     const certificateButton = $('connect-certificate');
     const certificateOrigin = p.lanOrigin || (new URLSearchParams(location.search).get('lan') === '1' && !/^(localhost|127\.)/.test(location.hostname) ? location.origin : null);
     if (certificateButton){
-      certificateButton.hidden = !certificateOrigin || new URLSearchParams(location.search).get('lan') !== '1';
+      // (B98.15: con il telefono via internet la pagina del telefono è pubblica, in https vero: niente certificato)
+      certificateButton.hidden = !certificateOrigin || new URLSearchParams(location.search).get('lan') !== '1' || telefonoViaInternet();
       certificateButton.onclick = () => {
         if (!certificateOrigin || !window.qrcode) return;
         const target = new URL(certificateOrigin); target.protocol = 'http:'; target.port = '8081'; target.pathname = '/'; target.search = ''; target.hash = '';

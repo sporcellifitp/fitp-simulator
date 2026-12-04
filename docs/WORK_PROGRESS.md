@@ -1562,3 +1562,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   in «Chi gioca» con la racchetta lungo il fianco.
 - Non verificato: i cinque personaggi bloccati; PC con scheda video vera; Windows.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.15 telefono via internet nel programma Windows di Super Shot
+- Decisione dell'utente (04/12): internet di base, rete di casa come riserva; sito `super-shot.pages.dev`.
+- File: `natpf-desktop/src/prodotto.mjs`, `src/desktop-core.mjs`, `src/main.mjs`, `test/telefono-internet.test.mjs` (5);
+  `site/js/tennis/lan-transport.js`, `site/js/tennis/link.js`, `tools/test/b98-telefono-internet.test.mjs` (4);
+  `natpf-tennis/src/natpf/natpf_phone_racket.js`, `natpf_ui.js`, `natpf_super_shot.js`.
+- Verifiche: gioco 2344/2344; sito 363/363; LAN 15/15; programma Windows 72/72; impronte `afbcac23abc18ad4` e
+  `62f5d8e1fff28dfb`; build fiera e generica. Chromium: QR verso la pagina pubblica, telefono emulato collegato via
+  PeerJS al gioco con `?lan=1&tel=internet` (105 ms).
+- Non verificato: Electron su Windows; `super-shot.pages.dev` (502 dal proxy di questa sessione); telefono vero.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

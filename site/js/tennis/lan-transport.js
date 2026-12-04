@@ -1,5 +1,10 @@
 // LAN signaling stays on the desktop. Gameplay and sensors travel over DTLS/SCTP WebRTC.
 export const isLanMode = () => new URLSearchParams(globalThis.location?.search || '').get('lan') === '1';
+// B98.15 · Super Shot su Windows (decisione dell'utente del 04/12: «internet di base, rete di casa come riserva»): il gioco
+// resta servito in LAN (?lan=1) ma con «tel=internet» il TELEFONO passa da internet (pagina pubblica nel QR, ?phone=…,
+// e PeerJS): niente certificato da accettare né firewall. Sfida tra computer e telecomando restano in LAN.
+export const telefonoViaInternet = (search = globalThis.location?.search || '') => new URLSearchParams(search).get('tel') === 'internet';
+export const isPhoneLanMode = (search = globalThis.location?.search || '') => new URLSearchParams(search).get('lan') === '1' && !telefonoViaInternet(search);
 class Events {
   constructor(){this.events={};}
   on(name,fn){(this.events[name] ||= []).push(fn);return this;}

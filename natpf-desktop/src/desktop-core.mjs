@@ -454,3 +454,36 @@ export function startupProblem(message, { port = null, owner = null, logPath = '
   }
   return { busy: false, port: null, message: 'Il gioco non è partito.', detail: `${String(message || 'errore sconosciuto').slice(0, 400)}\n\nRegistro: ${logPath}` };
 }
+
+// ── B98.15 · telefono via internet (solo i prodotti con paginaTelefono: Super Shot) ──
+// Il gioco resta servito dal programma in LAN (?lan=1); «tel=internet» e «phone=<pagina pubblica>» spostano su internet
+// solo il telefono (site/js/tennis/lan-transport.js, isPhoneLanMode). Si sceglie all'avvio: se la pagina pubblica o il
+// server di collegamento (PeerJS) non rispondono entro attesaMs, vale la rete locale di sempre.
+export const TELEFONO_INTERNET = Object.freeze({ attesaMs: 4000, segnale: 'https://0.peerjs.com/peerjs/id', percorso: '/natpf/tennis/racchetta.html' });
+// pagina del telefono sul sito pubblico del prodotto (lo zip per Cloudflare la mette sempre in questo percorso); '' senza sito
+export function paginaTelefonoDi(prodotto){
+  let u = null; try { u = prodotto?.sitoTelefono ? new URL(TELEFONO_INTERNET.percorso, prodotto.sitoTelefono) : null; } catch {}
+  return u && u.protocol === 'https:' ? u.href : '';
+}
+export function percorsoGioco(paginaTelefono = ''){
+  let u = null; try { u = paginaTelefono ? new URL(paginaTelefono) : null; } catch {}
+  if (!u || u.protocol !== 'https:') return DESKTOP.gamePath;
+  return `${DESKTOP.gamePath}&tel=internet&phone=${encodeURIComponent(u.href)}`;
+}
+// { ok, motivo } — ok solo se la pagina del telefono risponde 2xx e il server di collegamento risponde (sotto 500)
+export async function telefonoInternetPronto(pagina, { fetchImpl = globalThis.fetch, attesaMs = TELEFONO_INTERNET.attesaMs, segnale = TELEFONO_INTERNET.segnale } = {}){
+  if (!pagina || typeof fetchImpl !== 'function') return { ok: false, motivo: 'nessuna pagina' };
+  const prova = async (url, buona) => {
+    const ac = typeof AbortController === 'function' ? new AbortController() : null;
+    let t = null;
+    const tempo = new Promise(res => { t = setTimeout(() => { ac?.abort(); res('tempo'); }, attesaMs); });
+    try {
+      const r = await Promise.race([fetchImpl(url, { method: 'GET', cache: 'no-store', signal: ac?.signal }).then(x => (buona(x.status) ? 'ok' : `stato ${x.status}`), e => `errore ${e?.name || e?.message || e}`), tempo]);
+      return r;
+    } finally { clearTimeout(t); }
+  };
+  const [p, s] = await Promise.all([prova(pagina, st => st >= 200 && st < 300), prova(segnale, st => st > 0 && st < 500)]);
+  if (p !== 'ok') return { ok: false, motivo: `pagina del telefono: ${p}` };
+  if (s !== 'ok') return { ok: false, motivo: `server di collegamento: ${s}` };
+  return { ok: true, motivo: 'internet' };
+}

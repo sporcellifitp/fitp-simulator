@@ -9,11 +9,12 @@
 // cornice a vista all'avvio), Alt da solo non mostra il menu sopra il gioco, F11 e le altre scorciatoie funzionano
 // anche quando la pagina blocca i tasti, il cambio di monitor avviene a finestra trasparente e lo schermo intero segue
 // i cambi di risoluzione o di scala del monitor e il ledwall che si riaccende.
-import { app, BrowserWindow, Menu, screen, powerSaveBlocker, session, dialog, shell, ipcMain } from 'electron';
+import { app, BrowserWindow, Menu, screen, powerSaveBlocker, session, dialog, shell, ipcMain, net } from 'electron';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { percorsoGioco, telefonoInternetPronto, paginaTelefonoDi } from './desktop-core.mjs';   // B98.15
 import { DESKTOP, chooseDisplay, nextDisplay, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, testiRete, readSettings, writeSettings,
   windowedBounds, needsRefit, displayToFollow, shortcutFor, fullscreenTarget, initialWanted, placeMode, UPDATE_ACTIONS,
   startupDisplayQuestion, displayAnswer, displaysState, displayPixels,
@@ -720,7 +721,16 @@ async function main(){
     if (text.startsWith('[natpf-intro]')) log(text.slice(0, 600));
   });
   win.webContents.on('render-process-gone',(_e, d) => { log('pagina del gioco chiusa', d); if (d.reason !== 'clean-exit'){ registro.crash(d.reason); setTimeout(() => win?.webContents.reload(), 1000); } });
-  await win.loadURL(`https://localhost:${DESKTOP.port}${DESKTOP.gamePath}`);
+  // B98.15: Super Shot collega il telefono via internet se la pagina pubblica e il server di collegamento rispondono;
+  // altrimenti (e sempre in fiera, senza paginaTelefono) la rete locale di sempre
+  let percorso = DESKTOP.gamePath;
+  const paginaTel = paginaTelefonoDi(P);
+  if (paginaTel){
+    const t = await telefonoInternetPronto(paginaTel, { fetchImpl: (u, o) => net.fetch(u, o) }).catch(e => ({ ok: false, motivo: String(e?.message || e) }));
+    if (t.ok) percorso = percorsoGioco(paginaTel);
+    log('collegamento del telefono', { via: t.ok ? 'internet' : 'rete locale', pagina: paginaTel, motivo: t.motivo });
+  }
+  await win.loadURL(`https://localhost:${DESKTOP.port}${percorso}`);
   // aggiornamenti: un controllo qualche secondo dopo l'avvio, senza bloccare niente (senza internet: stato 'error', il
   // gioco va avanti). Scaricare e installare solo con il clic dell'utente
   log('aggiornamenti', { stato: updater.state().status, versione: BUILD, indirizzo: updateConfig.base || '(non impostato)', installato: INSTALLED, prova: SIMULATE_INSTALL, errore: updateConfig.error });

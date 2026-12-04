@@ -2099,3 +2099,10 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   Allo stesso modo `actor.natpfRiposo` (B98.8b): racchetta a riposo lungo il fianco nel menu (`riposoMenu` in
   `natpf_mascot_rig.js`), perché la posa d'attesa delle movenze tiene la racchetta davanti alla faccia. Una racchetta
   inclinata verso l'esterno non è raggiungibile dal polso di tutti i personaggi (finisce di traverso): resta quasi verticale.
+
+- **Telefono via internet nel programma Windows di Super Shot** (B98.15, decisione dell'utente del 04/12): il gioco è
+  sempre servito in LAN (`/?lan=1`); con `tel=internet` e `phone=<pagina pubblica>` solo il telefono passa da internet
+  (`isPhoneLanMode`, `phoneTestSearch`; `isLanMode` e `testSearch` restano per sfida e telecomando). La scelta si fa
+  all'avvio (`telefonoInternetPronto`, 4 s: pagina 2xx e server PeerJS sotto 500), altrimenti rete locale. Il sito
+  (`sitoTelefono` del prodotto, percorso fisso `/natpf/tennis/racchetta.html`) va pubblicato alla stessa versione del
+  programma. La fiera non ha `sitoTelefono`.

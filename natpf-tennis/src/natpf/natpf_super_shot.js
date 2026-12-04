@@ -34,6 +34,7 @@ import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
 import { creaFine3d } from './natpf_ss_fine3d.js';
 import { creaVitaMenu } from './natpf_ss_vita.js';   // B98.8: personaggi del menu vivi, che guardano la telecamera
+import { telefonoViaInternet } from '@natpf/tennis/lan-transport.js';   // B98.15: telefono via internet nel programma Windows
 import { LIVELLI_ALLENAMENTO, drillsDelLivello } from './natpf_training.js';
 import { VISIBLE_MODES as MINIGIOCHI } from './natpf_arcade.js';
 import * as PR from './natpf_progressi.js';   // B97.11: sblocchi e SuperCoin (solo con lo Stadio)   // B97.10: gli stessi di natpf_events.CHALLENGES
@@ -481,7 +482,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const PL = ui?.phone?.state || {};
     if (st().phoneConnected || schermataDaPasso(L?.step, interna) !== 'pronti' || !telefono()) attesaDa = 0; else if (!attesaDa) attesaDa = performance.now();
     const guaio = problemaTelefono({ stato: PL.state, telefono: PL.phone, connesso: !!st().phoneConnected, attesaMs: attesaDa ? performance.now() - attesaDa : 0,
-      lan: !!ui?.phone?.lanOrigin || /[?&]lan=1(&|$)/.test(globalThis.location?.search || '') });
+      lan: !telefonoViaInternet() && (!!ui?.phone?.lanOrigin || /[?&]lan=1(&|$)/.test(globalThis.location?.search || '')) });   // B98.15
     const P = passiTelefono({ connesso: !!st().phoneConnected, sensori: !!st().phoneLinked, pronto: telPronto, problema: guaio });
     let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}|${guaio?.tipo || ''}`;
     testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');

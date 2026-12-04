@@ -30,6 +30,7 @@ export const PRODOTTI = Object.freeze({
     domandaRete: true,                       // all'avvio, senza la regola del firewall, chiede di aprire la rete ai telefoni
     grafica: '',                             // immagini dell'installer: build/<grafica>/installatore-*.bmp ('' = build/)
     soloInstallerProprio: false,             // (come sempre) il manifesto può nominare qualunque .exe del canale
+    sitoTelefono: '',                        // B98.15: il telefono resta sulla rete locale (certificato della rete NATPF)
   }),
   // B93 (29/11/2026, scelta dell'utente: «installer windows per Super Shot da installare in parallelo a NATPF Simulator»,
   // nome «Super Shot»): cambia solo quello che si vede (nome del programma, dell'eseguibile, della cartella in Programmi e
@@ -56,6 +57,11 @@ export const PRODOTTI = Object.freeze({
                                              // l'installer; se manca si ripara dal menu, a richiesta)
     grafica: 'generico',                     // build/generico/ (scripts/grafica-generico.py); l'icona è la stessa: una palla, senza marchi
     soloInstallerProprio: true,              // accetta solo «Tennis-Simulator-Setup-….exe»: mai l'installer di un altro prodotto
+    // B98.15 (decisione dell'utente del 04/12: «internet di base, rete di casa come riserva»; sito confermato
+    // super-shot.pages.dev): il QR apre la pagina del telefono sul sito pubblico (desktop-core.paginaTelefonoDi) e il telefono si collega via internet
+    // (PeerJS), senza certificato né firewall. Se all'avvio la pagina o il server di collegamento non rispondono, la rete
+    // locale come prima (desktop-core.telefonoInternetPronto)
+    sitoTelefono: 'https://super-shot.pages.dev',
   }),
 });
 export const PRODOTTO_BASE = 'fiera';
