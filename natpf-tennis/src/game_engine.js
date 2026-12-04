@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -2482,6 +2482,7 @@ export class NatpfTennisEngine {
       racketShot && !l && (!this.isDoubles || NDB.newDoubles(this))
         ? NI.recoverAfterShot(this, this.player, { landingX: E, flight: I, contactZ: p.pos.z, approach: salitaRete() && NP.approachOf(racketShot.out, p.pos.z, { volley: !!this.natpfLastRacket?.volley, power: racketShot.power, contactY: this.natpfLastRacket?.contactY }) }) // B31: a rete dopo un attacco riuscito (B98: non in Super Shot, salitaRete)
         : this.player.targetPos.set(o.MathUtils.clamp(-E * 0.22, -1.6, 1.6), 0, S.BASELINE_Z - 0.15),
+      l || this._natpfRientroGiusto(), // audit per il lancio (generico): niente scatto durante l'accompagnamento
       NDB.newDoubles(this)
         ? this.playerPartner.targetPos.set(NDB.partnerHome(this).x, 0, NDB.partnerHome(this).z) // B49
         : this.playerPartner.targetPos.set(
@@ -3051,6 +3052,24 @@ export class NatpfTennisEngine {
     NI.planPlayerIntercept(this, this.player, opts);
     const H = NDB.partnerHome(this);
     this.playerPartner.targetPos.set(H.x, 0, H.z);
+  }
+  // Audit per il lancio (04/12/2026, docs/audit-lancio/rilievi/movimento.md R2; solo con gioco.rientroGiusto, cioè nel
+  // generico: la fiera resta com'è). Prima chi gioca, nello stesso passo del colpo, partiva verso il posto del rientro con
+  // tutta l'accelerazione (22–24 m/s²): faceva circa 1,5 m mentre la racchetta finiva ancora il colpo, arrivava di corsa e
+  // poi aspettava fermo anche più di un secondo. L'arrivo «giusto in tempo» (natpf_movement.runStep) valeva solo per la
+  // corsa verso la palla. Ora vale anche per il rientro, con lo stesso meccanismo (startHold): piedi piantati per
+  // RIENTRO.pianta secondi (frena, se era in corsa), poi verso il posto al passo che serve per esserci RIENTRO.margine
+  // secondi prima che la propria palla rimbalzi dall'altra parte (di lì in poi l'avversario colpisce e il piano nuovo,
+  // planPlayerIntercept, comanda come sempre). Solo dove chi gioca ha accelerazione e frenata (runProfile: contro la CPU,
+  // non a Bambini); chiamata subito dopo aver scelto il posto del rientro (recoverAfterShot), con la palla già lanciata
+  _natpfRientroGiusto() {
+    if (!rientroGiusto()) return;
+    const a = this.player, R = NM.runProfile(this, a);
+    if (!R) return;
+    const path = NI.predictBall(this.ball), p = path.find((q) => q.bounces === 1) || path[path.length - 1],
+      tb = p ? p.t : 1; // secondi al primo rimbalzo della propria palla
+    // (startHold toglie R.settle all'arrivo, che serve alla corsa verso la palla: qui l'arrivo è già quello voluto)
+    NM.startHold(this, a, R, { hold: RIENTRO.pianta, t: Math.max(RIENTRO.pianta + RIENTRO.minimo, tb - RIENTRO.margine) + (R.settle ?? 0.25), x: a.targetPos.x, z: a.targetPos.z, through: !1 });
   }
   // … e il Player 2 del 1v1 allo stesso modo nella sua metà campo; la CPU e il doppio come prima
   _natpfPlanOpponent(e = this.opponent, opts) {

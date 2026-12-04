@@ -28,8 +28,9 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
   conEdizione(t, 'torino-2026');
   // (B98: lancioSopra, il colpo in discesa, solo nel generico; la fiera 0 come se non ci fosse; salitaRete sotto)
   // (B98: salitaRete, «Sempre in fondo», solo nel generico: 0; la fiera 1, la salita a rete del B31)
-  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0 });
-  assert.deepEqual({ ...TORINO.gioco }, { cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1 });
+  // (audit per il lancio: rientroGiusto, il rientro dopo il colpo senza lo scatto, solo nel generico: 1; la fiera 0)
+  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1 });
+  assert.deepEqual({ ...TORINO.gioco }, { cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0 });
   assert.deepEqual({ ...GIOCO_FIERA }, { ...TORINO.gioco });
   assert.equal(cpuImpatto(), 1.32); assert.equal(lancioVy(), 6.32);
   assert.ok(Object.is(lancioScarto(), 0), 'nella fiera le soglie del lancio restano i numeri di sempre');
@@ -45,11 +46,11 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
 
 test('B86 fiera identica: la partita fissa ha l\'impronta del gioco di prima; il generico con i valori della fiera è la stessa partita', () => {
   // (B94: la carica del lancio con la palla nella mano è la terza regola del generico: carica=0 la spegne)
-  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1');
+  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1,rientroGiusto=0');
   assert.equal(fiera.edizione, 'torino-2026');
   assert.equal(fiera.hash, IMPRONTA_FIERA, JSON.stringify(fiera));
   assert.equal(forzato.edizione, 'generico');
-  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete) sono le sole differenze di gioco tra generico e fiera');
+  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete, rientro dopo il colpo) sono le sole differenze di gioco tra generico e fiera');
   // la CPU della fiera colpisce sempre entro 1,32 m, quasi sempre vicino al limite
   assert.ok(fiera.dzMax < 1.32 && fiera.dzMediana > 1.15, JSON.stringify(fiera));
   assert.ok(fiera.battutaMediana > 3.3, `battuta nella fiera a ${fiera.battutaMediana} m`);
