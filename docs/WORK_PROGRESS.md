@@ -1696,3 +1696,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2351/2351, sito 376/376, programma Windows 72/72, impronta della fiera `afbcac23abc18ad4`, build fiera
   e generica; e2e pausa OK (menu → partita dal telefono, «Pausa», telecomando nella pausa, ripresa), e2e del
   telecomando OK.
+
+## 04/12/2026 · B98 TV senza secondo schermo: solo un messaggio
+- Scelta dell'utente (04/12): per Chromecast e Pixel solo un messaggio chiaro.
+- File: `supershot-android/.../MainActivity.java` (nota sotto «Collega la TV»: lì non si gioca, si gioca dal computer su
+  `super-shot.pages.dev`), `supershot-android/LEGGIMI.md`, `tools/test/b98-app-tv.test.mjs`, `docs/b98/tv.md` §6.10.
+- Verifiche: sito (b98-app-tv 10/10); compilazione dell'app dal workflow Android (qui non c'è l'SDK di Android).

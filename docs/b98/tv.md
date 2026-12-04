@@ -180,7 +180,7 @@ racchetta e telecomando.
 - Prove: `tools/test/b98-app-tv.test.mjs` (TV.3); `tools/e2e/b98-app-tv.mjs` con il ponte finto: OK (dopo l'intro)
   porta da «menu» a «giocatore», Indietro torna al menu, ↓ e ↑ spostano il fuoco e il telefono ne scrive il nome.
 - Il workflow «Super Shot app Android» ora parte anche quando cambiano gioco e pagina del telefono (sono dentro l'app).
-- Da fare: gioco senza secondo schermo (Chromecast), prova vera su telefono e TV (la fa l'utente alla fine).
+- Da fare: prova vera su telefono e TV (la fa l'utente alla fine).
 
 ### 6.9 TV.3b (04/12): «Pausa» in partita dal telefono
 
@@ -193,3 +193,10 @@ racchetta e telecomando.
   secondo, solo nell'app). Alla ripresa il telefono torna racchetta con «Pausa».
 - Prove: `tools/test/b98-app-tv.test.mjs` (TV.3b); `tools/e2e/b98-app-tv-pausa.mjs`: dal telefono (con i tocchi) menu →
   partita con OK, «Pausa» → pausa sulla TV e telecomando sul telefono, ↓ → «Volume musica», Indietro → si riprende.
+
+### 6.10 Senza secondo schermo (04/12): solo un messaggio
+
+- Scelta dell'utente (04/12): per Chromecast e Pixel (copia dello schermo, nessun secondo schermo) **solo un messaggio
+  chiaro**, niente gioco sullo schermo del telefono. La schermata «Collega la TV» dell'app lo dice e rimanda al computer
+  (`super-shot.pages.dev`, telefono come racchetta). Contratto nel test `TV.2` di `tools/test/b98-app-tv.test.mjs`.
+

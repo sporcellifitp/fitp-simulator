@@ -83,6 +83,13 @@ public class MainActivity extends Activity implements SchermoTv.Ospite, DisplayM
     LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(64));
     bp.topMargin = dp(28);
     invito.addView(apri, bp);
+    // (B98 TV, scelta dell'utente del 04/12: senza secondo schermo solo un messaggio chiaro, niente gioco sul telefono)
+    TextView nota = testo("Chromecast e telefoni Pixel copiano solo lo schermo: con questi la TV non diventa il campo e "
+        + "qui non si gioca. Puoi giocare dal computer su super-shot.pages.dev, con il telefono come racchetta.", 15, false);
+    nota.setTextColor(Color.rgb(201, 208, 217));
+    LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    np.topMargin = dp(24);
+    invito.addView(nota, np);
     root.addView(invito, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
     mostraInvito();
 

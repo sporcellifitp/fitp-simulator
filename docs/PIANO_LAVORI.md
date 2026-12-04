@@ -90,9 +90,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   del telecomando dello staff, `NatpfRemote.comandoGiocatore`); provato con il ponte finto in Chromium.
 - Poi TV.3b (scelta dell'utente: pulsante «Pausa»): «Pausa» sul telefono in partita nell'app, in pausa il telefono è il
   telecomando (`tickInPausa`); provato con il ponte finto.
-- **Prossima azione esatta:** decidere con l'utente il gioco senza secondo schermo (Chromecast, Pixel: solo copia dello
-  schermo, `docs/b98/tv.md` §6.4); poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98. All'utente, a fine
-  lavoro: APK dal workflow «Super Shot app Android» e installer di prova nuovo per le prove vere.
+- Poi senza secondo schermo (scelta dell'utente: solo un messaggio): la schermata «Collega la TV» rimanda al computer.
+- **Prossima azione esatta:** controllare il workflow «Super Shot app Android» sull'ultimo commit (compila
+  `MainActivity`); poi B98.8 fogli da vicino (`scripts/movenze/fogli-gioco.mjs`, vista «lato»), resto di B98.7 (pagine
+  della vecchia lobby, testi corti sul telefono, scambi di prova, sfida in due, telefono che cade), riepilogo finale
+  B98. All'utente, a fine lavoro: APK dal workflow e installer di prova nuovo per le prove vere.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 
