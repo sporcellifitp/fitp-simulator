@@ -7,7 +7,7 @@ import { DESKTOP, TELEFONO_INTERNET, percorsoGioco, telefonoInternetPronto, pagi
 import { PRODOTTI } from '../src/prodotto.mjs';
 
 test('B98.15 pagina del telefono: Super Shot sul suo sito pubblico, la fiera nessuna', () => {
-  assert.equal(paginaTelefonoDi(PRODOTTI.generico), 'https://super-shot.pages.dev/natpf/tennis/racchetta.html');
+  assert.equal(paginaTelefonoDi(PRODOTTI.generico), 'https://long-limit-7a12.s-porcelli.workers.dev/natpf/tennis/racchetta.html');
   assert.equal(paginaTelefonoDi(PRODOTTI.fiera), '');
   assert.equal(paginaTelefonoDi({ sitoTelefono: 'http://esempio.it' }), '', 'solo https: il telefono vuole https per i sensori');
   assert.equal(paginaTelefonoDi({ sitoTelefono: 'non un indirizzo' }), '');
@@ -16,14 +16,14 @@ test('B98.15 pagina del telefono: Super Shot sul suo sito pubblico, la fiera nes
 test('B98.15 percorso del gioco: sempre ?lan=1; con la pagina pubblica anche tel=internet e phone=…', () => {
   assert.equal(percorsoGioco(''), DESKTOP.gamePath);
   assert.equal(percorsoGioco('http://x.it/p.html'), DESKTOP.gamePath);
-  const p = percorsoGioco('https://super-shot.pages.dev/natpf/tennis/racchetta.html');
+  const p = percorsoGioco('https://long-limit-7a12.s-porcelli.workers.dev/natpf/tennis/racchetta.html');
   const q = new URLSearchParams(p.slice(p.indexOf('?')));
   assert.equal(q.get('lan'), '1'); assert.equal(q.get('tel'), 'internet');
-  assert.equal(q.get('phone'), 'https://super-shot.pages.dev/natpf/tennis/racchetta.html');
+  assert.equal(q.get('phone'), 'https://long-limit-7a12.s-porcelli.workers.dev/natpf/tennis/racchetta.html');
 });
 
 const finto = (risposte, chiamate = []) => (url, o) => { chiamate.push([url, o?.method]); const r = risposte[url]; return r instanceof Error ? Promise.reject(r) : r === 'mai' ? new Promise(() => {}) : Promise.resolve({ status: r }); };
-const PAG = 'https://super-shot.pages.dev/natpf/tennis/racchetta.html', SEG = TELEFONO_INTERNET.segnale;
+const PAG = 'https://long-limit-7a12.s-porcelli.workers.dev/natpf/tennis/racchetta.html', SEG = TELEFONO_INTERNET.segnale;
 
 test('B98.15 controllo all\'avvio: internet solo se pagina (2xx) e server di collegamento (sotto 500) rispondono', async () => {
   const ch = [];

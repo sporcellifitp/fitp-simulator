@@ -3,6 +3,14 @@
 Richiesta dell'utente (29/11): «versione cloudflare e istruzioni per metterlo online su sito web (Super Shot), su nuovo
 cloudflare che non tocchi Tennis Simulator». Prodotto: **ONLINE** (Super Shot).
 
+## Dove è pubblicato oggi (04/12)
+
+L'utente ha pubblicato il sito su **Cloudflare Workers** (non Pages): `https://long-limit-7a12.s-porcelli.workers.dev`
+(indirizzo confermato dall'utente il 04/12). Il programma Windows di Super Shot fa aprire al telefono la pagina di questo
+sito (`natpf-desktop/src/prodotto.mjs`, `sitoTelefono`). Ogni versione nuova si carica lì: nel progetto Workers,
+«Deployments» → nuova versione con i file dello zip (stessa versione dell'installer). L'indirizzo `super-shot.pages.dev`
+dei passi qui sotto non esiste.
+
 ## Cosa si carica
 
 - **Zip della versione 2026-12-04.1** (04/12): `super-shot-cloudflare-2026-12-04.1.zip`, 24.505.758 byte (sotto i 25 MB),

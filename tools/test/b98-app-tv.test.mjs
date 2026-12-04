@@ -124,7 +124,7 @@ test('TV.2 · app Android e pagine usano lo stesso contratto: SuperShotApp.invia
   // la pagina del telefono che il gioco chiede (link.js: racchetta.html accanto al gioco, ?app=1, #s=…&k=…) è quella che l'app accetta
   assert.match(RIS, /for \(String kv : q\.split\("&"\)\) if \(kv\.equals\("app=1"\)\) app = true;/);
   // senza secondo schermo (Chromecast, Pixel) solo un messaggio chiaro (scelta dell'utente del 04/12): si gioca dal computer
-  assert.match(MAIN, /Chromecast e telefoni Pixel copiano solo lo schermo[\s\S]{0,200}super-shot\.pages\.dev/);
+  assert.match(MAIN, /Chromecast e telefoni Pixel copiano solo lo schermo[\s\S]{0,200}long-limit-7a12\.s-porcelli\.workers\.dev/);
 });
 
 test('TV.2 · nell\'app il telefono dice «TV» e non «computer», con gli articoli giusti; fuori dall\'app come prima', () => {

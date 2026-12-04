@@ -2105,7 +2105,17 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   (`isPhoneLanMode`, `phoneTestSearch`; `isLanMode` e `testSearch` restano per sfida e telecomando). La scelta si fa
   all'avvio (`telefonoInternetPronto`, 4 s: pagina 2xx e server PeerJS sotto 500), altrimenti rete locale. Il sito
   (`sitoTelefono` del prodotto, percorso fisso `/natpf/tennis/racchetta.html`) va pubblicato alla stessa versione del
-  programma. La fiera non ha `sitoTelefono`.
+  programma. La fiera non ha `sitoTelefono`. Indirizzo (dato e confermato dall'utente il 04/12, anche se contiene il nome
+  del suo account Cloudflare): `https://long-limit-7a12.s-porcelli.workers.dev` (Cloudflare Workers con file statici;
+  `super-shot.pages.dev` non è mai esistito e il programma ricadeva sulla rete locale con l'avviso «connessione non
+  sicura»). Workers rimanda `racchetta.html` a `racchetta` con 307 tenendo la query: va bene per il controllo e per il QR.
+- **Faccia triste della card della sconfitta** (B67) solo su Drop e Lob (`natpf_mascot_face.faceDrawn`): le misure della
+  maschera sono solo delle due mascotte; sui personaggi 3D di Super Shot cadeva con quelle di Drop (chiazze blu e rosse sul
+  viso, schermata dell'utente del 04/12). Lì la tristezza resta nella posa della card.
+- **Conto alla rovescia prima della partita** (`natpf_prematch.js`, fiera e Super Shot): un giro conta al più
+  `PREMATCH.step` = 250 ms, così il fermo del computer quando prepara il campo non mangia i numeri. In Super Shot
+  (`aspetto.cameraConto` 1100 ms; fiera 0) la telecamera scivola dall'inquadratura di prima a quella del servizio durante
+  il conto (`_scivola`, rispetta «riduci movimento»).
 
 - **Palla di riferimento del servizio** (B98.20, solo Super Shot): `gioco.lancioSopra` dell'edizione (generico 0,5 m,
   fiera 0). La palla vera sale `lancioSopra` sopra l'altezza di colpo (`altezzaColpo()`, quella del lancio basso del B86)

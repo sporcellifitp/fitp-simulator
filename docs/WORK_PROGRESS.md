@@ -1760,3 +1760,22 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   `eb1842758c0c10c53544ba9311ec7372fa8b3e4bf5e7138e8cc6e397c18a0c9e`; provato estratto in Chromium (versione, intro senza
   motto, scheda di fine minigioco a 1920 px, pagina del telefono, nessun errore); consegnato all'utente.
 
+## 04/12/2026 · B98 versione 2026-12-04.4 (segnalazioni: certificato, menu, viso, «Sono pronto»)
+- Avviso «connessione non sicura» con il programma Windows: `super-shot.pages.dev` non ha DNS (il progetto non esiste), il
+  controllo all'avvio falliva e il telefono andava sulla rete locale con il certificato del programma. L'utente ha
+  pubblicato su Workers: `https://long-limit-7a12.s-porcelli.workers.dev` (provato: `/` 200, `racchetta.html` 307 →
+  `racchetta` 200 con la query, versione servita 2026-11-28.1: va caricata la nuova). File: `natpf-desktop/src/prodotto.mjs`,
+  `natpf-desktop/test/telefono-internet.test.mjs`, `supershot-android/.../MainActivity.java`, `supershot-android/LEGGIMI.md`,
+  `tools/test/b98-app-tv.test.mjs`, `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`.
+- Menu Stadio: niente descrizioni sotto le voci («Contro il computer · …» sotto Gioca, «Qui o online»):
+  `natpf-tennis/natpf-ss-stadio.css`, `test/natpf-b97-stadio.test.mjs`. Provato a 1280×720 e 720×1280.
+- Viso di Lavanda (chiazze blu e rosse nella card della sconfitta): la maschera della faccia triste (B67) ha le misure solo
+  di Drop e Lob; ora `faceDrawn` la limita a loro (`natpf_mascot_face.js`, `test/natpf-b98-volto.test.mjs`). Provato nel
+  browser: partita persa con Lavanda, viso pulito.
+- «Sono pronto» (l'utente: salto della camera e conto troppo rapido): misurato un giro del conto di 1,4 s mentre il campo si
+  prepara; `PREMATCH.step` 250 ms; in Super Shot `aspetto.cameraConto` 1100 ms, la telecamera scivola al servizio
+  (`natpf_prematch.js`, edizioni, `test/natpf-b98-conto.test.mjs`). Provato con il telefono finto: posizioni intermedie
+  della telecamera, numeri tutti in vista.
+- Verifiche: gioco 2356/2356, sito 376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`, build Stadio e fiera.
+- Non verificato: fluidità vera (qui 2-3 fotogrammi al secondo), telefono vero, Windows vero.
+

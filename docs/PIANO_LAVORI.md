@@ -109,9 +109,17 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - 2026-12-04.3 pubblicata (`2c38a6b`): run 47360134756 verde, `latest.json` = 2026-12-04.3 (133.375.543 B, sha256
   `8b666c58…ef910`); fiera run 47360134686 con l'installer saltato. Zip `super-shot-cloudflare-2026-12-04.3.zip`
   (24.505.677 B, sha256 `eb184275…a0c9e`) provato estratto e consegnato all'utente.
-- **Prossima azione esatta:** resto di B98.7 (vecchie pagine della lobby, testi corti del telefono, scambi di prova,
-  stesso schermo, caduta del telefono) e riepilogo finale B98 (perché Super Shot sta nel repository della fiera, cosa è
-  verificato e cosa no). L'utente prova la 2026-12-04.3 («Cerca aggiornamenti» e Cloudflare).
+- Segnalazioni dell'utente del 04/12 (schermata di Lavanda, «Sono pronto», avviso del certificato, menu) → versione
+  2026-12-04.4 solo Super Shot: sito del telefono `long-limit-7a12.s-porcelli.workers.dev` (quello che ha pubblicato;
+  `super-shot.pages.dev` non esiste); niente descrizioni sotto le voci del menu; faccia triste solo su Drop e Lob (chiazze
+  sul viso dei personaggi nuovi); conto 3-2-1 che non salta i numeri (anche fiera: solo il riquadro) e telecamera che
+  scivola al servizio (solo Super Shot). Gioco 2356/2356, sito 376/376, Windows 73/73, impronta della fiera invariata.
+- Animazioni: l'utente vuole migliorare card di fine partita, colpi, corsa e spostamenti, menu e spogliatoio (tutte e
+  quattro). Blocco nuovo, prima la card (la sua schermata: racchetta che penzola dalle dita, mano aperta), con fogli
+  prima/dopo per lui; solo grafica, coreografie e moduli del gioco (`natpf_card_moves.js`), fiera identica.
+- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.4 (deve
+  pubblicare `latest.json` = 2026-12-04.4), fare e provare lo zip della stessa versione e consegnarlo (da caricare su
+  Workers); poi blocco animazioni (card di fine partita per prima); poi resto di B98.7 e riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.

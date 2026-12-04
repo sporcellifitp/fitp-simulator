@@ -26,7 +26,9 @@ export default Object.freeze({
   // corsa il piede a terra resta fermo sul campo (passo lungo quanto serve e più frequente, player_body_animation)
   // movenze (B86, natpf_movenze.js): il corpo intero segue clip ricavate da un giocatore vero (giro di anche e spalle, peso,
   // accompagnamento, preparazione mentre la palla arriva, passi laterali e incrociati, split-step); la fiera no
-  aspetto: Object.freeze({ scalaPersonaggi: 0.91, contattoVisivo: true, passi: true, movenze: true }),
+  // cameraConto (B98, segnalazione dell'utente del 04/12: «scatto» dopo «Sono pronto»): ms in cui la telecamera scivola
+  // dalla schermata «Pronti a giocare» all'inquadratura del servizio durante il conto (0 = taglio netto, come in fiera)
+  aspetto: Object.freeze({ scalaPersonaggi: 0.91, contattoVisivo: true, passi: true, movenze: true, cameraConto: 1100 }),
   // grafiche: cartelloni, scritte e loghi dell'evento nell'arena 3D. ambiente: dove si gioca (natpf_arena.js, AMBIENTI):
   // 'aperto' = campo turchese all'aperto, di giorno (B80, natpf_campo_aperto.js); 'palazzetto' = l'arena al chiuso.
   // ambienti (B81): i campi che chi gioca sceglie dal menu prima della partita (natpf_campi.js), nell'ordine delle schede;

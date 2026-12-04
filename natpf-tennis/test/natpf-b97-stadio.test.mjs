@@ -376,7 +376,10 @@ test('B97.13 guida, telefono e ospite in J; menu leggibile anche in quadrato e i
   assert.match(css, /\.natpf-guide \.onb-ctrl \.seg-btn\[aria-pressed="true"\]/, 'la scelta Smartphone/Mouse resta visibile');
   // quadrato e verticale: saldo più basso senza la parola, tessere senza rialzo, sottotitolo di Gioca su una riga
   assert.match(css, /@container natpf \(max-aspect-ratio: 13\/9\) \{[^@]*\.st-saldo span \{ display: none; \}[^@]*:is\(\.ss-gioca, \.st-sfida\) \{ margin-top: 0; \}/);
-  assert.match(css, /@container natpf \(max-aspect-ratio: 4\/5\) \{[^@]*\.ss-gioca small \{ font-size: 1\.25cqh;/);
+  // (B98, richiesta dell'utente del 04/12: niente descrizioni sotto le voci del menu; prima il sottotitolo di Gioca su una
+  // riga in verticale)
+  assert.match(css, /\.ss\.ss-stadio :is\(\.ss-gioca, \.st-sfida\) small \{ display: none; \}/);
+  assert.doesNotMatch(css, /\.ss-gioca small \{ font-size/);
   const b13 = css.slice(css.indexOf('/* B97.13'));
   assert.doesNotMatch(b13.replace(/\/\*[\s\S]*?\*\//g, ''), /\d(px|vw|vh)\b/);
 });

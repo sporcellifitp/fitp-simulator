@@ -88,6 +88,8 @@ export function paintSadFace(ctx, key, W, H){
 
 // Triangoli della maschera e loro coordinate nella texture, dai vertici nel sistema dell'osso della testa (pure: le prove
 // la usano senza browser). pos(i) → [x, y, z] nel sistema della testa.
+// la faccia triste si disegna solo sui modelli di cui ci sono le misure (le due mascotte)
+export const faceDrawn = key => Object.prototype.hasOwnProperty.call(FACE_LAYOUT, key);
 export function faceMaskTriangles(key, count, index, pos){
   const L = FACE_LAYOUT[key] || FACE_LAYOUT.drop, [x0, x1, y0, y1] = L.box, [rx, ry, rz, cx, cy, cz] = HEAD[key] || HEAD.drop;
   const P = new Float32Array(count*3), uv = new Float32Array(count*2), ok = new Uint8Array(count);
@@ -127,6 +129,10 @@ const _v = new THREE.Vector3(), _m = new THREE.Matrix4();
 export function ensureSadFace(rig){
   if (rig.face !== undefined || typeof document === 'undefined') return rig.face || null;
   rig.face = null;
+  // B98 (schermata dell'utente del 04/12: chiazze blu e rosse sul viso di Lavanda nella card della sconfitta): la maschera
+  // ha le misure solo di Drop e Lob. Sugli altri personaggi 3D (Super Shot) cadeva con quelle di Drop, fuori posto: lì
+  // niente disegno, la tristezza resta nella posa della card
+  if (!faceDrawn(rig.key)) return null;
   let skin = null;
   rig.model.traverse(o => { if (o.isSkinnedMesh && !skin) skin = o; });
   const head = skin?.skeleton?.bones.indexOf(rig.head.bone) ?? -1;

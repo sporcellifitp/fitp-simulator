@@ -85,7 +85,7 @@ public class MainActivity extends Activity implements SchermoTv.Ospite, DisplayM
     invito.addView(apri, bp);
     // (B98 TV, scelta dell'utente del 04/12: senza secondo schermo solo un messaggio chiaro, niente gioco sul telefono)
     TextView nota = testo("Chromecast e telefoni Pixel copiano solo lo schermo: con questi la TV non diventa il campo e "
-        + "qui non si gioca. Puoi giocare dal computer su super-shot.pages.dev, con il telefono come racchetta.", 15, false);
+        + "qui non si gioca. Puoi giocare dal computer su long-limit-7a12.s-porcelli.workers.dev, con il telefono come racchetta.", 15, false);
     nota.setTextColor(Color.rgb(201, 208, 217));
     LinearLayout.LayoutParams np = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     np.topMargin = dp(24);

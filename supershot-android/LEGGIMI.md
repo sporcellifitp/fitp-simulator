@@ -3,7 +3,7 @@
 Il gioco Super Shot dentro un'app Android. Con la TV collegata come **secondo schermo** (Smart View, «Trasmetti schermo»
 verso una TV Miracast) il gioco va sulla TV e il telefono diventa racchetta e telecomando, abbinato da solo, senza QR e
 senza rete. Senza TV l'app spiega come collegarla; con Chromecast e Pixel (solo copia dello schermo) dice che lì non si
-gioca e rimanda al computer (`super-shot.pages.dev`), scelta dell'utente del 04/12. Progetto e decisioni: `docs/b98/tv.md` §6.
+gioca e rimanda al computer (il sito di Super Shot, `long-limit-7a12.s-porcelli.workers.dev`), scelta dell'utente del 04/12. Progetto e decisioni: `docs/b98/tv.md` §6.
 
 - `MainActivity.java`: pagina del telefono, ricerca della TV (`DisplayManager`), ponte tra le due pagine.
 - `SchermoTv.java`: il gioco sulla TV (`Presentation`).

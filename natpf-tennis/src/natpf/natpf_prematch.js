@@ -19,12 +19,16 @@
 // e, dopo, la partita con il suo conto di sempre. Non con «Ricalibra» a partita in corso (si rigioca subito il punto).
 // Funzioni pure in cima (test/natpf-b47-conto.test.mjs, test/natpf-b59-conto-prova.test.mjs), poi il controllore.
 import { OPPONENT_REF } from './natpf_who.js';
+import { edizione } from './natpf_edition.js';
 const $ = id => (typeof document !== 'undefined' ? document.getElementById(id) : null);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 
 // B68: durata della scritta «Start» dopo il conto (prima 2,6 s con chi batte, 1,8 s senza): chi batte è già nel conto
 export const START_AFTER_COUNT_MS = sub => (sub ? 2000 : 1300);
-export const PREMATCH = Object.freeze({ ms: 3000, kicker: 'Preparati', title: 'La partita sta per cominciare' });
+// step (B98, segnalazione dell'utente del 04/12: «conto troppo rapido» dopo «Sono pronto»): un giro del conto conta al più
+// tanti ms. Quando la partita parte il computer prepara il campo e per un attimo si ferma: prima quel tempo entrava tutto
+// nel conto, che saltava i numeri (misurato: 1,4 s in un giro). Così ogni numero resta in vista il suo secondo
+export const PREMATCH = Object.freeze({ ms: 3000, step: 250, kicker: 'Preparati', title: 'La partita sta per cominciare' });
 // B59: conto prima degli scambi di prova (stessa durata e stesso riquadro)
 export const TRIAL_COUNT = Object.freeze({ kicker: 'Preparati', title: 'Prima qualche scambio di prova', go: "Allenati un po'!",
   line: 'Palle facili dal lanciapalle: colpiscile, il gioco impara il tuo colpo', lineSplit: 'Palleggiate tra voi: il gioco impara i vostri colpi' });
@@ -41,6 +45,11 @@ export function prematchDue({ controller = '', split = false, webcam = false, ve
   if (split) return !webcam;
   return controller === 'phone';
 }
+// B98 · ms della scivolata della telecamera all'inizio del conto (aspetto.cameraConto dell'edizione: Super Shot 1100, fiera 0)
+export const cameraConto = (ed = edizione()) => Math.max(0, Number(ed?.aspetto?.cameraConto) || 0);
+// lenta all'inizio e alla fine (0 → 0, 1 → 1)
+export const scivolata = t => (t <= 0 ? 0 : t >= 1 ? 1 : t < .5 ? 4*t*t*t : 1 - (-2*t + 2)**3/2);
+const riduciMovimento = () => { try { return !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches; } catch { return false; } };
 // secondi che restano da mostrare (3, 2, 1) dopo `elapsed` ms di conto; 0 = finito
 export function prematchLeft(elapsed = 0, ms = PREMATCH.ms){
   const rem = ms - Math.max(0, +elapsed || 0);
@@ -91,8 +100,16 @@ export class NatpfPrematch {
     const E = this.engine;
     this.kind = kind === 'trial' ? 'trial' : 'match'; this.onDone = typeof onDone === 'function' ? onDone : null;
     this.active = true; this.elapsed = 0; this.left = 0; this._held = false; this._last = performance.now();
-    // (inquadratura del servizio subito: con la partita ferma la telecamera non si muove da sola)
-    try { if (E.player && E.ball) E._snapCameraImmediate?.(); E.natpfBackdropDirty = true; } catch {}
+    // (inquadratura del servizio subito: con la partita ferma la telecamera non si muove da sola). B98, solo Super Shot
+    // (aspetto.cameraConto, segnalazione dell'utente del 04/12: «salto della camera»): ci arriva scivolando dall'inquadratura
+    // di prima invece che con un taglio
+    try {
+      const cam = E.camera, ms = this.kind === 'match' ? cameraConto() : 0;
+      const da = ms > 0 && cam ? { p: cam.position.clone(), q: cam.quaternion.clone() } : null;
+      if (E.player && E.ball) E._snapCameraImmediate?.();
+      E.natpfBackdropDirty = true;
+      if (da) this._scivola(da, ms);
+    } catch {}
     this._paint();
     this._timer = setInterval(() => this.tick(), 100);
     this.ui.diag?.recorder?.log?.(this.kind === 'trial' ? 'prova.conto' : 'partita.conto', { stato: 'partito' });
@@ -102,7 +119,7 @@ export class NatpfPrematch {
   }
   tick(now = performance.now()){
     if (!this.active) return;
-    const dt = Math.max(0, now - this._last); this._last = now;
+    const dt = Math.min(PREMATCH.step, Math.max(0, now - this._last)); this._last = now;
     const held = this._blocked();
     if (held !== this._held){
       this._held = held;
@@ -140,6 +157,27 @@ export class NatpfPrematch {
     try { this.engine.natpfStartCall?.(); } catch (e){ console.error(e); }
   }
   _stop(){ if (this._timer != null){ clearInterval(this._timer); this._timer = null; } }
+  // B98 · la telecamera va dalla posa da (position, quaternion) a quella di adesso (l'inquadratura del servizio) in ms,
+  // lenta all'inizio e alla fine; si ferma se il conto si chiude o ne parte un altro (solo il disegno: la partita è ferma)
+  _scivola(da, ms){
+    const E = this.engine, cam = E.camera, raf = globalThis.requestAnimationFrame;
+    if (!cam || typeof raf !== 'function' || riduciMovimento()) return;
+    const a = { p: cam.position.clone(), q: cam.quaternion.clone() }, mio = this._corsa = (this._corsa || 0) + 1, t0 = performance.now();
+    const metti = t => {
+      cam.position.lerpVectors(da.p, a.p, t); cam.quaternion.slerpQuaternions(da.q, a.q, t); cam.updateMatrixWorld();
+      E.cameraPosSmooth?.copy?.(cam.position); E.natpfBackdropDirty = true;
+      try { E._updateProjectedHUD?.(); } catch {}
+    };
+    metti(0);
+    const passo = now => {
+      if (mio !== this._corsa) return;
+      if (!this.active){ metti(1); return; }
+      const t = Math.min(1, Math.max(0, (now - t0)/ms));
+      metti(scivolata(t));
+      if (t < 1) raf(passo);
+    };
+    raf(passo);
+  }
   // ritorno al menu, chiosco, partita chiusa: il conto sparisce senza far partire niente
   cancel(){ if (this.active){ this._end(false); this.kind = 'match'; } }
   // B59: gli scambi di prova si chiudono (o si saltano) durante il loro conto: il conto sparisce senza scritta
