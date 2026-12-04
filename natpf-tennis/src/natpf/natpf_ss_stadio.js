@@ -31,6 +31,8 @@ const LINEA = Object.freeze({
   // B97.10 minigiochi: zona a terra (Precision) e catena (Combo)
   zona: '<ellipse cx="24" cy="30" rx="18" ry="8"/><ellipse cx="24" cy="30" rx="8" ry="3.4"/><path d="M24 8 V26"/><path d="M24 8 L34 12 L24 16"/>',
   catena: '<rect x="5" y="17" width="22" height="14" rx="7"/><rect x="21" y="17" width="22" height="14" rx="7"/>',
+  // B98: «Esci» (programma Windows)
+  esci: '<path d="M24 6 V23"/><path d="M14.5 11.5 A15 15 0 1 0 33.5 11.5"/>',
 });
 const PIENO = Object.freeze({ gioca: '<path d="M15 9 L39 24 L15 39 Z"/>', fulmine: '<path d="M27 4 L10 27 H22 L19 44 L38 19 H26 Z"/>' });
 export function icona(nome, famiglia = 'linea'){
@@ -54,6 +56,13 @@ export function markupStadio(){
         <button type="button" class="st-modo" data-st-modo="friend"><span class="ic">${icona('online')}</span><b class="display">Online</b><small>Ognuno a casa sua: gli mandi un link</small></button>
       </div>
       <button type="button" class="st-chiudi" data-st-sfida-chiudi>‹ Indietro</button>
+    </div>
+    <div class="st-scelta-sfida st-esci" data-st-esci hidden role="dialog" aria-label="Chiudi Super Shot">
+      <h2 class="display">Chiudere Super Shot?</h2>
+      <div class="st-modi">
+        <button type="button" class="st-modo" data-st-esci-no><span class="ic">${icona('menu')}</span><b class="display">Resta</b><small>Torna al menu</small></button>
+        <button type="button" class="st-modo" data-st-esci-si><span class="ic">${icona('esci')}</span><b class="display">Esci</b><small>Il gioco si chiude</small></button>
+      </div>
     </div>
     <section class="st-allena" data-ss-vista="allenamento" aria-label="Livelli dell'allenamento"><div class="st-livelli" data-st-livelli></div></section>
     <div class="st-mini-scheda" data-ss-vista="minigiochi" data-st-mini-scheda aria-live="polite"></div>
@@ -163,6 +172,7 @@ export function vestiMenu(el){
   const voci = { '[data-ss-allenamento]': 'allenamento', '[data-ss-minigiochi]': 'minigiochi', '[data-ss-classifiche]': 'classifiche', '[data-ss-spogliatoio]': 'spogliatoio' };
   for (const [s, n] of Object.entries(voci)){ const b = q(s); if (b && !b.querySelector('.st-ic')) b.insertAdjacentHTML('afterbegin', `<span class="st-ic">${icona(n)}</span>`); }
   const opz = q('[data-ss-opzioni]'); if (opz) opz.innerHTML = `${icona('opzioni')}<span class="st-opz-testo">Opzioni</span>`;
+  vestiEsci(el, opz);
   // B97.11: saldo delle SuperCoin in alto (menu e Spogliatoio; in «Chi gioca» la barra è già piena); il numero lo scrive natpf_super_shot
   const str = q('.ss-strumenti'); if (str && !q('[data-st-saldo]')) str.insertAdjacentHTML('afterbegin', '<span class="st-saldo" data-st-saldo data-ss-vista="menu spogliatoio" role="status"></span>');
   // e il requisito del personaggio chiuso che hai guardato in «Chi gioca» (vuoto: non si vede)
@@ -182,6 +192,22 @@ export function vestiMenu(el){
     q(`.ss-modo[data-ss-modo="${b.dataset.stModo}"]`)?.click();
   });
   // (frecce ed Esc dentro la scelta: natpf_super_shot.chiave, che la lobby interroga prima dei suoi tasti)
+}
+
+// B98 · «Esci» (richiesta dell'utente del 04/12: «manca ancora il tasto di uscita dal gioco»): solo nel programma Windows
+// (window.natpfDesktop.esci, che nella fiera il programma rifiuta), accanto a «Opzioni» nel menu; chiede conferma (Resta
+// già scelto: Invio per sbaglio non chiude il gioco). Solo l'icona, come «?»: con la scritta la barra in alto copriva il
+// saldo sotto il logo a 1280×720. Nel browser non c'è: una pagina web non si chiude da sola
+export const esciDisponibile = (d = globalThis.natpfDesktop) => typeof d?.esci === 'function';
+function vestiEsci(el, opz, d = globalThis.natpfDesktop){
+  const q = s => el.querySelector(s), dlg = q('[data-st-esci]');
+  if (!opz || !dlg || !esciDisponibile(d) || q('[data-st-esci-apri]')) return;
+  opz.insertAdjacentHTML('afterend', `<button type="button" class="ss-tondo" data-st-esci-apri data-ss-vista="menu" aria-label="Esci dal gioco" title="Esci dal gioco">${icona('esci')}</button>`);
+  const apri = q('[data-st-esci-apri]');
+  const chiudi = () => { dlg.hidden = true; el.classList.remove('st-sfida-aperta'); apri?.focus(); };
+  apri.addEventListener('click', () => { dlg.hidden = false; el.classList.add('st-sfida-aperta'); q('[data-st-esci-no]')?.focus(); });
+  q('[data-st-esci-no]')?.addEventListener('click', chiudi);
+  q('[data-st-esci-si]')?.addEventListener('click', () => { Promise.resolve().then(() => d.esci()).then(r => { if (r?.ok === false) chiudi(); }, chiudi); });
 }
 
 // ── B97.7 · fine partita di J (approvata dall'utente sul prototipo il 02/12: «tante info sparse e poco comprensibili» →

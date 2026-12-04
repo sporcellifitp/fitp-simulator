@@ -33,6 +33,10 @@ export const DESKTOP = Object.freeze({
   // window.natpfDesktop.notices.onNotice). Tutti e due vanno solo alla finestra del gioco con una pagina del proprio server
   ipcCommand: 'natpf:command',
   ipcNotice: 'natpf:notice',
+  // B98 (richiesta dell'utente del 04/12: «manca ancora il tasto di uscita dal gioco»): il pulsante «Esci» del menu di
+  // Super Shot chiude il programma (window.natpfDesktop.esci). Solo nel prodotto per casa: nella fiera (stand) il
+  // processo principale lo rifiuta, si esce come sempre dal menu del tasto destro
+  ipcEsci: 'natpf:esci',
   // domanda all'avvio «Su quale schermo mostro il gioco?»: senza risposta entro questo tempo vale la proposta
   askDisplayMs: 30000,
   // B39: domanda del firewall all'avvio senza risposta entro questo tempo → «Più tardi» (prima il gioco restava fermo

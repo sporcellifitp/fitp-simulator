@@ -7,7 +7,8 @@
 //     displays: { list(), next(), choose(id), onChange(cb) },                         (monitor del gioco, B27, 12/11)
 //     registro: { put(id, testo), list(), read(id), remove(id), state(), open() },    (registro dello stand, B30, 12/11)
 //     staffPanel: { onToggle(cb) },                                                    (pannello dello stand, B37, 13/11)
-//     commands: { onCommand(cb) }, notices: { onNotice(cb) } }                         (stand con il solo mouse, B39, 14/11)
+//     commands: { onCommand(cb) }, notices: { onNotice(cb) },                          (stand con il solo mouse, B39, 14/11)
+//     esci() }                                                                         (Super Shot: chiude il programma, B98)
 // Schermo intero: le prime tre rispondono con lo stato nuovo (Promise<boolean>). Nel programma il gioco non usa
 // requestFullscreen di HTML: Electron consumerebbe il primo Esc per uscirne.
 // Aggiornamenti (src/aggiornamenti.mjs): state/check/download → Promise<S>, install → Promise<{ ok, error? }>,
@@ -41,6 +42,7 @@ const REGISTRO = 'natpf:registro';
 const STAFF_PANEL = 'natpf:staff-panel';
 const COMMAND = 'natpf:command';
 const NOTICE = 'natpf:notice';
+const ESCI = 'natpf:esci';
 const COMMANDS = Object.freeze(['diagnostica', 'calibra', 'azzera-calibrazione']);
 // avviso alla pagina: solo i campi previsti, come testo o vero/falso (mai l'evento di Electron)
 const notice = n => {
@@ -62,7 +64,7 @@ const update = action => ipcRenderer.invoke(UPDATES, action);
 
 contextBridge.exposeInMainWorld('natpfDesktop', {
   shell: 'electron',
-  version: 6,
+  version: 7,
   isFullScreen: () => ask('get'),
   setFullScreen: on => ask(on ? 'on' : 'off'),
   toggleFullScreen: () => ask('toggle'),
@@ -106,6 +108,8 @@ contextBridge.exposeInMainWorld('natpfDesktop', {
     state: () => registro('state'),
     open: () => registro('open'),
   },
+  // B98: «Esci» del menu di Super Shot (il processo principale lo accetta solo nel prodotto per casa) → Promise<{ ok }>
+  esci: () => ipcRenderer.invoke(ESCI).then(copy),
   staffPanel: {
     // alla pagina solo 'toggle', 'open' o 'close', mai l'evento di Electron
     onToggle: cb => {

@@ -664,6 +664,14 @@ async function main(){
     if (action === 'choose'){ const d = screen.getAllDisplays().find(x => String(x.id) === String(id)); if (!d) throw new Error('monitor non trovato'); placeOn(d); return afterPlaced(); }
     throw new Error('azione non valida');
   });
+  // window.natpfDesktop.esci (B98): il pulsante «Esci» del menu di Super Shot. Stesse regole degli altri canali; solo nel
+  // prodotto per casa (P.stand falso): nella fiera la pagina non chiude il programma
+  ipcMain.handle(DESKTOP.ipcEsci, (event) => {
+    if (!win || event.sender?.id !== win.webContents.id || !isOwnUrl(event.senderFrame?.url || '', addresses)) throw new Error('richiesta non consentita');
+    if (P.stand) return { ok: false };
+    log('uscita (pulsante del gioco)'); setTimeout(() => app.quit(), 150);
+    return { ok: true };
+  });
   // window.natpfDesktop.registro (B30): coda del registro dello stand. Stesse regole degli altri canali; accetta solo
   // blocchi del registro (controllaBlocco) e solo le azioni previste; i file li nomina registro.mjs, mai la pagina
   ipcMain.handle(DESKTOP.ipcRegistro, async (event, action, a, b) => {

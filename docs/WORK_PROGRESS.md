@@ -1798,3 +1798,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   arriva con il braccio teso: servirebbe piegarsi).
 - Verifiche: gioco 2359/2359, sito 376/376, impronta della fiera `afbcac23abc18ad4`, build Stadio. Versione non cambiata:
   i pacchetti si rifanno quando l'utente approva i fogli o chiede di pubblicare.
+
+## 04/12/2026 · B98 «Esci» nel menu di Super Shot
+- Richiesta dell'utente: «manca ancora il tasto di uscita dal gioco». Prima si usciva solo dal menu del tasto destro o con
+  Ctrl+Q. Pulsante con l'icona accanto a «Opzioni» (solo con `natpfDesktop.esci`), conferma con Resta/Esci, Esc = Resta.
+- File: `natpf-desktop/src/{desktop-core.mjs,preload.cjs,main.mjs}`, `natpf-desktop/test/desktop-core.test.mjs`,
+  `natpf-tennis/src/natpf/{natpf_ss_stadio.js,natpf_super_shot.js}`, `natpf-tennis/test/natpf-b98-esci.test.mjs`.
+- Provato nel browser con il ponte finto: pulsante, conferma, Esc, una chiamata a `esci`; nessun pulsante senza il ponte;
+  nessuna sovrapposizione nella barra a 720×1280, 1024×768, 1280×720, 1920×1080. Gioco 2361/2361, sito 376/376, Windows 73/73.
+- Non verificato: in Windows vero (serve una versione nuova del programma: il ponte è nel preload).
+

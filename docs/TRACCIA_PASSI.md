@@ -961,4 +961,8 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [~] Animazioni (scelta dell'utente: card di fine partita, colpi, corsa e spostamenti, menu e spogliatoio).
       Card sui personaggi 3D corretta (racchetta nel pugno, braccio che pende, lacrima al viso), fogli prima/dopo inviati;
       gioco 2359/2359, sito 376/376, impronta invariata, commit (senza versione nuova); [ ] colpi, corsa, menu e spogliatoio.
+- [x] «Esci» nel menu di Super Shot (programma Windows, con conferma). Gioco 2361/2361, sito 376/376, Windows 73/73.
+- [~] Check di ottimizzazione (segnalazione del 04/12: scatti, ritardo del telefono). Analisi della strada del telefono
+      fatta: dalla 04.4 con internet il telefono passa da PeerJS (copie «veloci» ritrasmesse, racchetta a 30 Hz, TURN
+      pubblico se la strada diretta non c'è) invece che dalla LAN diretta. [ ] misura degli scatti, [ ] proposta all'utente.
 

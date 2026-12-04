@@ -126,9 +126,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   mascotte; `natpf_card_moves.js`: `suolo` sulla racchetta dell'«Aura»). Fogli prima/dopo consegnati all'utente
   (`foglio-card.mjs`, `confronto.py` nel blocco appunti, server di sviluppo :3000 e copia del commit prima su :3001).
   Gioco 2359/2359, sito 376/376, impronta della fiera `afbcac23abc18ad4`, build Stadio; commit senza versione nuova.
-- **Prossima azione esatta:** versione nuova (installer e zip insieme) solo se l'utente approva i fogli o chiede di
-  pubblicare. Poi colpi in partita, corsa e spostamenti, menu e
-  spogliatoio; poi resto di B98.7 e riepilogo B98.
+- Segnalazioni del 04/12 sera: «Esci» fatto (commit con test, senza versione nuova); scatti e ritardo del telefono in
+  analisi (TRACCIA_PASSI).
+- **Prossima azione esatta:** misurare gli scatti (`scatti.mjs` nel blocco appunti: tempi di update, personaggi e disegno
+  in una partita automatica), poi proporre all'utente le correzioni (strada del telefono: canale davvero senza
+  ritrasmissioni e racchetta a ogni campione anche via internet, o LAN diretta quando c'è) prima di toccare codice del
+  telefono; versione nuova (installer e zip insieme) quando l'utente lo chiede.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.

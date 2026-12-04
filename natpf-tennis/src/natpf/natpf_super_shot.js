@@ -984,9 +984,10 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (!visto) return false;
     if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){ if (e.code === 'Escape'){ codiceAperto = false; dipingi(); fuocoIniziale(); return true; } return false; }
     // B97.2 «Stadio»: con la scelta «Stesso schermo / Online» aperta le frecce restano lì dentro ed Esc la chiude
-    const sceltaSt = stadio ? q('[data-st-sfida]') : null;
-    if (sceltaSt && !sceltaSt.hidden){
-      if (e.code === 'Escape' || e.code === 'Backspace'){ if (!e.repeat) q('[data-st-sfida-chiudi]')?.click(); return true; }
+    // (B98: e la conferma di «Esci»: Esc vale «Resta»)
+    const sceltaSt = stadio ? [q('[data-st-sfida]'), q('[data-st-esci]')].find(d => d && !d.hidden) : null;
+    if (sceltaSt){
+      if (e.code === 'Escape' || e.code === 'Backspace'){ if (!e.repeat) sceltaSt.querySelector('[data-st-sfida-chiudi], [data-st-esci-no]')?.click(); return true; }
       if (['ArrowRight', 'ArrowDown', 'ArrowLeft', 'ArrowUp'].includes(e.code)){
         const bott = [...sceltaSt.querySelectorAll('button')], i = bott.indexOf(doc.activeElement);
         if (i < 0){ bott[0]?.focus(); return true; }

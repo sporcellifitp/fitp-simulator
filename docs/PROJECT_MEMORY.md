@@ -2112,6 +2112,11 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **Faccia triste della card della sconfitta** (B67) solo su Drop e Lob (`natpf_mascot_face.faceDrawn`): le misure della
   maschera sono solo delle due mascotte; sui personaggi 3D di Super Shot cadeva con quelle di Drop (chiazze blu e rosse sul
   viso, schermata dell'utente del 04/12). Lì la tristezza resta nella posa della card.
+- **«Esci» nel menu di Super Shot** (B98, richiesta dell'utente del 04/12): pulsante con l'icona accanto a «Opzioni», solo
+  nel programma Windows (`window.natpfDesktop.esci`, preload versione 7, canale `natpf:esci`; il processo principale lo
+  rifiuta nella fiera, `P.stand`), con conferma «Chiudere Super Shot?» (Resta già scelto, Esc = Resta). Solo icona: con
+  la scritta la barra copriva il saldo. Nel browser non c'è. File: `natpf_ss_stadio.js` (`vestiEsci`), `natpf_super_shot.js`
+  (tasti), `natpf-desktop/src/{preload.cjs,main.mjs,desktop-core.mjs}`.
 - **Pose della card sui personaggi 3D** (`natpf_mascot_rig.poseMascotCard`, profilo «persona»; Super Shot, scena di
   `natpf_ss_fine3d.js`): le pose di `natpf_card_moves.js` sono misurate sulle mascotte. Sulla persona (B98, 04/12):
   - la racchetta sta nel **pugno della persona** (`side.fist`, manico lungo l'asse z della mano con `side.handleZ`, piatto

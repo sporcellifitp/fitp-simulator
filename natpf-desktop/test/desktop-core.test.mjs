@@ -253,8 +253,10 @@ test('preload: window.natpfDesktop come da contratto, canali uguali al processo 
   vm.runInNewContext(code, { require, console });
   const api = exposed.natpfDesktop;
   assert.ok(api, 'natpfDesktop esposto');
-  assert.deepEqual(Object.keys(api).sort(), ['commands', 'displays', 'isFullScreen', 'notices', 'onFullScreenChange', 'registro', 'setFullScreen', 'shell', 'staffPanel', 'toggleFullScreen', 'updates', 'version']);
-  assert.equal(api.shell, 'electron'); assert.equal(api.version, 6);
+  assert.deepEqual(Object.keys(api).sort(), ['commands', 'displays', 'esci', 'isFullScreen', 'notices', 'onFullScreenChange', 'registro', 'setFullScreen', 'shell', 'staffPanel', 'toggleFullScreen', 'updates', 'version']);
+  assert.equal(api.shell, 'electron'); assert.equal(api.version, 7);
+  // B98: «Esci» del menu di Super Shot
+  await api.esci(); assert.deepEqual(invoked.pop(), [DESKTOP.ipcEsci, undefined]);
   assert.equal(await api.isFullScreen(), true);
   assert.equal(await api.setFullScreen(false), false);
   await api.setFullScreen(true); await api.toggleFullScreen();
@@ -326,12 +328,14 @@ test('preload: window.natpfDesktop come da contratto, canali uguali al processo 
   assert.match(main, /isOwnUrl\(win\.webContents\.getURL\(\), addresses\)\) win\.webContents\.send\(DESKTOP\.ipcUpdatesChanged/);
   assert.match(main, /ipcMain\.handle\(DESKTOP\.ipcDisplays,[^\n]*\n[^\n]*isOwnUrl\(event\.senderFrame\?\.url/, 'monitor solo dalle pagine del gioco');
   assert.match(main, /isOwnUrl\(win\.webContents\.getURL\(\), addresses\)\) win\.webContents\.send\(DESKTOP\.ipcDisplaysChanged/);
-  for (const k of ['ipcFullscreen', 'ipcFullscreenChanged', 'ipcUpdates', 'ipcUpdatesChanged', 'ipcDisplays', 'ipcDisplaysChanged', 'ipcRegistro', 'ipcStaffPanel', 'ipcCommand', 'ipcNotice']) assert.ok(code.includes(`'${DESKTOP[k]}'`), `canale ${k} uguale nel preload`);
+  for (const k of ['ipcFullscreen', 'ipcFullscreenChanged', 'ipcUpdates', 'ipcUpdatesChanged', 'ipcDisplays', 'ipcDisplaysChanged', 'ipcRegistro', 'ipcStaffPanel', 'ipcCommand', 'ipcNotice', 'ipcEsci']) assert.ok(code.includes(`'${DESKTOP[k]}'`), `canale ${k} uguale nel preload`);
   // B39: comandi e avvisi alla pagina con le stesse regole degli altri canali (la finestra del gioco, solo le pagine del
   // proprio server; i comandi solo dall'elenco congelato)
   assert.match(main, /function pageCommand\(cmd\)\{\n  if \(!PAGE_COMMANDS\.includes\(cmd\) \|\| !win \|\| !isOwnUrl\(win\.webContents\.getURL\(\), addresses\)\) return;\n  win\.webContents\.send\(DESKTOP\.ipcCommand, cmd\);/);
   assert.match(main, /function pageNotice\(n\)\{\n  if \(!win \|\| !isOwnUrl\(win\.webContents\.getURL\(\), addresses\)\) return;\n  win\.webContents\.send\(DESKTOP\.ipcNotice, n\);/);
   assert.match(main, /'fullscreen'/, 'permesso dello schermo intero ancora consentito');
+  // B98: «Esci» dalla pagina solo dalle pagine del gioco e mai nella fiera (stand)
+  assert.match(main, /ipcMain\.handle\(DESKTOP\.ipcEsci,[^\n]*\n[^\n]*isOwnUrl\(event\.senderFrame\?\.url[^\n]*\n    if \(P\.stand\) return \{ ok: false \};/);
   assert.match(prepara, /'main\.mjs', 'desktop-core\.mjs', 'aggiornamenti\.mjs', 'registro\.mjs', DESKTOP\.preload/);
   assert.match(prepara, /UPDATES\.config/, 'aggiornamenti.json nel pacchetto');
   assert.equal(DESKTOP.preload, 'preload.cjs');
