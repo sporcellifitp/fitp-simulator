@@ -103,6 +103,10 @@ let sensorSequence = 0, lastSensorSent = -Infinity;
 // richieste facoltative del gioco (messaggio cfg): preparazione del colpo e flusso dei sensori anche senza canale binario
 let streamJson = false, prepWanted = false, diagStream = false, sampleHz = 60, lastSampleT = null, swingSeq = 0;
 let connectEpoch = 0, pendingConn = null;
+// B98 TV.3 · telecomando della TV (solo nell'app): croce di tasti nelle fasi senza gioco, «Pausa» in partita (paintTvPad)
+const tvPad = isAppMode();
+const TV_PAD_PHASES = new Set(['menu', 'over', 'pause']);
+const TV_GAME_PHASES = new Set(['serve', 'toss', 'play']);
 let peer = null, conn = null, linkState = 'off', rtt = 80, sensor = 'off', phase = 'menu', retryT = null, tries = 0, motionSeen = false, flashT = null, lastRx = 0;
 // Tutorial sul computer (cfg tut, phone-screen.js): il «cancello» { v, i, n, s, m, all } che il computer apre e chiude e di
 // cui manda l'avanzamento (tp). Resta nella scheda (pagina ricaricata, ricollegamento): niente lampo di «Pronto» e niente
@@ -226,6 +230,8 @@ function paintTouchLock(){
     if ($('#phoneTouchPhase').textContent !== label) $('#phoneTouchPhase').textContent = label;
     const actionHome = linkState === 'on' && (inputMode === 'touch' || det.profile.intentGate) ? touchOverlay : touchHome;
     if (touchHit.parentElement !== actionHome) actionHome.append(touchHit);
+    // B98 TV.3b: «Pausa» nell'app (sulla TV non c'è tastiera): un tocco deciso in alto a destra, solo in partita
+    show('#tvPause', tvPad && linkState === 'on' && TV_GAME_PHASES.has(phase));
   }
   if (on === touchLocked) return;
   touchLocked = on;
@@ -313,8 +319,6 @@ function paint(){
 // B98 TV.3 · nell'app il gioco è sulla TV e non c'è una tastiera: nei menu (fase menu, fine partita, pausa) il telefono fa
 // da telecomando, con frecce, OK e Indietro che il gioco usa come i tasti (NatpfRemote.comandoGiocatore). In partita no:
 // il telefono è la racchetta. Fuori dall'app non compare mai
-const tvPad = isAppMode();
-const TV_PAD_PHASES = new Set(['menu', 'over', 'pause']);
 function paintTvPad(v){
   const on = tvPad && linkState === 'on' && TV_PAD_PHASES.has(phase) && (v.screen === 'enable' || v.screen === 'ready') && !v.show['#nameBox'] && !touchLocked;
   show('#tvPad', on);
@@ -1005,6 +1009,12 @@ $('#relink').addEventListener('click', e => { e.stopPropagation(); relink(); });
 // «qui è successo un problema»: un segno nel registro della diagnostica, con l'ora del computer
 $('#mark').addEventListener('click', e => { e.stopPropagation(); if (linkState !== 'on') return; send({ t: 'mk', x: 'segno dal telefono' }); buzz([30, 60, 30]); flash('hit', 'Segnato', 'Il momento è nella registrazione del computer.', 900); });
 $('#recal').addEventListener('click', () => command('cal'));
+// B98 TV.3b: «Pausa» in partita = Indietro del telecomando (in campo il gioco apre la pausa, natpf_remote_map.navPlan)
+$('#tvPause').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!tvPad || linkState !== 'on' || !TV_GAME_PHASES.has(phase)) return;
+  send({ t: 'nav', c: 'back' }); buzz([20]);
+});
 // B98 TV.3: tasti del telecomando (solo nell'app, collegato): il gioco decide che cosa fanno
 $('#tvPad').addEventListener('click', e => {
   const b = e.target.closest('[data-nav]'); if (!b) return;

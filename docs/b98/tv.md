@@ -180,6 +180,16 @@ racchetta e telecomando.
 - Prove: `tools/test/b98-app-tv.test.mjs` (TV.3); `tools/e2e/b98-app-tv.mjs` con il ponte finto: OK (dopo l'intro)
   porta da «menu» a «giocatore», Indietro torna al menu, ↓ e ↑ spostano il fuoco e il telefono ne scrive il nome.
 - Il workflow «Super Shot app Android» ora parte anche quando cambiano gioco e pagina del telefono (sono dentro l'app).
-- Da fare: pausa in partita dal telefono nell'app (in partita la pagina del telefono non ha un pulsante di pausa e con la
-  TV non c'è tastiera), gioco senza secondo schermo (Chromecast), prova vera su telefono e TV (la fa l'utente alla fine).
+- Da fare: gioco senza secondo schermo (Chromecast), prova vera su telefono e TV (la fa l'utente alla fine).
 
+### 6.9 TV.3b (04/12): «Pausa» in partita dal telefono
+
+- Scelta dell'utente (04/12): pulsante «Pausa» (non la pressione lunga, non «si esce dall'app»).
+- Nell'app, in partita (fasi serve, toss, play), il velo del blocco del tocco ha «Pausa» in alto a destra (`#tvPause`): un
+  tocco manda Indietro del telecomando, che in campo apre la pausa del gioco (`navPlan`: `{ kind: 'pause' }`).
+- Con la pausa aperta il gioco manda al telefono la fase `pause` (solo nell'app) e non chiede il blocco del tocco: sul
+  telefono ricompare il telecomando (Riprendi a fuoco, frecce sulle voci, Indietro riprende). A partita ferma il motore
+  non chiama `update()` del telefono: la fase va lo stesso con `tickInPausa()` dal giro di `natpf_ui` (10 volte al
+  secondo, solo nell'app). Alla ripresa il telefono torna racchetta con «Pausa».
+- Prove: `tools/test/b98-app-tv.test.mjs` (TV.3b); `tools/e2e/b98-app-tv-pausa.mjs`: dal telefono (con i tocchi) menu →
+  partita con OK, «Pausa» → pausa sulla TV e telecomando sul telefono, ↓ → «Volume musica», Indietro → si riprende.

@@ -88,10 +88,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   identica).
 - Poi TV.3: il telefono è il telecomando dei menu nell'app (`#tvPad` nelle fasi menu/fine/pausa, `nav` → stessi passi
   del telecomando dello staff, `NatpfRemote.comandoGiocatore`); provato con il ponte finto in Chromium.
-- **Prossima azione esatta:** TV.3b, pausa in partita dal telefono nell'app (oggi in partita la pagina non ha un pulsante
-  di pausa e la TV non ha tastiera): proporla all'utente prima (tocca la pagina in partita), poi TV.2b gioco senza secondo
-  schermo (Chromecast). Poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98. All'utente, a fine lavoro: APK
-  dal workflow «Super Shot app Android» e installer di prova nuovo per le prove vere.
+- Poi TV.3b (scelta dell'utente: pulsante «Pausa»): «Pausa» sul telefono in partita nell'app, in pausa il telefono è il
+  telecomando (`tickInPausa`); provato con il ponte finto.
+- **Prossima azione esatta:** decidere con l'utente il gioco senza secondo schermo (Chromecast, Pixel: solo copia dello
+  schermo, `docs/b98/tv.md` §6.4); poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98. All'utente, a fine
+  lavoro: APK dal workflow «Super Shot app Android» e installer di prova nuovo per le prove vere.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

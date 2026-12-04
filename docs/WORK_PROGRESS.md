@@ -1685,3 +1685,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   e generica; e2e con il ponte finto: OK (dopo l'intro) da «menu» a «giocatore», Indietro al menu, frecce
   che spostano il fuoco con il nome sul telefono, nessun errore.
 - Non verificato: telefono e TV veri; pausa in partita dal telefono (non c'è ancora).
+
+## 04/12/2026 · B98 TV.3b «Pausa» in partita dal telefono nell'app
+- Scelta dell'utente (04/12): pulsante «Pausa».
+- File: `site/tennis/racchetta.html` (`#tvPause` nel velo del blocco del tocco), `site/js/tennis/racchetta.js`
+  (`TV_GAME_PHASES`, pulsante = Indietro del telecomando), `natpf-tennis/src/natpf/natpf_phone_racket.js` (`_syncPhase`
+  tolto da `update()` senza cambiarlo, fase `pause` e niente blocco del tocco in pausa solo nell'app, `tickInPausa`),
+  `natpf_ui.js` (giro dei 100 ms: `tickInPausa` a partita ferma), `tools/test/b98-app-tv.test.mjs` (TV.3b),
+  `tools/e2e/b98-app-tv-pausa.mjs` (nuovo), `docs/b98/tv.md` §6.9.
+- Verifiche: gioco 2351/2351, sito 376/376, programma Windows 72/72, impronta della fiera `afbcac23abc18ad4`, build fiera
+  e generica; e2e pausa OK (menu → partita dal telefono, «Pausa», telecomando nella pausa, ripresa), e2e del
+  telecomando OK.

@@ -177,6 +177,7 @@
   #tvPadKeys [data-nav="up"]{grid-area:su} #tvPadKeys [data-nav="left"]{grid-area:sx} #tvPadKeys [data-nav="right"]{grid-area:dx} #tvPadKeys [data-nav="down"]{grid-area:giu}
   #tvPadKeys [data-nav="ok"]{grid-area:ok;background:var(--ball);color:var(--scuro);border-color:var(--ball);font-size:22px}
   #tvPad .btn{margin-top:10px}
+  #tvPause{position:absolute;top:max(16px,env(safe-area-inset-top));right:16px;width:auto;margin:0;min-height:52px;padding:12px 22px;font-size:18px;font-weight:700;border:2px solid var(--linea)}
   #tvPadMsg{min-height:20px;margin:8px 0 0;font-size:15px;font-weight:600;color:var(--ink)}
 </style>
 </head>
@@ -285,6 +286,8 @@
   <span id="langLock" class="lang-seg" role="radiogroup" aria-label="Lingua"><button type="button" data-lang="it" role="radio" aria-checked="true" class="on" lang="it">IT</button><button type="button" data-lang="en" role="radio" aria-checked="false" lang="en">EN</button></span>
   <strong id="phoneTouchSlot"></strong><p id="phoneTouchPhase">Gioca!</p>
   <button type="button" class="btn alt hidden" id="phoneStaffUnlock">Sblocca</button>
+  <!-- B98 TV.3b: pausa in partita nell'app (gioco sulla TV, niente tastiera); in pausa torna il telecomando -->
+  <button type="button" class="btn alt hidden" id="tvPause">Pausa</button>
 </div>
 <div id="wakeVeil" class="hidden" role="button" tabindex="0" aria-label="Tocca lo schermo per riprendere"><i class="tap" aria-hidden="true"></i><b>Tocca lo schermo per riprendere</b><p id="wakeVeilText">Bentornato: un tocco tiene acceso lo schermo e riattiva i sensori.</p></div>
 <div id="rotate" class="hidden" role="status"><b>Il telefono si è girato</b><p>Il gioco continua. Per leggere meglio, raddrizzalo.</p></div>

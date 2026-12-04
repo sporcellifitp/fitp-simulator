@@ -1472,20 +1472,35 @@ export class NatpfPhoneRacket {
     const usingPhone = E.natpfSplit?.active ? !ui.split?.webcam : ui.phone === this && ui.controller === 'phone';
     const inField = ui.trial?.active || ui.matchLive?.() || phase === 'pause';
     const inUse = usingPhone && inField;
-    const on = phoneTouchRequested({ phase, inUse, countdown, enabled: ui.kiosk?.touchLockEnabled, autoPlay: E.autoPlayMode });
+    // (B98 TV.3b: nell'app in pausa lo schermo resta libero: è il telecomando della pausa sulla TV)
+    const on = !(isAppMode() && phase === 'pause') && phoneTouchRequested({ phase, inUse, countdown, enabled: ui.kiosk?.touchLockEnabled, autoPlay: E.autoPlayMode });
     const key = `${this.state.joins || 0}:${on ? 1 : 0}:${slot}`;
     if (this.touchLockSent === key) return;
     this.touchLockSent = key;
     this.link.send({ t: 'tl', on: on ? 1 : 0, slot });
   }
 
-  // Ogni fotogramma: fase al telefono e orientamento del telefono alla racchetta del motore base.
-  update(){
-    if (!this.link) return;
-    const phase = this.connected ? (this.lagProbe ? 'play' : phoneGamePhase(this.engine, this.role)) : null;
+  // Fase al telefono (con «tr» e il testo della moviola), a ogni fotogramma da update()
+  _syncPhase(){
+    let phase = this.connected ? (this.lagProbe ? 'play' : phoneGamePhase(this.engine, this.role)) : null;
+    // B98 TV.3b: nell'app la pausa aperta sulla TV (pulsante «Pausa» del telefono) va al telefono come «pause»: niente
+    // colpi, telecomando acceso per Riprendi e le altre voci. Fuori dall'app come prima
+    if (isAppMode() && ['serve', 'toss', 'play'].includes(phase) && this.engine.natpfUi?.pause?.isOpen) phase = 'pause';
     // (tr, B28: scambi di prova in corso, il telefono lo scrive; le pagine di prima lo ignorano)
     // (B45.1: la moviola è una pausa con il suo testo, REPLAY_NOTE)
     if (phase && phase !== this.lastPhase){ this.lastPhase = phase; this.link.send({ t: 'ph', ph: phase, ...(this.trial ? { tr: 1 } : {}), ...(phase === 'pause' && this.engine.phase === 'REPLAY' ? { txt: REPLAY_NOTE } : {}) }); }
+    return phase;
+  }
+  // B98 TV.3b: a partita ferma il motore non chiama update(); nell'app la fase e il blocco del tocco vanno al telefono lo
+  // stesso (giro di natpf_ui, 10 volte al secondo), così in pausa il telefono diventa il telecomando
+  tickInPausa(){
+    if (!this.link || !isAppMode()) return;
+    this._sendTouchLock(this._syncPhase());
+  }
+  // Ogni fotogramma: fase al telefono e orientamento del telefono alla racchetta del motore base.
+  update(){
+    if (!this.link) return;
+    const phase = this._syncPhase();
     this._autoProfile(); this._sendBuild(); this._sendNext(); this._sendName(); this._sendTouchLock(phase);
     // verso del colpo atteso: il telefono distingue così la preparazione (verso opposto) dal colpo. Con il verso corretto
     // dagli scambi di prova (dirSign −1) va al telefono girato: per lui dritto e rovescio sono scambiati

@@ -937,6 +937,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [~] Versione TV (scelta: Android prima, `docs/b98/tv.md` §6): [x] TV.1 lato web (ponte dell'app, abbinamento senza QR,
       provato in Chromium); [x] TV.2 app Android `supershot-android/` (`bba5224`, APK dal workflow «Super Shot app
       Android», run 47342518215 verde); [x] TV.2b personaggi 3D nell'app e «TV» sul telefono; [x] TV.3 telefono come
-      telecomando dei menu nell'app (croce di tasti nelle fasi senza gioco); [ ] pausa in partita dal telefono nell'app; [ ] gioco senza secondo schermo (Chromecast).
+      telecomando dei menu nell'app (croce di tasti nelle fasi senza gioco); [x] TV.3b «Pausa» in partita dal telefono
+      nell'app (scelta dell'utente); [ ] gioco senza secondo schermo (Chromecast).
 - [ ] versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.

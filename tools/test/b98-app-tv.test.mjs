@@ -155,3 +155,21 @@ test('TV.3 · telecomando dei menu: solo nell\'app, solo nei menu, sei tasti, gl
   assert.match(UI, /if \(this\.phone\) this\.phone\.onNav = c => this\.remote\.comandoGiocatore\(c\);/);
   assert.match(REMOTE, /comandoGiocatore\(c\)\{\n    if \(!\['up', 'down', 'left', 'right', 'ok', 'back'\]\.includes\(c\)\) return \{ ok: false \};\n    const screen = remoteScreen\(this\.snapshot\(\)\), plan = navPlan\(screen, c\);/);
 });
+
+// TV.3b · pausa in partita dal telefono nell'app (scelta dell'utente del 04/12: pulsante «Pausa»): Indietro del telecomando
+// (in campo il gioco apre la pausa); in pausa la fase al telefono è «pause» e lo schermo resta libero (telecomando)
+test('TV.3b · «Pausa» solo nell\'app e solo in partita; in pausa il telefono è il telecomando, anche a motore fermo', () => {
+  const HTML = fs.readFileSync(new URL('../../site/tennis/racchetta.html', import.meta.url), 'utf8');
+  const UI = fs.readFileSync(new URL('../../natpf-tennis/src/natpf/natpf_ui.js', import.meta.url), 'utf8');
+  // il pulsante sta nel velo del blocco del tocco (in partita il resto della pagina non si tocca)
+  const velo = HTML.slice(HTML.indexOf('<div id="phoneTouchLock"'), HTML.indexOf('<div id="wakeVeil"'));
+  assert.match(velo, /<button type="button" class="btn alt hidden" id="tvPause">Pausa<\/button>/);
+  assert.match(PHONE, /const TV_GAME_PHASES = new Set\(\['serve', 'toss', 'play'\]\);/);
+  assert.match(PHONE, /show\('#tvPause', tvPad && linkState === 'on' && TV_GAME_PHASES\.has\(phase\)\);/);
+  assert.match(PHONE, /if \(!tvPad \|\| linkState !== 'on' \|\| !TV_GAME_PHASES\.has\(phase\)\) return;\n  send\(\{ t: 'nav', c: 'back' \}\);/);
+  // gioco: fase «pause» e niente blocco del tocco solo nell'app; a motore fermo la fase va lo stesso (giro di natpf_ui)
+  assert.match(GIOCO, /if \(isAppMode\(\) && \['serve', 'toss', 'play'\]\.includes\(phase\) && this\.engine\.natpfUi\?\.pause\?\.isOpen\) phase = 'pause';/);
+  assert.match(GIOCO, /const on = !\(isAppMode\(\) && phase === 'pause'\) && phoneTouchRequested\(/);
+  assert.match(GIOCO, /tickInPausa\(\)\{\n    if \(!this\.link \|\| !isAppMode\(\)\) return;/);
+  assert.match(UI, /if \(this\.engine\.natpfPaused\) this\.phone\?\.tickInPausa\?\.\(\);/);
+});

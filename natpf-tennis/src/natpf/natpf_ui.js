@@ -298,7 +298,8 @@ export class NatpfUi {
     // (B43: con un foglio dello staff aperto la pausa si ricalcola anche qui: una partita che parte con la diagnostica già
     // aperta, ?diag=1, resta ferma come le altre; B41.6: «Sono pronto» dei telefoni sulla pagina «Pronto per la partita»)
     // (B41.4: anche l'avviso della batteria bassa dei telefoni dello stand, natpf_fiera.tick)
-    setInterval(() => { try { this._phoneWatchTick(); this._webcamWatchTick(); this.split?.tick(); this._paintHoldQr(); if (this.staffOpen()) this._syncPause(); this.readyGo?.tick(); this.handNotice?.tick(); this.rematch?.tick(); this.fiera?.tick(); } catch (e){ console.error(e); } }, 100);
+    // (B98 TV.3b: a partita ferma, nell'app, la fase va al telefono anche senza i fotogrammi del motore)
+    setInterval(() => { try { if (this.engine.natpfPaused) this.phone?.tickInPausa?.(); this._phoneWatchTick(); this._webcamWatchTick(); this.split?.tick(); this._paintHoldQr(); if (this.staffOpen()) this._syncPause(); this.readyGo?.tick(); this.handNotice?.tick(); this.rematch?.tick(); this.fiera?.tick(); } catch (e){ console.error(e); } }, 100);
     $('btn-natpf-view')?.addEventListener('click', e => { e.stopPropagation(); this.engine.setViewMode(this.engine.viewMode === 'first' ? 'third' : 'first'); });
     // Player 2 arrivato con il link di invito: sceglie racchetta e visuale prima di entrare
     if (engine.playerRole === 'p2' && engine.urlRoom && engine.urlRoom !== 'DEFAULT'){
