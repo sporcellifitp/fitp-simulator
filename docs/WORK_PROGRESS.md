@@ -1778,4 +1778,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   della telecamera, numeri tutti in vista.
 - Verifiche: gioco 2356/2356, sito 376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`, build Stadio e fiera.
 - Non verificato: fluidità vera (qui 2-3 fotogrammi al secondo), telefono vero, Windows vero.
+- Pubblicazione: commit `9de8d44`, run 47370914480 «Tennis Simulator eseguibili Windows» verde, `tennis-simulator/latest.json`
+  = 2026-12-04.4 (133.364.071 byte, sha256 `180a62bc3acf23704eed603898502403183ccf870c8173b31310ccfc329f4921`); fiera:
+  installer saltato. Zip `super-shot-cloudflare-2026-12-04.4.zip` 24.506.081 byte, sha256
+  `328ae5aa644e21cddc7ffef5717e3c6ab17e51c46a6946d6b9c4b47a50555b22`, estratto e provato (menu senza descrizioni, pagina
+  del telefono, nessun errore), consegnato.
 

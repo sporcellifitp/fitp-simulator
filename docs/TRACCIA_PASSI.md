@@ -953,9 +953,10 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       0 nel generico). Gioco 2353/2353, sito 376/376, Windows 73/73, impronta della fiera invariata. [x] pubblicata
       (`2c38a6b`, run 47360134756, `latest.json` = 2026-12-04.3; fiera saltata); [x] zip 24.505.677 B, sha256
       `eb184275…a0c9e`, provato estratto e consegnato.
-- [~] Versione **2026-12-04.4 solo Super Shot** (segnalazioni del 04/12): sito del telefono sul Workers dell'utente (avviso
+- [x] Versione **2026-12-04.4 solo Super Shot** (segnalazioni del 04/12): sito del telefono sul Workers dell'utente (avviso
       «connessione non sicura»: `super-shot.pages.dev` non esisteva), niente descrizioni sotto le voci del menu, viso pulito
       nella card della sconfitta, conto 3-2-1 che non salta i numeri, telecamera che scivola al servizio. Gioco 2356/2356,
-      sito 376/376, Windows 73/73, impronta della fiera invariata. [ ] pubblicazione, zip.
+      sito 376/376, Windows 73/73, impronta della fiera invariata. Pubblicata (run 47370914480, `latest.json` =
+      2026-12-04.4, fiera saltata); zip 24.506.081 byte `328ae5aa…5b22` provato e consegnato.
 - [ ] Animazioni (scelta dell'utente: card di fine partita, colpi, corsa e spostamenti, menu e spogliatoio).
 

@@ -13,12 +13,13 @@ dei passi qui sotto non esiste.
 
 ## Cosa si carica
 
-- **Zip della versione 2026-12-04.1** (04/12): `super-shot-cloudflare-2026-12-04.1.zip`, 24.505.758 byte (sotto i 25 MB),
-  sha256 `79f38a06574b3e480ce76103142dfb1e11d46922ee2d299fecc330f1513ab454`, dal commit «B98 · versione 2026-12-04.1».
-  Si carica **così com'è**, senza estrarlo. Stessa versione e stessa build dell'installer di Super Shot nel canale
-  (regola dell'utente del 04/12: installer e sito sempre di pari passo). Dentro: Super Shot con il menu «Stadio», i lavori
-  del B98 e la pagina del telefono (`/natpf/tennis/racchetta.html`) che usa il programma Windows di Super Shot. Provato
-  estratto su un server locale (Chromium): intro, menu Stadio, pagina del telefono, nessun errore della pagina.
+- **Zip della versione 2026-12-04.4** (04/12): `super-shot-cloudflare-2026-12-04.4.zip`, 24.506.081 byte (sotto i 25 MB),
+  sha256 `328ae5aa644e21cddc7ffef5717e3c6ab17e51c46a6946d6b9c4b47a50555b22`, dal commit `9de8d44` «B98 versione
+  2026-12-04.4». Si carica **così com'è** sul sito Workers. Stessa versione dell'installer di Super Shot nel canale
+  (regola dell'utente del 04/12: installer e sito sempre di pari passo). Dentro: Super Shot con il menu «Stadio» e la
+  pagina del telefono (`/natpf/tennis/racchetta.html`) che usa il programma Windows. Provato estratto su un server
+  locale (Chromium): intro, menu Stadio senza descrizioni sotto le voci, pagina del telefono, nessun errore della pagina.
+- (Prima: 2026-12-04.1, `79f38a06…ab454`; 2026-12-04.3, `eb184275…0c9e`. Superati.)
 - (Prima, 04/12 mattina: `super-shot-cloudflare-2026-11-28.1-b98.zip`, 24.499.457 byte, sha256 `8ed9bbbd…feeaaf`,
   commit `185d274`. Superato.)
 - (Prima, 29/11: `super-shot-cloudflare-2026-11-28.1.zip`, 24.172.961 byte, sha256

@@ -117,9 +117,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Animazioni: l'utente vuole migliorare card di fine partita, colpi, corsa e spostamenti, menu e spogliatoio (tutte e
   quattro). Blocco nuovo, prima la card (la sua schermata: racchetta che penzola dalle dita, mano aperta), con fogli
   prima/dopo per lui; solo grafica, coreografie e moduli del gioco (`natpf_card_moves.js`), fiera identica.
-- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.4 (deve
-  pubblicare `latest.json` = 2026-12-04.4), fare e provare lo zip della stessa versione e consegnarlo (da caricare su
-  Workers); poi blocco animazioni (card di fine partita per prima); poi resto di B98.7 e riepilogo finale B98.
+- 2026-12-04.4 pubblicata (04/12): commit `9de8d44`, run 47370914480, `tennis-simulator/latest.json` = 2026-12-04.4,
+  133.364.071 byte, sha256 `180a62bc…4f921`; fiera saltata (canale trattenuto). Zip `super-shot-cloudflare-2026-12-04.4.zip`
+  24.506.081 byte, sha256 `328ae5aa…5b22`, provato estratto e consegnato: l'utente lo carica sul sito Workers (che serviva
+  ancora la 2026-11-28.1).
+- **Prossima azione esatta:** blocco animazioni, prima la card di fine partita: foglio «prima» delle pose (script nel
+  blocco appunti: `foglio-card.mjs` con il server di sviluppo, `natpf_ss_fine3d.creaFine3d` con `rnd` per scegliere la
+  mossa), proposta all'utente con le immagini, poi colpi, corsa, menu e spogliatoio; poi resto di B98.7 e riepilogo B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
