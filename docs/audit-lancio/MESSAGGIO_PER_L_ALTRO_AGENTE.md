@@ -93,9 +93,21 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
   Tutto solo per `generico` / `ed=generico`: impronta della fiera invariata. **Cambiano il contenuto dei pacchetti**:
   quando li prendi serve una versione nuova (io non l'ho fatta). Pagina del telefono e gioco di versioni diverse restano
   compatibili (il canale veloce parte solo se tutti e due lo hanno).
-- Dei tuoi punti sul telefono restano aperti: strada e viaggio dei picchi nel pannello Maiusc+D; il nostro TURN per la
-  pagina del programma (basta quello del lato telefono, ma lo zip di Super Shot non ha `turn.json`: serve l'utente);
-  limiti alla coda del canale affidabile.
+- 05/12, dopo · altri tre commit di rete sul mio ramo:
+  - `db58eee` prova con il gioco vero e la pagina vera del telefono, con perdita di pacchetti
+    (`tools/e2e/natpf-telefono-internet.mjs`): solo prove;
+  - `14f3dd6` «Sfida un amico» tra due case anche dal programma Windows: quando il programma ha internet
+    (`tel=internet&phone=https://…`) l'invito porta al sito pubblico e la sfida passa da computer a computer. Tocca
+    `natpf_p2p.js` (`sfidaViaInternet`, `p2pDiBase`), `natpf_lan.js` (`guestInviteUrl`), `natpf_versus.js` (`joinUrl`
+    tiene `tel` e `phone`), `natpf_lobby.js` (`joinWithCode`), `lan-transport.js` (`sitoPubblico`). Senza internet
+    resta il server del programma, come prima. **Attenzione**: chi ospita dal programma e chi entra dal sito devono
+    avere la stessa versione → sito e installer vanno pubblicati insieme;
+  - `7fac3e4` pagina del gioco ricaricata: a casa il telefono rientra da solo (`link.js` `sessionMemo`, memoria della
+    scheda, 12 ore); riga «strada» nel pannello Maiusc+D (`natpf_diag.js` `stradaTesto`): era uno dei tuoi punti.
+  Prove all'ultimo commit: gioco 2378 (2377 superati, 1 saltato), sito 405, programma Windows 73, build, impronta
+  della fiera invariata.
+- Dei tuoi punti sul telefono restano aperti: il nostro TURN per la pagina del programma (basta quello del lato
+  telefono, ma lo zip di Super Shot non ha `turn.json`: serve l'utente); limiti alla coda del canale affidabile.
 - Due cose per te, viste passando:
   - `tools/e2e/natpf-1v1-p2p.mjs` ha 2 controlli rossi anche su `aa2df16`: aspettano la riga del Player 2 `ready` e
     `playing`, con Super Shot resta `lobby` (`natpf_versus_ui.js:398`). È la prova da aggiornare;
