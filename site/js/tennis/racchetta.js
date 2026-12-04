@@ -331,7 +331,7 @@ function paintTut(v){
 function calUi(){
   const st = cal.state;
   if (cal.leading) ui('Preparati', 'Tieni il telefono come in partita, fermo.');
-  else if (st.step === 'still' && grip === 'flat') ui('Pronto, fermo', 'Telefono in orizzontale nel palmo, display verso di te: il dorso guarda la rete come le corde. Resta fermo così per 2 secondi.');
+  else if (st.step === 'still' && grip === 'flat') ui('Pronto, fermo', 'Telefono in orizzontale nel palmo, display verso di te: il retro guarda la rete come le corde. Resta fermo così per 2 secondi.');
   // stessi passi e stesse parole del computer (natpf_cal_view.js): si guarda il computer, qui c'è il riassunto
   else if (st.step === 'still') ui('Tieni fermo', presa3d ? 'Come un manico, punta in avanti.' : `${GRIP.short}. Guarda il computer.`);
   else if (st.step === 'grip') ui('La tua presa', 'Tienilo comodo, senza stringere.');

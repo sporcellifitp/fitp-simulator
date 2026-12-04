@@ -1124,7 +1124,7 @@ export function ghostAlpha(P, keys, i, t, follow){
 // copre metà: schermo o dorso non si distinguono. Da 640×400 in su (camera ferma sul gesto intero), nei colpi con IMPACT_FACE,
 // dall'istante del contatto e per circa un secondo del gesto compare un riquadro con il fermo immagine dell'impatto visto da
 // vicino dalla parte della palla (la palla appoggiata sulla faccia che colpisce, la scritta «Palla sullo SCHERMO» o «Palla sul
-// DORSO»). La camera del primo piano guarda la faccia che colpisce da vicino alla normale (revisione del 10/11: a 45° di lato il
+// RETRO», «dorso» fino al B98.21). La camera del primo piano guarda la faccia che colpisce da vicino alla normale (revisione del 10/11: a 45° di lato il
 // centro della palla, che sta 3,8 cm davanti al vetro verso la punta, cadeva sul bordo e oltre la punta e la palla si leggeva «accanto al
 // telefono»): per lo schermo IMPACT_CLOSE.side = 12° di lato verso la camera principale e IMPACT_CLOSE.tilt = −16° (dalla parte della
 // cima, così il centro della palla si proietta dentro il vetro: (±0,7; 5,0) cm dal centro), 20° dalla normale. Per il dorso
@@ -1135,7 +1135,7 @@ export function ghostAlpha(P, keys, i, t, follow){
 // un drawImage); il posto (uno dei quattro angoli dello stadio sopra la banda) è quello che copre meno il soggetto vivo
 // (telefono, mano, braccio, palla) dal contatto alla fine del riquadro, poi il busto. Solo disegno: la posa non cambia.
 export const IMPACT_CLOSE = Object.freeze({ tilt: -16, side: 12, tiltBack: -30, sideBack: 38, from: -.04, fadeIn: .03, hold: 1.0, fadeOut: .15, w: .27, aspect: .75 });
-const FACE_TEXT = Object.freeze({ 1: 'Palla sullo SCHERMO', '-1': 'Palla sul DORSO' });
+const FACE_TEXT = Object.freeze({ 1: 'Palla sullo SCHERMO', '-1': 'Palla sul RETRO' });
 export const impactCloseText = id => IMPACT_FACE[id] ? FACE_TEXT[IMPACT_FACE[id] > 0 ? 1 : '-1'] : null;
 // visibilità del riquadro all'istante t (0…1)
 export function impactCloseAlpha(P, t){
@@ -1587,7 +1587,7 @@ export class NatpfGestureDemo {
       { X: T([0, .035, HD]), text: racket ? 'Schermo verso l\u2019interno' : palm ? 'Schermo verso di te' : 'Display di lato', dx: -1, dy: -.7 },
     ];
     const notesB = [
-      { X: rig.heel[2].p, text: racket ? 'Disteso nel palmo, lungo l\u2019avambraccio' : palm ? 'Dorso del telefono nel palmo' : 'Come il manico di un martello', dx: 1, dy: .5 },
+      { X: rig.heel[2].p, text: racket ? 'Disteso nel palmo, lungo l\u2019avambraccio' : palm ? 'Retro del telefono nel palmo' : 'Come il manico di un martello', dx: 1, dy: .5 },
       { X: T([0, HH, 0]), text: 'Punta in avanti e in alto', dx: -1, dy: -.45 },
     ];
     const C = CAMERAS.grip, P = C.seq.reduce((x, y) => x + y, 0), uu = ((t % P) + P) % P;

@@ -1638,3 +1638,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   `afbcac23abc18ad4` identica, generico `76edd043d524558f` (nuova: cambia il lancio). Battuta CPU 2,89 m, chi gioca 3,05–3,29 m.
   Lancio nella posa 8,0 → 0,7 scatti al secondo, nel 3D 20,6 → 3,1; clip del lancio p95 2,66× → 1,27×.
 - Non verificato: con il telefono vero (tempo del colpo da sentire in mano), a occhio da vicino.
+
+## 04/12/2026 · B98.21 «retro» al posto di «dorso» nei testi lunghi
+- Richiesta dell'utente (04/12): «Dorso nei testi lunghi: sì, usare retro o parte retrostante».
+- Testi: indicazione del rovescio della fiera «Retro del telefono verso la palla» (`natpf_gesture_motion.js`), primo
+  piano dell'impatto «Palla sul RETRO» e presa nel palmo «Retro del telefono nel palmo» (`natpf_gesture_demo.js`),
+  presa orizzontale sulla pagina del telefono (`site/js/tennis/lingua.js`, `racchetta.js`, `racchetta.html`). Prove:
+  `test/natpf-gesture-anim.test.mjs`, `tools/e2e/natpf-gesti-*.mjs`. I commenti nel codice restano (non si leggono).
+- Verifiche: gioco 2351/2351, sito 366/366, build fiera e generica. La fiera riceve i testi con la prossima versione.

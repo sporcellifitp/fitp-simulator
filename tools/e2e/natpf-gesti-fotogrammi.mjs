@@ -196,7 +196,7 @@ for (const [W, H] of SIZES){
       const face = IMPACT_FACE[id];
       if (face && W >= 640 && GRIP === 'racchetta'){
         if (!f.close || f.close.alpha < .99) bad.push(`${tag}: manca il primo piano dell'impatto`);
-        else if (f.close.text !== (face > 0 ? 'Palla sullo SCHERMO' : 'Palla sul DORSO')) bad.push(`${tag}: primo piano «${f.close.text}»`);
+        else if (f.close.text !== (face > 0 ? 'Palla sullo SCHERMO' : 'Palla sul RETRO')) bad.push(`${tag}: primo piano «${f.close.text}»`);
         else closeSeen.push(`${id} ${hand} ${f.close.toClose.toFixed(0)}°/${f.close.toMain.toFixed(0)}°`);
       }
     }

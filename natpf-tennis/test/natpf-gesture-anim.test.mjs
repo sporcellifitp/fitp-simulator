@@ -269,7 +269,7 @@ test('primo piano dell’impatto: schermo nei colpi di dritto, dorso nei rovesci
         d.show(P.contact);
         const C = d.info.close, tag = `${id} ${hand}`;
         assert.ok(C && C.alpha > .99, `${tag}: primo piano assente all'impatto`);
-        assert.equal(C.text, GP.IMPACT_FACE[id] > 0 ? 'Palla sullo SCHERMO' : 'Palla sul DORSO', tag);
+        assert.equal(C.text, GP.IMPACT_FACE[id] > 0 ? 'Palla sullo SCHERMO' : 'Palla sul RETRO', tag);
         assert.ok(C.faceToClose < 60, `${tag}: faccia che colpisce a ${C.faceToClose.toFixed(0)}° dalla camera del primo piano`);
         // il centro della palla visto dal primo piano cade DENTRO il profilo del telefono, lontano dai bordi (revisione del 10/11:
         // a 45° di lato il centro dei colpi di dritto cadeva oltre la punta e la palla si leggeva «accanto al telefono»)

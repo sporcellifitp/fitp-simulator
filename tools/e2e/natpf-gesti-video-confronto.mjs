@@ -224,7 +224,7 @@ async function confronto(st){
   if (TWO && imp.fixed?.hit != null){ const want = ['backhand', 'sliceBackhand'].includes(st.id) ? false : true;
     check(`${st.title}: all'impatto la camera frontale vede lo ${want ? 'schermo' : 'dorso'} e la faccia che colpisce è entro 20° dalla rete`, imp.fixed.facing === want && imp.fixed.hit <= 20, `${imp.fixed.facing ? 'schermo' : 'dorso'}, ${imp.fixed.hit.toFixed(1)}°`); }
   // passo C2: all'impatto l'animazione dal video ha il primo piano con la faccia giusta (dal 10/11 anche il servizio, con lo schermo)
-  if (!TWO){ const want = { forehand: 'Palla sullo SCHERMO', slice: 'Palla sullo SCHERMO', serve: 'Palla sullo SCHERMO', backhand: 'Palla sul DORSO', sliceBackhand: 'Palla sul DORSO' }[st.id] ?? null;
+  if (!TWO){ const want = { forehand: 'Palla sullo SCHERMO', slice: 'Palla sullo SCHERMO', serve: 'Palla sullo SCHERMO', backhand: 'Palla sul RETRO', sliceBackhand: 'Palla sul RETRO' }[st.id] ?? null;
     check(`${st.title}: primo piano dell'impatto ${want ? `«${want}»` : 'assente'} nell'animazione dal video`, want ? imp.close?.text === want && imp.close.alpha > .99 : !imp.close, imp.close ? `${imp.close.text}, alfa ${imp.close.alpha.toFixed(2)}` : 'nessuno'); }
   check(`${st.title}: «Impatto» scritto all'istante dell'impatto`, imp.video.label === 'Impatto' && (!imp.legacy || imp.legacy.label === 'Impatto'), `${imp.video.label} / ${imp.legacy?.label ?? '—'}`);
   // telefono mai di taglio nelle pose chiave dell'animazione dal video; limiti dichiarati dove la coreografia dal video non

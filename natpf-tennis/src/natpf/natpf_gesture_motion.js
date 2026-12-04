@@ -76,7 +76,7 @@ const GRIP_CUES = Object.freeze({
 const STROKE_CUES = Object.freeze({
   racchetta: {
     forehand: ['Dall’anca destra, rotazione attorno a te', 'Dal basso verso l’alto, braccio disteso', 'Schermo verso la palla quando colpisci'],
-    backhand: ['A una mano: il dritto, dall’altro lato', 'Dall’anca sinistra, braccio disteso', 'Dorso del telefono verso la palla'],
+    backhand: ['A una mano: il dritto, dall’altro lato', 'Dall’anca sinistra, braccio disteso', 'Retro del telefono verso la palla'],
     flat: ['Come il dritto, più veloce', 'Più corto, contatto più basso', 'Schermo in pieno verso la palla'],
     volley: ['A rete, palla al volo', 'Gesto corto, quasi senza preparazione', 'Telefono davanti a te, schermo verso la palla'],
   },

@@ -75,11 +75,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   del servizio (`pallaServizio`, `lancioSopra` 0,5 m solo generico). Gioco 2351/2351, sito 366/366, programma Windows
   72/72, build fiera e generica; impronta della fiera `afbcac23abc18ad4` identica, generico `76edd043d524558f`. Lancio
   nel 3D 20,6 → 3,1 scatti al secondo (`docs/b98/animazioni.md` §6). Le prove vere le fa l'utente alla fine.
-- **Prossima azione esatta:** «dorso» → «retro» nei testi lunghi (fiera: `natpf_gesture_motion.js` STROKE_CUES,
-  `natpf_gesture_demo.js` FACE_TEXT e presa nel palmo, pagina del telefono `lingua.js`/`racchetta.js`/`racchetta.html`,
-  prove `natpf-gesture-anim` e `tools/e2e/natpf-gesti-*`); poi istruzioni del sito all'utente (zip Stadio alla versione
-  del programma, `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` da aggiornare: oggi dice menu premium); poi versione TV (app sul
-  telefono + mirroring: la TV diventa il gioco, il telefono il telecomando: studio in `docs/b98/tv.md` da estendere);
+- Poi B98.21 (04/12): «retro» al posto di «dorso» nei testi lunghi (fiera e pagina del telefono). Gioco 2351/2351,
+  sito 366/366, build fiera e generica.
+- **Prossima azione esatta:** istruzioni del sito all'utente (zip Stadio alla versione del programma,
+  `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md` da aggiornare: oggi dice menu premium); poi versione TV (app sul telefono +
+  mirroring: la TV diventa il gioco, il telefono il telecomando; proposta in `docs/b98/tv.md` §6, domande all'utente);
   poi B98.8 fogli da vicino (vista «lato» di `scripts/movenze/fogli-gioco.mjs`), resto di B98.7, riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
