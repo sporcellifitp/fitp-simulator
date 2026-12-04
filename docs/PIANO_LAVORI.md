@@ -65,7 +65,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi B98.18 (04/12, richiesta dell'utente: «Tu + comm in alto a sinistra non va bene. Deve essere semplicemente "Tu"»):
   in Super Shot il doppio scrive «Tu» («TU») sul tabellone e nella fine partita, anche la sfida online senza «+ compagno»;
   fiera come prima. Gioco 2348/2348, sito 366/366, programma Windows 72/72, impronte invariate, build fiera e generica.
-- **Prossima azione esatta:** B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.8d (04/12): diagnosi delle animazioni in partita con le misure (`docs/b98/animazioni.md`): il peggioramento
+  del servizio viene dal B94; corretto il conto del lancio della CPU (continuo nella carica: attesa → lancio nel 3D 4,6 →
+  3,0 scatti al secondo). Il lancio di chi batte corre a 2–2,7 volte per i tempi del gioco (non toccati). Gioco 2350/2350,
+  impronte invariate, build fiera e generica.
+- **Prossima azione esatta:** B98.8, fogli da vicino: sistemare la vista «lato» di `scripts/movenze/fogli-gioco.mjs`
+  (oggi esce la telecamera di gioco, personaggio tagliato), poi resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

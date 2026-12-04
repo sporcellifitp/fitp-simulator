@@ -1608,3 +1608,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   build fiera e generica. Chromium (build generica, doppio): tabellone «TU / AVV».
 - Non verificato: fine partita del doppio a occhio (solo con le prove); sfida online in doppio.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.8d diagnosi delle animazioni in partita, lancio della CPU continuo
+- Misure con `scripts/movenze/fluidita.mjs` (24 punti, personaggi 3D) confrontate con il B86 §8.4 e con i commit prima e
+  dopo il B94: `docs/b98/animazioni.md`.
+- File: `natpf-tennis/src/natpf/natpf_movenze.js` (`impostaCaricaPrevista`, `lancioPrevisto` con la carica, preLancio di
+  sempre per chi lancia a un istante noto), `natpf_lancio_mano.js` (registra la carica), `test/natpf-b98-lancio-continuo.test.mjs` (2).
+- Verifiche: gioco 2350/2350; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; traiettoria della misura identica;
+  build fiera e generica. Attesa → lancio nel 3D 4,6 → 3,0 scatti al secondo; attesa del servizio 5,7 → 4,9.
+- Provata e tolta: arrivo al rilascio in velocità (peggiorava). Non verificato: a occhio da vicino (strumento da sistemare).

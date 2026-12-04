@@ -18,6 +18,7 @@
 import * as THREE from 'three';
 import { edizione, lancioVy, LANCIO, giocoForzatoVal } from './natpf_edition.js';
 import { BALL_RADIUS } from './natpf_character.js';
+import { impostaCaricaPrevista } from './natpf_movenze.js';
 
 // configurazione del pacchetto: { carica, rilascio: [lato, altezza, avanti], braccio, pallaVera: { schermo, massimo } } o null
 // (le prove e i banchi la forzano con impostaGioco({ carica }): 0 la spegne, come il lancio di prima del B94; nel browser
@@ -28,6 +29,8 @@ export function lancioMano(ed = edizione()){
   if (PRIMA || !L || !Number.isFinite(L.carica) || !Array.isArray(L.rilascio) || f === 0) return null;
   return f > 0 ? { ...L, carica: f } : L.carica > 0 ? L : null;
 }
+// B98.8: le movenze sanno quanto dura la carica (lancio previsto della CPU continuo, natpf_movenze.lancioPrevisto)
+impostaCaricaPrevista(() => lancioMano()?.carica || 0);
 export const RAGGIO_VERO = 0.0335;                     // m: palla da tennis vera (6,54–6,86 cm di diametro)
 export const PARTENZA_FIERA = 1.18;                    // m: altezza da cui il motore lancia da sempre
 // colmo del lancio del pacchetto (dalla partenza di sempre con la sua velocità): lo stesso con la carica

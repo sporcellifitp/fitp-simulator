@@ -393,15 +393,22 @@ function avanza(T, t, fine, tau, vmax, dt, m = 1){
 }
 // chi batte è la CPU (o chi gioca nella dimostrazione): batte al colmo del lancio, a un istante noto dal motore
 export const lancioNoto = (engine, actor) => !engine?.isMultiplayer && ((engine?.score?.server === 'opponent' && actor === engine.opponent) || (!!engine?.autoPlayMode && engine?.score?.server === 'player' && actor === engine.player));
-// fra quanti secondi chi batte lancerà la palla, se il motore lo fa a un istante noto (CPU, dimostrazione); altrimenti -1
+// B98.8 · durata della carica del lancio (palla nella mano, B94) prima che la palla parta; la registra natpf_lancio_mano.js
+// (che legge pacchetto e prove: ?lancio=prima, impostaGioco({ carica })), così qui non serve importarlo. 0 senza carica
+let caricaPrevista = () => 0;
+export function impostaCaricaPrevista(fn){ caricaPrevista = typeof fn === 'function' ? fn : () => 0; }
+// fra quanti secondi chi batte lancerà la palla, se il motore lo fa a un istante noto (CPU, dimostrazione); altrimenti -1.
+// «Lancerà» = la palla lascia la mano: con la carica del B94 il motore comincia la carica all'istante di sempre e la palla
+// parte `carica` secondi dopo. B98.8: prima il conto arrivava a 0 all'inizio della carica e lì ripartiva da 0,3 s: la posa
+// del servizio arrivava al rilascio, tornava indietro di colpo e risaliva (lancio della CPU: 8 scatti al secondo contro 2,2)
 export function lancioPrevisto(engine, actor){
   // B94 (generico): nella carica del lancio (palla nella mano, natpf_lancio_mano.js) la palla parte alla fine della carica
   const C = engine?.natpfCarica;
   if (C && C.actor === actor && engine.phase === 'SERVE_STANCE') return Math.max(0, C.dur - C.t);
   if (!engine || engine.phase !== 'SERVE_STANCE' || engine.persistentStateLock || engine.isMultiplayer) return -1;
   const pt = engine.phaseTimer || 0;
-  if (engine.score?.server === 'opponent' && actor === engine.opponent) return Math.max(0, MOV.lancioCpu - pt);
-  if (engine.autoPlayMode && engine.score?.server === 'player' && actor === engine.player) return Math.max(0, MOV.lancioAuto - pt);
+  if (engine.score?.server === 'opponent' && actor === engine.opponent) return Math.max(0, MOV.lancioCpu - pt) + caricaPrevista();
+  if (engine.autoPlayMode && engine.score?.server === 'player' && actor === engine.player) return Math.max(0, MOV.lancioAuto - pt) + caricaPrevista();
   return -1;
 }
 // La clip attiva lascia il posto a un'altra: se si vede ancora, diventa quella che esce (sfuma mentre l'altra entra)
@@ -503,8 +510,9 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
       const c = C.servizio, pt = engine.phaseTimer || 0;
       let tr = c.fasi.pronto + MOV.rituale*(0.5 - 0.5*Math.cos(2*Math.PI*pt/MOV.ritualeT));
       const tl = lancioPrevisto(engine, actor);
-      // (B94: nella carica il movimento che precede il lancio dura quanto la carica)
-      const pre = engine.natpfCarica?.actor === actor ? engine.natpfCarica.dur : MOV.preLancio;
+      // (B94: nella carica di chi gioca, che lancia quando vuole, il movimento che precede il lancio dura quanto la carica;
+      // B98.8: per chi lancia a un istante noto il conto è continuo, prima e dentro la carica, e vale il preLancio di sempre)
+      const pre = engine.natpfCarica?.actor === actor && !lancioNoto(engine, actor) ? engine.natpfCarica.dur : MOV.preLancio;
       if (tl >= 0 && tl < pre) tr += (rilascio(c) - tr)*liscio(1 - tl/pre);
       if (st.clip !== c) passaA(st, c, tr); else st.t = tr;
       st.fase = 'battuta'; st.corto = 0;
