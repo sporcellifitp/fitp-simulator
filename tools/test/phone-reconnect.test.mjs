@@ -22,7 +22,7 @@ function setup({ lan = true } = {}){
     setTimeout: (f, ms) => { timers.set(++seq, { f, ms }); return seq; }, clearTimeout: id => timers.delete(id),
     paint(){}, bar(){}, ui(){}, show(){}, closeFast(){}, openFast(){}, sendState(){}, sendDevice(){} };
   vm.createContext(sandbox);
-  vm.runInContext("let peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect,lost,relink,get state(){return linkState},get conn(){return conn}};", sandbox);
+  vm.runInContext("let CASA=globalThis.CASA_PROVA===true,peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect,lost,relink,get state(){return linkState},get conn(){return conn}};", sandbox);
   const connect = async () => { await sandbox.api.connect(); const p = peers.at(-1); p.emit('open'); const c = p.connections.at(-1); c.emit('open'); c.emit('data', { t:'welcome',r:'key',f:1 }); return { p,c }; };
   const run = async ms => { for (const [id,t] of [...timers]) if (t.ms === ms){ timers.delete(id); await t.f(); } };
   return { api:sandbox.api,peers,timers,connect,run };

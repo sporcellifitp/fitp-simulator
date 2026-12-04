@@ -13,6 +13,8 @@
 //     il motore scarta quelli più vecchi di 0,6 s).
 // graceMs: un problema deve durare almeno così prima della pausa (un ricollegamento lampo non ferma la partita), tranne
 // la pagina nascosta, che il telefono dice da sé: lì la pausa è subito
+import { edizione } from './natpf_edition.js';
+
 export const WATCH = Object.freeze({ sensorGapMs: 400, steadyMs: 700, countdownMs: 2400, graceMs: 300,
   // canale veloce bloccato: il flusso dei sensori non arriva da sensorGapMs, ma il segnale del telefono (ogni secondo, sul
   // canale affidabile) è di meno di beatMs fa e dice che i sensori sul telefono vanno (ultimo campione da meno di
@@ -20,6 +22,16 @@ export const WATCH = Object.freeze({ sensorGapMs: 400, steadyMs: 700, countdownM
   // affidabile) e la partita non si ferma. Diagnostica del 29/10 (stesso schermo): partita ferma 16 s per il Player 2,
   // il cui telefono era su «Pronto»
   beatMs: 2500, phoneSensorMs: 700, rttMax: 150 });
+// Audit per il lancio (docs/audit-lancio) · soglie per chi gioca da casa con il telefono via internet (edizione generico,
+// collegamento WebRTC non in LAN). Quelle sopra sono nate in LAN e allo stand: lì il viaggio di andata e ritorno è di
+// pochi ms e 150 ms vuol dire rete rotta. Via internet con un server di rilancio (TURN) o in 4G 150–350 ms sono normali:
+// la regola «il piatto non arriva ma il telefono risponde → si continua a giocare» non valeva mai, e bastava un buco di
+// 0,7 s del flusso per fermare la partita (pausa, 0,7 s di segnale regolare, conto alla rovescia di 2,4 s, punto rigiocato:
+// circa 4 s persi a ogni singhiozzo della rete). Con queste: un buco sotto 1 s non ferma più niente (gapMs 700 più i 300
+// di graceMs), il telefono che risponde entro 400 ms vale come «rete lenta ma viva», e il telefono che tace del tutto si
+// riconosce prima (segnale più vecchio di 1,6 s invece di 2,5: il gioco resta senza racchetta al più 1,9 s invece di 2,7).
+// Valori scelti a tavolino sulle misure del banco (tools/e2e/natpf-canale-veloce.mjs): da confermare su reti vere.
+export const WATCH_CASA = Object.freeze({ gapMs: 700, beatMs: 1600, rttMax: 400 });
 // stream dei sensori che arrivano a ritmo regolare dal telefono pronto: orientamento (fo), pacchetti binari della LAN
 // (bin), giroscopio in JSON via internet (sm), campioni della diagnostica (rs)
 const STREAMS = ['fo', 'bin', 'sm', 'rs'];
@@ -35,16 +47,17 @@ const STREAMS = ['fo', 'bin', 'sm', 'rs'];
 // suoi sensori vanno, cioè è la rete. silent: il telefono tace del tutto (segnale vecchio): rete ferma, decide il controllo
 // di vita (link-life.LIFE, 10 s); la partita è in pausa e riprende da sola quando torna. 'sensori fermi' resta per i
 // sensori fermi sul telefono (segnale recente, campioni vecchi) e per le pagine del telefono di prima (niente segnale)
-export function phoneHealth({ connected = false, phone = null, vis = null, rates = null, touch = false, gapMs = WATCH.sensorGapMs, sensorAge = null, beatAgeMs = null, rtt = null } = {}){
+// (beatMs, rttMax: di base quelle di WATCH; phoneHealthOf passa WATCH_CASA a chi gioca da casa via internet)
+export function phoneHealth({ connected = false, phone = null, vis = null, rates = null, touch = false, gapMs = WATCH.sensorGapMs, sensorAge = null, beatAgeMs = null, rtt = null, beatMs = WATCH.beatMs, rttMax = WATCH.rttMax } = {}){
   if (!connected) return { ok: false, why: 'scollegato' };
   if (phone !== 'ready') return { ok: false, why: 'non pronto' };
   if (vis === false) return { ok: false, why: 'pagina nascosta' };
   const ages = touch ? [] : STREAMS.map(k => rates?.[k]?.ageMs).filter(Number.isFinite);
   // nessuno stream visto (telefono di prima): non si giudica
   if (ages.length && Math.min(...ages) > gapMs){
-    const gap = Math.round(Math.min(...ages)), beat = Number.isFinite(beatAgeMs) && beatAgeMs <= WATCH.beatMs;
+    const gap = Math.round(Math.min(...ages)), beat = Number.isFinite(beatAgeMs) && beatAgeMs <= beatMs;
     const answers = beat && Number.isFinite(sensorAge) && sensorAge <= WATCH.phoneSensorMs;
-    if (answers && !(Number.isFinite(rtt) && rtt > WATCH.rttMax))
+    if (answers && !(Number.isFinite(rtt) && rtt > rttMax))
       return { ok: true, why: null, degraded: 'canale', gapMs: gap, answers };
     const silent = Number.isFinite(beatAgeMs) && !beat;
     if (answers || silent) return { ok: false, why: 'segnale debole', gapMs: gap, answers, ...(silent ? { silent: true } : {}) };
@@ -52,11 +65,13 @@ export function phoneHealth({ connected = false, phone = null, vis = null, rates
   }
   return { ok: true, why: null };
 }
+// soglie per questo telefono: da casa via internet WATCH_CASA, altrimenti (fiera, stand, LAN, app) quelle di sempre
+export const sogliePer = (p, ed = edizione()) => (ed?.id === 'generico' && p?.link?.transport === 'webrtc' ? WATCH_CASA : null);
 // ingressi di phoneHealth dal telefono (NatpfPhoneRacket) adesso
 export function phoneHealthOf(p, now = globalThis.performance?.now?.() ?? 0){
   const L = p?.state || {}, st = p?.link?.stats?.();
   // (profilo da capo chiesto dal gioco, in viaggio: NatpfPhoneRacket.resetting; per quel tratto il telefono vale «pronto»)
-  return phoneHealth({ connected: !!p?.connected, phone: p?.resetting ? 'ready' : L.phone, vis: L.vis, rates: st?.rates, touch: !!L.touch, sensorAge: L.sensorAge ?? null, beatAgeMs: Number.isFinite(L.beatAt) ? now - L.beatAt : null, rtt: st?.rtt ?? L.rtt ?? null });
+  return phoneHealth({ connected: !!p?.connected, phone: p?.resetting ? 'ready' : L.phone, vis: L.vis, rates: st?.rates, touch: !!L.touch, sensorAge: L.sensorAge ?? null, beatAgeMs: Number.isFinite(L.beatAt) ? now - L.beatAt : null, rtt: st?.rtt ?? L.rtt ?? null, ...sogliePer(p) });
 }
 
 // Ricollegamento automatico («resync») nei casi estremi: il telefono è collegato ma il movimento non arriva (pausa per

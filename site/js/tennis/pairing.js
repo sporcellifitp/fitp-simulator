@@ -73,10 +73,24 @@ export function parseInvite(hash){
 
 // Allineamento degli orologi (come NTP): ogni scambio dà una stima della differenza; vale quella col viaggio più breve,
 // perché ha meno ritardi casuali dentro. remote ≈ local + off.
-export function createClock(max = 12){
+// stepMs (audit per il lancio, docs/audit-lancio): salto dell'orologio dell'altro lato. Due scambi onesti danno
+// differenze lontane al più metà della somma dei loro viaggi; se quella nuova è più lontana di così, più stepMs di
+// margine, l'orologio dell'altro lato è saltato (telefono rimasto sospeso qualche secondo con il collegamento vivo: il suo
+// performance.now() non avanza). Allora gli scambi di prima si buttano: senza, restava buona la differenza vecchia finché
+// i 12 scambi di prima non uscivano dalla finestra (hanno quasi sempre il viaggio più breve), cioè per una dozzina di
+// secondi i colpi risultavano vecchi di quanto era durato il sonno (giocati in ritardo, ignorati o scartati).
+// Di base Infinity: nessun controllo, come prima. steps: quanti salti visti (diagnostica)
+export function createClock(max = 12, { stepMs = Infinity } = {}){
   const S = [];
+  let steps = 0;
   return {
-    add(sent, remote, recv){ const rtt = recv - sent; if (!(rtt >= 0 && rtt < 2000)) return; S.push({ rtt, off: remote - (sent + recv)/2 }); if (S.length > max) S.shift(); },
+    add(sent, remote, recv){
+      const rtt = recv - sent; if (!(rtt >= 0 && rtt < 2000)) return;
+      const off = remote - (sent + recv)/2, b = this.best;
+      if (b && Math.abs(off - b.off) > (rtt + b.rtt)/2 + stepMs){ S.length = 0; steps++; }
+      S.push({ rtt, off }); if (S.length > max) S.shift();
+    },
+    get steps(){ return steps; },
     get ok(){ return S.length > 0; },
     // quanti scambi ci sono (diagnostica: link.stats().clockSamples era sempre null perché mancava)
     get samples(){ return S.length; },

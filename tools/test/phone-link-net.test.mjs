@@ -122,7 +122,7 @@ test('telefono in LAN: a 12 s con la strada ancora in prova rinuncia come prima 
       peerConfig: () => ({}), LINK_TIMES: T, retryPlan, lostText, story: { drop(){}, attempt(){}, tell(){ return null; } }, netWhy: n => why(n, { lan }), performance: { now: () => 0 }, ss: { get(){}, set(){}, del(){} },
       setTimeout: (f, ms) => { timers.push({ f, ms }); return timers.length; }, clearTimeout(){}, paint(){}, bar(){}, ui: (a, b) => shown.push(b), show(){}, closeFast(){}, openFast(){}, sendState(){}, sendDevice(){} };
     vm.createContext(sandbox);
-    vm.runInContext("let peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect,get state(){return linkState}};", sandbox);
+    vm.runInContext("let CASA=globalThis.CASA_PROVA===true,peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect,get state(){return linkState}};", sandbox);
     await sandbox.api.connect();
     peers[0].emit('open'); peers[0].c.emit('iceStateChanged', 'checking');
     timers.find(t => t.ms === T.phoneMs).f();
@@ -380,7 +380,7 @@ test('telefono: loadPeer e iceReady partono insieme', async () => {
     peerConfig: () => ({}), LINK_TIMES: T, retryPlan, lostText, story: { drop(){}, attempt(){}, tell(){ return null; } }, netWhy: why, performance: { now: () => 0 }, ss: { get(){}, set(){}, del(){} },
     setTimeout: () => 0, clearTimeout(){}, paint(){}, bar(){}, ui(){}, show(){}, closeFast(){}, openFast(){}, sendState(){}, sendDevice(){} };
   vm.createContext(sandbox);
-  vm.runInContext("let peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect};", sandbox);
+  vm.runInContext("let CASA=globalThis.CASA_PROVA===true,peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair={session:'game',token:'token'},lastRx=0,fastOk=false,sensor='ready',rtt=80;\n" + section + "\nglobalThis.api={connect};", sandbox);
   sandbox.api.connect();
   await new Promise(r => setImmediate(r));
   assert.ok(lib, 'libreria richiesta');

@@ -3,8 +3,11 @@
 // (17/11, prova natpf-phone-keep: alertTap = avviso con un pulsante da toccare, per esempio «Sensori fermi · Riattiva i
 // sensori»; veil = velo «tocca per riprendere» dopo lo schermo spento. Il blocco li copriva (sta sopra) e il tocco non
 // arrivava: il telefono restava fermo. Con questi due il blocco si toglie; la partita è già ferma per il telefono)
-export function touchLockActive({ requested = false, overridden = false, paired = false, sensor, gate, readyTap = false, nameTap = false, alertTap = false, veil = false } = {}){
-  return requested && !overridden && paired && sensor === 'ready' && !gate && !readyTap && !nameTap && !alertTap && !veil;
+// (audit per il lancio: linkDown = a casa con il collegamento caduto. Il blocco lo toglie solo un messaggio del gioco,
+// che con il collegamento giù non può arrivare: restava sopra a «Riprova» e al motivo della caduta con scritto
+// «Ricollegamento…». La partita è già ferma, non c'è niente da proteggere dai tocchi)
+export function touchLockActive({ requested = false, overridden = false, paired = false, sensor, gate, readyTap = false, nameTap = false, alertTap = false, veil = false, linkDown = false } = {}){
+  return requested && !overridden && paired && sensor === 'ready' && !gate && !readyTap && !nameTap && !alertTap && !veil && !linkDown;
 }
 
 export const STAFF_TOUCH = Object.freeze({ holdMs: 3000, offerMs: 6000, maxMove: 20 });

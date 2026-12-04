@@ -13,9 +13,11 @@ import { AppPeer, isAppMode, perLaTv } from './app-transport.js';
 const LanPeer = isAppMode() ? AppPeer : LanPeerRete;
 const isLanMode = () => isAppMode() || isLanModeRete();
 import { encodeSensor, SENSOR_HZ } from './sensor-packet.js';
-import { peerConfig, loadPeer, LINK_TIMES, netWhy, iceReady } from './link.js';
+import { peerConfig, loadPeer, LINK_TIMES, netWhy, iceReady, paginaDiCasa } from './link.js';
+// Audit per il lancio (docs/audit-lancio): canale veloce senza ritrasmissioni anche via internet, solo a casa
+import { openFastChannel } from './fast-channel.js';
 // B45.1: controllo di vita a 10 s, tentativi senza fine in LAN, ripartenza sulla rete che torna, racconto della caduta
-import { LIFE, lifeCheck, retryPlan, lostText, kickNow, netTypeChanged, storyWord, createDropStory } from './link-life.js';
+import { LIFE, lifeCheck, retryPlan, lostText, kickNow, netTypeChanged, storyWord, createDropStory, suspectSeen } from './link-life.js';
 import { createFaceTracker } from './face-tracker.js';
 import { strokeShape } from './stroke-shape.js';
 import { swingMessage } from './swing-message.js';
@@ -122,6 +124,11 @@ const veil = createResumeVeil();
 let fsAfterVisible = false;
 // percorso veloce (link.js): via internet una seconda connessione non ordinata; in LAN il canale dei sensori
 let fast = null, fastOk = false, rawSeq = 0;
+// canale veloce senza ritrasmissioni sulla connessione principale (fast-channel.js): solo a casa, via internet, se il
+// gioco lo ha (welcome.fu). veloceT: se dopo VELOCE_WAIT_MS non è pronto si apre la seconda connessione di prima
+let veloce = null, veloceT = null;
+const VELOCE_WAIT_MS = 3000;
+const CASA = paginaDiCasa();
 
 /* ---------- interfaccia ---------- */
 let selectedShot = 'auto', inputMode = 'motion', shotsPaintKey = '';
@@ -222,7 +229,9 @@ function paintTouchLock(){
     sensor, gate, readyTap: phase === 'menu' && !!nextOffer?.ready && !nextOffer.me && !nextOffer.sent, nameTap: phase === 'menu' && !!nameOffer,
     // (avviso con il pulsante e velo «tocca per riprendere» devono restare toccabili)
     alertTap: !$('#alert').classList.contains('hidden') && !$('#alertBtn').classList.contains('hidden') && !!$('#alertBtn').dataset.act,
-    veil: !$('#wakeVeil').classList.contains('hidden') });
+    veil: !$('#wakeVeil').classList.contains('hidden'),
+    // (audit per il lancio: a casa, con il collegamento caduto, «Riprova» e il motivo devono vedersi e toccarsi)
+    linkDown: CASA && linkState === 'lost' });
   if (on){
     touchOverlay.dataset.slot = touchSlot;
     $('#phoneTouchSlot').textContent = L(slotLabel(touchSlot));
@@ -406,12 +415,15 @@ async function connect(){
       if (current()) net.signal = true;
       if (!current() || conn?.open || pendingConn) return;
       const c = pendingConn = p.connect(pair.session, { reliable: true, serialization: 'json' });
-      c.on('iceStateChanged', st => { if (current()) net.ice = String(st); });
+      // (audit: strada «disconnected» sul collegamento in uso, a casa: si chiede subito al gioco se c'è ancora)
+      c.on('iceStateChanged', st => { if (current()) net.ice = String(st); if (CASA && st === 'disconnected' && c === conn) suspect(); });
       c.on('open', () => {
         if (!current() || pendingConn !== c) return;
         // B41: telefono dello stand: all'abbinamento il codice del QR; all'indirizzo fisso un numero casuale, la chiave mai
         if (pair.stand || pair.standPair){ c.standLink = { nonce: pair.standPair ? null : newStandNonce(), proved: false }; c.send(standHello(pair.standPair ? { token: pair.token } : { nonce: c.standLink.nonce, relink: relinking })); relinking = false; return; }
-        const r = ss.get('resume'); c.send(r ? { t: 'hello', v: 2, r, ...(relinking ? { rl: 1 } : {}) } : { t: 'hello', v: 2, k: pair.token }); relinking = false;
+        // (fu: questa pagina sa aprire il canale veloce senza ritrasmissioni; solo a casa e via internet. Un gioco di prima lo ignora)
+        const fu = CASA && !isLanMode() ? { fu: 1 } : {};
+        const r = ss.get('resume'); c.send(r ? { t: 'hello', v: 2, r, ...(relinking ? { rl: 1 } : {}), ...fu } : { t: 'hello', v: 2, k: pair.token, ...fu }); relinking = false;
       });
       c.on('data', d => { if (current() && (c === conn || c === pendingConn)) onData(c, d); });
       // B45.1: anche il canale veloce del computer (in LAN il canale dei sensori, con il suo battito «hb») vale come segno di
@@ -465,7 +477,7 @@ function onData(c, d){
       clearTimeout(connect.t); clearTimeout(retryT); pendingConn = null;
       // (B45.1: tentativo riuscito, nel racconto della caduta che sendDevice manda subito al computer)
       story.attempt(true);
-      conn = c; linkState = 'on'; tries = 0; nextOffer = null; fastOk = d.f === 1; if (d.r) ss.set('resume', d.r); sendState(); openFast(); sendDevice();
+      conn = c; linkState = 'on'; tries = 0; nextOffer = null; fastOk = d.f === 1; if (d.r) ss.set('resume', d.r); sendState(); if (d.fu === 1 && CASA && !isLanMode()) openVeloce(c); else openFast(); sendDevice();
       // ripresa a calibrazione in corso: gli eventi fatti mentre il collegamento era giù sono andati persi, il computer
       // riceve il passo attuale (prima restava al gesto di prima mentre il telefono era già alla verifica)
       if (sensor === 'cal') for (const e of cal.replay()) sendCal(e);
@@ -570,7 +582,8 @@ function lost(cause = null){
   // B45.1 (link-life.retryPlan): attese di 1, 2, … fino a 6 s; senza fine in LAN e per il telefono dello stand (B41.3), via
   // internet 10 tentativi e poi «Riprova». Prima la racchetta col QR si fermava a 10 anche in LAN, dicendo ancora «Riprovo
   // da solo tra poco»: un buco lungo della Wi-Fi diventava una caduta per sempre
-  const plan = retryPlan({ tries, stand: !!pair?.stand, lan: isLanMode() }); tries++;
+  // (audit per il lancio: senza fine anche a casa, dopo il decimo tentativo uno ogni 10 s: nessuno staff tocca «Riprova»)
+  const plan = retryPlan({ tries, stand: !!pair?.stand, lan: isLanMode(), casa: CASA }); tries++;
   if (!(pair?.stand && stand)) ui('Connessione persa', lostText(why, plan.again));
   if (plan.again) retryT = setTimeout(connect, plan.waitMs);
 }
@@ -594,14 +607,30 @@ const send = m => { if (conn && conn.open) try { conn.send(m); } catch (e){} };
 const sendFast = m => {
   if (!(conn && conn.open) || !fastOk) return false;
   if (conn.sendFast) return conn.sendFast(m);
+  // canale senza ritrasmissioni: se la coda è piena il messaggio si salta ed è giusto così (è già vecchio): true lo stesso,
+  // o chi chiama lo rimanderebbe sul canale affidabile proprio quando la rete è in affanno
+  if (veloce?.ready){ veloce.send(m); return true; }
   if (fast?.open) try { fast.send(m); return true; } catch (e){}
   return false;
 };
+// Canale veloce senza ritrasmissioni (audit per il lancio). Il gioco lo ha creato dal suo lato prima del benvenuto; qui
+// nasce sulla stessa connessione, senza rinegoziare. Finché non è pronto i messaggi veloci viaggiano sul canale
+// affidabile (sendFast → false → send); se dopo VELOCE_WAIT_MS non lo è (browser che non lo permette) si apre la seconda
+// connessione di prima. Dal gioco ci arriva il battito «hb»: vale come segno di vita
+function openVeloce(c){
+  closeFast();
+  let v = null;
+  try { v = openFastChannel(c.peerConnection, { onText: () => { if (veloce === v && c === conn) lastRx = performance.now(); } }); } catch (e){ v = null; }
+  veloce = v;
+  if (!v) return openFast();
+  veloceT = setTimeout(() => { veloceT = null; if (veloce === v && !v.ready && c === conn) openFast({ keep: true }); }, VELOCE_WAIT_MS);
+}
 // via internet: seconda connessione dello stesso telefono, non ordinata ma affidabile (vedi sopra; il computer la accetta
 // solo da questo peer)
-function openFast(){
+function openFast({ keep = false } = {}){
   if (!fastOk || isLanMode() || !peer || peer.destroyed || fast?.open) return;
-  closeFast();
+  // (keep: il canale veloce resta, può ancora diventare pronto; si chiude solo la seconda connessione di prima)
+  if (keep){ const f = fast; fast = null; if (f) try { f.close(); } catch (e){} } else closeFast();
   try {
     const f = fast = peer.connect(pair.session, { reliable: false, serialization: 'json', label: 'fast-' + Math.random().toString(36).slice(2, 10) });
     f.on('close', () => { if (fast === f) fast = null; });
@@ -610,7 +639,11 @@ function openFast(){
     f.on('data', () => { if (fast === f && conn?.open) lastRx = performance.now(); });
   } catch (e){ fast = null; }
 }
-function closeFast(){ const f = fast; fast = null; if (f) try { f.close(); } catch (e){} }
+function closeFast(){
+  const f = fast; fast = null; if (f) try { f.close(); } catch (e){}
+  clearTimeout(veloceT); veloceT = null;
+  const v = veloce; veloce = null; if (v) try { v.close(); } catch (e){}
+}
 /* ---------- B41 · telefono dello stand ---------- */
 // prova del gioco sul numero di questo collegamento: giusta → la prova del telefono; sbagliata (non è il gioco, o il posto
 // ha un'altra chiave) → si chiude e si riprova, la chiave resta
@@ -677,12 +710,20 @@ for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) $('#standTag')?
 // della caduta («rete cambiata»)
 let netChangedAt = null, pageHiddenAt = null, pageVisibleAt = null;
 const kick = () => { if (pair && kickNow({ linkState, hidden: document.hidden })){ tries = 0; connect(); } };
-addEventListener('online', () => { netChangedAt = performance.now(); kick(); });
+// Audit per il lancio (link-life.suspectSeen): a casa, rete cambiata o strada «disconnected» DA COLLEGATI: invece di
+// aspettare i 10 s del controllo di vita si chiede subito al gioco se c'è ancora; se tace 4 s ci si ricollega
+const suspect = () => {
+  if (!CASA || isLanMode() || linkState !== 'on' || !(conn && conn.open)) return;
+  const now = performance.now();
+  lastRx = suspectSeen({ lastSeen: lastRx, now });
+  send({ t: 'ping', c: now });
+};
+addEventListener('online', () => { netChangedAt = performance.now(); kick(); suspect(); });
 addEventListener('offline', () => { netChangedAt = performance.now(); });
 addEventListener('pageshow', kick);
 const netConn = navigator.connection;
 let netKind = netConn?.type;
-try { netConn?.addEventListener?.('change', () => { const t = netConn.type; if (netTypeChanged(netKind, t)){ netChangedAt = performance.now(); netKind = t; kick(); } else if (typeof t === 'string') netKind = t; }); } catch (e){}
+try { netConn?.addEventListener?.('change', () => { const t = netConn.type; if (netTypeChanged(netKind, t)){ netChangedAt = performance.now(); netKind = t; kick(); suspect(); } else if (typeof t === 'string') netKind = t; }); } catch (e){}
 // B45.1 · racconto della caduta per il computer (link-life.js): perché, da quanto, tentativi, rete. Nella memoria della
 // scheda (resta se la pagina si ricarica) e detto una volta sola, nel primo «dev» dopo il benvenuto
 const drops = createDropStory({ store: ss, now: () => Date.now() });
@@ -836,7 +877,7 @@ function feedSample(raw, e){
     f = face.feed(k);
     // in LAN a ogni campione (costa poco e toglie fino a 33 ms alla racchetta a schermo), via internet 30 volte al secondo
     // sul percorso veloce: conta solo l'ultimo (k, istante sul telefono, scarta quelli arrivati fuori ordine)
-    if (f && linkState === 'on' && k.t - lastFaceSent >= (isLanMode() ? 0 : 33)){ lastFaceSent = k.t; const fo = { t: 'fo', k: Math.round(k.t*10)/10, y: f.yaw, p: f.pitch, r: f.roll }; if (!sendFast(fo)) send(fo); }
+    if (f && linkState === 'on' && k.t - lastFaceSent >= (isLanMode() || veloce?.ready ? 0 : 33)){ lastFaceSent = k.t; const fo = { t: 'fo', k: Math.round(k.t*10)/10, y: f.yaw, p: f.pitch, r: f.roll }; if (!sendFast(fo)) send(fo); }
     if (f && grip === 'flat' && k.t - lastFacePaint >= 60){ lastFacePaint = k.t; paintFace(f); }
   }
   // via internet senza orientamento del piatto (prima della calibrazione): giroscopio a 30 Hz in JSON. Solo se manca il

@@ -41,6 +41,8 @@ import { STAND, createStandGate, gameStoreKey, newStandNonce, newPairNumber, NON
 import { iceReady, ourIceServers, mergeIceServers, followIce, watchRoute } from './ice-route.js';
 // B45.1 «telefono che non si scollega»: controllo di vita a 10 s con ogni messaggio come segno di vita, motivo di ogni caduta
 import { LIFE, lifeCheck, readStory, closeMotivo, silenceMotivo, CLOSE_WORDS, moving } from './link-life.js';
+// Audit per il lancio (docs/audit-lancio): canale veloce senza ritrasmissioni anche via internet (fast-channel.js)
+import { openFastChannel } from './fast-channel.js';
 export { iceReady } from './ice-route.js';
 
 // Strade per il collegamento diretto (ICE) via internet. Prima quelle di serie di PeerJS: STUN di Google e i TURN
@@ -125,7 +127,11 @@ const browserStore = key => ({
 // Niente QR pubblico né codice monouso: si entra solo all'indirizzo fisso del posto con la prova della chiave (HMAC,
 // come il telecomando dello staff), oppure dall'indirizzo dell'abbinamento a foglio aperto con la conferma dello staff
 // (standPairing / standConfirm). Dopo l'ingresso il telefono è una racchetta come le altre: stessi messaggi
-export function createPhoneLink({ stand = null } = {}){
+// casa (audit per il lancio): prodotto per casa (Super Shot). Solo allora, via internet: canale veloce senza
+// ritrasmissioni sulla connessione principale se il telefono lo chiede (hello.fu → welcome.fu, vedi fast-channel.js) e
+// orologio che si accorge dei salti (CLOCK_STEP_MS). Senza, tutto come prima.
+export const CLOCK_STEP_MS = 40;
+export function createPhoneLink({ stand = null, casa = false, openFast = openFastChannel } = {}){
   const gate = createGate({});
   const session = newSessionId();
   const sgate = stand ? createStandGate({ slot: stand.slot, store: stand.store || browserStore(gameStoreKey(stand.slot)) }) : null;
@@ -154,13 +160,16 @@ export function createPhoneLink({ stand = null } = {}){
   // B45.1: controllo di prima (lato fermo), parola breve del telefono prima di chiudere, «Ricollega» chiesto da qui, seconda
   // connessione del telefono via internet (per il battito sul percorso veloce)
   let prevTick = null, clSaid = null, relinkAt = -Infinity, fastConn = null;
+  // canale veloce senza ritrasmissioni del telefono collegato (solo casa, via internet; null altrimenti)
+  let veloce = null;
+  const closeVeloce = () => { const v = veloce; veloce = null; if (v) try { v.close(); } catch (e){} };
   const dropped = d => emit('drop', d);
   // stand: indirizzo del Peer fisso (cambia con un abbinamento nuovo), Peer dell'abbinamento (solo a foglio aperto),
   // telefono in attesa della conferma ({ c, num }), nuovo tentativo dell'indirizzo occupato
   let peerId = null, pairPeer = null, pairPending = null, idRetry = null;
   // strada del collegamento con il telefono (ice-route.js): letta all'apertura e poi ogni 10 s, «route» se cambia
   let stopRoute = () => {};
-  const clock = createClock(), racketMotion = createRacketMotion();
+  const clock = createClock(12, { stepMs: casa ? CLOCK_STEP_MS : Infinity }), racketMotion = createRacketMotion();
   // un evento senza ascoltatori non è un errore: la pagina storica non ascolta «hand» (mano cambiata sul telefono) e
   // l'errore fermava la gestione del messaggio
   const emit = (k, v) => { for (const f of handlers[k] || []) try { f(v); } catch (e){ console.error(e); } };
@@ -191,7 +200,8 @@ export function createPhoneLink({ stand = null } = {}){
       peer = new Peer(session, peerConfig());
       peer.on('open', () => set({ state: conn ? 'connected' : 'waiting' }));
       peer.on('connection', c => accept(c));
-      peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => peer && !peer.destroyed && peer.reconnect(), 1500); });
+      // (audit: try/catch come nel ramo dello stand; due «disconnected» di fila facevano lanciare la seconda chiamata)
+      peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (peer && !peer.destroyed) try { peer.reconnect(); } catch (e){} }, 1500); });
       peer.on('error', e => { if (e.type === 'peer-unavailable') return; set({ state: conn ? L.state : 'error', error: e.type || String(e) }); });
     } catch (e){ set({ state: 'error', error: 'libreria' }); }
     startTick();
@@ -246,12 +256,13 @@ export function createPhoneLink({ stand = null } = {}){
         // B45.1: battito anche sul percorso veloce (in LAN il canale dei sensori, senza ritrasmissioni: arriva anche quando il
         // canale affidabile è in coda); il telefono lo conta come segno di vita. Le pagine di prima lo ignorano
         if (conn.sendFast) conn.sendFast({ t: 'hb' });
+        else if (veloce?.ready) veloce.send({ t: 'hb' });
         else if (fastConn?.open && fastConn.peer === conn.peer) try { fastConn.send({ t: 'hb' }); } catch (e){}
       }
       // il telefono manda un segnale ogni secondo (e i sensori): se tace per LIFE.silentMs (schermo spento, rete persa) è
       // scollegato. B45.1: 10 s (prima 5) e, con questo controllo in ritardo (pagina del gioco ferma), prima si legge la coda
       // B45.2: se l'ultimo segnale del telefono diceva pagina nascosta il motivo è quello, non «silenzio» (silenceMotivo)
-      if (conn && life.drop){ const c = conn; conn = null; gate.release(); dropped({ ...silenceMotivo({ hidden: L.vis === false }), ms: Math.round(life.silence) }); try { c.close(); } catch (e){} set({ state: 'lost', phone: null }); }
+      if (conn && life.drop){ const c = conn; conn = null; closeVeloce(); gate.release(); dropped({ ...silenceMotivo({ hidden: L.vis === false }), ms: Math.round(life.silence) }); try { c.close(); } catch (e){} set({ state: 'lost', phone: null }); }
     }, LIFE.tickMs);
     tick.unref?.();
   }
@@ -305,9 +316,16 @@ export function createPhoneLink({ stand = null } = {}){
     c.on('open', () => { if (ok || waiting) return; clearTimeout(timer); timer = setTimeout(() => { if (!ok && !waiting) c.close(); }, LINK_TIMES.helloMs); });
     const deny = why => { try { c.send({ t: 'deny', why }); } catch (e){} setTimeout(() => { try { c.close(); } catch (e){} }, 200); };
     // telefono ammesso: diventa quello di questo collegamento (welcome: il benvenuto da mandargli)
-    const enter = (welcome, { pairs = 0, resumed = false, relinked = false, fresh = false } = {}) => {
+    const enter = (welcome, { pairs = 0, resumed = false, relinked = false, fresh = false, fu = false } = {}) => {
       ok = true; clearTimeout(timer);
       const previous = conn; conn = c;
+      // canale veloce del telefono di prima: via. Quello nuovo nasce qui se il telefono l'ha chiesto (casa, via internet):
+      // ci arrivano piatto e copie dei colpi (come dal canale dei sensori della LAN) e ci parte il battito
+      closeVeloce();
+      if (fu){
+        try { veloce = openFast(c.peerConnection, { onText: d => { if (c === conn && c.open && d && typeof d === 'object'){ lastSeen = Date.now(); onTimely(d, 'fast'); } } }); } catch (e){ veloce = null; }
+        if (veloce) welcome = { ...welcome, fu: 1 };
+      }
       // (stand: la stessa chiave entrata da un'altra scheda; lo stesso telefono che si ricollega lo ignora, come il telecomando)
       if (previous && previous !== c && sgate) try { previous.send({ t: 'bye', why: 'other' }); } catch (e){}
       if (previous && previous !== c) try { previous.close(); } catch (e){}
@@ -376,7 +394,7 @@ export function createPhoneLink({ stand = null } = {}){
         if (conn && conn.open && conn !== c && !d.r){ c.send({ t: 'deny', why: 'busy' }); setTimeout(() => c.close(), 200); return; }
         const res = gate.admit(c.peer, d.r ? { r: d.r } : d);
         if (!res.ok){ c.send({ t: 'deny', why: res.why }); setTimeout(() => c.close(), 200); return; }
-        enter({ t: 'welcome', r: res.resume, f: 1 }, { pairs: d.r ? 0 : 1, resumed: !!d.r, relinked: d.rl === 1, fresh: !d.r });
+        enter({ t: 'welcome', r: res.resume, f: 1 }, { pairs: d.r ? 0 : 1, resumed: !!d.r, relinked: d.rl === 1, fresh: !d.r, fu: casa && d.fu === 1 && !isPhoneLanMode() && !c.sendFast });
         return;
       }
       if (c !== conn) return;
@@ -442,7 +460,7 @@ export function createPhoneLink({ stand = null } = {}){
       // (stand: il telefono in attesa della conferma se n'è andato: si torna al QR, la finestra non si allunga)
       if (pairPending?.c === c){ pairPending = null; sgate.rejectPairing(); setStand({ request: null }); syncPairPeer(); }
       if (c === conn){
-        conn = null; stopRoute(); gate.release();
+        conn = null; closeVeloce(); stopRoute(); gate.release();
         // B45.1: perché (link-life.closeMotivo): «Ricollega» chiesto da qui, la parola del telefono, pagina nascosta, strada persa
         const now = Date.now();
         dropped({ ...closeMotivo({ said: clSaid?.w, saidAgeMs: clSaid ? now - clSaid.at : Infinity, relinkAgeMs: now - relinkAt, hidden: L.vis === false, failed: !!c.failed, silentMs: now - lastSeen }), ms: Math.round(now - lastSeen) });
@@ -532,7 +550,7 @@ export function createPhoneLink({ stand = null } = {}){
     // swings: da quale percorso è arrivata la prima copia di ogni colpo e quante copie in più sono state scartate
     // gap: buco più lungo tra due arrivi nell'ultimo secondo intero (ms), contando anche il silenzio fino a ora; bunch:
     // arrivi a grappolo nello stesso secondo
-    stats(now = performance.now()){ const out = {}; for (const [k, r] of Object.entries(rates)){ const age = r.last == null ? null : now - r.last; out[k] = { hz: r.hz, gap: r.gap == null && age == null ? null : Math.round(Math.max(r.gap || 0, age || 0)), bunch: r.bunch, ageMs: age == null ? null : Math.round(age), count: r.count }; } return { rates: out, rtt: clock.rtt ?? L.rtt, clockOk: clock.ok, clockSamples: clock.samples ?? null, swings: { ...copies }, route: conn ? L.route || null : null }; },
+    stats(now = performance.now()){ const out = {}; for (const [k, r] of Object.entries(rates)){ const age = r.last == null ? null : now - r.last; out[k] = { hz: r.hz, gap: r.gap == null && age == null ? null : Math.round(Math.max(r.gap || 0, age || 0)), bunch: r.bunch, ageMs: age == null ? null : Math.round(age), count: r.count }; } return { rates: out, rtt: clock.rtt ?? L.rtt, clockOk: clock.ok, clockSamples: clock.samples ?? null, swings: { ...copies }, route: conn ? L.route || null : null, ...(veloce ? { veloce: veloce.stats } : {}), ...(clock.steps ? { clockSteps: clock.steps } : {}) }; },
     // orientamento del piatto (presa orizzontale), se arrivato negli ultimi 250 ms
     face(now = performance.now()){ return faceSample && now - faceSample.at < 250 ? { ...faceSample, age: now - faceSample.at } : null; },
     get clock(){ return clock.ok ? { off: clock.off, rtt: clock.rtt } : null; },
@@ -558,14 +576,14 @@ export function createPhoneLink({ stand = null } = {}){
       // B45.2 (revisione del B45.1, punto 1): «Scollega» dal computer non è una caduta. La chiusura è sincrona (PeerJS e
       // LanConnection emettono subito «close»): con conn ancora impostato passava dal gestore qui sopra, che contava una caduta
       // «chiuso» del telefono e passava da «lost». conn si toglie prima, come nel ramo dello stand e nel controllo di vita
-      this.send({ t: 'bye' }); gate.forget(); { const c = conn; conn = null; stopRoute(); if (c) try { c.close(); } catch (e){} } set({ state: peer && !peer.destroyed ? 'waiting' : 'off', phone: null });
+      this.send({ t: 'bye' }); gate.forget(); closeVeloce(); { const c = conn; conn = null; stopRoute(); if (c) try { c.close(); } catch (e){} } set({ state: peer && !peer.destroyed ? 'waiting' : 'off', phone: null });
     },
     stop(){
       ++startEpoch; starting = null; clearInterval(tick); clearTimeout(idRetry); stopRoute();
       if (sgate){ if (pairPending) dropPending('closed'); sgate.closePairing(); L.stand = { ...L.stand, pairing: false, request: null }; pairSync = null; if (pairPeer){ const p = pairPeer; pairPeer = null; try { p.destroy(); } catch (e){} } }
       // (B45.2: anche qui conn si toglie prima di chiudere: fermare il collegamento, useStand, non è una caduta. peer resta
       // impostato finché destroy() non ha finito: PeerJS emette «disconnected» mentre chiude e il gestore lo legge)
-      conn = null; if (peer) peer.destroy(); peer = null; peerId = null; set({ state: 'off', phone: null });
+      conn = null; closeVeloce(); if (peer) peer.destroy(); peer = null; peerId = null; set({ state: 'off', phone: null });
     },
   };
 }

@@ -778,7 +778,9 @@ export class NatpfPhoneRacket {
     // server LAN aperto da localhost: nel QR va l'indirizzo di rete del computer
     this.lanOrigin = await lanOrigin();
     // (posto dello stand con la modalità fiera, B41.2: niente QR, indirizzo fisso e prova della chiave)
-    const link = this.link = createPhoneLink(this.standSlot ? { stand: { slot: this.standSlot } } : undefined);
+    // (audit per il lancio, docs/audit-lancio: casa = prodotto per casa. Canale veloce senza ritrasmissioni via internet e
+    // orologio che si accorge del telefono rimasto sospeso; in fiera il collegamento resta com'era)
+    const link = this.link = createPhoneLink(this.standSlot ? { stand: { slot: this.standSlot } } : { casa: edizione()?.id === 'generico' });
     // (B45.1: sensori attivati sul telefono, «Attiva i sensori», o telefono abbinato con il QR: c'è qualcuno, per il chiosco)
     let seenPhone = link.L.phone, seenPairs = link.L.pairs || 0;
     link.on('change', () => {

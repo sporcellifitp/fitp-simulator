@@ -90,7 +90,7 @@ function setup({ mode = 'stand', lan = true } = {}){
   vm.createContext(sandbox);
   const pair = mode === 'pair' ? `{session:'racchetta-stand-abbina-abcdefghijkmnpqrstuvwxyz',token:'qrqrqrqrqrqrqrqrqrqrqrqrqr',standPair:true}` : mode === 'normal' ? `{session:'game',token:'token'}` : `{session:'${SESSION}',stand:true}`;
   const stand = mode === 'stand' ? `{slot:'p1',session:'${SESSION}',key:'${KEY}',at:1}` : 'null';
-  vm.runInContext(`let peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair=${pair},stand=${stand},lastRx=0,fastOk=false,sensor='ready',rtt=80,nextOffer=null,phase='menu';\n` + section + '\n' + helpers +
+  vm.runInContext(`let CASA=globalThis.CASA_PROVA===true,peer=null,conn=null,pendingConn=null,connectEpoch=0,retryT=null,tries=0,linkState='off',pair=${pair},stand=${stand},lastRx=0,fastOk=false,sensor='ready',rtt=80,nextOffer=null,phase='menu';\n` + section + '\n' + helpers +
     "\nglobalThis.api={connect,lost,relink,get state(){return linkState},get conn(){return conn},get pair(){return pair},get stand(){return stand},get tries(){return tries}};", sandbox);
   const run = async ms => { for (const [id, t] of [...timers]) if (ms == null || t.ms === ms){ timers.delete(id); await t.f(); } };
   const open = async () => { await sandbox.api.connect(); const p = peers.at(-1); p.emit('open'); const c = p.connections.at(-1); c.emit('open'); return { p, c }; };

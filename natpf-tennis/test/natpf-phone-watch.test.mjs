@@ -118,3 +118,32 @@ test('B45.1 · telefono che tace: «segnale debole, aspetto che torni…», poi 
   assert.equal(phoneHoldView(p, 'pagina nascosta', { now: 4000 }).line, null, 'altri motivi: la riga di sempre');
   assert.ok(PANEL_AFTER_MS >= 15000, 'il pannello con il QR non subito');
 });
+
+// Audit per il lancio (docs/audit-lancio): soglie per chi gioca da casa con il telefono via internet
+test('casa via internet: un singhiozzo della rete sotto 1 s non ferma la partita; rete lenta ma viva si gioca; telefono muto si riconosce prima', async () => {
+  const { WATCH_CASA, sogliePer, phoneHealthOf } = await import('../src/natpf/natpf_phone_watch.js');
+  const { impostaEdizione } = await import('../src/natpf/natpf_edition.js');
+  const flusso = ms => ({ fo: { ageMs: ms } });
+  const base = { connected: true, phone: 'ready', vis: true, sensorAge: 30 };
+  // buco del flusso di 600 ms, telefono dietro un server di rilancio (viaggio 250 ms)
+  assert.equal(phoneHealth({ ...base, rates: flusso(600), beatAgeMs: 500, rtt: 250 }).why, 'segnale debole', 'soglie di sempre: pausa');
+  assert.deepEqual(phoneHealth({ ...base, rates: flusso(600), beatAgeMs: 500, rtt: 250, ...WATCH_CASA }), { ok: true, why: null }, 'casa: sotto 700 ms non è un problema');
+  // buco più lungo ma il telefono risponde (viaggio 250 ms): si continua, i colpi arrivano dal canale affidabile
+  assert.equal(phoneHealth({ ...base, rates: flusso(900), beatAgeMs: 500, rtt: 250, ...WATCH_CASA }).degraded, 'canale');
+  assert.equal(phoneHealth({ ...base, rates: flusso(900), beatAgeMs: 500, rtt: 450, ...WATCH_CASA }).why, 'segnale debole', 'oltre 400 ms di viaggio no');
+  // telefono che tace del tutto: segnale più vecchio di 1,6 s → pausa (con le soglie di sempre si giocava ancora, fino a 2,5 s)
+  assert.equal(phoneHealth({ ...base, rates: flusso(1700), beatAgeMs: 1700, rtt: 40 }).ok, true);
+  assert.deepEqual({ ...phoneHealth({ ...base, rates: flusso(1700), beatAgeMs: 1700, rtt: 40, ...WATCH_CASA }), gapMs: 0 }, { ok: false, why: 'segnale debole', gapMs: 0, answers: false, silent: true });
+  // a chi si applicano: solo edizione generico con il telefono via internet
+  const tel = transport => ({ connected: true, state: { phone: 'ready', vis: true, sensorAge: 30, beatAt: 1000 - 500, rtt: 250 }, link: { transport, stats: () => ({ rates: flusso(600), rtt: 250 }) } });
+  try {
+    impostaEdizione('generico');
+    assert.equal(sogliePer(tel('webrtc')), WATCH_CASA);
+    assert.equal(sogliePer(tel('lan-webrtc')), null, 'in LAN (programma Windows con il telefono sulla rete di casa) soglie di sempre');
+    assert.equal(phoneHealthOf(tel('webrtc'), 1000).ok, true);
+    assert.equal(phoneHealthOf(tel('lan-webrtc'), 1000).ok, false);
+    impostaEdizione('torino-2026');
+    assert.equal(sogliePer(tel('webrtc')), null, 'fiera: soglie di sempre anche via internet');
+    assert.equal(phoneHealthOf(tel('webrtc'), 1000).why, 'segnale debole');
+  } finally { impostaEdizione(null); }
+});
