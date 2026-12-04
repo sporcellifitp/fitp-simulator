@@ -964,5 +964,9 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] «Esci» nel menu di Super Shot (programma Windows, con conferma). Gioco 2361/2361, sito 376/376, Windows 73/73.
 - [~] Check di ottimizzazione (segnalazione del 04/12: scatti, ritardo del telefono). Analisi della strada del telefono
       fatta: dalla 04.4 con internet il telefono passa da PeerJS (copie «veloci» ritrasmesse, racchetta a 30 Hz, TURN
-      pubblico se la strada diretta non c'è) invece che dalla LAN diretta. [ ] misura degli scatti, [ ] proposta all'utente.
+      pubblico se la strada diretta non c'è) invece che dalla LAN diretta. Misura (Chromium senza scheda video: la grafica
+      vera non si misura qui): codice per fotogramma 1,5 ms di logica + 3 ms di preparazione (picchi rari fino a 25 ms);
+      scena 205 mila triangoli di cui 139 mila lo stadio, ombre 39 mila ogni fotogramma; un materiale compilato al primo
+      scambio (scatto su Windows). La qualità automatica scende solo sotto 40 fps di media per 8 s.
+      [ ] scelta dell'utente sugli interventi.
 

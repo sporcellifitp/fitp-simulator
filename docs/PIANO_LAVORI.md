@@ -128,8 +128,8 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   Gioco 2359/2359, sito 376/376, impronta della fiera `afbcac23abc18ad4`, build Stadio; commit senza versione nuova.
 - Segnalazioni del 04/12 sera: «Esci» fatto (commit con test, senza versione nuova); scatti e ritardo del telefono in
   analisi (TRACCIA_PASSI).
-- **Prossima azione esatta:** misurare gli scatti (`scatti.mjs` nel blocco appunti: tempi di update, personaggi e disegno
-  in una partita automatica), poi proporre all'utente le correzioni (strada del telefono: canale davvero senza
+- Misure fatte (TRACCIA_PASSI; script `scatti.mjs` e `carico.mjs` nel blocco appunti).
+- **Prossima azione esatta:** con la scelta dell'utente, proporre all'utente le correzioni (strada del telefono: canale davvero senza
   ritrasmissioni e racchetta a ogni campione anche via internet, o LAN diretta quando c'è) prima di toccare codice del
   telefono; versione nuova (installer e zip insieme) quando l'utente lo chiede.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
