@@ -65,6 +65,15 @@ export const GAME_PAGES = ['/', '/index.html'];
 export const TRAILER_FILE = /(^|\/)trailer-[0-9a-f]{12}\.mp4$/;
 // B58: cartelle della build che vanno solo nel programma Windows (versione per la fiera), non nel pacchetto web
 export const FIERA_ONLY = Object.freeze(['media/mascotte', 'media/personaggi']);   // B85: personaggi 3D, solo Windows
+// B97.13 (piano: «0 B nello zip della fiera»): cartelle che servono solo al generico (Super Shot), fuori dallo zip di ogni
+// altra edizione. Le strisce della guida senza marchi (public/guide/generico/, 5 jpg, 0,57 MB) avevano portato lo zip
+// della fiera a 25,05 MB il 03/12. Nella fiera la guida usa public/guide/*.jpg (edizioni/generico.js, guida.clip);
+// solo la prova con ?edizione=generico sul sito della fiera resta senza strisce (la guida mostra il resto).
+export const GENERICO_ONLY = Object.freeze(['guide/generico']);
+// Al contrario, le strisce della guida della fiera (i file direttamente in guide/, non le sottocartelle) non vanno nello
+// zip del generico: Super Shot usa solo guide/generico/ (cartellaClip in src/natpf/natpf_onboarding.js). Anche lo zip
+// del generico era a 25,05 MB il 04/12. Solo la prova con ?edizione=torino-2026 sul sito di Super Shot resta senza strisce.
+export const FIERA_GUIDE_DIR = 'guide';
 // origine del bucket pubblico dei video (null se il file non c'è o non ha un indirizzo)
 export function mediaOrigin(file = path.resolve(ROOT, '../natpf-desktop/aggiornamenti.json')){
   try { return new URL(JSON.parse(fs.readFileSync(file, 'utf8')).base).origin; } catch { return null; }
@@ -145,6 +154,10 @@ export function makePackage({ out, turnUrl = null, registroUrl = null, edizione 
   // B58: cartelle solo per la fiera (programma Windows), fuori dal pacchetto web: le mascotte di fine partita (3,6 MB, con
   // loro lo zip passava i 25 MB) che il gioco nel browser non mostra (src/natpf/natpf_mascotte.js, mascotsOn)
   for (const dir of FIERA_ONLY) fs.rmSync(path.join(dest, dir), { recursive: true, force: true });
+  if (edizione !== 'generico') for (const dir of GENERICO_ONLY) fs.rmSync(path.join(dest, dir), { recursive: true, force: true });
+  else if (fs.existsSync(path.join(dest, FIERA_GUIDE_DIR))){
+    for (const e of fs.readdirSync(path.join(dest, FIERA_GUIDE_DIR), { withFileTypes: true })) if (e.isFile()) fs.rmSync(path.join(dest, FIERA_GUIDE_DIR, e.name));
+  }
   fs.writeFileSync(path.join(dest, '_headers'), headersText);
   if (url){
     fs.mkdirSync(path.join(dest, 'natpf'), { recursive: true });
