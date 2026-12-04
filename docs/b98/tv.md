@@ -68,3 +68,55 @@ Note sulle strade:
 - Confronto tra tecnologie di trasmissione dello schermo (Miracast tra le più rapide):
   https://www.iis.sinica.edu.tw/~swc/pub/screencast_performance_in_the_wild.html
 - Cast nel programma Electron (non c'è di serie, solo librerie di terzi): https://github.com/MolotovTv/js-electron-chromecast
+
+## 6. Proposta del 04/12: solo l'app sul telefono + lo schermo (richiesta dell'utente)
+
+Richiesta dell'utente (04/12): «voglio che sia possibile giocare anche solo scaricando l'app dal telefono e facendo
+mirroring sullo schermo: all'improvviso lo schermo diventa il menu e il cellulare il telecomando, come se avessi aperto
+tutto da una versione web». Niente computer: il gioco gira **sul telefono**, la TV mostra il gioco, il telefono fa da
+racchetta e telecomando.
+
+### 6.1 Come si fa (quello che i sistemi permettono)
+
+- **Android con «Smart View» / «Trasmetti schermo» verso TV Miracast** (Samsung, LG, molte TV e chiavette): il telefono
+  vede la TV come **secondo schermo** e un'app può mostrarci un contenuto diverso (classe `Presentation`, trovata con
+  `DisplayManager`/`MediaRouter`). È esattamente il «lo schermo diventa il menu, il telefono il telecomando».
+- **iPhone con AirPlay** (Apple TV, TV con AirPlay): lo stesso, la TV è un secondo schermo per l'app.
+- **Chromecast / Google TV con «Trasmetti schermo»** (e i Pixel, che non hanno Miracast): lo schermo viene solo
+  **copiato**; l'app non riceve un secondo schermo. Lì si può solo: gioco a tutto schermo sul telefono, copiato sulla
+  TV; i menu si toccano sul telefono, poi si gioca con i gesti (lo schermo del telefono durante il colpo non conta).
+  Variante più avanti: ricevitore Google Cast (strada D del §2), con il gioco che gira sulla Chromecast.
+- Il ritardo dello schermo è quello del mirroring (§2, 50–150 ms, da misurare): il gioco di tempo può chiedere un
+  anticipo. Si misura con la ripresa al rallentatore e, se serve, si compensa (il gioco ha già il ritardo dello schermo
+  da calibrare per il ledwall? da verificare).
+
+### 6.2 Architettura proposta (riusa tutto quello che c'è)
+
+1. **Un'app nuova «Super Shot»** (non l'app dello stand, che resta della fiera): contiene il gioco (la stessa build
+   generica, personaggi 3D compresi, dentro l'app: niente limite dei 25 MB del sito) e la pagina del telefono.
+2. **Due WebView**: sulla TV (secondo schermo) il gioco; sul telefono la pagina della racchetta. L'abbinamento è
+   automatico: l'app passa alla pagina del telefono il collegamento che il gioco mostrerebbe nel QR (nessun QR da
+   inquadrare).
+3. **Collegamento interno**: i pacchetti dei sensori passano da una WebView all'altra dentro l'app (ponte nativo), senza
+   rete, invece di PeerJS. È un trasporto nuovo nel gioco e nella pagina del telefono: tocca il collegamento del
+   telefono, quindi con prove dedicate (stessi pacchetti, stessi tempi).
+4. **Telefono telecomando** nei menu: c'è già (`natpf-telecomando`), da rendere il modo normale quando non c'è mouse.
+5. **Senza secondo schermo** (mirroring puro o nessuna TV): il gioco sullo schermo del telefono, come una partita sul
+   telefono copiata sulla TV.
+
+### 6.3 Passi (ognuno verificabile; quelli sul telefono vero li prova l'utente alla fine)
+
+- TV.1 nel gioco web: abbinamento senza QR quando gioco e telefono stanno nella stessa app (ponte `SuperShotApp`), e
+  trasporto interno dei pacchetti con le prove (simulato in Node e in Chromium con due pagine).
+- TV.2 app Android (Java, come `natpf-android`): `Presentation` sul secondo schermo, due WebView, ponte, ripiego senza
+  secondo schermo. Costruita dal workflow di GitHub (qui non c'è l'Android SDK); firma con una chiave nuova di Super Shot
+  (dall'utente, come per lo stand).
+- TV.3 app iPhone (AirPlay): serve un Mac con Xcode e un account Apple Developer; non si costruisce da qui.
+- TV.4 misure con la TV vera (ritardo, fotogrammi al secondo sul telefono che disegna il 3D e legge i sensori insieme).
+
+### 6.4 Rischi da dire subito
+
+- Il telefono disegna il 3D, legge i sensori e codifica il video per la TV insieme: sui telefoni medi può servire la
+  grafica «Bassa» e i personaggi del codice. Da misurare.
+- Pixel e Chromecast: niente secondo schermo (solo il ripiego del 6.2 punto 5).
+- Store: Google Play chiede un account sviluppatore, schede, privacy (sensori, nessun dato personale).
