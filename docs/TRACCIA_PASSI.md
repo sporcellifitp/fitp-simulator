@@ -919,7 +919,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       vedere scambi di prova, sfida in due e telefono che cade in partita.
 - [~] B98.8 animazioni. [x] B98.8a personaggi del menu vivi (l'attesa del gioco) e che guardano la telecamera, solo
       Stadio (`natpf_ss_vita.js`, `sguardoVerso`). [x] B98.8b-c racchetta a riposo lungo il fianco nel menu (faccia e maglia libere), per tutti i personaggi;
-      [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
+      [x] diagnosi da vicino (fogli del 04/12: a occhio nessun difetto evidente, `docs/b98/animazioni.md` §4).
 - [x] B98.15 telefono via internet nel programma Windows di Super Shot (decisione dell'utente del 04/12: internet di
       base, rete di casa come riserva; sito `super-shot.pages.dev`). Collegamento vero provato nel browser.
 - [x] B98.16 decisioni 2 e 3: «Rimbalzo realistico» resta, spento di base; «Dimentica pallonetto e palla corta imparati»

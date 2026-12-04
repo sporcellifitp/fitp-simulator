@@ -40,8 +40,14 @@ le misure qui sotto (`4baa62f2…`), quindi palla, colpi e tempi non cambiano.
 
 ## 4. Ancora da guardare
 
-- Fogli da vicino (`scripts/movenze/fogli-gioco.mjs`): nella build di oggi la vista «lato» esce con la telecamera di gioco
-  e il personaggio tagliato; lo strumento va sistemato prima di giudicare presa, posa di attesa e torsioni a occhio.
+- Fogli da vicino (`scripts/movenze/fogli-gioco.mjs`): rifatti il 04/12 sul codice di oggi (dopo B98.19 e B98.20): la
+  vista «lato» esce giusta (camera di lato a 6,2 m, personaggio intero; il problema di prima non si ripresenta). Scambio
+  di 12 s (passi 340–1060, uno ogni 4): rovescio a due mani (apertura, impatto, accompagnamento, rientro), attesa senza
+  saltello (ginocchia piegate, racchetta davanti con due mani), servizio con il lancio più alto (trofeo, impatto, gamba
+  dietro che si alza e atterraggio in avanti). A occhio nessun difetto evidente: niente parti che si compenetrano,
+  racchetta sempre in mano, nessun salto di posa tra un fotogramma e l'altro. Da guardare in prova vera: la piega in
+  avanti all'atterraggio del servizio (accentuata, ma è il movimento del B86) e il passaggio attesa → preparazione senza
+  saltello (§5). I fogli restano fuori dal repository (immagini pesanti): si rifanno con il comando del file.
 - Cambio di lato all'ultimo e volée (7,2 e 6,4 scatti al secondo nella posa): limiti già scritti nel B86 §8.6.
 
 ## 5. Saltello in attesa tolto (B98.19)

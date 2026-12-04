@@ -1702,3 +1702,8 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - File: `supershot-android/.../MainActivity.java` (nota sotto «Collega la TV»: lì non si gioca, si gioca dal computer su
   `super-shot.pages.dev`), `supershot-android/LEGGIMI.md`, `tools/test/b98-app-tv.test.mjs`, `docs/b98/tv.md` §6.10.
 - Verifiche: sito (b98-app-tv 10/10); compilazione dell'app dal workflow Android (qui non c'è l'SDK di Android).
+
+## 04/12/2026 · B98.8 fogli da vicino (diagnosi)
+- `scripts/movenze/fogli-gioco.mjs --nome scambio --passo 700 --prima 6 --dopo 6 --ogni 4` (181 fotogrammi, nessun
+  errore): vista «lato» giusta. Rovescio, attesa senza saltello e servizio con il lancio più alto: a occhio nessun difetto
+  evidente. Esito e punti da guardare in prova vera in `docs/b98/animazioni.md` §4. Nessun file del gioco cambiato.
