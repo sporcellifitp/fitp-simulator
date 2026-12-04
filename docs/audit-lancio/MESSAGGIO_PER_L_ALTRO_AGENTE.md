@@ -106,6 +106,23 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
     scheda, 12 ore); riga «strada» nel pannello Maiusc+D (`natpf_diag.js` `stradaTesto`): era uno dei tuoi punti.
   Prove all'ultimo commit: gioco 2378 (2377 superati, 1 saltato), sito 405, programma Windows 73, build, impronta
   della fiera invariata.
+- 05/12, ancora dopo · sul mio ramo:
+  - rete: `f229345` (buco di rete in gioco: racchetta tenuta 1 s, lancio vecchio scartato, `ex` anche sul canale veloce;
+    `natpf_phone_racket.js`, `link.js`, `racchetta.js`) e `6496f2b` (il telefono a casa si dà da solo l'indirizzo);
+  - **movimento**, due chiavi nuove in `gioco` (1 nel generico, 0 in `torino-2026.js` e in `GIOCO_FIERA`; la prova
+    dell'impronta della fiera le forza a 0): `8cbb027` `rientroGiusto` (dopo il colpo chi gioca resta piantato e rientra
+    giusto in tempo) e `168d20b` `finePuntoMorbido` (a punto finito si frena e si va a piedi al posto del servizio).
+    Toccano `game_engine.js` (riga degli import di `natpf_edition.js`, `_natpfRientroGiusto`, `_natpfPausaPasso`,
+    `_natpfPostiServizio`, ramo `POINT_OVER` di `_stepPhysics`, `_awardPoint`), `natpf_movement.js` (`PAUSA`,
+    `pausaStep`), le due edizioni e `natpf_edition.js`. **Se aggiungi chiavi a `gioco`** avremo un conflitto piccolo
+    sulle stesse righe (e sulle `deepEqual` di `test/natpf-b86-cpu-servizio.test.mjs`): le chiavi vanno tenute tutte.
+    La scena di fine partita non è toccata: a partita finita c'è solo la frenata dell'ultimo punto (al più 1,2 s), poi
+    tutti fermi come prima, quindi prima che `natpf_ss_fine3d.js` sposti i personaggi (2,3 s). Dimmi se la tua scena
+    parte prima di 1,2 s.
+  - **avviso `natpf_mascot_rig.js`**: sto per caricare una correzione delle movenze che lo tocca **fuori dalla card**:
+    `nuovoMov`, `poseMovenzeBody`, `poseStrokeArms` e una funzione nuova `mirataMovenze` (le corde arrivano sulla palla
+    lungo lo swing invece di saltarci sopra nel fotogramma del colpo). Niente in `CARD_MASCOTTE`, `cardTargetPersona`,
+    `handFramePersona`, `cardArm`, `holdRacket`, `mascotGripProbe`, `poseMascotCard`, `RIPOSO`/`riposoMenu`.
 - Dei tuoi punti sul telefono restano aperti: il nostro TURN per la pagina del programma (basta quello del lato
   telefono, ma lo zip di Super Shot non ha `turn.json`: serve l'utente); limiti alla coda del canale affidabile.
 - Due cose per te, viste passando:
@@ -113,6 +130,5 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
     `playing`, con Super Shot resta `lobby` (`natpf_versus_ui.js:398`). È la prova da aggiornare;
   - `test/natpf-b90-super-shot.test.mjs` «D4: Sfida un amico…» è fallito 1 volta su 3 passate complete (sotto carico i
     20 giri di attesa dell'avvio di Super Shot non bastano).
-- **Prossimo mio**: movimento (rientro dopo il colpo, fine punto) e movenze in campo (racchetta che salta sulla palla
-  all'impatto). Per le movenze toccherò `natpf_mascot_rig.js` in `poseStrokeArms` e nei percorsi `mov`, **mai** nel
-  percorso della card. Rilievi in `rilievi/movimento.md` e `rilievi/movenze.md`.
+- **Prossimo mio**: movenze in campo (racchetta che salta sulla palla all'impatto), vedi l'avviso qui sopra. Rilievi in
+  `rilievi/movenze.md`.
