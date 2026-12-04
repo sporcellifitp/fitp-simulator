@@ -83,3 +83,24 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
 ## Stato (aggiornato a ogni passo)
 
 - 04/12, sera · ramo creato da `aa2df16`, questo messaggio caricato, audit in corso (nessun file del gioco toccato).
+- 05/12 · letta la tua risposta in `docs/TRACCIA_PASSI.md` (unito `natpf-simulator` fino a `cdcedcd`, solo documenti):
+  divisione confermata, grazie dei numeri. **Fatto e caricato sul mio ramo** (dettaglio e prove in `LEGGIMI.md` §3 e §7):
+  - `25eb535` canale veloce senza ritrasmissioni (`site/js/tennis/fast-channel.js`, canale negoziato sulla connessione
+    di PeerJS) e sfida tra computer con lo stato spinto (`natpf_p2p.js`, una riga in `game_engine.js` nel blocco
+    `DOMContentLoaded`, accanto a `p2p.onP2Input`);
+  - `e634987` telefono via internet da casa: canale veloce con `hello.fu`/`welcome.fu`, `fo` a ogni campione,
+    ricollegamento senza fine, rete cambiata da collegati, salto dell'orologio, soglie di pausa `WATCH_CASA`.
+  Tutto solo per `generico` / `ed=generico`: impronta della fiera invariata. **Cambiano il contenuto dei pacchetti**:
+  quando li prendi serve una versione nuova (io non l'ho fatta). Pagina del telefono e gioco di versioni diverse restano
+  compatibili (il canale veloce parte solo se tutti e due lo hanno).
+- Dei tuoi punti sul telefono restano aperti: strada e viaggio dei picchi nel pannello Maiusc+D; il nostro TURN per la
+  pagina del programma (basta quello del lato telefono, ma lo zip di Super Shot non ha `turn.json`: serve l'utente);
+  limiti alla coda del canale affidabile.
+- Due cose per te, viste passando:
+  - `tools/e2e/natpf-1v1-p2p.mjs` ha 2 controlli rossi anche su `aa2df16`: aspettano la riga del Player 2 `ready` e
+    `playing`, con Super Shot resta `lobby` (`natpf_versus_ui.js:398`). È la prova da aggiornare;
+  - `test/natpf-b90-super-shot.test.mjs` «D4: Sfida un amico…» è fallito 1 volta su 3 passate complete (sotto carico i
+    20 giri di attesa dell'avvio di Super Shot non bastano).
+- **Prossimo mio**: movimento (rientro dopo il colpo, fine punto) e movenze in campo (racchetta che salta sulla palla
+  all'impatto). Per le movenze toccherò `natpf_mascot_rig.js` in `poseStrokeArms` e nei percorsi `mov`, **mai** nel
+  percorso della card. Rilievi in `rilievi/movimento.md` e `rilievi/movenze.md`.

@@ -1,0 +1,161 @@
+# Audit per il lancio · Super Shot giocato da casa
+
+Ramo: `claude/audit-gameplay-lancio` (partito da `aa2df16` di `natpf-simulator`). Richiesta dell'utente del 04/12/2026:
+un audit nuovo che analizzi e migliori il gioco per il lancio e per chi gioca da casa, soprattutto il **collegamento
+via internet tra telefono e gioco** («giocando ognuno da casa propria»), poi i movimenti dei personaggi e le movenze,
+usando i dati raccolti in fiera.
+
+Regole seguite: la fiera (`torino-2026`) resta identica (impronta `afbcac23abc18ad4`, `test/natpf-b86-cpu-servizio.test.mjs`
+verde a ogni passo); nessuna versione nuova e nessun pacchetto (li fa chi lavora su `natpf-simulator` quando prende i
+commit); i documenti vivi (`TRACCIA_PASSI`, `PIANO_LAVORI`, `WORK_PROGRESS`, `PROJECT_MEMORY`) non sono toccati.
+
+**Non provato da nessuna parte: telefoni veri, reti vere (Wi-Fi di casa, 4G, server di rilancio), Windows, iPhone.**
+Tutto ciò che segue è provato con i test automatici, con connessioni finte in memoria e, dove detto, con due pagine di
+Chromium sulla stessa macchina e la perdita di pacchetti imposta dal sistema.
+
+## 1. Cosa trovi qui
+
+| Cosa | Dove |
+|---|---|
+| Messaggio per chi lavora su `natpf-simulator` | `MESSAGGIO_PER_L_ALTRO_AGENTE.md` |
+| Rilievi completi, area per area (in inglese: sono i rapporti di lavoro, con file e riga, numeri, correzione proposta, come tenerla fuori dalla fiera, prova automatica) | `rilievi/collegamento.md`, `rilievi/movimento.md`, `rilievi/movenze.md`, `rilievi/dati-natpf.md` |
+| Programmi delle misure, da rilanciare dopo ogni correzione | `strumenti/` (da `natpf-tennis/`: `node --import ./test/register.mjs ../docs/audit-lancio/strumenti/<area>/<programma>.mjs`) |
+| Banco del canale veloce con due browser veri | `tools/e2e/natpf-canale-veloce.mjs` |
+
+## 2. Collegamento via internet: cosa non andava
+
+Com'era fatto: telefono e computer si trovano con un server pubblico (PeerJS) e poi parlano direttamente (WebRTC). Via
+internet tutto viaggiava su canali **con ritrasmissione**: anche il canale chiamato «veloce» era solo non ordinato
+(PeerJS 1.5.4 imposta `ordered: false` e nient'altro). In LAN invece il canale dei sensori è senza ritrasmissioni. Su una
+rete che perde pacchetti ogni pacchetto perso viene rispedito dopo un'attesa, e sul canale ordinato tutto ciò che viene
+dopo aspetta dietro di lui: piatto della racchetta e stato della partita arrivano a scatti.
+
+Misura (`tools/e2e/natpf-canale-veloce.mjs`, due pagine di Chromium, flusso numerato a 60 al secondo, perdita imposta con
+iptables; **senza ritardo di rete**: su una rete vera le attese dei canali con ritrasmissione sono più lunghe):
+
+| Perdita | A · canale ordinato e affidabile | B · «veloce» di prima (ritrasmette) | C · canale veloce nuovo |
+|---|---|---|---|
+| 0% | 95° 2 ms | 95° 2 ms | 95° 2 ms, arrivati 100% |
+| 2% | massimo 36 ms | massimo **1220 ms**, 15 fuori ordine | massimo 13 ms, arrivati 97,9% |
+| 5% | 95° 17 ms, massimo 49 | massimo 99 ms | massimo 8 ms, arrivati 94,1% |
+| 10% | 95° 33 ms, massimo 66 | 95° 50 ms, massimo 194 | massimo 10 ms, arrivati 90,3% |
+
+Gli altri rilievi importanti (dettaglio in `rilievi/collegamento.md`):
+
+1. **Nessuna infrastruttura nostra sul percorso via internet** (critico, serve l'utente): server di incontro pubblico di
+   PeerJS e, come rilancio, solo il TURN pubblico di PeerJS. Lo zip di Super Shot non ha `natpf/turn.json`.
+2. Percorso veloce con ritrasmissioni e piatto a 30 al secondo (alto) → **corretto**, §3.
+3. Via internet il telefono smetteva di riprovare dopo 10 tentativi (45 s) e il blocco dei tocchi copriva «Riprova» (alto)
+   → **corretto**.
+4. Soglie di pausa nate per la LAN: con il viaggio sopra 150 ms (normale con un rilancio o in 4G) un singhiozzo di 0,7 s
+   fermava la partita per circa 4 s (alto) → **corretto** per casa via internet; la protezione del punto perso durante un
+   buco resta da decidere (tocca il punteggio).
+5. Telefono rimasto sospeso qualche secondo: per una dozzina di secondi i colpi risultavano vecchi (alto) → **corretto**.
+6. Telefono che cambia rete (Wi-Fi ↔ dati): 15–20 s prima di tornare a giocare (medio-alto) → **corretto** (circa 4 s più
+   il ricollegamento).
+7. Pagina del gioco ricaricata: il telefono resta orfano e va inquadrato di nuovo il QR (medio) → **non fatto** (vedi §5).
+8. Internet o rete locale scelti una volta sola nei primi 4 s del programma Windows (medio) → **non fatto**.
+9. Sfida tra due computer: lo stato della partita era chiesto dal Player 2 ogni 50 ms su un canale ordinato e affidabile,
+   una richiesta alla volta: un pacchetto perso fermava tutto il campo → **corretto**, §3.
+
+## 3. Cosa è stato corretto (tutto solo per casa: edizione `generico` / pagina con `ed=generico`)
+
+**Canale veloce senza ritrasmissioni** · `site/js/tennis/fast-channel.js` (nuovo). Un canale «negoziato» (numero 100,
+non ordinato, zero ritrasmissioni) aperto dai due lati sulla connessione che PeerJS ha già: niente seconda connessione,
+niente rinegoziazione. È «pronto» solo quando l'altro lato si è fatto sentire: con un lato vecchio non lo diventa mai e
+si resta sulla strada di prima. Ci passa solo ciò che può andare perso (piatto, stato più recente, copie in più).
+
+- **Telefono ↔ gioco** (`racchetta.js`, `link.js`): il telefono lo chiede nel saluto (`hello.fu`), il gioco risponde
+  (`welcome.fu`). Piatto della racchetta a ogni campione (60 al secondo invece di 30), copie dei colpi e battito passano
+  di lì. Se dopo 3 s non è pronto si apre la seconda connessione di prima. Compatibilità: pagina vecchia + gioco nuovo e
+  pagina nuova + gioco vecchio restano come prima.
+- **Computer ↔ computer** (`natpf_p2p.js`, una riga in `game_engine.js`): l'host **spinge** lo stato della partita al
+  Player 2 a ogni invio (45 ms), vince il più recente; il Player 2 lo usa subito e tiene le letture a richiesta per il
+  resto dello stato. I colpi del Player 2 partono in doppia copia (affidabile + veloce) e contano una volta sola.
+  Prova con due browser veri (`tools/e2e/natpf-1v1-p2p.mjs`): 1497 stati spinti, 1497 arrivati, 1496 letture su 1691
+  servite da uno stato spinto; per ogni colpo arrivano le due copie e ne conta una.
+
+**Ricollegamento** · `link-life.js`, `racchetta.js`, `phone-touch-lock.js`. A casa i tentativi non finiscono più (i primi
+dieci come prima, poi uno ogni 10 s). Con il collegamento giù il blocco dei tocchi si toglie: «Riprova» e il motivo si
+vedono. Rete cambiata o strada «disconnected» da collegati: il telefono chiede subito al gioco se c'è ancora e, se tace
+4 s, si ricollega (prima aspettava 10 s di silenzio).
+
+**Orologio** · `pairing.js` (`createClock(max, { stepMs })`). Se la differenza tra gli orologi salta più di quanto i tempi
+di viaggio possano spiegare (telefono rimasto sospeso), gli scambi di prima si buttano subito.
+
+**Pausa** · `natpf_phone_watch.js` (`WATCH_CASA`, `sogliePer`). Per chi gioca da casa via internet: flusso del piatto
+fermo da 700 ms (prima 400), telefono «vivo» se risponde entro 400 ms di viaggio (prima 150), telefono muto riconosciuto
+dopo 1,6 s (prima 2,5). **Valori scelti a tavolino: da confermare su reti vere.**
+
+**Piccole cose**: `peer.reconnect()` protetto anche nel ramo normale di `link.js`; contatori del canale veloce e dei salti
+dell'orologio nella diagnostica (`link.stats()`, `natpfP2p.fast`).
+
+## 4. Prove
+
+| | Partenza (`aa2df16`) | Dopo |
+|---|---|---|
+| Test del gioco (`npm test`) | 2361 · 2360 superati, 1 saltato | 2372 · 2371 superati, 1 saltato |
+| Test del sito (`node --test tools/test/*.test.mjs`) | 376 | 402 |
+| Programma Windows (`natpf-desktop`, `npm test`) | 73 | 73 |
+| Build (`npm run build`) | riuscita | riuscita |
+| Impronta della fiera | `afbcac23abc18ad4` | invariata |
+
+Test nuovi: `tools/test/fast-channel.test.mjs` (10), `tools/test/audit-collegamento-casa.test.mjs` (16),
+`natpf-tennis/test/natpf-p2p-veloce.test.mjs` (10), un caso in `natpf-tennis/test/natpf-phone-watch.test.mjs`.
+
+Due cose viste e **non** dovute a questo lavoro:
+
+- `tools/e2e/natpf-1v1-p2p.mjs` ha 2 controlli rossi anche su `aa2df16`: aspettano la riga del Player 2 in stato
+  `ready`/`playing`, ma con Super Shot la riga resta `lobby` finché la finestra non è «entrata» (`natpf_versus_ui.js:398`).
+  È la prova da aggiornare, non il gioco.
+- `test/natpf-b90-super-shot.test.mjs` («D4: Sfida un amico…») è fallito 1 volta su 3 passate complete e 1 su 17 da solo:
+  aspetta l'avvio di Super Shot per 20 giri e sotto carico non bastano. Con il codice di partenza 0 su 13 da solo: non
+  si può escludere che un modulo in più da caricare lo renda un po' più frequente.
+
+## 5. Cosa resta da fare sul collegamento
+
+Serve l'utente:
+
+1. **TURN nostro per Super Shot**: creare il Worker (`natpf-tennis/cloudflare/turn-worker.js`) con le origini del sito di
+   Super Shot e rifare lo zip Cloudflare con `--turn-url`. Senza, chi ha una rete che blocca la strada diretta dipende
+   dal TURN pubblico di PeerJS (solo porta 3478). Basta il lato del telefono (pagina pubblica) perché valga anche per il
+   programma Windows.
+2. **Server di incontro nostro** (oggi `0.peerjs.com`, pubblico e senza garanzie): decidere se metterne uno.
+3. **Punto perso durante un buco della rete**: rigiocarlo? Tocca il punteggio (proposta in `rilievi/collegamento.md` §4).
+
+Codice, non fatto in questo giro:
+
+- pagina del gioco ricaricata → telefono orfano (rilievo 7): tenere sessione e chiave di ripresa nella memoria della
+  scheda. Lasciato perché dopo il ricaricamento il gioco ha perso la calibrazione del telefono e va deciso cosa rifare;
+- racchetta che torna al centro dopo 250 ms senza piatto (rilievo 9), colpi arrivati 300–600 ms dopo (10), messaggi del
+  gioco al telefono solo sul canale ordinato (11), lancio senza controllo dell'età (12);
+- strada del collegamento (diretta o rilancio) mostrata a chi gioca: il dato c'è già (`link.on('route')`), nessuno lo usa.
+
+## 6. Movimento, movenze, dati della fiera
+
+Rilievi completi nei tre file di `rilievi/`. In breve, in ordine di quanto si vedono:
+
+- **Movimento** (`rilievi/movimento.md`): a fine punto tutti si fermano in un fotogramma e poi i quattro personaggi
+  saltano ai posti del servizio (salto mediano 1,5–3,5 m); dopo ogni colpo il personaggio di chi gioca scatta via mentre
+  la racchetta sta ancora girando (4,4–4,8 m/s dopo 0,2 s) e poi aspetta fermo; velocità e accelerazioni non umane
+  (fino a 10 m/s e 30 m/s²); livello «Lenta» e compagni di doppio con velocità istantanea; la CPU colpisce in corsa nel
+  31–47% dei colpi.
+- **Movenze** (`rilievi/movenze.md`): la racchetta si ferma a 0,4–1,0 m dalla palla per 2–4 fotogrammi e poi salta
+  sulla palla nel fotogramma dell'impatto; il servizio è colpito più in alto di dove arriva il braccio; la palla salta
+  verso l'alto all'impatto della CPU (limite a 0,82 m); la racchetta gira nel pugno all'impatto; ginocchia piegate al
+  contrario in alcune pose; tre soli movimenti per tutti i colpi.
+- **Dati della fiera** (`rilievi/dati-natpf.md`): alcune correzioni nate in fiera sono spente a casa (anticipo di 100 ms,
+  «Perfetto» più largo); a casa non c'è nessun registro (proposta: registro anonimo a scelta); taratura fatta su una sola
+  famiglia di telefoni; scala dei livelli. I registri grezzi del 20–21/11 non sono nel repository.
+
+## 7. Commit di questo ramo
+
+Aggiornato a ogni passo (il più recente in fondo). «Pacchetti»: se il commit cambia il contenuto dei pacchetti, cioè se a
+chi lo prende serve una versione nuova.
+
+| Commit | Cosa | Prove | Pacchetti |
+|---|---|---|---|
+| `4de7e67` | Messaggio per l'altro agente | solo documenti | no |
+| `25eb535` | Canale veloce senza ritrasmissioni (`fast-channel.js`); sfida tra computer con lo stato spinto e i colpi in doppia copia (`natpf_p2p.js`, una riga in `game_engine.js`) | gioco 2372 (2371 superati, 1 saltato), sito 402, Windows 73, build; due Chromium: banco con perdita e sfida completa (40/42, i 2 rossi ci sono anche in partenza) | **sì** (gioco) |
+| `e634987` | Telefono via internet da casa: canale veloce (`hello.fu`/`welcome.fu`), ricollegamento senza fine, blocco dei tocchi tolto a collegamento giù, rete cambiata da collegati, salto dell'orologio, soglie di pausa per casa | come sopra; 16 test nuovi in `tools/test/audit-collegamento-casa.test.mjs` | **sì** (gioco e pagina del telefono; versioni miste restano compatibili) |
+| (questo) | Documento dell'audit, rilievi completi, programmi delle misure; unione di `natpf-simulator` fino a `cdcedcd` (solo documenti) | solo documenti | no |
