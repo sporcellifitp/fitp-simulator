@@ -222,6 +222,16 @@ try {
   check('   servono tutti e due (cambio del servizio dopo il primo game)', s1.served.player >= 1 && s2.served.opponent >= 1, `P1 ${s1.served.player}, P2 ${s2.served.opponent}`);
   check('   oltre 15 colpi del P2 con i dati del telefono: il P2 resta aggiornato (prima stato >16300 byte, scartato)', s2.hits >= 15 && s2.maxAge < 3000 && s2.guest === 'playing', `${s2.hits} colpi, snapshot più vecchio ${s2.maxAge} ms, stato ${s2.guest}`);
   check('   punteggio e servizio uguali sulle due sessioni', JSON.stringify(s1.score) === JSON.stringify(s2.score) && s1.server === s2.server, `P1 ${s1.score} ${s1.server} · P2 ${s2.score} ${s2.server}`);
+  // audit per il lancio (docs/audit-lancio): canale veloce senza ritrasmissioni tra i due computer (fast-channel.js).
+  // Pronto sui due lati, lo stato della partita spinto dall'host è quello che il P2 usa quasi sempre (le letture a
+  // richiesta restano per il resto dello stato), i colpi del P2 arrivano in doppia copia e contano una volta sola
+  const [f1, f2] = await Promise.all([p1.evaluate(() => __natpfTennis.natpfP2p.fast), p2.evaluate(() => __natpfTennis.natpfP2p.fast)]);
+  log('canale veloce · host ' + JSON.stringify(f1) + ' · P2 ' + JSON.stringify(f2));
+  check('   canale veloce pronto sui due computer', f1?.pronto === true && f2?.pronto === true);
+  check('   il P2 gioca sugli stati spinti dall’host (più della metà delle letture), quasi tutti arrivati', f2?.spinti > 100 && f2.spinti > f2.letture/2 && f2.received > f1.sent*.9, `P2: ${f2?.spinti} letture servite da uno stato spinto su ${f2?.letture}; arrivati ${f2?.received} di ${f1?.sent} mandati`);
+  // (senza perdita di pacchetti arriva prima la copia del canale affidabile, che parte per prima: quella veloce si scarta.
+  // Conta che per ogni colpo siano arrivate tutte e due e che una sola sia stata usata)
+  check('   colpi del P2 in doppia copia (canale affidabile e canale veloce): arrivano tutte e due, una sola conta', (f1?.fast || 0) + (f1?.dup || 0) >= s2.hits - 2 && (f1?.fast || 0) + (f1?.dup || 0) <= s2.hits + 4, `colpi del P2 ${s2.hits}; usata la copia veloce ${f1?.fast}, scartata come doppione ${f1?.dup}`);
 
   /* 6: il P2 esce e rientra */
   await c2.close(); log('P2 ha chiuso la pagina');

@@ -10,6 +10,9 @@
 import { createMatchRelay } from '../../scripts/match-relay.mjs';
 import { peerConfig, iceReady } from '@natpf/tennis/link.js';
 import { watchRoute } from '@natpf/tennis/ice-route.js';
+// Canale veloce (senza ritrasmissioni) sulla stessa connessione: stato della partita spinto dall'host e copia dei colpi
+// del P2. Chi non lo ha (browser, o altro computer con il gioco di prima) resta sulle letture di sempre
+import { openFastChannel, createLatest, createSeen } from '@natpf/tennis/fast-channel.js';
 
 export const P2P_PREFIX = 'natpf-sfida-';
 const NATPF_BASE = '/natpf/';
@@ -32,6 +35,11 @@ const RPC_TIMEOUT_MS = 4000;
 // PeerJS (serializzazione «json», la nostra) scarta in silenzio i messaggi da 16300 byte in su («Message too big for
 // JSON channel»): la risposta si manda a pezzi sotto questa misura. In caratteri: al massimo 3 byte UTF-8 ciascuno
 export const RPC_CHUNK_CHARS = 4500;
+// Stato spinto dall'host (messaggio «ps» sul canale veloce): vale finché l'ultima lettura intera (con presenza, colpi,
+// nomi) non è più vecchia di fullMaxMs; oltre, il collegamento affidabile è fermo e si aspetta la lettura vera
+export const PUSH = Object.freeze({ fullMaxMs: 1500 });
+// richieste del P2 che contano solo se arrivano subito: una copia parte anche sul canale veloce («fq»)
+export const urgentRequest = (method, url) => String(method || '').toUpperCase() === 'POST' && /^\/api\/racket\/swing(\?|$)/.test(String(url || ''));
 
 /* ---------- collegamento diretto (ICE): perché un canale non si apre ---------- */
 // Segnalazione e canale sono due cose diverse. Il server pubblico mette in contatto i due computer (offerta e risposta);
@@ -109,7 +117,9 @@ export function chunkText(text, size = RPC_CHUNK_CHARS){
 // Canale: send(obj), on('data'|'open'|'close'|'error', fn), close(), open. Messaggi:
 //   P2 → host  { t: 'hi', room, id }  { t: 'rq', i, m, u, b }      host → P2  { t: 'rs', i, s, b[, k, n] }  { t: 'no', why }
 // Una risposta grande arriva in n pezzi (k = 0…n−1) con lo stesso i: si ricompone qui.
-export function createRpcClient(conn, { timeoutMs = RPC_TIMEOUT_MS, onMessage = null } = {}){
+// sendFast(obj): copia della richiesta sul canale veloce, se c'è (false o assente: solo il canale affidabile). L'host
+// serve la prima copia che arriva e scarta l'altra (stesso i); la risposta torna sempre sul canale affidabile.
+export function createRpcClient(conn, { timeoutMs = RPC_TIMEOUT_MS, onMessage = null, sendFast = null } = {}){
   let seq = 0;
   const pending = new Map();
   const fail = why => { for (const [, p] of pending){ clearTimeout(p.timer); p.reject(new TypeError(why)); } pending.clear(); };
@@ -136,8 +146,12 @@ export function createRpcClient(conn, { timeoutMs = RPC_TIMEOUT_MS, onMessage = 
       return new Promise((resolve, reject) => {
         const timer = setTimeout(() => { pending.delete(i); reject(new TypeError('host senza risposta')); }, timeoutMs);
         pending.set(i, { resolve, reject, timer });
-        try { conn.send({ t: 'rq', i, m: String(method).toUpperCase(), u: url, b: body == null ? null : typeof body === 'string' ? body : JSON.stringify(body) }); }
-        catch (e){ clearTimeout(timer); pending.delete(i); reject(new TypeError('invio non riuscito')); }
+        const m = String(method).toUpperCase(), b = body == null ? null : typeof body === 'string' ? body : JSON.stringify(body);
+        try { conn.send({ t: 'rq', i, m, u: url, b }); }
+        catch (e){ clearTimeout(timer); pending.delete(i); reject(new TypeError('invio non riuscito')); return; }
+        // colpo o lancio: anche sul canale veloce. Se il canale affidabile sta rispedendo un pacchetto perso, il colpo
+        // arriva lo stesso in tempo (oltre P2_STALE_MS l'host non lo gioca più)
+        if (sendFast && urgentRequest(m, url)) try { sendFast({ t: 'fq', i, m, u: url, b }); } catch {}
       });
     },
     get pending(){ return pending.size; },
@@ -145,10 +159,12 @@ export function createRpcClient(conn, { timeoutMs = RPC_TIMEOUT_MS, onMessage = 
   };
 }
 // Lato host: risponde alle richieste del P2 con il relay locale, solo per la propria stanza e i percorsi permessi.
+// Restituisce { fast(d) }: la stessa richiesta arrivata dal canale veloce («fq»). Vale la prima copia (numero i).
 export function serveRpc(conn, { roomId, handle, onMessage = null }){
-  conn.on('data', async d => {
-    onMessage?.(d);
-    if (!d || d.t !== 'rq' || typeof d.u !== 'string' || d.u.length > 2048) return;
+  const seen = createSeen(256), stats = { fast: 0, reliable: 0, dup: 0 };
+  const serve = async (d, path) => {
+    if (!d || typeof d.u !== 'string' || d.u.length > 2048) return;
+    if (Number.isInteger(d.i)){ if (!seen.first(d.i)){ stats.dup++; return; } stats[path]++; }
     let url;
     try { url = new URL(d.u, 'http://p2p.invalid'); } catch { return; }
     // a pezzi se serve (vedi RPC_CHUNK_CHARS): prima una risposta troppo grande non partiva e il P2 aspettava invano
@@ -163,7 +179,13 @@ export function serveRpc(conn, { roomId, handle, onMessage = null }){
     if (body){ try { const o = JSON.parse(body); if (o && typeof o === 'object'){ o.room = roomId; body = JSON.stringify(o); } } catch {} }
     const res = await handle({ method: d.m, url: url.pathname + url.search, body });
     reply(res.status, d.m === 'GET' && url.pathname === '/api/match/state' && res.status === 200 ? compactMatchState(res.text) : res.text);
-  });
+  };
+  conn.on('data', d => { onMessage?.(d); if (d && d.t === 'rq') return serve(d, 'reliable'); });
+  return {
+    // dal canale veloce passano solo le richieste urgenti (colpo e lancio): il resto non ha motivo di stare lì
+    fast(d){ if (d && d.t === 'fq' && Number.isInteger(d.i) && urgentRequest(d.m, d.u)) return serve(d, 'fast'); },
+    get stats(){ return { ...stats }; },
+  };
 }
 
 /* ---------- caricamento di PeerJS (come il telefono-racchetta) ---------- */
@@ -188,9 +210,12 @@ const emitter = () => {
 // ICE e candidati di questo computer, blocked: quante volte)
 // onRoute / route: strada del collegamento con il P2 (ice-route.js: tipi dei candidati, protocollo, TURN), letta
 // all'ingresso del P2 e poi al massimo ogni 10 s; avvisa solo se cambia (diagnostica: sfida.strada)
-export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => Date.now(), timers = globalThis, openMs = HOST_OPEN_MS, openMaxMs = OPEN_MAX_MS, watch = watchRoute }){
+// openFast: canale veloce sulla connessione del P2 (fast-channel.js; null dove non c'è, es. canali finti delle prove)
+export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => Date.now(), timers = globalThis, openMs = HOST_OPEN_MS, openMaxMs = OPEN_MAX_MS, watch = watchRoute, openFast = openFastChannel }){
   const ev = emitter(), routeEv = emitter();
   let route = null, stopRoute = () => {};
+  let fast = null;                    // canale veloce verso il P2 in partita
+  let rpcStats = null;                // richieste del P2 in partita per strada (fast, reliable, dup): diagnostica
   const follow = c => { stopRoute(); route = null; stopRoute = watch(c.peerConnection, r => { if (c === conn){ route = r; routeEv.emit(r); } }, { timers }); };
   const S = { status: 'starting', error: null, peerId: peerIdForRoom(roomId), lastSeen: 0, guests: 0, blocked: 0, detail: null, guestId: null };
   const set = patch => { const before = S.status + S.error + S.blocked; Object.assign(S, patch); if (before !== S.status + S.error + S.blocked) ev.emit({ ...S }); };
@@ -236,13 +261,18 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
         if (conn && conn !== c) try { conn.close(); } catch {}
         conn = c; S.guests++; S.blocked = 0; S.guestId = typeof d.id === 'string' ? d.id.slice(0, 40) : null; seen(); set({ status: 'connected', error: null });
         follow(c);
+        // canale veloce di questo P2: ci arrivano le copie dei suoi colpi, ci parte lo stato della partita
+        try { fast?.close(); } catch {}
+        fast = null;
+        try { fast = openFast(c.peerConnection, { timers, onText: m => { if (c === conn) rpc.fast(m); } }); } catch { fast = null; }
+        rpcStats = () => rpc.stats;
         try { c.send({ t: 'ok', room: roomId }); } catch {}
         return;
       }
       seen();
     });
-    serveRpc(c, { roomId, handle: req => ok && c === conn ? handle(req) : Promise.resolve({ status: 403, text: '' }) });
-    c.on('close', () => { if (!opened && iceBlocked(ice)) blocked(); stopT(); if (c === conn){ conn = null; stopRoute(); route = null; set({ status: destroyed ? 'off' : 'lost' }); } });
+    const rpc = serveRpc(c, { roomId, handle: req => ok && c === conn ? handle(req) : Promise.resolve({ status: 403, text: '' }) });
+    c.on('close', () => { if (!opened && iceBlocked(ice)) blocked(); stopT(); if (c === conn){ conn = null; try { fast?.close(); } catch {} fast = null; stopRoute(); route = null; set({ status: destroyed ? 'off' : 'lost' }); } });
     c.on('error', e => { if (e?.type === 'negotiation-failed') blocked(); });
   });
   // persa la segnalazione: le connessioni aperte restano, ci si registra di nuovo per le prossime
@@ -262,7 +292,13 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
     get state(){ return { ...S }; },
     get route(){ return route; },
     ready, onStatus: ev.on, onRoute: routeEv.on,
-    destroy(){ destroyed = true; stopRoute(); timers.clearInterval(alive); timers.clearTimeout(again); for (const t of pending) timers.clearTimeout(t); pending.clear(); try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} set({ status: 'off' }); },
+    // canale veloce verso il P2 pronto (lui ce l'ha): lo stato si può spingere
+    get fastReady(){ return !!fast?.ready && !!conn?.open; },
+    // (con i colpi del P2 arrivati dalle due strade: fast, reliable, dup)
+    get fastStats(){ return fast ? { ...fast.stats, ...(rpcStats?.() || {}) } : null; },
+    // messaggio che vale solo se arriva subito (stato della partita «ps»); false se non è partito
+    pushFast(obj){ return !!(fast && conn?.open && fast.send(obj)); },
+    destroy(){ destroyed = true; try { fast?.close(); } catch {} fast = null; stopRoute(); timers.clearInterval(alive); timers.clearTimeout(again); for (const t of pending) timers.clearTimeout(t); pending.clear(); try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} set({ status: 'off' }); },
   };
 }
 
@@ -272,8 +308,23 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
 // 'chiusa' (host introvabile o muto da CLOSED_MS), 'occupata' (c'è già un altro Player 2)
 // resumeId: identità di ripresa di questo P2 (resta la stessa se ricarica la pagina, resumeIdFor): l'host lo riconosce e gli
 // ridà subito il posto. reconnect(): «Riconnetti», un nuovo tentativo subito (un solo tentativo alla volta)
-export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.now(), timers = globalThis, retryMs = [1000, 2000, 3000, 5000], openMs = OPEN_MS, openMaxMs = OPEN_MAX_MS, resumeId = null, watch = watchRoute }){
-  const ev = emitter(), routeEv = emitter();
+// openFast: canale veloce sulla connessione con l'host (come createP2pHost). pushed / onPush: ultimo stato spinto
+// dall'host { seq, epoch, snapshot, at }, più recente vince (il canale non ha ordine)
+export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.now(), timers = globalThis, retryMs = [1000, 2000, 3000, 5000], openMs = OPEN_MS, openMaxMs = OPEN_MAX_MS, resumeId = null, watch = watchRoute, openFast = openFastChannel }){
+  const ev = emitter(), routeEv = emitter(), pushEv = emitter();
+  let fast = null, pushed = null, pushEpoch = null;
+  const latest = createLatest(), pushStats = { got: 0, old: 0 };
+  const closeFast = () => { try { fast?.close(); } catch {} fast = null; pushed = null; pushEpoch = null; latest.reset(); };
+  const onFast = (c, d) => {
+    if (c !== conn || !d || d.t !== 'ps' || !d.s || typeof d.s !== 'object') return;
+    // stanza rinata sull'host (epoca nuova): i numeri ripartono
+    const epoch = typeof d.e === 'string' ? d.e : null;
+    if (epoch !== pushEpoch){ pushEpoch = epoch; latest.reset(); }
+    if (!latest.newer(d.q)){ pushStats.old++; return; }
+    pushStats.got++;
+    pushed = { seq: Number(d.q), epoch, snapshot: d.s, at: now() };
+    pushEv.emit(pushed);
+  };
   // strada del collegamento con l'host (come createP2pHost)
   let route = null, stopRoute = () => {};
   const S = { status: 'starting', error: null, hostId: peerIdForRoom(roomId), attempts: 0, lastSeen: 0, missingSince: 0, blocked: 0, detail: null };
@@ -295,7 +346,7 @@ export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.no
   };
   function drop(c, wait){
     if (c !== conn) return;
-    conn = null; rpc = null; timers.clearTimeout(openT); stopRoute(); route = null;
+    conn = null; rpc = null; timers.clearTimeout(openT); stopRoute(); route = null; closeFast();
     if (!destroyed){ if (S.error !== 'occupata') set({ status: S.lastSeen ? 'lost' : 'connecting' }); retry(wait); }
   }
   function connect(){
@@ -308,12 +359,14 @@ export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.no
     const ice = watchIce(c), t0 = now();
     // fine del tentativo (chiuso, errore, tempo scaduto): un canale mai aperto dice perché
     const end = () => { if (c !== conn) return; if (!opened) failed(ice); drop(c); };
-    rpc = createRpcClient(c, { onMessage: d => {
+    rpc = createRpcClient(c, { sendFast: m => !!fast && fast.send(m), onMessage: d => {
       if (c !== conn) return;
       S.lastSeen = now();
       if (d?.t === 'ok' && !ok){
         ok = true; S.attempts = 0; S.missingSince = 0; S.blocked = 0; set({ status: 'connected', error: null });
         stopRoute(); stopRoute = watch(c.peerConnection, r => { if (c === conn){ route = r; routeEv.emit(r); } }, { timers });
+        closeFast();
+        try { fast = openFast(c.peerConnection, { timers, onText: m => onFast(c, m) }); } catch { fast = null; }
       }
       // stanza occupata da un altro Player 2: si riprova più tardi (entra se l'altro esce). Prima si chiudeva il canale
       // e poi si lasciava: la chiusura riprovava subito, senza i 4 s
@@ -356,21 +409,89 @@ export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.no
     get state(){ return { ...S }; },
     get connected(){ return S.status === 'connected' && !!conn?.open; },
     get route(){ return route; },
-    onStatus: ev.on, onRoute: routeEv.on,
+    onStatus: ev.on, onRoute: routeEv.on, onPush: pushEv.on,
+    get pushed(){ return pushed; },
+    get fastReady(){ return !!fast?.ready && !!conn?.open; },
+    get fastStats(){ return fast ? { ...fast.stats, ...pushStats } : null; },
     request(req){ return rpc && S.status === 'connected' ? rpc.request(req) : Promise.reject(new TypeError('host non collegato')); },
     // «Riconnetti»: chiude il tentativo (o il collegamento muto) e ne fa subito uno nuovo, senza una nuova partita
     reconnect(){
       if (destroyed) return false;
       timers.clearTimeout(retryT); retryT = null; S.attempts = 0;
       const c = conn;
-      if (c){ conn = null; rpc = null; timers.clearTimeout(openT); stopRoute(); route = null; try { c.close(); } catch {} }
+      if (c){ conn = null; rpc = null; timers.clearTimeout(openT); stopRoute(); route = null; closeFast(); try { c.close(); } catch {} }
       set({ status: S.lastSeen ? 'lost' : 'connecting' });
       if (!peer || peer.destroyed) makePeer();
       else if (peerOpen) connect();
       else { try { peer.reconnect(); } catch {} retry(500); }
       return true;
     },
-    destroy(){ destroyed = true; stopRoute(); timers.clearInterval(alive); timers.clearTimeout(retryT); timers.clearTimeout(openT); try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} set({ status: 'off' }); },
+    destroy(){ destroyed = true; stopRoute(); closeFast(); timers.clearInterval(alive); timers.clearTimeout(retryT); timers.clearTimeout(openT); try { conn?.close(); } catch {} try { peer?.destroy(); } catch {} set({ status: 'off' }); },
+  };
+}
+
+/* ---------- stato della partita sul P2: letture intere e stato spinto dall'host ---------- */
+// Prima il P2 aveva lo stato solo dalle sue letture (GET /api/match/state, una alla volta sul canale affidabile): con
+// 100 ms di andata e ritorno tra le due case vedeva 10 stati al secondo invece dei 22 che l'host produce, e a ogni
+// pacchetto perso la lettura in corso (e quelle dopo) aspettava la ritrasmissione. Ora l'host spinge ogni snapshot sul
+// canale veloce appena lo fa; qui la lettura del motore (motion_controls, ogni 50 ms) trova subito lo snapshot più
+// nuovo dentro l'ultima lettura intera, mentre la lettura vera continua dietro, una alla volta come prima, per tutto
+// il resto (presenza, «pronto», colpi, nomi, orologio).
+//   request(url) → Promise<{ status, text }>: la lettura vera (RPC)
+//   pushed()     → ultimo stato spinto { seq, epoch, snapshot } o null
+// La risposta fatta con lo stato spinto non porta «now»: l'orologio dell'host si allinea solo sulle letture vere
+// (motion_controls.hostClock: lì partenza e arrivo sono quelli di un viaggio vero). Porta «pushed: 1».
+export function createGuestState({ request, pushed, usable = () => true, now = () => Date.now(), fullMaxMs = PUSH.fullMaxMs }){
+  const G = { full: null, fullAt: -Infinity, served: -Infinity, flight: null };
+  const stats = { letture: 0, spinti: 0 };
+  const seqOf = j => Number(j?.snapshotSeq) || 0;
+  const pump = url => {
+    if (G.flight) return G.flight;
+    const p = G.flight = (async () => request(url))().then(res => {
+      if (res?.status === 200){
+        let j = null; try { j = JSON.parse(res.text); } catch {}
+        if (j && typeof j === 'object'){
+          // stanza rinata: i numeri degli snapshot ripartono
+          if (G.full && j.epoch !== G.full.epoch) G.served = -Infinity;
+          G.full = j; G.fullAt = now(); G.served = Math.max(G.served, seqOf(j));
+        }
+      } else if (res?.status === 404){ G.full = null; G.served = -Infinity; }
+      return res;
+    }).finally(() => { if (G.flight === p) G.flight = null; });
+    return p;
+  };
+  // risposta fatta con lo stato spinto, se ce n'è uno più nuovo dell'ultimo dato al motore (null altrimenti)
+  const synth = () => {
+    const push = pushed();
+    if (!(push && G.full && usable() && push.epoch === (G.full.epoch ?? null) && push.seq > G.served && now() - G.fullAt <= fullMaxMs)) return null;
+    G.served = push.seq; stats.spinti++;
+    const j = { ...G.full, snapshotSeq: push.seq, snapshot: push.snapshot, snapshotAgeMs: 0, pushed: 1 };
+    delete j.now;
+    return { status: 200, text: JSON.stringify(j) };
+  };
+  const waiters = new Set();
+  return {
+    get stats(){ return { ...stats }; },
+    reset(){ G.full = null; G.fullAt = -Infinity; G.served = -Infinity; },
+    // è arrivato uno stato spinto: la lettura che sta aspettando la rete lo prende subito
+    notify(){ for (const w of [...waiters]) w(); },
+    async read(url){
+      const ready = synth();
+      if (ready){ pump(url).catch(() => {}); return ready; }
+      const flight = pump(url);
+      // prima lettura (o stanza persa): serve quella intera
+      if (!G.full){ stats.letture++; return flight; }
+      // si aspetta la lettura vera, ma se intanto l'host spinge uno stato nuovo si risponde con quello
+      let wake = null;
+      const pushedNow = new Promise(r => { wake = () => r(null); waiters.add(wake); });
+      const first = await Promise.race([flight.then(res => ({ res }), err => ({ err })), pushedNow]);
+      waiters.delete(wake);
+      if (first){ if (first.err) throw first.err; stats.letture++; return first.res; }
+      const late = synth();
+      if (late) return late;
+      stats.letture++;
+      return flight;
+    },
   };
 }
 
@@ -396,7 +517,8 @@ export const isP2Input = (req, res) => String(req?.method || '').toUpperCase() =
 
 /* ---------- installazione: intercetta fetch per i percorsi del relay ---------- */
 export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOptions = null } = {}){
-  const ev = emitter(), routeEv = emitter(), inputEv = emitter();
+  const ev = emitter(), routeEv = emitter(), inputEv = emitter(), pushEv = emitter();
+  let guestState = null;
   const params = new URLSearchParams(win?.location?.search || '');
   const role = (params.get('role') || 'p1').toLowerCase() === 'p2' ? 'p2' : 'p1';
   const room = (params.get('room') || '').trim().toUpperCase();
@@ -407,6 +529,10 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
     // host: il P2 ha mandato un colpo o un lancio (POST /api/racket/swing accettato dal relay locale). Il motore legge
     // subito lo stato (motion_controls.pollNow) invece di aspettare il prossimo giro (C10)
     onP2Input: inputEv.on,
+    // P2: l'host ha spinto uno stato nuovo sul canale veloce. Il motore lo legge subito (motion_controls.pollNow)
+    onHostPush: pushEv.on,
+    // canale veloce tra i due computer: { pronto, ... } per la diagnostica (null fuori dalla sfida senza server)
+    get fast(){ const side = api.mode === 'host' ? api.host : api.mode === 'guest' ? api.guest : null; return side ? { pronto: !!side.fastReady, ...(side.fastStats || {}), ...(api.mode === 'guest' && guestState ? guestState.stats : {}) } : null; },
     get active(){ return !!api.mode; },
     // route: strada del collegamento tra i due computer (ice-route.js), onRoute a ogni cambio (diagnostica: sfida.strada).
     // Letta dal lato attivo, che la azzera quando il P2 cade: prima era una copia che restava all'ultima strada anche a
@@ -433,7 +559,11 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
   // P2 arrivato con il link di invito p2p: le richieste vanno all'host
   if (forced && role === 'p2' && room && room !== 'DEFAULT'){
     api.mode = 'guest'; api.roomId = room; api.status = 'starting';
-    getPeer().then(P => { api.guest = createP2pGuest({ Peer: P, roomId: room, options: options(), resumeId: resumeIdFor(room, win.sessionStorage) }); api.guest.onStatus(relayStatus); followRoute(api.guest); relayStatus(api.guest.state); })
+    getPeer().then(P => {
+      api.guest = createP2pGuest({ Peer: P, roomId: room, options: options(), resumeId: resumeIdFor(room, win.sessionStorage) }); api.guest.onStatus(relayStatus); followRoute(api.guest); relayStatus(api.guest.state);
+      guestState = createGuestState({ request: url => api.guest.request({ method: 'GET', url }), pushed: () => api.guest.pushed, usable: () => api.guest.connected });
+      api.guest.onPush(p => { guestState.notify(); pushEv.emit(p); });
+    })
       .catch(() => relayStatus({ status: 'error', error: 'libreria' }));
   }
   // una stanza alla volta: due richieste ravvicinate non devono lasciare il motore su una stanza senza Peer
@@ -445,6 +575,13 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
     if (isP2Input(req, res)) inputEv.emit({ at: Date.now() });
     return res;
   };
+  // stato spinto: lo snapshot com'è nel relay (con il suo numero e la sua ora), l'epoca della stanza per chi lo riceve
+  function pushSnapshot(){
+    const h = api.host;
+    if (!h?.fastReady) return false;
+    const r = api.local?.rooms?.get(String(api.roomId || '').toUpperCase());
+    return r?.matchSnapshot ? h.pushFast({ t: 'ps', q: r.stateSeq, e: r.epoch, s: r.matchSnapshot }) : false;
+  }
   async function createHostRoom(body){
     api.mode = 'host'; api.local ||= createLocalRelay({ host: win.location?.host || 'localhost' });
     let res = null, json = null;
@@ -476,12 +613,17 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
     const method = String(init.method || input?.method || 'GET').toUpperCase(), body = init.body ?? null;
     if (api.mode === 'guest'){
       if (!api.guest) throw new TypeError('host non collegato');
+      // stato della partita: lo snapshot spinto dall'host, se c'è, senza aspettare la rete (createGuestState)
+      if (method === 'GET' && url.pathname === '/api/match/state' && guestState) return toResponse(await guestState.read(url.pathname + url.search));
       return toResponse(await api.guest.request({ method, url: url.pathname + url.search, body }));
     }
     if (api.mode === 'host'){
       // una nuova stanza (nuova sfida dal menu) riparte da capo con il proprio Peer
       if (url.pathname === '/api/match/create' && method === 'POST') return startHost(body);
-      return toResponse(await api.local.handle({ method, url: url.pathname + url.search, body }));
+      const res = await api.local.handle({ method, url: url.pathname + url.search, body });
+      // snapshot appena scritto nel relay: subito al P2 sul canale veloce (se lui ce l'ha), senza aspettare che lo chieda
+      if (method === 'POST' && url.pathname === '/api/match/sync' && res.status === 200) pushSnapshot();
+      return toResponse(res);
     }
     if (url.pathname === '/api/match/create' && method === 'POST'){
       if (!forced){
