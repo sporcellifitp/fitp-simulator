@@ -934,5 +934,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.21 «retro» al posto di «dorso» nei testi lunghi (fiera e pagina del telefono). Gioco 2351/2351, sito 366/366.
 - [x] Zip del sito (Stadio, B98, `185d274`): 24.499.457 B, sha256 `8ed9bbbd…feeaaf`, istruzioni date all'utente
       (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`). [ ] L'utente pubblica `super-shot.pages.dev`.
+- [~] Versione TV (scelta: Android prima, `docs/b98/tv.md` §6): [x] TV.1 lato web (ponte dell'app, abbinamento senza QR,
+      provato in Chromium); [ ] TV.2 app Android `supershot-android/` (APK dal workflow «Super Shot app Android»).
 - [ ] versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.

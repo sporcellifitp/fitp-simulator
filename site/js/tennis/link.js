@@ -25,7 +25,13 @@
 // Orologi: ogni secondo il computer chiede l'ora al telefono e tiene la stima col viaggio più breve; così l'istante del
 // colpo (il picco del movimento, misurato sul telefono) si porta sull'orologio del computer senza dipendere da quando il
 // computer, magari impegnato a disegnare, riesce a leggere il messaggio.
-import { LanPeer, isLanMode, isPhoneLanMode } from './lan-transport.js';
+import { LanPeer as LanPeerRete, isLanMode, isPhoneLanMode as isPhoneLanModeRete } from './lan-transport.js';
+// B98 TV.1: gioco e telefono nella stessa app (Super Shot per Android, docs/b98/tv.md §6): il ponte dell'app
+// (app-transport.js) al posto della rete. Per il collegamento del telefono è un collegamento locale come la LAN (niente
+// TURN, trasporto «lan-webrtc» nel registro); nel QR «app=1». Fuori dall'app (nessun ponte) tutto come prima
+import { AppPeer, isAppMode } from './app-transport.js';
+const LanPeer = isAppMode() ? AppPeer : LanPeerRete;
+const isPhoneLanMode = () => isAppMode() || isPhoneLanModeRete();
 import { decodeSensor } from './sensor-packet.js';
 import { createRacketMotion } from './racket-motion.js';
 import { phoneInputTime } from './input-time.js';
@@ -98,7 +104,7 @@ export function netWhy(n, { lan = isLanMode(), casa = paginaDiCasa() } = {}){
 // solo il parametro di prova passa al telefono e all'amico, nient'altro dell'indirizzo
 export const testSearch = () => { if (isLanMode()) return '?lan=1'; const m = /[?&](peer=[^&#]+)/.exec(location.search); return m ? '?' + m[1] : ''; };
 // B98.15: per il QR del telefono: con «tel=internet» la pagina del telefono non va in LAN (niente ?lan=1)
-export const phoneTestSearch = () => { if (isPhoneLanMode()) return '?lan=1'; const m = /[?&](peer=[^&#]+)/.exec(location.search); return m ? '?' + m[1] : ''; };
+export const phoneTestSearch = () => { if (isAppMode()) return '?app=1'; if (isPhoneLanMode()) return '?lan=1'; const m = /[?&](peer=[^&#]+)/.exec(location.search); return m ? '?' + m[1] : ''; };
 
 let libP = null;
 export const loadPeer = () => libP || (libP = new Promise((res, rej) => {

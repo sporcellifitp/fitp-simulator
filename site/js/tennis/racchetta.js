@@ -5,7 +5,13 @@ import { SHOT_NAMES, shotFlags } from './shot-options.js';
 import { parsePairing } from './pairing.js';
 import { createSwingDetector, sampleFromMotion } from './swing-detect.js';
 import { createCalibration, PLAN, GESTURE_PLAN, calibrationPlan, CAL } from './calibration.js';
-import { LanPeer, isLanMode } from './lan-transport.js';
+import { LanPeer as LanPeerRete, isLanMode as isLanModeRete } from './lan-transport.js';
+// B98 TV.1: dentro l'app di Super Shot (gioco sulla TV, questa pagina sul telefono) i messaggi passano dal ponte dell'app
+// (app-transport.js). Per questa pagina è un collegamento locale come la LAN: stessi tempi, nessuna seconda connessione
+// via internet, piatto mandato a ogni campione. Fuori dall'app (nessun ponte) LanPeer e isLanMode sono quelli di sempre
+import { AppPeer, isAppMode } from './app-transport.js';
+const LanPeer = isAppMode() ? AppPeer : LanPeerRete;
+const isLanMode = () => isAppMode() || isLanModeRete();
 import { encodeSensor, SENSOR_HZ } from './sensor-packet.js';
 import { peerConfig, loadPeer, LINK_TIMES, netWhy, iceReady } from './link.js';
 // B45.1: controllo di vita a 10 s, tentativi senza fine in LAN, ripartenza sulla rete che torna, racconto della caduta

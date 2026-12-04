@@ -2114,3 +2114,9 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   spostata in avanti di `ritardoContatto()` = √(2·sopra/g). Il colpo arriva in discesa con i tempi di prima. Con
   `lancioSopra` 0 `pallaServizio` restituisce la palla vera: fiera identica. Codice nuovo sul servizio: usare
   `pallaServizio`, non `ball.pos.y`/`ball.vel.y` (tranne il disegno della palla e lo sguardo in prima persona).
+
+- **Gioco e telefono nella stessa app** (B98 TV.1, `docs/b98/tv.md` §6): `site/js/tennis/app-transport.js` è un terzo
+  trasporto con la forma di LanPeer, acceso solo con `app=1` e il ponte `window.SuperShotApp` (`invia`, `abbina`;
+  ricezione `window.__superShotApp`). In `link.js` e `racchetta.js` entra come alias di `LanPeer`/`isLanMode`
+  (`isPhoneLanMode`): ogni ramo della LAN vale anche per l'app. Codice nuovo sul collegamento del telefono: pensare
+  anche a questo caso.

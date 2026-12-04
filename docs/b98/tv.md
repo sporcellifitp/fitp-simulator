@@ -120,3 +120,20 @@ racchetta e telecomando.
   grafica «Bassa» e i personaggi del codice. Da misurare.
 - Pixel e Chromecast: niente secondo schermo (solo il ripiego del 6.2 punto 5).
 - Store: Google Play chiede un account sviluppatore, schede, privacy (sensori, nessun dato personale).
+
+### 6.5 Fatto: TV.1 (04/12), lato web
+
+- Scelta dell'utente (04/12): **Android prima**.
+- `site/js/tennis/app-transport.js`: `AppPeer` / `AppConnection` con la forma di LanPeer (open, connection, data, close,
+  `sendFast`, `sendMotion` con i pacchetti binari in base64). Contratto con l'app: `window.SuperShotApp.invia(testo)`
+  consegna all'altra pagina, che riceve con `window.__superShotApp(testo)`; `SuperShotApp.abbina(indirizzo)` chiede
+  all'app di aprire la pagina del telefono. Si accende solo con `app=1` nell'indirizzo **e** il ponte presente.
+- Pagina del telefono (`racchetta.js`) e collegamento del gioco (`link.js`): nell'app il ponte prende il posto della LAN
+  (alias di `LanPeer` e `isLanMode`/`isPhoneLanMode`: stessi rami, stesse prove di sempre); nel QR `?app=1`.
+- Gioco (`natpf_phone_racket.js`): nell'app il collegamento parte subito e l'indirizzo del QR va all'app (`_abbinaApp`).
+- Prove: `tools/test/b98-app-tv.test.mjs` (6: apertura, ordine, percorso veloce, sensori binari identici, chiusura,
+  ponte assente); `tools/e2e/b98-app-tv.mjs` (Chromium, ponte finto con BroadcastChannel, build generica): il gioco chiede
+  l'abbinamento, la pagina del telefono si collega in 15 ms senza QR né rete, nessun errore.
+- Non fatto ancora: TV.2 (l'app Android), i menu dal telefono come telecomando nell'app, i personaggi 3D nell'app
+  (`persone3dDisponibili` oggi solo con il programma Windows), testi «Collegato al computer» → TV. Non provato su un
+  telefono vero.

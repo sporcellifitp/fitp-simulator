@@ -1646,3 +1646,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   presa orizzontale sulla pagina del telefono (`site/js/tennis/lingua.js`, `racchetta.js`, `racchetta.html`). Prove:
   `test/natpf-gesture-anim.test.mjs`, `tools/e2e/natpf-gesti-*.mjs`. I commenti nel codice restano (non si leggono).
 - Verifiche: gioco 2351/2351, sito 366/366, build fiera e generica. La fiera riceve i testi con la prossima versione.
+
+## 04/12/2026 · B98 TV.1 gioco e telefono nella stessa app (lato web)
+- Richiesta dell'utente (04/12): giocare solo con l'app sul telefono e il mirroring sulla TV (TV = gioco e menu, telefono =
+  racchetta e telecomando); scelta: Android prima. Proposta e passi in `docs/b98/tv.md` §6.
+- File: `site/js/tennis/app-transport.js` (nuovo), `site/js/tennis/link.js`, `site/js/tennis/racchetta.js` (alias della
+  LAN), `natpf-tennis/src/natpf/natpf_phone_racket.js` (`_abbinaApp`), `tools/test/b98-app-tv.test.mjs` (6),
+  `tools/e2e/b98-app-tv.mjs`.
+- Verifiche: sito 372/372, gioco 2351/2351, programma Windows 72/72, build fiera e generica, impronta della fiera
+  `afbcac23abc18ad4`; prova in Chromium con il ponte finto: collegato in 15 ms, 23 messaggi, nessun errore.
+- Non verificato: app Android (non c'è ancora), telefono e TV veri.

@@ -21,6 +21,7 @@ import { NATPF_BUILD } from '@natpf/tennis/version.js';
 import * as THREE from 'three';
 import { createPhoneLink, phoneTestSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
+import { isAppMode, ponteApp } from '@natpf/tennis/app-transport.js';   // B98 TV.1
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
 import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome } from './natpf_edition.js';
 import { telefonoNoto, segnaTelefono, dimenticaTelefono } from './natpf_telefoni_noti.js';   // B96.8
@@ -611,6 +612,18 @@ export class NatpfPhoneRacket {
     // B45.1: attività di chi ha in mano il telefono (gesti e tocchi arrivati dal telefono: il chiosco la conta) e ultima
     // caduta del collegamento con il suo motivo (natpf_cadute.js: { motivo, causa, ms, at, counted, end, before, fonte })
     this.activityListeners = new Set(); this.drop = null;
+    // B98 TV.1 · gioco dentro l'app di Super Shot (sulla TV, docs/b98/tv.md §6): il collegamento parte subito e la pagina
+    // del telefono la apre l'app (_abbinaApp), senza QR. Fuori dall'app (nessun ponte) non cambia niente
+    this._appUrl = null;
+    if (isAppMode() && this.fixedRole !== 'p2') queueMicrotask(() => this.start().catch(() => {}));
+  }
+  // indirizzo del QR all'app, una volta per indirizzo e solo senza telefono collegato (gate nuovo → indirizzo nuovo)
+  _abbinaApp(){
+    if (!isAppMode() || this.connected || this.standSlot) return;
+    const url = this.pairingUrl;
+    if (!url || url === this._appUrl) return;
+    this._appUrl = url;
+    try { ponteApp()?.abbina?.(url); } catch {}
   }
   // B28: calibrazione dello stand (natpf_trial_learn.readCalMode: 'play' giocando, 'gesti', 'none') e profilo semplice
   // automatico. Con «Giocando» e «Nessuna» il telefono non fa i gesti: appena ha i sensori attivi e comincia a calibrare il
@@ -763,7 +776,7 @@ export class NatpfPhoneRacket {
       const ph = link.L.phone, pairs = link.L.pairs || 0;
       if (pairs > seenPairs || ((seenPhone === 'off' || seenPhone === 'sensors') && ph && ph !== 'off' && ph !== 'sensors')) this._activity();
       seenPhone = ph; seenPairs = pairs;
-      this._sendGrip(); this._autoProfile(); this._syncPhoneState(); this._changed();
+      this._sendGrip(); this._autoProfile(); this._syncPhoneState(); this._changed(); this._abbinaApp();
     });
     // B45.1: anche i gesti della calibrazione, i tocchi sul telefono («Tutto chiaro», frecce, «Sono pronto», «Avanti ›»,
     // mano, rivincita, segno «qui è successo un problema») e i colpi valgono come attività per il chiosco
@@ -797,7 +810,7 @@ export class NatpfPhoneRacket {
     await link.start();
     // (cambiato posto mentre partiva: vale il collegamento nuovo)
     if (this.link !== link){ this._starting = null; return this.start(); }
-    this._changed();
+    this._changed(); this._abbinaApp();
     return this;
   }
 

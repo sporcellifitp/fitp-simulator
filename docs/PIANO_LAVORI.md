@@ -80,9 +80,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi (04/12) zip del sito per `super-shot.pages.dev` (Stadio, `185d274`, 24.499.457 B, sha256 `8ed9bbbd…feeaaf`) e
   guida aggiornata (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`); provato estratto in Chromium. Lo pubblica l'utente. Il
   programma di prova `prova-23` è di prima del B98.15: per la prova finale serve un installer di prova nuovo.
-- **Prossima azione esatta:** versione TV (app sul telefono +
-  mirroring: la TV diventa il gioco, il telefono il telecomando; proposta in `docs/b98/tv.md` §6, domande all'utente);
-  poi B98.8 fogli da vicino (vista «lato» di `scripts/movenze/fogli-gioco.mjs`), resto di B98.7, riepilogo finale B98.
+- Poi B98 TV.1 (04/12, scelta dell'utente: Android prima): gioco e pagina del telefono nella stessa app, ponte
+  `site/js/tennis/app-transport.js`, abbinamento senza QR (`_abbinaApp`). Sito 372/372, gioco 2351/2351, Windows 72/72,
+  impronta della fiera identica; provato in Chromium con un ponte finto (`tools/e2e/b98-app-tv.mjs`).
+- **Prossima azione esatta:** TV.2, app Android `supershot-android/` (MainActivity, SchermoTv, Ponte, Risorse,
+  `prepara-gioco.mjs`, workflow `.github/workflows/supershot-android.yml`): commit, controllare l'esecuzione del workflow
+  (test di unità, lint, APK negli Artifacts); poi personaggi 3D nell'app (`persone3dDisponibili` anche con
+  `window.SuperShotApp`), testi «Collegato al computer» → TV, menu dal telefono come telecomando nell'app; poi B98.8 fogli
+  da vicino, resto di B98.7, riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 
