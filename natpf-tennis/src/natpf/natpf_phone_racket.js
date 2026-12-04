@@ -374,6 +374,21 @@ export function racketTiltFromFace(face){
   return { pitch: clamp((face.roll || 0)*.5, -40, 40), roll: clamp(face.pitch || 0, -45, 45), yaw: clamp(face.yaw, -50, 50) };
 }
 
+// Audit per il lancio (solo casa): via internet un buco di 300 ms nei dati del piatto faceva tornare la racchetta al
+// centro e poi saltare di nuovo dov'era. Qui l'ultima inclinazione buona resta per TILT_HOLD.holdMs e poi rientra al
+// centro in modo continuo in TILT_HOLD.easeMs. In fiera (stessa rete) resta il ritorno immediato di prima.
+export const TILT_HOLD = Object.freeze({ holdMs: 1000, easeMs: 400 });
+const TILT_ZERO = Object.freeze({ pitch: 0, roll: 0, yaw: 0 });
+export function tiltTenuto(last, ageMs, { holdMs = TILT_HOLD.holdMs, easeMs = TILT_HOLD.easeMs } = {}){
+  if (!last || !Number.isFinite(ageMs) || ageMs < 0) return { ...TILT_ZERO };
+  if (ageMs <= holdMs) return { pitch: last.pitch, roll: last.roll, yaw: last.yaw };
+  const u = Math.min(1, (ageMs - holdMs)/Math.max(1, easeMs)), k = 1 - u*u*(3 - 2*u);
+  return { pitch: last.pitch*k + 0, roll: last.roll*k + 0, yaw: last.yaw*k + 0 };   // + 0: mai «-0»
+}
+// Audit per il lancio (solo casa): il tocco del lancio consegnato tardi (rete ferma e poi ripartita) alzava la palla
+// quando chi gioca non se lo aspettava più. Come per i colpi: oltre PHONE_STALE_S non vale.
+export const tossVecchio = (t, nowS, casa) => !!casa && Number.isFinite(t?.at) && Number.isFinite(nowS) && nowS - t.at > PHONE_STALE_S;
+
 const euler = new THREE.Euler(), quat = new THREE.Quaternion(), identity = new THREE.Quaternion();
 // Come character.js di NATPF: la rotazione integrata è solo presentazione e deriva nel tempo, quindi se ne
 // mostra una parte limitata (al massimo ~0,7 rad), pesata dall'affidabilità del campione.
@@ -780,7 +795,8 @@ export class NatpfPhoneRacket {
     // (posto dello stand con la modalità fiera, B41.2: niente QR, indirizzo fisso e prova della chiave)
     // (audit per il lancio, docs/audit-lancio: casa = prodotto per casa. Canale veloce senza ritrasmissioni via internet e
     // orologio che si accorge del telefono rimasto sospeso; in fiera il collegamento resta com'era)
-    const link = this.link = createPhoneLink(this.standSlot ? { stand: { slot: this.standSlot } } : { casa: edizione()?.id === 'generico' });
+    this.casa = !this.standSlot && edizione()?.id === 'generico'; this.tiltBuono = null;
+    const link = this.link = createPhoneLink(this.standSlot ? { stand: { slot: this.standSlot } } : { casa: this.casa });
     // (B45.1: sensori attivati sul telefono, «Attiva i sensori», o telefono abbinato con il QR: c'è qualcuno, per il chiosco)
     let seenPhone = link.L.phone, seenPairs = link.L.pairs || 0;
     link.on('change', () => {
@@ -799,7 +815,7 @@ export class NatpfPhoneRacket {
     link.on('cal', e => { if (['attempt', 'free', 'selection'].includes(e?.kind)) this._activity(); this._onCal(e); });
     link.on('tut', e => { if (e?.ok || e?.nav) this._activity(); this._onTut(e); });
     link.on('swing', s => { this._activity(); this._onSwing(s); });
-    link.on('toss', () => { this._activity(); this._onToss(); });
+    link.on('toss', t => { this._activity(); this._onToss(t); });
     link.on('prep', p => { this._activity(); this._onPrep(p); });
     link.on('hand', e => { this._activity(); this._onPhoneHand(e.hand); });
     // B72: lingua scelta sul telefono (toccata, o annunciata al collegamento: link)
@@ -1309,9 +1325,10 @@ export class NatpfPhoneRacket {
     segnaCaduta(this.dropSlot, end.motivo);
     this._diag('caduta', { motivo: end.motivo, causa: end.causa, fonte: 'telefono', before, dopoS: Math.round(tel.ms/100)/10 });
   }
-  _onToss(){
+  _onToss(t){
     const mc = this.engine.motionController;
     if (!mc || !this.ready) return;
+    if (tossVecchio(t, performance.now()/1000, this.casa)){ this.ignoredTosses = (this.ignoredTosses || 0) + 1; return; }
     if (this.localP2) mc._emitP2Toss({ source: 'phone', shotType: 'lob', speed: 1.1, dirX: 0, dirY: -.9 });
     else mc._emitToss({ source: 'natpf-phone', shotType: 'lob', speed: 1.1, dirX: 0, dirY: -.9, role: this.engine.playerRole });
   }
@@ -1530,7 +1547,10 @@ export class NatpfPhoneRacket {
     if (ready){
       // presa orizzontale: la racchetta segue il piatto del telefono; altrimenti il flusso dei sensori (LAN)
       const face = this.link.face && this.link.face(), motion = face ? null : this.link.motion();
-      const tilt = face ? racketTiltFromFace(face) : motion && !motion.stale ? racketTiltFromRotation(motion.rotation, motion.confidence) : { pitch: 0, roll: 0, yaw: 0 };
+      const now = performance.now();
+      let tilt = face ? racketTiltFromFace(face) : motion && !motion.stale ? racketTiltFromRotation(motion.rotation, motion.confidence) : null;
+      if (tilt && this.casa) this.tiltBuono = { tilt, at: now };
+      else if (!face && !(motion && !motion.stale)) tilt = this.casa && this.tiltBuono ? tiltTenuto(this.tiltBuono.tilt, now - this.tiltBuono.at) : { pitch: 0, roll: 0, yaw: 0 };
       if (tilt) mc.phoneState.orientation = { ...mc.phoneState.orientation, ...tilt, accelMag: 0 };
     }
     if (was !== ready) mc._notifyStatus({ webcam: mc.webcamActive, phone: ready, p1Phone: ready && this.engine.playerRole === 'p1', p2Phone: ready && this.engine.playerRole === 'p2' });

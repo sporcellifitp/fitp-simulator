@@ -158,7 +158,7 @@ const strada = source.slice(source.indexOf('const sendFast = m => {'), source.in
 function telefono({ veloceNasce = true } = {}){
   const timers = [], made = [], second = [];
   const sandbox = {
-    isLanMode: () => false, performance: { now: () => 123 }, Math,
+    isLanMode: () => false, performance: { now: () => 123 }, Math, Number, det: { seen: [], setExpect(d){ this.seen.push(d); } },
     setTimeout: (fn, ms) => { const t = { fn, ms }; timers.push(t); return t; }, clearTimeout: t => { const i = timers.indexOf(t); if (i >= 0) timers.splice(i, 1); },
     openFastChannel: (pc, opts) => { if (!veloceNasce) return null; const f = { pc, opts, ready: false, sent: [], closed: false, send(m){ if (!this.ready) return false; this.sent.push(m); return true; }, close(){ this.closed = true; } }; made.push(f); return f; },
   };
@@ -168,7 +168,7 @@ function telefono({ veloceNasce = true } = {}){
     const peer={destroyed:false,connect(id,o){const f={o,open:true,sent:[],h:{},on(k,fn){this.h[k]=fn;},send(m){this.sent.push(m);},close(){this.open=false;}};globalThis.second.push(f);return f;}};
     const conn={open:true,peerConnection:{nome:'pc'}};
     ${strada}
-    globalThis.api={sendFast,openVeloce,openFast,closeFast,conn,get lastRx(){return lastRx},get veloce(){return veloce},get fast(){return fast}};`, Object.assign(sandbox, { second }));
+    globalThis.api={sendFast,openVeloce,openFast,closeFast,onExpect,det,conn,get lastRx(){return lastRx},get veloce(){return veloce},get fast(){return fast}};`, Object.assign(sandbox, { second }));
   // (scatta la prima attesa in corso, come farebbe il tempo)
   const scatta = () => timers.shift().fn();
   // (gli oggetti nati nel contesto di prova hanno un altro Array: si confrontano come testo)
@@ -260,6 +260,40 @@ test('telefono: il sospetto scatta solo a casa, via internet, da collegati; su �
 });
 
 /* ---------- pagina del gioco ricaricata: il telefono rientra da solo (solo a casa) ---------- */
+test('verso atteso del colpo (ex): a casa va anche sul canale veloce con un contatore; in fiera e senza canale resta com’era', async () => {
+  const A = await gioco({ casa: true, hello: { fu: 1 } });
+  try {
+    A.main.sent.length = 0;
+    A.link.send({ t: 'ex', d: 1 }); A.link.send({ t: 'ex', d: -1 }); A.link.send({ t: 'ph', ph: 'play' });
+    assert.deepEqual(A.F.made[0].sent.filter(m => m.t === 'ex'), [{ t: 'ex', d: 1, n: 1 }, { t: 'ex', d: -1, n: 2 }]);
+    assert.deepEqual(A.main.sent, [{ t: 'ex', d: 1, n: 1 }, { t: 'ex', d: -1, n: 2 }, { t: 'ph', ph: 'play' }], 'la copia sul canale ordinato resta, gli altri messaggi solo lì');
+    A.F.made[0].ready = false; A.link.send({ t: 'ex', d: 0 });
+    assert.deepEqual(A.main.sent.at(-1), { t: 'ex', d: 0 }, 'canale non pronto: come prima, senza contatore');
+  } finally { A.link.stop(); }
+  const B = await gioco({ casa: false, hello: { fu: 1 } });
+  try {
+    B.main.sent.length = 0; B.link.send({ t: 'ex', d: 1 });
+    assert.deepEqual(B.main.sent, [{ t: 'ex', d: 1 }]); assert.equal(B.F.made.length, 0);
+  } finally { B.link.stop(); }
+});
+
+test('telefono: del verso atteso vale il più nuovo (la copia in ritardo del canale ordinato non rimette quello di prima)', () => {
+  const T = telefono();
+  T.api.openVeloce(T.api.conn); T.made[0].ready = true;
+  T.made[0].opts.onText({ t: 'ex', d: 1, n: 1 });
+  T.made[0].opts.onText({ t: 'ex', d: -1, n: 3 });       // il 2 si è perso
+  T.api.onExpect({ t: 'ex', d: 1, n: 1 });               // copie in ritardo dal canale ordinato
+  T.api.onExpect({ t: 'ex', d: 0, n: 2 });
+  T.api.onExpect({ t: 'ex', d: -1, n: 3 });
+  assert.deepEqual(T.j(T.api.det.seen), [1, -1]);
+  T.api.onExpect({ t: 'ex', d: 1 });                     // gioco di prima (senza contatore): vale sempre
+  assert.deepEqual(T.j(T.api.det.seen), [1, -1, 1]);
+  // collegamento nuovo (gioco ricaricato: il contatore riparte da 1)
+  T.api.openVeloce(T.api.conn); T.made[1].ready = true;
+  T.made[1].opts.onText({ t: 'ex', d: 0, n: 1 });
+  assert.deepEqual(T.j(T.api.det.seen), [1, -1, 1, 0]);
+});
+
 function memoria(){ const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m }; }
 
 test('memoria della scheda: indirizzo e chiave di ripresa valgono 12 ore; dati rovinati o vecchi non valgono', async () => {

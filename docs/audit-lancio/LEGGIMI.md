@@ -109,6 +109,12 @@ chiave di ripresa restano nella memoria della scheda per 12 ore: se la pagina si
 dopo un blocco) il telefono rientra da solo. Con le pagine vere: circa 3 s dal ricaricamento. «Scollega» cancella la
 memoria; se l'indirizzo risulta ancora occupato si riparte con uno nuovo, come prima.
 
+**Buco di rete in gioco** · `natpf_phone_racket.js` (`tiltTenuto`, `tossVecchio`), `link.js` e `racchetta.js` (`ex`).
+A casa: se per un momento il piatto non arriva la racchetta resta dov'era per 1 s e poi rientra al centro in 0,4 s
+(prima: tornava al centro di scatto dopo 250 ms e risaltava); un lancio al servizio consegnato oltre 0,6 s dopo il tocco
+non alza la palla (come già per i colpi); il verso atteso del colpo va al telefono anche sul canale veloce con un
+contatore, e il telefono tiene il più nuovo.
+
 **Diagnostica** · `natpf_diag.js` (`stradaTesto`). Nel pannello Maiusc+D una riga «strada»: stessa rete, diretta via
 internet o server di rilancio (nostro o pubblico), tempo di viaggio, stato del canale veloce, salti dell'orologio.
 
@@ -157,8 +163,10 @@ Serve l'utente:
 
 Codice, non fatto in questo giro:
 
-- racchetta che torna al centro dopo 250 ms senza piatto (rilievo 9), colpi arrivati 300–600 ms dopo (10), messaggi del
-  gioco al telefono solo sul canale ordinato (11), lancio senza controllo dell'età (12);
+- colpi arrivati 300–600 ms dopo il gesto (rilievo 10): il motore li tratta come fatti al più 0,3 s prima. Cambia
+  l'esito dei colpi, va provato con gli scambi di prova: lasciato;
+- internet o rete locale scelti una volta sola nei primi 4 s del programma (rilievo 8): serve una prova sul programma
+  Windows vero, lasciato;
 - strada del collegamento mostrata a chi gioca fuori dal pannello di diagnostica (per esempio un avviso quando passa da
   un rilancio): oggi è solo nel pannello Maiusc+D.
 
@@ -193,3 +201,4 @@ chi lo prende serve una versione nuova.
 | `db58eee` | Prova con il gioco vero e la pagina vera del telefono (`tools/e2e/natpf-telefono-internet.mjs`), con la perdita di pacchetti | 5/5 senza perdita, 6/6 al 5% e al 10% | no |
 | `14f3dd6` | Sfida tra due case dal programma Windows: con internet passa dal collegamento diretto e l'invito porta al sito pubblico | gioco 2376 (2375 superati, 1 saltato), sito 402, Windows 73, build; 4 test nuovi in `test/natpf-p2p.test.mjs` | **sì** (gioco) |
 | `7fac3e4` | Pagina del gioco ricaricata: a casa il telefono rientra da solo, senza QR (`link.js` `sessionMemo`, `pairing.js`); riga «strada» nel pannello Maiusc+D (`natpf_diag.stradaTesto`) | gioco 2378 (2377 superati, 1 saltato), sito 405, Windows 73, build; con le pagine vere il telefono rientra in circa 3 s (`tools/e2e/natpf-telefono-internet.mjs`, 7/7) | **sì** (gioco) |
+| (ultimo) | Buco di rete in gioco a casa: racchetta tenuta 1 s e poi rientro morbido, lancio vecchio scartato, verso atteso del colpo anche sul canale veloce (`natpf_phone_racket.js`, `link.js`, `racchetta.js`) | gioco 2382 (2381 superati, 1 saltato), sito 407, Windows 73, build | **sì** (gioco e pagina del telefono) |

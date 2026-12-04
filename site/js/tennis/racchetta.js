@@ -513,7 +513,7 @@ function onData(c, d){
     // avanzamento del tutorial dal computer: scheda mostrata, schede viste (solo informazione: «ho capito» è acceso da subito, B28)
     case 'tp': if (gate){ setGate(gateOnProgress(gate, d)); paint(); } break;
     // verso del colpo atteso (da che parte arriva la palla): +1 da destra a sinistra, -1 da sinistra a destra, 0 non si sa
-    case 'ex': det.setExpect(d.d); break;
+    case 'ex': onExpect(d); break;
     case 'practice': if (inputMode==='touch' && SHOT_NAMES[d.shot]){ selectedShot = d.shot; paintShots(); } break;
     // rivincita offerta dal computer a fine partita nello stesso schermo (B20), o tolta (on 0)
     case 'rm': rematch = rematchOnMsg(d); if (sensor === 'ready') paint(); break;
@@ -617,10 +617,18 @@ const sendFast = m => {
 // nasce sulla stessa connessione, senza rinegoziare. Finché non è pronto i messaggi veloci viaggiano sul canale
 // affidabile (sendFast → false → send); se dopo VELOCE_WAIT_MS non lo è (browser che non lo permette) si apre la seconda
 // connessione di prima. Dal gioco ci arriva il battito «hb»: vale come segno di vita
+// verso atteso del colpo dal computer. Dal canale veloce arriva con un contatore (n): vale solo il più nuovo, così la copia
+// in ritardo del canale ordinato non rimette quello della palla di prima (audit per il lancio)
+let exSeen = 0;
+function onExpect(d){
+  if (Number.isFinite(d.n)){ if (d.n <= exSeen) return; exSeen = d.n; }
+  det.setExpect(d.d);
+}
 function openVeloce(c){
   closeFast();
   let v = null;
-  try { v = openFastChannel(c.peerConnection, { onText: () => { if (veloce === v && c === conn) lastRx = performance.now(); } }); } catch (e){ v = null; }
+  exSeen = 0;
+  try { v = openFastChannel(c.peerConnection, { onText: d => { if (veloce === v && c === conn){ lastRx = performance.now(); if (d && d.t === 'ex') onExpect(d); } } }); } catch (e){ v = null; }
   veloce = v;
   if (!v) return openFast();
   veloceT = setTimeout(() => { veloceT = null; if (veloce === v && !v.ready && c === conn) openFast({ keep: true }); }, VELOCE_WAIT_MS);

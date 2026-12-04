@@ -180,7 +180,7 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
   // connessione del telefono via internet (per il battito sul percorso veloce)
   let prevTick = null, clSaid = null, relinkAt = -Infinity, fastConn = null;
   // canale veloce senza ritrasmissioni del telefono collegato (solo casa, via internet; null altrimenti)
-  let veloce = null;
+  let veloce = null, exN = 0;
   const closeVeloce = () => { const v = veloce; veloce = null; if (v) try { v.close(); } catch (e){} };
   const dropped = d => emit('drop', d);
   // stand: indirizzo del Peer fisso (cambia con un abbinamento nuovo), Peer dell'abbinamento (solo a foglio aperto),
@@ -589,7 +589,14 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
     get ready(){ return this.connected && L.phone === 'ready'; },
     // latenza di un colpo: metà del viaggio più il tempo per riconoscerlo sul telefono (serve per l'attesa del colpo)
     get latency(){ return ((clock.rtt ?? 80)/2 + 40)/1000; },
-    send(m){ if (conn && conn.open) try { conn.send(m); } catch (e){} },
+    // (audit per il lancio, solo casa via internet: il verso atteso del colpo «ex» va anche sul canale veloce, con un
+    // contatore. Con il canale ordinato fermo dietro un pacchetto perso arrivava quello della palla di prima; il telefono
+    // tiene il più nuovo. Le pagine di prima ignorano il campo in più.)
+    send(m){
+      if (!conn || !conn.open) return;
+      if (veloce?.ready && m && m.t === 'ex'){ m = { ...m, n: ++exN }; veloce.send(m); }
+      try { conn.send(m); } catch (e){}
+    },
     cmd(c){ this.send({ t: 'cmd', c }); },
     // «Ricollega»: il telefono rifà il collegamento (canali nuovi) con la sua chiave di ripresa, senza ricaricare la pagina
     relink(){ if (!this.connected) return false; relinkAt = Date.now(); this.cmd('relink'); return true; },
