@@ -9,7 +9,7 @@ import { LanPeer as LanPeerRete, isLanMode as isLanModeRete } from './lan-transp
 // B98 TV.1: dentro l'app di Super Shot (gioco sulla TV, questa pagina sul telefono) i messaggi passano dal ponte dell'app
 // (app-transport.js). Per questa pagina è un collegamento locale come la LAN: stessi tempi, nessuna seconda connessione
 // via internet, piatto mandato a ogni campione. Fuori dall'app (nessun ponte) LanPeer e isLanMode sono quelli di sempre
-import { AppPeer, isAppMode } from './app-transport.js';
+import { AppPeer, isAppMode, perLaTv } from './app-transport.js';
 const LanPeer = isAppMode() ? AppPeer : LanPeerRete;
 const isLanMode = () => isAppMode() || isLanModeRete();
 import { encodeSensor, SENSOR_HZ } from './sensor-packet.js';
@@ -50,7 +50,8 @@ const linguaGioco = linguaDalGioco(location.search);
 const presa3d = edizioneTelefono(location.search) === 'generico' && $('#grip3d') ? lettorePresa($('#grip3d')) : null;
 let lang = linguaGioco || readLang(), langPending = null, langDirty = false, langArm = null, langArmT = null;
 // testo nella lingua della pagina (i testi nascono in italiano: si traducono quando si scrivono)
-const L = s => phoneText(s, lang);
+// B98 TV.2: nell'app di Super Shot il gioco è sulla TV: «computer» → «TV» in tutti i testi (app-transport.js, perLaTv)
+const L = isAppMode() ? s => perLaTv(phoneText(s, lang)) : s => phoneText(s, lang);
 // B41 · telefono dello stand (modalità fiera): il posto abbinato resta su questo telefono (localStorage: tra un giorno e
 // l'altro e dopo una ricarica), con l'indirizzo fisso e la chiave che non viaggia mai (stand-pairing.js). Il QR
 // dell'abbinamento (#sp=…) vale solo a foglio aperto sul computer

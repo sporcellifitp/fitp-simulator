@@ -121,3 +121,12 @@ export class AppPeer extends Events {
     this.emit('close');
   }
 }
+
+// Testi della pagina del telefono nell'app: il gioco è sulla TV, non sul computer («Collegato al computer» → «Collegato
+// alla TV», «Guarda il computer» → «Guarda la TV»; anche in inglese). Solo nell'app (racchetta.js, LS).
+const SULLA_TV = Object.freeze([
+  [/\bal computer\b/g, 'alla TV'], [/\bsul computer\b/g, 'sulla TV'], [/\bdel computer\b/g, 'della TV'],
+  [/\bdal computer\b/g, 'dalla TV'], [/\bil computer\b/g, 'la TV'], [/\bIl computer\b/g, 'La TV'],
+  [/\bthe computer\b/g, 'the TV'], [/\bThe computer\b/g, 'The TV'], [/\bcomputer\b/g, 'TV'],
+]);
+export const perLaTv = s => typeof s === 'string' ? SULLA_TV.reduce((t, [r, v]) => t.replace(r, v), s) : s;

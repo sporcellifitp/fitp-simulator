@@ -4,7 +4,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { AppPeer, isAppMode, ponteApp, aBase64, daBase64 } from '../../site/js/tennis/app-transport.js';
+import { AppPeer, isAppMode, ponteApp, aBase64, daBase64, perLaTv } from '../../site/js/tennis/app-transport.js';
 
 const LINK = fs.readFileSync(new URL('../../site/js/tennis/link.js', import.meta.url), 'utf8');
 const PHONE = fs.readFileSync(new URL('../../site/js/tennis/racchetta.js', import.meta.url), 'utf8');
@@ -123,4 +123,15 @@ test('TV.2 · app Android e pagine usano lo stesso contratto: SuperShotApp.invia
   assert.match(RIS, /TELEFONO = ORIGINE \+ "\/natpf\/tennis\/racchetta\.html"/);
   // la pagina del telefono che il gioco chiede (link.js: racchetta.html accanto al gioco, ?app=1, #s=…&k=…) è quella che l'app accetta
   assert.match(RIS, /for \(String kv : q\.split\("&"\)\) if \(kv\.equals\("app=1"\)\) app = true;/);
+});
+
+test('TV.2 · nell\'app il telefono dice «TV» e non «computer», con gli articoli giusti; fuori dall\'app come prima', () => {
+  assert.equal(perLaTv('Collegato al computer'), 'Collegato alla TV');
+  assert.equal(perLaTv('Guarda il computer per iniziare.'), 'Guarda la TV per iniziare.');
+  assert.equal(perLaTv('Mi collego al gioco sul computer.'), 'Mi collego al gioco sulla TV.');
+  assert.equal(perLaTv('Il computer ha scollegato il telefono.'), 'La TV ha scollegato il telefono.');
+  assert.equal(perLaTv('Connected to the computer'), 'Connected to the TV');
+  assert.equal(perLaTv('Collegamento…'), 'Collegamento…');
+  assert.equal(perLaTv(null), null);
+  assert.match(PHONE, /const L = isAppMode\(\) \? s => perLaTv\(phoneText\(s, lang\)\) : s => phoneText\(s, lang\);/);
 });

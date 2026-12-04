@@ -1656,3 +1656,20 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: sito 372/372, gioco 2351/2351, programma Windows 72/72, build fiera e generica, impronta della fiera
   `afbcac23abc18ad4`; prova in Chromium con il ponte finto: collegato in 15 ms, 23 messaggi, nessun errore.
 - Non verificato: app Android (non c'è ancora), telefono e TV veri.
+
+## 04/12/2026 · B98 TV.2 app Android di Super Shot (prima versione)
+- `supershot-android/` (MainActivity, SchermoTv, Ponte, Risorse, `prepara-gioco.mjs`, `LEGGIMI.md`), workflow
+  `.github/workflows/supershot-android.yml`; contratto Java↔JS in `tools/test/b98-app-tv.test.mjs`. Commit `bba5224`.
+- Verifiche: RisorseTest e PonteTest 8/8 (javac + JUnit qui); workflow run 47342518215 verde (prove di unità, lint, APK;
+  artifact `super-shot-apk` 31,9 MB). La prova «Browser direct LAN» del commit `9e388b7` era rossa per un controllo
+  delle statistiche ICE di Chromium letto `null` (8/9); sul commit dopo, stesso codice di rete, verde: instabile, non
+  legato al ponte.
+- Non verificato: installazione su un telefono, TV via Smart View/Miracast.
+
+## 04/12/2026 · B98 TV.2b personaggi 3D nell'app e «TV» sul telefono
+- File: `natpf-tennis/src/natpf/natpf_personaggi3d.js` (`persone3dDisponibili` con `app`), `test/natpf-b85-personaggi3d`,
+  `site/js/tennis/app-transport.js` (`perLaTv`), `site/js/tennis/racchetta.js` (`L` per la TV nell'app),
+  `tools/test/b98-app-tv.test.mjs` (8), `docs/b98/tv.md` §6.7.
+- Verifiche: gioco 2351/2351, sito 374/374, impronta della fiera `afbcac23abc18ad4` identica, build generica; e2e
+  `tools/e2e/b98-app-tv.mjs` con il ponte finto: «Collegato alla TV», nessun errore.
+- Non verificato: personaggi 3D nella WebView di un telefono vero (memoria, tempi di caricamento).

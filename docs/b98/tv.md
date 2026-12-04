@@ -150,4 +150,19 @@ racchetta e telecomando.
   anche con caratteri speciali (provato con node); contratto con `app-transport.js` in `tools/test/b98-app-tv.test.mjs`.
   APK, lint e prove con l'SDK di Android: dal workflow.
 - Limiti noti: senza secondo schermo (Chromecast, Pixel) l'app non gioca ancora (TV.2b: gioco sul telefono copiato sulla
-  TV); i video del gioco (intro della fiera) non hanno le richieste a pezzi; personaggi 3D nell'app ancora spenti.
+  TV); i video del gioco (intro della fiera) non hanno le richieste a pezzi; personaggi 3D nell'app ancora spenti
+  (accesi in TV.2b, §6.7).
+- Workflow «Super Shot app Android» sul commit `bba5224` (run 47342518215): prove di unità, lint e APK verdi; artifact
+  `super-shot-apk` (31,9 MB compresso, APK di prova firmato con la chiave di debug). Non installato su un telefono.
+
+### 6.7 TV.2b (04/12): personaggi 3D nell'app e «TV» sul telefono
+
+- Personaggi 3D: `persone3dDisponibili()` (`natpf_personaggi3d.js`) li accendeva solo nel programma Windows e in
+  sviluppo; ora anche nell'app (ponte `SuperShotApp` presente). Il gioco nell'app è locale come nel programma Windows:
+  i modelli sono negli assets, non scaricati. Fuori dall'app (sito, browser) come prima. Interruttore dell'evento
+  (`persone3dAccese`) rispettato.
+- Testi del telefono nell'app: il gioco è sulla TV, quindi «Collegato al computer» → «Collegato alla TV», «Guarda il
+  computer» → «Guarda la TV» (anche in inglese), con `perLaTv` di `app-transport.js` applicato a `L(...)` di
+  `racchetta.js` solo quando `isAppMode()`. Nel browser i testi restano quelli di sempre.
+- Prove: `tools/test/b98-app-tv.test.mjs` (8), `natpf-b85-personaggi3d` (app accesa, evento spento); e2e
+  `tools/e2e/b98-app-tv.mjs` con il ponte finto: «Collegato alla TV», nessun errore.

@@ -185,6 +185,8 @@ test('B85.8 scelta in fiera: «Personaggi 3D» solo nella fiera e solo nel progr
   assert.equal(persone3dDisponibili({ desktop: null, dev: false }), false, 'browser (Cloudflare): no');
   assert.equal(persone3dDisponibili({ desktop: {}, dev: false }), true, 'programma Windows: sì');
   assert.equal(persone3dDisponibili({ desktop: {}, dev: false, evento: false }), false, 'edizione che non la accende: no');
+  assert.equal(persone3dDisponibili({ desktop: null, dev: false, app: true }), true, 'app di Super Shot per Android (B98 TV.2): sì');
+  assert.equal(persone3dDisponibili({ desktop: null, dev: false, app: true, evento: false }), false);
   delete globalThis.natpfDesktop;
   assert.equal(resolveCast('persone3d'), null, 'senza il programma Windows la voce non vale');
   globalThis.natpfDesktop = {};

@@ -83,11 +83,13 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi B98 TV.1 (04/12, scelta dell'utente: Android prima): gioco e pagina del telefono nella stessa app, ponte
   `site/js/tennis/app-transport.js`, abbinamento senza QR (`_abbinaApp`). Sito 372/372, gioco 2351/2351, Windows 72/72,
   impronta della fiera identica; provato in Chromium con un ponte finto (`tools/e2e/b98-app-tv.mjs`).
-- **Prossima azione esatta:** TV.2, app Android `supershot-android/` (MainActivity, SchermoTv, Ponte, Risorse,
-  `prepara-gioco.mjs`, workflow `.github/workflows/supershot-android.yml`): commit, controllare l'esecuzione del workflow
-  (test di unità, lint, APK negli Artifacts); poi personaggi 3D nell'app (`persone3dDisponibili` anche con
-  `window.SuperShotApp`), testi «Collegato al computer» → TV, menu dal telefono come telecomando nell'app; poi B98.8 fogli
-  da vicino, resto di B98.7, riepilogo finale B98.
+- Poi TV.2 (`bba5224`): app Android `supershot-android/`, workflow verde (run 47342518215, APK negli Artifacts); TV.2b:
+  personaggi 3D nell'app e «TV» al posto di «computer» sul telefono nell'app (gioco 2351/2351, sito 374/374, fiera
+  identica).
+- **Prossima azione esatta:** TV.3, telefono come telecomando dei menu nell'app: sulla pagina del telefono, quando è
+  collegato e il gioco è nel menu, frecce/OK/Indietro che arrivano al gioco come tasti (il menu Stadio ha già la
+  navigazione con frecce/Invio/Esc in `natpf_super_shot.js`; modello `natpf_remote.js` `_key`). Prima leggere come il
+  telefono sa che il gioco è nel menu. Poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

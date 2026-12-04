@@ -2120,3 +2120,8 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   ricezione `window.__superShotApp`). In `link.js` e `racchetta.js` entra come alias di `LanPeer`/`isLanMode`
   (`isPhoneLanMode`): ogni ramo della LAN vale anche per l'app. Codice nuovo sul collegamento del telefono: pensare
   anche a questo caso.
+- **App Android di Super Shot** (B98 TV.2/TV.2b, `supershot-android/LEGGIMI.md`): il gioco generico (Stadio) sta negli
+  assets dell'app e si apre da `https://appassets.androidplatform.net/` (contesto sicuro: sensori e WebGL come sul sito).
+  Nell'app il gioco è locale come nel programma Windows: `persone3dDisponibili()` accende i personaggi 3D anche con il
+  ponte `SuperShotApp`. Sul telefono nell'app «computer» diventa «TV» (`perLaTv`, solo testi mostrati). Testo nuovo della
+  pagina del telefono che nomina il computer: passa da `L(...)` e si adatta da solo.

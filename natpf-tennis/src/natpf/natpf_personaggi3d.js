@@ -8,6 +8,7 @@
 // compagni del doppio; se i nomi sono meno degli attori si ricomincia dal primo). Senza il parametro non cambia niente e
 // non si scarica niente. Con Lob & Drop in campo vincono le mascotte. Finché il modello non è arrivato (o se non arriva)
 // in campo resta il tennista di sempre. Documenti: docs/b85/personaggi-3d/LEGGIMI.md.
+import { ponteApp } from '@natpf/tennis/app-transport.js';
 import { persone3dAccese, edizione } from './natpf_edition.js';
 export const PERSONAGGI3D_PARAM = 'personaggi3d';
 const file = id => `./media/personaggi/personaggio-${id}.glb`;
@@ -69,8 +70,9 @@ export const PERSONAGGIO3D_KEY = 'natpf-tennis.personaggio3d';
 export const PERSONAGGIO3D_BASE = 'fulmine';
 export const ID_PERSONAGGI_3D = Object.freeze(Object.keys(PERSONAGGI_3D));
 export const ritratto3d = id => (isPersonaggio3d(id) ? `./media/personaggi/ritratti/${id}.webp` : null);
-export function persone3dDisponibili({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, evento = persone3dAccese() } = {}){
-  return !!evento && (!!desktop || !!dev);
+// B98 TV.2: anche nell'app di Super Shot per Android (ponte window.SuperShotApp), che ha i file come il programma Windows
+export function persone3dDisponibili({ desktop = globalThis.natpfDesktop, dev = !!import.meta.env?.DEV, evento = persone3dAccese(), app = !!ponteApp() } = {}){
+  return !!evento && (!!desktop || !!dev || !!app);
 }
 export function leggiPersonaggio3d({ storage = globalThis.localStorage } = {}){
   try { const v = storage?.getItem(PERSONAGGIO3D_KEY); return isPersonaggio3d(v) ? v : null; } catch { return null; }
