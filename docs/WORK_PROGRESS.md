@@ -1707,3 +1707,17 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - `scripts/movenze/fogli-gioco.mjs --nome scambio --passo 700 --prima 6 --dopo 6 --ogni 4` (181 fotogrammi, nessun
   errore): vista «lato» giusta. Rovescio, attesa senza saltello e servizio con il lancio più alto: a occhio nessun difetto
   evidente. Esito e punti da guardare in prova vera in `docs/b98/animazioni.md` §4. Nessun file del gioco cambiato.
+
+## 04/12/2026 · B98 versione 2026-12-04.1 solo Super Shot (installer nel canale + sito)
+- Richieste dell'utente (04/12): aggiornare il Super Shot già installato con «Cerca aggiornamenti»; scelta «Solo Super
+  Shot» (fiera trattenuta); regola «La versione exe (installer) e cloudflare devono andare sempre di pari passo».
+- File: `site/js/tennis/version.js`, `site/tennis/build.json` (2026-12-04.1), `natpf-desktop/novita.txt` (riga della
+  versione), `.github/workflows/natpf-windows.yml` (`NATPF_CANALE_FIERA: trattenuto`, lavoro `stato-fiera`),
+  `.github/workflows/tennis-simulator-windows.yml` (`TENNIS_SIMULATOR_CANALE: aperto`, build del canale con
+  `VITE_SS_MENU=stadio` e controllo), `natpf-desktop/test/prodotto.test.mjs` (B98), `docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`,
+  `docs/PROJECT_MEMORY.md`.
+- Zip del sito: `super-shot-cloudflare-2026-12-04.1.zip`, 24.505.758 B, sha256 `79f38a06…513ab454`; provato estratto in
+  Chromium (intro, menu Stadio, pagina del telefono, versione 2026-12-04.1, nessun errore).
+- Verifiche: gioco 2351/2351, sito 376/376, programma Windows 73/73. Installer: lo costruisce e pubblica il
+  workflow «Tennis Simulator eseguibili Windows» al push (esito in una voce dopo).
+- Non verificato: «Cerca aggiornamenti» su un PC Windows vero.

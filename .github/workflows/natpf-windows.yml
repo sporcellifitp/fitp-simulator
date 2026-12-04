@@ -36,9 +36,39 @@ concurrency:
   group: natpf-windows-${{ github.ref }}
   cancel-in-progress: false
 
+# B98 (04/12/2026, decisione dell'utente: versione nuova «solo Super Shot»): canale della FIERA TRATTENUTO. Con
+# «trattenuto» il lavoro dell'installer della fiera non parte (nell'esecuzione risulta saltato): niente installer, niente
+# su R2; i PC dello stand restano alla versione che hanno. Si riapre mettendo qui sotto «aperto», poi commit e push su
+# natpf-simulator (quel push fa partire il workflow, che pubblica la versione di quel momento se è più nuova di quella del
+# canale); in alternativa, dopo il commit, Actions → questo workflow → Run workflow. Stesso schema del canale di Super
+# Shot (tennis-simulator-windows.yml).
+env:
+  NATPF_CANALE_FIERA: trattenuto
+
 jobs:
+  stato-fiera:
+    name: Canale della fiera (aperto o trattenuto)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      aperto: ${{ steps.stato.outputs.aperto }}
+    steps:
+      - name: Stato del canale
+        id: stato
+        run: |
+          if [ "$NATPF_CANALE_FIERA" = "aperto" ]; then
+            echo "aperto=true" >> "$GITHUB_OUTPUT"
+            echo "Canale della fiera aperto: installer costruito e pubblicato se la versione è nuova."
+          else
+            echo "aperto=false" >> "$GITHUB_OUTPUT"
+            echo "::notice title=Fiera trattenuta::Canale della fiera trattenuto (NATPF_CANALE_FIERA=$NATPF_CANALE_FIERA): nessun installer, niente su R2. Per riaprirlo: NATPF_CANALE_FIERA: aperto in questo workflow."
+            echo "Canale della fiera **trattenuto**: nessun installer e niente pubblicato su R2." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   windows-exe:
     name: Installer (.exe) e aggiornamenti
+    needs: stato-fiera
+    if: needs.stato-fiera.outputs.aperto == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:

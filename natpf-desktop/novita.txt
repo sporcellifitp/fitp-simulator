@@ -90,3 +90,4 @@
 2026-11-25.1: Nella partita si possono scegliere i Personaggi 3D, accanto a Classici e Lob & Drop: undici ragazzi e ragazze, ognuno con il suo stile. Tengono la racchetta come veri tennisti, con il rovescio a due mani, e nei colpi più forti si accende l'aura.
 2026-11-26.1: Menu nuovo «Campo base»: personaggio, modalità, velocità e durata in una pagina sola, con il telefono (o i due telefoni, o l'invito a distanza) a sinistra e Gioca in basso.
 2026-11-28.1: Personaggi di nuovo girati verso la rete; torna il menu di prima.
+2026-12-04.1: Lancio del servizio più alto con il colpo in discesa, niente saltello in attesa, «retro» al posto di «dorso». Il telefono si collega via internet (super-shot.pages.dev), anche fuori dalla rete di casa.

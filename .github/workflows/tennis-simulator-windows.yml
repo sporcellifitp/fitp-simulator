@@ -53,8 +53,10 @@ concurrency:
 # workflow, che costruisce e pubblica la versione di quel momento (solo se è più nuova di quella del canale); in
 # alternativa, dopo il commit, Actions → «Tennis Simulator eseguibili Windows» → Run workflow.
 # docs/b88/LEGGIMI.md §8
+# B98 (04/12/2026, decisione dell'utente): canale riaperto per la 2026-12-04.1 «solo Super Shot» (la fiera è trattenuta in
+# natpf-windows.yml): i programmi già installati la ricevono con «Cerca aggiornamenti».
 env:
-  TENNIS_SIMULATOR_CANALE: trattenuto
+  TENNIS_SIMULATOR_CANALE: aperto
 
 jobs:
   canale:
@@ -99,9 +101,14 @@ jobs:
       - name: Gioco generico (dipendenze e build di produzione)
         working-directory: natpf-tennis
         # nessuna variabile NATPF_EDIZIONE: la build è il gioco generico «Tennis Simulator» (dist/edizione.json lo dice)
+        # B98 (04/12): menu «Stadio» come gli installer di prova e come il sito (zip di Cloudflare): installer e sito vanno
+        # sempre di pari passo (regola dell'utente del 04/12), stessa versione, stesso commit, stessa build
+        env:
+          VITE_SS_MENU: stadio
         run: |
           npm ci --no-audit --no-fund
           npm run build
+          grep -lq 'return"stadio".toLowerCase()' dist/assets/*.js
           test "$(node -p "require('./dist/edizione.json').edizione")" = "generico"
       - name: Server LAN (dipendenze)
         run: npm ci --prefix tools/lan --no-audit --no-fund

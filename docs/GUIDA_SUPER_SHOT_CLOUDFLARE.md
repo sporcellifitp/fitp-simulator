@@ -5,18 +5,20 @@ cloudflare che non tocchi Tennis Simulator». Prodotto: **ONLINE** (Super Shot).
 
 ## Cosa si carica
 
-- **Zip di oggi (04/12, B98)**: `super-shot-cloudflare-2026-11-28.1-b98.zip`, 24.499.457 byte (sotto i 25 MB), sha256
-  `8ed9bbbd40fed6ae393983b3fc92581389fb49824e10053bda761eb741feeaaf`, dal commit `185d274`. Si carica **così com'è**,
-  senza estrarlo. Dentro: Super Shot con il menu «Stadio», i lavori del B98 e la pagina del telefono
-  (`/natpf/tennis/racchetta.html`) che usa il programma Windows di Super Shot (B98.15: il telefono passa da questo sito).
-  Versione `2026-11-28.1` (nessuna versione nuova: la decide l'utente). Provato estratto su un server locale (Chromium):
-  menu e pagina del telefono senza errori della pagina.
+- **Zip della versione 2026-12-04.1** (04/12): `super-shot-cloudflare-2026-12-04.1.zip`, 24.505.758 byte (sotto i 25 MB),
+  sha256 `79f38a06574b3e480ce76103142dfb1e11d46922ee2d299fecc330f1513ab454`, dal commit «B98 · versione 2026-12-04.1».
+  Si carica **così com'è**, senza estrarlo. Stessa versione e stessa build dell'installer di Super Shot nel canale
+  (regola dell'utente del 04/12: installer e sito sempre di pari passo). Dentro: Super Shot con il menu «Stadio», i lavori
+  del B98 e la pagina del telefono (`/natpf/tennis/racchetta.html`) che usa il programma Windows di Super Shot. Provato
+  estratto su un server locale (Chromium): intro, menu Stadio, pagina del telefono, nessun errore della pagina.
+- (Prima, 04/12 mattina: `super-shot-cloudflare-2026-11-28.1-b98.zip`, 24.499.457 byte, sha256 `8ed9bbbd…feeaaf`,
+  commit `185d274`. Superato.)
 - (Prima, 29/11: `super-shot-cloudflare-2026-11-28.1.zip`, 24.172.961 byte, sha256
   `01697a2538443a7f21496a42124ea8192bf41274cd631f12b0b79ec5a0a15112`, menu premium. Superato.)
 - Personaggi: quelli disegnati nel codice (LEO, OMAR e gli altri). I personaggi 3D restano solo nel programma Windows, come
   deciso il 16/11: pesano troppo per stare sotto i 25 MB.
 - **Non tocca niente di quello che c'è**: né il Worker del gioco di oggi (`weathered-heart-53ed`), né `natpf-turn`, né il
-  bucket R2 degli aggiornamenti, né il canale di Tennis Simulator (resta trattenuto). Va bene sia sullo stesso account
+  bucket R2 degli aggiornamenti. Va bene sia sullo stesso account
   Cloudflare sia su un account nuovo.
 - Collegamento del telefono: server pubblico di PeerJS e le strade di sempre (STUN di Google e di Cloudflare, TURN
   pubblici di PeerJS). Nessun `natpf/turn.json` nello zip: vedi «Limiti».

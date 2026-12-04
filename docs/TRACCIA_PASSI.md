@@ -942,3 +942,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       solo un messaggio che rimanda al computer (scelta dell'utente).
 - [ ] versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.
+- [~] Versione **2026-12-04.1 solo Super Shot** (richiesta dell'utente: aggiornare il programma installato con «Cerca
+      aggiornamenti»; fiera trattenuta con `NATPF_CANALE_FIERA`; installer e sito di pari passo): zip del sito fatto e
+      provato (24.505.758 B, sha256 `79f38a06…`); [ ] push e pubblicazione nel canale `tennis-simulator/` dal workflow,
+      controllo di `tennis-simulator/latest.json` sul bucket.

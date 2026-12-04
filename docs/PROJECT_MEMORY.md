@@ -2125,3 +2125,10 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   Nell'app il gioco è locale come nel programma Windows: `persone3dDisponibili()` accende i personaggi 3D anche con il
   ponte `SuperShotApp`. Sul telefono nell'app «computer» diventa «TV» (`perLaTv`, solo testi mostrati). Testo nuovo della
   pagina del telefono che nomina il computer: passa da `L(...)` e si adatta da solo.
+- **Super Shot: installer e sito sempre di pari passo** (regola dell'utente del 04/12: «La versione exe (installer) e
+  cloudflare devono andare sempre di pari passo»). Ogni versione nuova di Super Shot = installer nel canale
+  `tennis-simulator/` **e** zip di Cloudflare (`super-shot.pages.dev`) dalla stessa versione, dallo stesso commit e dalla
+  stessa build (`VITE_SS_MENU=stadio`, controllata anche nel workflow). Non si consegna uno senza l'altro.
+- **Canale della fiera trattenibile** (B98, 04/12): `NATPF_CANALE_FIERA: trattenuto | aperto` in testa a
+  `.github/workflows/natpf-windows.yml`, come `TENNIS_SIMULATOR_CANALE` per Super Shot. Con «trattenuto» una versione nuova
+  non arriva ai PC dello stand. Dalla 2026-12-04.1 (solo Super Shot) la fiera è trattenuta alla 2026-11-28.1.

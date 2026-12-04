@@ -215,8 +215,20 @@ test('B88 workflow: il canale di Tennis Simulator si trattiene o si apre con una
   // la pubblicazione sta tutta dentro quel lavoro (nessun altro lavoro scrive su R2)
   assert.equal([...gen.matchAll(/aws s3 cp/g)].length > 0, true);
   assert.ok(gen.indexOf('aws s3') > gen.indexOf('\n  windows-exe:'), 'R2 solo nel lavoro dell\'installer');
-  // la fiera non ha la voce e pubblica come sempre
-  assert.doesNotMatch(fiera, /TENNIS_SIMULATOR_CANALE|needs: canale/);
+  // la fiera non dipende da quella voce (ha la sua, B98)
+  assert.doesNotMatch(fiera, /TENNIS_SIMULATOR_CANALE|needs: canale\n/);
+});
+
+test('B98 workflow: anche la fiera si trattiene o si apre con una voce sola; Super Shot nel canale con il menu Stadio come il sito', () => {
+  const fiera = fs.readFileSync(new URL('../../.github/workflows/natpf-windows.yml', import.meta.url), 'utf8');
+  const gen = fs.readFileSync(new URL('../../.github/workflows/tennis-simulator-windows.yml', import.meta.url), 'utf8');
+  assert.ok(/^env:\n {2}NATPF_CANALE_FIERA: (aperto|trattenuto)\n/m.test(fiera), 'voce NATPF_CANALE_FIERA in testa al workflow della fiera');
+  assert.match(fiera, /if \[ "\$NATPF_CANALE_FIERA" = "aperto" \]; then\n\s*echo "aperto=true" >> "\$GITHUB_OUTPUT"/);
+  assert.match(fiera, /\n {2}windows-exe:\n {4}name: [^\n]+\n {4}needs: stato-fiera\n {4}if: needs\.stato-fiera\.outputs\.aperto == 'true'\n/);
+  assert.ok(fiera.indexOf('aws s3') > fiera.indexOf('\n  windows-exe:'), 'R2 solo nel lavoro dell\'installer');
+  // installer di Super Shot nel canale = stessa build del sito (zip di Cloudflare): menu Stadio, controllato
+  const canale = gen.slice(gen.indexOf('\n  windows-exe:'), gen.indexOf('\n  prova-exe:'));
+  assert.match(canale, /env:\n\s+VITE_SS_MENU: stadio\n\s+run: \|\n\s+npm ci --no-audit --no-fund\n\s+npm run build\n\s+grep -lq 'return"stadio"\.toLowerCase\(\)' dist\/assets\/\*\.js/);
 });
 
 test('B93 workflow: l\'installer di prova di Super Shot va solo in prove/, a mano, senza toccare canali e manifesti', () => {

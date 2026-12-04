@@ -93,10 +93,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi senza secondo schermo (scelta dell'utente: solo un messaggio): la schermata «Collega la TV» rimanda al computer.
 - Workflow Android verde su `37b6d43` (APK con TV.3, TV.3b e il messaggio senza secondo schermo). B98.8 fogli da vicino
   rifatti: a occhio nessun difetto evidente (`docs/b98/animazioni.md` §4).
-- **Prossima azione esatta:** resto di B98.7 (pagine della vecchia lobby: posti di «Indietro» e «Come si gioca»; testi
-  corti sul telefono; scambi di prova, sfida in due e telefono che cade in partita), poi riepilogo finale B98. All'utente,
-  a fine lavoro: APK dal workflow e installer di prova nuovo per le prove vere.
-- Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
+- Versione 2026-12-04.1 **solo Super Shot** (richiesta e scelta dell'utente del 04/12): fiera trattenuta
+  (`NATPF_CANALE_FIERA: trattenuto`), canale di Super Shot aperto, build del canale con il menu Stadio; zip del sito della
+  stessa versione (24.505.758 B, sha256 `79f38a06…`). Regola: installer e sito sempre di pari passo.
+- **Prossima azione esatta:** dopo il push, seguire il workflow «Tennis Simulator eseguibili Windows» (deve pubblicare
+  `tennis-simulator/Tennis-Simulator-Setup-2026-12-04.1.exe` e `latest.json`) e controllare che «NATPF Simulator
+  eseguibili Windows» risulti saltato (fiera trattenuta); poi resto di B98.7 e riepilogo finale B98.
+- Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
+  di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 
 **Checkpoint precedente (02/12/2026, nuova UI di Super Shot), tenuto per contesto.**
