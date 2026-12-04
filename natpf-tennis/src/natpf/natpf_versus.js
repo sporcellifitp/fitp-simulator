@@ -82,6 +82,9 @@ export function joinUrl(code, { pathname = '/', search = '', p2p = false } = {})
   const q = new URLSearchParams(search), params = new URLSearchParams({ room: code, role: 'p2' });
   if (q.get('lan') === '1') params.set('lan', '1');
   if (p2p){ params.set('net', 'p2p'); if (q.get('peer')) params.set('peer', q.get('peer')); }
+  // (audit per il lancio: programma Windows con internet. Restano «tel» e «phone», o dopo il codice il telefono
+  // tornerebbe sulla rete di casa e la sfida sul server del programma)
+  if (q.get('tel') === 'internet'){ params.set('tel', 'internet'); if (q.get('phone')) params.set('phone', q.get('phone')); }
   return `${pathname || '/'}?${params}`;
 }
 export function startLabel(state){

@@ -557,3 +557,80 @@ test('P2: la lettura dello stato porta hold; una sola lettura alla volta (prima 
   } finally { globalThis.fetch = realFetch; }
 });
 
+
+/* ---------- audit per il lancio: sfida tra due case dal programma Windows ---------- */
+// Il programma serve il gioco in LAN (?lan=1) e ha un server con le API della partita: la sfida passava di lì e
+// l'invito era l'indirizzo di rete locale, cioè solo nella stessa casa. Con internet (tel=internet e phone=https://sito/…)
+// la sfida passa dal collegamento diretto via internet e l'invito porta al sito pubblico.
+const PROGRAMMA = 'https://127.0.0.1:8443/?lan=1&tel=internet&phone=' + encodeURIComponent('https://sito.example/natpf/tennis/racchetta.html');
+// server del programma: ha le API della partita (risponde con una stanza sua)
+const serverProgramma = async url => (/\/api\/match\/create/.test(url)
+  ? new Response(JSON.stringify({ ok: true, roomId: 'AT-LAN1' }), { status: 200, headers: { 'Content-Type': 'application/json' } })
+  : new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+test('sito pubblico del programma: solo con tel=internet e una pagina del telefono https', async () => {
+  const { sitoPubblico } = await import('../../site/js/tennis/lan-transport.js');
+  const { sfidaViaInternet, p2pDiBase } = await import('../src/natpf/natpf_p2p.js');
+  assert.equal(sitoPubblico(new URL(PROGRAMMA).search), 'https://sito.example');
+  assert.equal(sitoPubblico('?lan=1'), null, 'programma senza internet: rete di casa');
+  assert.equal(sitoPubblico('?lan=1&phone=' + encodeURIComponent('https://sito.example/x')), null, 'phone senza tel=internet non basta');
+  assert.equal(sitoPubblico('?lan=1&tel=internet&phone=' + encodeURIComponent('http://sito.example/x')), null, 'non https');
+  assert.equal(sitoPubblico('?lan=1&tel=internet&phone=boh'), null);
+  assert.equal(sfidaViaInternet(new URL(PROGRAMMA).search), true);
+  assert.deepEqual(['?lan=1', '', '?net=p2p', new URL(PROGRAMMA).search].map(s => p2pDiBase(s)), [false, false, true, true]);
+});
+
+test('programma Windows con internet: «Sfida un amico» non passa dal server del programma, la stanza nasce qui e l’invito porta al sito', async () => {
+  const net = fakeNetwork();
+  const H = fakeWindow(PROGRAMMA, serverProgramma);
+  const host = installNatpfP2p({ win: H.win, Peer: net.Peer });
+  let guest = null;
+  try {
+    const room = await H.win.fetch('/api/match/create', { method: 'POST', body: JSON.stringify({ p1Name: 'A' }) }).then(json);
+    assert.equal(room.net, 'p2p'); assert.equal(host.mode, 'host');
+    assert.notEqual(room.roomId, 'AT-LAN1');
+    assert.equal(H.calls.filter(c => /api\/match/.test(c[0])).length, 0, 'il server del programma non riceve la richiesta');
+    await until(() => host.status === 'waiting');
+    const { url, reachable } = await guestInviteUrl(room.roomId, { location: H.win.location, p2p: true, fetchImpl: async () => { throw new Error('non deve chiedere l’indirizzo di rete'); } });
+    assert.equal(url, `https://sito.example/?room=${room.roomId}&role=p2&net=p2p`);
+    assert.equal(reachable, true);
+    assert.equal((await guestInviteUrl(room.roomId, { location: H.win.location, p2p: true, format: 'doubles' })).url, `https://sito.example/?room=${room.roomId}&role=p2&net=p2p&format=doubles`);
+    // l'amico apre il link nel browser, a casa sua: si collega a questo computer
+    const G = fakeWindow(url, staticSite);
+    guest = installNatpfP2p({ win: G.win, Peer: net.Peer });
+    await until(() => guest.status === 'connected' && host.status === 'connected');
+    const state = await G.win.fetch(`/api/match/state?room=${room.roomId}&role=p2`).then(json);
+    assert.equal(state.roomId, room.roomId);
+  } finally { guest?.guest?.destroy(); host.host?.destroy(); }
+});
+
+test('programma Windows con internet: l’amico scrive il codice nel SUO programma → si collega via internet e resta con il telefono via internet', async () => {
+  const { joinUrl } = await import('../src/natpf/natpf_versus.js');
+  const net = fakeNetwork();
+  const H = fakeWindow(PROGRAMMA, serverProgramma);
+  const host = installNatpfP2p({ win: H.win, Peer: net.Peer });
+  let guest = null;
+  try {
+    const room = await H.win.fetch('/api/match/create', { method: 'POST', body: JSON.stringify({ p1Name: 'A' }) }).then(json);
+    await until(() => host.status === 'waiting');
+    const dopo = joinUrl(room.roomId, { pathname: '/', search: new URL(PROGRAMMA).search, p2p: true });
+    const q = new URLSearchParams(dopo.slice(2));
+    assert.deepEqual([q.get('room'), q.get('role'), q.get('lan'), q.get('net'), q.get('tel'), q.get('phone')], [room.roomId, 'p2', '1', 'p2p', 'internet', 'https://sito.example/natpf/tennis/racchetta.html']);
+    // (anche senza net=p2p nell'indirizzo: nel programma con internet la sfida è sempre diretta)
+    const G = fakeWindow('https://127.0.0.1:8443' + dopo.replace('&net=p2p', ''), serverProgramma);
+    guest = installNatpfP2p({ win: G.win, Peer: net.Peer });
+    assert.equal(guest.mode, 'guest');
+    await until(() => guest.status === 'connected' && host.status === 'connected');
+    assert.equal(G.calls.filter(c => /api\/match/.test(c[0])).length, 0);
+  } finally { guest?.guest?.destroy(); host.host?.destroy(); }
+});
+
+test('programma Windows senza internet (solo ?lan=1) e fiera: la sfida resta sul server del programma, l’invito è l’indirizzo di rete', async () => {
+  const net = fakeNetwork();
+  const H = fakeWindow('https://127.0.0.1:8443/?lan=1', serverProgramma);
+  const host = installNatpfP2p({ win: H.win, Peer: net.Peer });
+  const room = await H.win.fetch('/api/match/create', { method: 'POST', body: JSON.stringify({ p1Name: 'A' }) }).then(json);
+  assert.equal(room.roomId, 'AT-LAN1'); assert.equal(host.mode, null);
+  const { joinUrl } = await import('../src/natpf/natpf_versus.js');
+  assert.equal(joinUrl('AT-K3ZQ', { pathname: '/', search: '?lan=1' }), '/?room=AT-K3ZQ&role=p2&lan=1');
+});

@@ -35,7 +35,7 @@ const ARCADE_ICONS = {
 import { warmupDrills } from './natpf_training.js';
 import { tutorialSetFor } from './natpf_tutorial.js';
 import { hostLobbyStatus, roomCode, joinUrl } from './natpf_versus.js';
-import { p2pRequested } from './natpf_p2p.js';
+import { p2pDiBase } from './natpf_p2p.js';
 import { screenSummary } from './natpf_screen.js';
 import { waitingText } from './natpf_ready.js';
 import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js';
@@ -904,7 +904,8 @@ export class NatpfLobby {
     const warn = $('join-warn'), code = roomCode(text);
     if (!code){ if (warn){ warn.textContent = 'Il codice è AT- e quattro lettere o cifre, come AT-K3ZQ'; show(warn); } return null; }
     show(warn, false);
-    let p2p = p2pRequested(location.search) || this.engine.natpfP2p?.mode === 'host';
+    // (audit per il lancio: nel programma Windows con internet la sfida è sempre diretta via internet, p2pDiBase)
+    let p2p = p2pDiBase(location.search) || this.engine.natpfP2p?.mode === 'host';
     if (!p2p){
       try { const r = await fetch(`/api/match/state?room=${encodeURIComponent(code)}&role=p2`, { cache: 'no-store' }); p2p = !/json/i.test(r.headers?.get?.('content-type') || ''); }
       catch { p2p = true; }

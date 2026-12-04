@@ -1,7 +1,7 @@
 // Gioco servito dal server LAN (lan/server.mjs): telefono e Player 2 devono ricevere l'indirizzo di rete del
 // computer, non localhost. Il server pubblica in /lan/status gli indirizzi https coperti dal certificato
 // (tools/lan/launcher.mjs); qui si sceglie quello da mettere nel QR e nel link di invito.
-import { isLanMode } from '@natpf/tennis/lan-transport.js';
+import { isLanMode, sitoPubblico } from '@natpf/tennis/lan-transport.js';
 
 export const isLoopbackHost = host => /^(localhost|127\.|0\.0\.0\.0|\[::1\]|::1$)/.test(host || '');
 
@@ -22,7 +22,15 @@ export function lanOrigin({ location = globalThis.location, fetchImpl = globalTh
 // Link per il Player 2: stesso server, indirizzo di rete se il gioco è aperto da localhost, e ?lan=1 in LAN.
 // p2p: sfida senza server (sito statico, natpf_p2p.js) → stessa pagina con ?net=p2p; format: formato scelto dall'host;
 // il server di segnalazione di prova (?peer=…) passa anche al P2.
+// Audit per il lancio: programma Windows con internet (sitoPubblico): l'invito porta al sito pubblico del prodotto, che
+// l'amico apre da casa sua nel browser (oppure scrive il codice nel suo programma). Prima era l'indirizzo di rete locale.
 export async function guestInviteUrl(roomId, { location = globalThis.location, fetchImpl, p2p = false, format = null } = {}){
+  const sito = p2p ? sitoPubblico(location.search || '') : null;
+  if (sito){
+    const params = new URLSearchParams({ room: roomId, role: 'p2', net: 'p2p' });
+    if (format && format !== 'singles') params.set('format', format);
+    return { url: `${sito}/?${params}`, reachable: true };
+  }
   const origin = (await lanOrigin({ location, fetchImpl })) || location.origin;
   const params = new URLSearchParams({ room: roomId, role: 'p2' });
   if (isLanMode()) params.set('lan', '1');

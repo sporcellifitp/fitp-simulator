@@ -10,6 +10,7 @@
 import { createMatchRelay } from '../../scripts/match-relay.mjs';
 import { peerConfig, iceReady } from '@natpf/tennis/link.js';
 import { watchRoute } from '@natpf/tennis/ice-route.js';
+import { sitoPubblico } from '@natpf/tennis/lan-transport.js';
 // Canale veloce (senza ritrasmissioni) sulla stessa connessione: stato della partita spinto dall'host e copia dei colpi
 // del P2. Chi non lo ha (browser, o altro computer con il gioco di prima) resta sulle letture di sempre
 import { openFastChannel, createLatest, createSeen } from '@natpf/tennis/fast-channel.js';
@@ -19,6 +20,13 @@ const NATPF_BASE = '/natpf/';
 // Id del Peer dell'host dalla stanza (PeerJS: lettere, cifre e trattini, inizio e fine alfanumerici)
 export const peerIdForRoom = roomId => P2P_PREFIX + String(roomId || '').toLowerCase().replace(/[^a-z0-9-]/g, '').replace(/-+$/, '');
 export const p2pRequested = (search = globalThis.location?.search || '') => new URLSearchParams(search).get('net') === 'p2p';
+// Audit per il lancio (docs/audit-lancio) · sfida tra due case dal programma Windows. Il programma serve il gioco in LAN
+// (?lan=1) e la sfida passava dal suo server: l'invito era l'indirizzo di rete locale del computer, cioè funzionava solo
+// nella stessa casa. Quando il programma ha internet e un sito pubblico (tel=internet e phone=https://sito/…, lo stesso
+// segnale con cui manda il telefono via internet, B98.15) anche la sfida passa dal collegamento diretto via internet,
+// come sul sito: stanza in questo browser, amico collegato con WebRTC. Senza internet all'avvio resta la rete di casa.
+export const sfidaViaInternet = (search = globalThis.location?.search || '') => !!sitoPubblico(search);
+export const p2pDiBase = (search = globalThis.location?.search || '') => p2pRequested(search) || sfidaViaInternet(search);
 // percorsi del relay della partita (gli stessi di scripts/match-relay.mjs)
 export const isRelayPath = pathname => /^\/api\/(match|racket|tunnel)\/|^\/api\/body$/.test(pathname || '');
 // cosa può chiedere il P2 all'host: stato e colpi, non lo snapshot (l'host resta autorevole) né nuove stanze
@@ -522,7 +530,7 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
   const params = new URLSearchParams(win?.location?.search || '');
   const role = (params.get('role') || 'p1').toLowerCase() === 'p2' ? 'p2' : 'p1';
   const room = (params.get('room') || '').trim().toUpperCase();
-  const forced = p2pRequested(win?.location?.search || '');
+  const forced = p2pDiBase(win?.location?.search || '');
   const api = {
     mode: null, status: 'off', error: null, detail: null, blocked: 0, roomId: null, local: null, host: null, guest: null,
     onStatus: ev.on, onRoute: routeEv.on,

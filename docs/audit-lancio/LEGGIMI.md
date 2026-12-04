@@ -89,6 +89,16 @@ si resta sulla strada di prima. Ci passa solo ciò che può andare perso (piatto
   Prova con due browser veri (`tools/e2e/natpf-1v1-p2p.mjs`): 1497 stati spinti, 1497 arrivati, 1496 letture su 1691
   servite da uno stato spinto; per ogni colpo arrivano le due copie e ne conta una.
 
+**Sfida tra due case dal programma Windows** · `natpf_p2p.js` (`sfidaViaInternet`, `p2pDiBase`), `natpf_lan.js`
+(`guestInviteUrl`), `natpf_versus.js` (`joinUrl`), `natpf_lobby.js`, `lan-transport.js` (`sitoPubblico`). Il programma
+serve il gioco in LAN e «Sfida un amico» passava dal suo server: **l'invito era l'indirizzo di rete locale del computer,
+quindi funzionava solo nella stessa casa**. Ora, quando il programma ha internet e un sito pubblico (lo stesso segnale
+con cui manda il telefono via internet, `tel=internet` e `phone=https://sito/…`), la sfida passa dal collegamento diretto
+via internet come sul sito: l'invito porta al sito pubblico (`https://sito/?room=AT-XXXX&role=p2&net=p2p`), che l'amico
+apre nel browser da casa sua, oppure l'amico scrive il codice nel suo programma. Senza internet all'avvio, e in fiera,
+resta la rete di casa come prima. **Non provato nel programma Windows vero**: solo test automatici con reti finte. Chi
+entra dal sito e chi ospita dal programma devono avere la stessa versione: sito e installer vanno pubblicati insieme.
+
 **Ricollegamento** · `link-life.js`, `racchetta.js`, `phone-touch-lock.js`. A casa i tentativi non finiscono più (i primi
 dieci come prima, poi uno ogni 10 s). Con il collegamento giù il blocco dei tocchi si toglie: «Riprova» e il motivo si
 vedono. Rete cambiata o strada «disconnected» da collegati: il telefono chiede subito al gioco se c'è ancora e, se tace
@@ -173,4 +183,5 @@ chi lo prende serve una versione nuova.
 | `25eb535` | Canale veloce senza ritrasmissioni (`fast-channel.js`); sfida tra computer con lo stato spinto e i colpi in doppia copia (`natpf_p2p.js`, una riga in `game_engine.js`) | gioco 2372 (2371 superati, 1 saltato), sito 402, Windows 73, build; due Chromium: banco con perdita e sfida completa (40/42, i 2 rossi ci sono anche in partenza) | **sì** (gioco) |
 | `e634987` | Telefono via internet da casa: canale veloce (`hello.fu`/`welcome.fu`), ricollegamento senza fine, blocco dei tocchi tolto a collegamento giù, rete cambiata da collegati, salto dell'orologio, soglie di pausa per casa | come sopra; 16 test nuovi in `tools/test/audit-collegamento-casa.test.mjs` | **sì** (gioco e pagina del telefono; versioni miste restano compatibili) |
 | `4a9c3d5` | Documento dell'audit, rilievi completi, programmi delle misure; unione di `natpf-simulator` fino a `cdcedcd` (solo documenti) | solo documenti | no |
-| (dopo `4a9c3d5`) | Prova con il gioco vero e la pagina vera del telefono (`tools/e2e/natpf-telefono-internet.mjs`), con la perdita di pacchetti | 5/5 senza perdita, 6/6 al 5% e al 10% | no |
+| `db58eee` | Prova con il gioco vero e la pagina vera del telefono (`tools/e2e/natpf-telefono-internet.mjs`), con la perdita di pacchetti | 5/5 senza perdita, 6/6 al 5% e al 10% | no |
+| (ultimo) | Sfida tra due case dal programma Windows: con internet passa dal collegamento diretto e l'invito porta al sito pubblico | gioco 2376 (2375 superati, 1 saltato), sito 402, Windows 73, build; 4 test nuovi in `test/natpf-p2p.test.mjs` | **sì** (gioco) |

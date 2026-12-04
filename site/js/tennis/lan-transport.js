@@ -2,9 +2,20 @@
 export const isLanMode = () => new URLSearchParams(globalThis.location?.search || '').get('lan') === '1';
 // B98.15 · Super Shot su Windows (decisione dell'utente del 04/12: «internet di base, rete di casa come riserva»): il gioco
 // resta servito in LAN (?lan=1) ma con «tel=internet» il TELEFONO passa da internet (pagina pubblica nel QR, ?phone=…,
-// e PeerJS): niente certificato da accettare né firewall. Sfida tra computer e telecomando restano in LAN.
+// e PeerJS): niente certificato da accettare né firewall. Il telecomando resta in LAN. La sfida tra computer restava in LAN
+// (invito con l'indirizzo di rete locale: solo nella stessa casa); dall'audit per il lancio, con internet e un sito pubblico
+// passa dal collegamento diretto via internet (sitoPubblico qui sotto, natpf_p2p.sfidaViaInternet).
 export const telefonoViaInternet = (search = globalThis.location?.search || '') => new URLSearchParams(search).get('tel') === 'internet';
 export const isPhoneLanMode = (search = globalThis.location?.search || '') => new URLSearchParams(search).get('lan') === '1' && !telefonoViaInternet(search);
+// Audit per il lancio (docs/audit-lancio) · sito pubblico del prodotto, dall'indirizzo della pagina del telefono che il
+// programma Windows mette in «phone=» quando ha internet («tel=internet»): https://sito. null senza internet, senza
+// sito o con un indirizzo non https. Serve alla sfida tra due case: l'invito deve portare a un indirizzo che l'amico
+// può aprire da casa sua, non all'indirizzo di rete locale di questo computer.
+export function sitoPubblico(search = globalThis.location?.search || ''){
+  if (!telefonoViaInternet(search)) return null;
+  let u = null; try { u = new URL(new URLSearchParams(search).get('phone') || ''); } catch { return null; }
+  return u.protocol === 'https:' ? u.origin : null;
+}
 class Events {
   constructor(){this.events={};}
   on(name,fn){(this.events[name] ||= []).push(fn);return this;}
