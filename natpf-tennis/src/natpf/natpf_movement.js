@@ -117,6 +117,59 @@ export function runStep(engine, a, dt, R, vmax){
   a.pos.x += a.vel.x*dt; a.pos.z += a.vel.z*dt; a.stridePhase += s*4.4;
 }
 
+// Audit per il lancio (04/12/2026, docs/audit-lancio/rilievi/movimento.md R1) · PAUSA TRA I PUNTI, solo con
+// gioco.finePuntoMorbido (il generico; la fiera resta com'è). Prima, a punto finito, tutti diventavano statue nello stesso
+// passo (velocità azzerata: la CPU era in corsa in 3 punti su 4) e 2,15 s dopo comparivano di colpo sui posti del
+// servizio (salto mediano 1,5–3,5 m, fino a 8–9 m). Ora, nella pausa:
+//   • chi correva frena con `decel` m/s² (più dolce di ogni frenata dello scambio: 16–32 m/s²);
+//   • dopo `attesa` secondi ognuno va al suo posto del prossimo servizio: al passo (`passo` m/s) se il posto è vicino,
+//     di corsa quanto serve per esserci `entro` secondi dopo il punto (mai oltre `corsa` m/s), partendo con `accel` m/s²
+//     e fermandosi con `decel`. Chi è troppo lontano per arrivare (raro: misure nel rilievo) fa l'ultimo tratto con il
+//     salto di sempre, quando il motore prepara il servizio;
+//   • nessuno passa la rete o esce dal fuori campo frenando: vicino al limite si frena più forte (`duro`).
+// La velocità dell'attore è sempre quella dello spostamento: le gambe (player_body_animation, passi piantati) la leggono
+// da lì, quindi camminano e non scivolano. Il punteggio, le fasi, i tempi e i posti al servizio non cambiano.
+// accel e decel sono da atleta, non da passeggio: con valori più bassi in 2,15 s non si arriva (misure nel rilievo)
+export const PAUSA = Object.freeze({
+  attesa: .18, accel: 10, decel: 12, passo: 1.4, corsa: 7.5, entro: 2.08,
+  fine: 1.2,                          // s: a partita finita, dopo questo tempo tutti fermi comunque (la frenata dura meno)
+  arrivo: .03,                        // m: distanza sotto cui si è arrivati
+  lato: 8.5, rete: 1, fondo: 18,      // m dal centro, dalla rete e dalla rete verso il fondo: fin dove ci si può fermare
+  duro: 32,                           // m/s²: frenata vicino a quei limiti (quella di chi gioca nello scambio)
+});
+// velocità massima verso un limite a `room` metri: quella da cui ci si ferma prima frenando forte, e mai oltre in un passo
+const frenata = (room, dt) => (room > 0 ? Math.min(Math.sqrt(2*PAUSA.duro*room), room/dt) : 0);
+// Un passo della pausa per un attore. (tx, tz): posto dove andare, o NaN per frenare soltanto (appena finito il punto, e a
+// partita finita); left: secondi che restano per arrivare. Solo numeri sull'attore, niente oggetti nuovi
+export function pausaStep(a, dt, tx = NaN, tz = NaN, left = 0){
+  if (!(dt > 0) || !a?.vel || !a.pos) return;
+  const P = PAUSA, vx0 = a.vel.x, vz0 = a.vel.z, v0 = Math.hypot(vx0, vz0);
+  let wx = 0, wz = 0, vDes = 0;
+  if (Number.isFinite(tx) && Number.isFinite(tz)){
+    const dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz);
+    if (d > P.arrivo){
+      // velocità di crociera V per arrivare tra T secondi partendo da va (la velocità di adesso verso il posto): si
+      // accelera fino a V, si tiene V per tc secondi, si frena:  d = (V² − va²)/(2·accel) + V·tc + V²/(2·decel) e
+      // T = (V − va)/accel + tc + V/decel, cioè  c·V² − (T + va/accel)·V + d + va²/(2·accel) = 0. Senza soluzione: non si
+      // arriva in tempo, si va al massimo
+      const T = Math.max(0, finite(left)), va = Math.max(0, (vx0*dx + vz0*dz)/d), c = 1/(2*P.accel) + 1/(2*P.decel),
+        B = T + va/P.accel, disc = B*B - 4*c*(d + va*va/(2*P.accel));
+      vDes = Math.min(clamp(disc >= 0 ? (B - Math.sqrt(disc))/(2*c) : P.corsa, P.passo, P.corsa), Math.sqrt(2*P.decel*(d - P.arrivo)));
+      wx = dx/d*vDes; wz = dz/d*vDes;
+    }
+  }
+  let ax = wx - vx0, az = wz - vz0; const am = Math.hypot(ax, az);
+  const lim = (vDes < v0 || vx0*wx + vz0*wz < 0 ? P.decel : P.accel)*dt;
+  if (am > lim){ ax *= lim/am; az *= lim/am; }
+  let vx = vx0 + ax, vz = vz0 + az;
+  // limiti: di lato, verso il fondo e verso la rete (zn: metri dalla rete nel proprio lato)
+  const s = a.sideSign < 0 ? -1 : 1, zn = a.pos.z*s, vn = vz*s;
+  if (vx > 0) vx = Math.min(vx, frenata(P.lato - a.pos.x, dt)); else if (vx < 0) vx = -Math.min(-vx, frenata(P.lato + a.pos.x, dt));
+  if (vn > 0) vz = s*Math.min(vn, frenata(P.fondo - zn, dt)); else if (vn < 0) vz = -s*Math.min(-vn, frenata(zn - P.rete, dt));
+  a.vel.set(vx, 0, vz);
+  a.pos.x += vx*dt; a.pos.z += vz*dt; a.stridePhase = finite(a.stridePhase) + Math.hypot(vx, vz)*dt*4.4;
+}
+
 // come si è arrivati sulla palla, per la scritta dell'esito (natpf_shot_feedback.shotWhy) e il registro: 'corsa' (velocità
 // al contatto oltre runSay della massima), 'allungo' (piano con poco margine o palla non raggiunta), null
 export function moveTag(R, { running = 0, stretch = 0 } = {}){

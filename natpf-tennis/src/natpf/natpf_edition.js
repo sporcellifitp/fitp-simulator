@@ -108,7 +108,11 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               cioè arriva al posto poco prima che la sua palla rimbalzi dall'altra parte; 0 = come sempre: scatta
 //               verso il posto nell'istante del colpo, a tutta velocità, e poi aspetta fermo (game_engine, dopo
 //               natpf_impact.recoverAfterShot)
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0 });
+//   finePuntoMorbido: audit per il lancio (04/12, rilievo R1): 1 = a punto finito chi correva frena invece di diventare
+//               una statua nello stesso passo, e nella pausa tutti vanno a piedi al posto del prossimo servizio invece di
+//               comparirci di colpo (natpf_movement.pausaStep, PAUSA); 0 = come sempre. Punteggio, battuta, fasi e tempi
+//               non cambiano, e al servizio i posti sono quelli di sempre: la palla e gli esiti restano gli stessi
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -119,6 +123,7 @@ export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
 export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 export const salitaRete = (ed = edizione()) => giocoVal('salitaRete', ed) > 0;
 export const rientroGiusto = (ed = edizione()) => giocoVal('rientroGiusto', ed) > 0;
+export const finePuntoMorbido = (ed = edizione()) => giocoVal('finePuntoMorbido', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });

@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO, finePuntoMorbido } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -76,6 +76,7 @@ import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: p
 // e mouse del P1 passati da NatpfHand.leftySide, P2 della webcam per due) non cambia niente, né per il destro
 const natpfHandedSide = (side, e, hand) => (hand === "left" && e.side !== "forehand" && e.side !== "backhand" && (side === "forehand" || side === "backhand") ? (side === "forehand" ? "backhand" : "forehand") : side);
 const VERSUS_ROOM_KEY = "natpf.versus.room";
+const NATPF_QUATTRO = Object.freeze(["player", "playerPartner", "opponent", "opponentPartner"]); // i quattro personaggi (pausa tra i punti, _natpfPausaPasso)
 // NATPF (31/10): partita in pausa (guida, pausa, telefono o webcam da ricollegare, attesa del 1v1). La scena è ferma
 // (update non gira) sotto i fogli con il blur a tutto schermo, ma prima si ridisegnava a ogni fotogramma, come lo sfondo
 // del menu prima della sua correzione: GPU occupata per niente, sulle grafiche integrate proprio mentre gira il blur.
@@ -1944,6 +1945,44 @@ export class NatpfTennisEngine {
     }
     this.natpfLegend && (this.natpfLegend.lunging = !1);
   }
+  // Audit per il lancio (04/12/2026, docs/audit-lancio/rilievi/movimento.md R1) · pausa tra i punti «morbida», solo con
+  // gioco.finePuntoMorbido (il generico: la fiera resta com'è) e solo nelle partite vere (non demo, allenamento, eventi,
+  // scambi di prova, che preparano i personaggi a modo loro). Prima: a punto finito _natpfStandStill azzerava la velocità
+  // di tutti nello stesso passo (statue) e 2,15 s dopo _setupPointServe li metteva di colpo sui posti del servizio.
+  // Ora a punto finito la velocità resta e ogni passo della pausa la porta dove serve (natpf_movement.pausaStep): prima
+  // si frena, poi si va a piedi al posto del prossimo servizio. _setupPointServe resta com'è: mette tutti sul posto
+  // esatto e li ferma (chi è arrivato non si sposta), quindi dal servizio in poi la partita è la stessa di prima
+  _natpfFinePuntoMorbido() {
+    const ui = this.natpfUi;
+    return finePuntoMorbido() && !this.autoPlayMode && !ui?.training?.active && !ui?.events?.active && !ui?.trial?.active;
+  }
+  // Posti dei quattro personaggi al prossimo servizio ([x, z]), dal punteggio di adesso (dopo _awardPoint: chi batte e il
+  // lato sono già quelli del punto dopo). Gli stessi numeri di _setupPointServe: la prova natpf-audit-movimento li
+  // confronta uno per uno. Un solo oggetto, riusato
+  _natpfPostiServizio() {
+    const Q = this._natpfPosti || (this._natpfPosti = { player: [0, 0], playerPartner: [0, 0], opponent: [0, 0], opponentPartner: [0, 0] }),
+      d = !!this.score.deuceSide, s = d ? 1.35 : -0.55, n = d ? -2.35 : 2.15, h = d ? -2.05 : 2.05, batte = this.score.server === "player";
+    (Q.player[0] = batte ? s : -n), (Q.player[1] = batte ? S.BASELINE_Z + 0.12 : S.BASELINE_Z - 0.35);
+    (Q.opponent[0] = batte ? n : -s), (Q.opponent[1] = batte ? -S.BASELINE_Z + 0.35 : -S.BASELINE_Z - 0.12);
+    (Q.playerPartner[0] = h), (Q.playerPartner[1] = 5.2), (Q.opponentPartner[0] = -h), (Q.opponentPartner[1] = -5.2);
+    return Q;
+  }
+  // Un passo della pausa morbida. Tra i punti (POINT_OVER): frenata per PAUSA.attesa secondi, poi verso i posti del
+  // servizio, da esserci PAUSA.entro secondi dopo il punto. A partita finita (MATCH_OVER) solo la frenata dell'ultimo
+  // punto, e fermi del tutto dopo PAUSA.fine secondi o appena sono fermi: la scena della fine partita sposta lei i
+  // personaggi (natpf_ss_fine3d.js, almeno 2,3 s dopo il punto). natpfPausa: c'è una pausa morbida da chiudere
+  _natpfPausaPasso(dt) {
+    const fine = this.phase !== "POINT_OVER", t = this.phaseTimer, va = !fine && t >= NM.PAUSA.attesa, Q = va ? this._natpfPostiServizio() : null;
+    let fermi = !0;
+    this.natpfPausa = !0;
+    for (const k of NATPF_QUATTRO) {
+      const a = this[k];
+      if (!a || !a.vel) continue;
+      va ? NM.pausaStep(a, dt, Q[k][0], Q[k][1], NM.PAUSA.entro - t) : NM.pausaStep(a, dt);
+      (a.vel.x !== 0 || a.vel.z !== 0) && (fermi = !1);
+    }
+    fine && (fermi || t > NM.PAUSA.fine) && ((this.natpfPausa = !1), this._natpfStandStill());
+  }
   // auto (B25, lancio automatico): 'toss' il gioco lancia per chi è fermo, 'serve' lancia e poi batte lui; null: lancio di
   // chi gioca (che azzera il conto dei lanci automatici a vuoto «di fila»)
   _startServeToss(e, auto = null) {
@@ -3237,6 +3276,10 @@ export class NatpfTennisEngine {
     this.ball.realBounce = NRB.realBounceOf(this);
     // NATPF B18 (D6): fuori dallo scambio (pausa tra i punti, servizio, moviola) chi gioca recupera la stanchezza
     (this.phase === "RALLY" && this.ball.inPlay) || NS.fatigueRest(this, e);
+    // Audit per il lancio (pausa morbida, _natpfPausaPasso): la pausa è finita e qualcuno poteva essere ancora in cammino.
+    // Sull'host il servizio li ha già fermati (_setupPointServe: qui non cambia niente); sul computer del P2 il servizio lo
+    // prepara l'host e senza questo le gambe continuerebbero a correre sul posto (D11), come dopo moviola o menu
+    this.natpfPausa && this.phase !== "POINT_OVER" && this.phase !== "MATCH_OVER" && ((this.natpfPausa = !1), this._natpfStandStill(!0));
     if (this.natpfReplay && this.natpfReplay.step(e)) return (this.phaseTimer += e), void 0; // NATPF moviola dell'ultimo punto
     if (
       ((this.phaseTimer += e),
@@ -3397,10 +3440,15 @@ export class NatpfTennisEngine {
       }
       return;
     }
+    // Audit per il lancio (generico): a partita finita la frenata di chi correva all'ultimo punto (_natpfPausaPasso)
+    this.phase === "MATCH_OVER" && this.natpfPausa && this._natpfPausaPasso(e);
     if (this.phase === "POINT_OVER") {
       // NATPF B18.2 (D11): sul computer del P2 il punto lo chiude l'host (snapshot, senza _awardPoint): anche lì nessuno
       // corre sul posto nella pausa
-      this.playerRole === "p2" && this.isMultiplayer && this._natpfStandStill();
+      // Audit per il lancio (generico, _natpfPausaPasso): nella pausa si frena e si va a piedi al posto del prossimo
+      // servizio, sull'host e sul computer del P2 (stesso punteggio e stesso tempo della fase: fanno lo stesso cammino, e
+      // gli snapshot dell'host correggono lo scarto come nello scambio). Prima del servizio: se arriva adesso, parte da lì
+      this._natpfFinePuntoMorbido() ? this._natpfPausaPasso(e) : this.playerRole === "p2" && this.isMultiplayer && this._natpfStandStill();
       // NATPF 1v1: il punto successivo lo prepara l'host (snapshot), non il computer del P2
       this.phaseTimer > 2.15 && !(this.playerRole === "p2" && this.isMultiplayer) && this._setupPointServe({ showBanner: !0 });
       return;
@@ -3765,7 +3813,9 @@ export class NatpfTennisEngine {
     (this.phase = "POINT_OVER"),
       (this.phaseTimer = 0),
       (this.ball.inPlay = !1),
-      this._natpfStandStill(), // NATPF B18.2 (D11): a fine punto nessuno corre più sul posto
+      // NATPF B18.2 (D11): a fine punto nessuno corre più sul posto. Audit per il lancio (generico, _natpfPausaPasso): chi
+      // correva non diventa una statua, frena nei passi della pausa (la velocità resta quella dello spostamento)
+      this._natpfFinePuntoMorbido() ? ((this.natpfPausa = !0), this.natpfLegend && (this.natpfLegend.lunging = !1)) : this._natpfStandStill(),
       (this.cheerEnergy = 1),
       (this.pendingUserSwing = null),
       (this.pendingP2Swing = null),

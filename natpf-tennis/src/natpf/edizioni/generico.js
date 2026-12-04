@@ -44,7 +44,9 @@ export default Object.freeze({
   // salitaRete 0 (B98, scelta dell'utente del 04/12 «Sempre in fondo»: il personaggio andava spesso a rete e ci restava)
   // rientroGiusto 1 (audit per il lancio, 04/12): dopo il colpo il personaggio non scatta più via durante l'accompagnamento
   // per poi aspettare fermo: resta piantato un attimo e rientra al passo che serve (natpf_edition.js, RIENTRO)
-  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1 }),
+  // finePuntoMorbido 1 (audit per il lancio, 04/12): a punto finito nessuno si blocca di colpo e nessuno compare di colpo al
+  // servizio: chi correva frena e tutti vanno a piedi al posto del prossimo punto (natpf_movement.js, PAUSA)
+  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1 }),
   // B94 (29/11/2026): lancio con la palla nella mano (carica in s, rilascio [lato, altezza, avanti] in m da chi batte, braccio
   // teso sopra il rilascio in m) e palla in proporzione (diametro minimo rispetto all'altezza dello schermo, scala massima
   // del modello della palla): natpf_lancio_mano.js
