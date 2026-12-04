@@ -932,5 +932,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.20 lancio del servizio più alto (colmo ≈ 3,3 m), colpo in discesa con i tempi di prima (palla di riferimento,
       `pallaServizio`), solo Super Shot; fiera identica. Gioco 2351/2351, sito 366/366, Windows 72/72.
 - [x] B98.21 «retro» al posto di «dorso» nei testi lunghi (fiera e pagina del telefono). Gioco 2351/2351, sito 366/366.
-- [ ] Istruzioni del sito; versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
+- [x] Zip del sito (Stadio, B98, `185d274`): 24.499.457 B, sha256 `8ed9bbbd…feeaaf`, istruzioni date all'utente
+      (`docs/GUIDA_SUPER_SHOT_CLOUDFLARE.md`). [ ] L'utente pubblica `super-shot.pages.dev`.
+- [ ] versione TV (app + mirroring); fogli da vicino; B98.7; riepilogo.
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.

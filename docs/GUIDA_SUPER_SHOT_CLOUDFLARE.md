@@ -5,10 +5,14 @@ cloudflare che non tocchi Tennis Simulator». Prodotto: **ONLINE** (Super Shot).
 
 ## Cosa si carica
 
-- Zip `super-shot-cloudflare-2026-11-28.1.zip`: 24.172.961 byte (sotto i 25 MB), 151 file, sha256
-  `01697a2538443a7f21496a42124ea8192bf41274cd631f12b0b79ec5a0a15112`. Si carica **così com'è**, senza estrarlo.
-- Dentro: Super Shot (edizione generica) con il menu premium acceso, il lancio del servizio del B94, la pagina del telefono
-  (`/natpf/tennis/racchetta.html`, la apre il QR) e il file `_headers`.
+- **Zip di oggi (04/12, B98)**: `super-shot-cloudflare-2026-11-28.1-b98.zip`, 24.499.457 byte (sotto i 25 MB), sha256
+  `8ed9bbbd40fed6ae393983b3fc92581389fb49824e10053bda761eb741feeaaf`, dal commit `185d274`. Si carica **così com'è**,
+  senza estrarlo. Dentro: Super Shot con il menu «Stadio», i lavori del B98 e la pagina del telefono
+  (`/natpf/tennis/racchetta.html`) che usa il programma Windows di Super Shot (B98.15: il telefono passa da questo sito).
+  Versione `2026-11-28.1` (nessuna versione nuova: la decide l'utente). Provato estratto su un server locale (Chromium):
+  menu e pagina del telefono senza errori della pagina.
+- (Prima, 29/11: `super-shot-cloudflare-2026-11-28.1.zip`, 24.172.961 byte, sha256
+  `01697a2538443a7f21496a42124ea8192bf41274cd631f12b0b79ec5a0a15112`, menu premium. Superato.)
 - Personaggi: quelli disegnati nel codice (LEO, OMAR e gli altri). I personaggi 3D restano solo nel programma Windows, come
   deciso il 16/11: pesano troppo per stare sotto i 25 MB.
 - **Non tocca niente di quello che c'è**: né il Worker del gioco di oggi (`weathered-heart-53ed`), né `natpf-turn`, né il
@@ -30,7 +34,7 @@ significato più simile.
    preso, Cloudflare ne chiede o ne aggiunge un altro: vale quello che mostra). Confermate (**Create project**).
 4. Trascinate nel riquadro lo **zip** (non estratto). Aspettate che il caricamento finisca: nessun simbolo rosso accanto ai
    file. Poi **Deploy site** (o **Save and Deploy**).
-5. Aprite l'indirizzo: deve comparire il menu di Super Shot con i due giocatori in campo e «GIOCA». Con il telefono:
+5. Aprite l'indirizzo: deve comparire lo stadio con «Super Shot» e «Clicca o premi un tasto per iniziare», poi il menu. Con il telefono:
    «Telefono da collegare» → QR → la pagina della racchetta si apre in https sul telefono.
 
 Nota della documentazione: un progetto creato trascinando i file **non si può collegare a GitHub dopo**. Per noi va bene:
@@ -69,7 +73,7 @@ Prima il pannello di Cloudflare, **poi** il DNS: un record CNAME messo prima por
 
 ```sh
 cd natpf-tennis
-VITE_SS_MENU=premium npm run build          # edizione generica (senza NATPF_EDIZIONE) con il menu premium acceso
+VITE_SS_MENU=stadio npm run build           # edizione generica (senza NATPF_EDIZIONE) con il menu «Stadio» (B98)
 node scripts/pacchetto-cloudflare.mjs --edizione=generico --out=<cartella nuova> --zip=<altra cartella>/super-shot-cloudflare-<versione>.zip
 ```
 
