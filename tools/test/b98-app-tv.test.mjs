@@ -135,3 +135,23 @@ test('TV.2 · nell\'app il telefono dice «TV» e non «computer», con gli arti
   assert.equal(perLaTv(null), null);
   assert.match(PHONE, /const L = isAppMode\(\) \? s => perLaTv\(phoneText\(s, lang\)\) : s => phoneText\(s, lang\);/);
 });
+
+// TV.3 · nell'app il telefono fa da telecomando dei menu: frecce, OK e Indietro come i tasti, con la mappa del telecomando
+// dello staff (in campo non muovono niente). Solo nell'app: fuori la pagina e il gioco sono quelli di prima
+test('TV.3 · telecomando dei menu: solo nell\'app, solo nei menu, sei tasti, gli stessi passi del telecomando dello staff', () => {
+  const HTML = fs.readFileSync(new URL('../../site/tennis/racchetta.html', import.meta.url), 'utf8');
+  const UI = fs.readFileSync(new URL('../../natpf-tennis/src/natpf/natpf_ui.js', import.meta.url), 'utf8');
+  const REMOTE = fs.readFileSync(new URL('../../natpf-tennis/src/natpf/natpf_remote.js', import.meta.url), 'utf8');
+  // pagina del telefono: nascosto di base, acceso solo nell'app, collegato, nelle fasi senza gioco, mai col blocco del tocco
+  assert.match(HTML, /<div id="tvPad" class="hidden"/);
+  assert.deepEqual([...HTML.matchAll(/<button type="button"[^>]*data-nav="(\w+)"/g)].map(m => m[1]).sort(), ['back', 'down', 'left', 'ok', 'right', 'up']);
+  assert.match(PHONE, /const tvPad = isAppMode\(\);\nconst TV_PAD_PHASES = new Set\(\['menu', 'over', 'pause'\]\);/);
+  assert.match(PHONE, /const on = tvPad && linkState === 'on' && TV_PAD_PHASES\.has\(phase\) && \(v\.screen === 'enable' \|\| v\.screen === 'ready'\) && !v\.show\['#nameBox'\] && !touchLocked;/);
+  assert.match(PHONE, /if \(!tvPad \|\| linkState !== 'on'\) return;\n  send\(\{ t: 'nav', c: b\.dataset\.nav \}\);/);
+  // collegamento: solo i sei tasti passano
+  assert.match(LINK, /case 'nav': if \(\['up', 'down', 'left', 'right', 'ok', 'back'\]\.includes\(d\.c\)\) emit\('nav', \{ c: d\.c \}\); break;/);
+  // gioco: solo nell'app, poi la stessa navigazione del telecomando dello staff (remoteScreen + navPlan + _nav)
+  assert.match(GIOCO, /_onNav\(c\)\{\n    if \(!isAppMode\(\) \|\| typeof this\.onNav !== 'function'\) return;/);
+  assert.match(UI, /if \(this\.phone\) this\.phone\.onNav = c => this\.remote\.comandoGiocatore\(c\);/);
+  assert.match(REMOTE, /comandoGiocatore\(c\)\{\n    if \(!\['up', 'down', 'left', 'right', 'ok', 'back'\]\.includes\(c\)\) return \{ ok: false \};\n    const screen = remoteScreen\(this\.snapshot\(\)\), plan = navPlan\(screen, c\);/);
+});

@@ -1673,3 +1673,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2351/2351, sito 374/374, impronta della fiera `afbcac23abc18ad4` identica, build generica; e2e
   `tools/e2e/b98-app-tv.mjs` con il ponte finto: «Collegato alla TV», nessun errore.
 - Non verificato: personaggi 3D nella WebView di un telefono vero (memoria, tempi di caricamento).
+
+## 04/12/2026 · B98 TV.3 il telefono è il telecomando dei menu nell'app
+- Richiesta dell'utente (04/12): «lo schermo diventa il menu e il cellulare il telecomando».
+- File: `site/tennis/racchetta.html` (`#tvPad`), `site/js/tennis/racchetta.js` (`paintTvPad`, `navr`, tasti),
+  `site/js/tennis/lingua.js` (Indietro, Su, Giù, testi in inglese), `site/js/tennis/link.js` (`nav`),
+  `natpf-tennis/src/natpf/natpf_phone_racket.js` (`_onNav`), `natpf_ui.js` (`onNav`), `natpf_remote.js`
+  (`comandoGiocatore`), `tools/test/b98-app-tv.test.mjs` (TV.3), `tools/test/b72-lingua.test.mjs` («OK» uguale in
+  inglese), `tools/e2e/b98-app-tv.mjs`, workflow Android (parte anche per gioco e pagina del telefono).
+- Verifiche: gioco 2351/2351, sito 375/375, programma Windows 72/72, impronta della fiera `afbcac23abc18ad4`, build fiera
+  e generica; e2e con il ponte finto: OK (dopo l'intro) da «menu» a «giocatore», Indietro al menu, frecce
+  che spostano il fuoco con il nome sul telefono, nessun errore.
+- Non verificato: telefono e TV veri; pausa in partita dal telefono (non c'è ancora).

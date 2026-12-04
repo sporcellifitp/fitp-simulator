@@ -289,6 +289,7 @@ function paint(){
   const dial = grip === 'flat' && face.ready && (viewScreen === 'ready' || (viewScreen === 'cal' && ['free', 'swings'].includes(cal.state.step)));
   show('#faceDial', dial); show('#faceTxt', dial);
   paintTouchLock();
+  paintTvPad(v);
   if (linkState !== 'on' || flashT) return;
   if (viewScreen === 'enable') ui('Collegato', 'Tocca «Attiva i sensori»: il telefono diventa la racchetta.');
   else if (viewScreen === 'tutorial'){ const t = tutorialTexts(gate, { sensor }); ui(t.big, t.sub); }
@@ -308,6 +309,16 @@ function paint(){
     else if (sv?.big) ui(sv.big, sv.sub, 'ready');
     else ui(phase === 'serve' ? 'Al servizio' : phase === 'pause' && phaseNote ? 'Pausa' : 'Pronto', phaseText(), 'ready');
   }
+}
+// B98 TV.3 · nell'app il gioco è sulla TV e non c'è una tastiera: nei menu (fase menu, fine partita, pausa) il telefono fa
+// da telecomando, con frecce, OK e Indietro che il gioco usa come i tasti (NatpfRemote.comandoGiocatore). In partita no:
+// il telefono è la racchetta. Fuori dall'app non compare mai
+const tvPad = isAppMode();
+const TV_PAD_PHASES = new Set(['menu', 'over', 'pause']);
+function paintTvPad(v){
+  const on = tvPad && linkState === 'on' && TV_PAD_PHASES.has(phase) && (v.screen === 'enable' || v.screen === 'ready') && !v.show['#nameBox'] && !touchLocked;
+  show('#tvPad', on);
+  if (!on) $('#tvPadMsg').textContent = '';
 }
 // B54: «Come ti chiami?»: avviso (dal computer o scritto qui), pulsanti spenti dopo la risposta; uscendo, tastiera chiusa
 function paintName(on){
@@ -491,6 +502,8 @@ function onData(c, d){
     // rivincita offerta dal computer a fine partita nello stesso schermo (B20), o tolta (on 0)
     case 'rm': rematch = rematchOnMsg(d); if (sensor === 'ready') paint(); break;
     // «Avanti ›» offerto (o tolto) dal computer: esercizi e scambi di prova si possono saltare anche da qui (B28)
+    // B98 TV.3: risposta del gioco al telecomando (voce a fuoco sulla TV)
+    case 'navr': if (tvPad) $('#tvPadMsg').textContent = d.ok === 1 && typeof d.m === 'string' ? d.m.slice(0, 60) : ''; break;
     case 'nx': nextOffer = nextOnMsg(d); clearTimeout(nextRearmT); if (sensor === 'ready') paint(); break;
     // B54: il computer chiede il nome (o toglie la richiesta). Una richiesta nuova (numero diverso) mette nel campo il nome
     // proposto (vuoto per un giocatore nuovo, quello di prima nella rivincita); la stessa ripetuta lascia quello scritto
@@ -992,6 +1005,13 @@ $('#relink').addEventListener('click', e => { e.stopPropagation(); relink(); });
 // «qui è successo un problema»: un segno nel registro della diagnostica, con l'ora del computer
 $('#mark').addEventListener('click', e => { e.stopPropagation(); if (linkState !== 'on') return; send({ t: 'mk', x: 'segno dal telefono' }); buzz([30, 60, 30]); flash('hit', 'Segnato', 'Il momento è nella registrazione del computer.', 900); });
 $('#recal').addEventListener('click', () => command('cal'));
+// B98 TV.3: tasti del telecomando (solo nell'app, collegato): il gioco decide che cosa fanno
+$('#tvPad').addEventListener('click', e => {
+  const b = e.target.closest('[data-nav]'); if (!b) return;
+  e.stopPropagation();
+  if (!tvPad || linkState !== 'on') return;
+  send({ t: 'nav', c: b.dataset.nav }); buzz([12]);
+});
 // «Rivincita» (stesso schermo, fine partita): si chiede al computer, che parte quando l'hanno chiesta tutti e due
 $('#rematch').addEventListener('click', e => { e.stopPropagation(); if (!rematch || rematch.me || linkState !== 'on') return; rematch = { ...rematch, me: true }; send({ t: 'rm', y: 1 }); buzz([30]); paint(); });
 // «Avanti ›»: il computer va avanti senza il gesto (un tocco alla volta: l'offerta dopo arriva dal computer)

@@ -408,6 +408,9 @@ export function createPhoneLink({ stand = null } = {}){
         // numero dell'offerta toccata (id, pagine dalla B41.3; null dalle pagine di prima): un tocco per un'offerta che non
         // c'è più non vale (NatpfPhoneRacket._onNext)
         case 'nx': if (d.y === 1) emit('next', { id: Number.isInteger(d.id) ? d.id : null }); break;
+        // B98 TV.3: telecomando dei menu dalla pagina del telefono nell'app (frecce, OK, Indietro); lo usa il gioco solo
+        // nell'app (NatpfPhoneRacket._onNav). Le pagine di prima non lo mandano
+        case 'nav': if (['up', 'down', 'left', 'right', 'ok', 'back'].includes(d.c)) emit('nav', { c: d.c }); break;
         // B54: nome scritto sul telefono prima di «Sono pronto» (v), oppure «Salta» (skip 1), con il numero della richiesta
         // (id). Lo controlla e lo usa il computer (natpf_ready_go). Le pagine di prima non lo mandano
         case 'nm': if (d.y === 1) emit('name', { v: typeof d.v === 'string' ? d.v.slice(0, 40) : '', skip: d.skip === 1, id: Number.isInteger(d.id) ? d.id : null }); break;

@@ -102,7 +102,7 @@ test('B72 racchetta.js: tocco → testi subito nella lingua e messaggio al gioco
 test('B72 dizionario della pagina: i testi del telefono (schermate, avvisi, stand, tutorial, conto, esiti) in inglese', () => {
   // testi fissi dell'HTML (nodi di testo e etichette), quelli in italiano
   const texts = [...HTML.slice(HTML.indexOf('<body>')).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->|<svg[\s\S]*?<\/svg>/g, '').matchAll(/>([^<>]+)</g)].map(m => m[1].trim()).filter(s => /\p{L}{2}/u.test(s));
-  const skip = new Set(['NATPF', 'IT', 'EN', 'Italiano', 'English', 'Verticale · manico', 'Orizzontale · piatto', '65%']);
+  const skip = new Set(['NATPF', 'IT', 'EN', 'Italiano', 'English', 'Verticale · manico', 'Orizzontale · piatto', '65%', 'OK']);
   for (const s of texts) if (!skip.has(s)) translated(s, 'HTML');
   for (const a of ['aria-label="([^"]+)"', 'placeholder="([^"]+)"']) for (const m of HTML.matchAll(new RegExp(a, 'g'))) if (!/piatto|Dove punta/.test(m[1])) translated(m[1], 'attributo');
   // scritte dell'anello scritte da racchetta.js (ui('…', '…')) e barra

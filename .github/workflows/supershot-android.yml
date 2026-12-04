@@ -12,7 +12,10 @@ on:
     paths:
       - 'supershot-android/**'
       - '!supershot-android/**/*.md'
-      - 'site/js/tennis/app-transport.js'
+      # (B98 TV.3: anche gioco e pagina del telefono, che stanno dentro l'app: l'APK negli Artifacts resta quello di oggi)
+      - 'site/js/tennis/**'
+      - 'site/tennis/racchetta.html'
+      - 'natpf-tennis/src/**'
       - '.github/workflows/supershot-android.yml'
   workflow_dispatch:
 

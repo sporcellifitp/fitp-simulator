@@ -127,6 +127,8 @@ export const PHONE_EXACT = [
   ['Colpisci', 'Hit'], ['Arma dopo l’apertura', 'Arm after the backswing'], ['Scegli il colpo; schiacciata e servizio seguono la palla.', 'Choose the shot; smash and serve follow the ball.'],
   ['Attiva i sensori', 'Turn on the sensors'], ['Gioca con i tocchi', 'Play with taps'], ['Riprova', 'Try again'], ['Opzioni', 'Options'],
   ['Movimento', 'Movement'], ['Naturale', 'Natural'], ['Corto / compatto', 'Short / compact'],
+  // B98 TV.3: telecomando dei menu nell'app (gioco sulla TV)
+  ['Indietro', 'Back'], ['Su', 'Up'], ['Giù', 'Down'], ['Telecomando della TV', 'TV remote'], ['Usa le frecce per scegliere sulla TV', 'Use the arrows to choose on the TV'],
   ['Riconosci il gesto solo mentre tengo premuto', 'Detect the swing only while I hold the button'],
   // B98.17: nomi semplici delle stesse opzioni nella pagina di Super Shot
   ['Gesti', 'Swings'], ['Normali', 'Normal'], ['Piccoli', 'Small'], ['Colpisci solo con il dito sullo schermo', 'Hit only with a finger on the screen'],

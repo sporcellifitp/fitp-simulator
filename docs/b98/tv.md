@@ -166,3 +166,20 @@ racchetta e telecomando.
   `racchetta.js` solo quando `isAppMode()`. Nel browser i testi restano quelli di sempre.
 - Prove: `tools/test/b98-app-tv.test.mjs` (8), `natpf-b85-personaggi3d` (app accesa, evento spento); e2e
   `tools/e2e/b98-app-tv.mjs` con il ponte finto: «Collegato alla TV», nessun errore.
+
+### 6.8 TV.3 (04/12): il telefono è il telecomando dei menu
+
+- Nell'app (gioco sulla TV, nessuna tastiera) la pagina del telefono mostra una croce di tasti (▲ ◀ OK ▶ ▼ e
+  «Indietro») nelle fasi senza gioco: menu, fine partita, pausa (`#tvPad`, `paintTvPad` in `racchetta.js`), sotto
+  «Attiva i sensori» o «Pronto». In partita non c'è: il telefono è la racchetta. Fuori dall'app non compare mai.
+- Il telefono manda `{ t: 'nav', c }` (sei tasti, filtrati in `link.js`); il gioco li usa solo nell'app
+  (`NatpfPhoneRacket._onNav`) con gli stessi passi del telecomando dello staff (`NatpfRemote.comandoGiocatore`:
+  `remoteScreen` + `navPlan` + `_nav`; in campo frecce e OK non fanno niente, Indietro mette in pausa). Risposta
+  `{ t: 'navr', ok, m }`: il telefono scrive la voce a fuoco sulla TV.
+- Sulla TV l'intro si salta con OK (come con la tastiera).
+- Prove: `tools/test/b98-app-tv.test.mjs` (TV.3); `tools/e2e/b98-app-tv.mjs` con il ponte finto: OK (dopo l'intro)
+  porta da «menu» a «giocatore», Indietro torna al menu, ↓ e ↑ spostano il fuoco e il telefono ne scrive il nome.
+- Il workflow «Super Shot app Android» ora parte anche quando cambiano gioco e pagina del telefono (sono dentro l'app).
+- Da fare: pausa in partita dal telefono nell'app (in partita la pagina del telefono non ha un pulsante di pausa e con la
+  TV non c'è tastiera), gioco senza secondo schermo (Chromecast), prova vera su telefono e TV (la fa l'utente alla fine).
+

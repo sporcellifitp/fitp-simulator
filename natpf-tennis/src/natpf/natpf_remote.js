@@ -225,6 +225,19 @@ export class NatpfRemote {
   }
 
   /* ---------- comandi ---------- */
+  // B98 TV.3 · frecce, OK e Indietro dal telefono del giocatore nell'app (natpf_phone_racket._onNav): solo i sei tasti
+  // della navigazione, con la stessa mappa del telecomando dello staff (in campo non muovono niente, Indietro mette in
+  // pausa). Niente abbinamento qui: è il telefono già collegato come racchetta. Gli altri comandi dello staff no
+  comandoGiocatore(c){
+    if (!['up', 'down', 'left', 'right', 'ok', 'back'].includes(c)) return { ok: false };
+    const screen = remoteScreen(this.snapshot()), plan = navPlan(screen, c);
+    if (!plan) return { ok: false };
+    document.documentElement.classList.add('remote-nav');
+    const r = this._nav(screen, plan);
+    // (sul telefono il nome della voce a fuoco, anche dove i tasti li usa il menu: Stadio, lobby)
+    if (r?.ok && !r.msg){ const a = document.activeElement; if (a && a !== document.body) r.msg = (a.getAttribute?.('aria-label') || a.innerText || a.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 60); }
+    return r;
+  }
   async _onCmd({ c, y, reply }){
     let out = null;
     try {

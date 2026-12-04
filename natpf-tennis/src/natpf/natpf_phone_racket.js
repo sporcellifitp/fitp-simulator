@@ -618,6 +618,16 @@ export class NatpfPhoneRacket {
     if (isAppMode() && this.fixedRole !== 'p2') queueMicrotask(() => this.start().catch(() => {}));
   }
   // indirizzo del QR all'app, una volta per indirizzo e solo senza telefono collegato (gate nuovo → indirizzo nuovo)
+  // B98 TV.3 · telecomando dei menu dal telefono, solo nell'app (gioco sulla TV, nessuna tastiera): stessi passi del
+  // telecomando dello staff (NatpfRemote.comandoGiocatore, natpf_remote_map.navPlan: in campo frecce e OK non fanno
+  // niente). Risposta al telefono («navr»): fatto o no e la voce a fuoco
+  _onNav(c){
+    if (!isAppMode() || typeof this.onNav !== 'function') return;
+    this._activity();
+    Promise.resolve().then(() => this.onNav(c)).catch(() => null).then(r => {
+      if (this.connected) this.link?.send({ t: 'navr', ok: r?.ok ? 1 : 0, ...(r?.ok && r.msg ? { m: String(r.msg).slice(0, 60) } : {}) });
+    });
+  }
   _abbinaApp(){
     if (!isAppMode() || this.connected || this.standSlot) return;
     const url = this.pairingUrl;
@@ -794,6 +804,7 @@ export class NatpfPhoneRacket {
     link.on('lang', e => { if (!e?.link) this._activity(); this._onPhoneLang(e?.lang, { link: !!e?.link }); });
     link.on('rematch', () => { this._activity(); for (const fn of this.rematchListeners) try { fn(this); } catch (e){ console.error(e); } });
     link.on('next', e => this._onNext(e));
+    link.on('nav', e => { if (this.link === link) this._onNav(e.c); });
     link.on('name', e => this._onName(e));
     link.on('raw', k => { for (const fn of this.rawListeners) try { fn(k); } catch (e){ console.error(e); } });
     link.on('dropped', d => { for (const fn of this.dropListeners) try { fn(d.reason, { seq: d.seq, path: d.path }); } catch (e){ console.error(e); } });

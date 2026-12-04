@@ -225,6 +225,8 @@ export class NatpfUi {
     try { this.registro = standAcceso() ? new NatpfRegistro(engine, this) : null; } catch (e){ this.registro = null; console.warn('[natpf-registro] non avviato', e?.message || e); }
     // telecomando dello staff (B27): telefono dello staff abbinato una volta, frecce, OK, Pausa, Menu… (natpf_remote.js)
     this.remote = new NatpfRemote(engine, this);
+    // B98 TV.3: nell'app (gioco sulla TV) il telefono del giocatore fa anche da telecomando dei menu, con gli stessi passi
+    if (this.phone) this.phone.onNav = c => this.remote.comandoGiocatore(c);
     // B41 prima parte: modalità fiera (telefoni dello stand abbinati una volta e sempre in ascolto, natpf_fiera.js) e
     // «Sono pronto» dai telefoni sulla pagina «Pronto per la partita» (natpf_ready_go.js, vale anche fuori dalla fiera)
     this.fiera = new NatpfFiera(engine, this);

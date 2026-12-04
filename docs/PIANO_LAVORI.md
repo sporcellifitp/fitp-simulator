@@ -86,10 +86,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi TV.2 (`bba5224`): app Android `supershot-android/`, workflow verde (run 47342518215, APK negli Artifacts); TV.2b:
   personaggi 3D nell'app e «TV» al posto di «computer» sul telefono nell'app (gioco 2351/2351, sito 374/374, fiera
   identica).
-- **Prossima azione esatta:** TV.3, telefono come telecomando dei menu nell'app: sulla pagina del telefono, quando è
-  collegato e il gioco è nel menu, frecce/OK/Indietro che arrivano al gioco come tasti (il menu Stadio ha già la
-  navigazione con frecce/Invio/Esc in `natpf_super_shot.js`; modello `natpf_remote.js` `_key`). Prima leggere come il
-  telefono sa che il gioco è nel menu. Poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98.
+- Poi TV.3: il telefono è il telecomando dei menu nell'app (`#tvPad` nelle fasi menu/fine/pausa, `nav` → stessi passi
+  del telecomando dello staff, `NatpfRemote.comandoGiocatore`); provato con il ponte finto in Chromium.
+- **Prossima azione esatta:** TV.3b, pausa in partita dal telefono nell'app (oggi in partita la pagina non ha un pulsante
+  di pausa e la TV non ha tastiera): proporla all'utente prima (tocca la pagina in partita), poi TV.2b gioco senza secondo
+  schermo (Chromecast). Poi B98.8 fogli da vicino, resto di B98.7, riepilogo finale B98. All'utente, a fine lavoro: APK
+  dal workflow «Super Shot app Android» e installer di prova nuovo per le prove vere.
 - Regole del blocco: niente versione nuova né canale senza richiesta; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
 

@@ -32,8 +32,27 @@ const stato = await tel.evaluate(() => ({ testo: document.body.innerText.slice(0
 console.log('telefono:', JSON.stringify(stato));
 await tel.screenshot({ path: OUT + '/tel.png' });
 await tv.screenshot({ path: OUT + '/tv.png' });
+// TV.3: telecomando dei menu dal telefono (frecce, OK, Indietro) → il menu sulla TV cambia
+const tvStato = () => tv.evaluate(() => ({ schermo: document.querySelector('[data-schermo]')?.dataset.schermo ?? null,
+  fuoco: (document.activeElement?.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 40) }));
+const tasto = async c => { await tel.locator(`#tvPad [data-nav="${c}"]`).click(); await tv.waitForTimeout(600); };
+const pad = await tel.locator('#tvPad').isVisible();
+const passi = [['inizio', await tvStato()]];
+// (OK due volte: il primo può chiudere l'intro, che sulla TV si salta con OK; poi Indietro; poi le frecce, che dipendono
+// da come è disposto il menu)
+await tasto('ok'); passi.push(['OK', await tvStato()]);
+await tasto('ok'); passi.push(['OK', await tvStato()]);
+await tel.screenshot({ path: OUT + '/tel-telecomando.png' }); await tv.screenshot({ path: OUT + '/tv-dopo-ok.png' });
+await tasto('back'); passi.push(['indietro', await tvStato()]);
+await tasto('down'); passi.push(['giù', await tvStato(), await tel.locator('#tvPadMsg').textContent()]);
+await tasto('up'); passi.push(['su', await tvStato(), await tel.locator('#tvPadMsg').textContent()]);
+console.log('telecomando:', pad, JSON.stringify(passi));
+// OK porta fuori dal menu, Indietro torna indietro; le frecce spostano il fuoco e il telefono ne scrive il nome
+const fuochi = new Set(passi.slice(3).map(p => p[1].fuoco));
+const telecomando = pad && passi[0][1].schermo === 'menu' && passi[2][1].schermo !== 'menu' && passi[3][1].schermo !== passi[2][1].schermo
+  && fuochi.size > 1 && !!passi[4][2] && !!passi[5][2];
 console.log('errori:', errori);
-const ok = /Collegato/.test(stato.testo) && !errori.length;
+const ok = /Collegato/.test(stato.testo) && telecomando && !errori.length;
 console.log(ok ? 'OK' : 'NO');
 process.exitCode = ok ? 0 : 1;
 await b.close();
