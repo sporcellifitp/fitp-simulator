@@ -67,7 +67,7 @@ Gli altri rilievi importanti (dettaglio in `rilievi/collegamento.md`):
 5. Telefono rimasto sospeso qualche secondo: per una dozzina di secondi i colpi risultavano vecchi (alto) → **corretto**.
 6. Telefono che cambia rete (Wi-Fi ↔ dati): 15–20 s prima di tornare a giocare (medio-alto) → **corretto** (circa 4 s più
    il ricollegamento).
-7. Pagina del gioco ricaricata: il telefono resta orfano e va inquadrato di nuovo il QR (medio) → **non fatto** (vedi §5).
+7. Pagina del gioco ricaricata: il telefono restava orfano e andava inquadrato di nuovo il QR (medio) → **corretto**.
 8. Internet o rete locale scelti una volta sola nei primi 4 s del programma Windows (medio) → **non fatto**.
 9. Sfida tra due computer: lo stato della partita era chiesto dal Player 2 ogni 50 ms su un canale ordinato e affidabile,
    una richiesta alla volta: un pacchetto perso fermava tutto il campo → **corretto**, §3.
@@ -103,6 +103,14 @@ entra dal sito e chi ospita dal programma devono avere la stessa versione: sito 
 dieci come prima, poi uno ogni 10 s). Con il collegamento giù il blocco dei tocchi si toglie: «Riprova» e il motivo si
 vedono. Rete cambiata o strada «disconnected» da collegati: il telefono chiede subito al gioco se c'è ancora e, se tace
 4 s, si ricollega (prima aspettava 10 s di silenzio).
+
+**Pagina del gioco ricaricata** · `link.js` (`sessionMemo`), `pairing.js` (`createGate({ resume })`). A casa indirizzo e
+chiave di ripresa restano nella memoria della scheda per 12 ore: se la pagina si ricarica (F5, il programma che riparte
+dopo un blocco) il telefono rientra da solo. Con le pagine vere: circa 3 s dal ricaricamento. «Scollega» cancella la
+memoria; se l'indirizzo risulta ancora occupato si riparte con uno nuovo, come prima.
+
+**Diagnostica** · `natpf_diag.js` (`stradaTesto`). Nel pannello Maiusc+D una riga «strada»: stessa rete, diretta via
+internet o server di rilancio (nostro o pubblico), tempo di viaggio, stato del canale veloce, salti dell'orologio.
 
 **Orologio** · `pairing.js` (`createClock(max, { stepMs })`). Se la differenza tra gli orologi salta più di quanto i tempi
 di viaggio possano spiegare (telefono rimasto sospeso), gli scambi di prima si buttano subito.
@@ -149,11 +157,10 @@ Serve l'utente:
 
 Codice, non fatto in questo giro:
 
-- pagina del gioco ricaricata → telefono orfano (rilievo 7): tenere sessione e chiave di ripresa nella memoria della
-  scheda. Lasciato perché dopo il ricaricamento il gioco ha perso la calibrazione del telefono e va deciso cosa rifare;
 - racchetta che torna al centro dopo 250 ms senza piatto (rilievo 9), colpi arrivati 300–600 ms dopo (10), messaggi del
   gioco al telefono solo sul canale ordinato (11), lancio senza controllo dell'età (12);
-- strada del collegamento (diretta o rilancio) mostrata a chi gioca: il dato c'è già (`link.on('route')`), nessuno lo usa.
+- strada del collegamento mostrata a chi gioca fuori dal pannello di diagnostica (per esempio un avviso quando passa da
+  un rilancio): oggi è solo nel pannello Maiusc+D.
 
 ## 6. Movimento, movenze, dati della fiera
 
@@ -184,4 +191,5 @@ chi lo prende serve una versione nuova.
 | `e634987` | Telefono via internet da casa: canale veloce (`hello.fu`/`welcome.fu`), ricollegamento senza fine, blocco dei tocchi tolto a collegamento giù, rete cambiata da collegati, salto dell'orologio, soglie di pausa per casa | come sopra; 16 test nuovi in `tools/test/audit-collegamento-casa.test.mjs` | **sì** (gioco e pagina del telefono; versioni miste restano compatibili) |
 | `4a9c3d5` | Documento dell'audit, rilievi completi, programmi delle misure; unione di `natpf-simulator` fino a `cdcedcd` (solo documenti) | solo documenti | no |
 | `db58eee` | Prova con il gioco vero e la pagina vera del telefono (`tools/e2e/natpf-telefono-internet.mjs`), con la perdita di pacchetti | 5/5 senza perdita, 6/6 al 5% e al 10% | no |
-| (ultimo) | Sfida tra due case dal programma Windows: con internet passa dal collegamento diretto e l'invito porta al sito pubblico | gioco 2376 (2375 superati, 1 saltato), sito 402, Windows 73, build; 4 test nuovi in `test/natpf-p2p.test.mjs` | **sì** (gioco) |
+| `14f3dd6` | Sfida tra due case dal programma Windows: con internet passa dal collegamento diretto e l'invito porta al sito pubblico | gioco 2376 (2375 superati, 1 saltato), sito 402, Windows 73, build; 4 test nuovi in `test/natpf-p2p.test.mjs` | **sì** (gioco) |
+| (ultimo) | Pagina del gioco ricaricata: a casa il telefono rientra da solo, senza QR (`link.js` `sessionMemo`, `pairing.js`); riga «strada» nel pannello Maiusc+D (`natpf_diag.stradaTesto`) | gioco 2378 (2377 superati, 1 saltato), sito 405, Windows 73, build; con le pagine vere il telefono rientra in circa 3 s (`tools/e2e/natpf-telefono-internet.mjs`, 7/7) | **sì** (gioco) |

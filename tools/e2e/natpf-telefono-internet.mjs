@@ -4,6 +4,7 @@
 //   1. pagina di casa (ed=generico): il telefono chiede il canale veloce senza ritrasmissioni (hello.fu), il gioco lo apre
 //      (welcome.fu), è pronto sui due lati e NON nasce la seconda connessione di prima;
 //   2. pagina di prima (senza ed=generico, cioè senza fu): resta la seconda connessione, come prima;
+//   4. (senza PERDITA) pagina del gioco ricaricata: il telefono rientra da solo con la chiave di ripresa;
 //   3. misura: flusso dei campioni grezzi dei sensori (rs, numerati, uno per campione sulla strada veloce) per SECONDI
 //      secondi, sulle due strade: quanti arrivano, ritardo in più rispetto al più veloce, buco più lungo.
 // Con PERDITA=5 (percentuale; serve root e iptables) si scartano a caso i pacchetti UDP sull'interfaccia locale.
@@ -79,8 +80,39 @@ async function prova(B, { casa }){
 }
 const riga = (nome, r) => `  ${nome.padEnd(34)} campioni ${String(r.n).padStart(5)} · arrivati ${String(r.arrivati).padStart(5)}% · ritardo in più: mediana ${r.p50} ms, 95° ${r.p95} ms, massimo ${r.max} ms · buco più lungo ${r.buco} ms · fuori ordine ${r.disorder}`;
 
+// 4. pagina del gioco ricaricata (F5, programma che riparte): il telefono rientra da solo, senza QR
+async function ricarica(B){
+  const { ctx, p: game } = await page(B, `http://127.0.0.1:${GAME_PORT}/?intro=0&peer=127.0.0.1:${PEER_PORT}`, { w: 1280, h: 720 });
+  const avvia = async () => {
+    await game.waitForFunction(() => window.__natpfTennis?.natpfPhone && window.__natpfTennis.natpfUi?.lobby && window.__natpfTennis.player?.model, null, { timeout: 120000 });
+    await game.evaluate(() => { const e = window.__natpfTennis; e.render = () => {}; e.natpfUi.intro?.skip?.(); e.natpfUi.selectController('phone', { open: false }); });
+  };
+  await avvia();
+  await game.waitForFunction(() => __natpfTennis.natpfPhone.link?.L.state === 'waiting' && __natpfTennis.natpfPhone.pairingUrl, null, { timeout: 30000 });
+  const { ctx: pctx, p: phone } = await page(B, await game.evaluate(() => __natpfTennis.natpfPhone.pairingUrl), { w: 390, h: 844, mobile: true, init: SENSORI });
+  await phone.waitForFunction(() => window.__racchetta?.state.linkState === 'on', null, { timeout: 40000 });
+  await phone.click('#enable').catch(() => {});
+  await game.waitForFunction(() => __natpfTennis.natpfPhone.connected, null, { timeout: 20000 });
+  const prima = await game.evaluate(() => __natpfTennis.natpfPhone.link.session);
+  const t0 = Date.now();
+  await game.reload({ waitUntil: 'domcontentloaded' });
+  await avvia();
+  const tornato = await game.waitForFunction(() => __natpfTennis.natpfPhone.connected, null, { timeout: 60000 }).then(() => true, () => false);
+  const ms = Date.now() - t0;
+  const dopo = await game.evaluate(() => ({ session: __natpfTennis.natpfPhone.link.session, veloce: __natpfTennis.natpfPhone.link.stats().veloce || null, phone: __natpfTennis.natpfPhone.state?.phone }));
+  await sleep(1500);
+  const tel = await phone.evaluate(() => ({ link: __racchetta.state.linkState, sensor: __racchetta.state.sensor, testo: document.body.innerText.slice(0, 200) }));
+  await pctx.close(); await ctx.close();
+  return { prima, dopo, tornato, ms, tel };
+}
+
 const B = await launch();
 try {
+  if (!LOSS){
+    const r = await ricarica(B);
+    check('4. pagina del gioco ricaricata: stesso indirizzo e il telefono rientra da solo, senza inquadrare di nuovo il QR', r.tornato && r.dopo.session === r.prima && r.tel.link === 'on', `${Math.round(r.ms/1000)} s dal ricaricamento (compreso il caricamento del gioco) · telefono ${JSON.stringify(r.tel.link)}, sensori ${r.tel.sensor}`);
+    check('   dopo il rientro il canale veloce è di nuovo pronto', r.dopo.veloce?.ready === true, JSON.stringify(r.dopo.veloce));
+  }
   const nuova = await prova(B, { casa: true });
   check('1. pagina di casa: canale veloce pronto sul gioco (hello.fu → welcome.fu con PeerJS vero)', nuova.stato.veloce?.ready === true, JSON.stringify(nuova.stato));
   check('   i campioni dei sensori passano dal canale veloce (ricevuti lì)', (nuova.fine.veloce?.received || 0) > nuova.n*.8, `ricevuti sul canale veloce ${nuova.fine.veloce?.received}, campioni ${nuova.n}`);

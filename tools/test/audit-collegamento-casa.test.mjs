@@ -258,3 +258,80 @@ test('telefono: il sospetto scatta solo a casa, via internet, da collegati; su �
   assert.match(source, /netKind = t; kick\(\); suspect\(\); \}/);
   assert.match(source, /if \(CASA && st === 'disconnected' && c === conn\) suspect\(\);/);
 });
+
+/* ---------- pagina del gioco ricaricata: il telefono rientra da solo (solo a casa) ---------- */
+function memoria(){ const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m }; }
+
+test('memoria della scheda: indirizzo e chiave di ripresa valgono 12 ore; dati rovinati o vecchi non valgono', async () => {
+  const { sessionMemo, MEMO_KEY, MEMO_MS } = await import('../../site/js/tennis/link.js');
+  let t = 1000; const store = memoria(), memo = sessionMemo(store, () => t);
+  assert.equal(memo.load(), null);
+  memo.save('racchetta-abc123def456', 'chiavediripresa1234');
+  assert.deepEqual(memo.load(), { session: 'racchetta-abc123def456', resume: 'chiavediripresa1234' });
+  t += MEMO_MS + 1; assert.equal(memo.load(), null, 'dopo 12 ore non vale più');
+  t = 1000; store.setItem(MEMO_KEY, '{"session":"x","resume":"y","at":1000}'); assert.equal(memo.load(), null, 'indirizzo non valido');
+  store.setItem(MEMO_KEY, 'non json'); assert.equal(memo.load(), null);
+  memo.save('racchetta-abc123def456', 'chiavediripresa1234'); memo.clear(); assert.equal(memo.load(), null);
+  assert.equal(sessionMemo(null).load(), null, 'senza memoria (node, browser che la nega): come prima');
+});
+
+test('gioco ricaricato a casa: stesso indirizzo, il telefono rientra con la sua chiave senza QR; «Scollega» cancella la memoria', async () => {
+  globalThis.window = { Peer: FakePeer };
+  globalThis.location = { search: '', href: 'http://127.0.0.1/' };
+  const { createPhoneLink, sessionMemo } = await import('../../site/js/tennis/link.js');
+  const store = memoria(), F = fakeFast();
+  const uno = createPhoneLink({ casa: true, openFast: F.open, memo: sessionMemo(store) });
+  await uno.start();
+  const tel = new FakeConn('phone-1');
+  FakePeer.last.emit('connection', tel);
+  tel.emit('data', { t: 'hello', v: 2, k: uno.token });
+  const chiave = tel.sent[0].r, indirizzo = uno.session;
+  assert.ok(chiave && store.m.size === 1, 'telefono entrato con il QR: memoria scritta');
+  uno.stop();
+  // pagina ricaricata: collegamento nuovo con la stessa memoria della scheda
+  const due = createPhoneLink({ casa: true, openFast: F.open, memo: sessionMemo(store) });
+  try {
+    assert.equal(due.session, indirizzo, 'stesso indirizzo di prima');
+    await due.start();
+    const torna = new FakeConn('phone-1b');
+    FakePeer.last.emit('connection', torna);
+    torna.emit('data', { t: 'hello', v: 2, r: chiave });
+    assert.equal(torna.sent[0]?.t, 'welcome', 'il telefono rientra con la chiave di prima');
+    assert.equal(torna.sent[0].r, chiave);
+    // una chiave sbagliata no
+    const altro = new FakeConn('phone-x');
+    FakePeer.last.emit('connection', altro);
+    altro.emit('data', { t: 'hello', v: 2, r: 'chiavesbagliata12345' });
+    assert.equal(altro.sent[0]?.t, 'deny');
+    due.forget();
+    assert.equal(store.m.size, 0, '«Scollega»: memoria cancellata');
+  } finally { due.stop(); }
+});
+
+test('gioco ricaricato: indirizzo di prima ancora occupato → si riparte con uno nuovo; in fiera la memoria non si usa', async () => {
+  globalThis.window = { Peer: FakePeer };
+  globalThis.location = { search: '', href: 'http://127.0.0.1/' };
+  const { createPhoneLink, sessionMemo } = await import('../../site/js/tennis/link.js');
+  const store = memoria(); sessionMemo(store).save('racchetta-abc123def456', 'chiavediripresa1234');
+  const link = createPhoneLink({ casa: true, memo: sessionMemo(store) });
+  try {
+    assert.equal(link.session, 'racchetta-abc123def456');
+    await link.start();
+    const vecchio = FakePeer.last;
+    vecchio.emit('error', { type: 'unavailable-id' });
+    await new Promise(r => setTimeout(r, 5));
+    assert.notEqual(link.session, 'racchetta-abc123def456', 'indirizzo nuovo');
+    assert.equal(vecchio.destroyed, true);
+    assert.notEqual(FakePeer.last, vecchio, 'Peer nuovo');
+    assert.equal(store.m.size, 0);
+  } finally { link.stop(); }
+  // fiera (senza casa): niente memoria, indirizzo nuovo a ogni caricamento
+  const st2 = memoria(); sessionMemo(st2).save('racchetta-abc123def456', 'chiavediripresa1234');
+  globalThis.sessionStorage = st2;
+  try {
+    const fiera = createPhoneLink();
+    assert.notEqual(fiera.session, 'racchetta-abc123def456');
+    const casa = createPhoneLink({ casa: true });
+    assert.equal(casa.session, 'racchetta-abc123def456', 'a casa la memoria della scheda si legge da sola');
+  } finally { delete globalThis.sessionStorage; }
+});

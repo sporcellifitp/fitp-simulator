@@ -314,6 +314,8 @@ export class NatpfDiag {
       `collegamento  ${link?.transport || '–'} · ${ph.connected ? 'collegato' : 'non collegato'}${ph.ready ? ' · pronto' : ''}${L.vis === false ? ' · pagina del telefono nascosta' : ''}${L.wake === 0 ? ' · schermo del telefono non bloccato acceso' : L.wake === -1 ? ' · blocco dello schermo non supportato' : ''}`,
       `orologi       RTT ${r1(st.rtt)} ms · gioco ${r1(this.fps)} fps · sensori del telefono ${r1(L.hz)} Hz`,
       `flussi        piatto ${rate('fo')} · binario ${rate('bin')} · giroscopio json ${rate('sm')} · grezzi ${rate('rs')}`,
+      // (audit per il lancio: per che strada passa il collegamento con il telefono e se il canale veloce c'è)
+      stradaTesto(st),
       st.swings ? `copie dei colpi  prima dal percorso veloce ${st.swings.fast} · dal canale affidabile ${st.swings.reliable} · doppioni scartati ${st.swings.dup}` : '',
       '',
       'colpo  lato/tipo         mira         rilev  prep  consegna  totale  attesa palla  schermo  esito',
@@ -335,4 +337,21 @@ export class NatpfDiag {
     }
     body.textContent = lines.filter((l, i) => l || i > 3).join('\n');
   }
+}
+
+// Audit per il lancio (docs/audit-lancio) · riga «strada» del pannello: per dove passa il collegamento con il telefono
+// (ice-route.routeSummary: stessa rete, diretto via internet, oppure un server di rilancio, nostro o pubblico), se il
+// canale veloce senza ritrasmissioni è pronto (solo a casa via internet) e quante volte l'orologio del telefono è
+// saltato (telefono rimasto sospeso). Chi gioca da casa e vede ritardi qui legge subito se passa da un rilancio.
+export function stradaTesto(st){
+  const r = st?.route, v = st?.veloce;
+  const dove = !r ? 'non nota'
+    : r.turn ? `server di rilancio${r.nostro ? ' nostro' : r.locale === 'relay' ? ' pubblico' : ' (lato telefono)'}${r.relay ? ` in ${r.relay}` : ''}`
+    : r.locale === 'host' && r.remoto === 'host' ? 'diretta, stessa rete'
+    : 'diretta via internet';
+  const tempo = r && Number.isFinite(r.rtt) ? ` · viaggio ora ${r.rtt} ms` : '';
+  const proto = r?.protocollo ? ` (${r.protocollo})` : '';
+  const canale = v ? ` · canale veloce ${v.ready ? 'pronto' : 'non pronto'} (arrivati ${v.received}, saltati ${v.skipped})` : '';
+  const salti = st?.clockSteps ? ` · salti dell'orologio ${st.clockSteps}` : '';
+  return `strada        ${dove}${proto}${tempo}${canale}${salti}`;
 }

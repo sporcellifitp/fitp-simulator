@@ -131,9 +131,28 @@ const browserStore = key => ({
 // ritrasmissioni sulla connessione principale se il telefono lo chiede (hello.fu → welcome.fu, vedi fast-channel.js) e
 // orologio che si accorge dei salti (CLOCK_STEP_MS). Senza, tutto come prima.
 export const CLOCK_STEP_MS = 40;
-export function createPhoneLink({ stand = null, casa = false, openFast = openFastChannel } = {}){
-  const gate = createGate({});
-  const session = newSessionId();
+// Audit per il lancio · pagina del gioco ricaricata (F5, il programma Windows che riparte dopo un blocco della pagina):
+// indirizzo e chiave di ripresa erano nuovi a ogni caricamento, il telefono riprovava quello vecchio per sempre e andava
+// inquadrato di nuovo il QR. A casa restano nella memoria della scheda (sessionStorage: stessa scheda, sparisce
+// chiudendola) per MEMO_MS: il gioco ricaricato torna allo stesso indirizzo e il telefono rientra da solo con la sua
+// chiave. «Scollega» la cancella. Se l'indirizzo risulta ancora occupato si riparte con uno nuovo, come prima.
+export const MEMO_KEY = 'natpf-tennis.telefono.sessione', MEMO_MS = 12*3600*1000;
+export function sessionMemo(store = (() => { try { return globalThis.sessionStorage || null; } catch { return null; } })(), now = () => Date.now()){
+  return {
+    load(){
+      try {
+        const v = JSON.parse(store?.getItem(MEMO_KEY) || 'null');
+        return v && typeof v.session === 'string' && /^[a-z0-9-]{10,64}$/.test(v.session) && typeof v.resume === 'string' && v.resume.length >= 10 && now() - v.at >= 0 && now() - v.at <= MEMO_MS ? { session: v.session, resume: v.resume } : null;
+      } catch { return null; }
+    },
+    save(session, resume){ try { store?.setItem(MEMO_KEY, JSON.stringify({ session, resume, at: now() })); } catch {} },
+    clear(){ try { store?.removeItem(MEMO_KEY); } catch {} },
+  };
+}
+export function createPhoneLink({ stand = null, casa = false, openFast = openFastChannel, memo = casa && !stand ? sessionMemo() : null } = {}){
+  const saved = memo?.load() || null;
+  const gate = createGate({ resume: saved?.resume || null });
+  let session = saved?.session || newSessionId(), restored = !!saved;
   const sgate = stand ? createStandGate({ slot: stand.slot, store: stand.store || browserStore(gameStoreKey(stand.slot)) }) : null;
   const L = { state: 'off', phone: null, rtt: null, error: null, grip: null, ...(sgate ? { stand: { slot: sgate.slot, paired: sgate.paired, pairing: false, request: null, closedWhy: null } } : {}) };
   let faceSample = null;                     // ultimo orientamento del piatto { yaw, pitch, roll, at }
@@ -202,7 +221,17 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
       peer.on('connection', c => accept(c));
       // (audit: try/catch come nel ramo dello stand; due «disconnected» di fila facevano lanciare la seconda chiamata)
       peer.on('disconnected', () => { if (!peer.destroyed) setTimeout(() => { if (peer && !peer.destroyed) try { peer.reconnect(); } catch (e){} }, 1500); });
-      peer.on('error', e => { if (e.type === 'peer-unavailable') return; set({ state: conn ? L.state : 'error', error: e.type || String(e) }); });
+      const p = peer;
+      peer.on('error', e => {
+        if (e.type === 'peer-unavailable') return;
+        // (audit: indirizzo ripreso dalla memoria della scheda ma ancora occupato sul server di incontro: si riparte
+        // con uno nuovo, come se la memoria non ci fosse. Il telefono di prima dovrà inquadrare il QR, come sempre)
+        if (restored && ID_TAKEN.has(e.type) && peer === p && !conn){
+          restored = false; memo?.clear(); gate.forget(); session = newSessionId();
+          try { p.destroy(); } catch (err){} peer = null; run(); return;
+        }
+        set({ state: conn ? L.state : 'error', error: e.type || String(e) });
+      });
     } catch (e){ set({ state: 'error', error: 'libreria' }); }
     startTick();
   }
@@ -394,6 +423,8 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
         if (conn && conn.open && conn !== c && !d.r){ c.send({ t: 'deny', why: 'busy' }); setTimeout(() => c.close(), 200); return; }
         const res = gate.admit(c.peer, d.r ? { r: d.r } : d);
         if (!res.ok){ c.send({ t: 'deny', why: res.why }); setTimeout(() => c.close(), 200); return; }
+        // (audit: telefono entrato con il QR → indirizzo e chiave di ripresa nella memoria della scheda, solo a casa)
+        if (!d.r) memo?.save(session, res.resume);
         enter({ t: 'welcome', r: res.resume, f: 1 }, { pairs: d.r ? 0 : 1, resumed: !!d.r, relinked: d.rl === 1, fresh: !d.r, fu: casa && d.fu === 1 && !isPhoneLanMode() && !c.sendFast });
         return;
       }
@@ -576,7 +607,7 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
       // B45.2 (revisione del B45.1, punto 1): «Scollega» dal computer non è una caduta. La chiusura è sincrona (PeerJS e
       // LanConnection emettono subito «close»): con conn ancora impostato passava dal gestore qui sopra, che contava una caduta
       // «chiuso» del telefono e passava da «lost». conn si toglie prima, come nel ramo dello stand e nel controllo di vita
-      this.send({ t: 'bye' }); gate.forget(); closeVeloce(); { const c = conn; conn = null; stopRoute(); if (c) try { c.close(); } catch (e){} } set({ state: peer && !peer.destroyed ? 'waiting' : 'off', phone: null });
+      this.send({ t: 'bye' }); gate.forget(); memo?.clear(); closeVeloce(); { const c = conn; conn = null; stopRoute(); if (c) try { c.close(); } catch (e){} } set({ state: peer && !peer.destroyed ? 'waiting' : 'off', phone: null });
     },
     stop(){
       ++startEpoch; starting = null; clearInterval(tick); clearTimeout(idRetry); stopRoute();

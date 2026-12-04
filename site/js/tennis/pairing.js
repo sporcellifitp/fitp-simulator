@@ -39,8 +39,10 @@ export function parsePairing(hash){
 }
 
 // Il guardiano del computer: decide chi può collegarsi. now() in millisecondi.
-export function createGate({ rnd, now = () => Date.now(), ttl = TOKEN_TTL } = {}){
-  let token = newSecret(rnd), issued = now(), resume = null, owner = null, fails = 0;
+// resume (audit per il lancio): chiave di ripresa già data a un telefono prima che la pagina del gioco si ricaricasse
+// (link.js la tiene nella memoria della scheda, solo a casa): quel telefono rientra senza inquadrare di nuovo il QR
+export function createGate({ rnd, now = () => Date.now(), ttl = TOKEN_TTL, resume: resume0 = null } = {}){
+  let token = newSecret(rnd), issued = now(), resume = typeof resume0 === 'string' && resume0.length >= 10 ? resume0 : null, owner = null, fails = 0;
   return {
     get token(){ return token; },
     get expired(){ return now() - issued > ttl; },
