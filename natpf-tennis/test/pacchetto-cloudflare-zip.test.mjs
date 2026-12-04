@@ -10,7 +10,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import { writeZip, zipFileList, tableCrc32, crc32, DOS_DATE, DOS_TIME, FLAG_UTF8 } from '../scripts/zip-deterministico.mjs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { makeZip, makePackage, parseArgs, main, ZIP_LIMIT, ZIP_WARN } from '../scripts/pacchetto-cloudflare.mjs';
+import { makeZip, makePackage, parseArgs, main, ZIP_LIMIT, ZIP_WARN, GENERICO_ONLY } from '../scripts/pacchetto-cloudflare.mjs';
 
 const SCRIPT = fileURLToPath(new URL('../scripts/pacchetto-cloudflare.mjs', import.meta.url));
 
@@ -225,6 +225,24 @@ test('pacchetto Cloudflare: niente media/mascotte (solo fiera), il resto di medi
     const r = makePackage({ out: path.join(tmp, 'a'), dist, headers });
     assert.deepEqual(r.files, ['_headers', 'index.html', 'media/intro.mp4']);
     assert.ok(fs.existsSync(path.join(dist, 'media/mascotte/lob-win-01.webp')), 'la build resta com\'è (serve al programma Windows)');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
+// B97.13 (piano: «0 B nello zip della fiera»): le strisce della guida di Super Shot stanno solo nello zip del generico,
+// quelle della fiera solo nello zip della fiera. Il 03/12 i due zip erano a 25,05 MB (CI «NATPF motore base MVP» rossa).
+test('pacchetto Cloudflare: guide/generico solo nello zip del generico, guide/*.jpg solo in quello della fiera', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'natpf-pacchetto-'));
+  try {
+    const dist = path.join(tmp, 'dist'), headers = path.join(tmp, '_headers');
+    fs.mkdirSync(path.join(dist, 'guide/generico'), { recursive: true });
+    fs.writeFileSync(path.join(dist, 'index.html'), '<!doctype html>');
+    fs.writeFileSync(path.join(dist, 'guide/hit.jpg'), 'f');
+    fs.writeFileSync(path.join(dist, 'guide/generico/hit.jpg'), 'g');
+    fs.writeFileSync(headers, '/*\n  X-Content-Type-Options: nosniff\n');
+    assert.deepEqual([...GENERICO_ONLY], ['guide/generico']);
+    assert.deepEqual(makePackage({ out: path.join(tmp, 'fiera'), dist, headers }).files, ['_headers', 'guide/hit.jpg', 'index.html']);
+    assert.deepEqual(makePackage({ out: path.join(tmp, 'gen'), dist, headers, edizione: 'generico' }).files, ['_headers', 'guide/generico/hit.jpg', 'index.html']);
+    assert.ok(fs.existsSync(path.join(dist, 'guide/generico/hit.jpg')), 'la build resta com\'è');
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
