@@ -18,6 +18,11 @@ export const TESTI_TELEFONO = Object.freeze({
     certificato: 'I sensori vogliono una pagina https. In LAN serve il certificato del gioco sul telefono.',
   }),
 });
+// B98.17 (decisione dell'utente del 04/12: «tienile, nomi semplici»): le opzioni dei gesti restano nel generico, con
+// parole di tutti i giorni. Cambiano solo i testi: valori e riconoscimento dei gesti sono quelli di sempre
+export const OPZIONI_GENERICO = Object.freeze({ movimento: 'Gesti', naturale: 'Normali', corto: 'Piccoli', tengoPremuto: 'Colpisci solo con il dito sullo schermo' });
+// testi delle opzioni dei gesti nella pagina (racchetta.html, quelli della fiera) da sostituire con quelli del generico
+export const OPZIONI_FIERA = Object.freeze({ movimento: 'Movimento', naturale: 'Naturale', corto: 'Corto / compatto', tengoPremuto: 'Riconosci il gesto solo mentre tengo premuto' });
 // B95.5: colore della barra del browser e icona di Super Shot. B98.13: colori dello «Stadio» (pallina lime su inchiostro)
 export const TEMA_GENERICO = Object.freeze({
   colore: '#10131A',
@@ -56,5 +61,18 @@ export function applicaEdizioneTelefono(doc = globalThis.document, search = glob
   if (meta) meta.setAttribute('content', TEMA_GENERICO.colore);
   const icona = doc.querySelector?.('link[rel="icon"]');
   if (icona) icona.setAttribute('href', TEMA_GENERICO.icona);
+  rinominaOpzioni(doc);
   return true;
+}
+
+// B98.17 · nomi semplici delle opzioni dei gesti: «Gesti: Normali / Piccoli», «Colpisci solo con il dito sullo schermo»
+export function rinominaOpzioni(doc, O = OPZIONI_GENERICO){
+  const sel = doc.getElementById?.('motionRange');
+  if (sel){
+    for (const o of sel.options || []) o.textContent = o.value === 'compact' ? O.corto : O.naturale;
+    const lab = sel.closest?.('label'), testo = lab && [...lab.childNodes].find(n => n.nodeType === 3 && n.textContent.trim() === OPZIONI_FIERA.movimento);
+    if (testo) testo.textContent = `${O.movimento} `;
+  }
+  const gate = doc.getElementById?.('intentGate')?.closest?.('label')?.querySelector?.('span');
+  if (gate && gate.textContent.trim() === OPZIONI_FIERA.tengoPremuto) gate.textContent = O.tengoPremuto;
 }

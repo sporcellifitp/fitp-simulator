@@ -128,6 +128,8 @@ export const PHONE_EXACT = [
   ['Attiva i sensori', 'Turn on the sensors'], ['Gioca con i tocchi', 'Play with taps'], ['Riprova', 'Try again'], ['Opzioni', 'Options'],
   ['Movimento', 'Movement'], ['Naturale', 'Natural'], ['Corto / compatto', 'Short / compact'],
   ['Riconosci il gesto solo mentre tengo premuto', 'Detect the swing only while I hold the button'],
+  // B98.17: nomi semplici delle stesse opzioni nella pagina di Super Shot
+  ['Gesti', 'Swings'], ['Normali', 'Normal'], ['Piccoli', 'Small'], ['Colpisci solo con il dito sullo schermo', 'Hit only with a finger on the screen'],
   ['Bastano due colpetti. Puoi giocare anche da seduto.', 'Two small swings are enough. You can also play sitting down.'],
   ['Come ti chiami?', 'What’s your name?'], ['Salta', 'Skip'], ['Conferma', 'Confirm'], ['Il tuo nome', 'Your name'],
   ['Il tuo nome va sul tabellone e sulla schermata finale. Se non vuoi metterlo, tocca «Salta».', 'Your name goes on the scoreboard and on the final screen. If you don’t want to add it, tap “Skip”.'],

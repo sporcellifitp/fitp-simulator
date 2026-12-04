@@ -1581,3 +1581,14 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2346/2346; sito 363/363; programma Windows 72/72; impronte invariate; build fiera (pulsante presente) e
   generica. Chromium: Opzioni di Super Shot senza la riga «Telefono».
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.17 opzioni dei gesti sul telefono con nomi semplici
+- Decisione dell'utente (04/12): «tienile, nomi semplici».
+- File: `site/js/tennis/edizione-telefono.js` (`OPZIONI_GENERICO`, `OPZIONI_FIERA`, `rinominaOpzioni`, chiamata da
+  `applicaEdizioneTelefono` solo con `ed=generico`), `site/js/tennis/lingua.js` (traduzioni inglesi),
+  `tools/test/b98-opzioni-telefono.test.mjs` (3).
+- Verifiche: sito 366/366; prove del gioco sui testi del telefono 8/8 (la suite intera era 2346/2346 con lo stesso codice
+  prima di spostare i testi in una costante a parte); programma Windows 72/72; impronte invariate; build fiera e generica.
+  Chromium (Pixel 7 emulato): it «Gesti Normali/Piccoli», en «Swings Normal/Small», fiera «Movimento Naturale/Corto / compatto».
+- Non verificato: telefono vero.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

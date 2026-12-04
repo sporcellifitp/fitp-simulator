@@ -57,8 +57,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   provato nel browser. Non provato su Windows; il sito da qui non risponde (502 del proxy).
 - Poi B98.16 (04/12, decisioni dell'utente): «Rimbalzo realistico» resta spento di base; via «Dimentica pallonetto e palla
   corta imparati» da Super Shot. Gioco 2346/2346, sito 363/363, programma Windows 72/72, impronte invariate.
-- **Prossima azione esatta:** chiedere la decisione 4 del §3 di `docs/b98/LEGGIMI.md` (opzioni del telefono che toccano i
-  gesti), poi la 5 (doppio), poi B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.17 (04/12, decisione dell'utente: opzioni dei gesti sul telefono con nomi semplici): «Gesti: Normali / Piccoli»,
+  «Colpisci solo con il dito sullo schermo» (in inglese Swings / Normal / Small, Hit only with a finger on the screen), solo
+  `ed=generico`. Gioco (prove dei testi del telefono) 8/8, sito 366/366, build generica, testi visti su telefono emulato.
+- **Prossima azione esatta:** chiedere la decisione 5 del §3 di `docs/b98/LEGGIMI.md` (doppio contro il computer in
+  «Cambia regole»), poi B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

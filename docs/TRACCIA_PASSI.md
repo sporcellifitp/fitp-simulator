@@ -924,4 +924,6 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       base, rete di casa come riserva; sito `super-shot.pages.dev`). Collegamento vero provato nel browser.
 - [x] B98.16 decisioni 2 e 3: «Rimbalzo realistico» resta, spento di base; «Dimentica pallonetto e palla corta imparati»
       tolto da Super Shot (azzeramento automatico).
-- [ ] Decisioni dell'utente ancora da chiedere: opzioni del telefono che toccano i gesti, doppio contro il computer.
+- [x] B98.17 decisione 4: opzioni dei gesti sul telefono con nomi semplici («Gesti: Normali / Piccoli», «Colpisci solo con
+      il dito sullo schermo»), solo Super Shot; valori e riconoscimento invariati.
+- [ ] Decisione dell'utente ancora da chiedere: doppio contro il computer.

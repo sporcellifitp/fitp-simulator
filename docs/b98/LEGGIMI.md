@@ -195,7 +195,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
    riserva; sito https://super-shot.pages.dev** → fatto in B98.15.
 2. ~~Rimbalzo realistico~~ **Deciso il 04/12: resta in Super Shot, spento di base, senza «prova»** (B98.16).
 3. ~~Gesti imparati~~ **Deciso il 04/12: via il pulsante da Super Shot; l'azzeramento resta automatico** (B98.16).
-4. Opzioni del telefono che toccano i gesti (Movimento, «solo mentre tengo premuto», «Gioca con i tocchi»).
+4. ~~Opzioni del telefono che toccano i gesti~~ **Deciso il 04/12: restano, con nomi semplici** (B98.17: «Gesti:
+   Normali / Piccoli», «Colpisci solo con il dito sullo schermo»; valori e riconoscimento invariati, fiera con i nomi di prima).
 5. Doppio contro il computer in «Cambia regole».
 
 ## 4. Stato
