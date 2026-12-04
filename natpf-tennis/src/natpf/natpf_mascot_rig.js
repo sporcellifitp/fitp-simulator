@@ -420,6 +420,30 @@ function lasciaMovenze(rig){
 const contattoMovenze = l => CONTACT_MOV.weight*Math.exp(-(((l - CONTACT_MOV.l)/CONTACT_MOV.width)**2));
 const CONTACT_MOV = Object.freeze({ l: 0.34, width: 0.15, weight: 0.85 });
 export const MOVENZE_RIG = Object.freeze({ bacinoSu: 0.6, testa: 0.3, caviglia: 0.09, bracciaMax: 0.93 });
+// B98.8 · SGUARDO VERSO UN PUNTO (Super Shot, menu: i personaggi guardano la telecamera). Il punto (actor.natpfGuarda, mondo)
+// si porta nel sistema del modello (quello delle ossa: la radice con il suo specchio, in unità del modello); imbardata e
+// beccheggio della testa limitati a quanto gira un collo vero (GUARDA) e raggiunti con un passaggio morbido (anche
+// quando il punto sparisce: si torna allo sguardo di prima). Restituisce il peso dello sguardo (0: come prima).
+export const GUARDA = Object.freeze({ imbardata: 1.0, suGiu: 0.35, velocita: 5, collo: 0.22 });
+const _gP = new THREE.Vector3();
+export function sguardoVerso(rig, actor, M, spalle, E, dt){
+  const G = actor.natpfGuarda, passo = dt > 0 && dt <= 0.25 ? Math.min(1, dt*GUARDA.velocita) : 1;
+  M.gw = (M.gw || 0) + ((G ? 1 : 0) - (M.gw || 0))*passo;
+  if (M.gw < 1e-3){ M.gw = 0; return 0; }
+  if (G){
+    _gP.copy(G).applyMatrix4(rig.rootInv).multiplyScalar(1/rig.scale);
+    if (rig.mirrored) _gP.x = -_gP.x;      // il gruppo del modello è specchiato quanto la radice: il modello torna dritto
+    _gP.sub(spalle); _gP.y -= GUARDA.collo/rig.scale;
+    const o = Math.hypot(_gP.x, _gP.z) || 1e-6;
+    const y = Math.max(-GUARDA.imbardata, Math.min(GUARDA.imbardata, Math.atan2(_gP.x, _gP.z)));
+    const x = Math.max(-GUARDA.suGiu, Math.min(GUARDA.suGiu, -Math.atan2(_gP.y, o)));
+    if (M.gy == null || !(M.gwPrima > 0)){ M.gy = y; M.gx = x; }
+    else { M.gy += (y - M.gy)*passo; M.gx += (x - M.gx)*passo; }
+  }
+  M.gwPrima = M.gw;
+  E.y += ((M.gy ?? 0) - E.y)*M.gw; E.x += ((M.gx ?? E.x) - E.x)*M.gw;
+  return M.gw;
+}
 function poseMovenzeBody(rig, actor, dt){
   const mv = actor.natpfMov, root = actor.root;
   if (!mv?.attivo || !rig.profile.knees || !rig.right.fist || !actor.racketMesh?.parent) return false;
@@ -471,7 +495,10 @@ function poseMovenzeBody(rig, actor, dt){
   rig.neck.bone.quaternion.copy(rig.neck.q);
   // --- testa: verso la palla (imbardata dello sguardo), con un po' del giro delle spalle e un filo in avanti
   _mvE.set(0.06, 0, 0, 'YXZ'); _mvE.y = m*(mv.sguardo || 0);
-  _q2.setFromEuler(_mvE).slerp(_mvQc, MOVENZE_RIG.testa).multiply(rig.head.wq);
+  // B98.8 (solo Super Shot, menu): con actor.natpfGuarda (un punto del mondo, la telecamera) la testa va verso quel punto
+  // invece che verso la palla, con un passaggio morbido; in partita e in fiera natpfGuarda non c'è e non cambia niente
+  const gw = sguardoVerso(rig, actor, M, _p, _mvE, dt);
+  _q2.setFromEuler(_mvE).slerp(_mvQc, MOVENZE_RIG.testa*(1 - gw)).multiply(rig.head.wq);
   rig.head.bone.quaternion.copy(_qi.copy(_q).invert()).multiply(_q2);
   // --- gambe
   const okDt = dt > 0 && dt <= 0.25, pesoPiedi = Math.min(1, Math.max(0, mv.wg || 0));

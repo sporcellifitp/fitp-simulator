@@ -185,7 +185,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
       parole come "cima"»): guida, schede dei gesti, lezione ed esercizi con una riga grande; «punta» al posto di
       «cima» in tutti i testi, fiera e telefono compresi.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
-- [ ] **B98.8 Animazioni** (punto 8): diagnosi con i fotogrammi da vicino, poi presa, attesa, torsioni, transizioni.
+- [~] **B98.8 Animazioni** (punto 8): [x] personaggi del menu vivi e che guardano la telecamera (B98.8a);
+  [ ] racchetta davanti alla faccia nel menu e nello Spogliatoio; [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
 - [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
 
 ## 3. Decisioni da prendere con l'utente (una alla volta)
@@ -426,3 +427,23 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
   - **Resta di B98.7**: pagine della vecchia lobby con «Indietro» e «Come si gioca» in posti diversi; testi corti sulla
     pagina del telefono.
 
+
+- **B98.8a (04/12) · Personaggi del menu vivi, che guardano la telecamera (punto 8).**
+  - Diagnosi: nel menu, in «Chi gioca», in «Pronti» e nello Spogliatoio i personaggi erano **fermi del tutto** (0,00 % di
+    pixel cambiati in 1,5 s). Il motore con il menu aperto non anima: disegna un'inquadratura ferma solo quando serve
+    (`_natpfBackdropFrame`, scelta fatta per i PC senza scheda video, dove un disegno costa fino a un secondo). La testa,
+    nelle movenze, segue la palla, che nel menu è nascosta sotto il campo.
+  - Correzione (solo Stadio, solo disegno): `src/natpf/natpf_ss_vita.js` fa girare **l'attesa del gioco** (respiro, peso
+    da un piede all'altro, la stessa delle partite: `_updatePlayerAnimation` e le movenze) e ridisegna al più 30 volte al
+    secondo; posizione e verso della posa della schermata non cambiano. La testa va verso la telecamera:
+    `sguardoVerso` in `natpf_mascot_rig.js`, attivo solo con `actor.natpfGuarda` (lo scrive solo il menu dello Stadio),
+    limitato a quanto gira un collo (`GUARDA`), con un passaggio morbido.
+  - Dove il disegno non ce la fa il menu resta fermo come prima, ma con lo sguardo verso la telecamera: «riduci
+    movimento» del sistema, grafica Bassa (`movimentoConsentito`) o disegno che costa in media più di 28 ms.
+  - Prove: `natpf-b98-vita` (9). Gioco 2341/2341, sito 359/359, programma Windows 67/67, build fiera e generica,
+    impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb` (invariate).
+  - Nel browser (build generica, 1280×720, `?movimento=1` perché senza scheda video la grafica è Bassa): menu, «Chi
+    gioca», «Pronti», Spogliatoio si muovono (0,4–2,4 % di pixel cambiati ogni 0,5 s), posizione e verso fermi; la testa
+    segue il punto chiesto (telecamera, sinistra, destra, alto).
+  - **Visto e da correggere**: in attesa la racchetta sta davanti alla faccia e, nello Spogliatoio, davanti alla maglia.
+  - **Non visto**: un PC con scheda video vera (fluidità a 30 fotogrammi), Windows.

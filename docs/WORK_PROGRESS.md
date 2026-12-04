@@ -1534,3 +1534,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Non verificato: scambi di prova, sfida in due, telefono che cade in partita; telefono vero; Windows.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
 
+
+## 04/12/2026 · B98.8a personaggi del menu vivi e che guardano la telecamera (Super Shot)
+- File: `natpf-tennis/src/natpf/natpf_ss_vita.js` (nuovo: ciclo dell'attesa nel menu, `passoVita`, `creaVitaMenu`),
+  `src/natpf/natpf_mascot_rig.js` (`sguardoVerso`, `GUARDA`, nel ramo delle movenze), `src/natpf/natpf_super_shot.js`
+  (avvio e arresto con lo Stadio); prove `test/natpf-b98-vita.test.mjs` (9, nuova).
+- Verifiche: gioco 2341/2341; sito 359/359; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica. Chromium (build generica, `?movimento=1`): quattro schermate con i personaggi che si muovono
+  (0,4–2,4 % di pixel cambiati ogni 0,5 s, prima 0,00 %), posizione e verso fermi, testa verso il punto chiesto.
+- Non verificato: fluidità su un PC con scheda video vera; Windows.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

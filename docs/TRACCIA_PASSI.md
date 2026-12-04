@@ -917,6 +917,8 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       (presa in 3D, linguette leggibili, «Torna al menu») con l'aspetto dello Stadio.
 - [ ] B98.7, resto: pagine della vecchia lobby (posti di «Indietro» e «Come si gioca»), testi corti sul telefono;
       vedere scambi di prova, sfida in due e telefono che cade in partita.
-- [ ] B98.8 animazioni.
+- [~] B98.8 animazioni. [x] B98.8a personaggi del menu vivi (l'attesa del gioco) e che guardano la telecamera, solo
+      Stadio (`natpf_ss_vita.js`, `sguardoVerso`). [ ] racchetta davanti alla faccia nel menu e nello Spogliatoio;
+      [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
 - [ ] Decisioni dell'utente: collegamento via internet nel programma Windows, rimbalzo realistico, gesti imparati,
       opzioni del telefono, doppio.

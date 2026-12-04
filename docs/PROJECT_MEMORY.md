@@ -2090,3 +2090,9 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   che non è un modulo JS va aggiunto a mano in `natpf-site-plugin.mjs` (`ENTRIES`, `ALLOWED`) e in
   `tools/package-natpf.py`, altrimenti non arriva nei pacchetti.
 
+
+- **Menu vivo dello Stadio** (B98.8a): il motore con il menu aperto non anima (inquadratura ferma, `_natpfBackdropFrame`).
+  Solo con lo Stadio `natpf_ss_vita.js` fa girare l'attesa del gioco (`_updatePlayerAnimation` + movenze nel disegno) a
+  ≤ 30 fps tenendo la posa della schermata, e si spegne con «riduci movimento», grafica Bassa o disegno > 28 ms. Lo
+  sguardo verso un punto (`actor.natpfGuarda`, `sguardoVerso` in `natpf_mascot_rig.js`) lo scrive solo questo ciclo:
+  in partita e in fiera non c'è.

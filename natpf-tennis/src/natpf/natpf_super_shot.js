@@ -33,6 +33,7 @@ import { stileDaIndirizzo, fasciaOraria, campoDaUsare, MARCA_CAMPO, VOCI, ICONE,
 import { creaIngresso } from './natpf_ingresso.js';
 // B97 · «Stadio» (solo con ?menu=stadio): stemma, icone, scelta del modo di «Sfida un amico» e inquadratura del menu di J
 import { creaFine3d } from './natpf_ss_fine3d.js';
+import { creaVitaMenu } from './natpf_ss_vita.js';   // B98.8: personaggi del menu vivi, che guardano la telecamera
 import { LIVELLI_ALLENAMENTO, drillsDelLivello } from './natpf_training.js';
 import { VISIBLE_MODES as MINIGIOCHI } from './natpf_arcade.js';
 import * as PR from './natpf_progressi.js';   // B97.11: sblocchi e SuperCoin (solo con lo Stadio)   // B97.10: gli stessi di natpf_events.CHALLENGES
@@ -832,6 +833,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       // uscendo dal menu i personaggi tornano nel verso di gioco (la posa li gira verso la camera)
       if (v){ posato = ''; setTimeout(fuocoIniziale, 30); if (premium) pulisciEffetti(); } else rimettiVersoDiGioco(engine);
     }
+    // B98.8 (Stadio): l'attesa del motore e lo sguardo verso la telecamera mentre il menu è in vista
+    if (vita){ if (v) vita.avvia({ moto: movimentoConsentito({ livello: engine.natpfArena?.qualita?.livello ?? null, ridotto: ridotto(), search: cerca }) }); else vita.ferma(); }
     if (!v) return;
     dipingi(); posa(schermataDaPasso(L?.step, interna));
     const foglio = doc.querySelector('.natpf-sheet-backdrop:not(.hidden)');
@@ -839,6 +842,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     el.dataset.codice = codiceAperto ? '1' : '';
     if (premium){ q('[data-ssp-striscia]')?.classList.toggle('aperta', codiceAperto); el.classList.toggle('vetro', moto()); pallina(); if (effettiAccesi()) pulisciEffetti(); }
   }
+  const vita = stadio ? creaVitaMenu(engine) : null;
   const timer = setInterval(sincronizza, 250);
 
   // B97.10: con le frecce (telecomando, tastiera) il minigioco col fuoco è quello scelto: scheda e campo cambiano subito
@@ -1011,7 +1015,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
   }
   const bottoneAFuoco = () => !!doc.activeElement && el.contains(doc.activeElement) && doc.activeElement.tagName === 'BUTTON';
 
-  const chiudi = () => { clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); globalThis.removeEventListener?.('natpf:victory', fineStadio); globalThis.removeEventListener?.('natpf:minigioco-finito', aMinigioco); globalThis.removeEventListener?.('natpf:allenamento-finito', aAllenamento); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
+  const chiudi = () => { vita?.ferma(); clearInterval(timer); clearInterval(oraTimer); corsa++; if (premium) engine.natpfIngresso = null; globalThis.removeEventListener?.('natpf:victory', aFineMatch); globalThis.removeEventListener?.('natpf:victory', fineStadio); globalThis.removeEventListener?.('natpf:minigioco-finito', aMinigioco); globalThis.removeEventListener?.('natpf:allenamento-finito', aAllenamento); el.remove(); $('title-modal')?.classList.remove('ss-coperto'); engine.natpfSuperShot = null; if (ui) ui.superShot = null; engine.natpfBackdropDirty = true; };
   const api = { el, chiave, sincronizza, vai, avvia, indietro, chiudi, inVista: () => !!visto, schermata: () => schermataDaPasso(L?.step, interna), scelte: () => ({ ...scelte }),
     premium, fascia: () => fascia, movimento: () => moto(), anteprima: id => anteprima(id) };
   engine.natpfSuperShot = api; if (ui) ui.superShot = api;
