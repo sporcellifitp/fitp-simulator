@@ -21,7 +21,7 @@ export default Object.freeze({
   aspetto: Object.freeze({ scalaPersonaggi: 1, contattoVisivo: false, passi: false, movenze: false }),   // B86: personaggi e colpi disegnati come sempre
   arena: Object.freeze({ grafiche: true, ambiente: 'palazzetto', ambienti: Object.freeze(['palazzetto']) }),   // B81: un campo solo, niente scelta nel menu
   fisica: Object.freeze({ sceltaRimbalzo: false }),   // B82.2: la fiera non ha la riga «Rimbalzo realistico» (scelta dell'utente del 24/11)
-  gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
+  gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
   colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
   regole: Object.freeze({ battuta: null }),

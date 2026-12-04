@@ -2115,6 +2115,12 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   `lancioSopra` 0 `pallaServizio` restituisce la palla vera: fiera identica. Codice nuovo sul servizio: usare
   `pallaServizio`, non `ball.pos.y`/`ball.vel.y` (tranne il disegno della palla e lo sguardo in prima persona).
 
+- **Niente salita automatica a rete in Super Shot** (B98, scelta dell'utente del 04/12 «Sempre in fondo»: il personaggio
+  andava spesso a rete e ci restava, colpi statici): `gioco.salitaRete` dell'edizione (generico 0, fiera 1). Con 0
+  `game_engine` passa `approach: false` a `recoverAfterShot` per chi gioca e per il Player 2: dopo ogni colpo si torna
+  verso il fondo; si chiude a rete solo quando non c'è il tempo di tornare (regola di sempre di `recoverAfterShot`). La
+  CPU a rete (B31) non cambia. Banco `audit:rete` casual/tennista: rete% 0,8 contro 6,3 della fiera (prima 14,7).
+
 - **Gioco e telefono nella stessa app** (B98 TV.1, `docs/b98/tv.md` §6): `site/js/tennis/app-transport.js` è un terzo
   trasporto con la forma di LanPeer, acceso solo con `app=1` e il ponte `window.SuperShotApp` (`invia`, `abbina`;
   ricezione `window.__superShotApp`). In `link.js` e `racchetta.js` entra come alias di `LanPeer`/`isLanMode`

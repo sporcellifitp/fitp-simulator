@@ -92,3 +92,4 @@
 2026-11-28.1: Personaggi di nuovo girati verso la rete; torna il menu di prima.
 2026-12-04.1: Lancio del servizio più alto con il colpo in discesa, niente saltello in attesa, «retro» al posto di «dorso». Il telefono si collega via internet (super-shot.pages.dev), anche fuori dalla rete di casa.
 2026-12-04.2: La scheda di fine minigioco non esce più tagliata sugli schermi larghi; niente motto sotto il logo all'avvio.
+2026-12-04.3: Il personaggio non sale più da solo a rete: dopo ogni colpo torna verso il fondo (va avanti solo se non fa in tempo a tornare).

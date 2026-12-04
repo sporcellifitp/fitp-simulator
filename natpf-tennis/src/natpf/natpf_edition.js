@@ -100,7 +100,10 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //   lancioSopra: B98 (scelta dell'utente del 04/12: «più alta, colpo in discesa»): metri di cui la palla del lancio sale
 //               sopra il punto del colpo e ricade. Il colpo resta all'altezza del colmo di lancioVy (generico 2,8 m), ma ci
 //               arriva in discesa, ritardoContatto() secondi dopo il colmo vero (fiera 0: colpo al colmo, come sempre)
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0 });
+//   salitaRete: B98 (scelta dell'utente del 04/12: «Sempre in fondo»): 1 = chi gioca sale a rete da solo dopo un attacco
+//               riuscito e ci resta dopo la volée (B31, natpf_net_play.approachOf); 0 = dopo ogni colpo torna verso il fondo
+//               come prima del B31, e va avanti solo se non fa in tempo a tornare (natpf_impact.recoverAfterShot)
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -109,6 +112,7 @@ const giocoVal = (k, ed) => { const f = giocoForzato?.[k], v = ed?.gioco?.[k]; r
 export const giocoForzatoVal = k => (Number.isFinite(giocoForzato?.[k]) ? giocoForzato[k] : null);
 export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
 export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
+export const salitaRete = (ed = edizione()) => giocoVal('salitaRete', ed) > 0;
 // Le soglie in altezza del lancio scritte per la fiera (colmo 3,35 m, «palla alta» 2,05, battuta della CPU 2,75, palla
 // ricaduta 1,25 e 0,95, …) si abbassano di lancioScarto: così restano agli stessi secondi dal colmo (sotto il colmo la palla
 // sta g·τ²/2 più in basso, qualunque sia il lancio) e le finestre del servizio rispetto al colmo non cambiano. 0 esatto

@@ -101,12 +101,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Versione 2026-12-04.2 solo Super Shot (segnalazioni dell'utente del 04/12): scheda bianca di fine minigioco tagliata a
   sinistra sugli schermi larghi (`max-width: 100%` in `natpf-ss-stadio.css`: la colonna `.lobby-stage` è al più 1040 px)
   e motto «Tennis 3D · il telefono è la racchetta» tolto dall'intro Stadio (scelta dell'utente: «Nessun motto»).
-- Domanda aperta all'utente: personaggio che va spesso a rete e ci resta (regola B31 `approachOf`, comune con la fiera).
-  Banco `audit:rete` (giocatori simulati): Super Shot rete% 14,7 contro 7,5 della fiera (casual/tennista), volée/game
-  0,58 contro 0,34. Nessun cambio al gioco senza la sua risposta; la fiera resta identica.
-- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.2 (deve
-  pubblicare `tennis-simulator/latest.json` = 2026-12-04.2), consegnare lo zip della stessa versione; poi la scelta
-  dell'utente sul gioco a rete (solo Super Shot, con banco e test); poi resto di B98.7 e riepilogo finale B98.
+- 2026-12-04.2 pubblicata (`1097802`): run 47356380020 verde, `latest.json` = 2026-12-04.2 (133.365.352 B, sha256
+  `e6fc5cdd…c7ef8d`); fiera: run 47356379971 con l'installer saltato. Zip 2026-12-04.2 fatto e provato, superato dalla .3.
+- Gioco a rete (scelta dell'utente: «Sempre in fondo», solo Super Shot): `gioco.salitaRete` 0 nel generico, 1 nella
+  fiera; banco: Super Shot rete% 0,8 contro 6,3 della fiera (prima 14,7). Test `natpf-b98-rete.test.mjs`. Versione
+  2026-12-04.3 (installer e zip insieme).
+- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.3 (deve
+  pubblicare `tennis-simulator/latest.json` = 2026-12-04.3), fare e provare lo zip della 2026-12-04.3 e consegnarlo
+  all'utente; poi resto di B98.7 e riepilogo finale B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.

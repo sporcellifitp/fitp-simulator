@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -2480,7 +2480,7 @@ export class NatpfTennisEngine {
       // NATPF racchetta virtuale: dopo il colpo verso il fondo, quanto il tempo lo permette (natpf_impact.js)
       ((this.natpfTeamHit = l ? "partner" : "player"), (this.natpfTeamHitAt = this.elapsedTime), (this.natpfTeamHitGesture = !!l), (this.natpfPartnerBall = null), l && NDB.newDoubles(this) && (this.natpfPartnerStrokes = (this.natpfPartnerStrokes || 0) + 1), l || t || (this.natpfOwnStrokes = (this.natpfOwnStrokes || 0) + 1)), // B49
       racketShot && !l && (!this.isDoubles || NDB.newDoubles(this))
-        ? NI.recoverAfterShot(this, this.player, { landingX: E, flight: I, contactZ: p.pos.z, approach: NP.approachOf(racketShot.out, p.pos.z, { volley: !!this.natpfLastRacket?.volley, power: racketShot.power, contactY: this.natpfLastRacket?.contactY }) }) // B31: a rete dopo un attacco riuscito
+        ? NI.recoverAfterShot(this, this.player, { landingX: E, flight: I, contactZ: p.pos.z, approach: salitaRete() && NP.approachOf(racketShot.out, p.pos.z, { volley: !!this.natpfLastRacket?.volley, power: racketShot.power, contactY: this.natpfLastRacket?.contactY }) }) // B31: a rete dopo un attacco riuscito (B98: non in Super Shot, salitaRete)
         : this.player.targetPos.set(o.MathUtils.clamp(-E * 0.22, -1.6, 1.6), 0, S.BASELINE_Z - 0.15),
       NDB.newDoubles(this)
         ? this.playerPartner.targetPos.set(NDB.partnerHome(this).x, 0, NDB.partnerHome(this).z) // B49
@@ -2854,7 +2854,7 @@ export class NatpfTennisEngine {
         }),
       // NATPF racchetta virtuale: come chi gioca qui, dopo il colpo verso il fondo quanto il tempo lo permette
       p2Racket && !r && !this.isDoubles
-        ? NI.recoverAfterShot(this, this.opponent, { landingX: T, flight: R, contactZ: l.pos.z, approach: NP.approachOf(p2Racket.out, l.pos.z, { volley: !!this.natpfLastRacket?.volley, power: p2Racket.power, contactY: this.natpfLastRacket?.contactY }) }) // B31: stessa regola
+        ? NI.recoverAfterShot(this, this.opponent, { landingX: T, flight: R, contactZ: l.pos.z, approach: salitaRete() && NP.approachOf(p2Racket.out, l.pos.z, { volley: !!this.natpfLastRacket?.volley, power: p2Racket.power, contactY: this.natpfLastRacket?.contactY }) }) // B31: stessa regola
         : this.opponent.targetPos.set(o.MathUtils.clamp(-T * 0.22, -1.6, 1.6), 0, -S.BASELINE_Z + 0.25),
       this.opponentPartner.targetPos.set(
         o.MathUtils.clamp(T * 0.35 + (this.score.deuceSide ? 1.4 : -1.4), -2.8, 2.8),

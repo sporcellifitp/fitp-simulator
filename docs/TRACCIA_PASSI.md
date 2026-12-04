@@ -946,7 +946,9 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       aggiornamenti»; fiera trattenuta con `NATPF_CANALE_FIERA`; installer e sito di pari passo): zip del sito fatto e
       provato (24.505.758 B, sha256 `79f38a06…`); [x] pubblicata (`ce2df58`, run 47353378694, `latest.json` =
       2026-12-04.1); fiera saltata (run 47353378825).
-- [~] Versione **2026-12-04.2 solo Super Shot**: scheda di fine minigioco tagliata sugli schermi larghi (corretta, provata
+- [x] Versione **2026-12-04.2 solo Super Shot**: scheda di fine minigioco tagliata sugli schermi larghi (corretta, provata
       in Chromium a 1000, 1366, 1920 e 2560 px), motto tolto dall'intro (scelta «Nessun motto»). Gioco 2351/2351, sito
-      376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`. [ ] pubblicazione dal workflow, zip.
-- [ ] Gioco a rete in Super Shot (segnalazione dell'utente: «va molto spesso a rete e ci rimane»): domanda all'utente.
+      376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`. [x] pubblicata (`1097802`, run 47356380020).
+- [~] Versione **2026-12-04.3 solo Super Shot**: gioco a rete «Sempre in fondo» (scelta dell'utente; `gioco.salitaRete`
+      0 nel generico). Gioco 2353/2353, sito 376/376, Windows 73/73, impronta della fiera invariata. [ ] pubblicazione
+      dal workflow, zip della stessa versione.

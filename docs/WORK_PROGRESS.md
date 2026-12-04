@@ -1739,3 +1739,19 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   Nessun cambio: domanda all'utente.
 - Non verificato: l'aggiornamento su un PC Windows vero; il gioco a rete con il telefono vero.
 
+## 04/12/2026 · B98 2026-12-04.2 pubblicata; 2026-12-04.3 Super Shot «Sempre in fondo»
+- 2026-12-04.2 (`1097802`): run «Tennis Simulator eseguibili Windows» 47356380020 verde, `tennis-simulator/latest.json` =
+  2026-12-04.2 (133.365.352 B, sha256 `e6fc5cdd647c5097a7bcaf8b3eec0ac84f9ca78d956eb6bf0e47c81179c7ef8d`); fiera run
+  47356379971, installer saltato. Zip 2026-12-04.2 (24.505.638 B, sha256 `babcfa1c…5db1`) provato estratto, non consegnato:
+  lo sostituisce la .3.
+- Scelta dell'utente sul gioco a rete: «Sempre in fondo», solo Super Shot. File: `src/natpf/natpf_edition.js`
+  (`GIOCO_FIERA.salitaRete` 1, `salitaRete()`), `src/natpf/edizioni/generico.js` (0), `src/natpf/edizioni/torino-2026.js`
+  (1, esplicito), `src/game_engine.js` (`approach: salitaRete() && NP.approachOf(…)` per chi gioca e per il Player 2),
+  test `test/natpf-b98-rete.test.mjs` (nuovo), `test/natpf-b86-cpu-servizio.test.mjs` (valori dei pacchetti, impronta del
+  generico con i valori della fiera anche con `salitaRete=1`).
+- Banco (casual/tennista, 80 punti, seme 2001): rete% fiera 6,3, Super Shot 0,8; volée per game 0,35 contro 0,1.
+- Verifiche: gioco 2353/2353, sito 376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`; build Stadio e build
+  della fiera riuscite; nel browser nessun errore (minigioco fino al risultato).
+- Versione 2026-12-04.3 (`version.js`, `build.json`, riga in `novita.txt`).
+- Non verificato: la partita con il telefono vero (sensazione dei colpi da fondo campo).
+
