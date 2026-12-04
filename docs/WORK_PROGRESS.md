@@ -1754,4 +1754,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   della fiera riuscite; nel browser nessun errore (minigioco fino al risultato).
 - Versione 2026-12-04.3 (`version.js`, `build.json`, riga in `novita.txt`).
 - Non verificato: la partita con il telefono vero (sensazione dei colpi da fondo campo).
+- Pubblicata: run «Tennis Simulator eseguibili Windows» 47360134756 verde, `latest.json` = 2026-12-04.3 (133.375.543 B,
+  sha256 `8b666c5816a13d277a135ab94641186a0d6720d3ffcd7db008c53ecd738ef910`); fiera run 47360134686, installer saltato.
+- Zip `super-shot-cloudflare-2026-12-04.3.zip`: 24.505.677 B, sha256
+  `eb1842758c0c10c53544ba9311ec7372fa8b3e4bf5e7138e8cc6e397c18a0c9e`; provato estratto in Chromium (versione, intro senza
+  motto, scheda di fine minigioco a 1920 px, pagina del telefono, nessun errore); consegnato all'utente.
 

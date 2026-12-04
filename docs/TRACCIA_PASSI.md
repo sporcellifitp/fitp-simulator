@@ -949,6 +949,7 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] Versione **2026-12-04.2 solo Super Shot**: scheda di fine minigioco tagliata sugli schermi larghi (corretta, provata
       in Chromium a 1000, 1366, 1920 e 2560 px), motto tolto dall'intro (scelta «Nessun motto»). Gioco 2351/2351, sito
       376/376, Windows 73/73, impronta della fiera `afbcac23abc18ad4`. [x] pubblicata (`1097802`, run 47356380020).
-- [~] Versione **2026-12-04.3 solo Super Shot**: gioco a rete «Sempre in fondo» (scelta dell'utente; `gioco.salitaRete`
-      0 nel generico). Gioco 2353/2353, sito 376/376, Windows 73/73, impronta della fiera invariata. [ ] pubblicazione
-      dal workflow, zip della stessa versione.
+- [x] Versione **2026-12-04.3 solo Super Shot**: gioco a rete «Sempre in fondo» (scelta dell'utente; `gioco.salitaRete`
+      0 nel generico). Gioco 2353/2353, sito 376/376, Windows 73/73, impronta della fiera invariata. [x] pubblicata
+      (`2c38a6b`, run 47360134756, `latest.json` = 2026-12-04.3; fiera saltata); [x] zip 24.505.677 B, sha256
+      `eb184275…a0c9e`, provato estratto e consegnato.

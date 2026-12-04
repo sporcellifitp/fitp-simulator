@@ -106,9 +106,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Gioco a rete (scelta dell'utente: «Sempre in fondo», solo Super Shot): `gioco.salitaRete` 0 nel generico, 1 nella
   fiera; banco: Super Shot rete% 0,8 contro 6,3 della fiera (prima 14,7). Test `natpf-b98-rete.test.mjs`. Versione
   2026-12-04.3 (installer e zip insieme).
-- **Prossima azione esatta:** seguire il workflow «Tennis Simulator eseguibili Windows» della 2026-12-04.3 (deve
-  pubblicare `tennis-simulator/latest.json` = 2026-12-04.3), fare e provare lo zip della 2026-12-04.3 e consegnarlo
-  all'utente; poi resto di B98.7 e riepilogo finale B98.
+- 2026-12-04.3 pubblicata (`2c38a6b`): run 47360134756 verde, `latest.json` = 2026-12-04.3 (133.375.543 B, sha256
+  `8b666c58…ef910`); fiera run 47360134686 con l'installer saltato. Zip `super-shot-cloudflare-2026-12-04.3.zip`
+  (24.505.677 B, sha256 `eb184275…a0c9e`) provato estratto e consegnato all'utente.
+- **Prossima azione esatta:** resto di B98.7 (vecchie pagine della lobby, testi corti del telefono, scambi di prova,
+  stesso schermo, caduta del telefono) e riepilogo finale B98 (perché Super Shot sta nel repository della fiera, cosa è
+  verificato e cosa no). L'utente prova la 2026-12-04.3 («Cerca aggiornamenti» e Cloudflare).
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.
