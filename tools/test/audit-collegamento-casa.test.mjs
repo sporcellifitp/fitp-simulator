@@ -294,6 +294,14 @@ test('telefono: del verso atteso vale il più nuovo (la copia in ritardo del can
   assert.deepEqual(T.j(T.api.det.seen), [1, -1, 1, 0]);
 });
 
+test('telefono a casa via internet: indirizzo a caso scelto dal telefono (una richiesta in meno al server di collegamento); in fiera e in LAN come prima', async () => {
+  assert.match(source, /peer = CASA && !isLanMode\(\) \? new Peer\(newSessionId\(undefined, 'mano-'\), peerConfig\(\)\) : new Peer\(peerConfig\(\)\);/);
+  const { newSessionId } = await import('../../site/js/tennis/pairing.js');
+  const a = newSessionId(undefined, 'mano-'), b = newSessionId(undefined, 'mano-');
+  assert.match(a, /^mano-[A-Za-z0-9]{26}$/, 'formato accettato dalla libreria (lettere e cifre, trattino in mezzo)');
+  assert.notEqual(a, b, 'nuovo a ogni tentativo');
+});
+
 function memoria(){ const m = new Map(); return { getItem: k => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: k => m.delete(k), m }; }
 
 test('memoria della scheda: indirizzo e chiave di ripresa valgono 12 ore; dati rovinati o vecchi non valgono', async () => {

@@ -2,7 +2,7 @@
 // fa la calibrazione guidata (calibration.js: i passi si vedono grandi sul computer, qui c'è il riassunto), riconosce i
 // colpi (swing-detect.js) e li manda al gioco con l'istante del picco. Niente app da installare.
 import { SHOT_NAMES, shotFlags } from './shot-options.js';
-import { parsePairing } from './pairing.js';
+import { parsePairing, newSessionId } from './pairing.js';
 import { createSwingDetector, sampleFromMotion } from './swing-detect.js';
 import { createCalibration, PLAN, GESTURE_PLAN, calibrationPlan, CAL } from './calibration.js';
 import { LanPeer as LanPeerRete, isLanMode as isLanModeRete } from './lan-transport.js';
@@ -409,7 +409,10 @@ async function connect(){
     // niente attesa, il Peer nasce subito come prima
     const Peer = isLanMode() ? LanPeer : (await Promise.all([loadPeer(), iceReady().catch(() => null)]))[0];
     if (epoch !== connectEpoch) return;
-    const p = peer = new Peer(peerConfig());
+    // (audit per il lancio, solo casa via internet: il telefono si dà da solo un indirizzo a caso, nuovo a ogni tentativo.
+    // Senza, la libreria lo chiede prima al server di collegamento: una richiesta in più, e un punto in più dove un
+    // ricollegamento su rete mobile può fermarsi)
+    const p = peer = CASA && !isLanMode() ? new Peer(newSessionId(undefined, 'mano-'), peerConfig()) : new Peer(peerConfig());
     const current = () => epoch === connectEpoch && peer === p;
     p.on('open', () => {
       if (current()) net.signal = true;
