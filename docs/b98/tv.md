@@ -137,3 +137,17 @@ racchetta e telecomando.
 - Non fatto ancora: TV.2 (l'app Android), i menu dal telefono come telecomando nell'app, i personaggi 3D nell'app
   (`persone3dDisponibili` oggi solo con il programma Windows), testi «Collegato al computer» → TV. Non provato su un
   telefono vero.
+
+### 6.6 TV.2 (04/12): l'app Android, prima versione
+
+- `supershot-android/` (vedi il suo `LEGGIMI.md`): app Java senza librerie, Android 8+. All'avvio cerca la TV come
+  secondo schermo (`DisplayManager.DISPLAY_CATEGORY_PRESENTATION`, anche quando arriva dopo: `DisplayListener`); trovata,
+  il gioco parte sulla TV (`SchermoTv`, `index.html?app=1`), chiede l'abbinamento e il telefono apre la pagina della
+  racchetta da solo. Se la TV si scollega, si torna alla schermata «Collega la TV» (pulsante verso le impostazioni di
+  trasmissione). Le pagine restano nell'app (nessun altro sito).
+- Il gioco nell'app è la build generica (Stadio), copiata da `prepara-gioco.mjs` (212 file, 49 MB il 04/12).
+- Prove: `RisorseTest`, `PonteTest` (8, eseguite qui con javac e JUnit), stringhe passate all'altra pagina identiche
+  anche con caratteri speciali (provato con node); contratto con `app-transport.js` in `tools/test/b98-app-tv.test.mjs`.
+  APK, lint e prove con l'SDK di Android: dal workflow.
+- Limiti noti: senza secondo schermo (Chromecast, Pixel) l'app non gioca ancora (TV.2b: gioco sul telefono copiato sulla
+  TV); i video del gioco (intro della fiera) non hanno le richieste a pezzi; personaggi 3D nell'app ancora spenti.

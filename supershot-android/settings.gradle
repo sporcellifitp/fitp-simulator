@@ -1,0 +1,11 @@
+// Super Shot · app Android: il gioco sulla TV (secondo schermo), il telefono racchetta e telecomando (B98 TV.2).
+// Vedi docs/b98/tv.md §6.
+pluginManagement {
+  repositories { google(); mavenCentral(); gradlePluginPortal() }
+}
+dependencyResolutionManagement {
+  repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+  repositories { google(); mavenCentral() }
+}
+rootProject.name = 'supershot'
+include ':app'

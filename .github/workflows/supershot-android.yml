@@ -1,0 +1,65 @@
+name: Super Shot app Android
+
+# Super Shot per Android (B98 TV.2, supershot-android/, docs/b98/tv.md §6): il gioco dentro l'app; con la TV collegata
+# come secondo schermo (Smart View / Trasmetti schermo verso una TV Miracast) il gioco va sulla TV e il telefono diventa
+# racchetta e telecomando. Qui: build generica del gioco (Stadio), copiata nell'app, poi test di unità, lint e APK.
+# L'APK è firmato con la chiave di debug (prova): la chiave di Super Shot si decide con l'utente prima di Google Play.
+# Niente pubblicazione: l'APK resta negli Artifacts dell'esecuzione (30 giorni).
+on:
+  push:
+    branches:
+      - natpf-simulator
+    paths:
+      - 'supershot-android/**'
+      - '!supershot-android/**/*.md'
+      - 'site/js/tennis/app-transport.js'
+      - '.github/workflows/supershot-android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supershot-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: natpf-tennis/package-lock.json
+      - name: Gioco (Super Shot, menu Stadio)
+        working-directory: natpf-tennis
+        run: |
+          npm ci --no-audit --no-fund
+          VITE_SS_MENU=stadio npm run build
+      - name: Gioco dentro l'app
+        run: node supershot-android/prepara-gioco.mjs
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - name: Test, lint e APK
+        working-directory: supershot-android
+        run: |
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
+          gradle --no-daemon testReleaseUnitTest lintRelease assembleRelease
+          v=$(grep -oE "appVersion = '[^']+'" app/build.gradle | grep -oE "[0-9][^']*")
+          sha=$(git rev-parse --short HEAD)
+          mkdir -p ../apk-out
+          cp app/build/outputs/apk/release/app-release.apk "../apk-out/Super-Shot-$v-prova-$sha.apk"
+          (cd ../apk-out && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -l)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: super-shot-apk
+          path: apk-out/
+          retention-days: 30

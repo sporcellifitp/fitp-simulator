@@ -105,3 +105,22 @@ test('TV.1 · gioco, collegamento e pagina del telefono usano il ponte dell\'app
   assert.match(GIOCO, /_abbinaApp\(\)\{\n    if \(!isAppMode\(\) \|\| this\.connected \|\| this\.standSlot\) return;/);
   assert.match(GIOCO, /ponteApp\(\)\?\.abbina\?\.\(url\)/);
 });
+
+// TV.2 · l'app Android (supershot-android/) parla con le pagine con gli stessi nomi e limiti di app-transport.js
+test('TV.2 · app Android e pagine usano lo stesso contratto: SuperShotApp.invia/abbina, __superShotApp, 65536, app=1', () => {
+  const dir = new URL('../../supershot-android/app/src/main/java/it/supershot/tennis/', import.meta.url);
+  const MAIN = fs.readFileSync(new URL('MainActivity.java', dir), 'utf8');
+  const PONTE = fs.readFileSync(new URL('Ponte.java', dir), 'utf8');
+  const RIS = fs.readFileSync(new URL('Risorse.java', dir), 'utf8');
+  const JS = fs.readFileSync(new URL('../../site/js/tennis/app-transport.js', import.meta.url), 'utf8');
+  assert.match(MAIN, /addJavascriptInterface\(new PonteJs\(daTv\), "SuperShotApp"\)/);
+  assert.match(MAIN, /@JavascriptInterface public void invia\(String testo\)/);
+  assert.match(MAIN, /@JavascriptInterface public void abbina\(String url\) \{ if \(daTv\)/, 'solo il gioco (sulla TV) apre la pagina del telefono');
+  assert.match(PONTE, /window\.__superShotApp&&window\.__superShotApp\(/);
+  assert.match(JS, /win\.__superShotApp = testo =>/);
+  assert.equal(+PONTE.match(/static final int MAX = (\d+);/)[1], +JS.match(/const MAX_TESTO = (\d+);/)[1]);
+  assert.match(RIS, /GIOCO = ORIGINE \+ "\/index\.html\?app=1"/);
+  assert.match(RIS, /TELEFONO = ORIGINE \+ "\/natpf\/tennis\/racchetta\.html"/);
+  // la pagina del telefono che il gioco chiede (link.js: racchetta.html accanto al gioco, ?app=1, #s=…&k=…) è quella che l'app accetta
+  assert.match(RIS, /for \(String kv : q\.split\("&"\)\) if \(kv\.equals\("app=1"\)\) app = true;/);
+});

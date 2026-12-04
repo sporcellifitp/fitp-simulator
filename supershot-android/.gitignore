@@ -1,0 +1,6 @@
+# il gioco dentro l'app: lo copia prepara-gioco.mjs dalla build generica (natpf-tennis/dist), non si tiene nel repository
+app/src/main/assets/
+local.properties
+build/
+app/build/
+.gradle/

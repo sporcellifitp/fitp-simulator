@@ -1,0 +1,48 @@
+plugins { id 'com.android.application' }
+
+// Versione dell'app (non del gioco, che è quello dentro assets/): si alza a ogni consegna dell'APK
+def appVersion = '0.1.0'
+def appCode = 1
+
+android {
+  // Identificativo PROVVISORIO, da confermare con l'utente prima di Google Play (lì non si cambia più)
+  namespace 'it.supershot.tennis'
+  compileSdk 34
+  defaultConfig {
+    applicationId 'it.supershot.tennis'
+    minSdk 26          // Android 8
+    targetSdk 34
+    versionCode appCode
+    versionName appVersion
+  }
+  // Firma: nessuna chiave nel repository (è pubblico). Con SUPERSHOT_KEYSTORE e le password si firma con la chiave di
+  // Super Shot (da creare con l'utente); senza, la build di prova usa la chiave di debug
+  signingConfigs {
+    supershot {
+      def ks = System.getenv('SUPERSHOT_KEYSTORE')
+      if (ks) {
+        storeFile file(ks)
+        storePassword System.getenv('SUPERSHOT_KEYSTORE_PASSWORD')
+        keyAlias System.getenv('SUPERSHOT_KEY_ALIAS') ?: 'supershot'
+        keyPassword System.getenv('SUPERSHOT_KEY_PASSWORD') ?: System.getenv('SUPERSHOT_KEYSTORE_PASSWORD')
+      }
+    }
+  }
+  buildTypes {
+    release {
+      minifyEnabled false
+      signingConfig System.getenv('SUPERSHOT_KEYSTORE') ? signingConfigs.supershot : signingConfigs.debug
+    }
+  }
+  compileOptions {
+    sourceCompatibility JavaVersion.VERSION_17
+    targetCompatibility JavaVersion.VERSION_17
+  }
+  // i file del gioco (glb, webp, mp4, wasm) restano come sono: già compressi
+  androidResources { noCompress += ['glb', 'webp', 'mp4', 'wasm', 'tflite', 'woff2', 'data'] }
+  testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+  testImplementation 'junit:junit:4.13.2'
+}
