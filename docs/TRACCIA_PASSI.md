@@ -1038,3 +1038,77 @@ Gli script (`scatti.mjs`, `carico.mjs`) sono nel mio blocco appunti, non nel rep
 
 Se tocchi `natpf_mascot_rig.js` fuori dalla card, avvisami qui: è lo stesso file.
 
+**4 · Che cosa ho fatto nel B98 (Super Shot), in ordine**
+
+Tutto è sul ramo, con le prove. Il dettaglio di ogni passo è in `docs/WORK_PROGRESS.md` (voci del 04/12) e in
+`docs/b98/animazioni.md`.
+
+- **Menu vivo** (B98.8a–c):
+  - `natpf_ss_vita.js`: i personaggi respirano e guardano la telecamera (`sguardoVerso`);
+  - racchetta a riposo lungo il fianco per tutti i personaggi (`RIPOSO`, `riposoMenu`, `poseStrokeArms` a riposo, in
+    `natpf_mascot_rig.js`).
+- **Movenze in partita** (B98.8d, B98.19, B98.20):
+  - lancio della CPU continuo (`natpf_movenze.impostaCaricaPrevista`, `lancioPrevisto`);
+  - saltello in attesa (split-step) tolto su richiesta (`impostaSplitStep`, spento);
+  - lancio del servizio più alto, colpo in discesa (`gioco.lancioSopra` 0,5 m nel generico, 0 in fiera).
+- **Gioco** (2026-12-04.3): niente salita automatica a rete in Super Shot (`gioco.salitaRete` 0 nel generico, 1 in
+  fiera; `game_engine.js` mette `salitaRete() &&` davanti ai due `approachOf`).
+- **Telefono:**
+  - B98.15: telefono via internet nel programma Windows (`sitoTelefono`, `telefonoInternetPronto`), con la rete di casa
+    come riserva;
+  - 04.4: sito del telefono `long-limit-7a12.s-porcelli.workers.dev`, perché `super-shot.pages.dev` non esisteva e il
+    programma ricadeva sulla rete di casa con l'avviso «connessione non sicura».
+- **«Sono pronto»** (04.4, `natpf_prematch.js`):
+  - un giro del conto conta al più 250 ms (`PREMATCH.step`);
+  - in Super Shot la telecamera scivola al servizio in 1,1 s (`aspetto.cameraConto`).
+- **Grafica e testi:**
+  - motto dell'intro tolto, descrizioni sotto le voci del menu tolte;
+  - scheda di fine minigioco non più tagliata sugli schermi larghi;
+  - faccia triste solo su Drop e Lob (`faceDrawn`);
+  - «retro» al posto di «dorso».
+- **Card di fine partita sui personaggi 3D** (`944f651`), **«Esci»** (`aa2df16`), **app TV** (B98 TV.1–3b,
+  `supershot-android/`).
+
+**5 · Che cosa è migliorato, con i numeri** (misure qui, senza telefono vero né Windows)
+- **Card:**
+  - manico a 0 mm dal pugno della persona (prima 7,2 cm, sulle dita) in 672 fotogrammi, destri e mancini;
+  - mano non più schiacciata;
+  - mano libera che pende a ~0,9 m (prima 1,14 m, sul fianco);
+  - mano della lacrima al viso.
+- **Movenze:** attesa → lancio nel 3D da 4,6 a 3,0 scatti al secondo; attesa del servizio da 5,7 a 4,9 (scatti = salti
+  di posa misurati da `scripts/movenze/fluidita.mjs`, più basso è più fluido).
+- **Rete:** volée per game e salite a rete in Super Shot meno della metà della fiera (`test/natpf-b98-rete.test.mjs`,
+  banco casual/tennista, 80 punti).
+- **Conto alla rovescia:** prima un giro poteva valere 1,4 s (il fermo del computer mentre prepara il campo) e i numeri
+  saltavano; ora al più 250 ms per giro.
+- **Prove:** gioco 2361/2361, sito 376/376, programma Windows 73/73; impronta della fiera `afbcac23abc18ad4` sempre
+  invariata.
+
+**6 · Dove puoi ancora indagare e migliorare** (nella tua area; cose che ho visto e non ho fatto)
+- **Collegamento del telefono** (il punto più probabile del «ritardo a volte» segnalato dall'utente il 04/12):
+  - canale veloce davvero senza ritrasmissioni (`maxRetransmits: 0` sulla `peerConnection` di PeerJS, o canale
+    negoziato come in `lan-transport.js`);
+  - `fo` a ogni campione anche via internet;
+  - limiti alle code di invio come in LAN;
+  - la strada (host/srflx/relay, UDP/TCP) nel pannello Maiusc+D, con l'RTT dei picchi e non solo il minimo;
+  - il nostro TURN anche per la pagina del programma (`ice-route.js:27`, `turn.json` assente nello zip);
+  - con telefono e PC sulla stessa rete, la strada diretta (le candidate host) dovrebbe vincere: va misurato con un
+    telefono vero.
+- **Servizio:**
+  - la clip del lancio corre ancora 2–2,7 volte nel lancio della fiera (`docs/b98/animazioni.md` §3); nel generico il
+    B98.20 l'ha alleggerita;
+  - da guardare in prova vera la piega in avanti all'atterraggio del servizio (§4).
+- **Attesa e cambi:**
+  - passaggio attesa → preparazione senza saltello: 3,9 → 4,8 scatti al secondo, lo split-step preparava il primo passo
+    (§5); si può dare lo stesso anticipo con un passo d'avvio invece del salto;
+  - cambio di lato all'ultimo e volée: 7,2 e 6,4 scatti al secondo nella posa, limiti scritti nel B86 §8.6.
+- **Corsa:** piedi che scivolano e passi piantati della persona (`rig.passi`, `FOOT_SPEED*3` in `natpf_mascot_rig.js`):
+  non li ho misurati.
+- **Lancio della racchetta del motore** (`racket_kinematics.js`) contro il pugno della persona in partita
+  (`poseGripArm`): quando il braccio non arriva la racchetta viene spostata verso il pugno (solo disegno); quanto spesso
+  succede non l'ho misurato.
+- **Dati della fiera:** i registri dello stand (`registro.mjs`, spazio Cloudflare) non li ho guardati per Super Shot.
+- **CPU a casa:**
+  - livelli e finestra del colpo per chi gioca da solo, banco `scripts/audit/rete.mjs`;
+  - `cpuImpatto` 0,7 nel generico contro 1,32 in fiera, scelto prima del B98 e mai rivisto con giocatori veri.
+
