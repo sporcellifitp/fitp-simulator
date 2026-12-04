@@ -1598,3 +1598,13 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifica: build generica in Chromium 1280×720 con il formato doppio: quattro personaggi 3D in campo, tabellone «TU+COM /
   AVV», con il gioco automatico servizio, scambio e punto (0-1), nessun errore nella pagina.
 - Non verificato: doppio giocato con il telefono vero.
+
+## 04/12/2026 · B98.18 doppio di Super Shot: «Tu» sul tabellone
+- Richiesta dell'utente (04/12): «Tu + comm in alto a sinistra non va bene. Deve essere semplicemente "Tu"».
+- File: `natpf-tennis/src/natpf/natpf_scoreboard.js` (`rowNames(…, soloNome)`, passato da `scoreboardView` con
+  `castNames`, che è acceso solo in Super Shot), `natpf_point_call.js` (`matchEndView(…, soloNome = personaggiAccesi())`),
+  `test/natpf-b98-tabellone-doppio.test.mjs` (2), `test/natpf-b86-difetti.test.mjs` (attesa del doppio aggiornata).
+- Verifiche: gioco 2348/2348; sito 366/366; programma Windows 72/72; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica. Chromium (build generica, doppio): tabellone «TU / AVV».
+- Non verificato: fine partita del doppio a occhio (solo con le prove); sfida online in doppio.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

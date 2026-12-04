@@ -61,7 +61,10 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   «Colpisci solo con il dito sullo schermo» (in inglese Swings / Normal / Small, Hit only with a finger on the screen), solo
   `ed=generico`. Gioco (prove dei testi del telefono) 8/8, sito 366/366, build generica, testi visti su telefono emulato.
 - Decisione 5 (04/12): il doppio contro il computer resta com'è. Provato nella build generica (Chromium 1280×720): quattro
-  personaggi 3D, «TU+COM / AVV», servizio, scambio e punto; nessun cambio al codice. Le cinque decisioni del §3 sono chiuse.
+  personaggi 3D, servizio, scambio e punto. Le cinque decisioni del §3 sono chiuse.
+- Poi B98.18 (04/12, richiesta dell'utente: «Tu + comm in alto a sinistra non va bene. Deve essere semplicemente "Tu"»):
+  in Super Shot il doppio scrive «Tu» («TU») sul tabellone e nella fine partita, anche la sfida online senza «+ compagno»;
+  fiera come prima. Gioco 2348/2348, sito 366/366, programma Windows 72/72, impronte invariate, build fiera e generica.
 - **Prossima azione esatta:** B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello

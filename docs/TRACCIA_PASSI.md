@@ -927,3 +927,4 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
 - [x] B98.17 decisione 4: opzioni dei gesti sul telefono con nomi semplici («Gesti: Normali / Piccoli», «Colpisci solo con
       il dito sullo schermo»), solo Super Shot; valori e riconoscimento invariati.
 - [x] Decisione 5: il doppio contro il computer resta com'è (provato nel browser: quattro personaggi, scambio, punto).
+- [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.

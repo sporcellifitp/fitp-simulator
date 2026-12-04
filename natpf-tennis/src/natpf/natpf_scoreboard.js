@@ -116,9 +116,11 @@ export function shortNames(me, them){
 // nomi delle due righe dal lato di chi guarda: { me, them } (stesso schermo: P1 e P2 con i nomi della pagina «Collega»)
 // myName (B54): contro l'avversario il nome di chi gioca (scritto sul telefono o sul computer), «Tu» senza nome
 // B72: «Avversario» (doppio: «Avversari», e la propria squadra «Tu + compagno»); prima «CPU», «2 CPU», «Tu + CPU»
-export function rowNames({ viewer = 'player', multiplayer = false, split = false, splitNames = null, doubles = false, hostName = '', guestName = '', myName = '' } = {}){
+// soloNome (B98, richiesta dell'utente del 04/12: «Tu + comm in alto a sinistra non va bene. Deve essere semplicemente "Tu"»):
+// in Super Shot le squadre del doppio non portano «+ compagno» («TU», non «TU+COM»); la fiera come prima
+export function rowNames({ viewer = 'player', multiplayer = false, split = false, splitNames = null, doubles = false, hostName = '', guestName = '', myName = '', soloNome = false } = {}){
   if (split) return { me: splitNames?.p1 || 'Player 1', them: splitNames?.p2 || 'Player 2' };
-  const team = n => (doubles ? withPartner(n) : n);
+  const team = n => (doubles && !soloNome ? withPartner(n) : n);
   if (!multiplayer) return { me: team(String(myName || '').trim() || 'Tu'), them: doubles ? OPPONENTS_NAME : OPPONENT_NAME };
   const rival = viewer === 'opponent' ? (hostName || 'Player 1') : (guestName || 'Player 2');
   return { me: team('Tu'), them: team(rival) };
@@ -138,7 +140,7 @@ export function rowNames({ viewer = 'player', multiplayer = false, split = false
 // nomi3d (B95): { player, opponent } dei personaggi 3D in campo (natpf_personaggi3d.nomi3dInCampo): con castNames valgono
 // al posto dei nomi dei tennisti del codice, e la linguetta non prende il colore della loro maglia (in campo non ci sono)
 export function scoreboardView(score = {}, { gamesToWin = 1, viewer = 'player', multiplayer = false, split = false, splitNames = null, doubles = false, hostName = '', guestName = '', looks = null, myName = '', castNames = false, nomi3d = null } = {}){
-  const names = rowNames({ viewer, multiplayer, split, splitNames, doubles, hostName, guestName, myName });
+  const names = rowNames({ viewer, multiplayer, split, splitNames, doubles, hostName, guestName, myName, soloNome: !!castNames });   // castNames: solo Super Shot
   const pts = gamePoints(score.playerPoints, score.opponentPoints);
   const side = s => ({ games: String(Math.max(0, score[`${s}Games`] | 0)), points: pts[s], serving: (score.server || 'player') === s, adv: pts.adv === s });
   const mine = split ? 'player' : viewer === 'opponent' ? 'opponent' : 'player', theirs = mine === 'player' ? 'opponent' : 'player';

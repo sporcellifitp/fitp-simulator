@@ -12,6 +12,7 @@
 // B72: contro il gioco «dell'avversario» (prima «della CPU»); nel doppio contro il gioco (doubles) «degli avversari»
 // (prima «della CPU» anche lì). Nomi e articoli in natpf_who.js (OPPONENT_REF, OPPONENTS_REF)
 import { OPPONENT_NAME, OPPONENTS_NAME, OPPONENT_REF, OPPONENTS_REF, withPartner } from './natpf_who.js';
+import { personaggiAccesi } from './natpf_personaggi_generici.js';   // B98: in Super Shot niente «+ compagno»
 
 export const rivalOf = ({ multiplayer = false, viewer = 'player', doubles = false } = {}) => (!multiplayer
   ? (doubles ? OPPONENTS_REF : OPPONENT_REF)
@@ -106,7 +107,7 @@ export function gameCall({ winner = 'player', viewer = 'player', rival = rivalOf
 export const MATCH_VOICE = 'Game Set and Match';
 // castNames (B86, Super Shot): { player, opponent } nomi dei personaggi in campo, contro il computer in singolo: le righe
 // del risultato e la card dicono «Leo» e «Omar» invece di «Tu» e «Avversario» (i titoli restano «Hai vinto!» e simili)
-export function matchEndView({ winner = 'player', games = { player: 0, opponent: 0 }, viewer = 'player', rival = rivalOf({ viewer }), sharedNames = null, nickname = '', multiplayer = false, doubles = false, castNames = null } = {}){
+export function matchEndView({ winner = 'player', games = { player: 0, opponent: 0 }, viewer = 'player', rival = rivalOf({ viewer }), sharedNames = null, nickname = '', multiplayer = false, doubles = false, castNames = null, soloNome = personaggiAccesi() } = {}){
   const g = { player: Math.max(0, games?.player | 0), opponent: Math.max(0, games?.opponent | 0) }, other = s => (s === 'player' ? 'opponent' : 'player');
   if (sharedNames){
     const rows = ['player', 'opponent'].map(s => ({ name: sharedNames[s], games: g[s], win: s === winner }));
@@ -116,9 +117,10 @@ export function matchEndView({ winner = 'player', games = { player: 0, opponent:
   // doppio in rete: ciascuno con il suo compagno guidato dal gioco, come la pagina «Partita» («Amico + compagno», revisione
   // B18). B72: contro il gioco «Avversario» / «Avversari», «Vince l'avversario», «Vincono gli avversari» (prima «CPU»)
   const cast = !multiplayer && !doubles && castNames?.[me] && castNames?.[other(me)] ? castNames : null;
-  const myName = nick || cast?.[me] || 'Tu', rivalName = cast ? cast[other(me)] : !multiplayer ? (doubles ? OPPONENTS_NAME : OPPONENT_NAME) : doubles ? withPartner(rival.who) : rival.who;
+  const myName = nick || cast?.[me] || 'Tu', rivalName = cast ? cast[other(me)] : !multiplayer ? (doubles ? OPPONENTS_NAME : OPPONENT_NAME) : doubles && !soloNome ? withPartner(rival.who) : rival.who;
   const title = mine ? (nick ? `Vince ${nick}!` : doubles ? 'Avete vinto!' : 'Hai vinto!') : !multiplayer ? (doubles ? `Vincono ${OPPONENTS_REF.who}` : `Vince ${OPPONENT_REF.who}`) : `Vince ${rival.who}!`;
-  const rows = [{ name: doubles ? withPartner(myName) : myName, games: g[me], win: mine }, { name: rivalName, games: g[other(me)], win: !mine }];
+  // B98: in Super Shot (soloNome) la propria riga dice solo «Tu», senza «+ compagno»
+  const rows = [{ name: doubles && !soloNome ? withPartner(myName) : myName, games: g[me], win: mine }, { name: rivalName, games: g[other(me)], win: !mine }];
   return { title, won: mine, rows, score: `${g[me]}-${g[other(me)]}`, voice: MATCH_VOICE };
 }
 

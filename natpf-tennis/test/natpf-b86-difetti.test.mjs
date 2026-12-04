@@ -82,7 +82,7 @@ test('B86 difetto 3: tabellone di Super Shot con i nomi dei personaggi; la fiera
   assert.equal(names(scoreboardView({}, { looks: { player: 'ettore', opponent: 'irene' }, castNames: true })), 'Ettore/ETTORE · Irene/IRENE', 'nome intero fino a 6 lettere');
   assert.equal(names(scoreboardView({}, { looks, castNames: true, myName: 'Sergio' })), 'Sergio/SER · Omar/OMAR', 'il soprannome vince sul personaggio');
   assert.equal(names(scoreboardView({}, { looks, castNames: true, multiplayer: true, guestName: 'Ugo' })), 'Tu/TU · Ugo/UGO', 'sfida tra due computer: come prima');
-  assert.equal(names(scoreboardView({}, { looks, castNames: true, doubles: true })), 'Tu + compagno/TU+COM · Avversari/AVV', 'doppio: come prima');
+  assert.equal(names(scoreboardView({}, { looks, castNames: true, doubles: true })), 'Tu/TU · Avversari/AVV', 'doppio: solo «Tu» (B98, richiesta dell’utente del 04/12)');
   assert.equal(names(scoreboardView({}, { looks, castNames: true, split: true })), 'Player 1/P1 · Player 2/P2', 'stesso schermo: come prima');
   assert.equal(names(scoreboardView({}, { looks })), 'Tu/TU · Avversario/AVV', 'senza castNames (la fiera): come prima');
   assert.equal(names(scoreboardView({}, { looks: { player: 'p1', opponent: 'cpu' }, castNames: true })), 'Tu/TU · Avversario/AVV', 'personaggi della fiera: nessun nome');
