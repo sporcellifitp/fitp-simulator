@@ -41,7 +41,7 @@ import { waitingText } from './natpf_ready.js';
 import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js';
 import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVideoToast } from './natpf_forehand_video.js';   // B23 (prova)
 import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';
-import { sceltaRimbalzo, livelliGrafica, edizione } from './natpf_edition.js';   // B82.2 (prova): Opzioni → «Rimbalzo realistico»; B86: «Qualità grafica»
+import { sceltaRimbalzo, livelliGrafica, edizione } from './natpf_edition.js';   // B82.2: Opzioni → «Rimbalzo realistico» (resta, spento di base: decisione dell'utente del 04/12); B86: «Qualità grafica»
 import { NOMI_GRAFICA } from './natpf_qualita.js';
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
@@ -520,7 +520,7 @@ export class NatpfLobby {
     writeForehandVideo(on); setForehandVideo(on);
     this.ui.toast?.(forehandVideoToast(on)); this.paint();
   }
-  // B82.2 (prova): rimbalzo realistico (natpf_rimbalzo.js); vale dal prossimo rimbalzo e resta salvato
+  // B82.2: rimbalzo realistico (natpf_rimbalzo.js); vale dal prossimo rimbalzo e resta salvato
   setRealBounce(on){
     if (!sceltaRimbalzo()) return;   // fiera: niente scelta, il rimbalzo di sempre
     this.engine.natpfRealBounce = writeRealBounce(on);

@@ -1573,3 +1573,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   PeerJS al gioco con `?lan=1&tel=internet` (105 ms).
 - Non verificato: Electron su Windows; `super-shot.pages.dev` (502 dal proxy di questa sessione); telefono vero.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.16 decisioni 2 e 3 sulle Opzioni di Super Shot
+- Decisioni dell'utente (04/12): «Rimbalzo realistico» resta, spento di base; via il pulsante dei gesti imparati.
+- File: `natpf-tennis/natpf-super-shot.css` (riga «Telefono» nascosta in Super Shot), `index.html` e `src/natpf/natpf_lobby.js`
+  (solo commenti), `test/natpf-b98-opzioni.test.mjs` (6).
+- Verifiche: gioco 2346/2346; sito 363/363; programma Windows 72/72; impronte invariate; build fiera (pulsante presente) e
+  generica. Chromium: Opzioni di Super Shot senza la riga «Telefono».
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

@@ -87,11 +87,11 @@ Visibili in Super Shot (pagina Opzioni, `index.html:506-636`):
 | Segnale del momento giusto: Di base / Sì / No | `natpf-tennis.segnaleTempo` | auto | anello visivo, non i tempi | resta, due stati |
 | Scia della palla | `natpf-tennis.sciaPalla` | No | solo estetica | resta (estetica) |
 | Movimenti come nel video («PROVA») | `natpf-tennis.drittoVideo` | Sì | solo disegno dei colpi | togliere, Sì fisso |
-| Rimbalzo realistico («PROVA») | `natpf-tennis.rimbalzoRealistico` | No | **fisica** dopo il rimbalzo | **chiedere** |
+| Rimbalzo realistico | `natpf-tennis.rimbalzoRealistico` | No | **fisica** dopo il rimbalzo | resta, spento (decisione del 04/12) |
 | Qualità grafica | `tennis-simulator.grafica` | Auto | prestazioni | resta |
 | Campo | `tennis-simulator.campo` | aperto | scena | resta |
 | Volumi | `natpf.audio` | 0,8 | audio | resta |
-| Telefono: «Dimentica pallonetto e palla corta imparati» | `natpf-tennis.specials` | — | **gesti** imparati | **chiedere** |
+| Telefono: «Dimentica pallonetto e palla corta imparati» | `natpf-tennis.specials` | — | **gesti** imparati | tolto (decisione del 04/12) |
 | Rivedi l'intro | — | — | — | togliere dalle opzioni |
 
 Altrove: livello e durata (scelte di partita), «Cambia regole» (Singolare/Doppio, chi batte, visuale), foglio del
@@ -193,8 +193,8 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
 
 1. ~~Collegamento del telefono nel programma Windows~~ **Deciso dall'utente il 04/12: internet di base, rete di casa come
    riserva; sito https://super-shot.pages.dev** → fatto in B98.15.
-2. Rimbalzo realistico (fisica).
-3. Gesti imparati (pallonetto e palla corta): azzeramento.
+2. ~~Rimbalzo realistico~~ **Deciso il 04/12: resta in Super Shot, spento di base, senza «prova»** (B98.16).
+3. ~~Gesti imparati~~ **Deciso il 04/12: via il pulsante da Super Shot; l'azzeramento resta automatico** (B98.16).
 4. Opzioni del telefono che toccano i gesti (Movimento, «solo mentre tengo premuto», «Gioca con i tocchi»).
 5. Doppio contro il computer in «Cambia regole».
 
@@ -496,3 +496,12 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     sola e poi funziona con i messaggi che conosce. Reti che bloccano il collegamento diretto (Wi-Fi per gli ospiti):
     senza un TURN nostro per Super Shot il telefono può non collegarsi via internet; in quel caso oggi non si torna da
     soli alla rete di casa (la riserva scatta solo all'avvio, se il sito o il server non rispondono).
+
+- **B98.16 (04/12) · Decisioni 2 e 3 del §3 (Opzioni di Super Shot).**
+  - **Rimbalzo realistico** (decisione dell'utente: «Tienila, spenta»): era già così nell'interfaccia (riga «Rimbalzo
+    realistico: Sì · No», No di base, assente in fiera); «prova» era solo nei commenti, tolto. Fissato in una prova.
+  - **Gesti imparati** (decisione: «Togli il pulsante»): la riga «Telefono» (il pulsante e «Rivedi l'intro», già nascosto)
+    non c'è più in Super Shot (`natpf-super-shot.css`); quello che il gioco impara di pallonetto e palla corta si azzera
+    ancora da solo a ogni calibrazione nuova e con «Nuovo giocatore». In fiera il pulsante resta.
+  - Prove: `natpf-b98-opzioni` (6). Gioco 2346/2346, sito 363/363, programma Windows 72/72, build fiera (con il pulsante) e
+    generica, impronte invariate. Nel browser: Opzioni senza la riga «Telefono», «Rimbalzo realistico» su «No».

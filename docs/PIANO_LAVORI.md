@@ -55,8 +55,10 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   casa come riserva, sito `super-shot.pages.dev`): controllo all'avvio, `tel=internet` solo per il telefono. Gioco
   2344/2344, sito 363/363, LAN 15/15, programma Windows 72/72, impronte invariate; collegamento vero via internet
   provato nel browser. Non provato su Windows; il sito da qui non risponde (502 del proxy).
-- **Prossima azione esatta:** chiedere la decisione 2 del §3 di `docs/b98/LEGGIMI.md` (rimbalzo realistico), poi B98.8,
-  resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.16 (04/12, decisioni dell'utente): «Rimbalzo realistico» resta spento di base; via «Dimentica pallonetto e palla
+  corta imparati» da Super Shot. Gioco 2346/2346, sito 363/363, programma Windows 72/72, impronte invariate.
+- **Prossima azione esatta:** chiedere la decisione 4 del §3 di `docs/b98/LEGGIMI.md` (opzioni del telefono che toccano i
+  gesti), poi la 5 (doppio), poi B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

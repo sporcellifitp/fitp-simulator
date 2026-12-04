@@ -109,6 +109,7 @@ Registro delle richieste in §3.
 | 03/12 | Identità unica: via gli sfondi blu e i testi della fiera da Super Shot (intro, telefono, avvisi, rivincita, classifiche) (B98.13) | ONLINE (Super Shot) | primo pezzo fatto; restano foglio del telefono e pagine della vecchia lobby |
 | 04/12 | Personaggi del menu animati, non fermi, che guardano la telecamera (B98.8a) | ONLINE (Super Shot) | fatto (solo Stadio), con la racchetta a riposo lungo il fianco (B98.8b) |
 | 04/12 | Programma Windows di Super Shot: telefono via internet di base, rete di casa come riserva (B98.15) | ONLINE (Super Shot) | fatto; da provare su Windows con il sito pubblicato |
+| 04/12 | «Rimbalzo realistico» resta, spento di base; via «Dimentica pallonetto e palla corta imparati» (B98.16) | ONLINE (Super Shot) | fatto |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

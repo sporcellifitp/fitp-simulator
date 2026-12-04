@@ -922,4 +922,6 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
 - [x] B98.15 telefono via internet nel programma Windows di Super Shot (decisione dell'utente del 04/12: internet di
       base, rete di casa come riserva; sito `super-shot.pages.dev`). Collegamento vero provato nel browser.
-- [ ] Decisioni dell'utente ancora da chiedere: rimbalzo realistico, gesti imparati, opzioni del telefono, doppio.
+- [x] B98.16 decisioni 2 e 3: «Rimbalzo realistico» resta, spento di base; «Dimentica pallonetto e palla corta imparati»
+      tolto da Super Shot (azzeramento automatico).
+- [ ] Decisioni dell'utente ancora da chiedere: opzioni del telefono che toccano i gesti, doppio contro il computer.
