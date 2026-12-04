@@ -179,6 +179,14 @@ Rilievi completi nei tre file di `rilievi/`. In breve, in ordine di quanto si ve
   la racchetta sta ancora girando (4,4–4,8 m/s dopo 0,2 s) e poi aspetta fermo; velocità e accelerazioni non umane
   (fino a 10 m/s e 30 m/s²); livello «Lenta» e compagni di doppio con velocità istantanea; la CPU colpisce in corsa nel
   31–47% dei colpi.
+  **Corretto** (solo generico, chiavi `gioco.rientroGiusto` e `gioco.finePuntoMorbido`): dopo il colpo chi gioca resta
+  piantato 0,18 s e rientra giusto in tempo (velocità 0,2 s dopo il colpo da 4,6–5,0 a 0,7–0,8 m/s; metri fatti
+  durante l'accompagnamento da 1,4–1,6 a 0,4–0,5); a punto finito chi correva frena e tutti vanno a piedi al posto del
+  prossimo servizio (salto mediano al servizio da 1,6–3,5 m a 0,02 m; fermati di colpo in corsa: da 77–83% dei punti
+  per la CPU a 0). Punti vinti entro ±2 punti sui quattro livelli. Guardato nel browser solo con una camera alta
+  (fotogrammi della pausa): gambe ed esultanza da vicino **non guardate**. **Resta**: la CPU di «Leggenda» in 4 punti su
+  100 è troppo lontana e fa ancora un salto (fino a 1,7 m); velocità di punta e accelerazioni nello scambio; livello
+  «Lenta» e compagni di doppio con velocità istantanea; CPU che colpisce in corsa.
 - **Movenze** (`rilievi/movenze.md`): la racchetta si ferma a 0,4–1,0 m dalla palla per 2–4 fotogrammi e poi salta
   sulla palla nel fotogramma dell'impatto; il servizio è colpito più in alto di dove arriva il braccio; la palla salta
   verso l'alto all'impatto della CPU (limite a 0,82 m); la racchetta gira nel pugno all'impatto; ginocchia piegate al
