@@ -143,3 +143,9 @@ test('B98.8b racchetta a riposo: testa verso terra lungo il fianco, corde perpen
   // il pugno sta sotto la spalla, verso l'esterno, appena davanti (lunghezze del braccio)
   assert.ok(RIPOSO.pugno[0] > 0 && RIPOSO.pugno[1] < -0.8 && RIPOSO.pugno[2] > 0);
 });
+
+test('B98.8b racchetta a riposo: gira nel pugno solo con il peso del riposo (in partita rw è 0)', () => {
+  const rig = fs.readFileSync(new URL('../src/natpf/natpf_mascot_rig.js', import.meta.url), 'utf8');
+  assert.match(rig, /const ru = MV\?\.rw \|\| 0;\n  if \(ru > 1e-3\)\{/);
+  assert.match(rig, /const w = pesoRiposo\(M, !!actor\.natpfRiposo, dt\);/);
+});

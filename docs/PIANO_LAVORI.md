@@ -49,8 +49,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   programma Windows 67/67, impronte invariate.
 - Poi B98.8b (04/12): racchetta a riposo lungo il fianco nel menu dello Stadio (prima copriva faccia e maglia). Gioco
   2343/2343, sito 359/359, programma Windows 67/67, impronte invariate.
-- **Prossima azione esatta:** B98.8, resto: vedere nel menu tutti i personaggi di «Chi gioca» con la racchetta a riposo,
-  poi la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.8c (04/12): la racchetta a riposo gira nel pugno verso terra (Aura, Blu e Treccine la tenevano di traverso).
+  Sei personaggi sbloccati visti nel browser. Impronte invariate, gioco 2343/2343 + 1 prova nuova.
+- **Prossima azione esatta:** B98.8, resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

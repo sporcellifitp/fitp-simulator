@@ -891,6 +891,13 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
     _cvD.copy(_sD).transformDirection(rig.group.matrixWorld);
     _ry.lerp(_cvD, cw).normalize(); _rz.addScaledVector(_ry, -_rz.dot(_ry)).normalize();
   }
+  // B98.8b (menu dello Stadio): a riposo la racchetta gira nel pugno fino a puntare verso terra, come all'impatto: il polso di
+  // alcuni personaggi non arriva a quel verso e la racchetta restava di traverso
+  const ru = MV?.rw || 0;
+  if (ru > 1e-3){
+    _cvD.copy(_sD).transformDirection(rig.group.matrixWorld);
+    _ry.lerp(_cvD, ru*ru*(3 - 2*ru)).normalize(); _rz.addScaledVector(_ry, -_rz.dot(_ry)).normalize();
+  }
   _rx.crossVectors(_ry, _rz); if (rig.mirrored) _rx.negate();
   _sC.copy(side.fist).applyMatrix4(Hw);
   _mR.makeBasis(_rx.multiplyScalar(s), _ry.multiplyScalar(s), _rz.multiplyScalar(s));

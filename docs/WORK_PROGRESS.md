@@ -1553,3 +1553,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   racchetta di nuovo nella posa del servizio.
 - Non verificato: gli altri personaggi uno per uno; PC con scheda video vera; Windows.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.8c racchetta a riposo per tutti i personaggi (Super Shot)
+- File: `natpf-tennis/src/natpf/natpf_mascot_rig.js` (`poseStrokeArms`: a riposo la racchetta gira nel pugno verso
+  terra), `test/natpf-b98-vita.test.mjs` (12).
+- Verifiche: gioco 2343/2343 (più la prova nuova, verde da sola); sito 359/359; programma Windows 67/67; impronte
+  `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; build fiera e generica. Chromium: Fulmine, Lavanda, Aura, Codini, Blu, Treccine
+  in «Chi gioca» con la racchetta lungo il fianco.
+- Non verificato: i cinque personaggi bloccati; PC con scheda video vera; Windows.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).

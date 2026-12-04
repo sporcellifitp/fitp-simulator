@@ -461,3 +461,12 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
   - Nel browser (build generica, `?movimento=1`): menu, «Pronti» (Fulmine e Aura) e Spogliatoio con faccia e maglia libere;
     dal menu alla partita la racchetta torna nella posa del servizio, sguardo e riposo spenti.
   - **Non visto**: gli altri personaggi uno per uno (scelti in «Chi gioca»), un PC con scheda video vera, Windows.
+
+- **B98.8c (04/12) · Racchetta a riposo per tutti i personaggi.**
+  - Passati in rassegna in «Chi gioca» i sei personaggi sbloccati: Fulmine, Lavanda e Codini con la racchetta verso terra;
+    Aura, Blu e Treccine ancora di traverso. Causa: la racchetta segue la mano, e il polso (limitato) di quei modelli non
+    arriva a quel verso. Correzione: a riposo la racchetta gira nel pugno verso terra, come fa già il gioco all'impatto
+    (`poseStrokeArms`, peso `MV.rw`, che in partita è 0).
+  - Verificato nel browser: tutti e sei con la racchetta lungo il fianco. Prove `natpf-b98-vita` (12); gioco 2343/2343
+    (prima della prova aggiunta, che da sola passa), sito 359/359, programma Windows 67/67, impronte invariate.
+  - **Non visto**: i cinque personaggi ancora bloccati (Ricciolo, Gamer, Skater, Bicolore, Perline).
