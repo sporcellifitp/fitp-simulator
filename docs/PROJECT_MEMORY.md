@@ -2112,6 +2112,17 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **Faccia triste della card della sconfitta** (B67) solo su Drop e Lob (`natpf_mascot_face.faceDrawn`): le misure della
   maschera sono solo delle due mascotte; sui personaggi 3D di Super Shot cadeva con quelle di Drop (chiazze blu e rosse sul
   viso, schermata dell'utente del 04/12). Lì la tristezza resta nella posa della card.
+- **Pose della card sui personaggi 3D** (`natpf_mascot_rig.poseMascotCard`, profilo «persona»; Super Shot, scena di
+  `natpf_ss_fine3d.js`): le pose di `natpf_card_moves.js` sono misurate sulle mascotte. Sulla persona (B98, 04/12):
+  - la racchetta sta nel **pugno della persona** (`side.fist`, manico lungo l'asse z della mano con `side.handleZ`, piatto
+    sull'asse x: come in partita, `poseGripArm`; `handFramePersona`, `holdRacket`), senza `FIST_SCALE` (prima il manico
+    stava 7,2 cm fuori, sulle dita, e la mano era schiacciata del 30%);
+  - le mani si riportano dalla mascotte di riferimento `CARD_MASCOTTE` (spalla a [0,15, 0,023, 0,006] dall'osso Spine,
+    braccio 0,24, testa 0,275) alla persona: stesso verso dalla sua spalla in lunghezze del suo braccio, vicino al viso
+    (`frame: 'head'`) in misure della sua testa (`cardTargetPersona`); il polso si ferma dove il braccio arriva e la mano
+    voluta viene con lui. Mano libera che pende a ~0,9 m invece che sul fianco (1,14 m), mano della lacrima al viso;
+  - `suolo: true` in una posa (racchetta dell'«Aura»): l'altezza della mano è già misurata da terra e si tiene.
+  - Le mascotte (fiera) non cambiano: test B67 invariato. Prova: `test/natpf-b98-card-persona.test.mjs`.
 - **Conto alla rovescia prima della partita** (`natpf_prematch.js`, fiera e Super Shot): un giro conta al più
   `PREMATCH.step` = 250 ms, così il fermo del computer quando prepara il campo non mangia i numeri. In Super Shot
   (`aspetto.cameraConto` 1100 ms; fiera 0) la telecamera scivola dall'inquadratura di prima a quella del servizio durante

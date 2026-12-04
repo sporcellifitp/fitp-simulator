@@ -121,9 +121,14 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   133.364.071 byte, sha256 `180a62bc…4f921`; fiera saltata (canale trattenuto). Zip `super-shot-cloudflare-2026-12-04.4.zip`
   24.506.081 byte, sha256 `328ae5aa…5b22`, provato estratto e consegnato: l'utente lo carica sul sito Workers (che serviva
   ancora la 2026-11-28.1).
-- **Prossima azione esatta:** blocco animazioni, prima la card di fine partita: foglio «prima» delle pose (script nel
-  blocco appunti: `foglio-card.mjs` con il server di sviluppo, `natpf_ss_fine3d.creaFine3d` con `rnd` per scegliere la
-  mossa), proposta all'utente con le immagini, poi colpi, corsa, menu e spogliatoio; poi resto di B98.7 e riepilogo B98.
+- Animazioni · card di fine partita sui personaggi 3D (04/12, in corso): causa della schermata dell'utente trovata e corretta
+  solo per il profilo «persona» (`natpf_mascot_rig.js`: pugno della persona, mani riportate dalle proporzioni della
+  mascotte; `natpf_card_moves.js`: `suolo` sulla racchetta dell'«Aura»). Fogli prima/dopo consegnati all'utente
+  (`foglio-card.mjs`, `confronto.py` nel blocco appunti, server di sviluppo :3000 e copia del commit prima su :3001).
+  Gioco 2359/2359, sito 376/376, impronta della fiera `afbcac23abc18ad4`, build Stadio; commit senza versione nuova.
+- **Prossima azione esatta:** versione nuova (installer e zip insieme) solo se l'utente approva i fogli o chiede di
+  pubblicare. Poi colpi in partita, corsa e spostamenti, menu e
+  spogliatoio; poi resto di B98.7 e riepilogo B98.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.

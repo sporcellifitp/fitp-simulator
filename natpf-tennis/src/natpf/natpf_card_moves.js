@@ -78,11 +78,12 @@ export const CARD_MOVES = Object.freeze({
           rest: { at: [-0.23, k*dy + 0.012 - hy, -0.02], dir: [-0.35, -1, 0.05], face: [0.15, 0, 1] }, legs: PLANTED }; } }),
     // «Aura»: petto in fuori e mento alto, la racchetta piantata a terra come una spada con la mano sopra il manico e
     // l'altra mano sul fianco, un giro lento e deciso verso chi guarda; intorno un alone con le fiammelle (natpf_card_fx.js)
+// (B98: suolo, l'altezza del pugno è misurata da terra: sui personaggi 3D si tiene, natpf_mascot_rig.cardTargetPersona)
     Object.freeze({ id: 'win-aura', name: 'Aura', base: 'cheer', fx: 'aura',
       at: u => { const s = TAU*u; return { right: 0, fwd: 0.04*(1 - Math.cos(s))/2, up: 0, yaw: -0.2*Math.sin(s), footL: 0, footR: 0 }; },
       mascot: (u, rig) => { const s = TAU*u, nod = (1 - Math.cos(2*s))/2, sy = rig?.spine?.wp?.y ?? 0.5, k = rig?.racketReach ?? 0.5;
         return { hips: { pitch: -0.06 }, spine: { pitch: -0.12 }, head: { pitch: -0.2 - 0.07*nod, yaw: 0.16*Math.sin(s) },
-          racket: { frame: 'level', at: [-0.27, k + 0.02 - sy, 0.13], dir: [-0.12, -1, 0.06], palm: [0.4, 0, 1] },
+          racket: { frame: 'level', at: [-0.27, k + 0.02 - sy, 0.13], dir: [-0.12, -1, 0.06], palm: [0.4, 0, 1], suolo: true },
           free: { at: [0.22, -0.26, 0.04], palm: [-1, 0, 0.2], fingers: [0.1, -1, 0.25], pole: [1, 0.1, -0.4] }, legs: PLANTED }; } }),
     // B69: i balletti (robot, disco con il dab, corsa all'indietro, passi incrociati, braccia a pendolo, su il soffitto)
     ...DANCE_MOVES.win,

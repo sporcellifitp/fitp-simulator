@@ -1338,6 +1338,27 @@ function cardLeg(rig, side, off, m, actor = null){
 // Una mano della posa: spalla, centro della mano, orientamento (pugno sul manico o mano aperta), braccio a due ossa
 // fino al polso. Senza descrizione il braccio resta giù lungo il fianco.
 const HANG = { at: [0, -0.24, 0.04], palm: [0, 0, 0], fingers: [0, -1, 0] };
+// B98 · Pose della card sui personaggi 3D (Super Shot; schermata dell'utente del 04/12: racchetta che penzola dalle dita,
+// mano libera sul fianco). Le pose di natpf_card_moves.js sono misurate sulle mascotte: braccia corte (dalla spalla al
+// centro della mano 0,24) con le spalle a 0,15 dall'osso Spine e testa grande (0,275). Sulla persona la mano va nello
+// stesso verso dalla sua spalla, in lunghezze del suo braccio (e vicino al viso in misure della sua testa): così il braccio
+// che pende pende davvero e la mano che asciuga la lacrima arriva al viso. Le mascotte restano come prima.
+export const CARD_MASCOTTE = Object.freeze({ spalla: Object.freeze([0.15, 0.023, 0.006]), braccio: 0.24, testa: 0.275 });
+const _cS = new THREE.Vector3();
+function cardTargetPersona(rig, side, s, ms){
+  if (s.frame === 'head'){
+    const k = (rig.headShape?.rz || CARD_MASCOTTE.testa)/CARD_MASCOTTE.testa;
+    _T.copy(mvec(_v, s.at, ms).multiplyScalar(k)).applyQuaternion(_FQ).add(rig.cardHeadP);
+    return;
+  }
+  const k = (side.a + side.bw + side.fist.length())/CARD_MASCOTTE.braccio, A = CARD_MASCOTTE.spalla;
+  _cS.set(side.sx*A[0], A[1], A[2]).applyQuaternion(_FQ);
+  mvec(_v, s.at, ms).applyQuaternion(_FQ).sub(_cS);
+  _T.copy(_S).addScaledVector(_v, k);
+  // (suolo: l'altezza della mano è già quella giusta da terra, misurata sul modello: per esempio la racchetta piantata come
+  // una spada dell'«Aura», con la punta a terra)
+  if (s.suolo) _T.y = mvec(_v, s.at, ms).applyQuaternion(_FQ).y + rig.spineP.y;
+}
 function cardArm(rig, side, spec, m, grip){
   let s = spec, ms = m;
   // (senza descrizione: giù lungo il fianco, il palmo verso il corpo; già nel sistema del modello)
@@ -1349,16 +1370,26 @@ function cardArm(rig, side, spec, m, grip){
   // centro della mano: punto del modello a riposo misurato dall'osso Spine (o dalla testa) che segue il busto
   const F = s.frame === 'head' ? rig.cardHeadQ : s.frame === 'level' ? _qLevel : _D;
   _FQ.copy(F);
-  mvec(_T, s.at, ms).applyQuaternion(_FQ).add(s.frame === 'head' ? rig.cardHeadP : rig.spineP);
+  const persona = !!(rig.profile.knees && side.fist);
+  if (persona) cardTargetPersona(rig, side, s, ms);
+  else mvec(_T, s.at, ms).applyQuaternion(_FQ).add(s.frame === 'head' ? rig.cardHeadP : rig.spineP);
   side.palm.copy(_T);
   // pugno: il guanto (che ha le dita aperte) un po' più corto e raccolto intorno al manico
-  side.hand.bone.scale.fromArray(grip || s.fist ? FIST_SCALE : ONE);
-  _hc.fromArray(HAND_CENTER).multiply(side.hand.bone.scale);
+  // (B98: la persona ha il suo pugno, side.fist, e la mano non si schiaccia)
+  side.hand.bone.scale.fromArray(!persona && (grip || s.fist) ? FIST_SCALE : ONE);
+  if (persona) _hc.copy(side.fist); else _hc.fromArray(HAND_CENTER).multiply(side.hand.bone.scale);
   _g.subVectors(_T, _S).normalize();
   side.gsin = Math.min(0.98, Math.max(0.02, (_T.y - RACKET_GROUND)/rig.racketReach));
   for (let it = 0; it < (grip ? (s.ground ? 5 : 3) : 1); it++){
-    handFrame(_qH, rig, side, s, ms, _g, grip);
+    if (persona && grip) handFramePersona(_qH, rig, side, s, ms, _g, _S);
+    else handFrame(_qH, rig, side, s, ms, _g, grip);
     _W.copy(_hc).applyQuaternion(_qH); _W.subVectors(_T, _W);
+    // (B98, persona: il polso dove il braccio arriva; la mano voluta viene con lui, così la racchetta a terra si inclina
+    // per la mano vera)
+    if (persona){
+      _u.subVectors(_W, _S); const d = _u.length(), Rw = 0.98*(side.a + side.bw)*rig.profile.armMaxStretch;
+      if (d > Rw){ _u.multiplyScalar((d - Rw)/d); _W.sub(_u); _T.sub(_u); side.palm.copy(_T); }
+    }
     solveCardArm(rig, side, s, ms, _S, _W);
     _g.subVectors(_W, side.elbow).normalize();
   }
@@ -1403,6 +1434,38 @@ function handFrame(out, rig, side, s, m, g, grip){
   }
   return out.setFromRotationMatrix(_mB.makeBasis(_hx, _hy, _hz));
 }
+// B98 · Pugno della persona sul manico (come in partita, poseGripArm): il manico lungo l'asse z dell'osso della mano (col
+// segno di riposo, side.handleZ), il piatto sull'asse x (il palmo), dei due versi quello col polso più vicino alla
+// spalla. Verso della racchetta e piatto come per la mascotte (dir, palm; ground: giù fino a toccare terra)
+const _pq = new THREE.Quaternion(), _pw = new THREE.Vector3(), _pn = new THREE.Vector3();
+function handFramePersona(out, rig, side, s, m, g, S){
+  const ground = !!s.ground;
+  mvec(_ry, s.dir, m).applyQuaternion(_FQ);
+  if (ground){
+    const sin = side.gsin, h = Math.hypot(_ry.x, _ry.z) || 1;
+    _ry.set(_ry.x/h*Math.sqrt(1 - sin*sin), -sin, _ry.z/h*Math.sqrt(1 - sin*sin));
+  }
+  _ry.normalize();
+  if (s.palm) mvec(_pn, s.palm, m).applyQuaternion(_FQ); else _pn.crossVectors(g, _ry);
+  _pn.addScaledVector(_ry, -_pn.dot(_ry));
+  if (_pn.lengthSq() < 1e-8) _pn.set(0, 1, 0).addScaledVector(_ry, -_ry.y);
+  _pn.normalize();
+  let best = Infinity;
+  for (const sg of [1, -1]){
+    _hz.copy(_ry).multiplyScalar(side.handleZ); _hx.copy(_pn).multiplyScalar(sg); _hy.crossVectors(_hz, _hx);
+    _pq.setFromRotationMatrix(_mB.makeBasis(_hx, _hy, _hz));
+    const d = _pw.copy(side.fist).applyQuaternion(_pq).subVectors(_T, _pw).distanceTo(S);
+    if (d < best){ best = d; out.copy(_pq); _rz.copy(_hx); }
+  }
+  if (ground){
+    // punto più basso del telaio sotto il pugno (come handFrame): verso della racchetta _ry, piatto _rz
+    const sr = rig.racketReach/(RACKET_TIP - RACKET_GRIP_Y);
+    _rx.crossVectors(_ry, _rz);
+    const drop = sr*((RACKET_FRAME.cy - RACKET_GRIP_Y)*-_ry.y + Math.hypot(RACKET_FRAME.rx*_rx.y, RACKET_FRAME.ry*_ry.y));
+    if (drop > 1e-4) side.gsin = Math.min(0.98, Math.max(0.02, side.gsin*(_T.y - RACKET_GROUND)/drop));
+  }
+  return out;
+}
 // Braccio a due ossa dalla spalla al polso (come poseArm, senza memoria: la posa dipende solo dal tempo del giro)
 function solveCardArm(rig, side, s, m, S, T){
   _ax.subVectors(T, S);
@@ -1433,11 +1496,18 @@ const racketScale = actor => actor.racketMesh.scale.y*_sc.setFromMatrixScale(act
 // Racchetta nel pugno: il punto del manico RACKET_GRIP_Y al centro del guanto, verso il pollice, piatto parallelo al palmo
 function holdRacket(rig, actor, side){
   if (!actor.racketMesh || !actor.racketPivot?.parent) return;
-  const G = rig.group.matrixWorld, s = racketScale(actor);
-  _ry.set(1, 0, 0).applyQuaternion(side.handQ).multiplyScalar(-side.sx).transformDirection(G);
-  _rz.set(0, 0, 1).applyQuaternion(side.handQ).transformDirection(G);
+  const G = rig.group.matrixWorld, s = racketScale(actor), persona = !!(rig.profile.knees && side.fist);
+  // (B98: la persona tiene il manico lungo l'asse z della mano, il piatto sull'asse x, nel suo pugno side.fist)
+  if (persona){
+    _ry.set(0, 0, side.handleZ).applyQuaternion(side.handQ).transformDirection(G);
+    _rz.set(1, 0, 0).applyQuaternion(side.handQ).transformDirection(G);
+  } else {
+    _ry.set(1, 0, 0).applyQuaternion(side.handQ).multiplyScalar(-side.sx).transformDirection(G);
+    _rz.set(0, 0, 1).applyQuaternion(side.handQ).transformDirection(G);
+  }
   _rx.crossVectors(_ry, _rz); if (rig.mirrored) _rx.negate();       // (radice specchiata: la racchetta lo è con lei)
-  _c.fromArray(HAND_CENTER).applyMatrix4(side.hand.bone.matrixWorld);
+  if (persona) _c.copy(side.fist).applyMatrix4(side.hand.bone.matrixWorld);
+  else _c.fromArray(HAND_CENTER).applyMatrix4(side.hand.bone.matrixWorld);
   _mR.makeBasis(_rx.multiplyScalar(s), _ry.multiplyScalar(s), _rz.multiplyScalar(s));
   _mR.setPosition(_c.x - _ry.x*RACKET_GRIP_Y, _c.y - _ry.y*RACKET_GRIP_Y, _c.z - _ry.z*RACKET_GRIP_Y);
   placeRacket(actor, _mR);
@@ -1476,7 +1546,7 @@ function groundMatrix(out, rig, actor, base){
 export function mascotGripProbe(rig, actor, out = {}){
   const side = rig.mirrored ? rig.left : rig.right;
   rig.group.updateMatrixWorld(true); actor.racketMesh?.updateMatrixWorld(true);
-  out.hand = new THREE.Vector3().fromArray(HAND_CENTER).applyMatrix4(side.hand.bone.matrixWorld);
+  out.hand = (rig.profile.knees && side.fist ? side.fist.clone() : new THREE.Vector3().fromArray(HAND_CENTER)).applyMatrix4(side.hand.bone.matrixWorld);
   out.handle = actor.racketMesh ? new THREE.Vector3(0, RACKET_GRIP_Y, 0).applyMatrix4(actor.racketMesh.matrixWorld) : null;
   out.dist = out.handle ? out.hand.distanceTo(out.handle) : Infinity;
   out.stretchA = side.stretch;

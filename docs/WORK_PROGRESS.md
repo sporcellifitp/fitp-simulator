@@ -1784,3 +1784,17 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   `328ae5aa644e21cddc7ffef5717e3c6ab17e51c46a6946d6b9c4b47a50555b22`, estratto e provato (menu senza descrizioni, pagina
   del telefono, nessun errore), consegnato.
 
+## 04/12/2026 · B98 animazioni: card di fine partita sui personaggi 3D
+- Diagnosi (schermata dell'utente: racchetta che penzola dalle dita, mano aperta sul fianco): le pose di
+  `natpf_card_moves.js` sono misurate sulle mascotte e la presa usava il guanto della mascotte (`HAND_CENTER`,
+  `FIST_SCALE`). Sonda senza browser su Lavanda: manico a 7,2 cm dal pugno in 15 pose su 17, mano schiacciata del 30%,
+  mano libera a 1,14 m (sul fianco) in un personaggio di 1,86 m.
+- Intervento, solo profilo «persona» (`natpf_mascot_rig.js`: `CARD_MASCOTTE`, `cardTargetPersona`, `handFramePersona`,
+  `holdRacket`, `mascotGripProbe`; `natpf_card_moves.js`: `suolo: true` sulla racchetta dell'«Aura»). Dopo: manico nel
+  pugno 0 mm in tutte le pose (destri e mancini, 672 fotogrammi), mano non schiacciata, mano libera a ~0,9 m, mano della
+  lacrima al viso. Test nuovo `test/natpf-b98-card-persona.test.mjs`; B67, B73, B85, B86 verdi (37/37).
+- Fogli prima/dopo nel browser (Chromium, server di sviluppo) di 6 pose di sconfitta e 11 di vittoria, inviati all'utente.
+- Non verificato: a fotogrammi veri; nell'«Aura» la racchetta piantata resta 25 cm sopra il campo (la persona non ci
+  arriva con il braccio teso: servirebbe piegarsi).
+- Verifiche: gioco 2359/2359, sito 376/376, impronta della fiera `afbcac23abc18ad4`, build Stadio. Versione non cambiata:
+  i pacchetti si rifanno quando l'utente approva i fogli o chiede di pubblicare.
