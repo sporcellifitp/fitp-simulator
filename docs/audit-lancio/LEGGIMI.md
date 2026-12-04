@@ -21,6 +21,7 @@ Chromium sulla stessa macchina e la perdita di pacchetti imposta dal sistema.
 | Rilievi completi, area per area (in inglese: sono i rapporti di lavoro, con file e riga, numeri, correzione proposta, come tenerla fuori dalla fiera, prova automatica) | `rilievi/collegamento.md`, `rilievi/movimento.md`, `rilievi/movenze.md`, `rilievi/dati-natpf.md` |
 | Programmi delle misure, da rilanciare dopo ogni correzione | `strumenti/` (da `natpf-tennis/`: `node --import ./test/register.mjs ../docs/audit-lancio/strumenti/<area>/<programma>.mjs`) |
 | Banco del canale veloce con due browser veri | `tools/e2e/natpf-canale-veloce.mjs` |
+| Gioco vero + pagina vera del telefono via PeerJS, con perdita di pacchetti | `tools/e2e/natpf-telefono-internet.mjs` |
 
 ## 2. Collegamento via internet: cosa non andava
 
@@ -39,6 +40,19 @@ iptables; **senza ritardo di rete**: su una rete vera le attese dei canali con r
 | 2% | massimo 36 ms | massimo **1220 ms**, 15 fuori ordine | massimo 13 ms, arrivati 97,9% |
 | 5% | 95° 17 ms, massimo 49 | massimo 99 ms | massimo 8 ms, arrivati 94,1% |
 | 10% | 95° 33 ms, massimo 66 | 95° 50 ms, massimo 194 | massimo 10 ms, arrivati 90,3% |
+
+La stessa misura con **il gioco vero e la pagina vera del telefono** (`tools/e2e/natpf-telefono-internet.mjs`: build del
+gioco, pagina della racchetta in un secondo contesto del browser con i sensori emulati, PeerJS vero con un server di
+incontro locale; 20 s di campioni dei sensori a 60 al secondo; ritardo in più rispetto al campione più veloce):
+
+| Perdita | Canale veloce nuovo (pagina di casa) | Strada di prima (pagina senza `ed=generico`) |
+|---|---|---|
+| 0% | arrivati 100%, 95° 3 ms, massimo 9 ms | arrivati 100%, 95° 3 ms, massimo 12 ms |
+| 5% | arrivati 94,6%, 95° 2 ms, massimo 28 ms, 0 fuori ordine | arrivati 100%, 95° 33 ms, massimo 97 ms, 66 fuori ordine |
+| 10% | arrivati 89,7%, 95° 2 ms, massimo 12 ms, 0 fuori ordine | arrivati 100%, 95° 34 ms, massimo 121 ms, 91 fuori ordine |
+
+Con il canale nuovo il piatto della racchetta arriva al gioco 62 volte al secondo (prima 21–30). Un campione perso non
+conta: 16 ms dopo arriva il successivo, ed è più recente. Stesso limite di sopra: viaggio di rete zero.
 
 Gli altri rilievi importanti (dettaglio in `rilievi/collegamento.md`):
 
@@ -158,4 +172,5 @@ chi lo prende serve una versione nuova.
 | `4de7e67` | Messaggio per l'altro agente | solo documenti | no |
 | `25eb535` | Canale veloce senza ritrasmissioni (`fast-channel.js`); sfida tra computer con lo stato spinto e i colpi in doppia copia (`natpf_p2p.js`, una riga in `game_engine.js`) | gioco 2372 (2371 superati, 1 saltato), sito 402, Windows 73, build; due Chromium: banco con perdita e sfida completa (40/42, i 2 rossi ci sono anche in partenza) | **sì** (gioco) |
 | `e634987` | Telefono via internet da casa: canale veloce (`hello.fu`/`welcome.fu`), ricollegamento senza fine, blocco dei tocchi tolto a collegamento giù, rete cambiata da collegati, salto dell'orologio, soglie di pausa per casa | come sopra; 16 test nuovi in `tools/test/audit-collegamento-casa.test.mjs` | **sì** (gioco e pagina del telefono; versioni miste restano compatibili) |
-| (questo) | Documento dell'audit, rilievi completi, programmi delle misure; unione di `natpf-simulator` fino a `cdcedcd` (solo documenti) | solo documenti | no |
+| `4a9c3d5` | Documento dell'audit, rilievi completi, programmi delle misure; unione di `natpf-simulator` fino a `cdcedcd` (solo documenti) | solo documenti | no |
+| (dopo `4a9c3d5`) | Prova con il gioco vero e la pagina vera del telefono (`tools/e2e/natpf-telefono-internet.mjs`), con la perdita di pacchetti | 5/5 senza perdita, 6/6 al 5% e al 10% | no |
