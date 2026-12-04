@@ -186,7 +186,7 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
       «cima» in tutti i testi, fiera e telefono compresi.
 - [ ] **B98.7 Identità** (punto 9): intro, avvisi, conto alla rovescia, prova, calibrazione, foglio del telefono.
 - [~] **B98.8 Animazioni** (punto 8): [x] personaggi del menu vivi e che guardano la telecamera (B98.8a);
-  [ ] racchetta davanti alla faccia nel menu e nello Spogliatoio; [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
+  [x] racchetta a riposo lungo il fianco nel menu (B98.8b); [ ] diagnosi da vicino (presa, attesa, torsioni, passaggi).
 - [x] **B98.9 TV** (punto 4): studio e roadmap in `docs/b98/tv.md` (niente sviluppo, niente prove su una TV).
 
 ## 3. Decisioni da prendere con l'utente (una alla volta)
@@ -447,3 +447,17 @@ Ordine: prima quello che non dipende da decisioni dell'utente.
     segue il punto chiesto (telecamera, sinistra, destra, alto).
   - **Visto e da correggere**: in attesa la racchetta sta davanti alla faccia e, nello Spogliatoio, davanti alla maglia.
   - **Non visto**: un PC con scheda video vera (fluidità a 30 fotogrammi), Windows.
+
+- **B98.8b (04/12) · Racchetta a riposo nel menu (punto 8).**
+  - Visto dopo B98.8a: in attesa la racchetta sta su, davanti al petto (prima fotografia del dritto delle movenze), e nel
+    menu copriva la faccia e, nello Spogliatoio, la maglia.
+  - Correzione (solo menu dello Stadio, solo disegno): con `actor.natpfRiposo`, scritto solo da `natpf_ss_vita.js`, il
+    braccio della racchetta scende lungo il fianco con la testa verso terra e la mano libera lungo l'altro fianco
+    (`riposoMenu`, `mescolaRiposo`, `RIPOSO` in `natpf_mascot_rig.js`), con un passaggio morbido; in partita torna la
+    posa di gioco. Provata anche la racchetta inclinata verso l'esterno: per un personaggio (Aura) il polso non ci
+    arrivava e la racchetta finiva di traverso; tenuta quasi verticale, con la mano più all'esterno.
+  - Prove: `natpf-b98-vita` (11). Gioco 2343/2343, sito 359/359, programma Windows 67/67, build fiera e generica,
+    impronte invariate.
+  - Nel browser (build generica, `?movimento=1`): menu, «Pronti» (Fulmine e Aura) e Spogliatoio con faccia e maglia libere;
+    dal menu alla partita la racchetta torna nella posa del servizio, sguardo e riposo spenti.
+  - **Non visto**: gli altri personaggi uno per uno (scelti in «Chi gioca»), un PC con scheda video vera, Windows.

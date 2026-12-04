@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import * as THREE from 'three';
 import { VITA, passoVita, nuovoStatoVita, creaVitaMenu } from '../src/natpf/natpf_ss_vita.js';
-import { sguardoVerso, GUARDA } from '../src/natpf/natpf_mascot_rig.js';
+import { sguardoVerso, GUARDA, RIPOSO, pesoRiposo, mescolaRiposo } from '../src/natpf/natpf_mascot_rig.js';
 
 test('B98.8 passoVita: al più VITA.fps disegni al secondo, dt in secondi', () => {
   const st = nuovoStatoVita(), passo = 1000/VITA.fps;
@@ -43,7 +43,9 @@ test('B98.8 creaVitaMenu: anima e ridisegna, la posa della schermata non si spos
   assert.deepEqual([E.player.root.position.x, E.player.root.position.z, E.player.root.rotation.y], [1.05, 6.2, 0.18]);
   assert.deepEqual([E.opponent.pos.x, E.opponent.pos.z, E.opponent.root.rotation.y], [2.35, 6, -0.22]);
   assert.equal(E.player.natpfGuarda, E.camera.position); assert.equal(E.opponent.natpfGuarda, E.camera.position);
+  assert.equal(E.player.natpfRiposo, true); assert.equal(E.opponent.natpfRiposo, true);
   V.ferma(); assert.equal(V.attiva, false); assert.equal(E.player.natpfGuarda, null); assert.equal(E.opponent.natpfGuarda, null);
+  assert.equal(E.player.natpfRiposo, false); assert.equal(E.opponent.natpfRiposo, false);
 });
 
 test('B98.8 creaVitaMenu: menu chiuso (partita) → il ciclo si ferma da solo e lo sguardo sparisce', () => {
@@ -109,6 +111,35 @@ test('B98.8 menu: la vita c\'è solo con lo Stadio, si ferma uscendo e chiudendo
   assert.match(ss, /else vita\.ferma\(\); \}/);
   assert.match(ss, /const chiudi = \(\) => \{ vita\?\.ferma\(\);/);
   const src = fs.readdirSync(new URL('../src/', import.meta.url), { recursive: true }).filter(f => f.endsWith('.js'));
-  const chi = src.filter(f => /natpfGuarda\s*=/.test(fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')));
-  assert.deepEqual(chi, ['natpf/natpf_ss_vita.js'], 'natpfGuarda lo scrive solo la vita del menu');
+  for (const campo of ['natpfGuarda', 'natpfRiposo']){
+    const chi = src.filter(f => new RegExp(`${campo}\\s*=[^=]`).test(fs.readFileSync(new URL(`../src/${f}`, import.meta.url), 'utf8')));
+    assert.deepEqual(chi, ['natpf/natpf_ss_vita.js'], `${campo} lo scrive solo la vita del menu`);
+  }
+});
+
+test('B98.8b racchetta a riposo: peso morbido all\'andata e al ritorno, subito al primo disegno', () => {
+  const M = {};
+  assert.equal(pesoRiposo(M, false, 1/60), 0);
+  const w1 = pesoRiposo(M, true, 1/60); assert.ok(w1 > 0 && w1 < 0.1, `${w1}`);
+  for (let i = 0; i < 200; i++) pesoRiposo(M, true, 1/60);
+  assert.equal(M.rw, 1);
+  for (let i = 0; i < 200; i++) pesoRiposo(M, false, 1/60);
+  assert.equal(M.rw, 0);
+  assert.equal(pesoRiposo({}, true, 0), 1, 'senza un passo di tempo valido: subito');
+});
+
+test('B98.8b racchetta a riposo: testa verso terra lungo il fianco, corde perpendicolari, mano libera staccata', () => {
+  const c = { dir: [0.1, 0.95, 0.2], face: [0, 0, 1], freeW: 0.8 };
+  mescolaRiposo(c, 1);
+  const d = new THREE.Vector3().fromArray(c.dir), f = new THREE.Vector3().fromArray(c.face);
+  assert.ok(Math.abs(d.length() - 1) < 1e-9 && Math.abs(f.length() - 1) < 1e-9);
+  assert.ok(d.y < -0.95, `testa verso terra: ${d.y}`);
+  assert.ok(Math.abs(d.dot(f)) < 1e-9, 'corde perpendicolari al manico');
+  assert.equal(c.freeW, 0);
+  // a metà strada: tra la posa di prima e il riposo, sempre perpendicolari
+  const h = { dir: [0.1, 0.95, 0.2], face: [0, 0, 1], freeW: 0.8 }; mescolaRiposo(h, 0.5);
+  assert.ok(Math.abs(new THREE.Vector3().fromArray(h.dir).dot(new THREE.Vector3().fromArray(h.face))) < 1e-9);
+  assert.ok(Math.abs(h.freeW - 0.4) < 1e-12);
+  // il pugno sta sotto la spalla, verso l'esterno, appena davanti (lunghezze del braccio)
+  assert.ok(RIPOSO.pugno[0] > 0 && RIPOSO.pugno[1] < -0.8 && RIPOSO.pugno[2] > 0);
 });

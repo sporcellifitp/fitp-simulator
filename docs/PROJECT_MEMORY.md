@@ -2096,3 +2096,6 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
   ≤ 30 fps tenendo la posa della schermata, e si spegne con «riduci movimento», grafica Bassa o disegno > 28 ms. Lo
   sguardo verso un punto (`actor.natpfGuarda`, `sguardoVerso` in `natpf_mascot_rig.js`) lo scrive solo questo ciclo:
   in partita e in fiera non c'è.
+  Allo stesso modo `actor.natpfRiposo` (B98.8b): racchetta a riposo lungo il fianco nel menu (`riposoMenu` in
+  `natpf_mascot_rig.js`), perché la posa d'attesa delle movenze tiene la racchetta davanti alla faccia. Una racchetta
+  inclinata verso l'esterno non è raggiungibile dal polso di tutti i personaggi (finisce di traverso): resta quasi verticale.

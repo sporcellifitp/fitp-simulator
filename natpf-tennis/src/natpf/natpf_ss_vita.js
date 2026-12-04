@@ -3,7 +3,7 @@
 // costa molto). Con lo Stadio, mentre il menu è aperto, questo ciclo fa avanzare l'attesa del motore (respiro, peso da un
 // piede all'altro, racchetta: _updatePlayerAnimation e le movenze nel disegno) e ridisegna al più VITA.fps volte al
 // secondo; i personaggi restano dove li ha messi la posa della schermata e la testa va verso la telecamera
-// (natpf_mascot_rig.sguardoVerso). Solo disegno: niente fisica, niente palla, niente punteggio.
+// (natpf_mascot_rig.sguardoVerso), con la racchetta a riposo lungo il fianco (riposoMenu). Solo disegno: niente fisica, niente palla, niente punteggio.
 // Se il disegno costa troppo (WebGL in software), con «riduci movimento» del sistema o con la grafica Bassa
 // (movimentoConsentito di natpf_ss_premium.js) il ciclo non gira: il menu resta fermo come prima, ma con lo sguardo verso
 // la telecamera (un disegno solo).
@@ -29,7 +29,8 @@ const attori = E => [E?.player, E?.opponent].filter(a => a?.root);
 
 export function creaVitaMenu(engine, { raf = globalThis.requestAnimationFrame?.bind(globalThis), caf = globalThis.cancelAnimationFrame?.bind(globalThis), ora = () => performance.now() } = {}){
   let id = null, st = nuovoStatoVita();
-  const guarda = on => { for (const a of attori(engine)) a.natpfGuarda = on ? engine.camera?.position : null; };
+  // sguardo verso la telecamera e racchetta a riposo lungo il fianco (B98.8b: in attesa copriva la faccia e la maglia)
+  const guarda = on => { for (const a of attori(engine)){ a.natpfGuarda = on ? engine.camera?.position : null; a.natpfRiposo = !!on; } };
   const giro = () => {
     id = null;
     const E = engine;

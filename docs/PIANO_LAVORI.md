@@ -47,8 +47,10 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Poi B98.8a (04/12): personaggi del menu vivi (l'attesa del gioco, al più 30 disegni al secondo) e che guardano la
   telecamera, solo Stadio (`natpf_ss_vita.js`, `sguardoVerso` in `natpf_mascot_rig.js`). Gioco 2341/2341, sito 359/359,
   programma Windows 67/67, impronte invariate.
-- **Prossima azione esatta:** B98.8, resto: la racchetta in attesa sta davanti alla faccia (menu) e alla maglia
-  (Spogliatoio): una presa a riposo solo nel menu dello Stadio, poi la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
+- Poi B98.8b (04/12): racchetta a riposo lungo il fianco nel menu dello Stadio (prima copriva faccia e maglia). Gioco
+  2343/2343, sito 359/359, programma Windows 67/67, impronte invariate.
+- **Prossima azione esatta:** B98.8, resto: vedere nel menu tutti i personaggi di «Chi gioca» con la racchetta a riposo,
+  poi la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello
   scratchpad della sessione (`r1/layout.mjs`, `r1/vec.mjs`, `r1/vec2.mjs`, `r1/foglio.mjs`, `r1/intro.mjs`,

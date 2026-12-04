@@ -107,7 +107,7 @@ Registro delle richieste in §3.
 | 03/12 | Tutorial molto più asciutti, testi grandi e sintetici (B98.11) | ONLINE (Super Shot) | fatto nel gioco; testi corti sul telefono da fare |
 | 03/12 | «Cima» non si usa più: «punta del telefono», e dove si può si indica (B98.11) | FIERA e ONLINE | fatto in tutti i testi; la fiera lo riceve con la prossima versione |
 | 03/12 | Identità unica: via gli sfondi blu e i testi della fiera da Super Shot (intro, telefono, avvisi, rivincita, classifiche) (B98.13) | ONLINE (Super Shot) | primo pezzo fatto; restano foglio del telefono e pagine della vecchia lobby |
-| 04/12 | Personaggi del menu animati, non fermi, che guardano la telecamera (B98.8a) | ONLINE (Super Shot) | fatto (solo Stadio); resta la racchetta davanti alla faccia e alla maglia |
+| 04/12 | Personaggi del menu animati, non fermi, che guardano la telecamera (B98.8a) | ONLINE (Super Shot) | fatto (solo Stadio), con la racchetta a riposo lungo il fianco (B98.8b) |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

@@ -444,6 +444,49 @@ export function sguardoVerso(rig, actor, M, spalle, E, dt){
   E.y += ((M.gy ?? 0) - E.y)*M.gw; E.x += ((M.gx ?? E.x) - E.x)*M.gw;
   return M.gw;
 }
+// B98.8b · RACCHETTA A RIPOSO (Super Shot, menu dello Stadio: actor.natpfRiposo). In attesa la racchetta sta su, davanti
+// al petto (prima fotografia del dritto): nel menu copriva la faccia e, nello Spogliatoio, la maglia. Con natpfRiposo il
+// braccio della racchetta scende lungo il fianco con la testa verso terra, la mano libera lungo l'altro fianco; passaggio
+// morbido all'andata e al ritorno. Proporzioni dal braccio del modello (non metri). In partita e in fiera non c'è.
+export const RIPOSO = Object.freeze({
+  pugno: Object.freeze([0.3, -0.84, 0.12]),   // dal punto della spalla, in lunghezze del braccio: fuori, giù, avanti
+  palmo: Object.freeze([0.14, -0.9, 0.08]),
+  dir: Object.freeze([-0.05, -1, 0.1]),      // racchetta (sistema canonico: +x la sinistra del giocatore, +z avanti)
+  face: Object.freeze([-0.35, 0, 0.94]),      // corde verso chi guarda, un po' di lato
+  velocita: 4,
+});
+const _rS = new THREE.Vector3(), _rQ = new THREE.Quaternion(), _rT = new THREE.Vector3();
+function spallaModello(rig, side, out){
+  _rQ.multiplyQuaternions(rig.spineQ, side.shoulder.q);
+  return out.copy(side.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(side.arm.t).applyQuaternion(_rQ));
+}
+export function pesoRiposo(M, voluto, dt){
+  const passo = dt > 0 && dt <= 0.25 ? Math.min(1, dt*RIPOSO.velocita) : 1;
+  M.rw = (M.rw || 0) + ((voluto ? 1 : 0) - (M.rw || 0))*passo;
+  if (M.rw < 1e-3) M.rw = 0; else if (M.rw > 0.999) M.rw = 1;
+  return M.rw;
+}
+function riposoMenu(rig, actor, M, sideA, sideB, m, dt){
+  const w = pesoRiposo(M, !!actor.natpfRiposo, dt);
+  if (!w) return 0;
+  const u = w*w*(3 - 2*w);
+  for (const [side, out, R, fuori] of [[sideA, M.fistA, RIPOSO.pugno, -m], [sideB, M.palmB, RIPOSO.palmo, m]]){
+    const L = side.a + side.bw;
+    spallaModello(rig, side, _rS);
+    _rT.set(fuori*R[0]*L, R[1]*L, R[2]*L).applyQuaternion(rig.torsoQ).add(_rS);
+    out.lerp(_rT, u);
+  }
+  if (u > 0.5){ M.poleA && (sideA.poleHint = null); sideB.poleHint = null; }
+  return u;
+}
+const _rD = new THREE.Vector3(), _rF = new THREE.Vector3(), _rD0 = new THREE.Vector3(), _rF0 = new THREE.Vector3();
+export function mescolaRiposo(c, u){
+  _rD0.fromArray(c.dir).normalize(); _rF0.fromArray(c.face).normalize();
+  _rD.fromArray(RIPOSO.dir).normalize(); _rF.fromArray(RIPOSO.face); _rF.addScaledVector(_rD, -_rF.dot(_rD)).normalize();
+  _rD.lerpVectors(_rD0, _rD, u).normalize(); _rF.lerpVectors(_rF0, _rF, u); _rF.addScaledVector(_rD, -_rF.dot(_rD)).normalize();
+  c.dir[0] = _rD.x; c.dir[1] = _rD.y; c.dir[2] = _rD.z; c.face[0] = _rF.x; c.face[1] = _rF.y; c.face[2] = _rF.z;
+  c.freeW *= 1 - u;
+}
 function poseMovenzeBody(rig, actor, dt){
   const mv = actor.natpfMov, root = actor.root;
   if (!mv?.attivo || !rig.profile.knees || !rig.right.fist || !actor.racketMesh?.parent) return false;
@@ -561,6 +604,8 @@ function poseMovenzeBody(rig, actor, dt){
     const mx = (sideA.a + sideA.bw + sideA.fist.length())*0.94, d = M.fistA.distanceTo(_S);
     if (d > mx) M.fistA.sub(_S).multiplyScalar(mx/d).add(_S);
   }
+  // B98.8b (solo Super Shot, menu): racchetta a riposo lungo il fianco (actor.natpfRiposo), invece che davanti alla faccia
+  const rw = riposoMenu(rig, actor, M, sideA, sideB, m, dt);
   // --- mira: di quanto spostare il percorso della mano perché all'impatto il centro delle corde sia sulla palla prevista
   M.miraW = 0;
   if (mv.mira.w > 1e-3 && mv.contatto){
@@ -586,8 +631,9 @@ function poseMovenzeBody(rig, actor, dt){
   const c = st.cur;
   c.dir[0] = mv.dir[0]; c.dir[1] = mv.dir[1]; c.dir[2] = mv.dir[2]; c.face[0] = mv.face[0]; c.face[1] = mv.face[1]; c.face[2] = mv.face[2];
   c.freeW = mv.freeW; c.turn = 0; c.lean = 0;
+  if (rw > 0) mescolaRiposo(c, rw);
   M.on = true; M.dueMani = !!mv.dueMani; M.uscita = 9; M.wU = 0;
-  M.dir.set(m*mv.dir[0], mv.dir[1], mv.dir[2]); M.face.set(m*mv.face[0], mv.face[1], mv.face[2]);
+  M.dir.set(m*c.dir[0], c.dir[1], c.dir[2]); M.face.set(m*c.face[0], c.face[1], c.face[2]);
   salvaMovenze(rig);
   rig.group.updateMatrixWorld(true);
   return true;

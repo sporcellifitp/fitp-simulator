@@ -1544,3 +1544,12 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   (0,4–2,4 % di pixel cambiati ogni 0,5 s, prima 0,00 %), posizione e verso fermi, testa verso il punto chiesto.
 - Non verificato: fluidità su un PC con scheda video vera; Windows.
 - Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
+
+## 04/12/2026 · B98.8b racchetta a riposo nel menu (Super Shot)
+- File: `natpf-tennis/src/natpf/natpf_mascot_rig.js` (`RIPOSO`, `pesoRiposo`, `riposoMenu`, `mescolaRiposo`, nel ramo delle
+  movenze), `src/natpf/natpf_ss_vita.js` (`natpfRiposo` insieme allo sguardo), `test/natpf-b98-vita.test.mjs` (11).
+- Verifiche: gioco 2343/2343; sito 359/359; programma Windows 67/67; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`;
+  build fiera e generica. Chromium: menu, «Pronti», Spogliatoio con faccia e maglia libere; ingresso in partita con la
+  racchetta di nuovo nella posa del servizio.
+- Non verificato: gli altri personaggi uno per uno; PC con scheda video vera; Windows.
+- Pacchetti: non rifatti (nessuna versione nuova senza richiesta).
