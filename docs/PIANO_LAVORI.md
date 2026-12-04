@@ -69,7 +69,11 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   del servizio viene dal B94; corretto il conto del lancio della CPU (continuo nella carica: attesa → lancio nel 3D 4,6 →
   3,0 scatti al secondo). Il lancio di chi batte corre a 2–2,7 volte per i tempi del gioco (non toccati). Gioco 2350/2350,
   impronte invariate, build fiera e generica.
-- **Prossima azione esatta:** B98.8, fogli da vicino: sistemare la vista «lato» di `scripts/movenze/fogli-gioco.mjs`
+- Poi (04/12, risposte dell'utente): B98.19 saltello in attesa tolto (`impostaSplitStep`, spento di base). Gioco 2350/2350,
+  impronte invariate. Da fare subito: lancio del servizio più alto (autorizzato: «cambia l'altezza del lancio e fixalo»),
+  «dorso» → «retro» o «parte retrostante» nei testi lunghi, istruzioni del sito, versione TV (app sul telefono +
+  mirroring: lo schermo diventa il gioco, il telefono il telecomando). Le prove le fa l'utente alla fine.
+- **Prossima azione esatta:** lancio del servizio (§1 sopra), poi B98.8, fogli da vicino: sistemare la vista «lato» di `scripts/movenze/fogli-gioco.mjs`
   (oggi esce la telecamera di gioco, personaggio tagliato), poi resto: la diagnosi con `scripts/movenze/fogli-gioco.mjs` e `fluidita.mjs` (presa, posa di attesa,
   torsioni, passaggi), poi le correzioni una alla volta con le impronte invariate. In coda il resto di B98.7 (pagine della
   vecchia lobby, testi corti sul telefono; vedere scambi di prova, sfida in due, telefono che cade). Strumenti nello

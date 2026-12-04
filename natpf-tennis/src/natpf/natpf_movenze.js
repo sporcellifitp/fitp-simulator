@@ -210,6 +210,12 @@ export function previsione(engine, actor, out = _pv){
 // ---------------------------------------------------------------------------------------------------------------
 // PASSI piantati nel mondo. Ogni piede ha un punto d'appoggio nel mondo; quando il corpo se ne allontana il piede fa un
 // passo verso dove serve (più avanti nel verso della corsa), uno alla volta (in corsa anche tutti e due in aria).
+// B98 (richiesta dell'utente del 04/12: «Togli il saltello perché non mi piace», il saltello in attesa): niente split-step.
+// Restano il molleggio e l'appoggio largo di chi aspetta. impostaSplitStep(true) lo rimette com'era (B86; le prove del
+// meccanismo lo accendono)
+let splitStepAcceso = false;
+export function impostaSplitStep(v){ splitStepAcceso = !!v; }
+export const splitStepAttivo = () => splitStepAcceso;
 export const PASSI = Object.freeze({
   larghezza: 0.56,        // m tra le caviglie in attesa (riferimento: docs/b86/movenze.md §1.3), per una gamba di 0,76 m
   larghezzaCorsa: 0.2,    // ... in corsa
@@ -601,7 +607,7 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
     const su = actor.sideSign > 0;
     if (colpoVicino(engine, su ? engine.opponent : engine.player) || (engine.isDoubles && colpoVicino(engine, su ? engine.opponentPartner : engine.playerPartner))){ st.splitPalla = L.at; split = split || (puoSplit && !recente); }
   }
-  if (split){ st.split = PASSI.splitT + 0.22; st.splitIni = now; }
+  if (split && splitStepAcceso){ st.split = PASSI.splitT + 0.22; st.splitIni = now; }
   if (st.split > 0 && ok) st.split = Math.max(0, st.split - dt);
   // dopo il volo dello split il bacino scende (ginocchia) e risale
   const dopo = st.split > 0 && st.split < 0.22 ? Math.sin(Math.PI*(1 - st.split/0.22)) : 0;

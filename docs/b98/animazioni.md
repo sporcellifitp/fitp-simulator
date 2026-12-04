@@ -43,3 +43,11 @@ le misure qui sotto (`4baa62f2…`), quindi palla, colpi e tempi non cambiano.
 - Fogli da vicino (`scripts/movenze/fogli-gioco.mjs`): nella build di oggi la vista «lato» esce con la telecamera di gioco
   e il personaggio tagliato; lo strumento va sistemato prima di giudicare presa, posa di attesa e torsioni a occhio.
 - Cambio di lato all'ultimo e volée (7,2 e 6,4 scatti al secondo nella posa): limiti già scritti nel B86 §8.6.
+
+## 5. Saltello in attesa tolto (B98.19)
+
+- Richiesta dell'utente del 04/12: «Togli il saltello perché non mi piace» (scelto: il saltello in attesa, lo split-step;
+  il salto nel servizio resta). `natpf_movenze.impostaSplitStep` (spento di base; le prove del meccanismo lo accendono).
+  Restano il molleggio, l'appoggio largo e il passo avanti di chi risponde.
+- Misura (24 punti): partita intera posa 1,5 → 1,6, 3D 6,4 → 6,7 scatti al secondo; mai fermi; attesa → preparazione
+  3D 3,9 → 4,8 (lo split preparava il primo passo): da guardare con i fogli da vicino.

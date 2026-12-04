@@ -14,7 +14,7 @@ import { impostaEdizione, EDIZIONI, lancioVy, LANCIO, GIOCO_FIERA } from '../src
 import { quotaLancio, LANCIO_DA } from '../src/natpf/natpf_contatto_visivo.js';
 import { CLIP_DATI } from '../src/natpf/natpf_movenze_dati.js';
 import { G, NG, IMPATTO, MOV, PASSI, clips, campiona, racchettaClip, tempoColpo, previsione, aggiornaMovenze, nuovoStato, movenzeAttive, impostaMovenze, impostaRovescioSpecchiato, imbardataBacino, imbardataSpalle, scalaGamba, clipDelColpo, posaPronta,
-  trattiPrep, trattiServizio, pesoResto, tempoPerPeso, mixTratti, ampiezzaPer, rilascio, lancioPrevisto } from '../src/natpf/natpf_movenze.js';
+  trattiPrep, trattiServizio, pesoResto, tempoPerPeso, mixTratti, ampiezzaPer, rilascio, lancioPrevisto, impostaSplitStep, splitStepAttivo } from '../src/natpf/natpf_movenze.js';
 import { nellaRadice } from '../src/natpf/natpf_contatto_visivo.js';
 import { cattura, riassunto } from '../scripts/movenze/fluidita.mjs';
 import { applicaMovenzeToy, ripristinaToy, TOY } from '../src/natpf/natpf_movenze_toy.js';
@@ -238,7 +238,9 @@ test('servizio: attesa di fianco, lancio che porta la clip all\'impatto nel temp
   impostaMovenze(null);
 });
 
-test('passi piantati nel mondo: il piede a terra non scivola, passi alternati, di lato accostati e poi incrociati col bacino girato; split-step', () => {
+test('passi piantati nel mondo: il piede a terra non scivola, passi alternati, di lato accostati e poi incrociati col bacino girato; split-step', (t) => {
+  // (B98: lo split-step è spento di base, richiesta dell'utente del 04/12; qui si prova il meccanismo acceso)
+  impostaSplitStep(true); t.after(() => impostaSplitStep(false));
   impostaMovenze(true);
   const corsa = (vx, vz, secondi = 3) => {
     const { actor, engine } = scena(); engine.ball.inPlay = false;
@@ -559,7 +561,8 @@ test('fluidità · servizio: chi batte non è mai fermo nell\'attesa; se il lanc
   impostaMovenze(null);
 });
 
-test('fluidità · chi risponde al servizio: più largo e basso, molleggia, entra di un passo mentre la palla sale e fa lo split-step poco prima del colpo (una volta sola)', () => {
+test('fluidità · chi risponde al servizio: più largo e basso, molleggia, entra di un passo mentre la palla sale e fa lo split-step poco prima del colpo (una volta sola)', (t) => {
+  impostaSplitStep(true); t.after(() => impostaSplitStep(false));   // (B98: spento di base; qui il meccanismo acceso)
   impostaMovenze(true);
   const { actor, engine, altro } = scena(), b = engine.ball, dt = 1/60, k = 1.15;
   const base = (() => { const s = scena(); s.engine.ball.inPlay = false; let x; for (let i = 0; i < 60; i++){ s.engine.elapsedTime += dt; x = aggiornaMovenze(s.engine, s.actor, dt, k); } return { largo: Math.abs(x.J[G.lank*3] - x.J[G.rank*3]), y: x.J[1], z: x.J[2] }; })();
@@ -638,15 +641,16 @@ test('fluidità · personaggi 3D: ginocchia, presa e polso continui; all\'esulta
   impostaMovenze(null); impostaEdizione(null); setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast();
 });
 
-test('fluidità in partita (motore vero, personaggi 3D e del codice): split-step a ogni servizio e quasi a ogni colpo, mai fermi, pochi scatti, tempo della clip sotto controllo; la partita è la stessa', () => {
+test('fluidità in partita (motore vero, personaggi 3D e del codice): niente split-step (B98), mai fermi, pochi scatti, tempo della clip sotto controllo; la partita è la stessa', () => {
   const senza = cattura({ personaggi: 'codice', punti: 4, movenze: false });
   for (const personaggi of ['3d', 'codice']){
     const C = cattura({ personaggi, punti: 4 }), P = riassunto(C.F, [0, 1], 'posa'), D = riassunto(C.F, [0, 1], 'disegno');
     assert.equal(C.traiettoria, senza.traiettoria, 'stessa partita con le movenze e senza');
-    assert.ok(P.split.servizio.colpi >= 4 && P.split.servizio.split === P.split.servizio.colpi, `split-step a ogni servizio: ${P.split.servizio.split} su ${P.split.servizio.colpi}`);
-    const rit = [...P.split.servizio.ritardi].sort((x, y) => x - y)[P.split.servizio.ritardi.length >> 1];
-    assert.ok(rit >= -150 && rit <= 30, `... poco prima del colpo (mediana ${rit} ms)`);
-    assert.ok(P.split.scambio.split >= 0.9*P.split.scambio.colpi, `nello scambio: ${P.split.scambio.split} su ${P.split.scambio.colpi} (prima circa uno su cinque)`);
+    // B98 (richiesta dell'utente del 04/12: «Togli il saltello»): nessuno split-step, né al servizio né nello scambio
+    assert.equal(splitStepAttivo(), false, 'lo split-step è spento di base');
+    assert.ok(P.split.servizio.colpi >= 4, `servizi misurati: ${P.split.servizio.colpi}`);
+    assert.equal(P.split.servizio.split, 0, 'nessuno split-step al servizio');
+    assert.equal(P.split.scambio.split, 0, 'nessuno split-step nello scambio');
     assert.ok(P.tutto.scattiAlSecondo <= 3, `${personaggi}, posa: ${P.tutto.scattiAlSecondo} scatti al secondo (prima circa 6)`);
     assert.ok(D.tutto.scattiAlSecondo <= (personaggi === '3d' ? 9.5 : 4), `${personaggi}, disegno: ${D.tutto.scattiAlSecondo} scatti al secondo (prima ${personaggi === '3d' ? '15' : '6,4'})`);
     for (const k of ['a1 servizio · attesa', "b1 risposta · attesa dell'avversario"]) assert.equal(P[k].fermi, 0, `${k}: mai fermi`);

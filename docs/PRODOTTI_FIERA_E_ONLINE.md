@@ -113,6 +113,7 @@ Registro delle richieste in §3.
 | 04/12 | Opzioni dei gesti sul telefono con nomi semplici (B98.17) | ONLINE (Super Shot) | fatto |
 | 04/12 | Doppio contro il computer: resta com'è | ONLINE (Super Shot) | deciso, nessun cambio |
 | 04/12 | Doppio: «Tu» sul tabellone al posto di «Tu + compagno» (B98.18) | ONLINE (Super Shot) | fatto |
+| 04/12 | Via il saltello in attesa (split-step) (B98.19) | ONLINE (Super Shot) | fatto |
 
 ## 4. Domande per l'utente (prima di separare il codice)
 

@@ -928,4 +928,5 @@ Richiesta dell'utente del 03/12 dopo la prova della `prova-23` su Windows. Audit
       il dito sullo schermo»), solo Super Shot; valori e riconoscimento invariati.
 - [x] Decisione 5: il doppio contro il computer resta com'è (provato nel browser: quattro personaggi, scambio, punto).
 - [x] B98.8d diagnosi in partita (`docs/b98/animazioni.md`), lancio della CPU continuo nella carica.
+- [x] B98.19 saltello in attesa (split-step) tolto da Super Shot (richiesta dell'utente del 04/12).
 - [x] B98.18 doppio di Super Shot: sul tabellone «TU» e non «TU+COM» (richiesta dell'utente del 04/12); fiera come prima.

@@ -1617,3 +1617,9 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
 - Verifiche: gioco 2350/2350; impronte `afbcac23abc18ad4` e `62f5d8e1fff28dfb`; traiettoria della misura identica;
   build fiera e generica. Attesa → lancio nel 3D 4,6 → 3,0 scatti al secondo; attesa del servizio 5,7 → 4,9.
 - Provata e tolta: arrivo al rilascio in velocità (peggiorava). Non verificato: a occhio da vicino (strumento da sistemare).
+
+## 04/12/2026 · B98.19 saltello in attesa tolto (Super Shot)
+- Richiesta dell'utente (04/12): «Togli il saltello perché non mi piace» → il saltello in attesa (split-step).
+- File: `natpf-tennis/src/natpf/natpf_movenze.js` (`impostaSplitStep`, `splitStepAttivo`), `test/natpf-b86-movenze.test.mjs`
+  (le prove del meccanismo lo accendono; la partita vera ora chiede zero split-step).
+- Verifiche: gioco 2350/2350; impronte invariate; build generica; misura in `docs/b98/animazioni.md` §5.
