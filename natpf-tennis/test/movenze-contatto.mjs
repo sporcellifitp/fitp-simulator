@@ -55,6 +55,8 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
         const s = a.root.scale.x < 0 ? rig.left : rig.right, lato = s.name === 'left' ? 'Left' : 'Right', osso = n => W(v.setFromMatrixPosition(rig.bones[n].matrixWorld));
         o.manico = W(v.set(0, 0, s.handleZ).transformDirection(s.hand.bone.matrixWorld));   // asse del manico nella mano
         o.braccio = [osso(lato + 'Arm'), osso(lato + 'ForeArm'), osso(lato + 'Hand')];
+        // (gambe: anca, ginocchio, caviglia, punta; destra e sinistra)
+        o.gambe = ['Right', 'Left'].map(n => [osso(n + 'UpLeg'), osso(n + 'Leg'), osso(n + 'Foot'), osso(n + 'ToeBase')]);
       }
       const rm = a.racketMesh;
       if (rm){ rm.updateWorldMatrix(true, false); o.fondello = W(v.set(0, 0, 0).applyMatrix4(rm.matrixWorld)); o.centro = W(v.set(0, CENTRO, 0).applyMatrix4(rm.matrixWorld)); o.punta = W(v.set(0, PUNTA, 0).applyMatrix4(rm.matrixWorld)); }
@@ -172,4 +174,24 @@ export function misuraServizi({ F, colpi }){
     out.push(m);
   }
   return out;
+}
+
+// Ginocchio contro il piede (personaggi 3D), come docs/audit-lancio/strumenti/movenze/verifiche.mjs: in un fotogramma con
+// le movenze, una gamba con il ginocchio che sporge (rispetto alla linea anca–caviglia, in pianta) a più di 110° dalla
+// punta del piede e piegata di più di 25°. Per attore (0 chi gioca, 1 la CPU): { n, indietro, fasi: { fase: [n, indietro] } }
+export function misuraGinocchia({ F }){
+  const gin = (hip, kn, an, toe) => {
+    const t = (hip[1] - kn[1])/Math.max(1e-6, hip[1] - an[1]), px = hip[0] + (an[0] - hip[0])*t, pz = hip[2] + (an[2] - hip[2])*t;
+    return { ang: gradi([kn[0] - px, 0, kn[2] - pz], [toe[0] - an[0], 0, toe[2] - an[2]]), fless: 180 - gradi(sub(hip, kn), sub(an, kn)) };
+  };
+  return [0, 1].map(k => {
+    const o = { n: 0, indietro: 0, fasi: {} };
+    for (const f of F){
+      const a = f.A[k]; if (!a?.gambe || !a.fase) continue;
+      const fase = a.fase + (a.lato ? ':' + a.lato : ''), q = (o.fasi[fase] ||= [0, 0]);
+      const male = a.gambe.some(g => { const r = gin(...g); return r.ang > 110 && r.fless > 25; });
+      o.n++; q[0]++; if (male){ o.indietro++; q[1]++; }
+    }
+    return o;
+  });
 }

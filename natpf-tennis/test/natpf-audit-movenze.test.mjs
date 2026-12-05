@@ -3,6 +3,7 @@
 // la partita (impronta della traiettoria) resta quella di prima e la Fiera non passa da qui.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { misuraGinocchia } from './movenze-contatto.mjs';
 import { cattura, misuraColpi, misuraServizi, mediana, massimo } from './movenze-contatto.mjs';
 import { impostaContattoVisivo, pallaDisegnata, PALLA_VISTA, SERVIZIO_VISTO, servizioVisto, quotaLancioVista, saltoVoluto, portata } from '../src/natpf/natpf_contatto_visivo.js';
 import { impostaEdizione, pallaServizio } from '../src/natpf/natpf_edition.js';
@@ -114,4 +115,17 @@ test('§2 partita vera, personaggi 3D e del codice: le corde arrivano alla palla
   // chi gioca, personaggi del codice: corde più vicine alla palla (prima 1,04 m in mediana; oggi 0,46). Chi gioca con i 3D
   // resta a 0,7 m: il gesto arriva senza preavviso e la racchetta raggiunge la palla 2–3 fotogrammi dopo (non verificato oltre)
   assert.ok(med(Pc.S.filter(m => m.chi === 'giocatore'), 'errore') <= 0.6);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// §6 · ginocchia: il ginocchio non si piega contro il piede (solo il ginocchio delle movenze, poseMovenzeBody; la posa della
+// scheda e la fiera non passano da lì)
+test('§6 partita vera, personaggi 3D: nessun fotogramma con il ginocchio piegato contro la punta del piede', () => {
+  const G = misuraGinocchia(partita3d().C);
+  for (const [k, nome] of [[0, 'chi gioca'], [1, 'CPU']]){
+    assert.ok(G[k].n > 1000, `${nome}: fotogrammi con le movenze ${G[k].n}`);
+    // prima: preparazione del rovescio 27–31%, attesa del servizio 46–61%, accompagnamento del servizio di chi gioca 100%
+    const peggio = Object.entries(G[k].fasi).map(([f, [n, i]]) => `${f} ${i}/${n}`).filter(x => !x.includes(' 0/')).join(', ');
+    assert.ok(G[k].indietro <= 0.002*G[k].n, `${nome}: ginocchio contro il piede in ${G[k].indietro} fotogrammi su ${G[k].n} (${peggio})`);
+  }
 });

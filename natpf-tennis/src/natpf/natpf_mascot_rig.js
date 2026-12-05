@@ -422,6 +422,12 @@ function lasciaMovenze(rig){
 const contattoMovenze = l => CONTACT_MOV.weight*Math.exp(-(((l - CONTACT_MOV.l)/CONTACT_MOV.width)**2));
 const CONTACT_MOV = Object.freeze({ l: 0.34, width: 0.15, weight: 0.85 });
 export const MOVENZE_RIG = Object.freeze({ bacinoSu: 0.6, testa: 0.3, caviglia: 0.09, bracciaMax: 0.93 });
+// Audit per il lancio (05/12/2026, docs/audit-lancio/rilievi/movenze.md §6) · GINOCCHIA DELLE MOVENZE (solo poseMovenzeBody:
+// il ginocchio della posa della scheda e della fiera non passa da qui). piega: metri del riferimento del ginocchio della clip
+// fuori dalla linea anca–caviglia tra cui il suo verso comincia e finisce di contare; vsPiede: il ginocchio al più tanti
+// radianti dalla punta del piede, in pianta (50°); piedeMax: il piede al più tanti radianti dall'avanti del bacino (80°)
+export const GINOCCHIA = Object.freeze({ piega: Object.freeze([0.08, 0.16]), vsPiede: 0.87, piedeMax: 1.4 });
+const liscio01 = x => (x <= 0 ? 0 : x >= 1 ? 1 : x*x*(3 - 2*x));
 // B98.8 · SGUARDO VERSO UN PUNTO (Super Shot, menu: i personaggi guardano la telecamera). Il punto (actor.natpfGuarda, mondo)
 // si porta nel sistema del modello (quello delle ossa: la radice con il suo specchio, in unità del modello); imbardata e
 // beccheggio della testa limitati a quanto gira un collo vero (GUARDA) e raggiunti con un passaggio morbido (anche
@@ -554,6 +560,11 @@ function poseMovenzeBody(rig, actor, dt){
     const piede = Math.hypot(_mvB.x - _mvA.x, _mvB.z - _mvA.z) || 0.1, giu = Math.min(0.9, Math.max(0, Math.atan2(su - Math.max(0, _mvB.y - 0.02*mv.scala*k - 0.01), piede)));
     side.foot.set(_mvA.x, su, _mvA.z); side.footSet = true;
     side.footYaw = Math.atan2(_mvB.x - _mvA.x, _mvB.z - _mvA.z); side.footPitch = giu*0.8;
+    // (audit per il lancio, §6: piede della clip girato all'indietro rispetto al bacino, oltre GINOCCHIA.piedeMax dal suo
+    // avanti: un errore di profondità del riferimento ripreso da una telecamera sola; il piede resta entro quell'angolo)
+    _v.set(0, 0, 1).applyQuaternion(rig.torsoQ);
+    { const av = Math.atan2(_v.x, _v.z), d = Math.atan2(Math.sin(side.footYaw - av), Math.cos(side.footYaw - av));
+      if (Math.abs(d) > GINOCCHIA.piedeMax) side.footYaw = av + Math.sign(d)*GINOCCHIA.piedeMax; }
     // ginocchio: tra dove guarda il bacino e dove punta il piede; (B86 fluidità) quando i piedi sono quelli della clip, verso
     // il ginocchio del riferimento (rispetto alla linea anca–caviglia), e sempre con un filo di inerzia: prima, con il piede
     // girato all'indietro rispetto al bacino (atterraggio del servizio, chiusura del rovescio), la somma dei due versi si
@@ -566,9 +577,16 @@ function poseMovenzeBody(rig, actor, dt){
     if (pesoPiedi > 0.01){
       P(_mvC, hip); P(_mvX, kj); _mvY.subVectors(_mvA, _mvC); const L2 = _mvY.lengthSq();
       _mvX.sub(_mvC); if (L2 > 1e-8) _mvX.addScaledVector(_mvY, -_mvX.dot(_mvY)/L2);
-      const piega = _mvX.length(), wk = pesoPiedi*Math.min(1, piega/(0.05*mv.scala*k));
+      // (audit per il lancio, §6: il verso del ginocchio della clip vale solo se la gamba della clip è piegata davvero, tra
+      // GINOCCHIA.piega metri del riferimento fuori dalla linea anca–caviglia; prima pesava tutto da 5 cm, e con la gamba quasi
+      // tesa quel verso è rumore: ginocchio girato contro il piede di 135–146°, «gamba d'uccello» nel servizio)
+      const piega = _mvX.length(), pr = piega/(mv.scala*k), G0 = GINOCCHIA.piega, wk = pesoPiedi*liscio01((pr - G0[0])/(G0[1] - G0[0]));
       if (wk > 1e-3){ _mvX.multiplyScalar(1/piega); _mvG.multiplyScalar(1 - wk).addScaledVector(_mvX, wk); if (_mvG.lengthSq() < 1e-6) _mvG.copy(_v); _mvG.normalize(); }
     }
+    // (... e il ginocchio resta entro GINOCCHIA.vsPiede dalla punta del piede, in pianta: un ginocchio vero va sopra le dita)
+    { const fy = side.footYaw, h = Math.hypot(_mvG.x, _mvG.z);
+      if (h > 0.25){ const a = Math.atan2(_mvG.x, _mvG.z), d = Math.atan2(Math.sin(a - fy), Math.cos(a - fy));
+        if (Math.abs(d) > GINOCCHIA.vsPiede){ const b = fy + Math.sign(d)*GINOCCHIA.vsPiede; _mvG.x = h*Math.sin(b); _mvG.z = h*Math.cos(b); } } }
     if (M.kneeSet && okDt){ kn.lerp(_mvG, 1 - Math.exp(-dt*22)); if (kn.lengthSq() < 1e-6) kn.copy(_mvG); kn.normalize(); } else kn.copy(_mvG);
     side.kneeDir = kn;
     legKnee(rig, side);
