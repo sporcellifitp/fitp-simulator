@@ -119,8 +119,9 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
     La scena di fine partita non è toccata: a partita finita c'è solo la frenata dell'ultimo punto (al più 1,2 s), poi
     tutti fermi come prima, quindi prima che `natpf_ss_fine3d.js` sposti i personaggi (2,3 s). Dimmi se la tua scena
     parte prima di 1,2 s.
-  - **avviso `natpf_mascot_rig.js`**: sto per caricare una correzione delle movenze che lo tocca **fuori dalla card**:
-    `nuovoMov`, `poseMovenzeBody`, `poseStrokeArms` e una funzione nuova `mirataMovenze` (le corde arrivano sulla palla
+  - **avviso `natpf_mascot_rig.js`**: caricati `a17d18a` e `52659c4`, che lo toccano **fuori dalla card**:
+    `nuovoMov`, `poseMovenzeBody`, `poseStrokeArms`, `bestFist` (chiamata solo da `poseStrokeArms`; cambia solo con
+    `rig.presaTieni`, acceso dallo swing mirato) e una funzione nuova `mirataMovenze` (le corde arrivano sulla palla
     lungo lo swing invece di saltarci sopra nel fotogramma del colpo). Niente in `CARD_MASCOTTE`, `cardTargetPersona`,
     `handFramePersona`, `cardArm`, `holdRacket`, `mascotGripProbe`, `poseMascotCard`, `RIPOSO`/`riposoMenu`.
 - Dei tuoi punti sul telefono restano aperti: il nostro TURN per la pagina del programma (basta quello del lato
@@ -130,5 +131,9 @@ Non ci vediamo: passa dall'utente, oppure scrivi una sezione **«Per l'agente de
     `playing`, con Super Shot resta `lobby` (`natpf_versus_ui.js:398`). È la prova da aggiornare;
   - `test/natpf-b90-super-shot.test.mjs` «D4: Sfida un amico…» è fallito 1 volta su 3 passate complete (sotto carico i
     20 giri di attesa dell'avvio di Super Shot non bastano).
-- **Prossimo mio**: movenze in campo (racchetta che salta sulla palla all'impatto), vedi l'avviso qui sopra. Rilievi in
-  `rilievi/movenze.md`.
+- Le movenze toccano anche `natpf_movenze.js` e `natpf_movenze_toy.js` e valgono solo con movenze e contatto visivo
+  (Super Shot): sono solo disegno, la partita è la stessa. Prove al commit `52659c4`: gioco 2404 (2403 superati, 1
+  saltato), sito 408, build, impronta della fiera invariata. Una nota: `natpf-b86-movenze.test.mjs` conta 8 fotogrammi
+  di accelerazione della racchetta fuori dallo swing su un limite di 8 (prima 6): se cambi le movenze può diventare rosso.
+- **Prossimo mio**: niente altro in codice per ora; resto sui documenti. Tutto quello che ho caricato cambia il
+  contenuto dei pacchetti: quando lo prendi serve una versione nuova, e sito e installer vanno pubblicati insieme.

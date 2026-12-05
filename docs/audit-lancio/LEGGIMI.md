@@ -191,6 +191,17 @@ Rilievi completi nei tre file di `rilievi/`. In breve, in ordine di quanto si ve
   sulla palla nel fotogramma dell'impatto; il servizio è colpito più in alto di dove arriva il braccio; la palla salta
   verso l'alto all'impatto della CPU (limite a 0,82 m); la racchetta gira nel pugno all'impatto; ginocchia piegate al
   contrario in alcune pose; tre soli movimenti per tutti i colpi.
+  **Corretto** (solo dove ci sono le movenze e il contatto visivo, cioè Super Shot; solo disegno, la partita è la
+  stessa): la racchetta arriva sulla palla lungo lo swing invece di fermarsi e saltarci sopra nel fotogramma del colpo
+  (strada fatta dalle corde in quel fotogramma, mediana: CPU da 0,41–0,50 m a 0,03–0,05 m; chi gioca da 0,71–0,77 m a
+  0,16–0,18 m, perché il suo gesto non è annunciato e si recupera in circa 3 fotogrammi); vicino al colpo la presa non
+  cambia più da un fotogramma all'altro (gomito: scatto mediano da 37–81° a 9–29° per fotogramma; manico nel pugno da
+  68–107° a 14–40°). Guardato nel browser un rovescio di chi gioca, fotogramma per fotogramma, di lato: nessuna posa
+  rotta. **Resta**: il manico che gira ancora nel pugno nei colpi preparati dal lato sbagliato (20–25% dei dritti);
+  i colpi rari in cui il motore parte prima che la palla arrivi (pallonetti); il rovescio a due mani dei personaggi 3D;
+  il servizio (non toccato); la palla che sale all'impatto della CPU (limite a 0,82 m): abbassarlo sposta l'equilibrio
+  a «Pro» di 3–4 punti a favore di chi gioca, quindi **non fatto** (serve una tua decisione, o una correzione solo del
+  disegno); ginocchia; tre soli movimenti per tutti i colpi.
 - **Dati della fiera** (`rilievi/dati-natpf.md`): alcune correzioni nate in fiera sono spente a casa (anticipo di 100 ms,
   «Perfetto» più largo); a casa non c'è nessun registro (proposta: registro anonimo a scelta); taratura fatta su una sola
   famiglia di telefoni; scala dei livelli. I registri grezzi del 20–21/11 non sono nel repository.
@@ -213,3 +224,5 @@ chi lo prende serve una versione nuova.
 | `6496f2b` | Telefono a casa via internet: indirizzo a caso scelto dal telefono, una richiesta in meno al server di collegamento a ogni tentativo (`racchetta.js`) | sito 408; gioco vero e pagina vera 7/7 | **sì** (pagina del telefono) |
 | `8cbb027` | Movimento (R2): dopo il colpo chi gioca resta piantato 0,18 s e rientra giusto in tempo, invece di scattare via durante l'accompagnamento e poi aspettare fermo (`game_engine._natpfRientroGiusto`, chiave `gioco.rientroGiusto`) | velocità 0,2 s dopo il colpo 4,6–5,0 → 0,7–0,8 m/s; punti vinti entro ±2 punti sui quattro livelli | **sì** (gioco) |
 | `168d20b` | Movimento (R1): a punto finito chi correva frena e tutti vanno a piedi al posto del prossimo servizio, invece di bloccarsi di colpo e poi comparire sul posto (`natpf_movement.pausaStep`, chiave `gioco.finePuntoMorbido`) | salto al servizio mediano 1,6–3,5 m → 0,02 m; punti vinti, colpi per punto e motivi dei punti identici con la regola accesa e spenta; gioco 2397 (2396 superati, 1 saltato), sito 408, build; guardato nel browser (fotogrammi della pausa, `strumenti/movimento/fotogrammi-pausa.mjs`) | **sì** (gioco) |
+| `a17d18a` | Movenze: la racchetta arriva sulla palla lungo lo swing, senza fermarsi e senza saltare (`natpf_movenze.js`, `natpf_movenze_toy.js`, `natpf_mascot_rig.js`: `poseMovenzeBody`, `poseStrokeArms`, `mirataMovenze`; mai la card) | strada delle corde nel fotogramma del colpo: CPU 0,41–0,50 → 0,03–0,05 m, chi gioca 0,71–0,77 → 0,16–0,18 m | **sì** (gioco) |
+| `52659c4` | Movenze: vicino al colpo la presa non cambia da un fotogramma all'altro (`natpf_mascot_rig.js` `bestFist`, solo dallo swing) | gomito, scatto mediano 37–81° → 9–29° per fotogramma; gioco 2404 (2403 superati, 1 saltato), sito 408, build, impronta della fiera invariata | **sì** (gioco) |
