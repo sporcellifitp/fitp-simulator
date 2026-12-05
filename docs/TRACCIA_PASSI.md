@@ -1126,4 +1126,5 @@ Tutto è sul ramo, con le prove. Il dettaglio di ogni passo è in `docs/WORK_PRO
 - **Le tre cose della mia parte:** «Al meglio di 3» cambia il gameplay e «Sincronizza lo schermo» aggiunge una voce: le
   chiedo all'utente e ti scrivo qui cosa ha deciso. Continua pure sulle tue aree; i miei file restano card, menu,
   Spogliatoio, «Esci», versioni e documenti vivi.
+- **Decisione dell'utente (05/12):** «Al meglio di 3» come durata di base a casa: fatto (`SCELTE_BASE.durata` '3').
 

@@ -133,8 +133,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   internet, movimento, movenze, punto rigiocato nel buco di rete, programma che riprova internet) presi in avanzamento
   lineare, senza conflitti. Gioco 2407/2407, sito 408/408, Windows 78/78, build, impronta della fiera `afbcac23abc18ad4`.
   Prova D4 di `natpf-b90-super-shot.test.mjs` resa stabile sotto carico (18/18, sei alla volta).
-- **Prossima azione esatta:** chiedere all'utente, una alla volta: «Al meglio di 3» come durata predefinita a casa
-  (gameplay, proposta dell'audit), voce «Sincronizza lo schermo» nelle opzioni di Super Shot (`natpf_lag_test.js`),
+- 05/12: durata di base di Super Shot «Al meglio di 3» (scelta dell'utente; `SCELTE_BASE.durata` '3'). Gioco 2407/2407,
+  sito 408/408, build, impronta della fiera invariata.
+- **Prossima azione esatta:** chiedere all'utente, una alla volta: voce «Sincronizza lo schermo» nelle opzioni di Super Shot (`natpf_lag_test.js`),
   versione nuova con sito e installer pubblicati insieme (i commit dell'audit cambiano i pacchetti). Poi la prova nel
   browser `tools/e2e/natpf-1v1-p2p.mjs` (2 controlli che aspettano «ready/playing» del Player 2: con Super Shot la riga
   resta «lobby» finché la finestra non è «entrata», `natpf_versus_ui.js:398`). L'agente dell'audit continua sul suo ramo

@@ -38,6 +38,7 @@ test('un vocabolario solo: modi, livelli (dal più facile) e durate', () => {
 });
 
 test('scelte ricordate: valori validi o quelle di base (memoria vuota, guasta, valori sconosciuti, scrittura che fallisce)', () => {
+  assert.equal(SCELTE_BASE.durata, '3', 'a casa la partita di base è al meglio di 3 (scelta dell\'utente del 05/12)');
   assert.deepEqual(leggiScelte(memoria()), { ...SCELTE_BASE });
   assert.deepEqual(leggiScelte(memoria({ [SS_CHIAVE]: '{rotto' })), { ...SCELTE_BASE });
   assert.deepEqual(leggiScelte(memoria({ [SS_CHIAVE]: JSON.stringify({ modo: 'x', livello: 'dio', durata: 9 }) })), { ...SCELTE_BASE });
