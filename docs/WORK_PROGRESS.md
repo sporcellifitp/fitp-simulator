@@ -1843,3 +1843,10 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   chiude e torna alla voce, risultato «Salva 85 ms» senza il pulsante del monitor, dopo «Salva» riga e telefono a 85 ms.
 - Non verificato: con un telefono vero e una TV vera.
 
+## 05/12/2026 · Canale di Tennis Simulator trattenuto (Super Shot traslocato)
+- File: `.github/workflows/tennis-simulator-windows.yml` (`TENNIS_SIMULATOR_CANALE: trattenuto`, commento), `CLAUDE.md`.
+- Motivo: decisione dell'utente, Super Shot si pubblica da `sporcellifitp/super-shot`; ultima versione da qui 2026-12-05.1
+  (costruzione di `d5b5f41` riuscita; quella di `bff9215` annullata prima di R2).
+- Verifiche: vedi commit (programma Windows, gioco, sito). Con «trattenuto» il lavoro dell'installer risulta saltato: da
+  controllare nell'esecuzione partita da questo push.
+

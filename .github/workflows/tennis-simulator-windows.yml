@@ -55,8 +55,11 @@ concurrency:
 # docs/b88/LEGGIMI.md §8
 # B98 (04/12/2026, decisione dell'utente): canale riaperto per la 2026-12-04.1 «solo Super Shot» (la fiera è trattenuta in
 # natpf-windows.yml): i programmi già installati la ricevono con «Cerca aggiornamenti».
+# 05/12/2026 (decisione dell'utente): Super Shot si sviluppa e si pubblica da sporcellifitp/super-shot (ramo main);
+# l'ultima versione pubblicata da qui è la 2026-12-05.1. Canale TRATTENUTO, così il canale ha un posto solo da cui arriva
+# (stesso nome dell'installer, appId e canale degli aggiornamenti nella repo nuova)
 env:
-  TENNIS_SIMULATOR_CANALE: aperto
+  TENNIS_SIMULATOR_CANALE: trattenuto
 
 jobs:
   canale:

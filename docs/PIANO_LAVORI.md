@@ -23,6 +23,12 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 `docs/archivio/PIANO_LAVORI_checkpoint_fino_al_2026-11-18.md` (quelli fino al 07/11 in
 `docs/archivio/PIANO_checkpoint_fino_al_2026-11-07.md`).
 
+**Checkpoint del 05/12/2026 · Super Shot traslocato in `sporcellifitp/super-shot`; qui solo la fiera.**
+- Versione 2026-12-05.1 di Super Shot pubblicata da `d5b5f41` (lavoro dell'audit unito sopra `bff9215`); ultima da qui.
+- Canale di Tennis Simulator trattenuto (`tennis-simulator-windows.yml`); riga in `CLAUDE.md`.
+- **Prossima azione esatta:** in questa repo solo lavori della fiera, su richiesta dell'utente. I lavori aperti di Super
+  Shot (sotto, dal checkpoint del 03/12) continuano in `sporcellifitp/super-shot`, ramo `main`.
+
 **Checkpoint del 03/12/2026 · B98 Super Shot verso il rilascio consumer (in corso).**
 - Richiesta dell'utente del 03/12 dopo la prova della `prova-23`: revisione in dieci punti. Audit, piano a passi, decisioni
   da chiedere e stato in **`docs/b98/LEGGIMI.md`**; studio TV in `docs/b98/tv.md`.

@@ -1,6 +1,8 @@
 # CLAUDE.md · istruzioni permanenti per ogni agente
 
-Repository: `sporcellifitp/fitp-simulator` (trasferito e rinominato dall'utente il 10/11/2026; prima `sergio4/foro-italico-world`). Prodotto su cui si lavora: **NATPF Simulator** (tennis 3D, `natpf-tennis/`),
+Repository: `sporcellifitp/fitp-simulator` (trasferito e rinominato dall'utente il 10/11/2026; prima `sergio4/foro-italico-world`).
+**Super Shot è in `sporcellifitp/super-shot`** (ramo `main`, dal 05/12/2026): qui solo la fiera; il canale di Tennis
+Simulator in questa repo è trattenuto (ultima versione pubblicata da qui: 2026-12-05.1). Prodotto su cui si lavora: **NATPF Simulator** (tennis 3D, `natpf-tennis/`),
 con il telefono come racchetta (pagina in `site/tennis/racchetta.html` + `site/js/tennis/`), webcam e modalità LAN.
 
 ## Branch

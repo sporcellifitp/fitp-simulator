@@ -1131,3 +1131,13 @@ Tutto è sul ramo, con le prove. Il dettaglio di ogni passo è in `docs/WORK_PRO
   prova del ritardo in versione per casa, `natpf_lag_test.js` con `casa`). Se tocchi `natpf_lag_test.js` o
   `natpf_lobby._key`, tienine conto.
 
+## 05/12/2026 · Super Shot traslocato: qui solo la fiera
+- **Super Shot è in `sporcellifitp/super-shot`** (ramo `main`, tutta la storia; `eb2b1ce` qui = `dca1ff31` là). Messaggio
+  dell'agente dell'audit: commit `f1a905d9` sul ramo `claude/audit-gameplay-lancio`,
+  `docs/audit-lancio/MESSAGGIO_TRASLOCO_SUPER_SHOT.md`.
+- [x] Versione 2026-12-05.1 di Super Shot pubblicata da `d5b5f41` (unione dell'audit sopra `bff9215`), ultima da qui.
+- [x] Canale di Tennis Simulator **trattenuto** (`.github/workflows/tennis-simulator-windows.yml`,
+  `TENNIS_SIMULATOR_CANALE: trattenuto`): niente installer di Super Shot da questa repo.
+- Lavori di Super Shot ancora aperti (prova `natpf-1v1-p2p.mjs`, proposte 2 e 3 sugli scatti, resto del B98.7,
+  riepilogo del B98): si fanno nella repo nuova.
+
