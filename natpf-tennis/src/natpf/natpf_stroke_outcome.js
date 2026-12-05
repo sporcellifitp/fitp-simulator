@@ -18,7 +18,7 @@ import { netOff } from './natpf_net_play.js'; // B31: regole del gioco a rete (s
 // B36.1: regola nuova della direzione («la punta comanda», solo con l'opzione dello staff «Nuova» e i telefoni con la forma)
 // B36.3: credibilità della punta (credOf): con la punta non credibile la palla di «Classica»
 import { newRuleFor, DIRECTION, credOf } from './natpf_direction.js';
-import { pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo } from './natpf_edition.js';   // audit per il lancio (rilievi 10 e 7): scambi lunghi e colpo super relativo del generico
+import { pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo, serviziAssi } from './natpf_edition.js';   // audit per il lancio (rilievi 10, 7 e 8): scambi lunghi, colpo super relativo e servizio del generico
 import { hotSteps, hotRatio } from './natpf_hot_rally.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -739,10 +739,17 @@ export function serveRefOf(engine, actor){
   let r = M.get(actor); if (!r) M.set(actor, r = createServeRef());
   return r;
 }
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 8; pacchetto servizio.assi, il generico): il
+// servizio colpito dopo il punto più alto del lancio, oltre la finestra «perfetto», perde fino a `slow` della velocità (il volo
+// si allunga di 1/(1 − slow)) e va verso il centro del quadrato, pieno a `full` s oltre la finestra. Prima un servizio in
+// ritardo (qualità 0,86) andava largo come quello scelto e dava più punti diretti di quello a tempo: niente da imparare.
+// Nella fiera (servizio.assi assente) il servizio di sempre, numero per numero
+export const SERVE_LATE = Object.freeze({ slow: .22, full: .1 });
 // boxSign: −1/+1 lato del campo del quadrato (segno della x del suo centro); tau: s prima del punto più alto
 // ref: servizio abituale di chi batte ({ rise, plane, power }, createServeRef().value); senza, SERVE.habit
 // choice (B48): servizio dal telefono, la direzione la sceglie il momento del colpo (SERVE.choiceTau); senza, come prima
-export function serveOutcome({ intent = {}, tau = 0, boxSign = -1, ref = null, choice = false } = {}){
+// assi (audit per il lancio, rilievo 8): la regola del servizio in ritardo (SERVE_LATE); di base quella del pacchetto
+export function serveOutcome({ intent = {}, tau = 0, boxSign = -1, ref = null, choice = false, assi = serviziAssi() } = {}){
   const S = SERVE, q = 1 - S.drop*clamp((Math.abs(finite(tau)) - S.perfect)/S.span);
   if (serveChoiceRules.off) choice = false;
   const power = clamp(finite(intent.power, .6)), pace = power*(.55 + .45*q);
@@ -754,11 +761,13 @@ export function serveOutcome({ intent = {}, tau = 0, boxSign = -1, ref = null, c
   const sb = Math.sign(boxSign || -1), xc = sb*S.boxCenter, aim = choice ? clamp(finite(tau)/S.choiceTau, -1, 1) : null;
   const dx = choice ? -sb*aim*S.choiceReach*clamp((q - S.choiceQ0)/(1 - S.choiceQ0)) : (-plane*S.planeAim + clamp(finite(intent.face), -1, 1)*S.faceAim)*q;
   const lo = Math.min(0, xc*2) + S.margin, hi = Math.max(0, xc*2) - S.margin;
-  const x = clamp(xc + dx, Math.min(lo, hi), Math.max(lo, hi));
+  // audit per il lancio (rilievo 8): in ritardo verso il centro (late 0 a tempo o prima: la x di sempre)
+  const late = assi ? clamp((-finite(tau) - S.perfect)/SERVE_LATE.full) : 0;
+  const x = clamp(xc + dx*(1 - late), Math.min(lo, hi), Math.max(lo, hi));
   const depth = lerp(S.depth[0], S.depth[1], pace);
   // «Gran servizio»: greatRel sopra il proprio servizio; con il riferimento ancora da imparare (n = 0) almeno greatCold
   const cold = ref && Number(ref.n) === 0, greatAt = Math.min(S.greatMax, Math.max(finite(H.power, S.habit.power) + S.greatRel, cold ? S.greatCold : 0));
-  const F = (intent.derived ? S.legacyFlight : S.flight)[kind], flight = lerp(F[0], F[1], pace);
+  const F = (intent.derived ? S.legacyFlight : S.flight)[kind], flight = lerp(F[0], F[1], pace)/(late ? 1 - SERVE_LATE.slow*late : 1);
   return { x: +x.toFixed(3), depth: +depth.toFixed(3), flight: +flight.toFixed(3), topspin: S.spin[kind], sidespin: kind === 'slice' ? -Math.sign(plane)*6 : 0,
     // B48: scelta del momento (+1 «T», −1 largo; null senza la scelta) e terzo del quadrato
     aim: aim == null ? null : +aim.toFixed(3), dir: serveThird(x),

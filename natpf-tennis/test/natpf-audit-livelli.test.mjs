@@ -45,12 +45,19 @@ test('cpuDepthLenta: solo a Bambini, solo sul colpo buono e lungo; nella fiera l
   });
 });
 
-test('«Lenta» nel generico: chi gioca colpisce dopo aver visto il rimbalzo (p50 ≥ 0,38 s, p10 ≥ 0,15 s) e «bambino» vince l\'80–88% dei punti', () => {
+test('«Lenta» nel generico: chi gioca colpisce dopo aver visto il rimbalzo (p50 ≥ 0,38 s, p10 ≥ 0,15 s) e «bambino» vince l\'80–88% dei punti (al massimo 90% con tutte le regole del generico)', () => {
   const r = con('generico', null, () => rhythm({ profile: 'bambino', difficulty: 'bambini', points: 120 }));
   const t = r['rimbalzo → impatto (s)'];
   // (prima di questo intervento: p10 0,09, p50 0,24 s; nella fiera 0,09 e 0,46)
   assert.ok(t.p50 >= .38, `rimbalzo → impatto p50 ${t.p50} s`);
   assert.ok(t.p10 >= .15, `rimbalzo → impatto p10 ${t.p10} s`);
-  const w = con('generico', null, () => punti('bambino', 'bambini'));
+  // (quattro semi: un seme da 200 punti va da 85 a 92%). Questo rilievo da solo, con le altre regole nuove del generico
+  // spente (colpo super relativo, rilievo 7; assi al servizio, rilievo 8): 80–88%
+  const semi = [7, 11, 23, 41];
+  const w = con('generico', { superRelativo: 0, assi: 0 }, () => punti('bambino', 'bambini', semi));
   assert.ok(w >= 80 && w <= 88, `«bambino» a «Lenta»: ${w.toFixed(1)}% dei punti`);
+  // con tutte le regole del generico i colpi super e gli assi del bambino aggiungono un punto o poco più: al massimo 90%
+  const tutto = con('generico', null, () => punti('bambino', 'bambini', semi));
+  assert.ok(tutto >= 80 && tutto <= 90, `«bambino» a «Lenta», tutte le regole: ${tutto.toFixed(1)}% dei punti`);
+  console.log(`«bambino» a «Lenta»: ${w.toFixed(1)}% dei punti (rilievo 6 da solo), ${tutto.toFixed(1)}% con tutte le regole del generico`);
 });

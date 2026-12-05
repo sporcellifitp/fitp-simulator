@@ -56,11 +56,11 @@ test('B86 fiera identica: la partita fissa ha l\'impronta del gioco di prima; il
   // (B94: la carica del lancio con la palla nella mano è la terza regola del generico: carica=0 la spegne)
   // (audit per il lancio, dati della fiera: «Perfetto» più largo in anticipo a casa e anticipo di ogni giocatore, tempo:
   // perfettoAnticipo=0 e anticipoAdattivo=0 li spengono)
-  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1,rientroGiusto=0,finePuntoMorbido=0,compagniInerzia=0,lentaInerzia=0,cpuPianta=0,doppioSpazio=0,campoLimiti=0,pausaRincorsa=0,corsaIndietro=0,perfettoAnticipo=0,anticipoAdattivo=0,profonditaLenta=0,pressioneSuPerfetto=1,spanPressCaldo=-1,caldoSulTempo=0,superRelativo=0');
+  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1,rientroGiusto=0,finePuntoMorbido=0,compagniInerzia=0,lentaInerzia=0,cpuPianta=0,doppioSpazio=0,campoLimiti=0,pausaRincorsa=0,corsaIndietro=0,perfettoAnticipo=0,anticipoAdattivo=0,profonditaLenta=0,pressioneSuPerfetto=1,spanPressCaldo=-1,caldoSulTempo=0,superRelativo=0,assi=0');
   assert.equal(fiera.edizione, 'torino-2026');
   assert.equal(fiera.hash, IMPRONTA_FIERA, JSON.stringify(fiera));
   assert.equal(forzato.edizione, 'generico');
-  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete, rientro dopo il colpo, pausa tra i punti, inerzia dei compagni e di «Lenta», CPU piantata prima del colpo, compagni del doppio che non si attraversano, frenata prima dei limiti del campo, passo svelto nella pausa per chi è lontano dal posto, corsa più piano verso il fondo, «Perfetto» in anticipo, anticipo di chi gioca, palla corta a «Lenta», scambi lunghi, colpo super relativo) sono le sole differenze di gioco tra generico e fiera');
+  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete, rientro dopo il colpo, pausa tra i punti, inerzia dei compagni e di «Lenta», CPU piantata prima del colpo, compagni del doppio che non si attraversano, frenata prima dei limiti del campo, passo svelto nella pausa per chi è lontano dal posto, corsa più piano verso il fondo, «Perfetto» in anticipo, anticipo di chi gioca, palla corta a «Lenta», scambi lunghi, colpo super relativo, assi al servizio) sono le sole differenze di gioco tra generico e fiera');
   // la CPU della fiera colpisce sempre entro 1,32 m, quasi sempre vicino al limite
   assert.ok(fiera.dzMax < 1.32 && fiera.dzMediana > 1.15, JSON.stringify(fiera));
   assert.ok(fiera.battutaMediana > 3.3, `battuta nella fiera a ${fiera.battutaMediana} m`);
@@ -142,7 +142,7 @@ test('B86 servizio dal telefono: allo stesso istante rispetto al colmo stesso vo
   conEdizione(t, 'torino-2026');
   const TAU = [.4, .15, 0, -.15, -.3, -.5];
   const fiera = TAU.map(x => servizio(x));
-  impostaEdizione('generico'); impostaGioco({ carica: 0 });   // (B86, senza la carica del B94)
+  impostaEdizione('generico'); impostaGioco({ carica: 0, assi: 0 });   // (B86, senza la carica del B94 e senza il servizio in ritardo più lento e centrale dell'audit per il lancio, rilievo 8)
   const gen = TAU.map(x => servizio(x));
   // (B98: 0,5 s dopo il punto del colpo la palla vera del generico è già ricaduta: lancio a vuoto, niente servizio)
   assert.equal(gen[TAU.indexOf(-.5)], null, 'generico, τ −0,5: la palla è già a terra');

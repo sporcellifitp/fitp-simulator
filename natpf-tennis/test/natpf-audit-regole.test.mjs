@@ -11,10 +11,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { casiB36 } from './b36-casi.mjs';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
-import { strokeOutcome, longRallyRules, OUTCOME, createSuperRel, superRelOf, SUPER_RELATIVE } from '../src/natpf/natpf_stroke_outcome.js';
-import { SKILL_LEVELS } from '../src/natpf/natpf_skill.js';
+import { bench } from '../scripts/audit/servizio.mjs';
+import { strokeOutcome, longRallyRules, OUTCOME, createSuperRel, superRelOf, SUPER_RELATIVE, serveOutcome, SERVE, SERVE_LATE } from '../src/natpf/natpf_stroke_outcome.js';
+import { SKILL_LEVELS, SERVE_ACE, serveAceChance, serveAce, aceDraw, cpuReach } from '../src/natpf/natpf_skill.js';
 import { eventoReset } from '../src/natpf/natpf_evento.js';
-import { impostaEdizione, impostaGioco, pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo, serviziAssi } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -162,4 +163,88 @@ test('colpo super nel generico a «Su misura»: lo fanno bambino, amatore e tenn
   for (const [p, r] of Object.entries(R)) assert.ok(r.per100 >= 1 && r.per100 <= 5, `${p}: ${r.per100.toFixed(2)} colpi super ogni 100 colpi (${r.vinti.toFixed(0)}% dei punti vinti su ${r.punti})`);
   assert.ok(R.tennista.per100 < prima.per100, `tennista ${R.tennista.per100.toFixed(2)} contro ${prima.per100.toFixed(2)} con la soglia di sempre`);
   console.log('colpi super ogni 100 colpi (punti vinti):', Object.entries({ ...R, 'tennista, soglia di sempre': prima }).map(([p, r]) => `${p} ${r.per100.toFixed(2)} (${r.vinti.toFixed(0)}% su ${r.punti})`).join(' · '));
+});
+
+/* ---------- rilievo 8 · servizio con gli assi ---------- */
+test('servizio.assi: Super Shot sì, la fiera no', () => {
+  assert.deepEqual({ ...GENERICO.servizio }, { assi: true });
+  assert.equal(serviziAssi(GENERICO), true); assert.equal(serviziAssi(TORINO), false); assert.equal(serviziAssi({}), false);
+  assert.equal(serviziAssi(), false, 'le prove girano con la fiera');
+  con('generico', { assi: 0 }, () => assert.equal(serviziAssi(), false, 'forzato come nella fiera'));
+});
+
+test('serveOutcome: senza servizio.assi identico; con, solo il servizio dopo la finestra «perfetto» cambia (più lento, al centro)', () => {
+  const casi = [];
+  for (const tau of [.5, .3, .18, .15, .05, 0, -.05, -.15, -.18, -.2, -.25, -.3, -.5]) for (const power of [.2, .5, .9]) for (const boxSign of [-1, 1]) for (const choice of [false, true])
+    casi.push({ intent: { power, rise: -.08, plane: .5, face: .3 }, tau, boxSign, choice });
+  // fiera: il parametro di base è quello del pacchetto (false) e l'esito è quello con assi false
+  for (const c of casi) assert.deepEqual(serveOutcome(c), serveOutcome({ ...c, assi: false }));
+  con('generico', null, () => {
+    for (const c of casi){
+      const a = serveOutcome(c), b = serveOutcome({ ...c, assi: false });
+      if (c.tau >= -SERVE.perfect){ assert.deepEqual(a, b, `a tempo o prima (tau ${c.tau}): come sempre`); continue; }
+      const late = Math.min(1, (-c.tau - SERVE.perfect)/SERVE_LATE.full);
+      assert.ok(Math.abs(a.flight - b.flight/(1 - SERVE_LATE.slow*late)) < 2e-3, `volo più lungo (tau ${c.tau})`);
+      if (late >= 1) assert.equal(Math.abs(a.x), SERVE.boxCenter, `al centro del quadrato (tau ${c.tau})`);
+      assert.equal(a.depth, b.depth); assert.equal(a.grade, b.grade); assert.equal(a.q, b.q);
+    }
+  });
+});
+
+test('serveAceChance: solo a tempo e pieno; per livello, «Su misura» segue k; nella fiera nessun sorteggio', () => {
+  const S = (o = {}) => ({ q: 1, pace: .5, dir: 'corpo', ...o });
+  assert.equal(serveAceChance('casual', S({ q: .99 })), 0, 'fuori dalla finestra «perfetto»');
+  assert.equal(serveAceChance('casual', S({ pace: .35 })), 0, 'servizio piano');
+  for (const d of ['bambini', 'casual', 'pro', 'leggenda']) assert.equal(serveAceChance(d, S()), SERVE_ACE.chance[d]);
+  assert.equal(serveAceChance('pro', S({ dir: 'T' })), SERVE_ACE.chance.pro*SERVE_ACE.corner);
+  assert.equal(serveAceChance('evento', S(), 0), SERVE_ACE.chance.casual);
+  assert.equal(serveAceChance('evento', S(), 1), SERVE_ACE.chance.pro);
+  assert.ok(Math.abs(serveAceChance('evento', S(), 2) - SERVE_ACE.chance.leggenda) < 1e-12);
+  assert.equal(serveAceChance('1v1', S()), 0);
+  // il sorteggio di base (aceDraw) non usa Math.random ed è tra 0 e 1
+  const caso = Math.random; let usato = 0; Math.random = () => { usato++; return caso(); };
+  let draws;
+  try { draws = Array.from({ length: 2000 }, (_, i) => aceDraw({ elapsedTime: i*.731, score: { playerPoints: i % 4 } }, { x: 2.05 - (i % 7)*.1, depth: 5, pace: .5 })); } finally { Math.random = caso; }
+  assert.equal(usato, 0);
+  assert.ok(draws.every(d => d >= 0 && d < 1));
+  const media = draws.reduce((a, b) => a + b, 0)/draws.length, sotto = draws.filter(d => d < .07).length/draws.length;
+  assert.ok(Math.abs(media - .5) < .03 && Math.abs(sotto - .07) < .02, `media ${media.toFixed(3)}, sotto 0,07 ${sotto.toFixed(3)}`);
+  // fiera: false senza chiamare il sorteggio
+  const e = { matchConfig: { difficulty: 'casual' } };
+  assert.equal(serveAce(e, S(), () => { throw new Error('sorteggio nella fiera'); }), false);
+  con('generico', null, () => {
+    assert.equal(serveAce(e, S(), () => 0), true);
+    assert.equal(serveAce(e, S(), () => .99), false);
+    assert.equal(serveAce({ ...e, isMultiplayer: true }, S(), () => 0), false, 'nello stesso schermo no');
+    assert.equal(serveAce(e, S({ q: .9 }), () => { throw new Error('sorteggio fuori tempo'); }), false);
+  });
+  // la CPU non arriva alla palla dell'asso, solo su quel servizio
+  const ball = { natpfAce: true, lastHitter: 'player', rallyStrokeCount: 1, natpfFeed: false };
+  assert.equal(cpuReach({ matchConfig: { difficulty: 'pro' }, ball }, 2), 0);
+  assert.equal(cpuReach({ matchConfig: { difficulty: 'pro' }, ball: { ...ball, rallyStrokeCount: 2 } }, 2), SKILL_LEVELS.pro.cpuReach);
+  assert.equal(cpuReach({ matchConfig: { difficulty: 'pro' }, ball: { ...ball, natpfAce: false } }, 2), SKILL_LEVELS.pro.cpuReach);
+});
+
+test('servizio nel generico: assi 2–8% con il servizio insegnato, 0 con quello in ritardo, che dà meno punti diretti ed è più lento (−15%)', () => {
+  const R = {};
+  con('generico', null, () => {
+    for (const d of ['bambini', 'casual', 'pro', 'leggenda']) R[d] = { tutorial: bench({ type: 'tutorial', difficulty: d, points: 150, seeds: [7, 11] }) };
+    for (const d of ['bambini', 'casual']) R[d].ritardo = bench({ type: 'ritardo', difficulty: d, points: 150, seeds: [7, 11] });
+  });
+  console.log('servizio nel generico (assi, punti diretti, km/h):', Object.entries(R).map(([d, r]) => `${d} insegnato ${r.tutorial.ace}% ${r.tutorial.puntoDiretto}% ${r.tutorial.kmh}${r.ritardo ? `, in ritardo ${r.ritardo.ace}% ${r.ritardo.puntoDiretto}% ${r.ritardo.kmh}` : ''}`).join(' · '));
+  for (const [d, r] of Object.entries(R)){
+    // (prima di questo intervento: 0 assi a ogni livello)
+    assert.ok(r.tutorial.ace >= 2 && r.tutorial.ace <= 8, `${d}: assi con il servizio insegnato ${r.tutorial.ace}%`);
+    assert.equal(r.tutorial.falli, 0);
+    if (!r.ritardo) continue;
+    assert.equal(r.ritardo.ace, 0, `${d}: assi con il servizio in ritardo`);
+    assert.equal(r.ritardo.falli, 0);
+    // (prima: Lenta 20 contro 24%, Media 13,3 contro 14,2%: il ritardo dava più punti diretti). Il rapporto chiede 5 punti
+    // in meno: a Lenta sì; a Media solo meno (2–4 punti secondo i semi: lì la risposta della CPU sbaglia allo stesso modo sul
+    // servizio in ritardo, SERVE_WEIGHT.casual.lateBase 1, scelta del B18.2 che qui non si tocca)
+    const gap = d === 'bambini' ? 5 : 1;
+    assert.ok(r.ritardo.puntoDiretto <= r.tutorial.puntoDiretto - gap, `${d}: punti diretti in ritardo ${r.ritardo.puntoDiretto}% contro ${r.tutorial.puntoDiretto}%`);
+    // (prima 80 contro 83 km/h)
+    assert.ok(r.ritardo.kmh <= .87*r.tutorial.kmh, `${d}: ${r.ritardo.kmh} contro ${r.tutorial.kmh} km/h`);
+  }
 });

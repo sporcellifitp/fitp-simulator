@@ -14,7 +14,7 @@ import { openRun } from "./natpf_duo_rules.js"; // B25: campo aperto tra due per
 import { EVENTO, eventoK, eventoPoint, eventoReset, eventoState, blend } from "./natpf_evento.js"; // B18.2: livello «Evento» adattivo
 import { netOff } from "./natpf_net_play.js"; // B31: regole del gioco a rete (spente solo nelle prove di confronto)
 import { hotCpu } from "./natpf_hot_rally.js"; // B42: scambio caldo, la CPU attacca e sbaglia di più dal 20° colpo
-import { perfettoAnticipo, profonditaLenta } from "./natpf_edition.js"; // audit per il lancio: «Perfetto» più largo in anticipo anche a casa (tempo); audit per il lancio (rilievo 6): palla della CPU più corta a «Lenta»
+import { perfettoAnticipo, profonditaLenta, serviziAssi } from "./natpf_edition.js"; // audit per il lancio (rilievi 1, 6 e 8): «Perfetto» più largo in anticipo anche a casa, palla della CPU più corta a «Lenta», assi al servizio
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 export const gauss = (rng = Math.random) => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
@@ -781,7 +781,46 @@ export function tickCpuRun(engine){
   else if (now >= plan.readAt) cpu.targetPos.copy(plan.read);
   else cpu.targetPos.copy(plan.hold);
 }
-export const cpuReach = (engine, base) => { const lv = skillLevel(engine.matchConfig?.difficulty); return lv.cpuReach ?? base; };
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 8; pacchetto servizio.assi, il generico): il
+// servizio di chi gioca contro la CPU, a tempo (dentro la finestra «perfetto», qualità piena) e pieno (forza almeno minPace:
+// non il servizio piano), è un asso con la probabilità del livello: la CPU non ci arriva (cpuReach 0 per quella palla) e va a
+// vuoto. Al corpo `body` volte la probabilità, verso un angolo («T» o largo, scelti con il tempo) `corner` volte (il rapporto
+// chiedeva solo gli angoli: il servizio insegnato nel tutorial, a tempo, cade al centro e non avrebbe mai un asso). «Su
+// misura» (evento) segue k: da Media (k 0) a Esperto (k 1) e, se sale oltre (rilievo 5), verso Leggenda. Prima non c'erano
+// assi: 0 nei 16 000 punti simulati dell'audit. Il sorteggio non usa Math.random (aceDraw): la partita cambia solo dove un
+// asso c'è davvero. Nella fiera (servizio.assi assente) nessun sorteggio
+export const SERVE_ACE = Object.freeze({
+  chance: Object.freeze({ bambini: .07, casual: .07, pro: .05, leggenda: .03 }),
+  minPace: .4, corner: 1.25, body: 1,
+});
+export function serveAceChance(difficulty, serve, k = eventoK()){
+  const C = SERVE_ACE.chance, q = Number(serve?.q), pace = Number(serve?.pace);
+  if (!(q >= 1) || !(pace >= SERVE_ACE.minPace)) return 0;
+  const kk = Math.max(0, Math.min(2, Number(k) || 0));
+  const p = difficulty === 'evento' ? (kk <= 1 ? C.casual + (C.pro - C.casual)*kk : C.pro + (C.leggenda - C.pro)*(kk - 1)) : C[difficulty] ?? 0;
+  return p*(serve.dir === 'corpo' ? SERVE_ACE.body : SERVE_ACE.corner);
+}
+// numero tra 0 e 1 per il sorteggio dell'asso, dal servizio stesso (istante, rimbalzo, forza, punteggio): non usa
+// Math.random, così la sequenza casuale della partita resta quella di sempre e cambia solo dove un asso c'è davvero
+export function aceDraw(engine, serve){
+  let h = 2166136261;
+  for (const v of [engine?.elapsedTime, serve?.x, serve?.depth, serve?.pace, engine?.score?.playerPoints, engine?.score?.opponentPoints, engine?.score?.playerGames, engine?.score?.opponentGames]){
+    const s = String(Number.isFinite(Number(v)) ? Number(v) : 0);
+    for (let i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  }
+  h ^= h >>> 16; h = Math.imul(h, 2246822507); h ^= h >>> 13; h = Math.imul(h, 3266489909); h ^= h >>> 16;
+  return (h >>> 0)/4294967296;
+}
+// sorteggio dell'asso per il servizio appena battuto da chi gioca (game_engine._executeServeHit); false senza sorteggio.
+// rng: solo le prove (di base aceDraw)
+export function serveAce(engine, serve, rng = null){
+  if (!serve || !serviziAssi() || !engine || engine.isMultiplayer || engine.autoPlayMode || engine.versus?.active) return false;
+  const p = serveAceChance(engine.matchConfig?.difficulty, serve);
+  return p > 0 && (rng ? rng() : aceDraw(engine, serve)) < p;
+}
+// la palla è il servizio di chi gioca uscito asso (ball.natpfAce), ancora prima della risposta
+export const aceBall = engine => { const b = engine?.ball; return !!b?.natpfAce && b.lastHitter === 'player' && b.rallyStrokeCount === 1 && !b.natpfFeed; };
+export const cpuReach = (engine, base) => { if (aceBall(engine)) return 0; const lv = skillLevel(engine.matchConfig?.difficulty); return lv.cpuReach ?? base; };
 // Corsa della CPU con accelerazione e frenata (Casual e Pro; Leggenda ha la sua, natpf_legend.js). Richiesta del 23/10:
 // prima la CPU andava alla velocità piena verso il bersaglio e cambiava verso all'istante, quindi arrivava ovunque
 // (nel banco 0% di vincenti a Pro anche con la palla a 4–6 m da lei): spostarla non costava niente. Ora una CPU ferma,

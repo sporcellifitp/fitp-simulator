@@ -90,6 +90,10 @@ export const auraShot = (ed = edizione()) => ed.colpi?.auraShot === true;
 // numero di volte (natpf_stroke_outcome.createSuperRel), non la soglia uguale per tutti (SUPER.power). 0 o assente: la soglia di
 // sempre. Le prove lo forzano con impostaGioco({ superRelativo })
 export const superRelativo = (ed = edizione()) => { const f = giocoForzatoVal('superRelativo'), v = f != null ? f : ed?.colpi?.superRelativo; return Number.isFinite(v) && v > 1 ? v : 0; };
+// Audit per il lancio (05/12, rilievo 8) · servizio con gli assi (pacchetto: servizio.assi; la fiera non lo dice): un servizio a
+// tempo e pieno contro la CPU a volte non lo prende nessuno (natpf_skill.serveAce), quello dopo il punto più alto perde fino al 22%
+// della velocità e cade al centro (natpf_stroke_outcome.serveOutcome). Le prove lo forzano con impostaGioco({ assi })
+export const serviziAssi = (ed = edizione()) => { const f = giocoForzatoVal('assi'); return f != null ? f > 0 : ed?.servizio?.assi === true; };
 // B97 (scelta dell'utente del 02/12/2026, come nel prototipo approvato): a schermo «POWER SHOT!» al posto di «AURA SHOT!».
 // Cambia solo il nome mostrato; l'aura in campo, le regole e il resto del B86 restano (il codice continua a dire auraShot)
 export const AURA_SHOT_TESTI = Object.freeze({

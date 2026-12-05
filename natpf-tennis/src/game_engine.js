@@ -2160,6 +2160,9 @@ export class NatpfTennisEngine {
     !(natpfServe || cpuServe) && !s && n && Math.random();
     const w = Math.round(this.ball.vel.length() * 3.6);
     natpfServe && (this.natpfLastServe = { ...natpfServe, kmh: w, tau: +t.natpfServeTau.toFixed(3) });
+    // audit per il lancio (rilievo 8, pacchetto servizio.assi): asso del servizio di chi gioca contro la CPU (NS.serveAce: la CPU
+    // non ci arriva, NS.cpuReach 0). Nella fiera sempre false e nessun sorteggio
+    this.ball.natpfAce = !!natpfServe && e === this.player && NS.serveAce(this, natpfServe);
     // NATPF B48: km/h veri dei servizi di chi gioca contro la CPU in questa partita (limite del servizio della CPU a Casual
     // e Bambini, natpf_skill.cpuServeLimit)
     e === this.player && !this.isMultiplayer && !this.autoPlayMode && NS.noteServeKmh(this, w);

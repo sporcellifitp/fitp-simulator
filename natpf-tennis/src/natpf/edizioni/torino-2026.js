@@ -26,6 +26,7 @@ export default Object.freeze({
   colpi: Object.freeze({ auraShot: false, superRelativo: 0 }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi; audit per il lancio: la soglia del colpo super di sempre
   tempo: Object.freeze({ perfettoAnticipo: null, anticipo: null }),   // audit per il lancio: il tempo del colpo lo corregge la modalità fiera (B56, B71), come sempre
   gesti: Object.freeze({ latoDallaPalla: null, votiSegno: null, provaIncerta: null, controlloLato: null }),   // audit per il lancio: dritto e rovescio con le regole della modalità fiera (B71), come sempre
+  servizio: Object.freeze({ assi: false }),   // audit per il lancio: il servizio di sempre (niente assi sorteggiati, il ritardo come sempre)
   scambio: Object.freeze({ pressioneSuPerfetto: true, spanPressCaldo: null, caldoSulTempo: 0 }),   // audit per il lancio: scambi lunghi come sempre
   regole: Object.freeze({ battuta: null }),
   guida: Object.freeze({ clip: null, asciutta: false }),   // B97.13d: clip della guida di sempre (public/guide/*.jpg)
