@@ -3806,6 +3806,9 @@ export class NatpfTennisEngine {
       (this.ball.inPlay = !1), (this.pendingP2Swing = null), (this.pendingServeSwing = null);
       return;
     }
+    // audit per il lancio: punteggio prima di questo punto (natpf_ui._holdAction lo rimette se il punto è stato perso mentre
+    // il telefono di casa taceva per la rete, natpf_phone_watch.puntoNelBuco). Solo un ricordo: qui non cambia niente
+    this.natpfPrimaDelPunto = { score: { ...this.score }, at: performance.now(), winner: e };
     const wf = this.natpfLastWhiff; // B20: colpo a vuoto di questo punto (vale solo per questo punto)
     this.natpfLastWhiff = null;
     NL.legendPointEnd(this, e); // NATPF Leggenda: il modello dell'avversario impara da come finisce il punto

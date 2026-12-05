@@ -39,7 +39,7 @@ import { NatpfFiera, visitorName } from './natpf_fiera.js';
 import { NatpfFieraSheet } from './natpf_fiera_sheet.js';
 import { NatpfFieraPage } from './natpf_fiera_page.js';
 import { NatpfReadyGo } from './natpf_ready_go.js';
-import { phoneHealthOf, createPhoneWatch, createResync, phoneHoldView, phoneOf, holdTitle, otherPhoneNote, PANEL_AFTER_MS, GONE_HOLDS, goneHold } from './natpf_phone_watch.js';
+import { phoneHealthOf, sogliePer, createPhoneWatch, createResync, phoneHoldView, phoneOf, holdTitle, otherPhoneNote, PANEL_AFTER_MS, GONE_HOLDS, goneHold } from './natpf_phone_watch.js';
 import { webcamHealth, createWebcamWatch, webcamHoldText, webcamOpenError } from './natpf_webcam_watch.js';
 import { gripSvg, GRIP } from '@natpf/tennis/grip-art.js';
 import { PHOTOS } from './natpf_media.js';
@@ -816,7 +816,10 @@ export class NatpfUi {
       && ['SERVE_STANCE', 'SERVE_TOSS', 'RALLY', 'POINT_OVER'].includes(E.phase) && !(this.training?.active && this.training.cal);
     if (!inField && this.phoneWatch.state === 'ok') return;
     const now = performance.now(), h = phoneHealthOf(p, now), rally = E.phase === 'RALLY' || E.phase === 'SERVE_TOSS';
-    const a = this.phoneWatch.update(h, { inField, rally, now });
+    // (audit per il lancio, solo casa via internet: punto appena perso con il telefono che taceva già, puntoNelBuco)
+    const P = E.natpfPrimaDelPunto, protect = !!sogliePer(p), st = protect ? p.link?.stats?.() : null;
+    const lostAt = protect && P && P.winner !== 'player' && (E.phase === 'POINT_OVER' || E.phase === 'SERVE_STANCE') ? P.at : null;
+    const a = this.phoneWatch.update(h, { inField, rally, now, protect, lostAt, silentMs: st?.silentMs ?? null });
     if (a) this._phoneHoldAction(a);
     else this._refreshPhoneHold();
     // il movimento non arriva da un po' (collegato, telefono pronto): il telefono rifà il collegamento da solo
@@ -906,9 +909,18 @@ export class NatpfUi {
       // il punto lo rigioca chi decide i punti: questo computer, anche l'host del 1v1 in rete (il P2 segue l'host; prima
       // nel 1v1 in rete la pausa del telefono dell'host non rigiocava lo scambio interrotto)
       // (negli scambi di prova niente da rigiocare: la palla dopo arriva da sola)
-      const replay = a.replay && !this.trial?.active && E.playerRole !== 'p2' && ['RALLY', 'SERVE_TOSS'].includes(E.phase);
+      const replay = a.replay && !a.restore && !this.trial?.active && E.playerRole !== 'p2' && ['RALLY', 'SERVE_TOSS'].includes(E.phase);
+      // audit per il lancio (solo casa via internet, natpf_phone_watch.puntoNelBuco): il punto perso mentre il telefono taceva
+      // si rigioca con il punteggio di prima (E.natpfPrimaDelPunto, salvato da _awardPoint)
+      const prima = E.natpfPrimaDelPunto;
+      const restore = phone && !!a.restore && !!prima && !this.trial?.active && E.playerRole !== 'p2' && ['POINT_OVER', 'SERVE_STANCE'].includes(E.phase);
+      if (restore){
+        E.score = { ...prima.score }; E.natpfPrimaDelPunto = null;
+        E._syncScoreboardHUD?.(); E._setupPointServe({ showBanner: false });
+        this.toast(`Il telefono${this._splitName('p1') ? ' ' + phoneOf(this._splitName('p1')) : ''} non arrivava più: il punto perso si rigioca`);
+      }
       if (replay){ E._setupPointServe({ showBanner: false }); this.toast(phone ? `Il telefono${this._splitName('p1') ? ' ' + phoneOf(this._splitName('p1')) : ''} si era fermato: il punto si rigioca` : 'La webcam aveva perso la mano: il punto si rigioca'); }
-      R?.log?.(phone ? 'tel.ripresa' : 'webcam.ripresa', { rigiocato: replay });
+      R?.log?.(phone ? 'tel.ripresa' : 'webcam.ripresa', { rigiocato: replay || restore, ...(restore ? { puntoNelBuco: true } : {}) });
       if (phone) this.phone.lastPhase = null;      // la fase vera torna al telefono al prossimo fotogramma
     }
     this._syncPause();

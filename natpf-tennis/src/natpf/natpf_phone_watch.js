@@ -100,25 +100,41 @@ export function createResync({ afterMs = RESYNC.afterMs, everyMs = RESYNC.everyM
   };
 }
 
+// Audit per il lancio (solo casa via internet, sogliePer non nullo) · PUNTO PERSO NEL BUCO DELLA RETE. Con il telefono che
+// tace del tutto la pausa arriva solo quando il suo ultimo segnale è vecchio (WATCH_CASA.beatMs) più la tolleranza: se in
+// quel tratto la palla passa, il punto va all'avversario, e alla pausa lo scambio è già finito (niente da rigiocare).
+// Ora: se la pausa è per la rete ('segnale debole' o 'scollegato'), il punto è stato perso da chi gioca con questo telefono
+// (lostAt: quando) e il telefono taceva già da almeno PROTEGGI.primaMs prima di quell'istante (silentMs: da quanto non
+// arriva niente), alla ripresa il punto perso si rigioca con il punteggio di prima (restore). Un punto vinto non si tocca.
+export const PROTEGGI = Object.freeze({ primaMs: 250 });
+export const puntoNelBuco = ({ protect = false, why = null, lostAt = null, silentMs = null, now = 0 } = {}) =>
+  !!protect && (why === 'segnale debole' || why === 'scollegato') && Number.isFinite(lostAt) && Number.isFinite(silentMs)
+  && now - lostAt >= 0 && now - lostAt <= silentMs - PROTEGGI.primaMs;
+
 // macchina a stati: update(health, { inField, rally }) a ogni fotogramma restituisce un'azione o null
 //   { kind: 'pause', why }            → mettere in pausa e dire perché
 //   { kind: 'wait', why }             → in pausa, il motivo è cambiato
 //   { kind: 'countdown', left }       → telefono di nuovo regolare: secondi che mancano alla ripresa (3, 2, 1)
 //   { kind: 'resume', replay }        → si riprende; replay: rigiocare il punto
+//                                        (restore: true → il punto appena perso nel buco della rete, vedi puntoNelBuco)
+// lostAt, silentMs, protect: vedi puntoNelBuco (di base niente: tutto come prima)
 export function createPhoneWatch({ steadyMs = WATCH.steadyMs, countdownMs = WATCH.countdownMs, graceMs = WATCH.graceMs } = {}){
-  let state = 'ok', why = null, okSince = null, until = null, replay = false, shown = null, badSince = null, badRally = false;
+  let state = 'ok', why = null, okSince = null, until = null, replay = false, shown = null, badSince = null, badRally = false, restore = false;
   return {
     get state(){ return state; },
     get why(){ return why; },
     get replay(){ return replay; },
-    reset(){ state = 'ok'; why = null; okSince = null; until = null; replay = false; shown = null; badSince = null; badRally = false; },
-    update(h, { inField = true, rally = false, now = 0 } = {}){
+    get restore(){ return restore; },
+    reset(){ state = 'ok'; why = null; okSince = null; until = null; replay = false; shown = null; badSince = null; badRally = false; restore = false; },
+    update(h, { inField = true, rally = false, now = 0, lostAt = null, silentMs = null, protect = false } = {}){
       if (state === 'ok'){
         if (h.ok || !inField){ badSince = null; return null; }
         // si ricorda se lo scambio era in corso quando il problema è iniziato (nella tolleranza il punto può finire)
         if (badSince == null){ badSince = now; badRally = !!rally; }
         if (h.why !== 'pagina nascosta' && now - badSince < graceMs) return null;
         state = 'paused'; why = h.why; okSince = null; replay = badRally; badSince = null;
+        restore = !replay && puntoNelBuco({ protect, why: h.why, lostAt, silentMs, now });
+        if (restore) replay = true;
         return { kind: 'pause', why };
       }
       // fuori dal campo (menu, fine partita): la pausa del telefono non serve più
@@ -134,7 +150,7 @@ export function createPhoneWatch({ steadyMs = WATCH.steadyMs, countdownMs = WATC
         state = 'countdown'; until = now + countdownMs; shown = null;
       }
       // conto alla rovescia
-      if (now >= until){ const r = replay; this.reset(); return { kind: 'resume', replay: r }; }
+      if (now >= until){ const r = replay, back = restore; this.reset(); return back ? { kind: 'resume', replay: r, restore: true } : { kind: 'resume', replay: r }; }
       const left = Math.ceil((until - now)/(countdownMs/3));
       if (left !== shown){ shown = left; return { kind: 'countdown', left }; }
       return null;
