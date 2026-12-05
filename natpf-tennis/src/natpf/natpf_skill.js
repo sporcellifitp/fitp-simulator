@@ -429,7 +429,9 @@ export function swingTiming(r, velZ, latency = 0){
 // Ritardo del colpo del telefono (s, dal picco a quando il computer lo riceve) e spostamento della palla in quel tempo
 // latenza del colpo (s): da quanto è avvenuto il gesto quando il gioco lo riceve. Negativa solo per la webcam, che manda
 // lo swing appena il movimento parte e stima il colpo vero poco dopo (webcam_motion.js)
-export const eventLatency = e => (e && e.natpf && e.natpf.aim === 'swing' ? clamp(finite(e.natpf.latency), -.15, .3) : 0);
+// (audit per il lancio: il limite in ritardo lo porta l'evento, natpf.lm, messo solo a casa da natpf_phone_racket fino a
+// PHONE_STALE_S = 0,6 s; senza lm 0,3 s come prima)
+export const eventLatency = e => (e && e.natpf && e.natpf.aim === 'swing' ? clamp(finite(e.natpf.latency), -.15, finite(e.natpf.lm) > .3 ? Math.min(finite(e.natpf.lm), .6) : .3) : 0);
 export const latencyShift = (e, velZ) => Math.abs(finite(velZ))*eventLatency(e);
 // Colpo del Player 2 letto dal relay (1v1 tra due computer): alla latenza misurata sul suo computer si aggiunge il tempo
 // passato nel relay prima che l'host lo leggesse (serverTimeMs è sull'orologio del relay: nel browser dell'host è lo

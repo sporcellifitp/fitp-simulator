@@ -303,7 +303,7 @@ function writeSpecials(v, key = SPECIALS_KEY){ try { localStorage.setItem(key, J
 // anticipation (s, B56): anticipo medio dei visitatori da togliere (modalità fiera): il gesto vale come fatto così più tardi
 // axesFixed (B77): il telefono riordina gli assi del giroscopio (Android con «Corretti»): regola «pallonetto da gesto forte»
 // di natpf_stroke_intent.classifyStroke; false (di base) = la lettura di prima
-export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaseline = 0, headBaseline = 0, faceCenter = null, aimModel = null, personal = null, own = null, now = null, prep = null, prepCapable = false, ballHigh = false, anticipation = 0, displayLag = 0, ref = null, rawRef = null, riseRef = null, aimFull = null, axesFixed = false } = {}){
+export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaseline = 0, headBaseline = 0, faceCenter = null, aimModel = null, personal = null, own = null, now = null, prep = null, prepCapable = false, ballHigh = false, anticipation = 0, displayLag = 0, ref = null, rawRef = null, riseRef = null, aimFull = null, axesFixed = false, latMax = .3 } = {}){
   const flat = !!s.face && Number.isFinite(s.face.yaw) && (s.grip === 'flat' || grip === 'flat');
   if (flat) return faceSwingToEngine(s, { hand });
   const dirX = Math.max(-1, Math.min(1, gestureAim(s)));
@@ -340,7 +340,11 @@ export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaselin
   // (nei due giorni, con il ritardo dello schermo a 0, i colpi forti hanno la mediana a +26 ms). Sommarlo spostava ogni gesto
   // di altrettanto verso l'anticipo (con 80 ms salvati, i colpi forti a circa +106 ms). Fuori dalla fiera come prima
   const ant = clamp(finiteOr(anticipation), 0, .15), lag = ant ? 0 : clamp(finiteOr(displayLag), 0, .2);
-  const latency = Number.isFinite(s.at) && Number.isFinite(now) ? clamp(now - s.at + lag - ant, ant ? -.15 : 0, .3) : .06 - ant;
+  // (audit per il lancio: a casa latMax = PHONE_STALE_S, così un colpo arrivato 0,3–0,6 s dopo il gesto vale con il suo
+  // tempo vero, come lo accetta _onSwing; prima si tagliava a 0,3 s e il gesto era giudicato fino a 0,3 s più tardi del
+  // vero. lm nell'evento dice al motore il limite, natpf_skill.eventLatency; fuori casa niente lm e tutto come prima)
+  const lm = clamp(finiteOr(latMax, .3), .3, PHONE_STALE_S);
+  const latency = Number.isFinite(s.at) && Number.isFinite(now) ? clamp(now - s.at + lag - ant, ant ? -.15 : 0, lm) : .06 - ant;
   const rel = lift - resolveLiftBaseline(liftBaseline, s.dir || 0).base;
   const engineSpeed = intent ? .8 + intent.power*.85 : shot === 'drop' ? Math.min(speed, .9) : shot === 'flat' ? Math.max(speed, 1.32) : speed;
   return { source: 'natpf-phone', side, shotType: ENGINE_SHOT[shot], speed: engineSpeed, dirX,
@@ -348,6 +352,7 @@ export function natpfSwingToEngine(s, { hand = 'right', grip = null, liftBaselin
     natpf: { aim: 'swing', shot, head, v: cls.v ?? null, move: cls.move ?? null, conf: cls.conf ?? null, speed: Number.isFinite(s.speed) ? s.speed : null, wrist: +aimed.aim.toFixed(3), aimSource: aimed.source, power: +power.toFixed(3), latency: +latency.toFixed(3), hand,
       // (B71: ant, la correzione tolta dalla latenza, solo in fiera: il motore allarga di altrettanto il limite in ritardo, natpf_impact.eventAnticipation)
       ...(ant ? { ant: +ant.toFixed(3) } : {}),
+      ...(lm > .3 ? { lm } : {}),
       aimDev: heading ? heading.dev : null, why: cls.why, prep: pr ? { lead: +(s.at - pr.at).toFixed(3), amount: clamp((pr.angle || 30)/50, .3, 1) } : null, prepCapable: !!prepCapable,
       ...(intent ? { intent, peak: Number.isFinite(s.peak) ? s.peak : null, aimFull: Number.isFinite(aimFull) ? aimFull : INTENT.faceDead + INTENT.faceSpan } : {}) } };
 }
@@ -1146,7 +1151,7 @@ export class NatpfPhoneRacket {
     const riseRef = habitualRise(this.profile, s.dir, this.riseModel);
     // pallonetto e palla corta come li fa chi gioca (esercizi del riscaldamento), rispetto al proprio colpo normale
     const own = ownShapes(this.ownShape, { rise: riseRef, forehandRise: this.profileRise(this.hand === 'left' ? -1 : 1), normal: this.shapeModel.value });
-    const ev = { ...natpfSwingToEngine(s, { hand: this.hand, grip: this.grip, liftBaseline: this.liftModel.value, headBaseline: this.headModel.value, personal: this.personal, own, faceCenter: this.faceModel.center(s.dir), aimModel: this.aimModel, now: performance.now()/1000, displayLag: this.displayLagMs/1000, anticipation: anticipationFor(this.engine), prep: this.lastPrep, prepCapable: !!this.state.prep, ballHigh: ballIsHigh(this.engine, this.role), ref, rawRef, riseRef, aimFull: aimFullNow(), axesFixed: this.axesFixed }), role: this.role };
+    const ev = { ...natpfSwingToEngine(s, { hand: this.hand, grip: this.grip, liftBaseline: this.liftModel.value, headBaseline: this.headModel.value, personal: this.personal, own, faceCenter: this.faceModel.center(s.dir), aimModel: this.aimModel, now: performance.now()/1000, displayLag: this.displayLagMs/1000, anticipation: anticipationFor(this.engine), prep: this.lastPrep, prepCapable: !!this.state.prep, ballHigh: ballIsHigh(this.engine, this.role), ref, rawRef, riseRef, aimFull: aimFullNow(), axesFixed: this.axesFixed, ...(this.casa ? { latMax: PHONE_STALE_S } : {}) }), role: this.role };
     // numero del colpo del telefono: la diagnostica lega così il gesto (tel.colpo) al suo esito nel motore (colpo.gioco)
     ev.natpf.seq = Number.isFinite(s.seq) ? s.seq : null;
     // colpo tipico di chi gioca, prima di questo colpo: il motore decide così se il gesto è debole (natpf_impact.WEAK)
