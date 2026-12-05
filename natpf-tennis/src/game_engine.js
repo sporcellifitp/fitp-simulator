@@ -3817,6 +3817,13 @@ export class NatpfTennisEngine {
     // compagni del doppio (NM.partnerProfile), con lo stesso passo; null: la velocità di prima, qui sotto
     const natpfRun = natpfHuman ? NM.runProfile(this, e) || NM.lentaProfile(this, e) : NM.partnerProfile(this, e);
     natpfMatch && NS.fatigueStep(this, e, { vx: e.vel.x, speed: e.vel.length(), dt: t, inPoint: this.phase === "RALLY" || this.phase === "SERVE_TOSS", restShare: natpfRun ? 1 - e.vel.length() / Math.max(1, e.maxSpeed) : null });
+    // (R7, NM.spazioCompagno: il compagno del doppio si sposta invece di farsi attraversare; solo per questo passo)
+    const natpfSpazio = natpfHuman ? null : NM.spazioCompagno(this, e);
+    if (natpfSpazio) {
+      const tx = e.targetPos.x, tz = e.targetPos.z;
+      (e.targetPos.x = natpfSpazio[0]), (e.targetPos.z = natpfSpazio[1]), NM.runStep(this, e, t, natpfRun, e.maxSpeed), (e.targetPos.x = tx), (e.targetPos.z = tz);
+      return;
+    }
     if (natpfRun) return void NM.runStep(this, e, t, natpfRun, e.maxSpeed * (natpfHuman ? NS.moveFactor(this, e) : 1));
     if (s > 0.08) {
       const n = Math.min(s, e.maxSpeed * (natpfHuman ? NS.moveFactor(this, e) : 1) * t),

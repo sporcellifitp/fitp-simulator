@@ -25,7 +25,7 @@
 // Valori per livello: SKILL_LEVELS[livello].playerRun in natpf_skill.js (Evento: media tra Casual e Pro come il resto).
 // Niente oggetti creati a ogni fotogramma: runStep scrive solo numeri sull'attore.
 import { skillLevel } from './natpf_skill.js';
-import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto } from './natpf_edition.js';   // audit per il lancio (R4, R5): solo nel generico
+import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto, doppioSpazio } from './natpf_edition.js';   // audit per il lancio (R4, R5, R7): solo nel generico
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -192,6 +192,42 @@ export function pausaStep(a, dt, tx = NaN, tz = NaN, left = 0){
   if (vn > 0) vz = s*Math.min(vn, frenata(P.fondo - zn, dt)); else if (vn < 0) vz = -s*Math.min(-vn, frenata(zn - P.rete, dt));
   a.vel.set(vx, 0, vz);
   a.pos.x += vx*dt; a.pos.z += vz*dt; a.stridePhase = finite(a.stridePhase) + Math.hypot(vx, vz)*dt*4.4;
+}
+
+// Audit per il lancio (05/12/2026, rilievo R7) · I COMPAGNI DEL DOPPIO NON SI ATTRAVERSANO, solo con gioco.doppioSpazio (il
+// generico) e solo dove i compagni accelerano e frenano (partnerProfile). Prima nessuna regola li separava: chi gioca e il
+// suo compagno arrivavano a 1–30 cm l'uno dall'altro (i due corpi uno dentro l'altro), anche la coppia della CPU. Ora il
+// bersaglio del compagno (il personaggio che chi gioca non comanda) resta ad almeno `raggio` metri dal compagno di squadra,
+// da dov'è adesso e fuori dalla striscia della sua corsa dei prossimi `avanti` secondi: chi arriva di corsa lo vede
+// spostarsi di lato.
+// Solo per il passo (il bersaglio del piano resta quello). Mai mentre il compagno di chi gioca va a prendere la sua volée
+// (natpf_doubles.partnerBallPlan): lì comanda la palla
+export const SPAZIO = Object.freeze({ raggio: 1.1, avanti: .5, rete: 1 });
+// → [x, z] del bersaglio spostato per questo passo, o null (il bersaglio di sempre)
+export function spazioCompagno(engine, mate){
+  if (!doppioSpazio() || !partnerProfile(engine, mate)) return null;
+  const b = engine.ball, mine = mate === engine.playerPartner, main = mine ? engine.player : engine.opponent, pb = engine.natpfPartnerBall;
+  if (!main?.pos || (mine && pb && b?.lastHitter === 'opponent' && pb.stroke === b.rallyStrokeCount)) return null;
+  const R = SPAZIO.raggio, px = main.pos.x, pz = main.pos.z, vx = finite(main.vel?.x), vz = finite(main.vel?.z), v = Math.hypot(vx, vz);
+  let tx = mate.targetPos.x, tz = mate.targetPos.z;
+  // il compagno di squadra corre: il bersaglio esce di lato dalla striscia larga 2·raggio lungo la sua corsa dei prossimi
+  // `avanti` secondi, dalla parte dove già sta (il compagno si scansa, non scappa davanti a chi arriva)
+  if (v > .5){
+    const ux = vx/v, uz = vz/v, rx = tx - px, rz = tz - pz, along = rx*ux + rz*uz, perp = rz*ux - rx*uz;
+    if (along > -R && along < v*SPAZIO.avanti + R && Math.abs(perp) < R){
+      const now = (mate.pos.z - pz)*ux - (mate.pos.x - px)*uz, side = Math.abs(perp) > 1e-3 ? Math.sign(perp) : Math.abs(now) > 1e-3 ? Math.sign(now) : (px > 0 ? 1 : -1)*Math.sign(uz || 1);
+      const k = side*R - perp; tx -= uz*k; tz += ux*k;
+    }
+  }
+  // … e comunque ad almeno raggio metri da dov'è adesso
+  let dx = tx - px, dz = tz - pz, d = Math.hypot(dx, dz);
+  if (d < R){
+    if (d < 1e-3){ dx = Math.abs(mate.pos.x - px) > 1e-3 ? mate.pos.x - px : (px > 0 ? -1 : 1); dz = 0; d = Math.abs(dx); }
+    tx = px + dx/d*R; tz = pz + dz/d*R;
+  }
+  const s = mate.sideSign < 0 ? -1 : 1;
+  if (tz*s < SPAZIO.rete) tz = s*SPAZIO.rete;   // mai oltre la rete
+  return tx === mate.targetPos.x && tz === mate.targetPos.z ? null : [tx, tz];
 }
 
 // Audit per il lancio (05/12/2026, rilievo R5) · LA CPU SI PIANTA PRIMA DEL COLPO, solo con gioco.cpuPianta (il generico) e

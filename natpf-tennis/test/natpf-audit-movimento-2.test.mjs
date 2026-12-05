@@ -3,6 +3,8 @@
 // R4, gioco.lentaInerzia e gioco.compagniInerzia: a «Lenta» (Bambini) e per i compagni del doppio accelerazione e frenata
 // al posto della velocità di prima (da fermi a 8–10 m/s in un passo), e al servizio i compagni al loro posto d'attesa.
 // R5, gioco.cpuPianta: la CPU si pianta prima del colpo (niente colpi scivolando) e non parte dalla parte sbagliata.
+// R7, gioco.doppioSpazio: nel doppio il compagno si sposta quando il compagno di squadra gli corre addosso, invece di farsi
+// attraversare.
 // Solo nel generico: la fiera resta com'era (la sua impronta è in natpf-b86-cpu-servizio.test.mjs).
 // Motore vero senza disegno: quello che si vede a schermo non è provato qui.
 // node --import ./test/register.mjs --test test/natpf-audit-movimento-2.test.mjs
@@ -12,7 +14,7 @@ import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
 import * as NM from '../src/natpf/natpf_movement.js';
 import * as NDB from '../src/natpf/natpf_doubles.js';
-import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -202,4 +204,43 @@ test('partita simulata, Super Shot: la CPU colpisce in corsa e cambia verso due 
   assert.ok(ss.n > 150 && prima.n > 150, JSON.stringify({ ss, prima }));
   assert.ok(ss.inCorsa < .22 && prima.inCorsa > .25, `in corsa al colpo ${ss.inCorsa} (prima ${prima.inCorsa})`);
   assert.ok(ss.doppi < prima.doppi, `due cambi di verso ${ss.doppi} (prima ${prima.doppi})`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// R7 · i compagni del doppio non si attraversano (gioco.doppioSpazio)
+test('doppioSpazio: Super Shot sì, la fiera no', () => {
+  assert.equal(GIOCO_FIERA.doppioSpazio, 0);
+  assert.equal(doppioSpazio(TORINO), false); assert.equal(doppioSpazio(GENERICO), true); assert.equal(doppioSpazio({}), false);
+  assert.ok(NM.SPAZIO.raggio > .6 && NM.SPAZIO.raggio < 1.5);
+});
+
+test('nel motore, Super Shot: chi gioca corre verso il compagno fermo e il compagno si sposta; nella fiera ci passa attraverso', () => {
+  const prova = (ed, g) => con(ed, g, () => {
+    const e = motore({ difficulty: 'pro', doppio: true }), p = e.player, m = e.playerPartner;
+    p.pos.set(-1, 0, 8); p.vel.set(0, 0, 0); p.targetPos.set(2.5, 0, 4.2);
+    m.pos.set(1.4, 0, 5.1); m.vel.set(0, 0, 0); m.targetPos.set(1.4, 0, 5.1);
+    let min = Infinity, top = 0;
+    for (let i = 0; i < 240; i++){
+      e.elapsedTime += DT; e._stepActorFootwork(p, DT); e._stepActorFootwork(m, DT);
+      min = Math.min(min, Math.hypot(p.pos.x - m.pos.x, p.pos.z - m.pos.z)); top = Math.max(top, vel(m));
+    }
+    return { min, top, mate: [m.targetPos.x, m.targetPos.z] };
+  });
+  const ss = prova('generico', null);
+  assert.ok(ss.min > .6 && ss.top > .5, `Super Shot: distanza minima ${ss.min.toFixed(2)} m, il compagno si sposta a ${ss.top.toFixed(2)} m/s`);
+  assert.deepEqual(ss.mate, [1.4, 5.1], 'il bersaglio del piano resta quello');
+  for (const [ed, g] of [['torino-2026', null], ['generico', { doppioSpazio: 0 }]]){
+    const f = prova(ed, g);
+    assert.ok(f.min < .3 && f.top === 0, `${ed}: ${JSON.stringify(f)}`);
+  }
+  // durante la volée del compagno di chi gioca comanda la palla: nessuno spostamento
+  con('generico', null, () => {
+    const e = motore({ difficulty: 'pro', doppio: true }), m = e.playerPartner;
+    e.player.pos.set(1.4, 0, 5); m.targetPos.set(1.4, 0, 5.1);
+    e.ball.lastHitter = 'opponent'; e.ball.rallyStrokeCount = 3; e.natpfPartnerBall = { stroke: 3 };
+    assert.equal(NM.spazioCompagno(e, m), null);
+    e.natpfPartnerBall = null;
+    const t = NM.spazioCompagno(e, m);
+    assert.ok(t && Math.hypot(t[0] - 1.4, t[1] - 5) >= NM.SPAZIO.raggio - 1e-9, JSON.stringify(t));
+  });
 });

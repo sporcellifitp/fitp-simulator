@@ -126,7 +126,11 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               girarsi (natpf_movement.cpuPianta, cpuLetturaFerma, PIANTA). Errori e scelta del colpo leggono corsa e
 //               distanza di lato della CPU come sarebbe stata senza piantarsi (cpuPiantaOmbra): la palla che la fa correre la
 //               mette in difficoltà come sempre; 0 = come sempre
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0 });
+//   doppioSpazio: audit per il lancio (05/12, rilievo R7): 1 = nel doppio il compagno (di chi gioca e della CPU) si sposta
+//               quando il suo compagno di squadra corre verso di lui: il suo bersaglio resta ad almeno SPAZIO.raggio metri da
+//               dov'è il compagno adesso e dalla sua corsa dei prossimi SPAZIO.avanti secondi (natpf_movement.spazioCompagno), invece di
+//               attraversarlo; mai durante la volée del compagno di chi gioca; 0 = come sempre
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -141,6 +145,7 @@ export const finePuntoMorbido = (ed = edizione()) => giocoVal('finePuntoMorbido'
 export const compagniInerzia = (ed = edizione()) => giocoVal('compagniInerzia', ed) > 0;
 export const lentaInerzia = (ed = edizione()) => giocoVal('lentaInerzia', ed) > 0;
 export const cpuPianta = (ed = edizione()) => giocoVal('cpuPianta', ed) > 0;
+export const doppioSpazio = (ed = edizione()) => giocoVal('doppioSpazio', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });
