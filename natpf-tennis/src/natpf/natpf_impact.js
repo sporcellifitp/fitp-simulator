@@ -21,7 +21,7 @@ import { IMPACT, impactWindow, lateSpanOf, directionSpan, slowFactor, OUTCOME } 
 import { skillLevel } from './natpf_skill.js';
 import { helpOf, helpLevel, openRun } from './natpf_duo_rules.js';
 import { NET_PLAY } from './natpf_net_play.js';
-import { runProfile, firstStep, afterHold, runTime, startHold, runThrough, lentaProfile } from './natpf_movement.js'; // B32: accelerazione e primo passo
+import { runProfile, firstStep, afterHold, runTime, startHold, runThrough, lentaProfile, corsaVmax } from './natpf_movement.js'; // B32: accelerazione e primo passo
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -163,7 +163,8 @@ export function planPlayerIntercept(engine, actor, { groundOnly = false } = {}){
   const need = s => {
     const p = stand(s), dx = p.x - actor.pos.x, dz = p.z - actor.pos.z, d = Math.hypot(dx, dz);
     if (!R) return react + d/pace;
-    return react + runTime(d, afterHold(d > 1e-6 ? (vx*dx + vz*dz)/d : 0, R, hold), R, pace);
+    // (audit per il lancio R3, corsaIndietro: lo stesso tetto della corsa vera all'indietro; senza la regola pace)
+    return react + runTime(d, afterHold(d > 1e-6 ? (vx*dx + vz*dz)/d : 0, R, hold), R, corsaVmax(R, pace, dx, dz, half));
   };
   const reachable = s => need(s) <= s.t;
   const before = path.filter(s => s.bounces === 0 && Z(s.z) > 0), after = path.filter(s => s.bounces === 1 && Z(s.z) <= back);

@@ -9,6 +9,7 @@
 // invece di finire di slancio vicino ai cartelloni.
 // Leggenda, gioco.pausaRincorsa: nella pausa tra i punti chi è troppo lontano dal posto del servizio parte subito con un
 // passo più svelto e ci arriva, invece dell'ultimo tratto con il salto.
+// R3 (versione ridotta), gioco.corsaIndietro: chi gioca corre all'indietro, verso il suo fondo, al più al 70 % della velocità.
 // Solo nel generico: la fiera resta com'era (la sua impronta è in natpf-b86-cpu-servizio.test.mjs).
 // Motore vero senza disegno: quello che si vede a schermo non è provato qui.
 // node --import ./test/register.mjs --test test/natpf-audit-movimento-2.test.mjs
@@ -19,7 +20,7 @@ import { simulate } from '../scripts/audit/rally-balance.mjs';
 import * as NM from '../src/natpf/natpf_movement.js';
 import * as NDB from '../src/natpf/natpf_doubles.js';
 import * as NI from '../src/natpf/natpf_impact.js';
-import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio, campoLimiti, pausaRincorsa } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio, campoLimiti, pausaRincorsa, corsaIndietro } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -310,4 +311,41 @@ test('nel motore, Super Shot: la CPU che a fine punto corre forte dalla parte op
   assert.ok(prima.salto > .5, `senza la regola: salto ${prima.salto}`);
   assert.ok(ss.salto < .05, `con la regola: salto ${ss.salto} m`);
   assert.ok(ss.dv <= NM.PAUSA_RINCORSA.decel + 1e-6, `cambio di velocità ${ss.dv} m/s²`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// R3 (versione ridotta) · chi gioca corre più piano all'indietro (gioco.corsaIndietro)
+test('corsaIndietro: Super Shot sì, la fiera no; il tetto vale solo all\'indietro, verso il proprio fondo', () => {
+  assert.equal(GIOCO_FIERA.corsaIndietro, 0);
+  assert.equal(corsaIndietro(TORINO), false); assert.equal(corsaIndietro(GENERICO), true); assert.equal(corsaIndietro({}), false);
+  assert.ok(NM.CORSA.indietro > 0 && NM.CORSA.indietro <= .4);
+  const R = { accel: 24, decel: 32 };
+  con('generico', null, () => {
+    const k = 1 - NM.CORSA.indietro;
+    assert.ok(Math.abs(NM.corsaVmax(R, 9, 0, 3, 1) - 9*k) < 1e-9, 'dritti all\'indietro, metà di chi gioca (z > 0)');
+    assert.ok(Math.abs(NM.corsaVmax(R, 9, 0, -3, -1) - 9*k) < 1e-9, 'dritti all\'indietro, metà della CPU (z < 0)');
+    assert.equal(NM.corsaVmax(R, 9, 0, -3, 1), 9, 'in avanti: velocità piena');
+    assert.equal(NM.corsaVmax(R, 9, 4, 0, 1), 9, 'di lato: velocità piena');
+    assert.ok(Math.abs(NM.corsaVmax(R, 9, 3, 3, 1) - 9*(1 - NM.CORSA.indietro*Math.SQRT1_2)) < 1e-9, 'in diagonale: in proporzione');
+    assert.equal(NM.corsaVmax(NM.LENTA, 9, 0, 3, 1), 9, '«Lenta» com\'era');
+    assert.equal(NM.corsaVmax(null, 9, 0, 3, 1), 9);
+  });
+  con('generico', { corsaIndietro: 0 }, () => assert.equal(NM.corsaVmax(R, 9, 0, 3, 1), 9));
+});
+
+test('nel motore, Super Shot: all\'indietro chi gioca corre al 70 % della velocità di prima, di lato come prima; nella fiera come sempre', () => {
+  const prova = (ed, g, tx, tz) => con(ed, g, () => {
+    const e = motore({ difficulty: 'leggenda' }), a = e.player;
+    assert.ok(NM.runProfile(e, a), 'a Leggenda chi gioca ha playerRun');
+    a.pos.set(0, 0, 5); a.vel.set(0, 0, 0); a.targetPos.set(tx, 0, tz); a.natpfRunHold = 0;
+    let top = 0;
+    for (let i = 0; i < 240; i++){ e.elapsedTime += DT; e._stepActorFootwork(a, DT); top = Math.max(top, vel(a)); }
+    return top;
+  });
+  const dietro = prova('generico', null, 0, 14), dietroF = prova('torino-2026', null, 0, 14), dietroOff = prova('generico', { corsaIndietro: 0 }, 0, 14);
+  assert.ok(dietroF > 7.5, `fiera: all'indietro fino a ${dietroF.toFixed(2)} m/s`);
+  assert.ok(Math.abs(dietroOff - dietroF) < 1e-9, 'il generico senza la regola corre come la fiera');
+  assert.ok(Math.abs(dietro/dietroF - (1 - NM.CORSA.indietro)) < .02, `Super Shot: all'indietro ${dietro.toFixed(2)} m/s contro ${dietroF.toFixed(2)}`);
+  const lato = prova('generico', null, 5.4, 5), latoF = prova('torino-2026', null, 5.4, 5);
+  assert.ok(Math.abs(lato - latoF) < 1e-9, `di lato come prima: ${lato.toFixed(2)} e ${latoF.toFixed(2)} m/s`);
 });

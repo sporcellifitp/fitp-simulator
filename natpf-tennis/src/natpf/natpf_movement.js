@@ -25,7 +25,7 @@
 // Valori per livello: SKILL_LEVELS[livello].playerRun in natpf_skill.js (Evento: media tra Casual e Pro come il resto).
 // Niente oggetti creati a ogni fotogramma: runStep scrive solo numeri sull'attore.
 import { skillLevel } from './natpf_skill.js';
-import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto, doppioSpazio, campoLimiti } from './natpf_edition.js';   // audit per il lancio (R4, R5, R7, R8): solo nel generico
+import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto, doppioSpazio, campoLimiti, corsaIndietro } from './natpf_edition.js';   // audit per il lancio (R3–R8): solo nel generico
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -75,6 +75,21 @@ export function partnerProfile(engine, actor){
   return !engine.isDoubles || engine.isMultiplayer || engine.natpfSplit?.active ? null : COMPAGNO;
 }
 
+// Audit per il lancio (05/12/2026, rilievo R3, versione ridotta) · CORSA ALL'INDIETRO PIÙ UMANA, solo con gioco.corsaIndietro
+// (il generico) e solo per chi gioca con playerRun (non «Lenta», non i compagni, non la CPU). Prima all'indietro si correva
+// alla velocità piena: fino a 9–10 m/s di schiena verso il fondo. Ora verso il proprio fondo al più
+// (1 − CORSA.indietro·quota all'indietro della direzione) della velocità massima: 70 % correndo dritti all'indietro, piena di
+// lato e in avanti. Il piano d'intercetto usa lo stesso tetto (stessa corsa prevista e vera). Accelerazione e frenata
+// restano quelle: la versione piena del rilievo (14/20 m/s², all'indietro 3–4 m/s) costava 5 punti su 100 a Esperto, e
+// già 18/26 m/s² con questo tetto ne costava 2–3 con il doppio dei colpi in ritardo (misure nel commit)
+export const CORSA = Object.freeze({ indietro: .3 });
+// velocità massima verso la direzione (dx, dz) per chi sta nella metà `half` (+1 / −1) con il profilo R
+export function corsaVmax(R, vmax, dx, dz, half = 1){
+  if (!R || R === LENTA || !corsaIndietro()) return vmax;
+  const d = Math.hypot(dx, dz), back = d > 1e-6 ? Math.max(0, dz*(half < 0 ? -1 : 1)/d) : 0;
+  return vmax*(1 - CORSA.indietro*back);
+}
+
 // ritardo del primo passo (s) per la palla in arrivo: split-step più la lettura della palla veloce
 export function firstStep(R, ballSpeed = 0){
   return finite(R?.split) + finite(R?.read)*clamp((finite(ballSpeed) - finite(R?.readFrom, 18))/Math.max(1, finite(R?.readSpan, 12)));
@@ -117,10 +132,12 @@ export function startHold(engine, actor, R, { hold = 0, t = 0, x = 0, z = 0, thr
 // che serve per arrivarci entro natpfRunBy (almeno R.jog, al più vmax): sulla palla vicina si va al passo e si arriva
 // pronti; sulla palla lontana si corre al massimo e, se il tempo non basta, si colpisce ancora in corsa. Prima si partiva
 // sempre a velocità piena e si aspettava fermi quasi un secondo
-export function runStep(engine, a, dt, R, vmax){
+export function runStep(engine, a, dt, R, vmax0){
   if (!(dt > 0)) return;
   const now = finite(engine?.elapsedTime), hold = finite(a.natpfRunHold, -1) > now;
   const dx = a.targetPos.x - a.pos.x, dz = a.targetPos.z - a.pos.z, d = Math.hypot(dx, dz);
+  // (R3, corsaIndietro: chi gioca corre più piano verso il suo fondo; senza la regola vmax0)
+  const vmax = a === engine?.player ? corsaVmax(R, vmax0, dx, dz, a.sideSign ?? Math.sign(a.pos.z)) : vmax0;
   let cap = vmax, through = false;
   if (finite(a.natpfRunBy) > 0 && Math.abs(a.targetPos.x - finite(a.natpfRunX)) < .01 && Math.abs(a.targetPos.z - finite(a.natpfRunZ)) < .01){
     const left = a.natpfRunBy - now;
