@@ -83,6 +83,10 @@ export default Object.freeze({
   // primi 10 colpi chiari della partita, se il 70% è dalla parte opposta alla palla, il segno si gira una volta.
   // null (la fiera): le regole della modalità fiera (B71), come sempre
   gesti: Object.freeze({ latoDallaPalla: true, votiSegno: Object.freeze({ prova: 3, rilevatore: 6 }), provaIncerta: Object.freeze({ palle: 8, secondi: 18 }), controlloLato: Object.freeze({ colpi: 10, quota: 0.7 }) }),
+  // audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 10): negli scambi lunghi il «Perfetto» non
+  // fallisce più per la sola pressione (diventa una palla corta e alta) e a Leggenda, con lo scambio caldo, la pressione stringe
+  // la finestra del tempo invece di mandare in rete un colpo buono (natpf_edition.js, natpf_stroke_outcome.longRallyRules)
+  scambio: Object.freeze({ pressioneSuPerfetto: false, spanPressCaldo: 2, caldoSulTempo: 1 }),
   // B86 · nomi dei livelli contro il computer nei testi della fine partita (natpf_who.levelName): quelli del menu di Super
   // Shot (natpf_super_shot.LIVELLI). null (la fiera): i nomi di sempre (natpf_who.LEVEL_NAME: Bambini, Facile, Evento…)
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della

@@ -18,6 +18,8 @@ import { netOff } from './natpf_net_play.js'; // B31: regole del gioco a rete (s
 // B36.1: regola nuova della direzione («la punta comanda», solo con l'opzione dello staff «Nuova» e i telefoni con la forma)
 // B36.3: credibilità della punta (credOf): con la punta non credibile la palla di «Classica»
 import { newRuleFor, DIRECTION, credOf } from './natpf_direction.js';
+import { pressioneSuPerfetto, spanPressCaldo, caldoSulTempo } from './natpf_edition.js';   // audit per il lancio (rilievo 10): scambi lunghi del generico
+import { hotSteps } from './natpf_hot_rally.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -276,6 +278,15 @@ export function createRhythm(){
 // 6–8 punti su 50 oltre i 60 colpi): ora uno dei due prima o poi lascia una palla corta e alta, o sbaglia.
 export const RALLY_PRESSURE = Object.freeze({ from: 16, step: .015, max: .45 });
 export const rallyPressure = (strokes, from = RALLY_PRESSURE.from) => 1 - Math.min(RALLY_PRESSURE.max, Math.max(0, finite(strokes) - from)*RALLY_PRESSURE.step);
+// Audit per il lancio (05/12, rilievo 10; pacchetto: scambio, natpf_edition.pressioneSuPerfetto, spanPressCaldo, caldoSulTempo):
+// regole degli scambi lunghi per il colpo numero n (1 = servizio) di chi gioca, da passare a strokeOutcome. perfectSafe: il
+// «Perfetto» non fallisce per la sola pressione (diventa una palla debole, corta e alta); con lo scambio caldo acceso, dal 20°
+// colpo, a Leggenda: spanPress, potenza della pressione sulla finestra del tempo (null: quella del livello), e hotSpan, la
+// pressione dello scambio caldo sulla finestra invece che sulla qualità (0: sulla qualità). La fiera: { false, null, 0 }
+export function longRallyRules(n, hot = false){
+  const caldo = hotSteps(n, hot) > 0;
+  return { perfectSafe: !pressioneSuPerfetto(), spanPress: caldo ? spanPressCaldo() : null, hotSpan: caldo ? caldoSulTempo() : 0 };
+}
 
 // Qualità del tempo: piena dentro la finestra, scende oltre (fino a metà)
 export const timingQualityOf = t => 1 - .5*clamp(Math.abs(finite(t)) - 1, 0, 1);
@@ -313,7 +324,12 @@ export const aimForLanding = (x, x0, xMax = OUTCOME.xMax) => (x - x0)/Math.max(.
 // B36.3 (docs/b77/direzione-b36-3.md): con la regola nuova la punta comanda quanto è credibile (intent.faceCred, 0…1: 1 fino a
 // 45° di scarto, 0 da 60° o se lo scarto manca; senza il campo 0). Con la punta non credibile la palla è quella di
 // «Classica» per lo stesso colpo; l'esito porta cred (0…1) accanto a rule: 'nuova'
-export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz = null, contact = 1, hitX = 0, hitZ = null, quality = 1, touch = quality, pressure = 1, hotPress = 1, rhythm = 0, rhythmLag = 0, contactY = 1, volley = false, net = false, shortBall = false, level = {}, dir = null } = {}){
+// perfectSafe, spanPress, hotSpan (audit per il lancio, rilievo 10: longRallyRules, solo nel generico): il colpo con il voto
+// «Perfetto» che fallirebbe per la sola pressione degli scambi lunghi diventa una palla debole (corta e alta, weak) invece di
+// andare in rete o lunga; dove il livello stringe la finestra con la pressione (ASSIST.spanPress, solo Leggenda) spanPress
+// sostituisce la potenza e hotSpan porta lì anche la pressione dello scambio caldo (hotPress), che allora non toglie più
+// qualità. Senza (false, null, 0) l'esito di sempre, identico
+export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz = null, contact = 1, hitX = 0, hitZ = null, quality = 1, touch = quality, pressure = 1, hotPress = 1, rhythm = 0, rhythmLag = 0, contactY = 1, volley = false, net = false, shortBall = false, level = {}, dir = null, perfectSafe = false, spanPress = null, hotSpan = 0 } = {}){
   const O = OUTCOME;
   let shot = String(intent.shot || 'topspin').toUpperCase();
   const power = clamp(finite(intent.power, .5)), want = clamp(finite(intent.depth, power)), rise = clamp(finite(intent.rise), -1, 1);
@@ -325,7 +341,7 @@ export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz
   // spanPress (B18.2 passo 3, solo Leggenda): negli scambi lunghi la finestra del tempo si stringe con la pressione
   // (× pressione^spanPress, mai sotto 0,2^spanPress): il colpo esce di lato «in anticipo» o «in ritardo», con il voto che lo dice
   const volleyNet = !!volley && zKnown && zc <= O.volleyHoldZ && !netOff();     // B31: volée vicino alla rete (finestra più larga, bordo morbido)
-  const AS = assistOf(level), span = directionSpan(level)*slowFactor(ballVz)*(AS.spanPress ? clamp(finite(pressure, 1), .2, 1)**AS.spanPress : 1)*(volleyNet ? O.volleySpan : 1), late = Number.isFinite(lateSpan) ? clamp(lateSpan*(volleyNet ? O.volleySpan : 1), .04, span) : span;
+  const AS = assistOf(level), spP = AS.spanPress && Number.isFinite(spanPress) ? spanPress : AS.spanPress, spH = AS.spanPress && hotSpan > 0 ? hotSpan : 0, span = directionSpan(level)*slowFactor(ballVz)*(spP ? clamp(finite(pressure, 1), .2, 1)**spP : 1)*(spH ? clamp(finite(hotPress, 1), .2, 1)**spH : 1)*(volleyNet ? O.volleySpan : 1), late = Number.isFinite(lateSpan) ? clamp(lateSpan*(volleyNet ? O.volleySpan : 1), .04, span) : span;
   // tempo in unità della finestra della direzione (+ anticipo). Oltre ±1 la palla continua ad andare verso l'esterno
   // fino alla fine della finestra d'impatto (prima si fermava a 1,6 unità: nell'ultimo 40% della finestra tutte le
   // palle uguali). ±4 è oltre ogni finestra d'impatto, solo per sicurezza
@@ -338,7 +354,7 @@ export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz
   const lag = clamp(finite(rhythmLag), 0, RHYTHM.lagMax);
   const te = lag > 0 ? unitsOf(finite(timing) + lag) : t, excess = Math.max(0, Math.abs(te) - 1);
   const rRest = clamp(clamp(finite(rhythm), -RHYTHM.lateMax, RHYTHM.max) + lag/late, -RHYTHM.max, RHYTHM.max);
-  const qs = clamp(timingQualityOf(t)*clamp(finite(quality, 1)), .2, 1), q = clamp(qs*clamp(finite(pressure, 1))*clamp(finite(hotPress, 1)), .2, 1);
+  const qs = clamp(timingQualityOf(t)*clamp(finite(quality, 1)), .2, 1), q = clamp(qs*clamp(finite(pressure, 1))*(spH ? 1 : clamp(finite(hotPress, 1))), .2, 1);
   // qualità sotto failQ: fallito (in corsa, in allungo, palla veloce, sotto pressione); a rete, per la sola situazione e fino a
   // netQSpan sotto, colpo controllato con dispersione (B17.4) invece della palla debole uguale per tutti i gesti
   const fq = finite(AS.failQ, 0), belowFq = q < fq && shot !== 'DROP', pressured = belowFq && qs >= fq;
@@ -421,7 +437,8 @@ export function strokeOutcome({ intent = {}, timing = 0, lateSpan = null, ballVz
   const vk = volleyNet ? O.volleySpan : 1, g = swingGrade(t*vk*(level?.timingSpan || span/vk), level);
   // Palla corta raggiunta nella finestra utile: corsa e pressione producono una risposta debole, non errore obbligato.
   // (B17.4: solo oltre netQSpan sotto failQ, cioè raggiunta all'ultimo; prima ogni colpo a rete sotto failQ era così)
-  const weak = failed && !DC && ((shortBall && excess === 0) || (!pressured && (!!volley || !!net) && g.grade === 'PERFECT'));
+  // (audit per il lancio, rilievo 10: con perfectSafe anche il «Perfetto» che fallirebbe per la sola pressione dello scambio lungo)
+  const weak = failed && !DC && ((shortBall && excess === 0) || (!pressured && (!!volley || !!net) && g.grade === 'PERFECT') || (!!perfectSafe && pressured && g.grade === 'PERFECT'));
   const netFault = (finite(contactY, 1) < O.netLowY && excess > O.netExcess) || (failed && !weak && finite(contactY, 1) < 1) || !!DC?.net;
   if (failed && !weak && !netFault) depth = Math.max(depth, 12.6 + (fq - q)*4);
   let lift = clear;

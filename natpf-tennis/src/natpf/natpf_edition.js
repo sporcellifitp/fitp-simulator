@@ -211,6 +211,21 @@ export const campoLimiti = (ed = edizione()) => giocoVal('campoLimiti', ed) > 0;
 export const pausaRincorsa = (ed = edizione()) => giocoVal('pausaRincorsa', ed) > 0;
 export const corsaIndietro = (ed = edizione()) => giocoVal('corsaIndietro', ed) > 0;
 export const profonditaLenta = (ed = edizione()) => Math.min(0, giocoVal('profonditaLenta', ed));
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 10) · scambi lunghi (pacchetto: scambio; la
+// fiera li dichiara neutri e gioca come sempre). Le prove li forzano con impostaGioco come le regole del gioco.
+//   pressioneSuPerfetto: false = un colpo con il voto «Perfetto» non fallisce più per la sola pressione dello scambio lungo:
+//               diventa una palla corta e alta, che la CPU può attaccare («palla debole: scambio lungo»,
+//               natpf_stroke_outcome.strokeOutcome, perfectSafe). Assente o true (la fiera): fallisce come sempre
+//   spanPressCaldo: a Leggenda, con lo scambio caldo (dal 20° colpo, natpf_hot_rally), la finestra del tempo si stringe con la
+//               pressione degli scambi lunghi a questa potenza invece che alla terza (ASSIST.leggenda.spanPress 3). Assente,
+//               null o negativo: come sempre
+//   caldoSulTempo: a Leggenda, con lo scambio caldo, la pressione in più dello scambio caldo (natpf_hot_rally.hotPressure)
+//               stringe la finestra del tempo (a questa potenza) invece di togliere qualità al colpo: lo scambio finisce
+//               con un colpo «in anticipo» o «in ritardo» che il voto dice, non con un colpo buono che va in rete per
+//               «scambio lungo». 0 o assente: come sempre (qualità × pressione)
+export const pressioneSuPerfetto = (ed = edizione()) => { const f = giocoForzatoVal('pressioneSuPerfetto'); return f != null ? f > 0 : ed?.scambio?.pressioneSuPerfetto !== false; };
+export const spanPressCaldo = (ed = edizione()) => { const f = giocoForzatoVal('spanPressCaldo'), v = f != null ? f : ed?.scambio?.spanPressCaldo; return Number.isFinite(v) && v >= 0 ? v : null; };
+export const caldoSulTempo = (ed = edizione()) => { const f = giocoForzatoVal('caldoSulTempo'), v = f != null ? f : ed?.scambio?.caldoSulTempo; return Number.isFinite(v) && v > 0 ? v : 0; };
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });
