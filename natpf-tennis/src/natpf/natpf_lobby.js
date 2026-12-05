@@ -42,6 +42,7 @@ import { readBallTrail, writeBallTrail, trailToast } from './natpf_ball_glow.js'
 import { forehandVideoEnabled, setForehandVideo, writeForehandVideo, forehandVideoToast } from './natpf_forehand_video.js';   // B23 (prova)
 import { writeRealBounce, realBounceToast } from './natpf_rimbalzo.js';
 import { sceltaRimbalzo, livelliGrafica, edizione } from './natpf_edition.js';   // B82.2: Opzioni → «Rimbalzo realistico» (resta, spento di base: decisione dell'utente del 04/12); B86: «Qualità grafica»
+import { readDisplayLagMs } from './natpf_phone_racket.js';   // B98: ritardo salvato sotto «Sincronizza lo schermo»
 import { NOMI_GRAFICA } from './natpf_qualita.js';
 import { WHO_LEVEL, WHO_DEFAULT, baseLevel, urlLevel, isCpuLevel, whoOfLevel, levelSummary, whoNote, LEVEL_NAME, OPPONENT_NAME, OPPONENTS_NAME, withPartner } from './natpf_who.js'; // B18.2 gruppo 3: «Chi gioca»; B72: nomi senza «CPU»
 import { eventoRestart } from './natpf_skill.js';
@@ -486,6 +487,8 @@ export class NatpfLobby {
     if (name === 'intro'){ this.ui.intro?.play('full'); return; }
     // calibrazione dello schermo (natpf_calibra.js): riquadro sopra tutto, i tasti li prende lui
     if (name === 'calibra'){ this.ui.calibra?.open(); return; }
+    // B98: «Sincronizza lo schermo» di Super Shot, la prova del ritardo della diagnostica in versione per casa
+    if (name === 'sincro'){ if (!this.ui.diag?.lagTest?.start({ casa: true })) this.ui.toast?.('Collega il telefono e attiva i sensori, poi rifai la prova.'); return; }
     this.paint();
   }
   // scia luminosa della palla (natpf_ball_glow.js, B22): vale subito e resta salvata
@@ -682,6 +685,10 @@ export class NatpfLobby {
     const gq = this.engine.natpfArena?.qualita;   // B86 (la riga c'è solo nel generico)
     $('natpf-grafica-row')?.classList.toggle('hidden', !livelliGrafica() || !gq);
     for (const b of this.el.querySelectorAll('[data-natpf-grafica]')){ const on = b.dataset.natpfGrafica === gq?.scelta; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
+    // B98: «Sincronizza lo schermo» solo in Super Shot, con il ritardo salvato sotto la riga
+    const sincro = !!this.ui.superShot, lagMs = sincro ? readDisplayLagMs() : 0, sincroSum = $('natpf-sincro-sum');
+    $('natpf-sincro-row')?.classList.toggle('hidden', !sincro);
+    if (sincroSum){ sincroSum.classList.toggle('hidden', !sincro); const t = lagMs ? `Ritardo dello schermo salvato: ${lagMs} ms` : 'Ritardo dello schermo non ancora misurato'; if (sincroSum.textContent !== t) sincroSum.textContent = t; }
     const trail = this.engine.natpfBallGlow ? !!this.engine.natpfBallGlow.enabled : readBallTrail();
     for (const b of this.el.querySelectorAll('[data-natpf-trail]')){ const on = (b.dataset.natpfTrail === '1') === trail; b.classList.toggle('selected', on); b.setAttribute('aria-checked', String(on)); }
     const cue = this.ui.cue ? this.ui.cue.pref : readCue();
@@ -946,6 +953,8 @@ export class NatpfLobby {
   }
   _key(e){
     if (this.ui.intro?.active) return;
+    // B98: prova del ritardo aperta («Sincronizza lo schermo»): i tasti sono suoi (Esc la annulla), non del menu sotto
+    if (this.ui.diag?.lagTest?.layer) return;
     if (e.ctrlKey || e.metaKey || e.altKey) return;     // scorciatoie (pannello dell'addetto, browser): non sono del menu
     // B86: Super Shot in vista (menu e pagina «Partita» dell'edizione generica): frecce, Invio, Esc e Indietro sono suoi
     // (anche Esc nel campo del codice d'invito); i fogli aperti sopra (guida, telefono) restano della lobby

@@ -602,6 +602,15 @@
               ><button type="button" class="seg-btn" data-natpf-grafica="basso" role="radio" title="La più leggera: telefoni e computer senza scheda video">Bassa</button>
             </div>
           </div>
+          <!-- B98 (05/12, proposta dell'audit per il lancio, scelta dell'utente): prova del ritardo dello schermo per chi gioca
+               su una TV lenta (natpf_lag_test.js, prima solo nella diagnostica). Solo Super Shot: nella fiera resta nascosta -->
+          <div class="lobby-row hidden" id="natpf-sincro-row">
+            <span class="lobby-label">Sincronizza lo schermo</span>
+            <div class="lobby-seg">
+              <button type="button" class="seg-btn" data-option="sincro" title="20 secondi: un colpo secco con il telefono ogni volta che la palla tocca terra">Prova del ritardo…</button>
+            </div>
+          </div>
+          <p class="lobby-note lobby-status hidden" id="natpf-sincro-sum" role="status"></p>
           <!-- B97.13 · campo dove si gioca (natpf_campi.js), anche qui oltre che prima della partita: con Super Shot «Stadio»
                (lo stadio di J è uno dei campi). Stessi pulsanti [data-campo] della lobby (setCampo); senza Stadio resta nascosta -->
           <div class="lobby-row hidden" id="natpf-campo-row">

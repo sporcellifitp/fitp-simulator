@@ -135,7 +135,9 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
   Prova D4 di `natpf-b90-super-shot.test.mjs` resa stabile sotto carico (18/18, sei alla volta).
 - 05/12: durata di base di Super Shot «Al meglio di 3» (scelta dell'utente; `SCELTE_BASE.durata` '3'). Gioco 2407/2407,
   sito 408/408, build, impronta della fiera invariata.
-- **Prossima azione esatta:** chiedere all'utente, una alla volta: voce «Sincronizza lo schermo» nelle opzioni di Super Shot (`natpf_lag_test.js`),
+- 05/12: «Sincronizza lo schermo» nelle opzioni di Super Shot (scelta dell'utente): apre la prova del ritardo in versione
+  per casa. Gioco 2410/2410, sito 408/408, build, impronta della fiera invariata; provato in Chromium.
+- **Prossima azione esatta:** chiedere all'utente la
   versione nuova con sito e installer pubblicati insieme (i commit dell'audit cambiano i pacchetti). Poi la prova nel
   browser `tools/e2e/natpf-1v1-p2p.mjs` (2 controlli che aspettano «ready/playing» del Player 2: con Super Shot la riga
   resta «lobby» finché la finestra non è «entrata», `natpf_versus_ui.js:398`). L'agente dell'audit continua sul suo ramo
