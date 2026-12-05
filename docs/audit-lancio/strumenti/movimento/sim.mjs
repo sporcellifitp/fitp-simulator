@@ -6,7 +6,7 @@
 // Uso (dalla cartella natpf-tennis):
 //   node --import ./test/register.mjs ../docs/audit-lancio/strumenti/movimento/sim.mjs \
 //        [--ed=fiera|generico] [--formato=singles|doubles] [--fps=60|30|120|144|irr] [--livelli=casual,evento,pro,leggenda,bambini]
-//        [--profilo=umano] [--punti=120] [--semi=3] [--json] [--traccia=file.csv --tracciaSec=40]
+//        [--profilo=umano] [--punti=120] [--semi=3] [--json] [--traccia=file.csv --tracciaSec=40] [--gioco=chiave=valore,…]
 // Non scrive niente nel repository. Solo lettura del gioco: aggancia funzioni sull'istanza del motore.
 import path from 'node:path';
 import fs from 'node:fs';
@@ -20,6 +20,9 @@ const has = k => process.argv.includes(`--${k}`);
 const ED = arg('ed', 'fiera') === 'generico' ? 'generico' : 'torino-2026';
 const NE = await imp('src/natpf/natpf_edition.js');
 NE.impostaEdizione(ED);
+// --gioco=chiave=valore,…: valori di gioco forzati (natpf_edition.impostaGioco), per misurare una regola accesa e spenta
+const GIOCO = Object.fromEntries((arg('gioco', '') || '').split(',').filter(Boolean).map(x => { const [k, v] = x.split('='); return [k, +v]; }));
+if (Object.keys(GIOCO).length) NE.impostaGioco(GIOCO);
 const { simulate } = await imp('scripts/audit/rally-balance.mjs');
 const { mulberry32 } = await imp('scripts/audit/headless-engine.mjs');
 const NS = await imp('src/natpf/natpf_skill.js');
@@ -241,7 +244,7 @@ for (const difficulty of livelli){
     return run({ difficulty, profile: profilo, points: punti, seed, fps, doubles, trace: i === 0 && arg('traccia') && difficulty === livelli[0] ? { file: arg('traccia'), sec: +(arg('tracciaSec', 40)) } : null }); });
   ALL[difficulty] = summarize(merge(runs), doubles);
 }
-const head = { proto: PROTO, edizione: ED, formato: doubles ? 'doubles' : 'singles', fps, profilo, punti, semi };
+const head = { proto: PROTO, gioco: GIOCO, edizione: ED, formato: doubles ? 'doubles' : 'singles', fps, profilo, punti, semi };
 if (has('json')) console.log(JSON.stringify({ ...head, livelli: ALL }, null, 1));
 else {
   console.log(`# ${JSON.stringify(head)}`);

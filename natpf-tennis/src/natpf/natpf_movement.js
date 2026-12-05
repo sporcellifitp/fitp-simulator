@@ -25,6 +25,7 @@
 // Valori per livello: SKILL_LEVELS[livello].playerRun in natpf_skill.js (Evento: media tra Casual e Pro come il resto).
 // Niente oggetti creati a ogni fotogramma: runStep scrive solo numeri sull'attore.
 import { skillLevel } from './natpf_skill.js';
+import { lentaInerzia, compagniInerzia } from './natpf_edition.js';   // audit per il lancio (R4): solo nel generico
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -49,6 +50,29 @@ export function runProfile(engine, actor){
   // docs/revisione-finale-2026-11-13.md)
   const R = skillLevel(engine.matchConfig?.difficulty).playerRun;
   return R && finite(R.accel) > 0 ? R : null;
+}
+
+// Audit per il lancio (05/12/2026, docs/audit-lancio/rilievi/movimento.md R4) · INERZIA DOVE NON C'ERA, solo nel generico.
+// Prima il livello «Lenta» (Bambini, playerRun null) e i compagni del doppio si muovevano con la velocità di prima: da
+// fermi a velocità piena (8–10 m/s) in un passo e fermi di colpo sul bersaglio (accelerazione misurata 600–1200 m/s²):
+// scatti e strappi, e a «Lenta» più di un secondo fermo prima di ogni colpo.
+// LENTA (gioco.lentaInerzia): chi gioca accelera e frena con runStep come agli altri livelli, ma molto più svelto (da fermo
+// a 10 m/s in un terzo di secondo) e senza split-step: il piano d'intercetto, la portata e i tempi di Bambini restano
+// quelli (natpf_impact.planPlayerIntercept con R null), quindi un bambino non perde palle per l'accelerazione. Arriva
+// «giusto in tempo» (startHold dal piano) e dopo il colpo rientra come agli altri livelli (game_engine._natpfRientroGiusto).
+// COMPAGNO (gioco.compagniInerzia): i due compagni (di chi gioca e della CPU) accelerano e frenano verso il loro bersaglio.
+// I colpi dei compagni partono come sempre (al tempo previsto e sul punto previsto della palla)
+export const LENTA = Object.freeze({ accel: 34, decel: 44, jog: 3, settle: .15 });
+export const COMPAGNO = Object.freeze({ accel: 28, decel: 36, jog: 2.5 });
+// partita vera contro la CPU (come runProfile): né due computer, né stesso schermo, né demo, allenamento, eventi, prove
+const controCpu = engine => !(engine.isMultiplayer || engine.versus?.active || engine.natpfSplit?.active || engine.autoPlayMode || engine.natpfUi?.training?.active || engine.natpfUi?.events?.active || engine.natpfUi?.trial?.active);
+export function lentaProfile(engine, actor){
+  if (moveOff() || !engine || !actor || actor !== engine.player || !lentaInerzia() || !controCpu(engine)) return null;
+  return skillLevel(engine.matchConfig?.difficulty).playerRun ? null : LENTA;
+}
+export function partnerProfile(engine, actor){
+  if (moveOff() || !engine || !actor || !compagniInerzia() || (actor !== engine.playerPartner && actor !== engine.opponentPartner)) return null;
+  return !engine.isDoubles || engine.isMultiplayer || engine.natpfSplit?.active ? null : COMPAGNO;
 }
 
 // ritardo del primo passo (s) per la palla in arrivo: split-step più la lettura della palla veloce

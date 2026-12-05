@@ -112,7 +112,15 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               una statua nello stesso passo, e nella pausa tutti vanno a piedi al posto del prossimo servizio invece di
 //               comparirci di colpo (natpf_movement.pausaStep, PAUSA); 0 = come sempre. Punteggio, battuta, fasi e tempi
 //               non cambiano, e al servizio i posti sono quelli di sempre: la palla e gli esiti restano gli stessi
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0 });
+//   compagniInerzia: audit per il lancio (05/12, rilievo R4): 1 = nel doppio i due compagni accelerano e frenano
+//               (natpf_movement.COMPAGNO) invece di passare da fermi a 8–10 m/s in un passo, e al servizio stanno già al
+//               loro posto d'attesa (natpf_doubles.partnerHome e lo specchio per il compagno della CPU) invece di saltarci al
+//               primo colpo; 0 = come sempre
+//   lentaInerzia: audit per il lancio (05/12, rilievo R4): 1 = al livello «Lenta» (bambini) chi gioca accelera e frena
+//               (natpf_movement.LENTA, più svelto degli altri livelli: un bambino non perde palle per l'accelerazione) e
+//               arriva sulla palla e al rientro «giusto in tempo» invece di scattare a 10 m/s e aspettare fermo più di un
+//               secondo; il piano d'intercetto e la portata restano quelli di Bambini; 0 = come sempre
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -124,6 +132,8 @@ export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 export const salitaRete = (ed = edizione()) => giocoVal('salitaRete', ed) > 0;
 export const rientroGiusto = (ed = edizione()) => giocoVal('rientroGiusto', ed) > 0;
 export const finePuntoMorbido = (ed = edizione()) => giocoVal('finePuntoMorbido', ed) > 0;
+export const compagniInerzia = (ed = edizione()) => giocoVal('compagniInerzia', ed) > 0;
+export const lentaInerzia = (ed = edizione()) => giocoVal('lentaInerzia', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });

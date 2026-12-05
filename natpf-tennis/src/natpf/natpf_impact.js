@@ -21,7 +21,7 @@ import { IMPACT, impactWindow, lateSpanOf, directionSpan, slowFactor, OUTCOME } 
 import { skillLevel } from './natpf_skill.js';
 import { helpOf, helpLevel, openRun } from './natpf_duo_rules.js';
 import { NET_PLAY } from './natpf_net_play.js';
-import { runProfile, firstStep, afterHold, runTime, startHold, runThrough } from './natpf_movement.js'; // B32: accelerazione e primo passo
+import { runProfile, firstStep, afterHold, runTime, startHold, runThrough, lentaProfile } from './natpf_movement.js'; // B32: accelerazione e primo passo
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -232,6 +232,8 @@ export function planPlayerIntercept(engine, actor, { groundOnly = false } = {}){
   actor.targetPos.set(p.x, 0, p.z);
   // B32: split-step, arrivo giusto in tempo e, sulla palla lontana senza il tempo di fermarsi, colpo in corsa
   if (R) startHold(engine, actor, R, { hold, t: s.t, x: p.x, z: p.z, through: runThrough(R, { slack: s.t - need(s), run: Math.hypot(p.x - actor.pos.x, p.z - actor.pos.z), reached: kind !== 'stretch' }) });
+  // audit per il lancio (R4, gioco.lentaInerzia): a «Lenta» il piano resta quello di sempre, ma il passo arriva giusto in tempo
+  else { const L = lentaProfile(engine, actor); L && startHold(engine, actor, L, { t: s.t, x: p.x, z: p.z }); }
   // in corsa: poco margine tra quando si arriva e quando arriva la palla (o non ci si arriva)
   const run = Math.hypot(p.x - actor.pos.x, p.z - actor.pos.z);
   const stretch = kind === 'stretch' ? 1 : Math.max(clamp(1 - (s.t - need(s))/PLAN.slackFull, 0, 1), PLAN.runWeight*clamp((run - PLAN.runFrom)/PLAN.runSpan, 0, 1));

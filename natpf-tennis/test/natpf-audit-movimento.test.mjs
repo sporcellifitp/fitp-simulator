@@ -70,9 +70,9 @@ test('nel motore: piantato per RIENTRO.pianta secondi, poi arrivo poco prima del
     const tc = NI.predictBall(c.ball).find(p => p.bounces === 1).t;
     c._natpfRientroGiusto();
     assert.ok(b.natpfRunBy - 10 >= RIENTRO.pianta + RIENTRO.minimo - 1e-9 && b.natpfRunBy - 10 >= tc - RIENTRO.margine - 1e-9, `arrivo ${b.natpfRunBy - 10} s, rimbalzo ${tc}`);
-    // dove chi gioca non ha accelerazione e frenata (Bambini, sfida tra due computer) non cambia niente
-    for (const set of [x => { x.matchConfig.difficulty = 'bambini'; }, x => { x.isMultiplayer = true; }]){
-      const k = dopoIlColpo(); set(k); k._natpfRientroGiusto();
+    // dove chi gioca non ha accelerazione e frenata (sfida tra due computer; Bambini senza gioco.lentaInerzia, R4) non cambia niente
+    for (const set of [x => { x.matchConfig.difficulty = 'bambini'; impostaGioco({ lentaInerzia: 0 }); }, x => { x.isMultiplayer = true; }]){
+      const k = dopoIlColpo(); set(k); k._natpfRientroGiusto(); impostaGioco(null);
       assert.equal(k.player.natpfRunHold, 0); assert.equal(k.player.natpfRunBy, 0);
     }
   });

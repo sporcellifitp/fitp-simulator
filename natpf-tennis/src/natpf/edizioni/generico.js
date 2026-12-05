@@ -46,7 +46,9 @@ export default Object.freeze({
   // per poi aspettare fermo: resta piantato un attimo e rientra al passo che serve (natpf_edition.js, RIENTRO)
   // finePuntoMorbido 1 (audit per il lancio, 04/12): a punto finito nessuno si blocca di colpo e nessuno compare di colpo al
   // servizio: chi correva frena e tutti vanno a piedi al posto del prossimo punto (natpf_movement.js, PAUSA)
-  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1 }),
+  // compagniInerzia 1 (audit per il lancio, 05/12): nel doppio i compagni accelerano e frenano e al servizio sono già al loro
+  // posto d'attesa; lentaInerzia 1: a «Lenta» chi gioca accelera e frena (svelto) e arriva giusto in tempo (natpf_movement.js)
+  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1, compagniInerzia: 1, lentaInerzia: 1 }),
   // B94 (29/11/2026): lancio con la palla nella mano (carica in s, rilascio [lato, altezza, avanti] in m da chi batte, braccio
   // teso sopra il rilascio in m) e palla in proporzione (diametro minimo rispetto all'altezza dello schermo, scala massima
   // del modello della palla): natpf_lancio_mano.js

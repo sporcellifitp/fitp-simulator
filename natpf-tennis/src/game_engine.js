@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO, finePuntoMorbido } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO, finePuntoMorbido, compagniInerzia } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -1362,10 +1362,10 @@ export class NatpfTennisEngine {
         this.player.pos.set(-n, 0, S.BASELINE_Z - 0.35),
         this.player.targetPos.copy(this.player.pos),
         this.ball.pos.set(-s + 0.28, 1.12, -S.BASELINE_Z + 0.15));
-    const h = this.score.deuceSide ? -2.05 : 2.05;
-    this.playerPartner.pos.set(h, 0, 5.2),
+    const h = this._natpfPostiCompagni();
+    this.playerPartner.pos.set(h[0], 0, h[1]),
       this.playerPartner.targetPos.copy(this.playerPartner.pos),
-      this.opponentPartner.pos.set(-h, 0, -5.2),
+      this.opponentPartner.pos.set(h[2], 0, h[3]),
       this.opponentPartner.targetPos.copy(this.opponentPartner.pos),
       this._applyMatchFormat(),
       this._natpfStandStill(!0), // NATPF B18.2 (D11): i quattro personaggi partono fermi a ogni servizio
@@ -1961,10 +1961,22 @@ export class NatpfTennisEngine {
   // confronta uno per uno. Un solo oggetto, riusato
   _natpfPostiServizio() {
     const Q = this._natpfPosti || (this._natpfPosti = { player: [0, 0], playerPartner: [0, 0], opponent: [0, 0], opponentPartner: [0, 0] }),
-      d = !!this.score.deuceSide, s = d ? 1.35 : -0.55, n = d ? -2.35 : 2.15, h = d ? -2.05 : 2.05, batte = this.score.server === "player";
+      d = !!this.score.deuceSide, s = d ? 1.35 : -0.55, n = d ? -2.35 : 2.15, h = this._natpfPostiCompagni(), batte = this.score.server === "player";
     (Q.player[0] = batte ? s : -n), (Q.player[1] = batte ? S.BASELINE_Z + 0.12 : S.BASELINE_Z - 0.35);
     (Q.opponent[0] = batte ? n : -s), (Q.opponent[1] = batte ? -S.BASELINE_Z + 0.35 : -S.BASELINE_Z - 0.12);
-    (Q.playerPartner[0] = h), (Q.playerPartner[1] = 5.2), (Q.opponentPartner[0] = -h), (Q.opponentPartner[1] = -5.2);
+    (Q.playerPartner[0] = h[0]), (Q.playerPartner[1] = h[1]), (Q.opponentPartner[0] = h[2]), (Q.opponentPartner[1] = h[3]);
+    return Q;
+  }
+  // Posti dei due compagni al servizio [x, z del compagno di chi gioca, x, z del compagno della CPU]. Di sempre (±2,05, ±5,2);
+  // audit per il lancio (R4, gioco.compagniInerzia, solo il doppio contro la CPU): il posto d'attesa dello scambio
+  // (NDB.partnerHome, e lo specchio per il compagno della CPU: il suo bersaglio a palla centrale, ±1,35, −5,1). Prima il
+  // compagno di chi gioca partiva da (±2,05, 5,2) e al primo colpo saltava di lato di 0,65 m sul posto d'attesa
+  _natpfPostiCompagni() {
+    const Q = this._natpfPostiC || (this._natpfPostiC = [0, 0, 0, 0]), d = !!this.score.deuceSide;
+    if (compagniInerzia() && NDB.newDoubles(this)) {
+      const H = NDB.partnerHome(this);
+      (Q[0] = H.x), (Q[1] = H.z), (Q[2] = d ? 1.35 : -1.35), (Q[3] = -5.1);
+    } else (Q[0] = d ? -2.05 : 2.05), (Q[1] = 5.2), (Q[2] = -Q[0]), (Q[3] = -5.2);
     return Q;
   }
   // Un passo della pausa morbida. Tra i punti (POINT_OVER): frenata per PAUSA.attesa secondi, poi verso i posti del
@@ -3103,7 +3115,7 @@ export class NatpfTennisEngine {
   // non a Bambini); chiamata subito dopo aver scelto il posto del rientro (recoverAfterShot), con la palla già lanciata
   _natpfRientroGiusto() {
     if (!rientroGiusto()) return;
-    const a = this.player, R = NM.runProfile(this, a);
+    const a = this.player, R = NM.runProfile(this, a) || NM.lentaProfile(this, a); // (R4: anche a «Lenta», con lentaInerzia)
     if (!R) return;
     const path = NI.predictBall(this.ball), p = path.find((q) => q.bounces === 1) || path[path.length - 1],
       tb = p ? p.t : 1; // secondi al primo rimbalzo della propria palla
@@ -3786,9 +3798,11 @@ export class NatpfTennisEngine {
       natpfMatch = natpfHuman && !this.autoPlayMode && !this.natpfUi?.training?.active && !this.natpfUi?.events?.active && !this.natpfUi?.trial?.active;
     // B32: chi gioca contro la CPU accelera e frena, con lo split-step al colpo della CPU (natpf_movement.js); null: come prima.
     // Il riposo della stanchezza è la quota di velocità che manca alla massima (NS.fatigueStep, restShare)
-    const natpfRun = natpfHuman ? NM.runProfile(this, e) : null;
+    // Audit per il lancio (R4, solo nel generico): accelerazione e frenata anche a «Lenta» (NM.lentaProfile) e per i due
+    // compagni del doppio (NM.partnerProfile), con lo stesso passo; null: la velocità di prima, qui sotto
+    const natpfRun = natpfHuman ? NM.runProfile(this, e) || NM.lentaProfile(this, e) : NM.partnerProfile(this, e);
     natpfMatch && NS.fatigueStep(this, e, { vx: e.vel.x, speed: e.vel.length(), dt: t, inPoint: this.phase === "RALLY" || this.phase === "SERVE_TOSS", restShare: natpfRun ? 1 - e.vel.length() / Math.max(1, e.maxSpeed) : null });
-    if (natpfRun) return void NM.runStep(this, e, t, natpfRun, e.maxSpeed * NS.moveFactor(this, e));
+    if (natpfRun) return void NM.runStep(this, e, t, natpfRun, e.maxSpeed * (natpfHuman ? NS.moveFactor(this, e) : 1));
     if (s > 0.08) {
       const n = Math.min(s, e.maxSpeed * (natpfHuman ? NS.moveFactor(this, e) : 1) * t),
         h = (i / s) * (n / t),
