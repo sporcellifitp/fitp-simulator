@@ -2,6 +2,7 @@
 // rilievi R3–R8 e il salto residuo della Leggenda al servizio). La prima parte (R1, R2) è in natpf-audit-movimento.test.mjs.
 // R4, gioco.lentaInerzia e gioco.compagniInerzia: a «Lenta» (Bambini) e per i compagni del doppio accelerazione e frenata
 // al posto della velocità di prima (da fermi a 8–10 m/s in un passo), e al servizio i compagni al loro posto d'attesa.
+// R5, gioco.cpuPianta: la CPU si pianta prima del colpo (niente colpi scivolando) e non parte dalla parte sbagliata.
 // Solo nel generico: la fiera resta com'era (la sua impronta è in natpf-b86-cpu-servizio.test.mjs).
 // Motore vero senza disegno: quello che si vede a schermo non è provato qui.
 // node --import ./test/register.mjs --test test/natpf-audit-movimento-2.test.mjs
@@ -11,7 +12,7 @@ import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
 import * as NM from '../src/natpf/natpf_movement.js';
 import * as NDB from '../src/natpf/natpf_doubles.js';
-import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -144,4 +145,61 @@ test('partita simulata, Super Shot: a «Lenta» niente strappi e meno attesa fer
   assert.ok(ss.attesa50 < prima.attesa50 - .2, `fermo prima del colpo ${ss.attesa50} s (prima ${prima.attesa50})`);
   const d = con('generico', null, () => misura({ difficulty: 'pro', doppio: true, chi: ['playerPartner', 'opponentPartner'] }));
   for (const k of ['playerPartner', 'opponentPartner']) assert.ok(d.acc[k].max <= LIM(NM.COMPAGNO), `${k}: ${JSON.stringify(d.acc[k])}`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// R5 · la CPU si pianta prima del colpo e non parte dalla parte sbagliata (gioco.cpuPianta)
+test('cpuPianta: Super Shot sì, la fiera no; mai alla Leggenda (arriva già ferma) né tra due computer', () => {
+  assert.equal(GIOCO_FIERA.cpuPianta, 0);
+  assert.equal(cpuPianta(TORINO), false); assert.equal(cpuPianta(GENERICO), true); assert.equal(cpuPianta({}), false);
+  assert.equal(cpuPianta(), false, 'le prove girano con la fiera');
+  assert.ok(NM.PIANTA.prima > 0 && NM.PIANTA.prima <= .3 && NM.PIANTA.lato < 1, 'ci si pianta solo all\'ultimo e solo con la palla comoda');
+  for (const [ed, diff, set] of [['torino-2026', 'pro'], ['generico', 'leggenda'], ['generico', 'pro', x => { x.isMultiplayer = true; }]]) con(ed, null, () => {
+    const e = motore({ difficulty: diff }); set?.(e);
+    e.ball.inPlay = true; e.ball.lastHitter = 'player'; e.ball.vel.set(0, 0, -20);
+    assert.equal(NM.cpuPianta(e, e.opponent, () => { throw new Error('nessuna previsione'); }), null, `${ed} ${diff}`);
+    assert.equal(NM.cpuLetturaFerma(e, e.opponent), false);
+  });
+});
+
+test('lettura sbagliata della CPU: dalla parte opposta resta ferma, vicina al punto vero va subito lì, altrimenti come sempre', () => {
+  con('generico', null, () => {
+    const caso = (read, truth) => {
+      const e = motore({ difficulty: 'pro' }), o = e.opponent;
+      o.pos.set(0, 0, -11.6);
+      e.natpfSkill = { ...(e.natpfSkill || {}), cpuPlan: { hold: o.pos.clone(), read: o.pos.clone().setX(read), truth: o.pos.clone().setX(truth), readAt: 9.9, fixAt: 10.2 } };
+      o.targetPos.copy(e.natpfSkill.cpuPlan.read);
+      const r = NM.cpuLetturaFerma(e, o), again = NM.cpuLetturaFerma(e, o);
+      return { r, again, read: e.natpfSkill.cpuPlan.read.x, target: o.targetPos.x };
+    };
+    assert.deepEqual(caso(-1.2, 2), { r: true, again: false, read: 0, target: 0 }, 'dalla parte opposta: resta dov\'è, una volta sola');
+    assert.deepEqual(caso(1.85, 2), { r: true, again: false, read: 2, target: 2 }, 'a 15 cm dal punto vero: subito lì');
+    assert.deepEqual(caso(1, 2), { r: false, again: false, read: 1, target: 1 }, 'dalla stessa parte e lontana: come sempre');
+  });
+});
+
+// Partita simulata: velocità della CPU quando colpisce, palle con due cambi di verso di lato (isteresi 0,6 m/s come sim.mjs)
+function cpuAlColpo({ difficulty = 'pro', points = 40, seed = 3001 } = {}){
+  const v = []; let palle = 0, doppi = 0, cur = null;
+  const out = simulate({ profile: 'umano', difficulty, points, seed, maxSeconds: 1e6,
+    setup: e => { const f = e._executeOpponentReturn.bind(e); e._executeOpponentReturn = (a = e.opponent, ...r) => { if (a === e.opponent) v.push(vel(e.opponent)); return f(a, ...r); }; },
+    onStep: e => {
+      const live = e.phase === 'RALLY' && e.ball.inPlay && e.ball.lastHitter === 'player', key = live ? e.ball.rallyStrokeCount : null;
+      if (cur && cur.key !== key){ palle++; if (cur.flips >= 2) doppi++; cur = null; }
+      if (!live) return;
+      cur ||= { key, dir: 0, flips: 0 };
+      const vx = e.opponent.vel.x, dir = vx > .6 ? 1 : vx < -.6 ? -1 : 0;
+      if (dir && cur.dir && dir !== cur.dir) cur.flips++;
+      if (dir) cur.dir = dir;
+    } });
+  return { inCorsa: v.filter(x => x > 2).length/v.length, n: v.length, doppi: doppi/Math.max(1, palle), vinti: out.won/out.points };
+}
+
+test('partita simulata, Super Shot: la CPU colpisce in corsa e cambia verso due volte molto meno spesso', () => {
+  // (misurato il 05/12 con sim.mjs, 1800 punti per livello: in corsa oltre 2 m/s al colpo 47 / 34 / 32 % → 19 / 18 / 17 % a
+  // Media, Su misura, Esperto; palle con due cambi di verso 5,2 / 5,3 / 5,1 % → 1,1 / 1,8 / 2,0 %)
+  const ss = con('generico', null, () => cpuAlColpo()), prima = con('generico', { cpuPianta: 0 }, () => cpuAlColpo());
+  assert.ok(ss.n > 150 && prima.n > 150, JSON.stringify({ ss, prima }));
+  assert.ok(ss.inCorsa < .22 && prima.inCorsa > .25, `in corsa al colpo ${ss.inCorsa} (prima ${prima.inCorsa})`);
+  assert.ok(ss.doppi < prima.doppi, `due cambi di verso ${ss.doppi} (prima ${prima.doppi})`);
 });

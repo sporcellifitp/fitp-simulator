@@ -169,7 +169,9 @@ test('B86: SOLO L\'ASPETTO: con la scala dei personaggi e la racchetta incontro 
     return { impronta, scala, legati, allungo };
   };
   const senza = gioca('senza'), uno = gioca('scala1'), b86 = gioca('b86'), b86nv = gioca('b86', false);
-  assert.ok(senza.impronta.punti === 6 && senza.impronta.rimbalzi.length > 20, JSON.stringify(senza.impronta).slice(0, 200));
+  // (audit per il lancio R5, gioco.cpuPianta: scambi più corti, 8 rimbalzi di chi gioca in 26 colpi, prima 38 in 85; che la
+  // partita sia vera lo dicono tutti i colpi)
+  assert.ok(senza.impronta.punti === 6 && senza.impronta.scambi.split(',').reduce((s, x) => s + +x, 0) > 20, JSON.stringify(senza.impronta).slice(0, 200));
   assert.equal(uno.scala, 1); assert.equal(uno.legati, 0);
   assert.equal(b86.scala, SCALA_GENERICO, 'personaggi davvero scalati'); assert.equal(b86.legati, 2, 'colpi legati agli swing'); assert.ok(b86.allungo > 50, `allungo in ${b86.allungo} fotogrammi`);
   // senza il viso: il disegno non tocca il caso, stessa partita di «senza»

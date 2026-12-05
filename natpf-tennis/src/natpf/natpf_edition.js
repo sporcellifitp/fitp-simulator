@@ -120,7 +120,13 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               (natpf_movement.LENTA, più svelto degli altri livelli: un bambino non perde palle per l'accelerazione) e
 //               arriva sulla palla e al rientro «giusto in tempo» invece di scattare a 10 m/s e aspettare fermo più di un
 //               secondo; il piano d'intercetto e la portata restano quelli di Bambini; 0 = come sempre
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0 });
+//   cpuPianta: audit per il lancio (05/12, rilievo R5): 1 = a Media, Su misura ed Esperto la CPU si pianta prima di
+//               colpire (frena dove si fermerebbe, se da lì la palla resta comoda) invece di colpire scivolando a 2–5 m/s, e
+//               quando legge male la palla dalla parte opposta resta ferma invece di partire dalla parte sbagliata e poi
+//               girarsi (natpf_movement.cpuPianta, cpuLetturaFerma, PIANTA). Errori e scelta del colpo leggono corsa e
+//               distanza di lato della CPU come sarebbe stata senza piantarsi (cpuPiantaOmbra): la palla che la fa correre la
+//               mette in difficoltà come sempre; 0 = come sempre
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -134,6 +140,7 @@ export const rientroGiusto = (ed = edizione()) => giocoVal('rientroGiusto', ed) 
 export const finePuntoMorbido = (ed = edizione()) => giocoVal('finePuntoMorbido', ed) > 0;
 export const compagniInerzia = (ed = edizione()) => giocoVal('compagniInerzia', ed) > 0;
 export const lentaInerzia = (ed = edizione()) => giocoVal('lentaInerzia', ed) > 0;
+export const cpuPianta = (ed = edizione()) => giocoVal('cpuPianta', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });

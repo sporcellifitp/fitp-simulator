@@ -436,7 +436,9 @@ test('SOLO L\'ASPETTO: lo scambio ha la stessa impronta con le movenze accese e 
   };
   for (const viso of [false, true]){
     const on = gioca(true, viso), off = gioca(false, viso);
-    assert.ok(on.impronta.punti === 6 && on.impronta.rimbalzi.length > 20);
+    // (audit per il lancio R5, gioco.cpuPianta: la partita fissa senza viso ora ha scambi più corti, 8 rimbalzi di chi gioca
+    // in 26 colpi, prima 38 in 85; che la partita sia vera lo dicono tutti i colpi, non i soli rimbalzi di chi gioca)
+    assert.ok(on.impronta.punti === 6 && on.impronta.scambi.split(',').reduce((s, x) => s + +x, 0) > 20, JSON.stringify(on.impronta).slice(0, 200));
     assert.ok(on.mosse > 2000 && on.colpi > 200, `movenze davvero accese: ${on.mosse} fotogrammi fuori dall'attesa, ${on.colpi} nei colpi`);
     assert.equal(off.mosse, 0);
     assert.deepEqual(on.impronta, off.impronta, `stessa traiettoria e stesso esito (viso ${viso ? 'acceso' : 'spento'})`);

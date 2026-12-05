@@ -3736,7 +3736,9 @@ export class NatpfTennisEngine {
     if (P && (P.stroke !== b.rallyStrokeCount || this.elapsedTime - P.at > 0.6)) P = this.natpfCpuPresa = null;
     const dz = a => Math.abs(b.pos.z - a.pos.z),
       passata = a => (b.pos.z - a.pos.z) * a.sideSign > 0, // la palla è già dietro di lui (va verso il fondo)
-      lettura = a => ({ actor: a, stroke: b.rallyStrokeCount, at: this.elapsedTime, dx: Math.abs(b.pos.x - a.pos.x), run: a.vel.length(), x: b.pos.x, y: b.pos.y, z: b.pos.z, rimbalzi: b.bounceCountOnCurrentSide }),
+      // (R5, NM.cpuPiantaOmbra: la CPU che si è piantata legge la palla come se non si fosse piantata; null senza gioco.cpuPianta)
+      og = a => (a === cpu ? NM.cpuPiantaOmbra(this) : null),
+      lettura = a => ({ actor: a, stroke: b.rallyStrokeCount, at: this.elapsedTime, dx: Math.abs(b.pos.x - (og(a)?.x ?? a.pos.x)), run: og(a) ? Math.hypot(og(a).vx, og(a).vz) : a.vel.length(), x: b.pos.x, y: b.pos.y, z: b.pos.z, rimbalzi: b.bounceCountOnCurrentSide }),
       colpisci = a => (this._executeOpponentReturn(a), (this.natpfCpuPresa = null));
     // compagno a rete: le condizioni di sempre alla sua distanza della fiera (0,88 m), colpo a min(0,88, cpuImpatto) m
     if (
@@ -3788,6 +3790,19 @@ export class NatpfTennisEngine {
   }
   _stepActorFootwork(e, t) {
     if (NL.legendStep(this, e, t)) return; // NATPF Leggenda: la CPU accelera e frena, niente velocità istantanea
+    // Audit per il lancio (R5, solo nel generico, NM.cpuPianta): la CPU non parte dalla parte sbagliata e prima del colpo si
+    // pianta dove si fermerebbe frenando (il bersaglio del piano resta quello: solo per questo passo)
+    if (e === this.opponent) {
+      NM.cpuLetturaFerma(this, e);
+      const pt = NM.cpuPianta(this, e, NI.predictBall);
+      if (pt) {
+        const tx = e.targetPos.x, tz = e.targetPos.z;
+        (e.targetPos.x = pt[0]), (e.targetPos.z = pt[1]);
+        const mosso = NS.cpuStep(this, e, t);
+        (e.targetPos.x = tx), (e.targetPos.z = tz);
+        if (mosso) return void NM.cpuPiantaPasso(this, e, t, e.maxSpeed * (1 - (NS.skillLevel(this.matchConfig.difficulty).cpuFatigue?.slow || 0) * NS.cpuTired(this)));
+      }
+    }
     if (NS.cpuStep(this, e, t)) return; // NATPF: anche a Casual e Pro (natpf_skill.js), più lenta che a Leggenda
     const i = e.targetPos.x - e.pos.x,
       a = e.targetPos.z - e.pos.z,

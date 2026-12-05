@@ -25,7 +25,7 @@
 // Valori per livello: SKILL_LEVELS[livello].playerRun in natpf_skill.js (Evento: media tra Casual e Pro come il resto).
 // Niente oggetti creati a ogni fotogramma: runStep scrive solo numeri sull'attore.
 import { skillLevel } from './natpf_skill.js';
-import { lentaInerzia, compagniInerzia } from './natpf_edition.js';   // audit per il lancio (R4): solo nel generico
+import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto } from './natpf_edition.js';   // audit per il lancio (R4, R5): solo nel generico
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -192,6 +192,75 @@ export function pausaStep(a, dt, tx = NaN, tz = NaN, left = 0){
   if (vn > 0) vz = s*Math.min(vn, frenata(P.fondo - zn, dt)); else if (vn < 0) vz = -s*Math.min(-vn, frenata(zn - P.rete, dt));
   a.vel.set(vx, 0, vz);
   a.pos.x += vx*dt; a.pos.z += vz*dt; a.stridePhase = finite(a.stridePhase) + Math.hypot(vx, vz)*dt*4.4;
+}
+
+// Audit per il lancio (05/12/2026, rilievo R5) · LA CPU SI PIANTA PRIMA DEL COLPO, solo con gioco.cpuPianta (il generico) e
+// solo dove la CPU corre con natpf_skill.cpuStep (Media, Su misura, Esperto: la Leggenda arriva già ferma, 3 % in corsa).
+// Prima la CPU colpiva in corsa (oltre 2 m/s) in un colpo su tre o su due, perché va più piano della palla e insegue il
+// punto fino all'ultimo; e quando leggeva male la palla partiva dalla parte sbagliata e poi si girava (due cambi di verso
+// per palla nel 4–6 % delle palle). Ora:
+//   • negli ultimi `prima` secondi prima del colpo, se dal punto in cui si fermerebbe frenando (pos + v·|v|/(2·cpuDecel))
+//     la palla passa entro `lato` × portata (la palla resta comoda e la prende: niente colpi a vuoto in più), la CPU frena lì e
+//     colpisce ferma; altrimenti continua a correre come sempre (la palla lontana si prende ancora in allungo);
+//   • la lettura sbagliata dalla parte opposta (natpf_skill.planCpuRun: read dall'altra parte rispetto al punto vero) diventa
+//     «resto dove sono» fino alla correzione: niente corsa dalla parte sbagliata, niente doppio cambio di verso;
+//   • errori e scelta del colpo (lettura della palla, game_engine._natpfCpuImpatto) leggono velocità e distanza di lato
+//     dell'«ombra», cioè della CPU come sarebbe stata senza piantarsi (cpuPiantaOmbra): il piantarsi si vede e basta, la
+//     palla che la fa correre la mette in difficoltà come prima.
+// Stato sul motore (natpfPianta), un oggetto per palla; la traiettoria si prevede una volta per palla (predict)
+export const PIANTA = Object.freeze({ prima: .25, lato: .6, vicino: .3 });
+const piantaLv = engine => { const lv = skillLevel(engine?.matchConfig?.difficulty); return lv.cpuAccel && !lv.cpuLegend && lv.cpuDecel > 0 ? lv : null; };
+// → [x, z] del punto dove piantarsi in questo passo, o null (si corre come sempre). predict: natpf_impact.predictBall
+export function cpuPianta(engine, a, predict){
+  if (!engine || a !== engine.opponent || engine.isMultiplayer || engine.phase !== 'RALLY' || !cpuPiantaOn()) return null;
+  const b = engine.ball, lv = piantaLv(engine);
+  if (!lv || !b?.inPlay || b.lastHitter === 'opponent' || finite(b.vel?.z)*a.sideSign <= .5) return null;
+  const now = finite(engine.elapsedTime), s = a.sideSign < 0 ? -1 : 1;
+  let P = engine.natpfPianta;
+  if (!P || P.stroke !== b.rallyStrokeCount || P.hitter !== b.lastHitter) P = engine.natpfPianta = { stroke: b.rallyStrokeCount, hitter: b.lastHitter, at: now, path: predict(b), on: false, g: null };
+  const vx = a.vel.x, vz = a.vel.z, v = Math.hypot(vx, vz), k = v/(2*lv.cpuDecel), sx = a.pos.x + vx*k, sz = a.pos.z + vz*k;
+  if (P.on) return [sx, sz];
+  // dove la CPU legge la palla (alla distanza della fiera) e dove la colpisce (cpuImpatto), dal punto in cui si fermerebbe
+  const el = now - P.at, R = GIOCO_FIERA.cpuImpatto, rc = cpuImpatto(), lim = PIANTA.lato*finite(lv.cpuReach, 1.5);
+  let pr = null, pc = null;
+  for (const p of P.path){
+    if (p.t < el) continue;
+    const gap = (sz - p.z)*s;
+    if (!pr && gap <= R) pr = p;
+    if (gap <= rc){ pc = p; break; }
+  }
+  if (!pr || !pc || pc.t - el > PIANTA.prima || Math.abs(pr.x - sx) > lim || Math.abs(pc.x - sx) > lim) return null;
+  // l'«ombra»: la CPU come sarebbe senza piantarsi (stessi passi di natpf_skill.cpuStep verso il bersaglio del piano), per
+  // la lettura della palla (cpuPiantaOmbra)
+  P.on = true; P.g = { x: a.pos.x, z: a.pos.z, vx, vz };
+  return [sx, sz];
+}
+// Un passo dell'ombra (dopo il passo vero, con lo stesso dt): gli stessi conti di natpf_skill.cpuStep
+export function cpuPiantaPasso(engine, a, dt, vmax){
+  const P = engine?.natpfPianta, g = P?.on ? P.g : null, lv = g ? piantaLv(engine) : null;
+  if (!g || !lv || !(dt > 0)) return;
+  const dx = a.targetPos.x - g.x, dz = a.targetPos.z - g.z, d = Math.hypot(dx, dz);
+  const vDes = d > .05 ? Math.min(vmax, Math.sqrt(2*lv.cpuDecel*Math.max(0, d - .05))) : 0, wx = d > 1e-6 ? dx/d*vDes : 0, wz = d > 1e-6 ? dz/d*vDes : 0;
+  let ax = wx - g.vx, az = wz - g.vz; const am = Math.hypot(ax, az), lim = (Math.hypot(wx, wz) < Math.hypot(g.vx, g.vz) ? lv.cpuDecel : lv.cpuAccel)*dt;
+  if (am > lim){ ax *= lim/am; az *= lim/am; }
+  g.vx += ax; g.vz += az; g.x += g.vx*dt; g.z += g.vz*dt;
+}
+// l'ombra della CPU per la palla di adesso ({ x, z, vx, vz }), o null se non si è piantata
+export const cpuPiantaOmbra = engine => { const P = engine?.natpfPianta, b = engine?.ball; return P && P.on && P.g && b && P.stroke === b.rallyStrokeCount && P.hitter === b.lastHitter ? P.g : null; };
+// Lettura sbagliata (natpf_skill.planCpuRun), una volta per piano: dalla parte opposta al punto vero → la CPU resta dov'è (in
+// x) fino alla correzione; dalla stessa parte e a meno di `vicino` m dal punto vero → va subito al punto vero (un cambio di
+// bersaglio in meno, la stessa corsa). true se l'ha cambiata
+export function cpuLetturaFerma(engine, a){
+  if (!engine || a !== engine.opponent || engine.isMultiplayer || !cpuPiantaOn() || !piantaLv(engine)) return false;
+  const plan = engine.natpfSkill?.cpuPlan, now = finite(engine.elapsedTime);
+  if (!plan || plan.legend || plan.natpfFerma || !plan.read || !plan.truth || now < plan.readAt || now >= plan.fixAt) return false;
+  plan.natpfFerma = true;
+  const dr = plan.read.x - a.pos.x, dt = plan.truth.x - a.pos.x;
+  if (Math.abs(dt) >= .3 && Math.sign(dr) !== Math.sign(dt)) plan.read.x = a.pos.x;
+  else if (Math.abs(plan.read.x - plan.truth.x) < PIANTA.vicino) plan.read.x = plan.truth.x;
+  else return false;
+  a.targetPos.x = plan.read.x;
+  return true;
 }
 
 // come si è arrivati sulla palla, per la scritta dell'esito (natpf_shot_feedback.shotWhy) e il registro: 'corsa' (velocità

@@ -11,7 +11,9 @@ import { movenzeAttive, previsione, colpoAtteso, MOV } from '../src/natpf/natpf_
 import { contattoAttivo } from '../src/natpf/natpf_contatto_visivo.js';
 import { impostaEdizione } from '../src/natpf/natpf_edition.js';
 
-const PUNTI = 8;
+// (audit per il lancio R5, gioco.cpuPianta: con la CPU che si pianta prima del colpo gli scambi della partita fissa sono
+// più corti e in 8 punti la CPU tirava 3 dritti, meno dei 5 da misurare; in 20 punti 9 dritti e 22 rovesci)
+const PUNTI = 20;
 // colpi di un gruppo, senza quelli in cui chi colpisce ha cambiato lato negli ultimi 12 fotogrammi (un difetto a parte:
 // la preparazione era sull'altro lato e la racchetta deve attraversare il corpo comunque)
 const gruppo = (M, chi, tipo) => M.filter(m => m.chi === chi && (!tipo || m.tipo === tipo) && !m.cambioLato);
