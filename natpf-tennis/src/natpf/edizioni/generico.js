@@ -50,8 +50,9 @@ export default Object.freeze({
   // posto d'attesa; lentaInerzia 1: a «Lenta» chi gioca accelera e frena (svelto) e arriva giusto in tempo (natpf_movement.js)
   // cpuPianta 1 (audit per il lancio, 05/12): la CPU si pianta prima di colpire e non parte dalla parte sbagliata
   // doppioSpazio 1 (audit per il lancio, 05/12): nel doppio i due compagni non si attraversano; campoLimiti 1: chi corre
-  // frena prima di finire oltre il punto più arretrato del piano (14,65 m dalla rete) o a più di 5,6 m dal centro
-  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1, compagniInerzia: 1, lentaInerzia: 1, cpuPianta: 1, doppioSpazio: 1, campoLimiti: 1 }),
+  // frena prima di finire oltre il punto più arretrato del piano (14,65 m dalla rete) o a più di 5,6 m dal centro;
+  // pausaRincorsa 1: nella pausa chi è lontano dal posto del servizio (la CPU di Leggenda) ci arriva, senza il salto
+  gioco: Object.freeze({ cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1, compagniInerzia: 1, lentaInerzia: 1, cpuPianta: 1, doppioSpazio: 1, campoLimiti: 1, pausaRincorsa: 1 }),
   // B94 (29/11/2026): lancio con la palla nella mano (carica in s, rilascio [lato, altezza, avanti] in m da chi batte, braccio
   // teso sopra il rilascio in m) e palla in proporzione (diametro minimo rispetto all'altezza dello schermo, scala massima
   // del modello della palla): natpf_lancio_mano.js

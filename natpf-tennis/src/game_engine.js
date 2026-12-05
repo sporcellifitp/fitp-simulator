@@ -67,7 +67,7 @@ import { viewport } from "./natpf/natpf_screen.js";
 import { deepCamShift, actorDepth } from "./natpf/natpf_camera_depth.js";
 import * as PRO from "./natpf/natpf_proporzioni.js"; // B86: scala dei personaggi (solo il disegno; 1 nella fiera)
 import * as NV from "./natpf/natpf_contatto_visivo.js"; // B86: la racchetta incontro alla palla nel colpo (solo il disegno, generico)
-import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO, finePuntoMorbido, compagniInerzia } from "./natpf/natpf_edition.js";
+import { cpuImpatto, lancioVy, lancioScarto, GIOCO_FIERA, pallaServizio, lancioVyVero, ritardoContatto, salitaRete, rientroGiusto, RIENTRO, finePuntoMorbido, compagniInerzia, pausaRincorsa } from "./natpf/natpf_edition.js";
 // B94: lancio con la palla nella mano e palla in proporzione (solo dove il pacchetto lo chiede: il generico)
 import { lancioMano, puntoRilascio, velocitaRilascio, percorsoCarica, puntoAttesa, aggiornaManoLancio, scalaPalla, palmoLibero } from "./natpf/natpf_lancio_mano.js"; // B86: impatto della CPU e lancio del servizio del pacchetto (docs/b86/cpu-servizio.md)
 import { rimettiVersoDiGioco } from "./natpf/natpf_verso_di_gioco.js"; // B88: personaggi nel verso di gioco uscendo dai menu e a ogni servizio (solo il disegno)
@@ -1940,7 +1940,7 @@ export class NatpfTennisEngine {
   _natpfStandStill(rig = !1) {
     for (const a of [this.player, this.playerPartner, this.opponent, this.opponentPartner]) {
       if (!a || !a.vel) continue;
-      a.vel.set(0, 0, 0);
+      a.vel.set(0, 0, 0), (a.natpfRincorsa = !1);
       rig && a.rig && ((a.rig.prevLocalVelX = 0), (a.rig.prevLocalVelZ = 0), (a.rig.wasMoving = !1));
     }
     this.natpfLegend && (this.natpfLegend.lunging = !1);
@@ -1983,14 +1983,17 @@ export class NatpfTennisEngine {
   // servizio, da esserci PAUSA.entro secondi dopo il punto. A partita finita (MATCH_OVER) solo la frenata dell'ultimo
   // punto, e fermi del tutto dopo PAUSA.fine secondi o appena sono fermi: la scena della fine partita sposta lei i
   // personaggi (natpf_ss_fine3d.js, almeno 2,3 s dopo il punto). natpfPausa: c'è una pausa morbida da chiudere
+  // Audit per il lancio (gioco.pausaRincorsa): chi non arriverebbe al posto con il passo della pausa (NM.pausaArriva, contando
+  // l'attesa) parte subito con NM.PAUSA_RINCORSA e lo tiene fino al servizio (natpfRincorsa, azzerato da _natpfStandStill)
   _natpfPausaPasso(dt) {
-    const fine = this.phase !== "POINT_OVER", t = this.phaseTimer, va = !fine && t >= NM.PAUSA.attesa, Q = va ? this._natpfPostiServizio() : null;
+    const fine = this.phase !== "POINT_OVER", t = this.phaseTimer, va = !fine && t >= NM.PAUSA.attesa, rc = !fine && pausaRincorsa(), Q = va || rc ? this._natpfPostiServizio() : null;
     let fermi = !0;
     this.natpfPausa = !0;
     for (const k of NATPF_QUATTRO) {
       const a = this[k];
       if (!a || !a.vel) continue;
-      va ? NM.pausaStep(a, dt, Q[k][0], Q[k][1], NM.PAUSA.entro - t) : NM.pausaStep(a, dt);
+      rc && !a.natpfRincorsa && !NM.pausaArriva(a, Q[k][0], Q[k][1], NM.PAUSA.entro - Math.max(t, NM.PAUSA.attesa)) && (a.natpfRincorsa = !0);
+      a.natpfRincorsa && rc ? NM.pausaStep(a, dt, Q[k][0], Q[k][1], NM.PAUSA.entro - t, NM.PAUSA_RINCORSA) : va ? NM.pausaStep(a, dt, Q[k][0], Q[k][1], NM.PAUSA.entro - t) : NM.pausaStep(a, dt);
       (a.vel.x !== 0 || a.vel.z !== 0) && (fermi = !1);
     }
     fine && (fermi || t > NM.PAUSA.fine) && ((this.natpfPausa = !1), this._natpfStandStill());

@@ -182,13 +182,28 @@ export const PAUSA = Object.freeze({
   lato: 8.5, rete: 1, fondo: 18,      // m dal centro, dalla rete e dalla rete verso il fondo: fin dove ci si può fermare
   duro: 32,                           // m/s²: frenata vicino a quei limiti (quella di chi gioca nello scambio)
 });
+// Audit per il lancio (05/12, gioco.pausaRincorsa): passo della pausa per chi è troppo lontano dal suo posto (pausaLontano).
+// Prima (solo R1) chi non ci arrivava faceva l'ultimo tratto con il salto al servizio: il 4 % dei punti della CPU di
+// Leggenda oltre 0,5 m (fino a 1,7 m), perché a fine punto corre spesso a 8 m/s dalla parte opposta. Valori dentro quelli
+// dello scambio della Leggenda (22/30 m/s², 8,6 m/s nell'affondo)
+export const PAUSA_RINCORSA = Object.freeze({ ...PAUSA, accel: 16, decel: 20, corsa: 8.6 });
+// Arriva al posto (tx, tz) entro `left` secondi con il passo della pausa P? Prima frena la parte della velocità che va
+// dall'altra parte, poi la formula di pausaStep (accelera, tiene, frena)
+export function pausaArriva(a, tx, tz, left, P = PAUSA){
+  const dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz);
+  if (d <= P.arrivo) return true;
+  const vu = (a.vel.x*dx + a.vel.z*dz)/d, via = Math.max(0, -vu), T = finite(left) - via/P.decel, va = Math.max(0, vu), D = d + via*via/(2*P.decel);
+  if (!(T > 0)) return false;
+  const c = 1/(2*P.accel) + 1/(2*P.decel), B = T + va/P.accel, disc = B*B - 4*c*(D + va*va/(2*P.accel));
+  return disc >= 0 && (B - Math.sqrt(disc))/(2*c) <= P.corsa;
+}
 // velocità massima verso un limite a `room` metri: quella da cui ci si ferma prima frenando forte, e mai oltre in un passo
 const frenata = (room, dt) => (room > 0 ? Math.min(Math.sqrt(2*PAUSA.duro*room), room/dt) : 0);
 // Un passo della pausa per un attore. (tx, tz): posto dove andare, o NaN per frenare soltanto (appena finito il punto, e a
 // partita finita); left: secondi che restano per arrivare. Solo numeri sull'attore, niente oggetti nuovi
-export function pausaStep(a, dt, tx = NaN, tz = NaN, left = 0){
+export function pausaStep(a, dt, tx = NaN, tz = NaN, left = 0, P = PAUSA){
   if (!(dt > 0) || !a?.vel || !a.pos) return;
-  const P = PAUSA, vx0 = a.vel.x, vz0 = a.vel.z, v0 = Math.hypot(vx0, vz0);
+  const vx0 = a.vel.x, vz0 = a.vel.z, v0 = Math.hypot(vx0, vz0);
   let wx = 0, wz = 0, vDes = 0;
   if (Number.isFinite(tx) && Number.isFinite(tz)){
     const dx = tx - a.pos.x, dz = tz - a.pos.z, d = Math.hypot(dx, dz);

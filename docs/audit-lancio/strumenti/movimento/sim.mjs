@@ -212,7 +212,7 @@ function summarize(M, doubles){
       cambiVersoX_alSec: r3(s.flipsX/Math.max(1, s.liveSec)), partenzeFermate_alSec: r3(s.startStops/Math.max(1, s.liveSec)), spostamentiMinimi: pct(s.microMoves, s.moveEpisodes), episodi: s.moveEpisodes,
       campo: { minDallaRete: r2(s.minAbsZ), maxDallaRete: r2(s.maxAbsZ), maxLato: r2(s.maxAbsX), secOltreRete: r2(s.crossedNet), secFuoriLato: r2(s.outSide), secFuoriFondo: r2(s.outBack) },
       finePunto: { n: s.freezeSpeed.length, velAlFermo_p50: r2(q(s.freezeSpeed, .5)), p90: r2(q(s.freezeSpeed, .9)), max: r2(q(s.freezeSpeed, 1)), fermatiOltre2: pct(s.freezeSpeed.filter(v => v > 2).length, s.freezeSpeed.length) },
-      saltoAlServizio: { n: s.snap.length, p50: r2(q(s.snap, .5)), p90: r2(q(s.snap, .9)), max: r2(q(s.snap, 1)) },
+      saltoAlServizio: { n: s.snap.length, p50: r2(q(s.snap, .5)), p90: r2(q(s.snap, .9)), max: r2(q(s.snap, 1)), oltre0_5: pct(s.snap.filter(v => v > .5).length, s.snap.length) },
       pallaInArrivo: { n: GA.length, colpite: G.length,
         reazione_p50: r3(q(GA.filter(g => g.tReact != null).map(g => g.tReact), .5)), reazione_p90: r3(q(GA.filter(g => g.tReact != null).map(g => g.tReact), .9)), maiMosso: pct(GA.filter(g => g.tReact == null && g.d0 > .5).length, GA.length),
         fermoLontano_p90: r3(q(GA.map(g => g.idleFar), .9)), fermoLontanoDopoPartenza_p90: r3(q(GA.map(g => g.idleFarAfter), .9)), fermoLontanoDopoPartenza_max: r3(q(GA.map(g => g.idleFarAfter), 1)),

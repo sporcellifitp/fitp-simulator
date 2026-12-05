@@ -247,7 +247,8 @@ test('nel motore, Super Shot: a punto finito la CPU frena invece di bloccarsi, t
       assert.ok(r.salto[k] <= P.arrivo + .02, `${k}: salto al servizio ${r.salto[k]} m`);
       assert.deepEqual([e[k].pos.x, e[k].pos.z, vel(e[k])], [Q[k][0], Q[k][1], 0], `${k} sul posto esatto, fermo`);
     }
-    assert.ok(r.frenata <= P.decel + 1e-6, `frenata più forte nella pausa ${r.frenata} m/s²`);
+    // (gioco.pausaRincorsa: chi è lontano dal posto, qui chi gioca, ci va con il passo svelto NM.PAUSA_RINCORSA)
+    assert.ok(r.frenata <= NM.PAUSA_RINCORSA.decel + 1e-6, `frenata più forte nella pausa ${r.frenata} m/s²`);
     // il passo dopo il servizio non tocca niente (la pausa è chiusa)
     e.step(dt); assert.equal(e.natpfPausa, false); assert.equal(vel(e.player), 0);
   });

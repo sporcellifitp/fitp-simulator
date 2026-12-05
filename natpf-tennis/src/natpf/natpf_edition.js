@@ -134,7 +134,11 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               frena prima di passare i limiti del piano d'intercetto (LIMITI: 14,65 m dalla rete, il punto più arretrato
 //               dove il piano lo manda, e 5,6 m dal centro) invece di finirci oltre di slancio dopo una corsa «in corsa»
 //               (fino a 16 m dalla rete e 6,7 m di lato, vicino ai cartelloni); 0 = come sempre
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0 });
+//   pausaRincorsa: audit per il lancio (05/12, dopo il rilievo R1): solo con finePuntoMorbido. 1 = nella pausa tra i punti chi
+//               è troppo lontano dal posto del prossimo servizio per arrivarci con il passo della pausa (PAUSA) parte subito,
+//               senza la breve attesa, con il passo più svelto PAUSA_RINCORSA (la CPU di Leggenda a fine punto spesso corre
+//               a 8 m/s dalla parte opposta): ci arriva invece di fare l'ultimo tratto con il salto; 0 = come dopo R1
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -151,6 +155,7 @@ export const lentaInerzia = (ed = edizione()) => giocoVal('lentaInerzia', ed) > 
 export const cpuPianta = (ed = edizione()) => giocoVal('cpuPianta', ed) > 0;
 export const doppioSpazio = (ed = edizione()) => giocoVal('doppioSpazio', ed) > 0;
 export const campoLimiti = (ed = edizione()) => giocoVal('campoLimiti', ed) > 0;
+export const pausaRincorsa = (ed = edizione()) => giocoVal('pausaRincorsa', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });

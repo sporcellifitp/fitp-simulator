@@ -7,6 +7,8 @@
 // attraversare.
 // R8, gioco.campoLimiti: chi corre frena prima dei limiti del piano d'intercetto (14,65 m dalla rete, 5,6 m di lato)
 // invece di finire di slancio vicino ai cartelloni.
+// Leggenda, gioco.pausaRincorsa: nella pausa tra i punti chi è troppo lontano dal posto del servizio parte subito con un
+// passo più svelto e ci arriva, invece dell'ultimo tratto con il salto.
 // Solo nel generico: la fiera resta com'era (la sua impronta è in natpf-b86-cpu-servizio.test.mjs).
 // Motore vero senza disegno: quello che si vede a schermo non è provato qui.
 // node --import ./test/register.mjs --test test/natpf-audit-movimento-2.test.mjs
@@ -17,7 +19,7 @@ import { simulate } from '../scripts/audit/rally-balance.mjs';
 import * as NM from '../src/natpf/natpf_movement.js';
 import * as NDB from '../src/natpf/natpf_doubles.js';
 import * as NI from '../src/natpf/natpf_impact.js';
-import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio, campoLimiti } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio, campoLimiti, pausaRincorsa } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -272,4 +274,40 @@ test('nel motore, Super Shot: una corsa «in corsa» verso il fondo e di lato si
   assert.ok(ss.dv <= 1.5*ss.R.decel, `frenata ai limiti ${ss.dv} m/s²`);
   const f = prova('torino-2026', null);
   assert.ok(f.zmax > NM.LIMITI.fondo + .1 || f.xmax > NM.LIMITI.lato + .1, `fiera: ${JSON.stringify(f)}`);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// Leggenda: il salto residuo al servizio (gioco.pausaRincorsa)
+test('pausaRincorsa: Super Shot sì, la fiera no; il passo svelto resta dentro quello dello scambio della Leggenda', () => {
+  assert.equal(GIOCO_FIERA.pausaRincorsa, 0);
+  assert.equal(pausaRincorsa(TORINO), false); assert.equal(pausaRincorsa(GENERICO), true); assert.equal(pausaRincorsa({}), false);
+  const F = NM.PAUSA_RINCORSA;
+  assert.ok(F.accel > NM.PAUSA.accel && F.decel > NM.PAUSA.decel && F.accel <= 22 && F.decel <= 30 && F.corsa <= 8.6);
+  // pausaArriva: vicino sì, lontanissimo no, e chi corre dalla parte opposta deve prima frenare
+  const A = (x, vx) => ({ pos: { x, z: -11.6 }, vel: { x: vx, z: 0 } });
+  assert.equal(NM.pausaArriva(A(0, 0), 2, -11.6, 1.9), true);
+  assert.equal(NM.pausaArriva(A(-6, 0), 6, -11.6, 1.9), false);
+  assert.equal(NM.pausaArriva(A(-1, 0), 6, -11.6, 1.9), true);
+  assert.equal(NM.pausaArriva(A(-1, -8), 6, -11.6, 1.9), false, 'a 8 m/s dalla parte opposta');
+});
+
+test('nel motore, Super Shot: la CPU che a fine punto corre forte dalla parte opposta arriva al posto del servizio (niente salto)', () => {
+  const prova = (ed, g) => con(ed, g, () => {
+    const e = createHeadlessEngine({ difficulty: 'leggenda' }), o = e.opponent;
+    e.startNewMatch({ showStartBanner: false });
+    e.phase = 'RALLY'; e.ball.inPlay = true; e.ball.rallyStrokeCount = 4;
+    e.score.server = 'opponent';
+    o.pos.set(-5.5, 0, -13.2); o.vel.set(-8, 0, -2);
+    e._awardPoint('player', 'Nice Shot!');
+    const Q = e._natpfPostiServizio(), q = [...Q.opponent];
+    let n = 0, prima = null, dv = 0;
+    while (e.phase === 'POINT_OVER' && n < 600){ prima = [o.pos.x, o.pos.z, o.vel.x, o.vel.z]; e.step(DT); n++; if (e.phase === 'POINT_OVER') dv = Math.max(dv, Math.hypot(o.vel.x - prima[2], o.vel.z - prima[3])/DT); }
+    return { salto: Math.hypot(o.pos.x - prima[0], o.pos.z - prima[1]), q, dv, n };
+  });
+  const ss = prova('generico', null), prima = prova('generico', { pausaRincorsa: 0 });
+  assert.ok(Math.abs(prima.q[0] - ss.q[0]) < 1e-9 && prima.q[0] > 0, `posto del servizio a destra: ${ss.q}`);
+  assert.equal(ss.n, prima.n, 'il servizio si prepara nello stesso passo');
+  assert.ok(prima.salto > .5, `senza la regola: salto ${prima.salto}`);
+  assert.ok(ss.salto < .05, `con la regola: salto ${ss.salto} m`);
+  assert.ok(ss.dv <= NM.PAUSA_RINCORSA.decel + 1e-6, `cambio di velocità ${ss.dv} m/s²`);
 });
