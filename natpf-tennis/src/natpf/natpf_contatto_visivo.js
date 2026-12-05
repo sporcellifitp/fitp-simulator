@@ -44,6 +44,27 @@ export const contattoAttivo = (ed = edizione()) => (forzato != null ? forzato : 
 const ACTORS = ['player', 'opponent', 'playerPartner', 'opponentPartner'];
 const UP = new THREE.Vector3(0, 1, 0);
 
+// Audit per il lancio (05/12/2026, docs/audit-lancio/rilievi/movenze.md §3) · PALLA DISEGNATA AL COLPO. Nell'istante del
+// colpo il motore porta la palla tra le sue quote (CPU 0,82–1,68 m, chi gioca 0,78–1,92 m: game_engine, «d.y = Math.max(0.82
+// …»): la CPU che prende la palla subito dopo il rimbalzo la faceva salire di 0,3–0,5 m in un fotogramma. La fisica resta
+// com'è (cambiarla sposta l'equilibrio a «pro»). Qui, solo nel disegno: le corde vanno dove la palla È nell'istante del colpo
+// (L.pv: quota di prima del motore, entro min–max, dove una racchetta arriva) e la palla disegnata parte da lì e raggiunge
+// quella del motore in `rientro` secondi di fisica (fermo del colpo compreso: lì non si muove). Nella fiera non c'è.
+export const PALLA_VISTA = Object.freeze({ min: 0.3, max: 2.3, rientro: 0.14 });
+const G_PALLA = 9.15;
+// stato della palla all'inizio del passo di fisica e tempo della fisica (solo lettura: lo scrive installaContattoVisivo)
+const prePasso = engine => engine.natpfPrePasso || (engine.natpfPrePasso = { dentro: false, x: 0, y: 0, z: 0, vy: 0, vz: 0, h: 0, tf: 0, yFine: NaN });
+// quota della palla nel passo del colpo prima che il motore la porti tra i suoi limiti (x e z non le tocca: dicono quanto
+// del passo la palla ha già volato). Colpo fuori da un passo di fisica (il gesto di chi gioca arriva tra due passi): la
+// quota alla fine dell'ultimo passo. NaN se non si sa
+function quotaPrima(engine){
+  const Q = engine.natpfPrePasso, b = engine.ball;
+  if (Q && !Q.dentro) return Q.yFine;
+  if (!Q?.dentro || !b?.pos || !(Q.h > 0)) return NaN;
+  const atteso = Q.vz*Q.h, r = Math.abs(atteso) > 1e-6 ? Math.min(1, Math.max(0, (b.pos.z - Q.z)/atteso)) : 1, t = r*Q.h;
+  return Math.max(0.03, Q.y + Q.vy*t - 0.5*G_PALLA*t*t);
+}
+
 // 1 · Punto di partenza della palla in un colpo (chiamata all'inizio di _launchBallToTarget). Lo swing di chi colpisce
 // può essere già partito in questo passo (chi gioca: prima lo swing, poi la palla) o partire subito dopo (CPU).
 export function notaLancio(engine, from){
@@ -51,6 +72,11 @@ export function notaLancio(engine, from){
   const L = engine.natpfLancio || (engine.natpfLancio = { at: -1, p: new THREE.Vector3(), bound: null, volee: false });
   const b = engine.ball;
   L.at = engine.elapsedTime; L.p.set(from.x, from.y, from.z); L.bound = null;
+  // (audit per il lancio, palla disegnata: dove le corde incontrano la palla e tempo della fisica del colpo)
+  { const pv = L.pv || (L.pv = new THREE.Vector3()), y0 = engine.phase === 'RALLY' ? quotaPrima(engine) : NaN, y = L.p.y;
+    pv.copy(L.p);
+    if (Number.isFinite(y0)) pv.y = y0 < y ? Math.min(y, Math.max(PALLA_VISTA.min, y0)) : Math.max(y, Math.min(PALLA_VISTA.max, y0));
+    L.tf = prePasso(engine).tf; }
   // volée: palla presa al volo nello scambio (prima del rimbalzo nella metà di chi colpisce; il motore azzera il conto dopo)
   L.volee = engine.phase === 'RALLY' && !!b && (b.bounceCountOnCurrentSide | 0) === 0 && (b.rallyStrokeCount | 0) >= 1 && from.y < 1.95;
   let best = null, bd = Infinity;
@@ -70,7 +96,8 @@ export function lega(engine, actor){
   if (!L || !actor) return null;
   L.bound = actor;
   const c = actor.natpfContatto || (actor.natpfContatto = { p: new THREE.Vector3(), at: -1, volee: false, w: 0, grip: new THREE.Vector3(), dir: new THREE.Vector3(0, 1, 0), bl: new THREE.Vector3() });
-  c.p.copy(L.p); c.at = L.at; c.volee = L.volee; c.w = 0;
+  // (audit per il lancio: le corde vanno dove si disegna la palla nell'istante del colpo, L.pv)
+  c.p.copy(L.pv || L.p); c.at = L.at; c.volee = L.volee; c.w = 0;
   const rk = actor.racketKinematics;
   c.servizio = !!rk?.isServe; c.salto0 = c.servizio ? actor.natpfSalto || 0 : 0;
   if (c.servizio) c.volee = false;
@@ -101,7 +128,37 @@ export function installaContattoVisivo(engine){
     return st;
   };
   rk.natpfContattoVisivo = true;
+  // (audit per il lancio, palla disegnata) stato della palla all'inizio di ogni passo di fisica (sola lettura) e palla
+  // disegnata che parte dalle corde; nella fiera (contattoAttivo() falso) le due funzioni del motore fanno quello di prima
+  const passo = engine._stepPhysics, vista = engine._natpfBallDrawPos;
+  if (typeof passo === 'function' && !engine.natpfPassoAvvolto){
+    engine._stepPhysics = function(h){
+      if (!contattoAttivo()) return passo.call(this, h);
+      const Q = prePasso(this), b = this.ball;
+      if (b?.pos && b.vel){ Q.x = b.pos.x; Q.y = b.pos.y; Q.z = b.pos.z; Q.vy = b.vel.y; Q.vz = b.vel.z; }
+      Q.h = h; Q.dentro = true;
+      try { return passo.call(this, h); } finally { Q.dentro = false; if (h > 0) Q.tf += h; Q.yFine = b?.pos ? b.pos.y : NaN; }
+    };
+    engine.natpfPassoAvvolto = true;
+  }
+  if (typeof vista === 'function' && !engine.natpfVistaAvvolta){
+    engine._natpfBallDrawPos = function(){ return pallaDisegnata(this, vista.call(this)); };
+    engine.natpfVistaAvvolta = true;
+  }
   return true;
+}
+
+// Dove si disegna la palla subito dopo un colpo (p: quella che disegnerebbe il motore). Parte da L.pv (le corde) e
+// raggiunge p in PALLA_VISTA.rientro secondi di fisica, senza scatti (smorzamento liscio: all'inizio la palla esce con la
+// velocità del colpo). Fuori da lì, o nella fiera, p tale e quale.
+const _pd = new THREE.Vector3();
+export function pallaDisegnata(engine, p){
+  const L = engine?.natpfLancio;
+  if (!p || !L?.pv || !(L.at >= 0) || !contattoAttivo() || engine.phase !== 'RALLY' || engine.natpfReplay?.playing) return p;
+  const dy = L.pv.y - L.p.y, Q = engine.natpfPrePasso, eta = (Q?.tf ?? 0) - (L.tf ?? 0);
+  if (Math.abs(dy) < 1e-4 || !(eta >= 0) || eta >= PALLA_VISTA.rientro) return p;
+  const u = eta/PALLA_VISTA.rientro, w = 1 - u*u*(3 - 2*u);
+  return _pd.set(p.x, p.y + dy*w, p.z);
 }
 
 // B86 · Quota della palla del lancio riportata al lancio della fiera (solo il disegno). Le sfumature dell'animazione del

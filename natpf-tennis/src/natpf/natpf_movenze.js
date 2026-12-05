@@ -20,6 +20,7 @@
 // legge la partita cambia: non si scrive mai su palla, attori, swing, tempi, né si usa Math.random.
 import { edizione, cpuImpatto, LANCIO, pallaServizio } from './natpf_edition.js';
 import { CLIP_DATI } from './natpf_movenze_dati.js';
+import { contattoAttivo, PALLA_VISTA } from './natpf_contatto_visivo.js';
 
 export const G = Object.freeze({ pelvis: 0, chest: 1, head: 2, lsh: 3, lel: 4, lwr: 5, rsh: 6, rel: 7, rwr: 8, lhip: 9, lkn: 10, lank: 11, ltoe: 12, rhip: 13, rkn: 14, rank: 15, rtoe: 16, nose: 17 });
 export const NG = 18;
@@ -187,6 +188,10 @@ export const MOV = Object.freeze({
   gestoTardi: 0.03,
   miraPiena: 0.03,         // s prima dell'arrivo previsto in cui la mira è già tutta (prima: solo all'arrivo)
   quotaColpo: Object.freeze({ cpu: Object.freeze([0.82, 1.68, 2.9]), giocatore: Object.freeze([0.78, 1.92, 3.1]) }),
+  // Audit per il lancio (05/12, §3): con la palla disegnata dove è davvero (natpf_contatto_visivo.PALLA_VISTA) le palle basse
+  // si prendono basse: nella preparazione il bacino scende (ginocchia piegate) fino a `giu` m (del campo) per la palla a
+  // quota `a` m, niente sopra `da` m; entra e esce con le sue velocità (1/s)
+  basso: Object.freeze({ da: 0.8, a: 0.35, giu: 0.16, entra: 5, esce: 3 }),
 });
 const PASSO_FISICA = 1/120;   // passo della fisica del motore (game_engine: FIXED_DT)
 const _pv = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, yc: 1, zc: 0, ok: false, alto: false };
@@ -218,7 +223,10 @@ export function previsione(engine, actor, out = _pv){
   if (y < 0.05){ const disc = b.vel.y*b.vel.y + 2*LANCIO.g*b.pos.y, tr = (b.vel.y + Math.sqrt(Math.max(0, disc)))/LANCIO.g, vu = 0.72*Math.sqrt(Math.max(0, disc)), u = Math.max(0, t - tr); y = Math.max(0.2, vu*u - 0.5*LANCIO.g*u*u); }
   out.y = Math.min(2.2, Math.max(0.2, y));
   // quota da cui la palla ripartirà: il motore la porta tra i suoi limiti nell'istante del colpo (schiacciata: più in alto)
-  { const Q = mio === 'player' ? MOV.quotaColpo.giocatore : MOV.quotaColpo.cpu; out.yc = Math.max(Q[0], Math.min(out.alto ? Q[2] : Q[1], y)); }
+  { const Q = mio === 'player' ? MOV.quotaColpo.giocatore : MOV.quotaColpo.cpu; out.yc = Math.max(Q[0], Math.min(out.alto ? Q[2] : Q[1], y));
+    // (audit per il lancio, palla disegnata: con il contatto visivo le corde vanno dove la palla È nell'istante del colpo, non
+    // dove il motore la fa ripartire: natpf_contatto_visivo.PALLA_VISTA; la palla disegnata parte da lì)
+    if (contattoAttivo()) out.yc = y < out.yc ? Math.min(out.yc, Math.max(PALLA_VISTA.min, y)) : Math.max(out.yc, Math.min(PALLA_VISTA.max, y)); }
   // lato: quello che il motore della racchetta sta già preparando (racket_kinematics tiene anticipationSide mentre la palla
   // arriva, con le sue regole e, col telefono, con la preparazione vera di chi gioca: è il lato che userà lo swing); se
   // non c'è, dalla posizione della palla rispetto all'attore
@@ -323,7 +331,7 @@ export function nuovoStato(){
     dir: [0.25, 0.7, 0.65], face: [1, 0, -0.35], freeW: 1, freeV: 0, dueMani: false,
     mira: { w: 0, x: 0, y: 1, z: 0 }, atteso: false, Jc: F3(), dirC: [0.25, 0.7, 0.65], faceC: [1, 0, -0.35], appoggi: 3, sguardo: 0, braccio: 0.42, contatto: null, cont: { sh: [0, 0, 0], el: [0, 0, 0], wr: [0, 0, 0], petto: [0, 0, 0] },
     passi: { p: [nuovoPiede(), nuovoPiede()], w: [[0, 0], [0, 0]], loc: [[0, 0, 0], [0, 0, 0]] }, nomi: [[0, 0], [0, 0]],
-    giro: 0, giu: 0, arretra: 0, cala: 0, calaV: 0, altroLato: 0, split: 0, splitAt: -1, splitToss: -1, splitPalla: -1, splitIni: -9, px: NaN, pz: NaN, vx: 0, vz: 0, ora: 0, scala: 1, servito: false,
+    giro: 0, giu: 0, basso: 0, arretra: 0, cala: 0, calaV: 0, altroLato: 0, split: 0, splitAt: -1, splitToss: -1, splitPalla: -1, splitIni: -9, px: NaN, pz: NaN, vx: 0, vz: 0, ora: 0, scala: 1, servito: false,
     // B86 fluidità: clip che esce (sfuma mentre entra la nuova), ampiezza e tempo della preparazione, servizio, risposta
     clip0: null, t0: 0, u0: 0, r0: 1, w0: 0, wu0: 0, wl0: 0, cl0: F3(), dir1: [0, 1, 0], face1: [0, 0, 1], dir0: [0, 1, 0], face0: [0, 0, 1],
     amp: 1, mix: 0, sfumaT: 0.2, tPrep: 0, lancioT: 0, ricevi: 0, avanti: 0, wLast: 0, wuLast: 0, wlLast: 0,
@@ -623,6 +631,10 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
     } else if (st.fase !== 'base') st.fase = 'base';
   }
   st.swing = swing;
+  // (audit per il lancio) palla bassa: il bacino scende nella preparazione e resta giù nel colpo (metri del riferimento)
+  { const Bs = MOV.basso, ky = Math.max(1e-3, k*Math.abs(actor.root.scale?.y || 1));
+    const v = st.fase === 'prepara' && pv.ok ? Bs.giu*liscio(c01((Bs.da - pv.yc)/(Bs.da - Bs.a)))/ky : st.fase === 'colpo' ? st.basso : 0;
+    st.basso = ok ? st.basso + (v - st.basso)*Math.min(1, dt*(v > st.basso ? Bs.entra : Bs.esce)) : v; }
   let fase = st.fase, clip = st.clip;
   const dentro = fase !== 'base' && !!clip;
   const wv = dentro ? 1 : 0, rate = dentro ? MOV.entra : MOV.esce;
@@ -729,6 +741,8 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
       J[o + q] = (q === 0 ? px : q === 1 ? py : pz) + rb + (clip ? ((Cl[o + q] - Cl[q]) - rb)*wu1 : 0) + (clip0 ? ((C0[o + q] - C0[q]) - rb)*wu0 : 0);
     }
   }
+  // (audit per il lancio: palla bassa, il corpo scende sulle gambe; i piedi restano a terra, le ginocchia scendono a metà)
+  if (st.basso > 1e-4) for (let g = 0; g < NG; g++){ if (g === G.lank || g === G.rank || g === G.ltoe || g === G.rtoe) continue; J[g*3 + 1] -= st.basso*(g === G.lkn || g === G.rkn ? 0.5 : 1); }
   for (let i = 0; i < NG*3; i++) J[i] *= k;
   // piedi: quelli dei passi (mondo) e quelli delle clip, con il peso dei piedi; in mezzo un filo di alzata
   const S = st.passi.loc, wl = wl1 + wl0, mezzo = Math.sin(Math.PI*c01(wl));
