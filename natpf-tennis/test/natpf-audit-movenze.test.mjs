@@ -10,7 +10,10 @@ import { impostaEdizione, pallaServizio } from '../src/natpf/natpf_edition.js';
 
 const PUNTI = 8;
 // impronta della traiettoria del generico (8 punti, seme 86, casual/medio) presa prima di questi lavori: solo disegno, non cambia
-const TRAIETTORIA = '5ca72060edc7e56c';
+// (05/12, unione con le correzioni del movimento: la partita del generico cambia di proposito con gioco.cpuPianta e
+// compagni; prima 5ca72060edc7e56c. 6d06750a235bcb79 è l'impronta con il solo movimento, senza queste movenze: le movenze
+// restano solo disegno)
+const TRAIETTORIA = '6d06750a235bcb79';
 let tre = null, codice = null;
 const partita3d = () => tre || (tre = (() => { const C = cattura({ personaggi: '3d', punti: PUNTI }); return { C, M: misuraColpi(C), S: misuraServizi(C) }; })());
 const partitaCodice = () => codice || (codice = (() => { const C = cattura({ personaggi: 'codice', punti: PUNTI }); return { C, M: misuraColpi(C), S: misuraServizi(C) }; })());
