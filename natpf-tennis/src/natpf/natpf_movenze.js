@@ -20,7 +20,7 @@
 // legge la partita cambia: non si scrive mai su palla, attori, swing, tempi, né si usa Math.random.
 import { edizione, cpuImpatto, LANCIO, pallaServizio } from './natpf_edition.js';
 import { CLIP_DATI } from './natpf_movenze_dati.js';
-import { contattoAttivo, PALLA_VISTA } from './natpf_contatto_visivo.js';
+import { contattoAttivo, PALLA_VISTA, servizioVisto, saltoVoluto } from './natpf_contatto_visivo.js';
 
 export const G = Object.freeze({ pelvis: 0, chest: 1, head: 2, lsh: 3, lel: 4, lwr: 5, rsh: 6, rel: 7, rwr: 8, lhip: 9, lkn: 10, lank: 11, ltoe: 12, rhip: 13, rkn: 14, rank: 15, rtoe: 16, nose: 17 });
 export const NG = 18;
@@ -580,7 +580,7 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
         // rilascio della palla con la molla (circa 0,2 s) e la clip riparte da lì
         if (!lancioNoto(engine, actor) && st.t < rilascio(c)){ st.t = rilascio(c); forza = true; }
       }
-      st.lancioT += h;
+      st.lancioT += h; st.atteso = lancioNoto(engine, actor);
       // (B98: s al colpo dalla palla di riferimento: con il colpo in discesa il lancio dura di più e la clip va al suo passo)
       const tau = Math.max(0.03, (b?.vel ? pallaServizio(b).vy : 0)/LANCIO.g - (lancioNoto(engine, actor) ? MOV.colpoServizio : MOV.colpoUmano));
       const t1 = avanza(T, st.t, fine, tau, MOV.lancioMax, h);
@@ -832,7 +832,17 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
   // (audit per il lancio: la quota è quella da cui il motore farà ripartire la palla, pv.yc; il peso è pieno poco prima dell'arrivo)
   const miro = fase === 'prepara' && pv.ok;
   if (miro){ M.x = pv.x/Math.abs(sx); M.y = pv.yc/Math.abs(actor.root.scale?.y || 1); M.z = pv.zc/Math.abs(sz); }
-  if (miro && pv.tau < MOV.mira) M.w = liscio(c01((MOV.mira - pv.tau)/(MOV.mira - MOV.miraPiena)));
+  // (audit per il lancio, §2) servizio: la mano va verso la palla disegnata nell'istante in cui si batterà (la CPU lo sa, chi
+  // gioca di solito un poco prima del colmo: natpf_contatto_visivo.saltoVoluto), nel sistema della radice in cima al salto.
+  // Prima nel colpo pugno e racchetta saltavano sulla posa in linea (gomito da 123° a 180° e indietro a 46° in tre fotogrammi)
+  const SV = fase === 'lancio' && batte && b?.pos && b.vel && contattoAttivo() ? servizioVisto(engine) : null, miroS = !!SV?.ok && SV.chi === actor;
+  if (miroS){
+    const v = saltoVoluto(engine, actor, SV), sg = actor.pos.z > 0 ? -1 : 1, mm = sx < 0 ? -1 : 1;
+    M.x = sg*mm*(b.pos.x + b.vel.x*v.tau - ax)/Math.abs(sx); M.z = sg*(b.pos.z + b.vel.z*v.tau - az)/Math.abs(sz);
+    M.y = (v.y - (actor.pos.y || 0) - v.h)/Math.abs(actor.root.scale?.y || 1);
+    M.w = liscio(c01((MOV.mira - v.tau)/(MOV.mira - MOV.miraPiena)));
+  }
+  else if (miro && pv.tau < MOV.mira) M.w = liscio(c01((MOV.mira - pv.tau)/(MOV.mira - MOV.miraPiena)));
   else if (fase !== 'colpo') M.w = ok ? Math.max(0, M.w - dt*8) : 0;
   const cc = clip || clip0;
   if (cc){ const c = contattoClip(cc), o = st.cont; for (const q of CONT_VOCI){ for (let i = 0; i < 3; i++) o[q][i] = c[q][i]*k; o[q][2] += st.arretra*k; } st.contatto = o; st.braccio = cc.braccio; }

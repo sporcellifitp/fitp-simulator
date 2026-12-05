@@ -65,6 +65,42 @@ function quotaPrima(engine){
   return Math.max(0.03, Q.y + Q.vy*t - 0.5*G_PALLA*t*t);
 }
 
+// Audit per il lancio (05/12/2026, §2) · SERVIZIO DISEGNATO. Il motore batte a 2,8–3,3 m (colmo del lancio a 3,3 m, colpo in
+// discesa): un personaggio di 1,4–1,6 m con il braccio teso e la racchetta arriva a 2,1–2,4 m, e chi gioca batte spesso
+// prima, con la palla ancora più in alto (corde 0,8–1,0 m sotto la palla). La fisica e i tempi non cambiano. Nel disegno:
+//   · il lancio si disegna più basso in proporzione (quota sopra il rilascio × s, la stessa curva con gli stessi tempi: sale,
+//     si ferma, scende), con s tale che il colmo disegnato sia a portata + colmo: chi batte al colmo (chi gioca, spesso) ci
+//     arriva con il salto più alto, la CPU che batte in discesa con un salto più basso;
+//   · il salto di chi batte dipende da quanto manca (palla disegnata − portata, tra saltoMin e saltoMax);
+//   · dopo il colpo la palla disegnata torna su quella del motore in rientro s, in proporzione alla quota (a terra coincidono:
+//     il rimbalzo è dove è; sopra la rete la differenza è già di millimetri).
+// portata: centro delle corde a braccio quasi teso sopra la spalla, in metri del campo; spalla e braccio di
+// CONTATTO.spalla/braccio, misurati sui due tipi di personaggio (fattore: quanto ne arriva davvero, misurato a 60 Hz: il
+// gomito resta sui 145°, la racchetta non è del tutto verticale)
+export const SERVIZIO_VISTO = Object.freeze({ colmo: 0.5, saltoMin: 0.12, saltoMax: 0.45, sosta: 0.06, rientro: 0.4, sMin: 0.45, portata: Object.freeze({ toy: 0.9, persona: 0.94 }) });
+export function portata(actor){
+  const kind = actor?.natpfMascot3dOn && !actor?.natpfMascot ? 'persona' : 'toy', s = CONTATTO.spalla[kind], rs = actor?.racketMesh?.scale?.y || 1.22;
+  return (s[1] + CONTATTO.braccio[kind] + CONTATTO.center*rs)*Math.abs(actor?.root?.scale?.y || 1)*SERVIZIO_VISTO.portata[kind];
+}
+const servente = engine => (engine?.score?.server === 'opponent' ? engine.opponent : engine?.player);
+// stato del lancio disegnato (uno per lancio): quota del rilascio y0 e scala s della quota sopra il rilascio. Lo calcola il
+// primo che lo chiede nel lancio (palla del motore riportata indietro all'inizio del lancio); fuori dal lancio resta l'ultimo
+export function servizioVisto(engine){
+  const S = engine.natpfServizioVisto || (engine.natpfServizioVisto = { dentro: false, ok: false, y0: 0, s: 1, chi: null });
+  if (engine.phase !== 'SERVE_TOSS'){ S.dentro = false; return S; }
+  if (S.dentro) return S;
+  S.dentro = true; S.ok = false;
+  const b = engine.ball, chi = servente(engine);
+  if (!contattoAttivo() || !b?.pos || !b.vel || !chi) return S;
+  // (colmo del lancio: dall'energia, vale in salita e in discesa)
+  const t = Math.max(0, engine.phaseTimer || 0), y0 = b.pos.y - b.vel.y*t - 0.5*G_PALLA*t*t, colmo = b.pos.y + b.vel.y*b.vel.y/(2*G_PALLA);
+  S.chi = chi; S.y0 = y0; S.s = Math.max(SERVIZIO_VISTO.sMin, Math.min(1, (portata(chi) + SERVIZIO_VISTO.colmo - y0)/Math.max(0.1, colmo - y0)));
+  S.ok = S.s < 0.999 && Number.isFinite(y0);
+  return S;
+}
+// quota disegnata di una quota del motore nel lancio
+export const quotaLancioVista = (S, y) => (S?.ok && y > S.y0 ? S.y0 + (y - S.y0)*S.s : y);
+
 // 1 · Punto di partenza della palla in un colpo (chiamata all'inizio di _launchBallToTarget). Lo swing di chi colpisce
 // può essere già partito in questo passo (chi gioca: prima lo swing, poi la palla) o partire subito dopo (CPU).
 export function notaLancio(engine, from){
@@ -76,6 +112,9 @@ export function notaLancio(engine, from){
   { const pv = L.pv || (L.pv = new THREE.Vector3()), y0 = engine.phase === 'RALLY' ? quotaPrima(engine) : NaN, y = L.p.y;
     pv.copy(L.p);
     if (Number.isFinite(y0)) pv.y = y0 < y ? Math.min(y, Math.max(PALLA_VISTA.min, y0)) : Math.max(y, Math.min(PALLA_VISTA.max, y0));
+    // (servizio: il punto del lancio disegnato)
+    L.servizio = engine.phase === 'SERVE_TOSS';
+    if (L.servizio){ const S = servizioVisto(engine); pv.y = quotaLancioVista(S, y); }
     L.tf = prePasso(engine).tf; }
   // volée: palla presa al volo nello scambio (prima del rimbalzo nella metà di chi colpisce; il motore azzera il conto dopo)
   L.volee = engine.phase === 'RALLY' && !!b && (b.bounceCountOnCurrentSide | 0) === 0 && (b.rallyStrokeCount | 0) >= 1 && from.y < 1.95;
@@ -151,13 +190,19 @@ export function installaContattoVisivo(engine){
 // Dove si disegna la palla subito dopo un colpo (p: quella che disegnerebbe il motore). Parte da L.pv (le corde) e
 // raggiunge p in PALLA_VISTA.rientro secondi di fisica, senza scatti (smorzamento liscio: all'inizio la palla esce con la
 // velocità del colpo). Fuori da lì, o nella fiera, p tale e quale.
+// (servizio: nel lancio la quota disegnata del lancio; dopo il colpo, in proporzione alla quota, in SERVIZIO_VISTO.rientro s)
 const _pd = new THREE.Vector3();
 export function pallaDisegnata(engine, p){
-  const L = engine?.natpfLancio;
-  if (!p || !L?.pv || !(L.at >= 0) || !contattoAttivo() || engine.phase !== 'RALLY' || engine.natpfReplay?.playing) return p;
-  const dy = L.pv.y - L.p.y, Q = engine.natpfPrePasso, eta = (Q?.tf ?? 0) - (L.tf ?? 0);
-  if (Math.abs(dy) < 1e-4 || !(eta >= 0) || eta >= PALLA_VISTA.rientro) return p;
-  const u = eta/PALLA_VISTA.rientro, w = 1 - u*u*(3 - 2*u);
+  if (!p || !engine || !contattoAttivo()) return p;
+  const S = servizioVisto(engine);
+  if (engine.natpfReplay?.playing) return p;
+  if (engine.phase === 'SERVE_TOSS') return S.ok ? _pd.set(p.x, quotaLancioVista(S, p.y), p.z) : p;
+  const L = engine.natpfLancio;
+  if (!L?.pv || !(L.at >= 0) || engine.phase !== 'RALLY') return p;
+  const dy = L.pv.y - L.p.y, Q = engine.natpfPrePasso, eta = (Q?.tf ?? 0) - (L.tf ?? 0), T = L.servizio ? SERVIZIO_VISTO.rientro : PALLA_VISTA.rientro;
+  if (Math.abs(dy) < 1e-4 || !(eta >= 0) || eta >= T) return p;
+  const u = eta/T, w = 1 - u*u*(3 - 2*u);
+  if (L.servizio) return _pd.set(p.x, p.y*(1 + (L.pv.y/Math.max(0.05, L.p.y) - 1)*w), p.z);
   return _pd.set(p.x, p.y + dy*w, p.z);
 }
 
@@ -184,7 +229,18 @@ export function saltoServizio(engine, actor){
   if (!b || !actor) return 0;
   if (engine.phase === 'SERVE_TOSS' && actor === srv && b.vel){
     // (B98: s al colpo, dalla palla di riferimento)
-    const tA = Math.max(0, pallaServizio(b).vy)/9.15, u = Math.min(1, Math.max(0, 1 - tA/CONTATTO.saltoPrima));
+    const tA = Math.max(0, pallaServizio(b).vy)/9.15;
+    // (audit per il lancio, §2: con il lancio disegnato il salto è quello che serve per arrivare alla palla disegnata dove la
+    // si colpirà, e arriva in cima quando si colpisce: la CPU poco prima del colmo della palla di riferimento, chi gioca di
+    // solito un poco prima ancora, ANTICIPO. Prima il salto era sempre di 0,32 m, al colmo, e chi batteva tardi restava in
+    // aria ad aspettare: ora, passato l'istante atteso di SERVIZIO_VISTO.sosta s, ricade in CONTATTO.saltoDopo s)
+    const S = servizioVisto(engine);
+    if (S.ok && S.chi === actor){
+      const v = saltoVoluto(engine, actor, S);
+      actor.natpfSaltoA = v.A;
+      return v.tr >= 0 ? v.A*Math.sin(Math.min(1, Math.max(0, 1 - v.tr/CONTATTO.saltoPrima))*Math.PI/2) : v.h;
+    }
+    const u = Math.min(1, Math.max(0, 1 - tA/CONTATTO.saltoPrima));
     return CONTATTO.salto*Math.sin(u*Math.PI/2);
   }
   const c = actor.natpfContatto, now = engine.elapsedTime ?? 0, age = now - (c?.at ?? -1);
@@ -198,6 +254,28 @@ export function saltoServizio(engine, actor){
     if (t >= 0 && t < CONTATTO.splitT) return CONTATTO.split*Math.sin(Math.PI*t/CONTATTO.splitT);
   }
   return 0;
+}
+
+// Salto voluto nel servizio con il lancio disegnato: { A: altezza del salto (m), anticipo: s prima del colmo della palla di
+// riferimento in cui si colpirà, y: quota disegnata della palla in quell'istante, tau: s a quell'istante (0 se è passato),
+// tr: lo stesso con il segno (negativo: chi batte è in ritardo), h: altezza di chi batte in quell'istante (A; in ritardo,
+// quella della ricaduta) }
+// (la CPU come natpf_movenze.MOV.colpoServizio; chi gioca batte quando vuole: il giocatore simulato delle prove a 0,21–0,24 s,
+// poco dopo il colmo vero. Il salto ha la cima larga, ±0,1 s cambiano la quota di pochi centimetri)
+const ANTICIPO = Object.freeze({ cpu: 0.027, umano: 0.2 });
+const _sv = { A: 0, anticipo: 0, y: 0, tau: 0, tr: 0, h: 0 };
+export function saltoVoluto(engine, actor, S = servizioVisto(engine), out = _sv){
+  const b = engine.ball, noto = !engine.isMultiplayer && ((engine.score?.server === 'opponent' && actor === engine.opponent) || (!!engine.autoPlayMode && actor === engine.player));
+  out.anticipo = noto ? ANTICIPO.cpu : ANTICIPO.umano;
+  out.tau = Math.max(0, pallaServizio(b).vy/G_PALLA - out.anticipo);
+  out.y = quotaLancioVista(S, b.pos.y + b.vel.y*out.tau - 0.5*G_PALLA*out.tau*out.tau);
+  // (chi gioca può battere prima del previsto e la prende più in alto: la quota di adesso, se è più alta; la CPU no)
+  if (!noto) out.y = Math.max(out.y, quotaLancioVista(S, b.pos.y));
+  out.A = Math.max(SERVIZIO_VISTO.saltoMin, Math.min(SERVIZIO_VISTO.saltoMax, out.y - portata(actor)));
+  out.tr = pallaServizio(b).vy/G_PALLA - out.anticipo;
+  const r = out.tr >= 0 ? 0 : Math.max(0, -out.tr - SERVIZIO_VISTO.sosta)/CONTATTO.saltoDopo;
+  out.h = r >= 1 ? 0 : out.A*Math.cos(r*Math.PI/2);
+  return out;
 }
 
 // Peso dell'allungo nello swing (l: frazione dello swing): pieno fino all'impatto, poi si torna allo swing del motore.

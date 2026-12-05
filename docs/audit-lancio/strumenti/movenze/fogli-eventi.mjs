@@ -5,7 +5,8 @@
 //   cd natpf-tennis
 //   node ../docs/audit-lancio/strumenti/movenze/fogli-eventi.mjs --out <cartella> [--cpu 2] [--servizio 1] [--giocatore 1]
 //        [--basse 1] [--prima 0.5] [--dopo 0.3] [--ogni 2] [--vista lato|fronte|dietro|gioco] [--secondi 70] [--disegno 60|30]
-//        [--w 360] [--h 300] [--port 3767] [--parametri "&personaggi3d=fulmine,aura"]
+//        [--w 360] [--h 300] [--port 3767] [--parametri "&personaggi3d=fulmine,aura"] [--batte cpu]
+// --batte cpu: battuta «Alternata» e la CPU batte per prima (di base, contro la CPU, batte sempre chi gioca)
 // Ogni colpo: una cartella con i fotogrammi (fNNNN.jpg, il colpo è quello segnato in info.txt) e un foglio unico foglio.jpg
 // (montage di ImageMagick, se c'è). --basse: colpi della CPU con la palla sotto 0,6 m nell'istante del colpo.
 import { createRequire } from 'node:module'; import { spawn, spawnSync } from 'node:child_process'; import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
@@ -14,7 +15,7 @@ const arg = (k, d) => { const i = process.argv.indexOf(k); return i > 0 ? proces
 const OUT = path.resolve(arg('--out', 'fogli-eventi')), PRIMA = +arg('--prima', '0.5'), DOPO = +arg('--dopo', '0.3'), OGNI = +arg('--ogni', '2');
 const VISTA = arg('--vista', 'lato'), W = +arg('--w', '360'), H = +arg('--h', '300'), PORT = +arg('--port', '3767'), SEC = +arg('--secondi', '70');
 const VUOI = { cpu: +arg('--cpu', '2'), servizio: +arg('--servizio', '1'), giocatore: +arg('--giocatore', '1'), basse: +arg('--basse', '1'), servizioCpu: +arg('--servizio-cpu', '0') };
-const FPS = +arg('--disegno', '60');
+const FPS = +arg('--disegno', '60'), BATTE = arg('--batte', '');
 const PAR = arg('--parametri', '&personaggi3d=fulmine,aura'), GAME = process.cwd();
 fs.mkdirSync(OUT, { recursive: true });
 const env = { ...process.env, DISABLE_HMR: 'true' }; delete env.NATPF_EDIZIONE;
@@ -28,7 +29,7 @@ async function pagina(ctx){
   await p.goto(`http://127.0.0.1:${PORT}/?intro=0&menu=vecchio${PAR}`, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction(() => window.__natpfTennis?.natpfUi?.lobby && window.__natpfTennis.player?.root, null, { timeout: 240000 });
   await p.waitForTimeout(3000);
-  await p.evaluate(async ({ TRE, FPS }) => {
+  await p.evaluate(async ({ TRE, FPS, BATTE }) => {
     const E = __natpfTennis, ui = E.natpfUi;
     const C = window.__C = await import('/src/natpf/natpf_character.js');
     if (TRE){ for (let k = 0; k < 150 && !(E.player.natpfMascot3dOn && E.opponent.natpfMascot3dOn); k++){ C.updateNatpfCharacters(E); await new Promise(r => setTimeout(r, 200)); } }
@@ -37,6 +38,7 @@ async function pagina(ctx){
     ui.events.nickname = 'Ada'; E.hud.hideTitleModal?.(); ui.lobby.visible = false; ui.testInput = true; ui.selectController('mouse', { open: false });
     E.autoPlayMode = false; E.userHasInteracted = true; E.isMultiplayer = false;
     E._applyDifficultyTuning?.('casual'); E.matchConfig.difficulty = 'casual';
+    if (BATTE === 'cpu'){ E.natpfServeRule = 'alternata'; E.natpfServeFirst = 'opponent'; }
     E.natpfFair = false; E.setViewMode('third'); E.startNewMatch({ showStartBanner: false });
     let s = 4242; const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647), g = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(2 * Math.PI * rnd());
     const tipi = ['topspin', 'topspin', 'flat', 'topspin', 'slice', 'topspin'];
@@ -63,7 +65,7 @@ async function pagina(ctx){
         E.__colpi.push({ n: E.__n, chi: a === E.player ? 'A' : 'B', servizio: !!rk?.isServe, lato: rk?.swingSide || '', y: +L.p.y.toFixed(2), yv: +(L.pv || L.p).y.toFixed(2) }); }
       if (E.phase === 'POINT_OVER' && E.phaseTimer > 1.2){ let k = 0; while (E.phase === 'POINT_OVER' && k++ < 900){ E.__upd(1/FPS); C.updateNatpfCharacters(E); } }
     };
-  }, { TRE: /personaggi3d=/.test(PAR), FPS });
+  }, { TRE: /personaggi3d=/.test(PAR), FPS, BATTE });
   return p;
 }
 try {

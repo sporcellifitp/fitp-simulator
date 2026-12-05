@@ -855,7 +855,8 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   // (audit per il lancio) con le movenze e il contatto visivo (Super Shot) le corde arrivano sulla palla lungo lo swing:
   // vedi mirataMovenze. Lì non servono né la presa del motore né la posa in linea presa di colpo all'impatto
   // (il servizio resta com'era: il punto del colpo dipende dal lancio e dal salto, natpf_contatto_visivo.js)
-  const mirata = !!MV && !MV.dueMani && contattoAttivo() && !(st.active && st.kind === 'serve' && actor.racketKinematics?.isServe);
+  // (audit per il lancio, §2: dal 05/12 anche il servizio, con il lancio disegnato e la mira del servizio di natpf_movenze.js)
+  const mirata = !!MV && !MV.dueMani && contattoAttivo();
   const wC = st.active && !mirata ? (MV ? contattoMovenze(st.l) : contactWeight(st.l)) : 0;
   if (MV){
     _sH.copy(MV.fistA);
@@ -981,7 +982,8 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
 // palla: quanto in fretta si passa dalla palla prevista a quella del colpo (1/s); braccio: quota della portata del braccio
 // usata; prove: tentativi del braccio per fotogramma; giroMax: giro del manico verso la palla, al più (rad);
 // presa: vicino al colpo la presa cambia solo se l'altra è meglio di tanto (m del modello; di solito 0,06: bestFist)
-export const CONTATTO_MOV = Object.freeze({ entra: 0.045, vicina: 0.1, palla: 90, braccio: 0.95, prove: 3, giroMax: 1.3, presa: 0.15 });
+// braccioServizio: la stessa quota nel servizio (audit per il lancio, §2)
+export const CONTATTO_MOV = Object.freeze({ entra: 0.045, vicina: 0.1, palla: 90, braccio: 0.95, braccioServizio: 0.99, prove: 3, giroMax: 1.3, presa: 0.15 });
 const _auB = new THREE.Vector3(), _auP = new THREE.Vector3(), _auT = new THREE.Vector3(), _auG = new THREE.Vector3(), _auF = new THREE.Vector3(), _auV = new THREE.Vector3(), _auW = new THREE.Vector3();
 const _auQ = new THREE.Quaternion(), _auH = new THREE.Quaternion();
 function mirataMovenze(rig, actor, side, MV, st, cv, m, k, dt){
@@ -996,7 +998,9 @@ function mirataMovenze(rig, actor, side, MV, st, cv, m, k, dt){
   if (primo || !okDt) MV.pB.copy(_auB); else MV.pB.lerp(_auB, 1 - Math.exp(-dt*CONTATTO_MOV.palla));
   MV.pBok = true;
   // mano della posa dell'impatto, con la presa di adesso; il pugno deve stare sul manico della racchetta che ha le corde sulla palla
-  const rs = (actor.racketMesh.scale?.y || 1.22)*k, ell = (CONTATTO.center - RACKET_GRIP_Y)*rs, Rw = (side.a + side.bw)*CONTATTO_MOV.braccio;
+  // (servizio: braccio quasi teso, gomito sui 165–170° come nel servizio vero; negli altri colpi resta piegato)
+  const servizio = st.kind === 'serve' || actor.natpfMov?.lato === 'servizio';
+  const rs = (actor.racketMesh.scale?.y || 1.22)*k, ell = (CONTATTO.center - RACKET_GRIP_Y)*rs, Rw = (side.a + side.bw)*(servizio ? CONTATTO_MOV.braccioServizio : CONTATTO_MOV.braccio);
   _auF.copy(MV.faceC).addScaledVector(MV.dirC, -MV.faceC.dot(MV.dirC));
   if (_auF.lengthSq() < 1e-8) _auF.set(0, 0, 1).addScaledVector(MV.dirC, -MV.dirC.z);
   _auF.normalize();

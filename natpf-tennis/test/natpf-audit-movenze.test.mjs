@@ -3,15 +3,16 @@
 // la partita (impronta della traiettoria) resta quella di prima e la Fiera non passa da qui.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cattura, misuraColpi, mediana, massimo } from './movenze-contatto.mjs';
-import { impostaContattoVisivo, pallaDisegnata, PALLA_VISTA } from '../src/natpf/natpf_contatto_visivo.js';
+import { cattura, misuraColpi, misuraServizi, mediana, massimo } from './movenze-contatto.mjs';
+import { impostaContattoVisivo, pallaDisegnata, PALLA_VISTA, SERVIZIO_VISTO, servizioVisto, quotaLancioVista, saltoVoluto, portata } from '../src/natpf/natpf_contatto_visivo.js';
+import { impostaEdizione, pallaServizio } from '../src/natpf/natpf_edition.js';
 
 const PUNTI = 8;
 // impronta della traiettoria del generico (8 punti, seme 86, casual/medio) presa prima di questi lavori: solo disegno, non cambia
 const TRAIETTORIA = '5ca72060edc7e56c';
 let tre = null, codice = null;
-const partita3d = () => tre || (tre = (() => { const C = cattura({ personaggi: '3d', punti: PUNTI }); return { C, M: misuraColpi(C) }; })());
-const partitaCodice = () => codice || (codice = (() => { const C = cattura({ personaggi: 'codice', punti: PUNTI }); return { C, M: misuraColpi(C) }; })());
+const partita3d = () => tre || (tre = (() => { const C = cattura({ personaggi: '3d', punti: PUNTI }); return { C, M: misuraColpi(C), S: misuraServizi(C) }; })());
+const partitaCodice = () => codice || (codice = (() => { const C = cattura({ personaggi: 'codice', punti: PUNTI }); return { C, M: misuraColpi(C), S: misuraServizi(C) }; })());
 const med = (g, k) => mediana(g.map(m => m[k])), mx = (g, k) => massimo(g.map(m => m[k]));
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -52,4 +53,65 @@ test('§3 partita vera, personaggi 3D e del codice: nel colpo la palla disegnata
       assert.ok(med(g, 'errore') < 0.18, `${nome} CPU ${tipo}: corde a ${med(g, 'errore').toFixed(2)} m dalla palla disegnata (mediana)`);
     }
   }
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// §2 · servizio: la palla si colpisce dove le corde ci arrivano, e il braccio non scatta (fisica e tempi com'erano)
+test('§2 lancio disegnato: stessa curva più bassa, colmo a portata + SERVIZIO_VISTO.colmo; salto che arriva alla palla; fiera com\'era', () => {
+  impostaEdizione('generico'); impostaContattoVisivo(true);
+  try {
+    // la CPU batte: lancio dal rilascio (1,6 m) a 5,4 m/s più lancioSopra, come nel generico; 0,1 s dopo la partenza
+    const cpu = { pos: { x: 0, y: 0, z: -11.7 }, root: { scale: { x: 0.91, y: 0.91, z: 0.91 } }, natpfMascot3dOn: true };
+    const t = 0.1, v0 = 6.2, ball = { pos: { x: 0.3, y: 1.6 + v0*t - 0.5*9.15*t*t, z: -11.4 }, vel: { x: 0, y: v0 - 9.15*t, z: 0 } };
+    const e = { phase: 'SERVE_TOSS', phaseTimer: t, ball, score: { server: 'opponent' }, opponent: cpu, player: { pos: { x: 0, y: 0, z: 11.7 } } };
+    const S = servizioVisto(e), colmo = 1.6 + v0*v0/(2*9.15);
+    assert.ok(S.ok && S.chi === cpu && Math.abs(S.y0 - 1.6) < 1e-6, JSON.stringify(S));
+    assert.ok(S.s > SERVIZIO_VISTO.sMin && S.s < 1, `scala del lancio ${S.s}`);
+    assert.ok(Math.abs(quotaLancioVista(S, colmo) - (portata(cpu) + SERVIZIO_VISTO.colmo)) < 1e-6, 'colmo disegnato a portata + colmo');
+    assert.equal(quotaLancioVista(S, 1.5), 1.5, 'sotto il rilascio la palla è quella del motore');
+    // la palla disegnata nel lancio: x e z del motore, quota del lancio disegnato; lo stato è uno per lancio
+    const d = pallaDisegnata(e, ball.pos);
+    assert.ok(d !== ball.pos && d.x === ball.pos.x && d.z === ball.pos.z && Math.abs(d.y - quotaLancioVista(S, ball.pos.y)) < 1e-9);
+    assert.equal(servizioVisto(e), S);
+    // salto: tra saltoMin e saltoMax, quanto manca alla palla disegnata nell'istante del colpo della CPU
+    const v = saltoVoluto(e, cpu, S);
+    assert.ok(v.A >= SERVIZIO_VISTO.saltoMin && v.A <= SERVIZIO_VISTO.saltoMax && v.h === v.A && v.tr > 0, JSON.stringify(v));
+    assert.ok(Math.abs(v.A - Math.max(SERVIZIO_VISTO.saltoMin, Math.min(SERVIZIO_VISTO.saltoMax, v.y - portata(cpu)))) < 1e-9);
+    // chi batte in ritardo non resta in aria: passato l'istante atteso ricade
+    const tardi = 1.1, b2 = { pos: { x: 0.3, y: 1.6 + v0*tardi - 0.5*9.15*tardi*tardi, z: -11.4 }, vel: { x: 0, y: v0 - 9.15*tardi, z: 0 } };
+    const e2 = { ...e, ball: b2, phaseTimer: tardi };
+    assert.ok(pallaServizio(b2).vy < 0);
+    const v2 = saltoVoluto(e2, cpu, S);
+    assert.ok(v2.tr < 0 && v2.h < v2.A, `in ritardo: ${v2.h.toFixed(2)} m su ${v2.A.toFixed(2)}`);
+    // fuori dal lancio lo stato si chiude; nello scambio la palla non cambia se non c'è un colpo
+    e.phase = 'RALLY'; assert.equal(servizioVisto(e).dentro, false);
+  } finally { impostaContattoVisivo(null); impostaEdizione(null); }
+  // fiera (contatto visivo spento): la palla del motore, lo stesso oggetto
+  impostaContattoVisivo(false);
+  try { const p = { x: 0, y: 2.5, z: -11 }; assert.equal(pallaDisegnata({ phase: 'SERVE_TOSS', phaseTimer: 0.3, ball: { pos: p, vel: { x: 0, y: 1, z: 0 } }, score: { server: 'opponent' }, opponent: {} }, p), p); }
+  finally { impostaContattoVisivo(null); }
+});
+
+test('§2 partita vera, personaggi 3D e del codice: le corde arrivano alla palla del servizio, la racchetta e il gomito non scattano', () => {
+  for (const [nome, P] of [['3D', partita3d()], ['codice', partitaCodice()]]){
+    const cpu = P.S.filter(m => m.chi === 'cpu'), gio = P.S.filter(m => m.chi === 'giocatore');
+    assert.ok(cpu.length >= 2 && gio.length >= 3, `${nome}: servizi ${cpu.length} + ${gio.length}`);
+    // CPU (batte a un istante noto): corde sulla palla disegnata (prima 0,15 m 3D e 0,56 m codice; oggi 0,00–0,06 m)
+    assert.ok(mx(cpu, 'errore') <= 0.12, `${nome} CPU: corde a ${mx(cpu, 'errore').toFixed(2)} m dalla palla`);
+    // la palla disegnata è dove le corde ci arrivano, in altezza (prima 0,16–0,52 m sotto per la CPU, 0,79–1,0 m per chi gioca)
+    for (const m of P.S) m.sotto = m.quotaV - m.centro;
+    assert.ok(mx(cpu, 'sotto') <= 0.1, `${nome} CPU: corde ${mx(cpu, 'sotto').toFixed(2)} m sotto la palla`);
+    assert.ok(med(gio, 'sotto') <= 0.35, `${nome} chi gioca: corde ${med(gio, 'sotto').toFixed(2)} m sotto la palla (mediana)`);
+    // chi batte è in aria nel colpo, con un salto tra saltoMin e saltoMax (prima chi gioca batteva spesso a terra: 0,14 m)
+    for (const m of P.S) assert.ok(m.salto >= SERVIZIO_VISTO.saltoMin - 0.03 && m.salto <= SERVIZIO_VISTO.saltoMax + 1e-6, `${nome} ${m.chi}: salto ${m.salto.toFixed(2)} m`);
+  }
+  // scatti della racchetta attorno al colpo (differenza seconda; prima 3D: CPU 0,92, chi gioca fino a 2,15; codice: chi gioca 1,35)
+  const P3 = partita3d(), Pc = partitaCodice();
+  assert.ok(mx(P3.S, 'acc') <= 0.75, `3D: accelerazione della racchetta ${mx(P3.S, 'acc').toFixed(2)}`);
+  assert.ok(mx(Pc.S, 'acc') <= 1.0, `codice: accelerazione della racchetta ${mx(Pc.S, 'acc').toFixed(2)}`);
+  // gomito (3D): prima da 123° a 180° e indietro in tre fotogrammi, 84° in un fotogramma; oggi al più 47°
+  assert.ok(mx(P3.S, 'gomito') <= 55, `3D: il gomito cambia al più di ${mx(P3.S, 'gomito').toFixed(0)}° in un fotogramma`);
+  // chi gioca, personaggi del codice: corde più vicine alla palla (prima 1,04 m in mediana; oggi 0,46). Chi gioca con i 3D
+  // resta a 0,7 m: il gesto arriva senza preavviso e la racchetta raggiunge la palla 2–3 fotogrammi dopo (non verificato oltre)
+  assert.ok(med(Pc.S.filter(m => m.chi === 'giocatore'), 'errore') <= 0.6);
 });

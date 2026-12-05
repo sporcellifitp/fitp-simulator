@@ -46,7 +46,7 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
     const h = createHash('sha256'), hd = createHash('sha256'), F = [], colpi = [], v = new THREE.Vector3();
     let passi = 0, prossimo = 0, ultimo = 0, lancioVisto = -1, movenzeViste = 0;
     const leggi = (e, a) => {
-      const mv = a.natpfMov, o = { pos: W(a.pos), fase: mv?.attivo ? mv.fase : null, lato: mv?.attivo ? mv.lato : null };
+      const mv = a.natpfMov, o = { pos: W(a.pos), salto: a.natpfSalto || 0, fase: mv?.attivo ? mv.fase : null, lato: mv?.attivo ? mv.lato : null };
       if (mv?.attivo || a.natpfMascot3d?.mov?.on || a.natpfMovToy?.on) movenzeViste++;
       a.root.updateMatrixWorld(true);
       const rig = tre && a.natpfMascot3dOn ? a.natpfMascot3d : null;
@@ -142,6 +142,32 @@ export function misuraColpi({ F, colpi }){
         if (pg != null){ m.giroPugno = Math.max(m.giroPugno, Math.abs(g - pg)); m.gomito = Math.max(m.gomito, Math.abs(e - pe)); }
         pg = g; pe = e;
       }
+    }
+    out.push(m);
+  }
+  return out;
+}
+
+// Per ogni servizio: corde e palla disegnata nel colpo, scatti di racchetta e gomito, salto di chi batte.
+//   quota, quotaV  quota della palla del motore e di quella disegnata nell'istante del colpo (m)
+//   centro         quota del centro delle corde nel fotogramma del colpo (m)
+//   errore         distanza del centro delle corde dalla palla disegnata nel fotogramma del colpo (m)
+//   acc            accelerazione del centro delle corde (differenza seconda rispetto a chi batte, m per fotogramma), il
+//                  massimo da 6 fotogrammi prima a 4 dopo: uno scatto della racchetta
+//   gomito         (solo 3D) di quanto al più cambia in un fotogramma l'angolo del gomito (gradi), da 14 prima a 10 dopo
+//   salto          di quanto chi batte è sollevato da terra nel fotogramma del colpo (m)
+export function misuraServizi({ F, colpi }){
+  const out = [];
+  for (const c of colpi){
+    if (!c.servizio) continue;
+    const f0 = c.fotogramma, A = d => F[f0 + d]?.A[c.chi];
+    if (!A(-14) || !A(10) || !A(0).centro) continue;
+    const rel = d => sub(A(d).centro, [A(d).pos[0], 0, A(d).pos[2]]);
+    const m = { chi: c.chi ? 'cpu' : 'giocatore', quota: c.p[1], quotaV: (c.pv || c.p)[1], centro: A(0).centro[1], errore: dist(A(0).centro, c.pv || c.p), salto: A(0).salto || 0, acc: 0 };
+    for (let d = -6; d <= 4; d++){ const a = rel(d), p = rel(d - 1), q = rel(d - 2); m.acc = Math.max(m.acc, Math.hypot(a[0] - 2*p[0] + q[0], a[1] - 2*p[1] + q[1], a[2] - 2*p[2] + q[2])); }
+    if (A(0).braccio){
+      const el = d => gradi(sub(A(d).braccio[0], A(d).braccio[1]), sub(A(d).braccio[2], A(d).braccio[1]));
+      m.gomito = 0; for (let d = -13; d <= 10; d++) m.gomito = Math.max(m.gomito, Math.abs(el(d) - el(d - 1)));
     }
     out.push(m);
   }

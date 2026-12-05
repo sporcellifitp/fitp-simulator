@@ -163,8 +163,8 @@ export function applicaMovenzeToy(actor, dt = 0){
       S.dg.lerp(_gs, segue); S.dq.slerp(_qi, segue);
       _g.add(S.dg); _q.premultiply(S.dq);
       // colpo senza preavviso: la posa del motore si raggiunge in ARRIVO_TOY.entra s, non in un fotogramma
-      // (il servizio resta com'era)
-      if (!mv.atteso && !rk?.isServe && we > S.cw && dt > 0) we = Math.min(we, S.cw + dt/ARRIVO_TOY.entra);
+      // (audit per il lancio, §2: dal 05/12 anche il servizio, con il lancio disegnato)
+      if (!mv.atteso && we > S.cw && dt > 0) we = Math.min(we, S.cw + dt/ARRIVO_TOY.entra);
       S.cw = we;
     }
     if (we > 1e-3){ _g.lerp(S.rp, we); _q0.setFromEuler(S.rr); _q.slerp(_q0, we); }
