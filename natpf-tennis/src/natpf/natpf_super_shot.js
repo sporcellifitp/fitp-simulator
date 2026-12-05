@@ -73,7 +73,9 @@ export const LIVELLI = Object.freeze([
   Object.freeze({ id: 'leggenda', nome: 'Leggenda', sotto: 'Il più forte che c’è' }),
 ]);
 export const DURATE = Object.freeze([['1', '1 game'], ['3', 'Al meglio di 3'], ['5', 'Al meglio di 5']]);
-export const SCELTE_BASE = Object.freeze({ modo: 'cpu', livello: 'evento', durata: '1' });
+// durata di base «Al meglio di 3» (scelta dell'utente del 05/12, proposta dell'audit per il lancio: a casa un game solo
+// dura uno o due minuti); chi ha già giocato ritrova la durata salvata (leggiScelte)
+export const SCELTE_BASE = Object.freeze({ modo: 'cpu', livello: 'evento', durata: '3' });
 
 // memoria delle ultime scelte (solo l'aspetto del menu: modalità, livello, durata; niente del gioco)
 export function leggiScelte(storage = globalThis.localStorage){

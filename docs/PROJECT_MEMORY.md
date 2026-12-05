@@ -2164,3 +2164,7 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 - **Canale della fiera trattenibile** (B98, 04/12): `NATPF_CANALE_FIERA: trattenuto | aperto` in testa a
   `.github/workflows/natpf-windows.yml`, come `TENNIS_SIMULATOR_CANALE` per Super Shot. Con «trattenuto» una versione nuova
   non arriva ai PC dello stand. Dalla 2026-12-04.1 (solo Super Shot) la fiera è trattenuta alla 2026-11-28.1.
+
+- **Durata di base di Super Shot (05/12/2026, scelta dell'utente):** «Al meglio di 3» (`SCELTE_BASE` in
+  `natpf_super_shot.js`); la durata salvata da chi ha già giocato ha la precedenza.
+

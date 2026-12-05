@@ -1820,3 +1820,11 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   schermata finale (scritta della partita fino a 2,6 s, poi 1,8 s), quindi dopo la frenata dell'audit (al più 1,2 s).
 - Non verificato: telefono vero, reti vere, Windows vero (come scritto dall'audit); nessuna versione nuova.
 
+## B98 · Durata di base «Al meglio di 3» in Super Shot (05/12/2026)
+
+- File: `natpf-tennis/src/natpf/natpf_super_shot.js` (`SCELTE_BASE.durata` da '1' a '3'), `test/natpf-b86-super-shot.test.mjs`,
+  `test/natpf-b90-super-shot.test.mjs` (la frase di D4 ora dice «Al meglio di 3», come già per chi lo sceglieva).
+- Scelta dell'utente del 05/12 sulla proposta dell'audit per il lancio (a casa un game dura uno o due minuti). Chi ha già
+  giocato ritrova la durata salvata nel browser. Solo Super Shot: la fiera non usa queste scelte.
+- Verifiche: gioco 2407/2407, sito 408/408, build, impronta della fiera `afbcac23abc18ad4`. Non visto nel browser.
+

@@ -225,7 +225,7 @@ test('D4: Sfida un amico con il telefono da collegare: invito e QR del telefono,
   assert.match(corpo(), /data-ss-copia/);
   assert.doesNotMatch(corpo(), /data-ss-qr-invito/, 'niente QR dell\'invito');
   assert.match(corpo(), /data-ss-qr>/, 'e c\'è il QR del telefono di chi invita');
-  assert.equal(t('[data-ss-motivo]'), 'Il tuo amico è entrato: collega il tuo telefono e si parte con 1 game.');
+  assert.equal(t('[data-ss-motivo]'), 'Il tuo amico è entrato: collega il tuo telefono e si parte con Al meglio di 3.');
   assert.equal(t('[data-ss-invito-stato]'), 'Il tuo amico è entrato ✓ Sta collegando il suo telefono');
   assert.equal(t('[data-ss-racchetta-testo]'), 'Telefono da collegare');
   // la pillola su «Pronti a giocare» apre il foglio del telefono (prima: «Pronti», dove si era già, e niente)
