@@ -484,7 +484,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const guaio = problemaTelefono({ stato: PL.state, telefono: PL.phone, connesso: !!st().phoneConnected, attesaMs: attesaDa ? performance.now() - attesaDa : 0,
       lan: !telefonoViaInternet() && (!!ui?.phone?.lanOrigin || /[?&]lan=1(&|$)/.test(globalThis.location?.search || '')) });   // B98.15
     const P = passiTelefono({ connesso: !!st().phoneConnected, sensori: !!st().phoneLinked, pronto: telPronto, problema: guaio });
-    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}|${guaio?.tipo || ''}`;
+    let chiave = `${m}|${ui?.controller}|${pronta}|${st().phoneConnected}|${st().phoneLinked}|${telPronto}|${ui?.inviteUrl}|${amicoDentro()}|${guaio?.tipo || ''}|${ui?.telecamera?.chiave?.() || ''}`;
     testo('[data-ss-racc-titolo]', m === 'split' ? 'Le due racchette' : m === 'friend' ? 'Invita il tuo amico' : 'La tua racchetta');
     if (corpo && corpo.dataset.k !== chiave){
       corpo.dataset.k = chiave;
@@ -503,6 +503,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
             <p class="ss-invita-stato" role="status" data-ss-invito-stato></p>
             <button type="button" class="ss-link" data-ss-riprova hidden>Riprova</button>
           </div>${telAmico ? `<div class="ss-tel-amico"><b>Il tuo telefono</b><div class="ss-tel-amico-riga"><div class="ss-qr ss-qr-piccolo" data-ss-qr></div>${passiHtml(P)}</div></div>` : ''}`;
+      } else if (!telefono() && ui?.telecamera?.inUso){
+        // telefono come telecamera (natpf_telecamera.js): QR della pagina della telecamera, anteprima e riga di stato
+        corpo.innerHTML = `${ui.telecamera.html()}<button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono come racchetta</button>`;
       } else if (!telefono()){
         corpo.innerHTML = `<p class="ss-istruzione">${ui?.controller === 'webcam' ? 'Webcam: mettiti tra 1 e 4 m, mano e avambraccio ben visibili' : 'Mouse e tastiera: Spazio colpisce, Q ed E mirano, ↑ lancia la palla'}</p><button type="button" class="ss-link" data-ss-usa-telefono>Usa il telefono</button>`;
       } else if (pronta && telPronto){
@@ -512,7 +515,8 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
         // B98.10: collegato il telefono il codice non serve più: al suo posto la presa in 3D (mano, dita, verso della punta)
         corpo.innerHTML = `${st().phoneConnected && tre3D() ? '<div class="ss-presa3d" data-ss-presa3d="grip"></div>' : '<div class="ss-qr" data-ss-qr></div>'}
           ${passiHtml(P)}
-          ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}`;
+          ${webcamPerTutti() ? '<button type="button" class="ss-link ss-alternativa" data-ss-webcam>Non hai il telefono? Gioca con la webcam</button>' : ''}
+          ${ui?.telecamera ? '<button type="button" class="ss-link ss-alternativa" data-ss-telecamera>Gioca a mano libera: telefono come telecamera</button>' : ''}`;
       }
     }
     {
@@ -534,6 +538,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
       const rp = q('[data-ss-riprova]'); if (rp) rp.hidden = !I.riprova;
       if (telAmico) ui?.renderQr?.(q('[data-ss-qr]'), null);
     } else if (telefono() && !(pronta && telPronto)) ui?.renderQr?.(q('[data-ss-qr]'), null);
+    else if (!telefono() && ui?.telecamera?.inUso) ui.telecamera.paintInto(corpo);
     return pronta;
   }
   function dipingiRegole(){
@@ -559,7 +564,7 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     const m = modo(), { io, lui } = nomi();
     // barra in alto
     const pronta = racchettaPronta();
-    const stato = m === 'split' ? (pronta ? 'Due telefoni pronti' : 'Telefoni da collegare') : !telefono() ? (ui?.controller === 'webcam' ? 'Webcam' : 'Mouse e tastiera') : st().phoneLinked ? 'Telefono pronto' : st().phoneConnected ? 'Telefono collegato' : 'Telefono da collegare';
+    const stato = m === 'split' ? (pronta ? 'Due telefoni pronti' : 'Telefoni da collegare') : !telefono() ? (ui?.controller === 'webcam' ? (ui?.telecamera?.inUso ? 'Telefono come telecamera' : 'Webcam') : 'Mouse e tastiera') : st().phoneLinked ? 'Telefono pronto' : st().phoneConnected ? 'Telefono collegato' : 'Telefono da collegare';
     testo('[data-ss-racchetta-testo]', stato);
     const okR = m === 'split' ? pronta : !telefono() || !!st().phoneLinked;
     q('[data-ss-racchetta]')?.classList.toggle('ok', okR);
@@ -895,6 +900,9 @@ export function avviaSuperShot(engine, { doc = globalThis.document } = {}){
     if (on('[data-ss-riscalda]')){ L?.warmupFirst?.(); return; }
     if (on('[data-ss-collega]')){ L?.go?.('connect'); return; }
     if (on('[data-ss-webcam]')){ ui?.selectController?.('webcam', { open: false }); L?.go?.('connect'); return; }
+    // telefono come telecamera (natpf_telecamera.js): «Gioca a mano libera» e la scelta della sorgente nel pannello
+    if (on('[data-ss-telecamera]')){ ui?.telecamera?.usaTelefono?.(); delete q('[data-ss-racc-corpo]').dataset.k; dipingi(); return; }
+    const tc = on('[data-natpf-tc]'); if (tc){ ui?.telecamera?.scegli?.(tc.dataset.natpfTc); delete q('[data-ss-racc-corpo]').dataset.k; dipingi(); return; }
     if (on('[data-ss-usa-telefono]')){ ui?.selectController?.('phone', { open: false }); delete q('[data-ss-racc-corpo]').dataset.k; dipingi(); return; }
     if (on('[data-ss-telefono-pannello]')){ ui?.openPhone?.(); return; }
     const pc = on('[data-ss-parte]'); if (pc && !pc.disabled){ parteCos = pc.dataset.ssParte; dipingi(); return; }

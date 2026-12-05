@@ -2545,3 +2545,24 @@ html:not([data-ed-stand]) #natpf-fiera-alert { display: none !important; }
 
 /* B97.13 · riga «Campo» in Opzioni: solo con Super Shot «Stadio» (natpf-ss-stadio.css la mostra) */
 #title-modal #natpf-campo-row { display: none; }
+
+/* ── Super Shot · telefono come telecamera (src/natpf/natpf_telecamera.js) ──
+   Blocco del pannello della webcam (pagina «Collega») e del pannello della racchetta di Super Shot: scelta della
+   telecamera, QR della pagina del telefono, anteprima del video che arriva, riga di stato. Colori ereditati (il pannello
+   di Super Shot è chiaro, quello della pagina «Collega» scuro); misure in cqh, come i pannelli di Super Shot */
+.natpf-tc { grid-column: 1 / -1; display: grid; gap: 1.4cqh; min-width: 0; color: inherit; }
+.natpf-tc-seg { display: inline-flex; justify-self: start; border: 0.2cqh solid currentColor; border-radius: 1cqh; overflow: hidden; }
+.natpf-tc-seg button { min-height: max(32px, 4.4cqh); padding: 0 1.6cqh; border: 0; background: transparent; color: inherit; font: inherit; font-size: 1.9cqh; font-weight: 700; cursor: pointer; }
+.natpf-tc-seg button.selected { background: #C8F031; color: #10131A; }
+.natpf-tc-corpo { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1.8cqh; align-items: center; }
+.natpf-tc-qr { width: 19cqh; height: 19cqh; padding: 1cqh; border-radius: 1cqh; background: #fff; display: grid; place-items: center; }
+.natpf-tc-qr svg, .natpf-tc-qr canvas, .natpf-tc-qr img { width: 100% !important; height: 100% !important; display: block; image-rendering: pixelated; }
+.natpf-tc-qr .natpf-qr-ok { font-size: 9cqh; color: #2ea043; } .natpf-tc-qr .natpf-qr-wait { font-size: 5cqh; color: #999; }
+.natpf-tc-vista { aspect-ratio: 16 / 9; width: 100%; max-height: 19cqh; border-radius: 1cqh; overflow: hidden; background: #10131A; }
+/* il video del telefono come quello della webcam: specchiato, chi gioca si vede come allo specchio */
+.natpf-tc-vista video { width: 100%; height: 100%; object-fit: contain; transform: scaleX(-1); display: block; }
+.natpf-tc-stato { margin: 0; font-size: 2cqh; font-weight: 700; line-height: 1.25; }
+.natpf-tc-stato[data-stato="video"].ok::before { content: ""; display: inline-block; width: 1.4cqh; height: 1.4cqh; margin-right: 0.8cqh; border-radius: 50%; background: #2ea043; vertical-align: 0.1cqh; }
+.natpf-tc-stato:is([data-stato="fermo"], [data-stato="negata"], [data-stato="fotocamera"], [data-stato="lan"], [data-stato="duo"], [data-stato="errore"]) { color: #d1242f; }
+#title-modal .natpf-tc-stato:is([data-stato="fermo"], [data-stato="negata"], [data-stato="fotocamera"], [data-stato="lan"], [data-stato="duo"], [data-stato="errore"]) { color: #ff8a80; }
+.natpf-tc-nota { margin: 0; font-size: 1.7cqh; line-height: 1.3; opacity: 0.8; }

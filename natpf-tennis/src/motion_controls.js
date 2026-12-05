@@ -513,9 +513,121 @@ export class MotionController {
   }
   // NATPF: una sola apertura alla volta: una seconda richiesta (il menu che la accende da solo e il pulsante «Accendi la
   // webcam») aspetta la prima. Prima la seconda interrompeva il play() della prima («AbortError»: webcam non disponibile)
-  enableWebcam() {
+  // NATPF Super Shot · telefono come telecamera: con { stream } (o con la sorgente «telefono» scelta, setCameraSource) il
+  // video è quello del telefono e la camera del computer non si apre mai; senza, la webcam di sempre
+  enableWebcam(opts) {
+    if ((opts && opts.stream) || this.cameraSource === "telefono") return this._enableRemote((opts && opts.stream) || this._remoteStream || null, (opts && opts.source) || "telefono");
     if (this.webcamActive) return Promise.resolve(!0);
     return (this._webcamOpening ||= this._openWebcam().finally(() => { this._webcamOpening = null; }));
+  }
+  // NATPF Super Shot · sorgente della camera (src/natpf/natpf_telecamera.js; video dal telefono con
+  // site/js/tennis/camera-link.js). 'telefono': il video arriva dalla pagina telecamera.html in WebRTC, e né l'accensione
+  // né la riapertura aprono mai la camera del computer; 'computer' (o mai chiamata): la webcam di sempre. Se la webcam è
+  // accesa sull'altra sorgente si spegne (chi chiama la riaccende con enableWebcam)
+  // Il telefono come telecamera è per UNA persona: con la webcam per due accesa (stesso schermo, setWebcamDuo) la scelta
+  // del telefono si tiene da parte e vale quando la webcam per due si spegne
+  setCameraSource(source) {
+    const s = source === "telefono" ? "telefono" : "computer";
+    if (this.webcamDuo) { this._duoSource = s; return; }
+    if (s === (this.cameraSource || "computer")) return;
+    this.cameraSource = s;
+    if (s === "computer") this._remoteStream = null;
+    if (this.webcamActive && !!this.webcamRemote !== (s === "telefono")) this.disableWebcam();
+  }
+  // stream del telefono arrivato (camera-link.js, evento «stream»): con la webcam già accesa sul telefono il video si
+  // scambia senza toccare il modello delle mani (come la riapertura della camera); altrimenti resta per enableWebcam
+  useRemoteStream(stream) {
+    if (!stream) return Promise.resolve(!1);
+    this._remoteStream = stream;
+    return this.webcamActive && this.webcamRemote ? this._swapRemote(stream) : Promise.resolve(!1);
+  }
+  // video del telefono finito (chiamata chiusa, traccia finita): la webcam resta accesa e aspetta che il telefono
+  // richiami; la salute della webcam lo dice (fotogrammi fermi: «telefono fermo», natpf_webcam_watch.js)
+  remoteStreamEnded(stream, why = "telefono chiuso") {
+    if (stream && this._remoteStream === stream) this._remoteStream = null;
+    if (this.webcamActive && this.webcamRemote && (!stream || this.webcamStream === stream)) this._remoteStalled(why);
+  }
+  _enableRemote(stream, source = "telefono") {
+    // mai il video del telefono con la webcam per due (una persona per telecamera del telefono)
+    if (this.webcamDuo) {
+      this.webcamError = { name: "telefono-duo", message: "phone camera is for one player" };
+      return Promise.resolve(!1);
+    }
+    const live =!!stream && typeof stream.getVideoTracks == "function" && stream.getVideoTracks().some((t) => t.readyState !== "ended");
+    if (!live) {
+      // niente video dal telefono (ancora, o finito): si aspetta che chiami. La webcam già accesa sul telefono resta accesa
+      if (this.webcamActive && this.webcamRemote) return Promise.resolve(!0);
+      this.webcamError = { name: "telefono-attesa", message: "phone camera not connected" };
+      this._notifyStatus && this._notifyStatus({ webcam: !1, error: "phone camera not connected" });
+      return Promise.resolve(!1);
+    }
+    this._remoteStream = stream;
+    if (this.webcamActive && this.webcamStream === stream) return Promise.resolve(!0);
+    if (this.webcamActive && this.webcamRemote) return this._swapRemote(stream);
+    // webcam del computer accesa: si chiude, poi il video del telefono
+    if (this.webcamActive) this.disableWebcam();
+    return (this._remoteOpening ||= this._openRemote(stream, source).finally(() => { this._remoteOpening = null; }));
+  }
+  // come _openWebcam, con lo stream dato al posto di getUserMedia; il formato lo decide il telefono (niente
+  // _applyCameraSize). Il play() non si aspetta: i fotogrammi arrivano quando la strada WebRTC è aperta (anche qualche
+  // secondo con il TURN), e fino ad allora la catena aspetta da sola (readyState)
+  async _openRemote(stream, source) {
+    if (this.webcamActive) return !0;
+    this.webcamError = null;
+    try {
+      this.webcamStream = stream; this.webcamRemote = !0; this.webcamSource = source; this.remoteStall = null; this._remoteSince = performance.now();
+      this.videoElem ||
+        ((this.videoElem = document.createElement("video")),
+        (this.videoElem.playsInline = !0),
+        (this.videoElem.muted = !0));
+      this.videoElem.srcObject = stream;
+      const playing = this.videoElem.play();
+      playing && playing.catch && playing.catch(() => {});
+      this._watchTrackEnd(stream);
+      this._wcStart(stream);
+      (this.webcamActive = !0),
+        (this.hasPrevFrame = !1),
+        (this.latestHandLandmarks = null),
+        (this._mpBusy = !1),
+        this.handTracker.reset(),
+        this._resetHandTracking(),
+        this._watchFrames(),
+        this._ensureMediaPipeHands(),
+        this._notifyStatus({ webcam: !0, phone: this.phoneState.connected }),
+        this._updateWebcamBadgeUI(!0);
+      return !0;
+    } catch (e) {
+      console.warn("[MotionController] Video del telefono non disponibile:", e);
+      this.webcamError = { name: e?.name || "", message: e?.message || "" };
+      this.webcamActive = !1; this.webcamStream = null; this.webcamRemote = !1; this.webcamSource = null;
+      this._notifyStatus({ webcam: !1, error: e?.message || "Phone camera unavailable" });
+      this._updateWebcamBadgeUI(!1);
+      return !1;
+    }
+  }
+  // video nuovo dello stesso telefono (richiamata dopo un blocco, camera cambiata): come la riapertura della camera,
+  // modello delle mani e partita restano
+  async _swapRemote(stream) {
+    if (!this.webcamActive || !this.webcamRemote) return !1;
+    if (this.webcamStream === stream) return !0;
+    this.webcamStream = stream; this.remoteStall = null; this._remoteSince = performance.now();
+    this.videoElem.srcObject = stream;
+    const playing = this.videoElem.play();
+    playing && playing.catch && playing.catch(() => {});
+    this._watchTrackEnd(stream);
+    this.hasPrevFrame = !1; this._lastNewFrameAt = performance.now();
+    this._watchFrames();
+    this._diag({ kind: "riapertura", t: performance.now(), motivo: "telefono", stato: "riuscita" });
+    return !0;
+  }
+  // video del telefono finito o fermo: niente camera del computer, si aspetta che il telefono richiami (lo chiede
+  // natpf_telecamera.tick al telefono). Nel registro al più una volta ogni ARGON_TRACK.reopenEveryMs
+  _remoteStalled(why, now = performance.now()) {
+    if (!this.webcamActive || !this.webcamRemote) return !1;
+    if (this.remoteStall && now - this.remoteStall.at < ARGON_TRACK.reopenEveryMs) return !1;
+    this.remoteStall = { why, at: now };
+    this._diag({ kind: "riapertura", t: now, motivo: why, stato: "attesa del telefono" });
+    return !1;
   }
   async _openWebcam() {
     if (this.webcamActive) return !0;
@@ -581,6 +693,8 @@ export class MotionController {
     tr && tr.addEventListener && tr.addEventListener("ended", () => { this.webcamStream === stream && this._reopenCamera("camera chiusa"); });
   }
   async _reopenCamera(why, now = performance.now()) {
+    // NATPF Super Shot: con il video del telefono mai la camera del computer (_remoteStalled: si aspetta il telefono)
+    if (this.webcamRemote) return this._remoteStalled(why, now);
     if (!this.webcamActive || this._reopening || now - (this._reopenedAt ?? -Infinity) < ARGON_TRACK.reopenEveryMs) return !1;
     this._reopening = !0; this._reopenedAt = now;
     this._diag({ kind: "riapertura", t: now, motivo: why, stato: "inizio" });
@@ -613,7 +727,9 @@ export class MotionController {
     this._handsLoadingModel?.close();
     if (this.mpHands) Promise.resolve(this.mpHands.close?.()).catch(() => {});
     this.mpHands = null; this._mpBusy = false; this._poseRequested = false; this._poseInferenceBusy = false;
-    this.webcamStream && (this.webcamStream.getTracks().forEach((e) => e.stop()), (this.webcamStream = null)),
+    // (NATPF Super Shot: le tracce del video del telefono sono della chiamata, camera-link.js: non si fermano da qui)
+    this.webcamStream && (this.webcamRemote || this.webcamStream.getTracks().forEach((e) => e.stop()), (this.webcamStream = null)),
+      (this.webcamRemote = !1), (this.webcamSource = null), (this.remoteStall = null),
       this.videoElem && (this.videoElem.srcObject = null),
       (this.webcamActive = !1),
       (this.hasPrevFrame = !1),
@@ -666,6 +782,7 @@ export class MotionController {
       livello: this._wcLevel().id,
       fisso: !!forced,
       richiamiFotogrammi: !!(v && typeof v.requestVideoFrameCallback == "function"),
+      ...(this.webcamRemote ? { sorgente: this.webcamSource || "telefono" } : {}),
     };
     this._diag({ kind: "camera", ...this.webcamInfo });
   }
@@ -960,14 +1077,24 @@ export class MotionController {
   }
   // NATPF: webcam per due accesa o spenta (stesso schermo, natpf_split_ui.js): corsie da capo, modello con più mani, camera
   // al campo visivo più largo che dà (webcam_duo.widestCamera); spegnendola la camera torna a 640×480
+  // NATPF Super Shot: il telefono come telecamera è per una persona. Con la sorgente «telefono» la webcam per due usa la
+  // webcam del computer (duoTookPhone: la scelta del telefono tenuta da parte, il pannello lo dice, natpf_telecamera.js) e
+  // spegnendola si torna al telefono. Mai la webcam per due sul video del telefono
   setWebcamDuo(on) {
     on = !!on;
     if (this.webcamDuo === on) return;
+    if (on && (this.cameraSource === "telefono" || this.webcamRemote)) {
+      this.setCameraSource("computer");
+      this.webcamRemote && this.disableWebcam();
+      this._duoSource = "telefono"; this.duoTookPhone = !0;
+    } else if (!on) this.duoTookPhone = !1;
     this.webcamDuo = on;
+    if (!on && this._duoSource) { const s = this._duoSource; this._duoSource = null; this.setCameraSource(s); }
     this._duo = new DuoTracker(); this._hasNewDuo = false; this._duoList = [];
     this._webcamTrail = null; this._lastWebcamSource = null; this._argonHand = null; this._roiPlan = null; this._mpRoi = ROI_FULL;
     this.mpHands?.setOptions?.({ maxNumHands: on ? DUO_HANDS : ARGON_HANDS_OPTIONS.maxNumHands });
-    this.webcamStream && this._applyCameraSize(this.webcamStream);
+    // (NATPF Super Shot: il formato del video del telefono lo decide il telefono)
+    this.webcamStream && !this.webcamRemote && this._applyCameraSize(this.webcamStream);
   }
   // camera della webcam per due al campo visivo più largo (prima la risoluzione, poi lo zoom a parte: senza il permesso
   // del controllo della camera lo zoom può essere rifiutato, e non deve far perdere la risoluzione)
@@ -1171,8 +1298,11 @@ export class MotionController {
       // (né con la webcam di argon-tennis: nello zip la partita non si ferma mai)
       model: this.webcamMode === "hands" && (!!this.mpHands || !!this._poseModelReady),
       handAgeMs: seen == null || seen < from ? now - from : now - seen,
-      frameAgeMs: this._frameMeta && Number.isFinite(this._frameMeta.at) ? now - this._frameMeta.at : null,
+      // (NATPF Super Shot: video del telefono che non ha ancora dato un fotogramma: fermo da quando è arrivato)
+      frameAgeMs: this._frameMeta && Number.isFinite(this._frameMeta.at) ? now - this._frameMeta.at : this.webcamRemote ? now - (this._remoteSince ?? now) : null,
       state: this._handState || null,
+      // NATPF Super Shot: il video è (o deve essere) quello del telefono: motivi e testi della pausa sono del telefono
+      ...(this.webcamRemote || this.cameraSource === "telefono" ? { source: "telefono" } : {}),
     };
   }
   _webcamSeenAt() {

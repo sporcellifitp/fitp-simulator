@@ -68,6 +68,7 @@ import { NatpfRematch } from './natpf_rematch.js';
 import { NatpfRitratti } from './natpf_ritratti.js';
 import { mascotRotation } from './natpf_mascotte.js';
 import { NatpfLang, localizeBoard, servingNote } from './natpf_lang.js';   // B72: lingua di chi gioca (IT | EN dal telefono)
+import { NatpfTelecamera, telecameraOfferta } from './natpf_telecamera.js';   // Super Shot · telefono come telecamera
 const $ = id => document.getElementById(id);
 const show = (el, on = true) => el && el.classList.toggle('hidden', !on);
 const store = {
@@ -299,7 +300,7 @@ export class NatpfUi {
     // aperta, ?diag=1, resta ferma come le altre; B41.6: «Sono pronto» dei telefoni sulla pagina «Pronto per la partita»)
     // (B41.4: anche l'avviso della batteria bassa dei telefoni dello stand, natpf_fiera.tick)
     // (B98 TV.3b: a partita ferma, nell'app, la fase va al telefono anche senza i fotogrammi del motore)
-    setInterval(() => { try { if (this.engine.natpfPaused) this.phone?.tickInPausa?.(); this._phoneWatchTick(); this._webcamWatchTick(); this.split?.tick(); this._paintHoldQr(); if (this.staffOpen()) this._syncPause(); this.readyGo?.tick(); this.handNotice?.tick(); this.rematch?.tick(); this.fiera?.tick(); } catch (e){ console.error(e); } }, 100);
+    setInterval(() => { try { if (this.engine.natpfPaused) this.phone?.tickInPausa?.(); this._phoneWatchTick(); this._webcamWatchTick(); this.split?.tick(); this.telecamera?.tick(); this._paintHoldQr(); if (this.staffOpen()) this._syncPause(); this.readyGo?.tick(); this.handNotice?.tick(); this.rematch?.tick(); this.fiera?.tick(); } catch (e){ console.error(e); } }, 100);
     $('btn-natpf-view')?.addEventListener('click', e => { e.stopPropagation(); this.engine.setViewMode(this.engine.viewMode === 'first' ? 'third' : 'first'); });
     // Player 2 arrivato con il link di invito: sceglie racchetta e visuale prima di entrare
     if (engine.playerRole === 'p2' && engine.urlRoom && engine.urlRoom !== 'DEFAULT'){
@@ -311,6 +312,9 @@ export class NatpfUi {
       $('natpf-guest-go')?.addEventListener('click', () => this.versus.primary());
       document.documentElement.classList.add('versus-guest');
     }
+    // Super Shot · telefono come telecamera (solo nel gioco generico: in fiera null, niente cambia). Prima della scelta
+    // salvata qui sotto, così la webcam della partita sa già da dove arriva il video
+    this.telecamera = telecameraOfferta() ? new NatpfTelecamera(engine, this) : null;
     // la scelta salvata vale anche per motore base (webcam accesa all'avvio della partita)
     this.selectController(this.controller, { open: false });
     // B41.5: modalità fiera accesa all'avvio (senza intro, ?intro=0): la pagina della fiera al posto del menu principale
@@ -524,6 +528,8 @@ export class NatpfUi {
       out ||= r;
     }
     for (const b of document.querySelectorAll('[data-natpf-move]')){ const sel = (b.dataset.natpfMove === 'body') === !!this.engine.natpfBody?.enabled; b.classList.toggle('selected', sel); b.setAttribute('aria-checked', String(sel)); }
+    // Super Shot: scelta della telecamera (computer o telefono), QR della pagina del telefono e riga di stato
+    this.telecamera?.paint();
     return out || { on: !!mc?.webcamActive, hand: false, err: null };
   }
   _paintWebcamPanel(P){
@@ -637,6 +643,8 @@ export class NatpfUi {
     if (id === 'phone'){ this.phone.start().catch(err => this._warn(`Collegamento non disponibile (${err.message}).`)); if (open) this.openPhone(); }
     // Player 2 dell'invito: un'altra racchetta si prepara di nuovo (natpf_versus_ui.onController)
     this.versus?.onController?.(id);
+    // Super Shot: il telefono come telecamera accende la fotocamera solo con la racchetta «Webcam»
+    this.telecamera?.onController?.(id);
     this.paintTiles?.();
   }
   onViewChange(view){
@@ -841,7 +849,7 @@ export class NatpfUi {
     if (a) this._holdAction(a, 'webcam');
   }
   _phoneHoldAction(a){ return this._holdAction(a, 'telefono'); }
-  _phoneHoldTitle(phone = true){ return phone ? holdTitle(this._splitName('p1')) : 'Webcam in pausa'; }
+  _phoneHoldTitle(phone = true){ return phone ? holdTitle(this._splitName('p1')) : this.telecamera?.inUso ? 'Telecamera in pausa' : 'Webcam in pausa'; }
   // nome del giocatore nello stesso schermo ('' fuori dallo stesso schermo: i testi restano quelli di sempre)
   _splitName(id){ return this.engine.natpfSplit?.active ? this.split?.name?.(id) || (id === 'p2' ? 'Player 2' : 'Player 1') : ''; }
   // B20 (audit B19, punto 10): nello stesso schermo il telefono dell'altro giocatore sa che la partita è ferma e per
