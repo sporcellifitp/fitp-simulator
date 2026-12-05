@@ -1,0 +1,139 @@
+// Audit per il lancio · movenze: aiuto per le prove dell'arrivo della racchetta sulla palla (natpf-b99-movenze-contatto).
+// Gioca una partita vera senza browser (motore vero, giocatore simulato contro la CPU, caso fissato, fisica a 120 Hz e
+// disegno a 60 Hz come nel gioco) con i personaggi 3D veri o con quelli costruiti nel codice, e a ogni fotogramma di
+// disegno legge dove sono la racchetta, la mano e il gomito. Poi, colpo per colpo, misura quello che si vede intorno
+// all'istante in cui la palla riparte. Solo lettura: la partita non cambia (si confronta l'impronta della traiettoria).
+import path from 'node:path';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import * as THREE from 'three';
+import { impostaEdizione } from '../src/natpf/natpf_edition.js';
+import { createNatpfCast, updateNatpfCharacters } from '../src/natpf/natpf_character.js';
+import { setPersonaggio } from '../src/natpf/natpf_personaggi_generici.js';
+import { impostaScalaVisiva, impostaPassi, SCALA_GENERICO } from '../src/natpf/natpf_proporzioni.js';
+import { impostaContattoVisivo, installaContattoVisivo } from '../src/natpf/natpf_contatto_visivo.js';
+import { impostaMovenze } from '../src/natpf/natpf_movenze.js';
+import { setCast, resetCast } from '../src/natpf/natpf_personaggi.js';
+import { setPersonaggi3d, personaggio3dFile } from '../src/natpf/natpf_personaggi3d.js';
+import { setMascotMode, adoptMascotModel, resetMascotModels } from '../src/natpf/natpf_mascot_models.js';
+import { strokeKind } from '../src/natpf/natpf_persona_colpi.js';
+import { RacketKinematicsController } from '../src/racket_kinematics.js';
+import { PlayerBodyAnimator } from '../src/player_body_animation.js';
+import { simulate } from '../scripts/audit/rally-balance.mjs';
+import { buildMascotScene } from './mascotte-glb.mjs';
+
+const CARTELLA = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const DT = 1/120, CENTRO = 0.545, PUNTA = 0.76;      // passo della fisica; centro delle corde e punta lungo la racchetta
+const W = o => [o.x, o.y, o.z];
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const gradi = (u, v) => { const lu = Math.hypot(...u) || 1, lv = Math.hypot(...v) || 1; return Math.acos(Math.max(-1, Math.min(1, (u[0]*v[0] + u[1]*v[1] + u[2]*v[2])/(lu*lv))))*180/Math.PI; };
+export const mediana = a => { const s = a.filter(Number.isFinite).sort((x, y) => x - y); return s.length ? s[Math.floor(s.length/2)] : NaN; };
+export const massimo = a => a.reduce((m, x) => (Number.isFinite(x) && x > m ? x : m), -Infinity);
+
+// Partita catturata. personaggi: '3d' | 'codice'; edizione: 'generico' | 'torino-2026' (fiera); punti: quanti punti giocare.
+// Restituisce i fotogrammi (F), i colpi (con il fotogramma in cui si vedono), l'impronta della traiettoria e quella del disegno.
+export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, seme = 86, livello = 'casual', profilo = 'medio', modelli = ['fulmine', 'aura'] } = {}){
+  const gen = edizione === 'generico', tre = personaggi === '3d';
+  impostaEdizione(edizione);
+  if (gen){ impostaScalaVisiva(SCALA_GENERICO); impostaContattoVisivo(true); impostaPassi(true); impostaMovenze(true); }
+  let virtuale = 1000; const oraVera = Object.getOwnPropertyDescriptor(performance, 'now');
+  Object.defineProperty(performance, 'now', { value: () => virtuale, configurable: true, writable: true });
+  try {
+    const casoFisso = (s = 7) => () => ((s = (s*16807) % 2147483647)/2147483647);
+    const aParte = fn => { const caso = Math.random; Math.random = casoFisso(); try { return fn(); } finally { Math.random = caso; } };
+    const h = createHash('sha256'), hd = createHash('sha256'), F = [], colpi = [], v = new THREE.Vector3();
+    let passi = 0, prossimo = 0, ultimo = 0, lancioVisto = -1, movenzeViste = 0;
+    const leggi = (e, a) => {
+      const mv = a.natpfMov, o = { pos: W(a.pos), fase: mv?.attivo ? mv.fase : null, lato: mv?.attivo ? mv.lato : null };
+      if (mv?.attivo || a.natpfMascot3d?.mov?.on || a.natpfMovToy?.on) movenzeViste++;
+      a.root.updateMatrixWorld(true);
+      const rig = tre && a.natpfMascot3dOn ? a.natpfMascot3d : null;
+      if (rig?.bones){
+        rig.group.updateMatrixWorld(true);
+        const s = a.root.scale.x < 0 ? rig.left : rig.right, lato = s.name === 'left' ? 'Left' : 'Right', osso = n => W(v.setFromMatrixPosition(rig.bones[n].matrixWorld));
+        o.manico = W(v.set(0, 0, s.handleZ).transformDirection(s.hand.bone.matrixWorld));   // asse del manico nella mano
+        o.braccio = [osso(lato + 'Arm'), osso(lato + 'ForeArm'), osso(lato + 'Hand')];
+      }
+      const rm = a.racketMesh;
+      if (rm){ rm.updateWorldMatrix(true, false); o.fondello = W(v.set(0, 0, 0).applyMatrix4(rm.matrixWorld)); o.centro = W(v.set(0, CENTRO, 0).applyMatrix4(rm.matrixWorld)); o.punta = W(v.set(0, PUNTA, 0).applyMatrix4(rm.matrixWorld)); }
+      for (const p of [o.centro, o.punta, o.fondello]) if (p) hd.update(p.map(x => x.toFixed(4)).join(',') + ';');
+      return o;
+    };
+    simulate({ profile: profilo, difficulty: livello, points: punti, seed: seme,
+      setup: e => aParte(() => {
+        e.scene = new THREE.Scene();
+        resetMascotModels(); resetCast();
+        if (tre){
+          setMascotMode('3d'); setCast('sempre', { save: false }); setPersonaggi3d(modelli);
+          for (const id of modelli) adoptMascotModel(id, buildMascotScene(path.join(CARTELLA, 'public', personaggio3dFile(id).replace(/^\.\//, ''))).scene);
+        } else { setMascotMode(null); setPersonaggi3d(undefined); if (gen) setPersonaggio('leo', { save: false }); }
+        e.racketKinematics = new RacketKinematicsController();
+        if (gen) installaContattoVisivo(e);
+        e.bodyAnimator = new PlayerBodyAnimator();
+        const c = createNatpfCast();
+        e._preparePlayerActor(e.player, c.player, c.racket); e._preparePlayerActor(e.playerPartner, c.playerPartner, c.racket);
+        e._preparePlayerActor(e.opponent, c.opponent, c.racket); e._preparePlayerActor(e.opponentPartner, c.opponentPartner, c.racket);
+        updateNatpfCharacters(e);
+      }),
+      onStep: e => {
+        virtuale = 1000 + e.elapsedTime*1000;
+        const b = e.ball; h.update(`${b.pos.x.toFixed(6)},${b.pos.y.toFixed(6)},${b.pos.z.toFixed(6)},${e.player.pos.x.toFixed(5)},${e.player.pos.z.toFixed(5)},${e.opponent.pos.x.toFixed(5)},${e.opponent.pos.z.toFixed(5)};`);
+        passi++;
+        // colpo: la palla riparte in questo passo di fisica; si vedrà nel prossimo fotogramma di disegno
+        const L = e.natpfLancio;
+        if (L && L.at !== lancioVisto && L.at >= 0){
+          lancioVisto = L.at;
+          const chi = L.bound === e.player ? 0 : L.bound === e.opponent ? 1 : (b.lastHitter === 'opponent' ? 1 : 0), rk = (chi ? e.opponent : e.player).racketKinematics;
+          colpi.push({ chi, p: W(L.p), scambio: e.phase === 'RALLY', servizio: !!rk?.isServe, tipo: rk?.swingActive ? strokeKind(rk) : null, taglio: rk?.swingShotType || null, fotogramma: F.length });
+        }
+        if (passi < prossimo) return;
+        prossimo = passi + 2;
+        const dt = (passi - ultimo)*DT; ultimo = passi;
+        aParte(() => { for (const k of ['player', 'opponent']) e._updatePlayerAnimation(e[k], dt); updateNatpfCharacters(e); });
+        F.push({ dt, A: [leggi(e, e.player), leggi(e, e.opponent)] });
+      },
+    });
+    return { F, colpi, traiettoria: h.digest('hex').slice(0, 16), disegno: hd.digest('hex').slice(0, 16), movenzeViste };
+  } finally {
+    if (oraVera) Object.defineProperty(performance, 'now', oraVera); else delete performance.now;
+    setPersonaggi3d(undefined); resetMascotModels(); setMascotMode(null); resetCast();
+    impostaMovenze(null); impostaPassi(null); impostaContattoVisivo(null); impostaScalaVisiva(null); impostaEdizione(null);
+  }
+}
+
+// Per ogni colpo dello scambio (non il servizio): che cosa fa la racchetta di chi colpisce intorno al fotogramma del colpo.
+//   salto      metri percorsi dal centro delle corde nel fotogramma del colpo (rispetto a chi colpisce)
+//   vColpo     lo stesso, in m/s
+//   vPrima     velocità media del centro delle corde nei 4 fotogrammi prima (m/s)
+//   fermi      quanti di quei 4 fotogrammi con il centro delle corde sotto 0,5 m/s
+//   errore     distanza del centro delle corde dal punto da cui la palla riparte, nel fotogramma del colpo (m)
+//   giroPugno  (solo 3D) di quanto al più cambia in un fotogramma l'angolo tra il manico della racchetta e l'asse del
+//              manico nella mano (gradi), da 14 fotogrammi prima a 10 dopo
+//   gomito     (solo 3D) di quanto al più cambia in un fotogramma l'angolo del gomito (gradi), negli stessi fotogrammi
+//   cambioLato true se nei 12 fotogrammi prima chi colpisce preparava l'altro lato
+export function misuraColpi({ F, colpi }){
+  const out = [];
+  for (const c of colpi){
+    if (!c.scambio || c.servizio || !c.tipo || c.tipo === 'serve') continue;
+    const f0 = c.fotogramma, A = d => F[f0 + d]?.A[c.chi];
+    if (!A(-14) || !A(10) || !A(0).centro) continue;
+    const rel = d => sub(A(d).centro, [A(d).pos[0], 0, A(d).pos[2]]), vel = d => dist(rel(d), rel(d - 1))/F[f0 + d].dt;
+    const prima = [-4, -3, -2, -1].map(vel), m = { chi: c.chi ? 'cpu' : 'giocatore', tipo: c.tipo, taglio: c.taglio };
+    m.salto = dist(rel(0), rel(-1)); m.vColpo = vel(0); m.vPrima = prima.reduce((a, b) => a + b, 0)/4; m.fermi = prima.filter(x => x < 0.5).length;
+    m.errore = dist(A(0).centro, c.p);
+    // (lato delle movenze: il nome della clip, 'dritto' o 'rovescio')
+    const lato = c.tipo === 'backhand' || c.tipo === 'volleyB' ? 'rovescio' : 'dritto';
+    m.cambioLato = false; for (let d = -12; d < 0; d++){ const l = A(d).lato; if ((l === 'dritto' || l === 'rovescio') && l !== lato) m.cambioLato = true; }
+    if (A(0).manico){
+      let pg = null, pe = null; m.giroPugno = 0; m.gomito = 0;
+      for (let d = -14; d <= 10; d++){
+        const a = A(d), g = gradi(a.manico, sub(a.punta, a.fondello)), e = gradi(sub(a.braccio[0], a.braccio[1]), sub(a.braccio[2], a.braccio[1]));
+        if (pg != null){ m.giroPugno = Math.max(m.giroPugno, Math.abs(g - pg)); m.gomito = Math.max(m.gomito, Math.abs(e - pe)); }
+        pg = g; pe = e;
+      }
+    }
+    out.push(m);
+  }
+  return out;
+}

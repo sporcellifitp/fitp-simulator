@@ -15,7 +15,7 @@
 // player_body_animation.updatePlayerBodyAnimation), così le sue molle e le sue sfumature ripartono dai loro valori.
 import * as THREE from 'three';
 import { G, movenzeAttive, posaPronta } from './natpf_movenze.js';
-import { CONTATTO, pesoContatto, frazioneVista, posaInLinea } from './natpf_contatto_visivo.js';
+import { CONTATTO, pesoContatto, frazioneVista, posaInLinea, quatRacchetta, contattoAttivo } from './natpf_contatto_visivo.js';
 
 // gamba del tennista del motore (anca–caviglia, metri della radice): la scala delle clip per lui
 // braccio: metri della radice per metro di braccio del riferimento (braccio del riferimento 0,42 m → 0,52 m: il braccio del
@@ -24,8 +24,16 @@ export const TOY = Object.freeze({ gamba: 0.42, braccio: 1.24, spalla: Object.fr
 const NOMI = ['hipPivot', 'neckPivot', 'footLPivot', 'footRPivot', 'handLPivot', 'handRPivot'];
 const nuovo = () => ({ on: false, p: NOMI.map(() => new THREE.Vector3()), r: NOMI.map(() => new THREE.Euler()), rp: new THREE.Vector3(), rr: new THREE.Euler(),
   // B86 fluidità: ultima posa scritta dalle movenze (per passare all'esultanza di fine punto senza scatto)
-  ultima: false, uscita: 9, mp: NOMI.map(() => new THREE.Vector3()), mq: NOMI.map(() => new THREE.Quaternion()), mrp: new THREE.Vector3(), mrq: new THREE.Quaternion() });
+  ultima: false, uscita: 9, cw: 0, dg: new THREE.Vector3(), dq: new THREE.Quaternion(), recT: 0, mp: NOMI.map(() => new THREE.Vector3()), mq: NOMI.map(() => new THREE.Quaternion()), mrp: new THREE.Vector3(), mrq: new THREE.Quaternion() });
 export const USCITA_TOY = 0.3;
+// (audit per il lancio) Arrivo sulla palla. Prima la racchetta seguiva la clip fino al colpo e nel fotogramma del colpo
+// saltava sulla posa del motore (0,3–0,6 m in un fotogramma). Ora nell'ultimo tratto il suo percorso si sposta e si gira di
+// quanto serve perché la posa della clip nell'istante del colpo coincida con quella che il motore darà (stessa spalla,
+// stesso verso, piatto alla rete): quando la palla arriva la racchetta è già lì, e ci arriva in movimento.
+// entra: secondi in cui la racchetta raggiunge la posa del motore se il colpo arriva senza preavviso (gesto di chi gioca)
+// salto, giro: se lo spostamento chiesto cambia più in fretta di così (m/s, rad/s: il colpo senza preavviso, la previsione che
+// cambia dopo il rimbalzo) lo si raggiunge in `entra` secondi invece che in un fotogramma
+export const ARRIVO_TOY = Object.freeze({ entra: 0.045, salto: 15, giro: 20 });
 
 // Rimette i perni come li aveva lasciati il motore (se il disegno li aveva spostati). Niente se le movenze non hanno toccato l'attore.
 export function ripristinaToy(actor){
@@ -39,6 +47,7 @@ export function ripristinaToy(actor){
 }
 const _a = new THREE.Vector3(), _b = new THREE.Vector3(), _c = new THREE.Vector3(), _d = new THREE.Vector3(), _g = new THREE.Vector3(), _o = new THREE.Vector3();
 const _x = new THREE.Vector3(), _y = new THREE.Vector3(), _z = new THREE.Vector3(), _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _q0 = new THREE.Quaternion(), _e = new THREE.Euler();
+const _gc = new THREE.Vector3(), _dc = new THREE.Vector3(), _fc = new THREE.Vector3(), _gs = new THREE.Vector3(), _ds = new THREE.Vector3(), _ss = new THREE.Vector3(), _os = new THREE.Vector3(), _bs = new THREE.Vector3(), _qc = new THREE.Quaternion(), _qs = new THREE.Quaternion(), _qi = new THREE.Quaternion();
 const yaw = (J, a, b) => Math.atan2(-(J[a*3 + 2] - J[b*3 + 2]), J[a*3] - J[b*3]);
 
 // Scrive la posa sui perni del tennista del motore. Da chiamare nel disegno, dopo aggiornaMovenze(engine, actor, dt,
@@ -101,7 +110,8 @@ export function applicaMovenzeToy(actor, dt = 0){
     const rs = rm.scale?.y || 1.22, Lg = CONTATTO.grip*rs;
     if (mv.dueMani) _a.copy(_b).addScaledVector(_d, -0.17*rs);
     // mira: il percorso della mano si sposta verso il punto in cui arriverà la palla
-    if (mv.mira.w > 1e-3 && mv.contatto){
+    const arrivo = contattoAttivo();
+    if (!arrivo && mv.mira.w > 1e-3 && mv.contatto){
       const C = mv.contatto, sc = TOY.braccio/Math.max(0.2, k);
       spalla(_c, TOY.spalla); _g.set(mv.mira.x, mv.mira.y, mv.mira.z);
       posaInLinea(_c, _g, CONTATTO.center*rs, Lg, CONTATTO.braccio.toy, _x, _y, _c);
@@ -117,8 +127,48 @@ export function applicaMovenzeToy(actor, dt = 0){
     _q.setFromRotationMatrix(_m.makeBasis(_x, _y, _z));
     _g.copy(_a).addScaledVector(_d, -Lg);                                           // fondello
     // intorno all'impatto vale la posa del motore (racchetta sulla palla), poi si torna alla clip
-    const rk = actor.racketKinematics, we = rk?.swingActive ? pesoContatto(frazioneVista(rk), actor.natpfContatto?.volee, true) : 0;
-    if (we > 1e-3){ _g.lerp(S.rp, we); _q0.setFromEuler(S.rr); _q.slerp(_q0, we); _a.copy(_g).addScaledVector(_y.set(0, 1, 0).applyQuaternion(_q), Lg); }
+    const rk = actor.racketKinematics;
+    let we = rk?.swingActive ? pesoContatto(frazioneVista(rk), actor.natpfContatto?.volee, true) : 0;
+    if (arrivo){
+      const W = mv.mira.w;
+      if (W > 1e-3 && mv.Jc){
+        // la racchetta della clip nell'istante del colpo: busto, spalla e polso di quell'istante (mv.Jc), verso e piatto (mv.dirC, mv.faceC)
+        const Jc = mv.Jc, sc = TOY.braccio/Math.max(0.2, k), ybc = yaw(Jc, G.lhip, G.rhip), ysc = yaw(Jc, G.lsh, G.rsh);
+        const gc = ybc + 0.5*Math.atan2(Math.sin(ysc - ybc), Math.cos(ysc - ybc)), cc = Math.cos(gc), sn = Math.sin(gc);
+        const sp = mv.dueMani ? TOY.spallaS : TOY.spalla, sh = mv.dueMani ? G.lsh : G.rsh, wr = mv.dueMani ? G.lwr : G.rwr, sy = sp[1] - TOY.anca*TOY.modello;
+        _dc.set(mv.dirC[0], mv.dirC[1], mv.dirC[2]).normalize();
+        _gc.set(sp[0]*cc + sp[2]*sn + Jc[0]*u*TOY.modello, sy + (TOY.anca + (Jc[1] - P0[1]*k)*u)*TOY.modello, -sp[0]*sn + sp[2]*cc + Jc[2]*u*TOY.modello)
+          .add(_o.set(Jc[wr*3] - Jc[sh*3], Jc[wr*3 + 1] - Jc[sh*3 + 1], Jc[wr*3 + 2] - Jc[sh*3 + 2]).multiplyScalar(sc))
+          .addScaledVector(_dc, -(mv.dueMani ? 0.17*rs : 0) - Lg);                                  // fondello nell'istante del colpo
+        _fc.set(mv.faceC[0], mv.faceC[1], mv.faceC[2]); _fc.addScaledVector(_dc, -_fc.dot(_dc));
+        if (_fc.lengthSq() < 1e-6) _fc.set(0, 0, 1).addScaledVector(_dc, -_dc.z);
+        _fc.normalize(); _x.crossVectors(_dc, _fc);
+        _qc.setFromRotationMatrix(_m.makeBasis(_x, _dc, _fc));
+        // la posa che il motore darà nel colpo (come natpf_contatto_visivo.posaContatto), con la palla dove è prevista
+        const s = CONTATTO.spalla.toy;
+        _bs.set(mv.mira.x, mv.mira.y, mv.mira.z); _ss.set(s[0], s[1], s[2]);
+        if (_bs.x > 0.05) _os.set(0, s[1], s[2] + 0.07); else _os.copy(_ss);
+        posaInLinea(_ss, _bs, CONTATTO.center*rs, Lg, CONTATTO.braccio.toy, _gs, _ds, _os);
+        quatRacchetta(_ds, _qs, 0);
+        // spostamento e giro del percorso, con il peso della mira
+        _gs.sub(_gc).multiplyScalar(W);
+        _qs.multiply(_qc.invert()); _qi.identity().slerp(_qs, W);
+      } else { _gs.set(0, 0, 0); _qi.identity(); }
+      // (se cambiano di colpo si raggiungono in ARRIVO_TOY.entra s)
+      let segue = 1;
+      if (dt > 0 && dt <= 0.25 && S.ultima){
+        if (S.recT <= 0 && (_gs.distanceTo(S.dg) > ARRIVO_TOY.salto*dt || S.dq.angleTo(_qi) > ARRIVO_TOY.giro*dt)) S.recT = ARRIVO_TOY.entra;
+        if (S.recT > 0){ segue = Math.min(1, dt/S.recT); S.recT -= dt; }
+      } else S.recT = 0;
+      S.dg.lerp(_gs, segue); S.dq.slerp(_qi, segue);
+      _g.add(S.dg); _q.premultiply(S.dq);
+      // colpo senza preavviso: la posa del motore si raggiunge in ARRIVO_TOY.entra s, non in un fotogramma
+      // (il servizio resta com'era)
+      if (!mv.atteso && !rk?.isServe && we > S.cw && dt > 0) we = Math.min(we, S.cw + dt/ARRIVO_TOY.entra);
+      S.cw = we;
+    }
+    if (we > 1e-3){ _g.lerp(S.rp, we); _q0.setFromEuler(S.rr); _q.slerp(_q0, we); }
+    if (arrivo || we > 1e-3) _a.copy(_g).addScaledVector(_y.set(0, 1, 0).applyQuaternion(_q), Lg);
     piv.position.copy(_g); piv.rotation.copy(_e.setFromQuaternion(_q, piv.rotation.order));
   }
   // perni delle mani (nel modello: metri della radice / scala del modello)

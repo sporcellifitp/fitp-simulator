@@ -28,7 +28,7 @@
 import * as THREE from 'three';
 import { RACKET_FRAME } from './natpf_racket_clear.js';
 import { STROKES, READY, strokeKind, strokePose, newPose, contactWeight } from './natpf_persona_colpi.js';
-import { posaInLinea, CONTATTO, pesoContatto } from './natpf_contatto_visivo.js';   // B86 (solo generico)
+import { posaInLinea, CONTATTO, pesoContatto, contattoAttivo } from './natpf_contatto_visivo.js';   // B86 (solo generico)
 import { G as MG } from './natpf_movenze.js';                          // B86 movenze (solo generico): giunti della posa
 
 export const MASCOT_BONES = Object.freeze(['Hips', 'Spine02', 'Spine01', 'Spine', 'neck', 'Head', 'head_end', 'headfront',
@@ -408,7 +408,9 @@ function uscitaMovenze(rig, dt){
   if (dt > 0 && dt <= 0.25) M.uscita += dt; else M.uscita = USCITA_MOVENZE;
 }
 const _mU = new THREE.Matrix4(), _sU = new THREE.Vector3();
-const nuovoMov = () => ({ on: false, kneeSet: false, salvata: false, uscita: 9, wU: 0, hp: new THREE.Vector3(), ossa: null, q: null, dir: new THREE.Vector3(0, 1, 0), face: new THREE.Vector3(0, 0, 1), fistFin: new THREE.Vector3(), dirFin: new THREE.Vector3(0, 1, 0), liberaFin: 1, fistA: new THREE.Vector3(), palmB: new THREE.Vector3(), poleA: new THREE.Vector3(), poleB: new THREE.Vector3(), kneeA: new THREE.Vector3(), kneeB: new THREE.Vector3(), miraDelta: new THREE.Vector3(), miraW: 0 });
+const nuovoMov = () => ({ on: false, kneeSet: false, salvata: false, uscita: 9, wU: 0, hp: new THREE.Vector3(), ossa: null, q: null, dir: new THREE.Vector3(0, 1, 0), face: new THREE.Vector3(0, 0, 1), fistFin: new THREE.Vector3(), dirFin: new THREE.Vector3(0, 1, 0), liberaFin: 1, fistA: new THREE.Vector3(), palmB: new THREE.Vector3(), poleA: new THREE.Vector3(), poleB: new THREE.Vector3(), kneeA: new THREE.Vector3(), kneeB: new THREE.Vector3(), miraDelta: new THREE.Vector3(), miraW: 0,
+  // (audit per il lancio) posa nell'istante del colpo, palla prevista e correzione del percorso della mano (poseStrokeArms)
+  fistC: new THREE.Vector3(), dirC: new THREE.Vector3(0, 1, 0), faceC: new THREE.Vector3(0, 0, 1), miraB: new THREE.Vector3(), cw: 0, pB: new THREE.Vector3(), pBok: false, corr: new THREE.Vector3(), corrS: new THREE.Vector3(), recT: 0, tn: 0, giro: new THREE.Quaternion(), giroW: 0 });
 function lasciaMovenze(rig){
   rig.mov.on = false; rig.mov.kneeSet = false; rig.mov.uscita = 0;
   for (const side of [rig.left, rig.right]){ side.kneeDir = null; side.footYaw = null; side.footPitch = 0; side.poleHint = null; side.footSet = false; side.movW = 0; }
@@ -623,6 +625,16 @@ function poseMovenzeBody(rig, actor, dt){
     M.miraDelta.subVectors(_mvG, _mvC); M.miraW = mv.mira.w;
     const dl = M.miraDelta.length(); if (dl > 0.75*k) M.miraDelta.multiplyScalar(0.75*k/dl);
   }
+  // (audit per il lancio) pugno, verso e piatto come saranno nell'istante del colpo (mv.Jc, dirC, faceC) e palla prevista
+  // (quota da cui il motore la farà ripartire): poseStrokeArms sposta il percorso della mano perché lì le corde la incontrino
+  M.miraB.set(m*mv.mira.x*k, mv.mira.y*k, mv.mira.z*k);
+  if (mv.Jc && !mv.dueMani){
+    const Jc = mv.Jc, a = MG.rsh*3, b = MG.rwr*3, rho = (sideA.a + sideA.bw)/((mv.braccio || 0.42)*mv.scala*k);
+    _qSh.multiplyQuaternions(rig.spineQ, sideA.shoulder.q);
+    _S.copy(sideA.shoulder.t).applyQuaternion(rig.spineQ).add(rig.spineP).add(_v.copy(sideA.arm.t).applyQuaternion(_qSh));
+    M.fistC.set(m*(Jc[b] - Jc[a])*k, (Jc[b + 1] - Jc[a + 1])*k, (Jc[b + 2] - Jc[a + 2])*k).multiplyScalar(rho*MOVENZE_RIG.bracciaMax).add(_S);
+    M.dirC.set(m*mv.dirC[0], mv.dirC[1], mv.dirC[2]).normalize(); M.faceC.set(m*mv.faceC[0], mv.faceC[1], mv.faceC[2]);
+  } else { M.fistC.copy(M.fistA); M.dirC.copy(_mvDir); M.faceC.set(m*mv.face[0], mv.face[1], mv.face[2]); }
   // --- stato del colpo per poseStrokeArms (racchetta nel pugno, mano libera, contatto)
   const st = rig.stroke || (rig.stroke = { pose: newPose(), cur: newPose(), set: false, l: 0, active: false, kind: null, toss: 0 });
   const rk = actor.racketKinematics, active = !!rk?.swingActive;
@@ -840,7 +852,11 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   // dove lo mette il motore
   const MV = rig.mov?.on ? rig.mov : null;
   // (B86 fluidità: con le movenze la presa del motore vicino all'impatto entra ed esce più piano: prima in ±0,025 s)
-  const wC = st.active ? (MV ? contattoMovenze(st.l) : contactWeight(st.l)) : 0;
+  // (audit per il lancio) con le movenze e il contatto visivo (Super Shot) le corde arrivano sulla palla lungo lo swing:
+  // vedi mirataMovenze. Lì non servono né la presa del motore né la posa in linea presa di colpo all'impatto
+  // (il servizio resta com'era: il punto del colpo dipende dal lancio e dal salto, natpf_contatto_visivo.js)
+  const mirata = !!MV && !MV.dueMani && contattoAttivo() && !(st.active && st.kind === 'serve' && actor.racketKinematics?.isServe);
+  const wC = st.active && !mirata ? (MV ? contattoMovenze(st.l) : contactWeight(st.l)) : 0;
   if (MV){
     _sH.copy(MV.fistA);
     if (wC > 1e-3) _sH.lerp(_v.set(m*actor.racketPivot.position.x*k, actor.racketPivot.position.y*k, actor.racketPivot.position.z*k), wC);
@@ -853,11 +869,12 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   const cv = actor.natpfContatto;
   // (B86 fluidità: con le movenze dopo l'impatto la posa in linea lascia il pugno più piano, CONTATTO.lento)
   if (MV && cv?.w > 1e-3) MV.cvAt = cv.at;
-  const cw = !st.active || !cv ? 0 : MV && cv.at >= 0 && cv.at === MV.cvAt ? pesoContatto(st.l, cv.volee, true) : cv.w > 1e-3 ? cv.w : 0;
+  const cw = !st.active || !cv || mirata ? 0 : MV && cv.at >= 0 && cv.at === MV.cvAt ? pesoContatto(st.l, cv.volee, true) : cv.w > 1e-3 ? cv.w : 0;
   // (B86 movenze: prima dello swing del motore il percorso della mano si sposta verso il punto in cui arriverà la palla)
   // (B86 fluidità: la mira pesa quanto manca alla posa in linea; prima entrava tutta di colpo quando cw arrivava a zero)
-  if (MV && MV.miraW > 1e-3 && cw < 1) _sH.addScaledVector(MV.miraDelta, MV.miraW*(1 - cw));
-  side.movW = MV && !MV.dueMani ? Math.max(0, 1 - Math.max(cw, wC/0.85)) : wU && !rig.mov.dueMani ? wU : 0;
+  if (MV && !mirata && MV.miraW > 1e-3 && cw < 1) _sH.addScaledVector(MV.miraDelta, MV.miraW*(1 - cw));
+  const tiene = mirata ? mirataMovenze(rig, actor, side, MV, st, cv, m, k, dt) : 0;
+  side.movW = mirata ? 1 : MV && !MV.dueMani ? Math.max(0, 1 - Math.max(cw, wC/0.85)) : wU && !rig.mov.dueMani ? wU : 0;
   if (cw){
     _cvB.set(m*cv.bl.x*k, cv.bl.y*k, cv.bl.z*k);
     const rs = (rm.scale?.y || 1.22)*k, Lg = RACKET_GRIP_Y*rs, R = (side.a + side.bw + side.fist.length())*rig.profile.armMaxStretch*0.97;
@@ -874,7 +891,9 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   // (B86 fluidità: ultimo bersaglio delle movenze, mira e posa in linea comprese; appena lasciate, si parte da lì)
   if (MV){ MV.fistFin.copy(_sH); MV.dirFin.copy(_sD); }
   else if (wU){ _sH.lerp(rig.mov.fistFin, wU); _sD.lerp(rig.mov.dirFin, wU).normalize(); }
-  _sF.set(m*c.face[0], c.face[1], c.face[2]); _sF.addScaledVector(_sD, -_sF.dot(_sD));
+  _sF.set(m*c.face[0], c.face[1], c.face[2]);
+  if (tiene > 0) _sF.lerp(MV.faceC, tiene);
+  _sF.addScaledVector(_sD, -_sF.dot(_sD));
   if (_sF.lengthSq() < 1e-8) _sF.set(0, 0, 1).addScaledVector(_sD, -_sD.z);
   _sF.normalize();
   // mano: la presa più naturale per il polso (verso del palmo)
@@ -890,6 +909,12 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   if (cw){
     _cvD.copy(_sD).transformDirection(rig.group.matrixWorld);
     _ry.lerp(_cvD, cw).normalize(); _rz.addScaledVector(_ry, -_rz.dot(_ry)).normalize();
+  }
+  // (audit per il lancio) swing mirato: con il peso della mira la racchetta prende il verso della clip (più MV.giro se il
+  // braccio non arriva): entra piano prima del colpo, non di colpo all'impatto
+  if (mirata && MV.giroW > 1e-3){
+    _cvD.copy(_sD).applyQuaternion(_auQ.identity().slerp(MV.giro, MV.giroW)).transformDirection(rig.group.matrixWorld);
+    _ry.lerp(_cvD, MV.giroW).normalize(); _rz.addScaledVector(_ry, -_rz.dot(_ry)).normalize();
   }
   // B98.8b (menu dello Stadio): a riposo la racchetta gira nel pugno fino a puntare verso terra, come all'impatto: il polso di
   // alcuni personaggi non arriva a quel verso e la racchetta restava di traverso
@@ -932,6 +957,88 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   if (w < 1) other.hand.bone.quaternion.slerp(other.hand.q, 1 - w);
   other.palm.copy(_T);
   return true;
+}
+// Audit per il lancio (04/12/2026, docs/audit-lancio/rilievi/movenze.md §1 e §5) · LE CORDE ARRIVANO SULLA PALLA LUNGO LO SWING.
+// Solo con le movenze e il contatto visivo (Super Shot), non nel servizio. Prima la mano seguiva la clip fino al colpo e nel
+// fotogramma del colpo pugno e racchetta saltavano nella posa in linea verso la palla (0,4–0,75 m in un fotogramma), con il
+// manico che girava nel pugno di 70–110° in 3–4 fotogrammi, perché il polso del modello non arriva a quella posa. Ora:
+//   · la posa dell'impatto è quella della clip nell'istante del colpo (MV.fistC, dirC, faceC), non più la posa in linea;
+//   · si cerca di quanto spostare il polso (MV.corr) perché in quella posa, con il verso della racchetta della clip, il
+//     centro delle corde stia sulla palla: tre o quattro prove del braccio per fotogramma, dalla correzione del fotogramma
+//     prima. Se il braccio non arriva, il manico punta verso la palla di quanto manca;
+//   · quello spostamento si somma a tutto il percorso della mano con il peso della mira (da 0,2 s prima dell'arrivo previsto):
+//     lo swing resta quello della clip, al suo tempo, e passa per la palla nell'istante giusto, senza fermarsi né saltare;
+//   · con lo stesso peso la racchetta prende il verso della clip (il polso del modello, WRIST, non ci arriva: quello che
+//     manca lo fa il manico nel pugno, ma entrando piano prima del colpo, non di colpo all'impatto); se il braccio non
+//     arriva, il manico gira ancora di quanto manca verso la palla (MV.giro);
+//   · dopo il colpo la posa dell'impatto tiene quanto teneva la posa in linea (pesoContatto), poi lo swing prosegue;
+//   · colpo non atteso (gesto del telefono fuori tempo): tutto questo entra in CONTATTO_MOV.entra s, circa 3 fotogrammi,
+//     quelli in cui il motore tiene ferma la palla sul colpo (swing_vfx, hit-stop).
+// Restituisce quanto tiene la posa dell'impatto (per il piatto). Scrive _sH e _sD (bersagli del polso e del manico).
+// entra: secondi per raggiungere una correzione cambiata di colpo; vicina: di quanto deve cambiare (m) per dirla «di colpo»;
+// palla: quanto in fretta si passa dalla palla prevista a quella del colpo (1/s); braccio: quota della portata del braccio
+// usata; prove: tentativi del braccio per fotogramma; giroMax: giro del manico verso la palla, al più (rad)
+export const CONTATTO_MOV = Object.freeze({ entra: 0.045, vicina: 0.1, palla: 90, braccio: 0.95, prove: 3, giroMax: 1.3 });
+const _auB = new THREE.Vector3(), _auP = new THREE.Vector3(), _auT = new THREE.Vector3(), _auG = new THREE.Vector3(), _auF = new THREE.Vector3(), _auV = new THREE.Vector3(), _auW = new THREE.Vector3();
+const _auQ = new THREE.Quaternion(), _auH = new THREE.Quaternion();
+function mirataMovenze(rig, actor, side, MV, st, cv, m, k, dt){
+  const okDt = dt > 0 && dt <= 0.25, legato = st.active && !!cv && cv.at >= 0 && cv.at === MV.cvAt;
+  const tieneV = legato ? pesoContatto(st.l, cv.volee, true) : 0, wV = legato ? Math.max(tieneV, MV.miraW) : MV.miraW;
+  MV.cw = !okDt ? wV : wV > MV.cw ? Math.min(wV, MV.cw + dt/CONTATTO_MOV.entra) : wV;
+  const W = MV.cw, primo = !MV.pBok;
+  MV.giroW = 0;
+  if (!(W > 1e-3)){ MV.pBok = false; MV.corr.set(0, 0, 0); MV.corrS.set(0, 0, 0); MV.giro.identity(); MV.recT = 0; MV.tn = 0; return 0; }
+  // palla: quella del colpo (dove il motore l'ha fatta ripartire) o quella prevista; il passaggio dall'una all'altra è morbido
+  if (legato) _auB.set(m*cv.bl.x*k, cv.bl.y*k, cv.bl.z*k); else _auB.copy(MV.miraB);
+  if (primo || !okDt) MV.pB.copy(_auB); else MV.pB.lerp(_auB, 1 - Math.exp(-dt*CONTATTO_MOV.palla));
+  MV.pBok = true;
+  // mano della posa dell'impatto, con la presa di adesso; il pugno deve stare sul manico della racchetta che ha le corde sulla palla
+  const rs = (actor.racketMesh.scale?.y || 1.22)*k, ell = (CONTATTO.center - RACKET_GRIP_Y)*rs, Rw = (side.a + side.bw)*CONTATTO_MOV.braccio;
+  _auF.copy(MV.faceC).addScaledVector(MV.dirC, -MV.faceC.dot(MV.dirC));
+  if (_auF.lengthSq() < 1e-8) _auF.set(0, 0, 1).addScaledVector(MV.dirC, -MV.dirC.z);
+  _auF.normalize();
+  _sz.copy(MV.dirC).multiplyScalar(side.handleZ); _sx.copy(_auF).multiplyScalar(side.presaMov === 2 ? -1 : 1); _sy.crossVectors(_sz, _sx);
+  _auH.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
+  _auT.copy(MV.pB).addScaledVector(MV.dirC, -ell);
+  const movW = side.movW; side.movW = 1;
+  for (let i = 0; i <= CONTATTO_MOV.prove; i++){
+    _auP.copy(MV.fistC).add(MV.corr);
+    // (il polso resta alla portata del braccio senza tenderlo: il gomito non si blocca dritto)
+    _auV.subVectors(_auP, _S); const d = _auV.length(), fuori = d > Rw;
+    if (fuori){ _auP.copy(_S).addScaledVector(_auV, Rw/d); MV.corr.subVectors(_auP, MV.fistC); }
+    solveFist(rig, side, _S, _auP, _auH, 0);
+    _gq.copy(_qArm).multiply(side.fore.bone.quaternion).multiply(side.hand.bone.quaternion);
+    _auG.copy(side.fist).applyQuaternion(_gq).add(side.wrist);
+    if (i === CONTATTO_MOV.prove) break;
+    // (braccio corto: il pugno va dove, puntando il manico verso la palla, le corde ci arrivano)
+    if (fuori) _auT.copy(MV.pB).addScaledVector(_auW.subVectors(_auG, MV.pB).normalize(), ell);
+    MV.corr.add(_auW.subVectors(_auT, _auG));
+  }
+  side.movW = movW;
+  // colpo non atteso (la clip salta all'impatto, la palla del colpo non è dove si mirava): la correzione cambia di colpo. La
+  // mano la raggiunge in CONTATTO_MOV.entra s, non in un fotogramma; quando cambia poco (colpo atteso) la segue subito
+  let segue = 1;
+  if (primo || !okDt) MV.recT = 0;
+  else {
+    if (!(MV.recT > 0) && MV.corrS.distanceToSquared(MV.corr) > (CONTATTO_MOV.vicina*k)**2) MV.recT = CONTATTO_MOV.entra;
+    if (MV.recT > 0){ segue = Math.min(1, dt/MV.recT); MV.recT -= dt; }
+  }
+  MV.corrS.lerp(MV.corr, segue);
+  // ... e intanto anche la posa dell'impatto prende la mano piano
+  MV.tn = MV.recT > 0 && tieneV > (MV.tn || 0) ? Math.min(tieneV, (MV.tn || 0) + dt/CONTATTO_MOV.entra) : tieneV;
+  const tiene = Math.min(MV.tn, W);
+  // quello che manca (braccio corto): il manico gira ancora verso la palla, al più giroMax
+  _auW.subVectors(MV.pB, _auG).normalize();
+  const ang = MV.dirC.angleTo(_auW);
+  if (ang > 1e-4){ _auH.setFromUnitVectors(MV.dirC, _auW); if (ang > CONTATTO_MOV.giroMax) _auH.slerp(_auQ.identity(), 1 - CONTATTO_MOV.giroMax/ang); } else _auH.identity();
+  MV.giro.slerp(_auH, segue);
+  MV.giroW = W;
+  // bersagli: il percorso della clip spostato; intorno al colpo tenuto sulla posa dell'impatto
+  _sH.copy(MV.fistA).lerp(MV.fistC, tiene).addScaledVector(MV.corrS, W);
+  _auV.subVectors(_sH, _S); const d = _auV.length();
+  if (d > Rw) _sH.copy(_S).addScaledVector(_auV, Rw/d);
+  if (tiene > 0) _sD.lerp(MV.dirC, tiene).normalize();
+  return tiene;
 }
 // Braccio a due ossa dalla spalla S al polso W con la mano orientata come Q (sistema del modello), gomito come poseArm
 function solveArmTo(rig, side, S, W, Q, dt){
