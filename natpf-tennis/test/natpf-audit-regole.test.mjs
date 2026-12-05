@@ -11,9 +11,10 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { casiB36 } from './b36-casi.mjs';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
-import { strokeOutcome, longRallyRules, OUTCOME } from '../src/natpf/natpf_stroke_outcome.js';
+import { strokeOutcome, longRallyRules, OUTCOME, createSuperRel, superRelOf, SUPER_RELATIVE } from '../src/natpf/natpf_stroke_outcome.js';
 import { SKILL_LEVELS } from '../src/natpf/natpf_skill.js';
-import { impostaEdizione, impostaGioco, pressioneSuPerfetto, spanPressCaldo, caldoSulTempo } from '../src/natpf/natpf_edition.js';
+import { eventoReset } from '../src/natpf/natpf_evento.js';
+import { impostaEdizione, impostaGioco, pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -96,4 +97,69 @@ test('Leggenda nel generico: «scambio lungo» chiude al massimo 1 punto su 10, 
   assert.ok(r.scambioLungoPct <= 10, `punti chiusi da «scambio lungo» ${r.scambioLungoPct.toFixed(1)}%`);
   assert.equal(r.perfettoFallito, 0, 'nessun «Perfetto» fallito per la pressione');
   assert.equal(r.oltre40, 0, `scambi oltre 40 colpi (il più lungo ${r.max})`);
+});
+
+/* ---------- rilievo 7 · colpo super relativo ---------- */
+test('colpi.superRelativo: Super Shot 1,1, la fiera 0 (la soglia di sempre)', () => {
+  assert.equal(GENERICO.colpi.superRelativo, 1.1);
+  assert.equal(superRelativo(GENERICO), 1.1); assert.equal(superRelativo(TORINO), 0); assert.equal(superRelativo({}), 0);
+  assert.equal(superRelativo(), 0, 'le prove girano con la fiera');
+  con('generico', { superRelativo: 0 }, () => assert.equal(superRelativo(), 0, 'forzato come nella fiera'));
+});
+
+test('createSuperRel: chi tira sempre con la stessa forza non fa mai il colpo super, un gesto ben sopra il proprio sì', () => {
+  // sempre 700 °/s, poi con un poco di rumore (±3%): mai
+  const R = createSuperRel();
+  for (let i = 0; i < 200; i++){ const s = R.strong(700, 1.1); assert.equal(s, i < SUPER_RELATIVE.min ? null : false); R.add(700); }
+  const R2 = createSuperRel(); let n = 0;
+  for (let i = 0; i < 500; i++){ const p = 700*(1 + .03*Math.sin(i*1.7)); if (R2.strong(p, 1.1)) n++; R2.add(p); }
+  assert.equal(n, 0, 'rumore del ±3%: nessun colpo super');
+  // colpo abituale 500–520 °/s: 650 sì, 540 no
+  const R3 = createSuperRel(); for (let i = 0; i < 12; i++) R3.add(500 + (i % 3)*10);
+  assert.equal(R3.strong(650, 1.1), true); assert.equal(R3.strong(540, 1.1), false);
+  assert.ok(Math.abs(R3.level(R3.threshold(1.1), 1.1) - 1) < 1e-9, 'level 1 proprio alla soglia');
+  // un gesto debole (sotto metà del colpo abituale) non abbassa il colpo abituale
+  const t0 = R3.typical; R3.add(100); assert.equal(R3.typical, t0);
+  // mai sotto SUPER_RELATIVE.floor °/s
+  const R4 = createSuperRel(); for (let i = 0; i < 12; i++) R4.add(150);
+  assert.equal(R4.strong(250, 1.1), false, `sotto ${SUPER_RELATIVE.floor} °/s mai`);
+});
+
+test('superRelOf: nella fiera { null, null } e niente conto sul motore; nel generico la soglia è il proprio colpo', () => {
+  const e = {};
+  assert.deepEqual(superRelOf(e, 'player', 900), { strong: null, level: null });
+  assert.equal(e.natpfSuperRel, undefined);
+  con('generico', null, () => {
+    const g = {};
+    for (let i = 0; i < 6; i++) superRelOf(g, 'player', 600);
+    const o = superRelOf(g, 'player', 800);
+    assert.equal(o.strong, true); assert.ok(o.level >= 1);
+    assert.equal(superRelOf(g, 'p2', 800).strong, null, 'Player 2: il suo colpo abituale, ancora da imparare');
+    assert.deepEqual(superRelOf(g, 'player', undefined), { strong: null, level: null }, 'senza il picco del gesto (webcam, mouse): la soglia di sempre');
+  });
+});
+
+// colpi super di chi gioca ogni 100 colpi e punti vinti quando c'è stato un colpo super (come superRel nel motore:
+// natpfLastRacket.super), partite simulate nel generico
+function colpiSuper(difficulty, profile, semi = [7], points = 200){
+  let shots = 0, sup = 0, supPts = 0, supWin = 0;
+  for (const seed of semi){
+    let lastR = null, inPt = false;
+    if (difficulty === 'evento') eventoReset();   // ogni partita da capo («Su misura» parte dal valore di base)
+    simulate({ profile, difficulty, points, seed, setup: e => {
+      const a = e._awardPoint.bind(e);
+      e._awardPoint = (who, why = '') => { if (inPt && e.phase !== 'POINT_OVER'){ supPts++; if (who === 'player') supWin++; } if (e.phase !== 'POINT_OVER') inPt = false; return a(who, why); };
+    }, onStep: e => { const lr = e.natpfLastRacket; if (lr && lr !== lastR && lr.who === 'player'){ lastR = lr; shots++; if (lr.super){ sup++; inPt = true; } } } });
+  }
+  return { per100: 100*sup/Math.max(1, shots), vinti: 100*supWin/Math.max(1, supPts), punti: supPts };
+}
+
+test('colpo super nel generico a «Su misura»: lo fanno bambino, amatore e tennista, 1–5 volte ogni 100 colpi; tennista meno di prima', () => {
+  const R = {};
+  con('generico', null, () => { for (const p of ['bambino', 'amatore', 'tennista']) R[p] = colpiSuper('evento', p, [7, 11]); });
+  const prima = con('generico', { superRelativo: 0 }, () => colpiSuper('evento', 'tennista', [7, 11]));
+  // (con la soglia di sempre, a Esperto: bambino e amatore 0, tennista 6,4 ogni 100 colpi con il 98% dei punti vinti)
+  for (const [p, r] of Object.entries(R)) assert.ok(r.per100 >= 1 && r.per100 <= 5, `${p}: ${r.per100.toFixed(2)} colpi super ogni 100 colpi (${r.vinti.toFixed(0)}% dei punti vinti su ${r.punti})`);
+  assert.ok(R.tennista.per100 < prima.per100, `tennista ${R.tennista.per100.toFixed(2)} contro ${prima.per100.toFixed(2)} con la soglia di sempre`);
+  console.log('colpi super ogni 100 colpi (punti vinti):', Object.entries({ ...R, 'tennista, soglia di sempre': prima }).map(([p, r]) => `${p} ${r.per100.toFixed(2)} (${r.vinti.toFixed(0)}% su ${r.punti})`).join(' · '));
 });

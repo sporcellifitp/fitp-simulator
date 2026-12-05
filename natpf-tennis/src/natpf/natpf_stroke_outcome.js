@@ -18,8 +18,8 @@ import { netOff } from './natpf_net_play.js'; // B31: regole del gioco a rete (s
 // B36.1: regola nuova della direzione («la punta comanda», solo con l'opzione dello staff «Nuova» e i telefoni con la forma)
 // B36.3: credibilità della punta (credOf): con la punta non credibile la palla di «Classica»
 import { newRuleFor, DIRECTION, credOf } from './natpf_direction.js';
-import { pressioneSuPerfetto, spanPressCaldo, caldoSulTempo } from './natpf_edition.js';   // audit per il lancio (rilievo 10): scambi lunghi del generico
-import { hotSteps } from './natpf_hot_rally.js';
+import { pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo } from './natpf_edition.js';   // audit per il lancio (rilievi 10 e 7): scambi lunghi e colpo super relativo del generico
+import { hotSteps, hotRatio } from './natpf_hot_rally.js';
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -525,6 +525,51 @@ export function superShot({ intent = {}, out = null, contact = 1, ballSide = 0, 
   const ball = shot === 'SMASH' ? 'schiacciata' : finite(contactY, 1) >= SUPER.highY ? 'alta' : Math.abs(finite(ballVz, 15)) <= SUPER.slowVz ? 'lenta' : shortBall ? 'corta' : ease?.anyBall ? 'calda' : null;
   if (!ball) return no('palla né alta, né lenta, né corta');
   return { on: true, why: ['gesto fortissimo', `palla ${ball}`], ball };
+}
+
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 7; pacchetto: colpi.superRelativo, solo il
+// generico) · colpo super RELATIVO al proprio colpo abituale. Con la soglia uguale per tutti (SUPER.power, il 10% più forte
+// dei registri di pochi adulti del 29/10) nei banchi «amatore» e «bambino» non facevano mai il colpo super e «tennista» ne
+// faceva 6,6 ogni 100 colpi a Esperto, vincendo il 96% di quei punti (giocatori simulati). Qui, come tra due persone nello stesso schermo
+// (natpf_duo_rules.relStrong), «gesto fortissimo» vuol dire un picco del gesto (°/s, natpf.peak) almeno `ratio` volte la
+// mediana degli ultimi `keep` colpi non deboli di chi gioca (debole: sotto `weak` volte quella mediana), mai sotto `floor`
+// °/s; le altre condizioni del super (colpo naturale, a tempo, da fermo, palla alta, lenta o corta) restano quelle di
+// sempre. Il colpo abituale si impara da subito, anche negli scambi di prova; con meno di `min` colpi, o senza il picco
+// (webcam, mouse, tastiera), vale la soglia di sempre. Chi tira sempre con la stessa forza non lo fa mai.
+export const SUPER_RELATIVE = Object.freeze({ keep: 12, min: 4, weak: .5, floor: 260, top: .9 });
+const medianOf = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m])/2; };
+export function createSuperRel(){
+  const h = [];
+  return {
+    // colpo abituale (°/s): mediana degli ultimi colpi non deboli, o null se sono ancora pochi
+    get typical(){ return h.length >= SUPER_RELATIVE.min ? medianOf(h) : null; },
+    // forza del gesto rispetto alla soglia (1 = proprio alla soglia), o null se non si può dire
+    // soglia (°/s): ratio volte il colpo abituale e almeno il quantile `top` degli ultimi colpi (chi varia poco la forza non
+    // la supera mai; chi varia molto la supera solo con i suoi colpi più forti)
+    threshold(ratio){ const t = this.typical; if (!t || !(ratio > 1)) return null; const s = [...h].sort((a, b) => a - b), k = SUPER_RELATIVE.top*(s.length - 1), i = Math.floor(k); return Math.max(ratio*t, s[i] + (s[Math.min(s.length - 1, i + 1)] - s[i])*(k - i)); },
+    level(peak, ratio){ const T = this.threshold(ratio); return T && Number.isFinite(peak) ? Math.max(0, peak/T) : null; },
+    strong(peak, ratio){ const L = this.level(peak, ratio); return L == null ? null : peak >= SUPER_RELATIVE.floor && L >= 1; },
+    add(peak){
+      if (!Number.isFinite(peak) || peak <= 0) return;
+      const t = this.typical;
+      if (t && peak < SUPER_RELATIVE.weak*t) return;
+      h.push(peak); if (h.length > SUPER_RELATIVE.keep) h.shift();
+    },
+    get count(){ return h.length; },
+    reset(){ h.length = 0; },
+  };
+}
+// Per il motore (game_engine._natpfRacketShot), una volta per colpo di chi gioca: { strong, level } del gesto rispetto al
+// proprio colpo abituale (prima di contare questo colpo), poi il colpo entra nel colpo abituale. who: 'player' | 'p2';
+// peak: natpf.peak del gesto; ease: lo scambio caldo (natpf_hot_rally.hotSuper, la soglia scende come tra due persone).
+// Nella fiera (superRelativo 0) { null, null } e nessun conto: la soglia di sempre
+export function superRelOf(engine, who, peak, ease = null){
+  const ratio = superRelativo();
+  if (!ratio || !engine) return { strong: null, level: null };
+  const R = (engine.natpfSuperRel ||= { player: createSuperRel(), p2: createSuperRel() })[who === 'p2' ? 'p2' : 'player'];
+  const r = ease ? hotRatio(ratio, ease) : ratio, out = { strong: R.strong(peak, r), level: R.level(peak, ratio) };
+  R.add(peak);
+  return out;
 }
 
 // Ritardo (s) che vale il lungolinea pieno: il tempo che la palla impiega a passare lateBehind metri dietro il punto

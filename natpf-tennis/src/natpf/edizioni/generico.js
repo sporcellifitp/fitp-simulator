@@ -65,7 +65,11 @@ export default Object.freeze({
   // si chiama «Aura shot» (scritta del colpo, barra della potenza, fine partita) e SOLO lui accende l'aura intorno a chi
   // l'ha fatto, con ogni personaggio (natpf_aura_campo.js). Solo l'aspetto: gioco, fisica, punti e CPU non cambiano.
   // false (la fiera): «Super!» e l'aura di prima (solo personaggi 3D, anche sui colpi oltre 110 km/h)
-  colpi: Object.freeze({ auraShot: true }),
+  // Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 7): superRelativo 1.1 = il colpo super («Power
+  // shot») vuole un gesto almeno 1,1 volte il proprio colpo abituale (e sopra quasi tutti i propri colpi recenti), non più la
+  // soglia uguale per tutti: lo fanno anche i bambini e gli adulti che tirano piano, e chi tira sempre forte non lo fa a ogni
+  // colpo (natpf_stroke_outcome.superRelOf). 0 o assente: la soglia di sempre (la fiera)
+  colpi: Object.freeze({ auraShot: true, superRelativo: 1.1 }),
   // Audit per il lancio (dati della fiera, rilievo 1, docs/audit-lancio/rilievi/dati-natpf.md): il tempo del colpo del
   // telefono come allo stand. perfettoAnticipo: «Perfetto» più largo dalla parte dell'anticipo (0,55 unità della finestra
   // invece di 0,35, il FAIR_PERFECT della modalità fiera: allo stand Perfetto dal 25,7 al 34,4%); cambia solo il voto

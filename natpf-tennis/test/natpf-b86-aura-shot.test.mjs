@@ -6,7 +6,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { impostaEdizione, auraShot, AURA_SHOT_TESTI } from '../src/natpf/natpf_edition.js';
+import { impostaEdizione, impostaGioco, auraShot, AURA_SHOT_TESTI } from '../src/natpf/natpf_edition.js';
 import { updateAuraCampo, autoreColpo, hitterOf, lasciaPalla, auraPeso, AURA, AURA_SHOT, impostaMovimentoRidotto } from '../src/natpf/natpf_aura_campo.js';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
 import { powerView } from '../src/natpf/natpf_power_hud.js';
@@ -61,7 +61,13 @@ function copreLaPalla(part, ball, cam){
 
 // Uno scambio lungo (profilo «tennista»: gesti forti, qualche colpo super), con o senza aura. Campioni della palla a ogni
 // passo (posizione e velocità esatte), punteggio, punti; con l'aura: colpi super visti, aure accese, controlli della palla
+// (audit per il lancio, rilievo 7: nel generico il colpo super è relativo al proprio colpo abituale, colpi.superRelativo, e
+// «tennista» ne fa molti meno; qui si guarda l'aura, non quando c'è il colpo super: la soglia di sempre, superRelativo 0)
 function scambio({ aura, spenta = false, seed = 11, points = 30, edizione = 'generico' }){
+  impostaGioco({ superRelativo: 0 });
+  try { return scambioCon({ aura, spenta, seed, points, edizione }); } finally { impostaGioco(null); }
+}
+function scambioCon({ aura, spenta, seed, points, edizione }){
   return con(edizione, () => {
     const campioni = [], punteggi = [], M = { super: 0, kmh110: 0, controlli: 0, coperta: 0, spenti: 0, anelloSotto: 0, auraSenzaSuper: 0 };
     let ultimo = null, vz = 0, E = null;

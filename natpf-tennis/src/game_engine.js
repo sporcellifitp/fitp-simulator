@@ -2604,8 +2604,11 @@ export class NatpfTennisEngine {
     // (gesto un po' meno forte, anche rispetto al proprio colpo, tempo meno preciso, senza la pressione degli scambi
     // lunghi, poi ogni palla); prima del 20° colpo e con l'opzione spenta hotSup è null e tutto resta com'era
     const hotSup = NH.hotSuper(b.rallyStrokeCount + 1, this.natpfHot, pressure);
+    // audit per il lancio (rilievo 7, generico): «gesto fortissimo» rispetto al proprio colpo abituale (NO.superRelOf; nella
+    // fiera { null, null } e la soglia di sempre)
+    const natpfRel = NO.superRelOf(this, toward === 1 ? "p2" : "player", e.natpf?.peak, hotSup);
     const sup = NO.superShot({ intent, out, contact, ballSide: dx, sideFromBall: NO.sideFromBall(e), contactY: b.pos.y, ballVz: b.vel.z, shortBall, ease: hotSup,
-      strong: duo?.superRel ? ND.relStrong(e, hotSup ? NH.hotRatio(help?.superRatio ?? ND.superTuning.ratio ?? ND.SUPER_REL.ratio, hotSup) : help?.superRatio) : null });
+      strong: duo?.superRel ? ND.relStrong(e, hotSup ? NH.hotRatio(help?.superRatio ?? ND.superTuning.ratio ?? ND.SUPER_REL.ratio, hotSup) : help?.superRatio) : natpfRel.strong });
     if (sup.on) out = { ...out, depth: Math.max(out.depth, NO.SUPER.minDepth), clear: S.NET_HEIGHT_CENTER + NO.SUPER.netGap, topspin: out.shot === "SMASH" ? out.topspin : NO.SUPER.topspin };
     // B20/B42: «scambio che si scalda» (natpf_hot_rally.js, acceso di base dal B42): dal 20° colpo i colpi normali passano via via
     // più bassi e più carichi, cioè più veloci, uguale per il P1 e per il P2. Spenta: lo stesso oggetto di prima
@@ -2646,7 +2649,7 @@ export class NatpfTennisEngine {
     this.natpfLastRacket = { who: toward === 1 ? "p2" : "player", intent, out, timing: e.natpfTau, contact, hitX: +hitX.toFixed(3), quality: +(quality * pressure).toFixed(3), pressure: +pressure.toFixed(3), cause, volley, flight: +I.toFixed(3), seq: (e.natpf && e.natpf.seq) ?? null, at: this.elapsedTime, super: sup.on ? sup.ball : null, superWhy: sup.why, smashCalled: !!called,
       hand, source: (e.natpf && e.natpf.source) || e.source || null, aimFull: e.natpf && Number.isFinite(e.natpf.aimFull) ? e.natpf.aimFull : null,
       // B25: forza del gesto rispetto alla soglia del proprio super (1 = alla soglia), per la barra della potenza tra due persone
-      superRel: duo?.superRel ? ND.relLevel(e, help?.superRatio) : null };
+      superRel: duo?.superRel ? ND.relLevel(e, help?.superRatio) : natpfRel.level };
     // NATPF B18.2 gruppo 3 (revisione): le voci della situazione anche per i colpi riusciti («cause» c'è solo per i falliti),
     // per dire la causa vera di un colpo super mancato (natpf_super_hint.js). Solo lettura: niente nell'esito
     this.natpfLastRacket.sit = NS.situationParts(Q, { speed: b.vel.length(), z: p.pos.z, y: b.pos.y, smash, pressure, running });

@@ -23,7 +23,7 @@ export default Object.freeze({
   fisica: Object.freeze({ sceltaRimbalzo: false }),   // B82.2: la fiera non ha la riga «Rimbalzo realistico» (scelta dell'utente del 24/11)
   gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0, corsaIndietro: 0, profonditaLenta: 0 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
-  colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
+  colpi: Object.freeze({ auraShot: false, superRelativo: 0 }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi; audit per il lancio: la soglia del colpo super di sempre
   tempo: Object.freeze({ perfettoAnticipo: null, anticipo: null }),   // audit per il lancio: il tempo del colpo lo corregge la modalità fiera (B56, B71), come sempre
   gesti: Object.freeze({ latoDallaPalla: null, votiSegno: null, provaIncerta: null, controlloLato: null }),   // audit per il lancio: dritto e rovescio con le regole della modalità fiera (B71), come sempre
   scambio: Object.freeze({ pressioneSuPerfetto: true, spanPressCaldo: null, caldoSulTempo: 0 }),   // audit per il lancio: scambi lunghi come sempre

@@ -85,6 +85,11 @@ export const sceltaRimbalzo = (ed = edizione()) => ed.fisica?.sceltaRimbalzo ===
 // B86 · «Aura shot» (pacchetto: colpi.auraShot; il generico sì, la fiera no): il colpo super a schermo si chiama così e solo
 // lui accende l'aura in campo (natpf_aura_campo.js). Le scritte qui, una volta sola (chi le mostra sceglie con auraShot())
 export const auraShot = (ed = edizione()) => ed.colpi?.auraShot === true;
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 7) · colpo super relativo (pacchetto:
+// colpi.superRelativo; la fiera non lo dice): il «gesto fortissimo» è rispetto al proprio colpo abituale di chi gioca, questo
+// numero di volte (natpf_stroke_outcome.createSuperRel), non la soglia uguale per tutti (SUPER.power). 0 o assente: la soglia di
+// sempre. Le prove lo forzano con impostaGioco({ superRelativo })
+export const superRelativo = (ed = edizione()) => { const f = giocoForzatoVal('superRelativo'), v = f != null ? f : ed?.colpi?.superRelativo; return Number.isFinite(v) && v > 1 ? v : 0; };
 // B97 (scelta dell'utente del 02/12/2026, come nel prototipo approvato): a schermo «POWER SHOT!» al posto di «AURA SHOT!».
 // Cambia solo il nome mostrato; l'aura in campo, le regole e il resto del B86 restano (il codice continua a dire auraShot)
 export const AURA_SHOT_TESTI = Object.freeze({
