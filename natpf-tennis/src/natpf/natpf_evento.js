@@ -20,6 +20,8 @@
 // Senza DOM e senza motore: lo stato è uno solo perché la partita contro la CPU è una sola (nello stesso schermo e nella
 // sfida tra due computer il livello è «1v1» e questo modulo non viene usato).
 
+import { ricordaSuMisura, suMisuraFinoALeggenda } from './natpf_edition.js';   // audit per il lancio (rilievo 5): «Su misura» a casa
+
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 
@@ -34,7 +36,16 @@ export const EVENTO = Object.freeze({
 // Solo per misure e prove (scripts/audit/evento-bambini.mjs): valori che sostituiscono quelli sopra; `fixed` blocca k a
 // un valore (la regola non lo muove). Vuoto nel gioco
 export const eventoTuning = {};
-export const eventoConfig = () => ({ ...EVENTO, ...eventoTuning });
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 5; pacchetto livelli, solo il generico):
+//   • suMisuraFinoALeggenda: k sale fino a SU_MISURA.max (2) invece di 1: tra 1 e 2 la CPU va da Esperto verso Leggenda
+//     (natpf_skill.eventoLevelAt). Prima a casa chi gioca bene vinceva il 91% dei punti con k fermo a 1;
+//   • ricordaSuMisura: k, punti giocati e vinti si ricordano nel browser (localStorage, SU_MISURA.chiave) dopo ogni punto e si
+//     riprendono all'apertura della pagina e a ogni «ripartenza» (ritorno al menu, scelta del livello): una persona a casa
+//     non ricomincia ogni volta da `start` perdendo i primi punti. I gradini doppi dei primi `fastPoints` punti valgono solo
+//     finché i punti ricordati sono meno di quelli.
+// Nella fiera (chiavi assenti) tutto come sempre: k tra 0 e 1, si riparte da `start`, niente nel browser
+export const SU_MISURA = Object.freeze({ chiave: 'supershot.suMisura', max: 2 });
+export const eventoConfig = () => ({ ...EVENTO, ...(suMisuraFinoALeggenda() ? { max: SU_MISURA.max } : null), ...eventoTuning });
 
 // pura: k dopo un punto. won: il punto è di chi gioca; played: punti già giocati da questo giocatore prima di questo
 export function eventoStep(k, won, E = eventoConfig(), played = Infinity){
@@ -44,18 +55,42 @@ export function eventoStep(k, won, E = eventoConfig(), played = Infinity){
 }
 
 const fresh = () => ({ k: clamp(finite(eventoConfig().start, EVENTO.start), 0, 1), points: 0, won: 0, trail: [] });
-let S = fresh();
+// audit per il lancio (rilievo 5): dove si ricorda «Su misura» (le prove ne passano uno finto con eventoArchivio)
+let archivio = null;
+export const eventoArchivio = a => { archivio = a || null; };
+const memoria = () => { if (archivio) return archivio; try { return globalThis.localStorage || null; } catch { return null; } };
+function ricordato(){
+  try {
+    const v = JSON.parse(memoria()?.getItem(SU_MISURA.chiave) ?? 'null'), E = eventoConfig();
+    if (!v || !Number.isFinite(v.k)) return null;
+    const points = Math.max(0, Math.floor(finite(v.points))), won = Math.min(points, Math.max(0, Math.floor(finite(v.won))));
+    return { k: clamp(v.k, finite(E.min, 0), finite(E.max, 1)), points, won, trail: [] };
+  } catch { return null; }
+}
+function ricorda(){
+  if (!ricordaSuMisura() || eventoTuning.fixed != null) return;
+  try { memoria()?.setItem(SU_MISURA.chiave, JSON.stringify({ k: +S.k.toFixed(4), points: S.points, won: S.won })); } catch { /* memoria piena o negata: si gioca lo stesso */ }
+}
+// stato di partenza: quello ricordato (solo con ricordaSuMisura) o il valore di base
+const partenza = () => (ricordaSuMisura() && ricordato()) || fresh();
+let S = null;
+const st = () => (S ||= partenza());
 // stato di adesso: { k, points, won, trail } (trail: k dopo ogni punto, gli ultimi 400: per le misure e la diagnostica)
-export const eventoState = () => S;
+export const eventoState = () => st();
 // k in uso adesso (quello fissato dalle prove, se c'è)
-export const eventoK = () => (eventoTuning.fixed != null ? clamp(finite(eventoTuning.fixed)) : S.k);
-// si riparte dal valore di base: giocatore nuovo, chiosco, scelta di «Chi gioca», avvio del gioco
-export function eventoReset(){ S = fresh(); return S; }
+export const eventoK = () => (eventoTuning.fixed != null ? clamp(finite(eventoTuning.fixed), 0, finite(eventoConfig().max, 1)) : st().k);
+// si riparte dal valore di base: giocatore nuovo, chiosco, scelta di «Chi gioca», avvio del gioco. Con ricordaSuMisura (il
+// generico) si riprende invece il valore ricordato, se c'è
+export function eventoReset(){ S = partenza(); return S; }
+// come all'apertura della pagina: lo stato si rilegge al primo uso (solo misure e prove: «ricarica» simulata)
+export function eventoRicarica(){ S = null; }
 // un punto è finito (won: di chi gioca): k si muove di un gradino. Restituisce il k nuovo
 export function eventoPoint(won){
-  if (eventoTuning.fixed == null) S.k = eventoStep(S.k, !!won, eventoConfig(), S.points);
-  S.points++; if (won) S.won++;
-  S.trail.push(+eventoK().toFixed(3)); if (S.trail.length > 400) S.trail.shift();
+  const s = st();
+  if (eventoTuning.fixed == null) s.k = eventoStep(s.k, !!won, eventoConfig(), s.points);
+  s.points++; if (won) s.won++;
+  s.trail.push(+eventoK().toFixed(3)); if (s.trail.length > 400) s.trail.shift();
+  ricorda();
   return eventoK();
 }
 

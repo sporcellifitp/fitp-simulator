@@ -37,7 +37,7 @@ export default Object.freeze({
   opzioni: Object.freeze({ puntatore: null, movimentiVideo: null }),   // B98.5: in fiera puntatore e movimenti si scelgono nelle Opzioni
   dimostrazioni: Object.freeze({ treD: false }),   // B98.10: in fiera restano la figura e l'animazione di prima
   schermo: Object.freeze({ interoAutomatico: null }),   // B96.2: schermo intero al primo input, come sempre   // B95.7: battuta di base quella dello stand («Sempre lo stesso», B47)
-  livelli: Object.freeze({ nomi: null }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME)
+  livelli: Object.freeze({ nomi: null, ricordaSuMisura: false, suMisuraFinoALeggenda: false }),   // B86: nei testi i nomi dei livelli di sempre (natpf_who.LEVEL_NAME); audit per il lancio: «Evento» riparte da capo a ogni giocatore e si ferma a k = 1
   grafica: Object.freeze({ livelli: false }),   // B86: niente livelli di qualità grafica, il disegno di sempre
   intro: Object.freeze({ trailer: true }),
   tabellone: 'riquadro',   // B86: il riquadro a due righe in alto a sinistra di sempre (la striscia è del generico)

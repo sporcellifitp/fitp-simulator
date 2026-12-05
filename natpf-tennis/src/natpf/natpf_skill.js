@@ -187,8 +187,28 @@ export const EVENTO_ENDS = Object.freeze({
 });
 // solo per le misure (scripts/audit/evento-bambini.mjs --prova): valori che sostituiscono quelli dell'estremo «hard»
 export const eventoHardTuning = {};
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 5; pacchetto livelli.suMisuraFinoALeggenda, solo
+// il generico): oltre k = 1 un secondo tratto, fino a k = 2, dall'estremo «hard» verso Leggenda con la stessa media (blend).
+// Si muovono la CPU (corsa, portata, reazione e lettura verso quelle di Leggenda, sempre sotto; errori a 0,35 volte quelli
+// di k = 1) e l'assistenza di chi gioca, da quella di Media (assistWindow di Casual) a quella di Esperto. Il volo dei colpi
+// della CPU resta quello di k = 1 (con il volo più corto, 0,72, la CPU mandava fuori più palle e «tennista» vinceva di più).
+// La CPU resta quella dei livelli con la probabilità d'errore (non diventa la CPU di Leggenda, che sceglie i colpi da sé:
+// natpf_legend.js). Prima «Su misura» si fermava a Esperto con l'assistenza di Media: «tennista» vinceva il 91% dei punti, e
+// il livello dopo (Leggenda) lo portava al 28%; a k = 2 vince il 56–61% (giocatori simulati, docs/audit-lancio/strumenti/dati).
+// Nella fiera k non supera 1 e questo tratto non si usa
+const ASSIST_MEDIA = Object.freeze({ xMax: 3.65, assistQ: .5, failQ: .2, pushOut: .8, attackQ: .45, dropClean: .62, dropFail: .3 });   // = natpf_stroke_outcome.ASSIST.casual
+export const EVENTO_TOP = Object.freeze({
+  ...EVENTO_ENDS.hard,
+  assist: Object.freeze({ xMax: 3.65, assistQ: .62, failQ: .3, pushOut: .9, attackQ: .65, dropClean: .62, dropFail: .3 }),   // = ASSIST.pro (palla corta come prima)
+  cpuSpeed: 7.5, cpuReach: 2.1, cpuReact: .15, cpuReadSd: .2, cpuReadFix: .3, cpuCenterBias: .05, cpuAccel: 14, cpuDecel: 20,
+  cpuErr: Object.freeze(Object.fromEntries(Object.entries(EVENTO_ENDS.hard.cpuErr).map(([key, v]) => [key, ['base', 'stretch', 'run'].includes(key) ? v*.35 : v]))),
+});
+// solo per le misure: valori che sostituiscono quelli di EVENTO_TOP
+export const eventoTopTuning = {};
 // livello Evento a k (pura)
-export const eventoLevelAt = k => Object.freeze({ ...blend(EVENTO_ENDS.easy, { ...EVENTO_ENDS.hard, ...eventoHardTuning }, k), adaptive: true });
+export const eventoLevelAt = k => (k > 1
+  ? Object.freeze({ ...blend({ ...EVENTO_ENDS.hard, ...eventoHardTuning, assist: ASSIST_MEDIA }, { ...EVENTO_TOP, ...eventoTopTuning }, k - 1), adaptive: true })
+  : Object.freeze({ ...blend(EVENTO_ENDS.easy, { ...EVENTO_ENDS.hard, ...eventoHardTuning }, k), adaptive: true }));
 LEVELS.evento = eventoLevelAt(EVENTO.start);   // il livello alla partenza (in partita: skillLevel('evento'), che segue k)
 export const SKILL_LEVELS = Object.freeze(LEVELS);
 // Solo per audit ed esperimenti (scripts/audit/cpu-pressione.mjs --prova=…): valori che sostituiscono quelli del livello,

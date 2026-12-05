@@ -94,6 +94,12 @@ export const superRelativo = (ed = edizione()) => { const f = giocoForzatoVal('s
 // tempo e pieno contro la CPU a volte non lo prende nessuno (natpf_skill.serveAce), quello dopo il punto più alto perde fino al 22%
 // della velocità e cade al centro (natpf_stroke_outcome.serveOutcome). Le prove lo forzano con impostaGioco({ assi })
 export const serviziAssi = (ed = edizione()) => { const f = giocoForzatoVal('assi'); return f != null ? f > 0 : ed?.servizio?.assi === true; };
+// Audit per il lancio (05/12, rilievo 5) · «Su misura» a casa (pacchetto: livelli.ricordaSuMisura e suMisuraFinoALeggenda; la
+// fiera non li dice): il livello adattivo si ricorda da una visita all'altra (natpf_evento, localStorage «supershot.suMisura»)
+// e può salire oltre Esperto fino verso Leggenda (natpf_skill.eventoLevelAt, k fino a 2). Le prove li forzano con
+// impostaGioco({ ricordaSuMisura, suMisuraFinoALeggenda })
+export const ricordaSuMisura = (ed = edizione()) => { const f = giocoForzatoVal('ricordaSuMisura'); return f != null ? f > 0 : ed?.livelli?.ricordaSuMisura === true; };
+export const suMisuraFinoALeggenda = (ed = edizione()) => { const f = giocoForzatoVal('suMisuraFinoALeggenda'); return f != null ? f > 0 : ed?.livelli?.suMisuraFinoALeggenda === true; };
 // B97 (scelta dell'utente del 02/12/2026, come nel prototipo approvato): a schermo «POWER SHOT!» al posto di «AURA SHOT!».
 // Cambia solo il nome mostrato; l'aura in campo, le regole e il resto del B86 restano (il codice continua a dire auraShot)
 export const AURA_SHOT_TESTI = Object.freeze({

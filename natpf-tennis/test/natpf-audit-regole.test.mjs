@@ -14,7 +14,7 @@ import { simulate } from '../scripts/audit/rally-balance.mjs';
 import { bench } from '../scripts/audit/servizio.mjs';
 import { strokeOutcome, longRallyRules, OUTCOME, createSuperRel, superRelOf, SUPER_RELATIVE, serveOutcome, SERVE, SERVE_LATE } from '../src/natpf/natpf_stroke_outcome.js';
 import { SKILL_LEVELS, SERVE_ACE, serveAceChance, serveAce, aceDraw, cpuReach } from '../src/natpf/natpf_skill.js';
-import { eventoReset } from '../src/natpf/natpf_evento.js';
+import { eventoReset, eventoArchivio } from '../src/natpf/natpf_evento.js';
 import { impostaEdizione, impostaGioco, pressioneSuPerfetto, spanPressCaldo, caldoSulTempo, superRelativo, serviziAssi } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
@@ -146,12 +146,14 @@ function colpiSuper(difficulty, profile, semi = [7], points = 200){
   let shots = 0, sup = 0, supPts = 0, supWin = 0;
   for (const seed of semi){
     let lastR = null, inPt = false;
-    if (difficulty === 'evento') eventoReset();   // ogni partita da capo («Su misura» parte dal valore di base)
+    // ogni partita da capo («Su misura» parte dal valore di base: niente di ricordato, rilievo 5)
+    if (difficulty === 'evento'){ eventoArchivio({ getItem: () => null, setItem(){} }); eventoReset(); }
     simulate({ profile, difficulty, points, seed, setup: e => {
       const a = e._awardPoint.bind(e);
       e._awardPoint = (who, why = '') => { if (inPt && e.phase !== 'POINT_OVER'){ supPts++; if (who === 'player') supWin++; } if (e.phase !== 'POINT_OVER') inPt = false; return a(who, why); };
     }, onStep: e => { const lr = e.natpfLastRacket; if (lr && lr !== lastR && lr.who === 'player'){ lastR = lr; shots++; if (lr.super){ sup++; inPt = true; } } } });
   }
+  eventoArchivio(null);
   return { per100: 100*sup/Math.max(1, shots), vinti: 100*supWin/Math.max(1, supPts), punti: supPts };
 }
 

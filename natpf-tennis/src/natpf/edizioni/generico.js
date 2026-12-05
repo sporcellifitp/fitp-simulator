@@ -128,7 +128,11 @@ export default Object.freeze({
   opzioni: Object.freeze({ puntatore: 'normale', movimentiVideo: true }),
   // B98.10: presa e gesti del telefono mostrati in 3D vero (natpf_presa3d.js) al posto della figura piatta
   dimostrazioni: Object.freeze({ treD: true }),
-  livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }) }),
+  // Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 5) · «Su misura» a casa: ricordaSuMisura = il
+  // livello raggiunto si ricorda nel browser (localStorage «supershot.suMisura») e alla visita dopo, al ritorno al menu o al
+  // cambio di livello si riparte da lì invece che da capo; suMisuraFinoALeggenda = sale oltre Esperto, verso Leggenda, per chi
+  // gioca bene (natpf_evento.js, natpf_skill.eventoLevelAt). Assenti o false (la fiera): riparte da capo e si ferma a Esperto
+  livelli: Object.freeze({ nomi: Object.freeze({ bambini: 'Lenta', casual: 'Media', evento: 'Su misura', pro: 'Esperto', leggenda: 'Leggenda' }), ricordaSuMisura: true, suMisuraFinoALeggenda: true }),
   // B86 · qualità grafica dei campi (docs/b86/campi.md): livelli Alto, Medio e Basso scelti da soli (o in Opzioni → «Qualità
   // grafica»), con densità dei pixel, ombre e dettaglio delle superfici del livello (natpf_qualita.js). false (la fiera):
   // tutto come sempre
