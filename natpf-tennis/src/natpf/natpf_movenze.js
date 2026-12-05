@@ -186,6 +186,10 @@ export const MOV = Object.freeze({
   // (misurato con chi gioca simulato, 12 punti: con 0 la racchetta si ferma ad aspettare in 4 dritti su 17; con 0,06–0,12 nel
   // fotogramma del colpo deve recuperare 0,22–0,32 m; con 0,03 nessuna fermata e 0,17–0,21 m)
   gestoTardi: 0.03,
+  // cambio di lato tardi (audit per il lancio, §5): oltre questo salto del verso o del piatto della racchetta (radianti),
+  // nella preparazione, la racchetta non salta: la differenza resta come rotazione e si chiude a giroVel rad/s mentre il gesto
+  // va avanti (0: niente, come prima)
+  giroSalto: 1.3, giroVel: 18,
   miraPiena: 0.03,         // s prima dell'arrivo previsto in cui la mira è già tutta (prima: solo all'arrivo)
   quotaColpo: Object.freeze({ cpu: Object.freeze([0.82, 1.68, 2.9]), giocatore: Object.freeze([0.78, 1.92, 3.1]) }),
   // Audit per il lancio (05/12, §3): con la palla disegnata dove è davvero (natpf_contatto_visivo.PALLA_VISTA) le palle basse
@@ -338,6 +342,7 @@ export function nuovoStato(){
     // molla dei salti di posa: scarto e sua velocità, posa grezza dei due fotogrammi prima
     off: F3(), offV: F3(), g1: F3(), g2: F3(), vPre: F3(), nG: 0, dt1: 1/60, dopoSalto: false, om: 20,
     r1: new Float32Array(6), r2: new Float32Array(6), rOff: new Float32Array(6), rOffV: new Float32Array(6), rVPre: new Float32Array(6), nR: 0, rDopo: false,
+    rVis: new Float32Array(12), rSegue: { on: false, q: new Float32Array(4), qC: new Float32Array(4) },
   };
 }
 const ruotaY = (J, g, cx, cz, c, s) => { const x = J[g*3] - cx, z = J[g*3 + 2] - cz; J[g*3] = cx + x*c + z*s; J[g*3 + 2] = cz - x*s + z*c; };
@@ -473,9 +478,36 @@ function passaA(st, c, t){
 }
 
 const _pvA = { tau: 0, lato: 'dritto', x: 0, y: 1, z: 0, yc: 1, zc: 0, ok: false, alto: false };
-// verso tra a e b (versori) per rotazione nel loro piano, u da 0 a 1 (out può essere a)
 const _vd = [0, 1, 0], _vf = [0, 0, 1], _vr = [0, 0, 0], _vr6 = new Float32Array(6);
 function normalizza(v){ const l = Math.hypot(v[0], v[1], v[2]) || 1; v[0] /= l; v[1] /= l; v[2] /= l; return v; }
+// (audit per il lancio, §5) la racchetta come terna: verso, piatto reso ortogonale al verso, loro prodotto (colonne di T)
+const _T0 = new Float32Array(9), _T1 = new Float32Array(9);
+function terna(d, f, T){
+  const k = d[0]*f[0] + d[1]*f[1] + d[2]*f[2]; let x = f[0] - k*d[0], y = f[1] - k*d[1], z = f[2] - k*d[2]; const l = Math.hypot(x, y, z) || 1;
+  x /= l; y /= l; z /= l;
+  T[0] = d[0]; T[1] = d[1]; T[2] = d[2]; T[3] = x; T[4] = y; T[5] = z; T[6] = d[1]*z - d[2]*y; T[7] = d[2]*x - d[0]*z; T[8] = d[0]*y - d[1]*x;
+}
+// rotazione (asse in q[0..2], angolo in q[3], da 0 a π) che porta la terna di (d0, f0) su quella di (d1, f1)
+function rotTerne(d0, f0, d1, f1, q){
+  terna(d0, f0, _T0); terna(d1, f1, _T1);
+  const R = (r, c) => _T1[r]*_T0[c] + _T1[3 + r]*_T0[3 + c] + _T1[6 + r]*_T0[6 + c];
+  const a = R(0, 0), b = R(1, 1), c = R(2, 2), tr = a + b + c; let w, x, y, z, s;
+  if (tr > 0){ s = 2*Math.sqrt(tr + 1); w = s/4; x = (R(2, 1) - R(1, 2))/s; y = (R(0, 2) - R(2, 0))/s; z = (R(1, 0) - R(0, 1))/s; }
+  else if (a > b && a > c){ s = 2*Math.sqrt(1 + a - b - c); w = (R(2, 1) - R(1, 2))/s; x = s/4; y = (R(0, 1) + R(1, 0))/s; z = (R(0, 2) + R(2, 0))/s; }
+  else if (b > c){ s = 2*Math.sqrt(1 + b - a - c); w = (R(0, 2) - R(2, 0))/s; x = (R(0, 1) + R(1, 0))/s; y = s/4; z = (R(1, 2) + R(2, 1))/s; }
+  else { s = 2*Math.sqrt(1 + c - a - b); w = (R(1, 0) - R(0, 1))/s; x = (R(0, 2) + R(2, 0))/s; y = (R(1, 2) + R(2, 1))/s; z = s/4; }
+  if (w < 0){ w = -w; x = -x; y = -y; z = -z; }
+  const n = Math.hypot(x, y, z);
+  if (n < 1e-9){ q[0] = 0; q[1] = 1; q[2] = 0; q[3] = 0; return q; }
+  q[0] = x/n; q[1] = y/n; q[2] = z/n; q[3] = 2*Math.atan2(n, w); return q;
+}
+// v gira attorno all'asse q[0..2] (versore) dell'angolo q[3]
+function giraAsse(q, v){
+  const c = Math.cos(q[3]), s = Math.sin(q[3]), k = q[0]*v[0] + q[1]*v[1] + q[2]*v[2];
+  const x = q[1]*v[2] - q[2]*v[1], y = q[2]*v[0] - q[0]*v[2], z = q[0]*v[1] - q[1]*v[0];
+  v[0] = v[0]*c + x*s + q[0]*k*(1 - c); v[1] = v[1]*c + y*s + q[1]*k*(1 - c); v[2] = v[2]*c + z*s + q[2]*k*(1 - c);
+}
+// verso tra a e b (versori) per rotazione nel loro piano, u da 0 a 1 (out può essere a)
 function ruotaVerso(a, b, u, out){
   const la = Math.hypot(a[0], a[1], a[2]) || 1, lb = Math.hypot(b[0], b[1], b[2]) || 1;
   const c = Math.max(-1, Math.min(1, (a[0]*b[0] + a[1]*b[1] + a[2]*b[2])/(la*lb))), th = Math.acos(c), s = Math.sin(th);
@@ -866,15 +898,34 @@ export function aggiornaMovenze(engine, actor, dt, scala = 1){
     } else { for (let i = 0; i < 3; i++){ st.dirC[i] = D[i]; st.faceC[i] = Fc[i]; } }
     // ... e nei salti voluti (lancio di chi gioca, swing che arriva prima, cambio di tempo della clip) anche il verso della
     // racchetta raggiunge il nuovo con la stessa molla
-    const Rr = st.r1, R2 = st.r2, O = st.rOff, V = st.rOffV;
-    if (!ok || st.nR === 0){ O.fill(0); V.fill(0); st.nR = 0; st.rDopo = false; }
+    const Rr = st.r1, R2 = st.r2, O = st.rOff, V = st.rOffV, RS = st.rSegue;
+    if (!ok || st.nR === 0){ O.fill(0); V.fill(0); st.nR = 0; st.rDopo = false; RS.on = false; }
     else { const om = st.om, e = Math.exp(-om*dt); for (let i = 0; i < 6; i++){ const j0 = O[i], j1 = V[i] + om*j0; O[i] = e*(j0 + j1*dt); V[i] = e*(V[i] - j1*om*dt); } }
     for (let i = 0; i < 3; i++){ _vr6[i] = D[i]; _vr6[i + 3] = Fc[i]; }
-    if (ok && st.nR >= 2 && st.rDopo){ for (let i = 0; i < 6; i++) V[i] -= (_vr6[i] - Rr[i])/dt - st.rVPre[i]; st.rDopo = false; }
+    // (audit per il lancio, §5 cambio di lato tardi: due clip girate dalle parti opposte e la posa d'attesa mescolate danno
+    // versi quasi opposti, e il piano in cui ruotaVerso gira cambia di colpo: la racchetta girava di 100–140° in un fotogramma.
+    // Se nella preparazione il verso o il piatto saltano di più di MOV.giroSalto radianti rispetto a dove andavano, la
+    // differenza tra la racchetta che si vedeva e quella nuova resta come rotazione e si chiude a MOV.giroVel rad/s, mentre il
+    // resto del gesto va avanti; i movimenti lisci, anche veloci (lo swing), e gli altri salti come prima. Solo con il contatto
+    // visivo, come la mira: le movenze da sole restano com'erano)
+    let giro = false;
+    if (ok && st.nR >= 2 && !st.rDopo && MOV.giroSalto > 0 && fase === 'prepara' && contattoAttivo()){ const r = dt/st.dt1; let a = 0, b = 0;
+      for (let i = 0; i < 3; i++){ a += (Rr[i] + (Rr[i] - R2[i])*r)*_vr6[i]; b += (Rr[i + 3] + (Rr[i + 3] - R2[i + 3])*r)*_vr6[i + 3]; }
+      const la = Math.hypot(Rr[0] + (Rr[0] - R2[0])*r, Rr[1] + (Rr[1] - R2[1])*r, Rr[2] + (Rr[2] - R2[2])*r) || 1, lb = Math.hypot(Rr[3] + (Rr[3] - R2[3])*r, Rr[4] + (Rr[4] - R2[4])*r, Rr[5] + (Rr[5] - R2[5])*r) || 1;
+      giro = Math.max(Math.acos(Math.max(-1, Math.min(1, a/la))), Math.acos(Math.max(-1, Math.min(1, b/lb)))) > MOV.giroSalto; }
+    if (giro){}
+    else if (ok && st.nR >= 2 && st.rDopo){ for (let i = 0; i < 6; i++) V[i] -= (_vr6[i] - Rr[i])/dt - st.rVPre[i]; st.rDopo = false; }
     else if (ok && st.nR >= 2 && assorbito){ const r = dt/st.dt1; for (let i = 0; i < 6; i++){ O[i] -= _vr6[i] - Rr[i] - (Rr[i] - R2[i])*r; st.rVPre[i] = (Rr[i] - R2[i])/st.dt1; } st.rDopo = true; }
     R2.set(Rr); Rr.set(_vr6); st.nR++;
     for (let i = 0; i < 3; i++){ D[i] += O[i]; Fc[i] += O[i + 3]; st.dirC[i] += O[i]; st.faceC[i] += O[i + 3]; }
     normalizza(D); normalizza(Fc); normalizza(st.dirC); normalizza(st.faceC);
+    const DC = st.dirC, FC = st.faceC, q = RS.q, qC = RS.qC, vis = st.rVis;
+    if (giro){ _vd[0] = vis[0]; _vd[1] = vis[1]; _vd[2] = vis[2]; _vf[0] = vis[3]; _vf[1] = vis[4]; _vf[2] = vis[5]; rotTerne(D, Fc, _vd, _vf, q);
+      _vd[0] = vis[6]; _vd[1] = vis[7]; _vd[2] = vis[8]; _vf[0] = vis[9]; _vf[1] = vis[10]; _vf[2] = vis[11]; rotTerne(DC, FC, _vd, _vf, qC); RS.on = true; }
+    else if (RS.on){ const m = MOV.giroVel*dt; q[3] = Math.max(0, q[3] - m); qC[3] = Math.max(0, qC[3] - m); RS.on = q[3] > 0 || qC[3] > 0; }
+    // (verso e piatto all'impatto, con cui chi disegna mira, allo stesso modo)
+    if (RS.on){ giraAsse(q, D); giraAsse(q, Fc); giraAsse(qC, DC); giraAsse(qC, FC); }
+    for (let i = 0; i < 3; i++){ st.rVis[i] = D[i]; st.rVis[i + 3] = Fc[i]; st.rVis[i + 6] = DC[i]; st.rVis[i + 9] = FC[i]; }
   }
   st.appoggi = clip && wl1 >= wl0 ? appoggiClip(clip, st.t) : clip0 ? appoggiClip(clip0, st.t0) : clip ? appoggiClip(clip, st.t) : 3;
   st.dueMani = clip && wu1 >= wu0 ? clip.dueMani : clip0 ? clip0.dueMani : false;

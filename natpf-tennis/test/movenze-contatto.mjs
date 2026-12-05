@@ -121,6 +121,8 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
 //              manico nella mano (gradi), da 14 fotogrammi prima a 10 dopo
 //   gomito     (solo 3D) di quanto al più cambia in un fotogramma l'angolo del gomito (gradi), negli stessi fotogrammi
 //   cambioLato true se nei 12 fotogrammi prima chi colpisce preparava l'altro lato
+//   acc        accelerazione del centro delle corde (differenza seconda rispetto a chi colpisce, m per fotogramma), il
+//              massimo da 14 fotogrammi prima a 2 dopo: uno scatto della racchetta
 export function misuraColpi({ F, colpi }){
   const out = [];
   for (const c of colpi){
@@ -129,6 +131,7 @@ export function misuraColpi({ F, colpi }){
     if (!A(-14) || !A(10) || !A(0).centro) continue;
     const rel = d => sub(A(d).centro, [A(d).pos[0], 0, A(d).pos[2]]), vel = d => dist(rel(d), rel(d - 1))/F[f0 + d].dt;
     const prima = [-4, -3, -2, -1].map(vel), m = { chi: c.chi ? 'cpu' : 'giocatore', tipo: c.tipo, taglio: c.taglio };
+    m.acc = 0; for (let d = -14; d <= 2; d++){ const a = rel(d), p = rel(d - 1), q = rel(d - 2); m.acc = Math.max(m.acc, Math.hypot(a[0] - 2*p[0] + q[0], a[1] - 2*p[1] + q[1], a[2] - 2*p[2] + q[2])); }
     m.salto = dist(rel(0), rel(-1)); m.vColpo = vel(0); m.vPrima = prima.reduce((a, b) => a + b, 0)/4; m.fermi = prima.filter(x => x < 0.5).length;
     m.errore = dist(A(0).centro, c.pv || c.p);
     { const fp = F[f0 - 1], h = Math.max(0, (c.t ?? fp.t) - fp.t), v = fp.vFisica || [0, 0, 0], pp = [fp.palla[0] + v[0]*h, fp.palla[1] + v[1]*h - 4.575*h*h, fp.palla[2] + v[2]*h];

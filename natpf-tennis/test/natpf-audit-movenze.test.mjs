@@ -129,3 +129,21 @@ test('§6 partita vera, personaggi 3D: nessun fotogramma con il ginocchio piegat
     assert.ok(G[k].indietro <= 0.002*G[k].n, `${nome}: ginocchio contro il piede in ${G[k].indietro} fotogrammi su ${G[k].n} (${peggio})`);
   }
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// §5 (quello che restava) · cambio di lato negli ultimi fotogrammi: la racchetta torna dall'altra parte senza girare di colpo
+// (natpf_movenze, molla della racchetta: la differenza resta come rotazione e si chiude a MOV.giroVel rad/s)
+test('§5 partita vera, cambio di lato negli ultimi 12 fotogrammi: la racchetta non scatta e arriva alla palla come prima', () => {
+  for (const [nome, P, accMax] of [['3D', partita3d(), 1.1], ['codice', partitaCodice(), 1.25]]){
+    assert.equal(P.C.traiettoria, TRAIETTORIA, `${nome}: è solo disegno, la partita non cambia`);
+    const g = P.M.filter(m => m.cambioLato);
+    assert.ok(g.length >= 5, `${nome}: colpi con il cambio di lato tardi ${g.length}`);
+    // scatto delle corde da 14 fotogrammi prima del colpo a 2 dopo (prima: 3D al più 1,47, codice 1,85; oggi 0,87 e 1,04)
+    assert.ok(mx(g, 'acc') <= accMax, `${nome}: accelerazione delle corde ${mx(g, 'acc').toFixed(2)} al più`);
+    // e le corde arrivano alla palla come prima (mediana prima 0,10 m 3D e 0,04 m codice, oggi 0,09 e 0,04)
+    assert.ok(med(g, 'errore') <= 0.15, `${nome}: corde a ${med(g, 'errore').toFixed(2)} m dalla palla (mediana)`);
+  }
+  // 3D: il pugno girava fino a 124° in un fotogramma; oggi al più 68°
+  const g = partita3d().M.filter(m => m.cambioLato);
+  assert.ok(mx(g, 'giroPugno') <= 90, `3D: il pugno gira al più di ${mx(g, 'giroPugno').toFixed(0)}° in un fotogramma`);
+});
