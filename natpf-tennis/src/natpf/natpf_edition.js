@@ -130,7 +130,11 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               quando il suo compagno di squadra corre verso di lui: il suo bersaglio resta ad almeno SPAZIO.raggio metri da
 //               dov'è il compagno adesso e dalla sua corsa dei prossimi SPAZIO.avanti secondi (natpf_movement.spazioCompagno), invece di
 //               attraversarlo; mai durante la volée del compagno di chi gioca; 0 = come sempre
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0 });
+//   campoLimiti: audit per il lancio (05/12, rilievo R8): 1 = chi corre con accelerazione e frenata (natpf_movement.runStep)
+//               frena prima di passare i limiti del piano d'intercetto (LIMITI: 14,65 m dalla rete, il punto più arretrato
+//               dove il piano lo manda, e 5,6 m dal centro) invece di finirci oltre di slancio dopo una corsa «in corsa»
+//               (fino a 16 m dalla rete e 6,7 m di lato, vicino ai cartelloni); 0 = come sempre
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -146,6 +150,7 @@ export const compagniInerzia = (ed = edizione()) => giocoVal('compagniInerzia', 
 export const lentaInerzia = (ed = edizione()) => giocoVal('lentaInerzia', ed) > 0;
 export const cpuPianta = (ed = edizione()) => giocoVal('cpuPianta', ed) > 0;
 export const doppioSpazio = (ed = edizione()) => giocoVal('doppioSpazio', ed) > 0;
+export const campoLimiti = (ed = edizione()) => giocoVal('campoLimiti', ed) > 0;
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });

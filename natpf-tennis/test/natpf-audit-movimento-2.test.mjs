@@ -5,6 +5,8 @@
 // R5, gioco.cpuPianta: la CPU si pianta prima del colpo (niente colpi scivolando) e non parte dalla parte sbagliata.
 // R7, gioco.doppioSpazio: nel doppio il compagno si sposta quando il compagno di squadra gli corre addosso, invece di farsi
 // attraversare.
+// R8, gioco.campoLimiti: chi corre frena prima dei limiti del piano d'intercetto (14,65 m dalla rete, 5,6 m di lato)
+// invece di finire di slancio vicino ai cartelloni.
 // Solo nel generico: la fiera resta com'era (la sua impronta è in natpf-b86-cpu-servizio.test.mjs).
 // Motore vero senza disegno: quello che si vede a schermo non è provato qui.
 // node --import ./test/register.mjs --test test/natpf-audit-movimento-2.test.mjs
@@ -14,7 +16,8 @@ import { createHeadlessEngine } from '../scripts/audit/headless-engine.mjs';
 import { simulate } from '../scripts/audit/rally-balance.mjs';
 import * as NM from '../src/natpf/natpf_movement.js';
 import * as NDB from '../src/natpf/natpf_doubles.js';
-import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio } from '../src/natpf/natpf_edition.js';
+import * as NI from '../src/natpf/natpf_impact.js';
+import { impostaEdizione, impostaGioco, GIOCO_FIERA, lentaInerzia, compagniInerzia, cpuPianta, doppioSpazio, campoLimiti } from '../src/natpf/natpf_edition.js';
 import GENERICO from '../src/natpf/edizioni/generico.js';
 import TORINO from '../src/natpf/edizioni/torino-2026.js';
 
@@ -243,4 +246,30 @@ test('nel motore, Super Shot: chi gioca corre verso il compagno fermo e il compa
     const t = NM.spazioCompagno(e, m);
     assert.ok(t && Math.hypot(t[0] - 1.4, t[1] - 5) >= NM.SPAZIO.raggio - 1e-9, JSON.stringify(t));
   });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// R8 · limiti del campo per chi corre (gioco.campoLimiti)
+test('campoLimiti: Super Shot sì, la fiera no; i limiti sono quelli del piano d\'intercetto', () => {
+  assert.equal(GIOCO_FIERA.campoLimiti, 0);
+  assert.equal(campoLimiti(TORINO), false); assert.equal(campoLimiti(GENERICO), true); assert.equal(campoLimiti({}), false);
+  assert.ok(Math.abs(NM.LIMITI.fondo - (NI.PLAN.deepBack + .35)) < 1e-9 && NM.LIMITI.lato > 5.515 && NM.LIMITI.lato < 5.7);
+});
+
+test('nel motore, Super Shot: una corsa «in corsa» verso il fondo e di lato si ferma prima dei limiti; nella fiera va oltre', () => {
+  const prova = (ed, g) => con(ed, g, () => {
+    const e = motore({ difficulty: 'pro' }), a = e.player, R = NM.runProfile(e, a);
+    a.pos.set(4.6, 0, 13.6); a.vel.set(5, 0, 7); a.targetPos.set(5.2, 0, 14.4); a.natpfRunHold = 0;
+    NM.startHold(e, a, R, { t: .12, x: 5.2, z: 14.4, through: true });
+    let zmax = 0, xmax = 0, dv = 0;
+    for (let i = 0; i < 180; i++){ const vx = a.vel.x, vz = a.vel.z; e.elapsedTime += DT; e._stepActorFootwork(a, DT); zmax = Math.max(zmax, a.pos.z); xmax = Math.max(xmax, a.pos.x); dv = Math.max(dv, Math.hypot(a.vel.x - vx, a.vel.z - vz)/DT); }
+    return { zmax, xmax, dv, R };
+  });
+  const ss = prova('generico', null);
+  assert.ok(ss.zmax <= NM.LIMITI.fondo + 1e-6 && ss.xmax <= NM.LIMITI.lato + 1e-6, JSON.stringify(ss));
+  // frena con la frenata di chi corre (R.decel per lato; nell'angolo, fondo e lato insieme, circa √2·R.decel), senza lo
+  // strappo dell'ultimo passo (prima della correzione 2·R.decel e oltre)
+  assert.ok(ss.dv <= 1.5*ss.R.decel, `frenata ai limiti ${ss.dv} m/s²`);
+  const f = prova('torino-2026', null);
+  assert.ok(f.zmax > NM.LIMITI.fondo + .1 || f.xmax > NM.LIMITI.lato + .1, `fiera: ${JSON.stringify(f)}`);
 });

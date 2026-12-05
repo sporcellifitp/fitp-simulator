@@ -25,7 +25,7 @@
 // Valori per livello: SKILL_LEVELS[livello].playerRun in natpf_skill.js (Evento: media tra Casual e Pro come il resto).
 // Niente oggetti creati a ogni fotogramma: runStep scrive solo numeri sull'attore.
 import { skillLevel } from './natpf_skill.js';
-import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto, doppioSpazio } from './natpf_edition.js';   // audit per il lancio (R4, R5, R7): solo nel generico
+import { lentaInerzia, compagniInerzia, cpuPianta as cpuPiantaOn, GIOCO_FIERA, cpuImpatto, doppioSpazio, campoLimiti } from './natpf_edition.js';   // audit per il lancio (R4, R5, R7, R8): solo nel generico
 
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -137,8 +137,29 @@ export function runStep(engine, a, dt, R, vmax){
   if (am > lim){ ax *= lim/am; az *= lim/am; }
   a.vel.set(a.vel.x + ax, 0, a.vel.z + az);
   if (!vDes && Math.hypot(a.vel.x, a.vel.z) < .05) a.vel.set(0, 0, 0);
+  if (campoLimiti()) limitiCampo(a, dt, finite(R.decel, 30));   // audit per il lancio (R8, solo nel generico)
   const s = Math.hypot(a.vel.x, a.vel.z)*dt;
   a.pos.x += a.vel.x*dt; a.pos.z += a.vel.z*dt; a.stridePhase += s*4.4;
+}
+
+// Audit per il lancio (05/12/2026, rilievo R8) · LIMITI DEL CAMPO PER CHI CORRE, solo con gioco.campoLimiti (il generico).
+// Prima, dopo una corsa «in corsa» (runThrough: niente frenata finale, si arriva sulla palla correndo) chi gioca finiva di
+// slancio fino a 16 m dalla rete (4 m oltre la riga di fondo) e a 6,7 m dal centro, vicino ai cartelloni e ai bordi
+// dell'inquadratura. Ora oltre i limiti non si va: verso il fondo e verso i lati la velocità resta quella da cui ci si
+// ferma prima del limite con la frenata di chi corre (R.decel). I limiti sono quelli del piano d'intercetto
+// (natpf_impact.PLAN: deepBack 14,3 m + IMPACT.contactAhead 0,35 m dalla rete; di lato SINGLES_X + 1,4 = 5,515 m), quindi
+// il piano non cambia: cambia solo lo slancio dopo il colpo. Solo numeri sull'attore
+export const LIMITI = Object.freeze({ fondo: 14.65, lato: 5.6 });
+// velocità massima a `room` metri dal limite: quella da cui, frenando D·dt a ogni passo, ci si ferma prima del limite
+// (v² + v·D·dt = 2·D·room: la velocità cala proprio di D·dt a ogni passo fino a fermarsi, senza strappo nell'ultimo), e mai
+// oltre il limite in un passo
+const fermoEntro = (room, D, dt) => (room > 0 ? Math.min((Math.sqrt(D*D*dt*dt + 8*D*room) - D*dt)/2, room/dt) : 0);
+export function limitiCampo(a, dt, D){
+  if (!(dt > 0)) return;
+  const s = (a.sideSign ?? Math.sign(a.pos.z)) < 0 ? -1 : 1, vn = a.vel.z*s;
+  if (vn > 0){ const c = fermoEntro(LIMITI.fondo - a.pos.z*s, D, dt); if (vn > c) a.vel.z = s*c; }
+  if (a.vel.x > 0){ const c = fermoEntro(LIMITI.lato - a.pos.x, D, dt); if (a.vel.x > c) a.vel.x = c; }
+  else if (a.vel.x < 0){ const c = fermoEntro(LIMITI.lato + a.pos.x, D, dt); if (-a.vel.x > c) a.vel.x = -c; }
 }
 
 // Audit per il lancio (04/12/2026, docs/audit-lancio/rilievi/movimento.md R1) · PAUSA TRA I PUNTI, solo con
