@@ -14,6 +14,7 @@ import { sitoPubblico } from '@natpf/tennis/lan-transport.js';
 // Canale veloce (senza ritrasmissioni) sulla stessa connessione: stato della partita spinto dall'host e copia dei colpi
 // del P2. Chi non lo ha (browser, o altro computer con il gioco di prima) resta sulle letture di sempre
 import { openFastChannel, createLatest, createSeen } from '@natpf/tennis/fast-channel.js';
+import { edizione } from './natpf_edition.js';
 
 export const P2P_PREFIX = 'natpf-sfida-';
 const NATPF_BASE = '/natpf/';
@@ -32,7 +33,11 @@ export const isRelayPath = pathname => /^\/api\/(match|racket|tunnel)\/|^\/api\/
 // cosa può chiedere il P2 all'host: stato e colpi, non lo snapshot (l'host resta autorevole) né nuove stanze
 const REMOTE_ALLOWED = new Set(['GET /api/match/state', 'GET /api/racket/state', 'GET /api/tunnel/status', 'POST /api/racket/swing', 'POST /api/racket/telemetry', 'POST /api/racket/feedback', 'POST /api/body']);
 export const remoteAllowed = (method, pathname) => REMOTE_ALLOWED.has(`${String(method || 'GET').toUpperCase()} ${pathname}`);
-export const LIVE_MS = 5000;          // senza messaggi per 5 s il collegamento è perso (come il telefono)
+export const LIVE_MS = 5000;          // senza messaggi per 5 s il collegamento è perso
+// (audit per il lancio: a casa, cioè Super Shot, 10 s come il telefono dal B45.1: via internet un buco di qualche secondo
+// su una strada attraverso un server di inoltro non chiude più la sfida; in fiera 5 s come prima)
+export const LIVE_MS_CASA = 10000;
+export const liveMsDi = (ed = edizione()) => (ed?.id === 'generico' ? LIVE_MS_CASA : LIVE_MS);
 export const CLOSED_MS = 20000;       // host introvabile per 20 s: probabilmente ha chiuso la stanza
 export const OPEN_MS = 12000;         // P2: il canale con l'host non si apre in 12 s → si chiude e si riprova (prima 8 s)
 export const HOST_OPEN_MS = 15000;    // host: un P2 che non apre il canale in 15 s ha la rete che lo blocca
@@ -219,7 +224,7 @@ const emitter = () => {
 // onRoute / route: strada del collegamento con il P2 (ice-route.js: tipi dei candidati, protocollo, TURN), letta
 // all'ingresso del P2 e poi al massimo ogni 10 s; avvisa solo se cambia (diagnostica: sfida.strada)
 // openFast: canale veloce sulla connessione del P2 (fast-channel.js; null dove non c'è, es. canali finti delle prove)
-export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => Date.now(), timers = globalThis, openMs = HOST_OPEN_MS, openMaxMs = OPEN_MAX_MS, watch = watchRoute, openFast = openFastChannel }){
+export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => Date.now(), timers = globalThis, openMs = HOST_OPEN_MS, openMaxMs = OPEN_MAX_MS, watch = watchRoute, openFast = openFastChannel, liveMs = LIVE_MS }){
   const ev = emitter(), routeEv = emitter();
   let route = null, stopRoute = () => {};
   let fast = null;                    // canale veloce verso il P2 in partita
@@ -264,7 +269,7 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
         // rientra appena il vecchio collegamento tace (LIVE_MS). Lo stesso P2 (stesso id di ripresa, «Riconnetti» o pagina
         // ricaricata) prende subito il posto del suo vecchio collegamento
         const same = !!d.id && d.id === S.guestId;
-        if (conn && conn !== c && conn.open && now() - S.lastSeen <= LIVE_MS && !same){ try { c.send({ t: 'no', why: 'occupata' }); } catch {} timers.setTimeout(() => c.close(), 200); return; }
+        if (conn && conn !== c && conn.open && now() - S.lastSeen <= liveMs && !same){ try { c.send({ t: 'no', why: 'occupata' }); } catch {} timers.setTimeout(() => c.close(), 200); return; }
         ok = true; stopT();
         if (conn && conn !== c) try { conn.close(); } catch {}
         conn = c; S.guests++; S.blocked = 0; S.guestId = typeof d.id === 'string' ? d.id.slice(0, 40) : null; seen(); set({ status: 'connected', error: null });
@@ -295,7 +300,7 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
   }
   make();
   // il P2 interroga lo stato ogni 50 ms: se tace per 5 s è scollegato (anche se WebRTC non se ne è ancora accorto)
-  const alive = timers.setInterval(() => { if (conn && S.status === 'connected' && now() - S.lastSeen > LIVE_MS) set({ status: 'lost' }); if (conn && S.status === 'lost' && now() - S.lastSeen <= LIVE_MS) set({ status: 'connected' }); }, 1000);
+  const alive = timers.setInterval(() => { if (conn && S.status === 'connected' && now() - S.lastSeen > liveMs) set({ status: 'lost' }); if (conn && S.status === 'lost' && now() - S.lastSeen <= liveMs) set({ status: 'connected' }); }, 1000);
   return {
     get state(){ return { ...S }; },
     get route(){ return route; },
@@ -318,7 +323,7 @@ export function createP2pHost({ Peer, roomId, handle, options = {}, now = () => 
 // ridà subito il posto. reconnect(): «Riconnetti», un nuovo tentativo subito (un solo tentativo alla volta)
 // openFast: canale veloce sulla connessione con l'host (come createP2pHost). pushed / onPush: ultimo stato spinto
 // dall'host { seq, epoch, snapshot, at }, più recente vince (il canale non ha ordine)
-export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.now(), timers = globalThis, retryMs = [1000, 2000, 3000, 5000], openMs = OPEN_MS, openMaxMs = OPEN_MAX_MS, resumeId = null, watch = watchRoute, openFast = openFastChannel }){
+export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.now(), timers = globalThis, retryMs = [1000, 2000, 3000, 5000], openMs = OPEN_MS, openMaxMs = OPEN_MAX_MS, resumeId = null, watch = watchRoute, openFast = openFastChannel, liveMs = LIVE_MS }){
   const ev = emitter(), routeEv = emitter(), pushEv = emitter();
   let fast = null, pushed = null, pushEpoch = null;
   const latest = createLatest(), pushStats = { got: 0, old: 0 };
@@ -411,7 +416,7 @@ export function createP2pGuest({ Peer, roomId, options = {}, now = () => Date.no
   makePeer();
   // l'host tace da 5 s (scheda chiusa, rete persa): si chiude e si riprova
   const alive = timers.setInterval(() => {
-    if (conn && S.status === 'connected' && now() - S.lastSeen > LIVE_MS){ const c = conn; try { c.close(); } catch {} drop(c); }
+    if (conn && S.status === 'connected' && now() - S.lastSeen > liveMs){ const c = conn; try { c.close(); } catch {} drop(c); }
   }, 1000);
   return {
     get state(){ return { ...S }; },
@@ -568,7 +573,7 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
   if (forced && role === 'p2' && room && room !== 'DEFAULT'){
     api.mode = 'guest'; api.roomId = room; api.status = 'starting';
     getPeer().then(P => {
-      api.guest = createP2pGuest({ Peer: P, roomId: room, options: options(), resumeId: resumeIdFor(room, win.sessionStorage) }); api.guest.onStatus(relayStatus); followRoute(api.guest); relayStatus(api.guest.state);
+      api.guest = createP2pGuest({ Peer: P, roomId: room, options: options(), resumeId: resumeIdFor(room, win.sessionStorage), liveMs: liveMsDi() }); api.guest.onStatus(relayStatus); followRoute(api.guest); relayStatus(api.guest.state);
       guestState = createGuestState({ request: url => api.guest.request({ method: 'GET', url }), pushed: () => api.guest.pushed, usable: () => api.guest.connected });
       api.guest.onPush(p => { guestState.notify(); pushEv.emit(p); });
     })
@@ -605,7 +610,7 @@ export function installNatpfP2p({ win = globalThis.window, Peer = null, peerOpti
       api.host?.destroy();
       try {
         const P = await getPeer();
-        api.host = createP2pHost({ Peer: P, roomId: json.roomId, handle: p2Handle, options: options() });
+        api.host = createP2pHost({ Peer: P, roomId: json.roomId, handle: p2Handle, options: options(), liveMs: liveMsDi() });
         api.host.onStatus(relayStatus); followRoute(api.host); relayStatus(api.host.state);
         const r = await Promise.race([api.host.ready, new Promise(ok => setTimeout(() => ok({ ok: false, error: 'timeout' }), 8000))]);
         if (r.ok || r.error !== 'unavailable-id') break;
