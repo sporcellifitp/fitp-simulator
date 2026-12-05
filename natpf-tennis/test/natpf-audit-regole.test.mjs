@@ -230,7 +230,8 @@ test('serveAceChance: solo a tempo e pieno; per livello, «Su misura» segue k; 
 test('servizio nel generico: assi 2–8% con il servizio insegnato, 0 con quello in ritardo, che dà meno punti diretti ed è più lento (−15%)', () => {
   const R = {};
   con('generico', null, () => {
-    for (const d of ['bambini', 'casual', 'pro', 'leggenda']) R[d] = { tutorial: bench({ type: 'tutorial', difficulty: d, points: 150, seeds: [7, 11] }) };
+    // (quattro semi: con due, un seme fortunato sposta la quota di 2–3 punti; il sorteggio dell'asso è caotico)
+    for (const d of ['bambini', 'casual', 'pro', 'leggenda']) R[d] = { tutorial: bench({ type: 'tutorial', difficulty: d, points: 150, seeds: [7, 11, 23, 41] }) };
     for (const d of ['bambini', 'casual']) R[d].ritardo = bench({ type: 'ritardo', difficulty: d, points: 150, seeds: [7, 11] });
   });
   console.log('servizio nel generico (assi, punti diretti, km/h):', Object.entries(R).map(([d, r]) => `${d} insegnato ${r.tutorial.ace}% ${r.tutorial.puntoDiretto}% ${r.tutorial.kmh}${r.ritardo ? `, in ritardo ${r.ritardo.ace}% ${r.ritardo.puntoDiretto}% ${r.ritardo.kmh}` : ''}`).join(' · '));

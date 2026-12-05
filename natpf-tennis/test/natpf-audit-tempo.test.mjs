@@ -127,10 +127,10 @@ test('audit tempo · l\'anticipo va con il telefono (Super Shot): torna con lo s
 
 // Esperimento del rilievo 1 come prova (rally-balance: profilo simulato, non persone): chi gioca colpisce 120 ms prima
 // del solito su ogni colpo dello scambio. Si conta dall'11° colpo (dopo 10 colpi di adattamento), 3 semi × 200 punti
-function banco({ bias = 0, adattivo = true } = {}){
+function banco({ bias = 0, adattivo = true, semi = [7, 11, 23] } = {}){
   impostaEdizione('generico'); impostaGioco(adattivo ? null : { anticipoAdattivo: 0 });
   const T = { colpi: 0, perfetti: 0, punti: 0, fuori: 0, vinti: 0 };
-  for (const seed of [7, 11, 23]){
+  for (const seed of semi){
     let n = 0;
     simulate({ profile: 'amatore', difficulty: 'casual', points: 200, seed, setup: e => {
       const orig = e._handleUserSwingInput.bind(e);
@@ -147,6 +147,8 @@ test('audit tempo · banco: 120 ms in anticipo a Media (amatore) → Perfetto �
   const prima = banco({ bias: .12, adattivo: false }), dopo = banco({ bias: .12 });
   assert.ok(dopo.perfetti >= 35 && dopo.fuori <= 12, `con l'anticipo adattivo ${JSON.stringify(dopo)} (senza: ${JSON.stringify(prima)})`);
   assert.ok(dopo.perfetti > prima.perfetti + 5 && dopo.fuori < prima.fuori - 3, `${JSON.stringify(prima)} → ${JSON.stringify(dopo)}`);
-  const oggi = banco({ adattivo: false }), zero = banco();
+  // (nove semi: con tre la differenza oscilla fino a 2 punti per il solo caso, con nove 0,1–0,7)
+  const NOVE = [7, 11, 23, 41, 59, 73, 97, 101, 131];
+  const oggi = banco({ adattivo: false, semi: NOVE }), zero = banco({ semi: NOVE });
   for (const k of ['perfetti', 'fuori', 'vinti']) assert.ok(Math.abs(zero[k] - oggi[k]) <= 2, `${k}: ${oggi[k].toFixed(1)} → ${zero[k].toFixed(1)}`);
 });

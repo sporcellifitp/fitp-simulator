@@ -88,7 +88,8 @@ export default Object.freeze({
   // null (la fiera): le regole della modalità fiera (B71), come sempre
   gesti: Object.freeze({ latoDallaPalla: true, votiSegno: Object.freeze({ prova: 3, rilevatore: 6 }), provaIncerta: Object.freeze({ palle: 8, secondi: 18 }), controlloLato: Object.freeze({ colpi: 10, quota: 0.7 }) }),
   // Audit per il lancio (05/12, rilievo 8): servizio contro la CPU. assi true = il servizio a tempo e pieno a volte non lo prende
-  // nessuno (7% a Lenta e Media, 5% a Esperto, 3% a Leggenda, un quarto in più verso un angolo: natpf_skill.serveAce), e
+  // nessuno (sorteggio del 5% a Lenta, 4,5% a Media, 4% a Esperto, 3,5% a Leggenda, un quarto in più verso un angolo:
+  // natpf_skill.serveAce; con gli assi «naturali», quando la CPU non ci arriva, il 4–7% dei servizi insegnati), e
   // quello colpito dopo il punto più alto del lancio è più lento e cade al centro del quadrato (natpf_stroke_outcome.SERVE_LATE).
   // I falli restano esclusi. false o assente: il servizio di sempre (la fiera)
   servizio: Object.freeze({ assi: true }),

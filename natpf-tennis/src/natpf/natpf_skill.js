@@ -809,8 +809,11 @@ export function tickCpuRun(engine){
 // misura» (evento) segue k: da Media (k 0) a Esperto (k 1) e, se sale oltre (rilievo 5), verso Leggenda. Prima non c'erano
 // assi: 0 nei 16 000 punti simulati dell'audit. Il sorteggio non usa Math.random (aceDraw): la partita cambia solo dove un
 // asso c'è davvero. Nella fiera (servizio.assi assente) nessun sorteggio
+// Probabilità (05/12, unione con le regole del movimento e del tempo): con loro la CPU a volte non arriva da sola al servizio
+// (1–2% dei servizi a Lenta e Media), e il sorteggio del 7% portava gli assi al 9–10%; con questi valori 7% a Lenta, 6% a
+// Media, 5% a Esperto, 3,7% a Leggenda (servizio insegnato, 8 semi × 150 punti)
 export const SERVE_ACE = Object.freeze({
-  chance: Object.freeze({ bambini: .07, casual: .07, pro: .05, leggenda: .03 }),
+  chance: Object.freeze({ bambini: .05, casual: .045, pro: .04, leggenda: .035 }),
   minPace: .4, corner: 1.25, body: 1,
 });
 export function serveAceChance(difficulty, serve, k = eventoK()){
