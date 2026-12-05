@@ -50,7 +50,17 @@ const UP = new THREE.Vector3(0, 1, 0);
 // com'è (cambiarla sposta l'equilibrio a «pro»). Qui, solo nel disegno: le corde vanno dove la palla È nell'istante del colpo
 // (L.pv: quota di prima del motore, entro min–max, dove una racchetta arriva) e la palla disegnata parte da lì e raggiunge
 // quella del motore in `rientro` secondi di fisica (fermo del colpo compreso: lì non si muove). Nella fiera non c'è.
-export const PALLA_VISTA = Object.freeze({ min: 0.3, max: 2.3, rientro: 0.14 });
+// alza: sotto `min` la palla disegnata sale al più di tanto verso le corde (meno del suo diametro, 0,067 m: si legge come
+// contatto, non come salto). Con la CPU che prende la palla appena rimbalzata, a 0,12 m (dal 05/12 il movimento la fa
+// colpire più di lato, gioco.cpuPianta), saliva di 0,18 m in un fotogramma; lì, 1,4 m di lato, le corde non arrivano comunque
+export const PALLA_VISTA = Object.freeze({ min: 0.3, max: 2.3, alza: 0.06, rientro: 0.14 });
+// quota disegnata della palla nell'istante del colpo: y0 quella vera (prima che il motore la porti tra i suoi limiti), y
+// quella da cui il motore la fa ripartire. Sopra: al più max; sotto: almeno min, ma al più alza sopra y0
+export function quotaVista(y0, y){
+  if (!Number.isFinite(y0)) return y;
+  if (y0 >= y) return Math.max(y, Math.min(PALLA_VISTA.max, y0));
+  return Math.min(y, y0 + Math.min(PALLA_VISTA.alza, Math.max(0, PALLA_VISTA.min - y0)));
+}
 const G_PALLA = 9.15;
 // stato della palla all'inizio del passo di fisica e tempo della fisica (solo lettura: lo scrive installaContattoVisivo)
 const prePasso = engine => engine.natpfPrePasso || (engine.natpfPrePasso = { dentro: false, x: 0, y: 0, z: 0, vy: 0, vz: 0, h: 0, tf: 0, yFine: NaN });
@@ -111,7 +121,7 @@ export function notaLancio(engine, from){
   // (audit per il lancio, palla disegnata: dove le corde incontrano la palla e tempo della fisica del colpo)
   { const pv = L.pv || (L.pv = new THREE.Vector3()), y0 = engine.phase === 'RALLY' ? quotaPrima(engine) : NaN, y = L.p.y;
     pv.copy(L.p);
-    if (Number.isFinite(y0)) pv.y = y0 < y ? Math.min(y, Math.max(PALLA_VISTA.min, y0)) : Math.max(y, Math.min(PALLA_VISTA.max, y0));
+    pv.y = quotaVista(y0, y);
     // (servizio: il punto del lancio disegnato)
     L.servizio = engine.phase === 'SERVE_TOSS';
     if (L.servizio){ const S = servizioVisto(engine); pv.y = quotaLancioVista(S, y); }

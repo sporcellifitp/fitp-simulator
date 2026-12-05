@@ -44,7 +44,7 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
     const casoFisso = (s = 7) => () => ((s = (s*16807) % 2147483647)/2147483647);
     const aParte = fn => { const caso = Math.random; Math.random = casoFisso(); try { return fn(); } finally { Math.random = caso; } };
     const h = createHash('sha256'), hd = createHash('sha256'), F = [], colpi = [], v = new THREE.Vector3();
-    let passi = 0, prossimo = 0, ultimo = 0, lancioVisto = -1, movenzeViste = 0;
+    let passi = 0, prossimo = 0, ultimo = 0, lancioVisto = -1, movenzeViste = 0, primaPasso = null;
     const leggi = (e, a) => {
       const mv = a.natpfMov, o = { pos: W(a.pos), salto: a.natpfSalto || 0, fase: mv?.attivo ? mv.fase : null, lato: mv?.attivo ? mv.lato : null };
       if (mv?.attivo || a.natpfMascot3d?.mov?.on || a.natpfMovToy?.on) movenzeViste++;
@@ -89,8 +89,10 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
           lancioVisto = L.at;
           const chi = L.bound === e.player ? 0 : L.bound === e.opponent ? 1 : (b.lastHitter === 'opponent' ? 1 : 0), rk = (chi ? e.opponent : e.player).racketKinematics;
           // (pv: dove le corde incontrano la palla disegnata, natpf_contatto_visivo.PALLA_VISTA; prima del 05/12 era p)
-          colpi.push({ chi, p: W(L.p), pv: W(L.pv || L.p), t: L.at, scambio: e.phase === 'RALLY', servizio: !!rk?.isServe, tipo: rk?.swingActive ? strokeKind(rk) : null, taglio: rk?.swingShotType || null, fotogramma: F.length });
+          // (prima: la palla del motore alla fine del passo di fisica precedente, per sapere dov'era davvero nell'istante del colpo)
+          colpi.push({ chi, p: W(L.p), pv: W(L.pv || L.p), t: L.at, scambio: e.phase === 'RALLY', servizio: !!rk?.isServe, tipo: rk?.swingActive ? strokeKind(rk) : null, taglio: rk?.swingShotType || null, fotogramma: F.length, prima: primaPasso });
         }
+        primaPasso = { palla: W(b.pos), v: W(b.vel), t: e.elapsedTime };
         if (passi < prossimo) return;
         prossimo = passi + disegno;
         const dt = (passi - ultimo)*DT; ultimo = passi;
@@ -114,8 +116,10 @@ export function cattura({ personaggi = '3d', edizione = 'generico', punti = 8, s
 //   fermi      quanti di quei 4 fotogrammi con il centro delle corde sotto 0,5 m/s
 //   errore     distanza del centro delle corde dal punto in cui si disegna la palla nell'istante del colpo (pv), nel
 //              fotogramma del colpo (m). (Fino al 05/12 era il punto da cui il motore fa ripartire la palla, p)
-//   saltoPalla quanto la palla disegnata salta nell'istante del colpo: da dove era (fotogramma prima, portata all'istante
-//              del colpo) al punto da cui la si disegna ripartire (pv) (m)
+//   saltoPalla quanto la palla disegnata salta nell'istante del colpo: da dove era (palla del motore alla fine del passo di
+//              fisica prima del colpo, portata all'istante del colpo) al punto da cui la si disegna ripartire (pv) (m).
+//              (Fino al 05/12 dal fotogramma prima, due passi: un rimbalzo in mezzo non si vedeva e la palla appena rimbalzata
+//              a 0,12 m risultava a 0,01 m)
 //   scattoPalla di quanto al più la palla disegnata si sposta in un fotogramma oltre la palla del motore, nei 10 dopo il colpo (m)
 //   giroPugno  (solo 3D) di quanto al più cambia in un fotogramma l'angolo tra il manico della racchetta e l'asse del
 //              manico nella mano (gradi), da 14 fotogrammi prima a 10 dopo
@@ -134,7 +138,7 @@ export function misuraColpi({ F, colpi }){
     m.acc = 0; for (let d = -14; d <= 2; d++){ const a = rel(d), p = rel(d - 1), q = rel(d - 2); m.acc = Math.max(m.acc, Math.hypot(a[0] - 2*p[0] + q[0], a[1] - 2*p[1] + q[1], a[2] - 2*p[2] + q[2])); }
     m.salto = dist(rel(0), rel(-1)); m.vColpo = vel(0); m.vPrima = prima.reduce((a, b) => a + b, 0)/4; m.fermi = prima.filter(x => x < 0.5).length;
     m.errore = dist(A(0).centro, c.pv || c.p);
-    { const fp = F[f0 - 1], h = Math.max(0, (c.t ?? fp.t) - fp.t), v = fp.vFisica || [0, 0, 0], pp = [fp.palla[0] + v[0]*h, fp.palla[1] + v[1]*h - 4.575*h*h, fp.palla[2] + v[2]*h];
+    { const fp = c.prima || { palla: F[f0 - 1].palla, v: F[f0 - 1].vFisica, t: F[f0 - 1].t }, h = Math.max(0, (c.t ?? fp.t) - fp.t), v = fp.v || [0, 0, 0], pp = [fp.palla[0] + v[0]*h, fp.palla[1] + v[1]*h - 4.575*h*h, fp.palla[2] + v[2]*h];
       m.saltoPalla = dist(pp, c.pv || c.p); m.scattoPalla = 0;
       for (let d = 1; d <= 10; d++){ const a = F[f0 + d], p = F[f0 + d - 1]; if (!a || !p) break; m.scattoPalla = Math.max(m.scattoPalla, dist(sub(a.palla, p.palla), sub(a.fisica, p.fisica))); } }
     // (lato delle movenze: il nome della clip, 'dritto' o 'rovescio')

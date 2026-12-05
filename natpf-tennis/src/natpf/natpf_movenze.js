@@ -20,7 +20,7 @@
 // legge la partita cambia: non si scrive mai su palla, attori, swing, tempi, né si usa Math.random.
 import { edizione, cpuImpatto, LANCIO, pallaServizio } from './natpf_edition.js';
 import { CLIP_DATI } from './natpf_movenze_dati.js';
-import { contattoAttivo, PALLA_VISTA, servizioVisto, saltoVoluto } from './natpf_contatto_visivo.js';
+import { contattoAttivo, quotaVista, servizioVisto, saltoVoluto } from './natpf_contatto_visivo.js';
 
 export const G = Object.freeze({ pelvis: 0, chest: 1, head: 2, lsh: 3, lel: 4, lwr: 5, rsh: 6, rel: 7, rwr: 8, lhip: 9, lkn: 10, lank: 11, ltoe: 12, rhip: 13, rkn: 14, rank: 15, rtoe: 16, nose: 17 });
 export const NG = 18;
@@ -188,8 +188,11 @@ export const MOV = Object.freeze({
   gestoTardi: 0.03,
   // cambio di lato tardi (audit per il lancio, §5): oltre questo salto del verso o del piatto della racchetta (radianti),
   // nella preparazione, la racchetta non salta: la differenza resta come rotazione e si chiude a giroVel rad/s mentre il gesto
-  // va avanti (0: niente, come prima)
-  giroSalto: 1.3, giroVel: 18,
+  // va avanti (0: niente, come prima). 1,0 dal 05/12 (prima 1,3): con il movimento la CPU cambia lato anche 11 fotogrammi
+  // prima del colpo e il verso si scostava dalla previsione di 1,28 e 1,21 rad in due fotogrammi di fila, appena sotto
+  // (corde: scatto 1,20). Fuori dai salti lo scarto resta sotto 0,9 rad (partita del generico, 8 punti: 2.996 fotogrammi
+  // di preparazione su 3.020 sotto 0,6, quattro tra 0,6 e 0,9)
+  giroSalto: 1.0, giroVel: 18,
   miraPiena: 0.03,         // s prima dell'arrivo previsto in cui la mira è già tutta (prima: solo all'arrivo)
   quotaColpo: Object.freeze({ cpu: Object.freeze([0.82, 1.68, 2.9]), giocatore: Object.freeze([0.78, 1.92, 3.1]) }),
   // Audit per il lancio (05/12, §3): con la palla disegnata dove è davvero (natpf_contatto_visivo.PALLA_VISTA) le palle basse
@@ -229,8 +232,8 @@ export function previsione(engine, actor, out = _pv){
   // quota da cui la palla ripartirà: il motore la porta tra i suoi limiti nell'istante del colpo (schiacciata: più in alto)
   { const Q = mio === 'player' ? MOV.quotaColpo.giocatore : MOV.quotaColpo.cpu; out.yc = Math.max(Q[0], Math.min(out.alto ? Q[2] : Q[1], y));
     // (audit per il lancio, palla disegnata: con il contatto visivo le corde vanno dove la palla È nell'istante del colpo, non
-    // dove il motore la fa ripartire: natpf_contatto_visivo.PALLA_VISTA; la palla disegnata parte da lì)
-    if (contattoAttivo()) out.yc = y < out.yc ? Math.min(out.yc, Math.max(PALLA_VISTA.min, y)) : Math.max(out.yc, Math.min(PALLA_VISTA.max, y)); }
+    // dove il motore la fa ripartire: natpf_contatto_visivo.PALLA_VISTA e quotaVista; la palla disegnata parte da lì)
+    if (contattoAttivo()) out.yc = quotaVista(y, out.yc); }
   // lato: quello che il motore della racchetta sta già preparando (racket_kinematics tiene anticipationSide mentre la palla
   // arriva, con le sue regole e, col telefono, con la preparazione vera di chi gioca: è il lato che userà lo swing); se
   // non c'è, dalla posizione della palla rispetto all'attore

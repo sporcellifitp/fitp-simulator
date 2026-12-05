@@ -5,7 +5,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { misuraGinocchia } from './movenze-contatto.mjs';
 import { cattura, misuraColpi, misuraServizi, mediana, massimo } from './movenze-contatto.mjs';
-import { impostaContattoVisivo, pallaDisegnata, PALLA_VISTA, SERVIZIO_VISTO, servizioVisto, quotaLancioVista, saltoVoluto, portata } from '../src/natpf/natpf_contatto_visivo.js';
+import { impostaContattoVisivo, pallaDisegnata, PALLA_VISTA, quotaVista, SERVIZIO_VISTO, servizioVisto, quotaLancioVista, saltoVoluto, portata } from '../src/natpf/natpf_contatto_visivo.js';
 import { impostaEdizione, pallaServizio } from '../src/natpf/natpf_edition.js';
 
 const PUNTI = 8;
@@ -40,13 +40,27 @@ test('§3 palla disegnata: parte dalle corde e raggiunge la palla del motore in 
   finally { impostaContattoVisivo(null); }
 });
 
+// palla presa nel rimbalzo (dal 05/12 la CPU del generico lo fa: a 0,12 m, appena rimbalzata): la palla disegnata sale verso
+// le corde al più di PALLA_VISTA.alza, non fino a min (saliva di 0,18–0,27 m in un fotogramma); sopra min e sopra il motore come prima
+test('§3 palla disegnata: quota nell\'istante del colpo (quotaVista)', () => {
+  const near = (a, b) => Math.abs(a - b) < 1e-9;
+  assert.ok(near(quotaVista(0.5, 0.82), 0.5), 'palla tra min e il motore: dov\'è');
+  assert.ok(near(quotaVista(0.26, 0.82), PALLA_VISTA.min), 'appena sotto min: a min (meno di alza)');
+  assert.ok(near(quotaVista(0.116, 0.82), 0.116 + PALLA_VISTA.alza), 'nel rimbalzo: al più alza più su');
+  assert.ok(near(quotaVista(0.03, 0.82), 0.03 + PALLA_VISTA.alza));
+  assert.ok(PALLA_VISTA.alza < 0.067, 'meno del diametro della palla');
+  assert.ok(near(quotaVista(2.6, 1.68), PALLA_VISTA.max) && near(quotaVista(1.9, 1.68), 1.9), 'sopra il motore: al più max');
+  assert.equal(quotaVista(NaN, 0.82), 0.82);
+});
+
 test('§3 partita vera, personaggi 3D e del codice: nel colpo la palla disegnata non salta e poi non scatta; la partita è la stessa', () => {
   for (const [nome, P] of [['3D', partita3d()], ['codice', partitaCodice()]]){
     assert.equal(P.C.traiettoria, TRAIETTORIA, `${nome}: è solo disegno, la partita non cambia`);
     for (const chi of ['cpu', 'giocatore']){
       const g = P.M.filter(m => m.chi === chi);
       assert.ok(g.length >= 10, `${nome} ${chi}: abbastanza colpi (${g.length})`);
-      // salto della palla nell'istante del colpo (prima: CPU mediana 0,17–0,29 m, al più 0,47 m; chi gioca al più 0,28 m)
+      // salto della palla nell'istante del colpo (prima: CPU mediana 0,17–0,29 m, al più 0,47 m; chi gioca al più 0,28 m. Con
+      // il movimento, 05/12: la CPU che prende la palla nel rimbalzo, 0,18 m prima di quotaVista e oggi 0,06 m)
       assert.ok(med(g, 'saltoPalla') <= 0.03 && mx(g, 'saltoPalla') <= 0.1, `${nome} ${chi}: salto della palla ${med(g, 'saltoPalla').toFixed(2)} m (mediana), ${mx(g, 'saltoPalla').toFixed(2)} m al più`);
       // dopo il colpo la palla disegnata raggiunge quella del motore poco per volta (oggi al più 0,08 m in un fotogramma oltre il motore)
       assert.ok(mx(g, 'scattoPalla') <= 0.12, `${nome} ${chi}: al più ${mx(g, 'scattoPalla').toFixed(2)} m in un fotogramma oltre la palla del motore`);
@@ -141,12 +155,13 @@ test('§5 partita vera, cambio di lato negli ultimi 12 fotogrammi: la racchetta 
     assert.equal(P.C.traiettoria, TRAIETTORIA, `${nome}: è solo disegno, la partita non cambia`);
     const g = P.M.filter(m => m.cambioLato);
     assert.ok(g.length >= 5, `${nome}: colpi con il cambio di lato tardi ${g.length}`);
-    // scatto delle corde da 14 fotogrammi prima del colpo a 2 dopo (prima: 3D al più 1,47, codice 1,85; oggi 0,87 e 1,04)
+    // scatto delle corde da 14 fotogrammi prima del colpo a 2 dopo (prima: 3D al più 1,47, codice 1,85; poi 0,87 e 1,04. Sulla
+    // partita del movimento, 05/12: con giroSalto 1,3 erano 1,20 e 1,28, con 1,0 sono 0,85 e 1,22)
     assert.ok(mx(g, 'acc') <= accMax, `${nome}: accelerazione delle corde ${mx(g, 'acc').toFixed(2)} al più`);
-    // e le corde arrivano alla palla come prima (mediana prima 0,10 m 3D e 0,04 m codice, oggi 0,09 e 0,04)
+    // e le corde arrivano alla palla come prima (mediana prima 0,10 m 3D e 0,04 m codice, poi 0,09 e 0,04; dal 05/12 0,08 e 0,01)
     assert.ok(med(g, 'errore') <= 0.15, `${nome}: corde a ${med(g, 'errore').toFixed(2)} m dalla palla (mediana)`);
   }
-  // 3D: il pugno girava fino a 124° in un fotogramma; oggi al più 68°
+  // 3D: il pugno girava fino a 124° in un fotogramma; poi al più 68°; sulla partita del movimento 98° con giroSalto 1,3, 86° con 1,0
   const g = partita3d().M.filter(m => m.cambioLato);
   assert.ok(mx(g, 'giroPugno') <= 90, `3D: il pugno gira al più di ${mx(g, 'giroPugno').toFixed(0)}° in un fotogramma`);
 });
