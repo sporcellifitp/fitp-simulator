@@ -60,7 +60,10 @@ export function checkRegistroUrl(raw){
 // trailer-<impronta>.mp4 nel pacchetto (TRAILER_FILE), e una Content-Security-Policy sulle pagine del gioco, se mai ci
 // fosse, deve permettere i video da quel bucket (media-src, o default-src se media-src non c'è): mediaUrl
 // (B27: anche la pagina del telecomando dello staff, che usa la stessa segnalazione e le stesse credenziali TURN)
-export const PAGES = ['/', '/index.html', '/natpf/tennis/racchetta.html', '/natpf/tennis/telecomando.html'];
+// Super Shot · anche la pagina del telefono come telecamera (stessa segnalazione, stesse credenziali TURN, e la fotocamera:
+// CAMERA_PAGE e headersProblems, niente Permissions-Policy che la spenga)
+export const PAGES = ['/', '/index.html', '/natpf/tennis/racchetta.html', '/natpf/tennis/telecomando.html', '/natpf/tennis/telecamera.html'];
+export const CAMERA_PAGE = '/natpf/tennis/telecamera.html';
 export const GAME_PAGES = ['/', '/index.html'];
 export const TRAILER_FILE = /(^|\/)trailer-[0-9a-f]{12}\.mp4$/;
 // B58: cartelle della build che vanno solo nel programma Windows (versione per la fiera), non nel pacchetto web
@@ -96,6 +99,13 @@ export function headersProblems(text, { turnUrl = null, mediaUrl = null, registr
     const connect = /(?:^|;)\s*connect-src([^;]*)/i.exec(value)?.[1] ?? /(?:^|;)\s*default-src([^;]*)/i.exec(value)?.[1];
     if (connect != null && !/(^|\s)\*(\s|$)/.test(connect) && !/'self'/.test(connect)) out.push(`${page}: Content-Security-Policy senza 'self' per leggere /${TURN_JSON}`);
     if (connect != null && origin && !connect.includes(origin) && !/(^|\s)(\*|https:)(\s|$)/.test(connect)) out.push(`${page}: Content-Security-Policy che non permette ${origin}`);
+  }
+  // Super Shot: la pagina del telefono come telecamera deve poter aprire la fotocamera (camera=() o un elenco senza self la
+  // spegne; anche Feature-Policy, il nome vecchio)
+  for (const [name, value] of on(CAMERA_PAGE)){
+    if (name !== 'permissions-policy' && name !== 'feature-policy') continue;
+    const cam = /(?:^|[,;])\s*camera\s*(?:=\s*\(([^)]*)\)|\s+([^;,]*))/i.exec(value);
+    if (cam && !/(^|\s)(self|\*)(\s|$)/i.test((cam[1] ?? cam[2] ?? '').replace(/'/g, ''))) out.push(`${CAMERA_PAGE}: ${name} che spegne la fotocamera (camera)`);
   }
   // B30: la pagina del gioco deve poter leggere natpf/registro.json e chiamare il Worker del registro
   const regOrigin = registroUrl ? new URL(registroUrl).origin : null;

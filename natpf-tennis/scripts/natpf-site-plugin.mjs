@@ -17,8 +17,10 @@ const MIME = {
 const ENTRIES = ['tennis/racchetta.html', 'js/tennis/racchetta.js', 'js/vendor/peerjs.min.js', 'js/vendor/peerjs.LICENSE', 'js/vendor/qrcode.js',
   'tennis/telecomando.html', 'js/tennis/telecomando.js', 'tennis/telecomando.webmanifest', 'tennis/telecomando-192.png', 'tennis/telecomando-512.png',
   // B98.12: la presa in 3D della pagina del telefono (striscia di fotogrammi, scripts/presa3d-fotogrammi.mjs)
-  'tennis/presa-3d.webp'];
-export const ALLOWED = /^(tennis\/(racchetta|telecomando)\.html|tennis\/telecomando\.webmanifest|tennis\/telecomando-(192|512)\.png|tennis\/presa-3d\.webp|js\/tennis\/[\w.-]+\.js|js\/match\/[\w.-]+\.js|js\/vendor\/(peerjs\.min\.js|peerjs\.LICENSE|qrcode\.js)|assets\/(arena|brand)\/[\w.-]+\.png)$/;
+  'tennis/presa-3d.webp',
+  // Super Shot · telefono come telecamera: la pagina del telefono che manda il video al gioco (camera-link.js)
+  'tennis/telecamera.html', 'js/tennis/telecamera.js'];
+export const ALLOWED = /^(tennis\/(racchetta|telecomando|telecamera)\.html|tennis\/telecomando\.webmanifest|tennis\/telecomando-(192|512)\.png|tennis\/presa-3d\.webp|js\/tennis\/[\w.-]+\.js|js\/match\/[\w.-]+\.js|js\/vendor\/(peerjs\.min\.js|peerjs\.LICENSE|qrcode\.js)|assets\/(arena|brand)\/[\w.-]+\.png)$/;
 
 // Dipendenze relative di un modulo ES, come tools/package-natpf.py.
 export function phoneFiles(siteDir){
