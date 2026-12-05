@@ -129,9 +129,16 @@ Qui sta **solo l'ultimo checkpoint**: il precedente si sostituisce, non si accod
 - Segnalazioni del 04/12 sera: «Esci» fatto (commit con test, senza versione nuova); scatti e ritardo del telefono in
   analisi (TRACCIA_PASSI).
 - Misure fatte (TRACCIA_PASSI; script `scatti.mjs` e `carico.mjs` nel blocco appunti).
-- **Prossima azione esatta:** con la scelta dell'utente, proporre all'utente le correzioni (strada del telefono: canale davvero senza
-  ritrasmissioni e racchetta a ogni campione anche via internet, o LAN diretta quando c'è) prima di toccare codice del
-  telefono; versione nuova (installer e zip insieme) quando l'utente lo chiede.
+- 05/12: commit dell'audit per il lancio (ramo `claude/audit-gameplay-lancio` fino a `0c74852`: telefono e sfida via
+  internet, movimento, movenze, punto rigiocato nel buco di rete, programma che riprova internet) presi in avanzamento
+  lineare, senza conflitti. Gioco 2407/2407, sito 408/408, Windows 78/78, build, impronta della fiera `afbcac23abc18ad4`.
+  Prova D4 di `natpf-b90-super-shot.test.mjs` resa stabile sotto carico (18/18, sei alla volta).
+- **Prossima azione esatta:** chiedere all'utente, una alla volta: «Al meglio di 3» come durata predefinita a casa
+  (gameplay, proposta dell'audit), voce «Sincronizza lo schermo» nelle opzioni di Super Shot (`natpf_lag_test.js`),
+  versione nuova con sito e installer pubblicati insieme (i commit dell'audit cambiano i pacchetti). Poi la prova nel
+  browser `tools/e2e/natpf-1v1-p2p.mjs` (2 controlli che aspettano «ready/playing» del Player 2: con Super Shot la riga
+  resta «lobby» finché la finestra non è «entrata», `natpf_versus_ui.js:398`). L'agente dell'audit continua sul suo ramo
+  (rete, movimento, movenze, dati della fiera): rileggere `docs/audit-lancio/` e prendere i suoi commit a ogni giro.
 - Regole del blocco: niente versione nuova né canale senza richiesta (2026-12-04.1 chiesta dall'utente); installer e sito
   di Super Shot sempre di pari passo; fiera identica (impronte a ogni passo); push solo su
   `natpf-simulator`.

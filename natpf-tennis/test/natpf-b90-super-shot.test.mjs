@@ -14,6 +14,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import { setTimeout as pausaVera } from 'node:timers/promises';
 import * as THREE from 'three';
 import { impostaEdizione } from '../src/natpf/natpf_edition.js';
 import { makeWorld, El, $ } from './ui-world.mjs';
@@ -32,9 +33,13 @@ const qs0 = document.querySelector;
 document.querySelector = sel => (sel === '#btn-start-match' ? $('btn-start-match') : qs0(sel));
 test.after(() => impostaEdizione(null));
 
-// Super Shot come nel browser: natpf_ui lo importa e lo avvia dopo 400 ms
+// Super Shot come nel browser: natpf_ui lo importa e lo avvia dopo 400 ms. L'import() di natpf_ui passa dal caricatore
+// delle prove (register.mjs, su un altro thread): sotto carico 20 giri di setImmediate non bastavano (D4 rosso 1 volta su
+// 17, rilievo dell'audit del 05/12). Si aspetta lo stesso import() e ogni giro dà al caricatore qualche ms veri
+// (node:timers/promises, non il setTimeout finto del mondo di prova); l'orologio finto avanza come prima
 async function conSuperShot(w){
-  for (let i = 0; i < 20 && !w.ui.superShot; i++){ await new Promise(r => setImmediate(r)); w.advance(100); }
+  await import('../src/natpf/natpf_super_shot.js');
+  for (let i = 0; i < 20 && !w.ui.superShot; i++){ await pausaVera(2); w.advance(100); }
   assert.ok(w.ui.superShot, 'Super Shot avviato');
   return w.ui.superShot;
 }
