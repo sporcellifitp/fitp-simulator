@@ -16,6 +16,9 @@ function defaultRandom(n){ const b = new Uint8Array(n); globalThis.crypto.getRan
 
 export const SESSION_PREFIX = 'racchetta-tel-';        // telefono collegato a un computer
 export const INVITE_PREFIX = 'racchetta-sfida-';       // partita tra due computer
+// Super Shot · telefono come telecamera (camera-link.js, telecamera.html): sessione a sé, con il suo prefisso. La pagina
+// della racchetta non legge il QR della telecamera (e il contrario): parsePairing vuole il prefisso giusto
+export const CAMERA_PREFIX = 'racchetta-cam-';
 export const newSessionId = (rnd, prefix = SESSION_PREFIX) => prefix + randomString(26, rnd);      // 130 bit
 export const newSecret = rnd => randomString(26, rnd);
 export const TOKEN_TTL = 5*60*1000;                                           // il QR scade dopo 5 minuti
@@ -31,11 +34,12 @@ export function same(a, b){
 export function pairingUrl(base, search, session, token){
   return `${base}${search || ''}#s=${encodeURIComponent(session)}&k=${encodeURIComponent(token)}`;
 }
-export function parsePairing(hash){
+// prefix: di base quello della racchetta; la pagina della telecamera passa CAMERA_PREFIX
+export function parsePairing(hash, prefix = SESSION_PREFIX){
   const h = String(hash || '').replace(/^#/, ''), q = new URLSearchParams(h);
   const s = q.get('s'), k = q.get('k');
   const valid = v => typeof v === 'string' && /^[a-z0-9-]{10,64}$/.test(v);
-  return valid(s) && s.startsWith(SESSION_PREFIX) && valid(k) ? { session: s, token: k } : null;
+  return valid(s) && s.startsWith(prefix) && valid(k) ? { session: s, token: k } : null;
 }
 
 // Il guardiano del computer: decide chi può collegarsi. now() in millisecondi.
