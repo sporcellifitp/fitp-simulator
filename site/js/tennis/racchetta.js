@@ -616,6 +616,14 @@ const sendFast = m => {
   if (fast?.open) try { fast.send(m); return true; } catch (e){}
   return false;
 };
+// Audit per il lancio (docs/audit-lancio, rete N7): a casa via internet, con la rete in affanno, i messaggi che valgono
+// solo se arrivano subito (piatto, giroscopio prima della calibrazione, diagnostica) non si accodano sul canale
+// affidabile davanti ai colpi e ai tocchi: se la sua coda (quella di PeerJS o quella del canale) è già piena si saltano.
+// Prima si accodavano tutti e, finita la congestione, arrivavano in blocco vecchi di secondi. In LAN e in fiera come prima
+const CODA_MAX = 16384;
+let saltatiCoda = 0;
+const codaPiena = c => !!c && ((c.bufferSize || 0) > 0 || (c.dataChannel?.bufferedAmount || 0) > CODA_MAX);
+const sendSoloSubito = m => { if (CASA && !isLanMode() && codaPiena(conn)){ saltatiCoda++; return false; } send(m); return true; };
 // Canale veloce senza ritrasmissioni (audit per il lancio). Il gioco lo ha creato dal suo lato prima del benvenuto; qui
 // nasce sulla stessa connessione, senza rinegoziare. Finché non è pronto i messaggi veloci viaggiano sul canale
 // affidabile (sendFast → false → send); se dopo VELOCE_WAIT_MS non lo è (browser che non lo permette) si apre la seconda
@@ -879,7 +887,7 @@ function feedSample(raw, e){
   // (B74: la rotazione com'è il sensore, anche con gli assi riordinati, e allora o 'c': il codice l'ha letta riordinata)
   if (linkState === 'on' && diagStream){
     const rs = { t: 'rs', q: rawSeq++, k: Math.round(k.t*10)/10, r: raw.rot && raw.rot.map(v => Math.round(v*10)/10), a: k.acc && k.acc.map(v => Math.round(v*100)/100), g: k.accG && k.accG.map(v => Math.round(v*100)/100), ...(rotOrder === 'chrome' ? { o: 'c' } : {}) };
-    if (!sendFast(rs)) send(rs);
+    if (!sendFast(rs)) sendSoloSubito(rs);
   }
   // Orientamento del piatto al computer, 30 volte al secondo: la racchetta in gioco segue questo, identico in LAN e via
   // internet (corretto con la gravità, senza deriva). Il flusso binario della LAN resta per chi lo usa.
@@ -888,13 +896,16 @@ function feedSample(raw, e){
     f = face.feed(k);
     // in LAN a ogni campione (costa poco e toglie fino a 33 ms alla racchetta a schermo), via internet 30 volte al secondo
     // sul percorso veloce: conta solo l'ultimo (k, istante sul telefono, scarta quelli arrivati fuori ordine)
-    if (f && linkState === 'on' && k.t - lastFaceSent >= (isLanMode() || veloce?.ready ? 0 : 33)){ lastFaceSent = k.t; const fo = { t: 'fo', k: Math.round(k.t*10)/10, y: f.yaw, p: f.pitch, r: f.roll }; if (!sendFast(fo)) send(fo); }
+    if (f && linkState === 'on' && k.t - lastFaceSent >= (isLanMode() || veloce?.ready ? 0 : 33)){ lastFaceSent = k.t; const fo = { t: 'fo', k: Math.round(k.t*10)/10, y: f.yaw, p: f.pitch, r: f.roll }; if (!sendFast(fo)) sendSoloSubito(fo); }
     if (f && grip === 'flat' && k.t - lastFacePaint >= 60){ lastFacePaint = k.t; paintFace(f); }
   }
   // via internet senza orientamento del piatto (prima della calibrazione): giroscopio a 30 Hz in JSON. Solo se manca il
   // canale binario della LAN (prima questo ramo partiva anche in LAN tra un pacchetto binario e l'altro)
+  // (audit per il lancio, N5: a casa con il canale veloce senza ritrasmissioni il giroscopio passa da lì, così non sta
+  // davanti ai messaggi della calibrazione sul canale affidabile; il gioco che apre il canale veloce lo sa leggere)
   if (!f && !conn?.sendMotion && linkState === 'on' && streamJson && sensor === 'ready' && k.rot && k.t - lastSensorSent >= 1000/30){
-    lastSensorSent = k.t; send({ t: 'sm', q: sensorSequence++, k: Math.round(k.t*10)/10, r: k.rot.map(v => Math.round(v*10)/10) });
+    lastSensorSent = k.t; const sm = { t: 'sm', q: sensorSequence++, k: Math.round(k.t*10)/10, r: k.rot.map(v => Math.round(v*10)/10) };
+    if (veloce?.ready) veloce.send(sm); else sendSoloSubito(sm);
   }
   det.feed(k);
   if (sensor === 'cal') cal.tick(k.t, k);
@@ -1293,4 +1304,4 @@ if (lang !== 'it') applyLang();
 checkOrientation();
 connect();
 $('#gripMode').value = grip;
-window.__racchetta = { det, cal, face, setGrip, setLang, get state(){ return { linkState, sensor, phase, rtt, step: cal.state.step, grip, wake: awake.state, screen: viewScreen, touchLocked, gate: gate ? { ...gate } : null, veil: !$('#wakeVeil').classList.contains('hidden'), sorgente: native.state, ripiego: native.why, conti: native.counts, lang }; } };
+window.__racchetta = { det, cal, face, setGrip, setLang, get state(){ return { linkState, sensor, phase, rtt, step: cal.state.step, grip, wake: awake.state, screen: viewScreen, touchLocked, gate: gate ? { ...gate } : null, veil: !$('#wakeVeil').classList.contains('hidden'), sorgente: native.state, ripiego: native.why, conti: native.counts, lang, saltatiCoda }; } };

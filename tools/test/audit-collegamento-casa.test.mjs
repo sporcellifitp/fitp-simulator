@@ -377,3 +377,38 @@ test('gioco ricaricato: indirizzo di prima ancora occupato → si riparte con un
     assert.equal(casa.session, 'racchetta-abc123def456', 'a casa la memoria della scheda si legge da sola');
   } finally { delete globalThis.sessionStorage; }
 });
+
+/* ---------- N5 e N7: giroscopio dal canale veloce, coda affidabile piena ---------- */
+test('casa: il giroscopio prima della calibrazione (sm) arriva anche dal canale veloce, il più nuovo vince', async () => {
+  const { link, F } = await gioco({ casa: true, hello: { fu: 1 } });
+  try {
+    const on = F.made[0].opts.onText;
+    assert.equal(link.L.movedAt ?? null, null, 'prima: nessun movimento');
+    on({ t: 'sm', q: 1, k: 100, r: [0, 0, 0] });
+    on({ t: 'sm', q: 2, k: 133, r: [200, 0, 0] });
+    on({ t: 'sm', q: 1, k: 100, r: [0, 0, 0] });                       // copia vecchia arrivata dopo: scartata
+    assert.ok(link.L.movedAt != null, 'il movimento del telefono si vede (come dal canale affidabile)');
+  } finally { link.stop(); }
+});
+
+test('pagina del telefono: a casa via internet i messaggi «solo se subito» si saltano con la coda affidabile piena; i colpi no', () => {
+  const corpo = source.slice(source.indexOf('const CODA_MAX'), source.indexOf('const sendSoloSubito'));
+  const def = source.slice(source.indexOf('const sendSoloSubito'), source.indexOf('\n', source.indexOf('const sendSoloSubito')));
+  const prova = ({ casa, lan = false, bufferSize = 0, buffered = 0 }) => {
+    const sb = { CASA: casa, isLanMode: () => lan, conn: { open: true, bufferSize, dataChannel: { bufferedAmount: buffered } }, inviati: [] };
+    vm.createContext(sb);
+    vm.runInContext(`const send = m => inviati.push(m); ${corpo}${def}; globalThis.r = sendSoloSubito({ t: 'fo' }); globalThis.n = saltatiCoda;`, sb);
+    return { partito: sb.inviati.length === 1, r: sb.r, saltati: sb.n };
+  };
+  assert.deepEqual(prova({ casa: true }), { partito: true, r: true, saltati: 0 });
+  assert.deepEqual(prova({ casa: true, bufferSize: 3 }), { partito: false, r: false, saltati: 1 }, 'PeerJS sta già trattenendo messaggi');
+  assert.deepEqual(prova({ casa: true, buffered: 20000 }), { partito: false, r: false, saltati: 1 });
+  assert.equal(prova({ casa: true, buffered: 16000 }).partito, true);
+  assert.equal(prova({ casa: false, bufferSize: 3 }).partito, true, 'fiera: come prima');
+  assert.equal(prova({ casa: true, lan: true, bufferSize: 3 }).partito, true, 'LAN: come prima');
+  // usato solo per piatto, giroscopio e diagnostica; colpi e lanci restano su send/sendFast di sempre
+  assert.equal((source.match(/sendSoloSubito\(/g) || []).length, 3, 'solo fo, rs e sm (la definizione non conta)');
+  assert.match(source, /if \(!sendFast\(rs\)\) sendSoloSubito\(rs\);/);
+  assert.match(source, /if \(!sendFast\(fo\)\) sendSoloSubito\(fo\);/);
+  assert.match(source, /if \(veloce\?\.ready\) veloce\.send\(sm\); else sendSoloSubito\(sm\);/);
+});

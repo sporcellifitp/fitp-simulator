@@ -7,6 +7,9 @@ import assert from 'node:assert/strict';
 import { openFastChannel, createLatest, createSeen, FAST, ONE_PACKET_BYTES } from '../../site/js/tennis/fast-channel.js';
 
 const tick = (ms = 0) => new Promise(r => setTimeout(r, ms));
+// (sotto carico i messaggi a catena del canale finto, ognuno con il suo setTimeout 0, possono finire dopo un'attesa fissa
+// di 5 ms: si aspetta che la condizione diventi vera, fino a 2 s)
+const until = async (fn, ms = 2000) => { const t0 = Date.now(); while (!fn() && Date.now() - t0 < ms) await tick(1); };
 
 // Due RTCPeerConnection finte: un canale negoziato con lo stesso id sui due lati è lo stesso tubo. lose(testo) → true
 // per perdere quel messaggio. Un messaggio per un id che l'altro lato non ha creato cade nel vuoto (come nei browser).
@@ -88,13 +91,13 @@ test('canale veloce: la prova arriva prima che questo lato veda il canale aperto
   const fa = openFastChannel(a, { timers: T }), fb = openFastChannel(b, { timers: T });
   // a è aperto e manda la prova; b la riceve quando per lui il canale è ancora «connecting»: la sua risposta non parte
   made[0].readyState = 'open'; made[0].onopen();
-  await tick(5);
+  await until(() => fb.stats.ready); await tick(5);
   assert.equal(fb.stats.ready, true, 'b ha sentito a');
   assert.equal(fa.ready, false, 'a non ha ancora sentito b (la risposta non è partita)');
   // b vede il canale aperto: non manda prove (è già pronto); a riprova al giro dopo e b gli risponde
   made[1].readyState = 'open'; made[1].onopen();
   T.fire();
-  await tick(5);
+  await until(() => fa.ready && fb.ready);
   assert.ok(fa.ready && fb.ready, 'pronti tutti e due');
   assert.equal(T.n, 0, 'nessuna prova più in giro');
 });

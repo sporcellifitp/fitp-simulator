@@ -329,6 +329,11 @@ export function createPhoneLink({ stand = null, casa = false, openFast = openFas
         if (f(d.y) != null) faceSample = { yaw: f(d.y), pitch: f(d.p) ?? 0, roll: f(d.r) ?? 0, at: performance.now() };
         return;
       }
+      // (audit per il lancio, N5: il giroscopio prima della calibrazione dal canale veloce; arriva anche fuori ordine,
+      // racketMotion tiene solo il più nuovo per numero e istante)
+      case 'sm':
+        if (Array.isArray(d.r) && d.r.length === 3 && Number.isInteger(d.q) && typeof d.k === 'number'){ racketMotion.push({ sequence: d.q, t: d.k, rot: d.r.map(Number), acc: null, accG: null }, performance.now()); if (moving(d.r)) L.movedAt = performance.now(); }
+        return;
       case 'rs':
         countMsg('rs');
         // (B74: o 'c' = rotazione com'è il sensore, letta dal telefono riordinata con l'ordine di Chrome: motion-sign.js)
