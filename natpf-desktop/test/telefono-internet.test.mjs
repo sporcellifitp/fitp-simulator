@@ -54,3 +54,75 @@ test('B98.15 main.mjs: sceglie all\'avvio, registra la scelta, la fiera non cont
   assert.match(src, /log\('collegamento del telefono', \{ via: t\.ok \? 'internet' : 'rete locale'/);
   assert.match(src, /await win\.loadURL\(`https:\/\/localhost:\$\{DESKTOP\.port\}\$\{percorso\}`\);/);
 });
+
+// Audit per il lancio: internet non pronto all'avvio → si riprova in sottofondo e si passa solo con il gioco fermo
+import { riprovaTelefonoInternet, giocoFermo, TELEFONO_RIPROVA, STATO_GIOCO_JS } from '../src/desktop-core.mjs';
+const orologio = () => {
+  let ora = 0, coda = [];
+  const timers = { setTimeout(fn, ms){ const id = Symbol(); coda.push({ id, at: ora + ms, fn }); return id; }, clearTimeout(id){ coda = coda.filter(x => x.id !== id); } };
+  const avanti = async ms => { const fine = ora + ms; for (;;){ coda.sort((a, b) => a.at - b.at); const x = coda[0]; if (!x || x.at > fine) break; coda.shift(); ora = x.at; await x.fn(); await new Promise(r => setImmediate(r)); } ora = fine; };
+  return { timers, ora: () => ora, avanti, get attesi(){ return coda.length; } };
+};
+
+test('audit · gioco fermo: menu iniziale o partita finita, senza telefono né sfida aperta', () => {
+  assert.equal(giocoFermo({ fase: 'TITLE', telefono: false, sfida: false }), true);
+  assert.equal(giocoFermo({ fase: 'MATCH_OVER', telefono: false, sfida: false }), true);
+  assert.equal(giocoFermo({ fase: 'RALLY', telefono: false, sfida: false }), false, 'in partita');
+  assert.equal(giocoFermo({ fase: 'RALLY', demo: true, telefono: false, sfida: false }), true, 'menu con la partita dimostrativa dietro');
+  assert.equal(giocoFermo({ fase: 'RALLY', demo: true, telefono: true, sfida: false }), false);
+  assert.equal(giocoFermo({ fase: 'TITLE', telefono: true, sfida: false }), false, 'telefono già collegato in rete locale');
+  assert.equal(giocoFermo({ fase: 'TITLE', telefono: false, sfida: true }), false, 'sfida con un amico aperta');
+  assert.equal(giocoFermo(null), false, 'pagina non pronta');
+  assert.match(STATO_GIOCO_JS, /__natpfTennis/); assert.match(STATO_GIOCO_JS, /demo: !!E\.autoPlayMode/);
+  assert.doesNotMatch(STATO_GIOCO_JS, /\bE\.\w+\s*=[^=>]/, 'solo lettura');
+});
+
+test('audit · riprova: internet che arriva dopo l\'avvio, gioco fermo → passa una volta sola', async () => {
+  const o = orologio(), log = [], passi = [];
+  let rete = false;
+  riprovaTelefonoInternet({ prova: async () => ({ ok: rete, motivo: rete ? 'internet' : 'pagina del telefono: tempo' }), stato: async () => ({ fase: 'TITLE', telefono: false, sfida: false }),
+    passa: async () => passi.push(o.ora()), log: (...a) => log.push(a), timers: o.timers, ora: o.ora });
+  await o.avanti(TELEFONO_RIPROVA.ogniMs*2);
+  assert.equal(passi.length, 0, 'senza internet resta la rete locale');
+  rete = true;
+  await o.avanti(TELEFONO_RIPROVA.ogniMs);
+  assert.deepEqual(passi, [TELEFONO_RIPROVA.ogniMs*3]);
+  await o.avanti(TELEFONO_RIPROVA.ogniMs*5);
+  assert.equal(passi.length, 1, 'non si ricarica più');
+  assert.equal(o.attesi, 0);
+});
+
+test('audit · riprova: con il gioco occupato aspetta, poi passa appena è fermo', async () => {
+  const o = orologio(), passi = [];
+  let s = { fase: 'RALLY', telefono: false, sfida: false };
+  riprovaTelefonoInternet({ prova: async () => ({ ok: true }), stato: async () => s, passa: async () => passi.push(o.ora()), timers: o.timers, ora: o.ora });
+  await o.avanti(TELEFONO_RIPROVA.ogniMs*3);
+  assert.equal(passi.length, 0, 'in partita non si ricarica');
+  s = { fase: 'TITLE', telefono: true, sfida: false };
+  await o.avanti(TELEFONO_RIPROVA.ogniMs);
+  assert.equal(passi.length, 0, 'telefono già collegato in rete locale: non si tocca');
+  s = { fase: 'MATCH_OVER', telefono: false, sfida: false };
+  await o.avanti(TELEFONO_RIPROVA.ogniMs);
+  assert.equal(passi.length, 1);
+});
+
+test('audit · riprova: smette dopo perMs, e si può fermare prima', async () => {
+  const o = orologio(), log = [];
+  let prove = 0;
+  riprovaTelefonoInternet({ prova: async () => (prove++, { ok: false, motivo: 'x' }), stato: async () => null, passa: async () => assert.fail('mai'), log: m => log.push(m), timers: o.timers, ora: o.ora });
+  await o.avanti(TELEFONO_RIPROVA.perMs + TELEFONO_RIPROVA.ogniMs*3);
+  assert.equal(prove, Math.floor(TELEFONO_RIPROVA.perMs/TELEFONO_RIPROVA.ogniMs));
+  assert.equal(o.attesi, 0);
+  assert.ok(log.some(m => /smesso di riprovare/.test(m)));
+  const o2 = orologio(); let p2 = 0;
+  const stop = riprovaTelefonoInternet({ prova: async () => (p2++, { ok: false }), stato: async () => null, passa: () => {}, timers: o2.timers, ora: o2.ora });
+  await o2.avanti(TELEFONO_RIPROVA.ogniMs); stop(); await o2.avanti(TELEFONO_RIPROVA.ogniMs*4);
+  assert.equal(p2, 1); assert.equal(o2.attesi, 0);
+});
+
+test('audit · main.mjs riprova solo se all\'avvio è rimasto in rete locale (la fiera non ha pagina e non riprova)', () => {
+  const src = fs.readFileSync(new URL('../src/main.mjs', import.meta.url), 'utf8');
+  assert.match(src, /if \(t\.ok\) percorso = percorsoGioco\(paginaTel\); else riprova = true;/);
+  assert.match(src, /if \(riprova\) riprovaTelefonoInternet\(/);
+  assert.match(src, /executeJavaScript\(STATO_GIOCO_JS, true\)/);
+});

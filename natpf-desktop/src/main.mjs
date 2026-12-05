@@ -14,7 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
-import { percorsoGioco, telefonoInternetPronto, paginaTelefonoDi } from './desktop-core.mjs';   // B98.15
+import { percorsoGioco, telefonoInternetPronto, paginaTelefonoDi, riprovaTelefonoInternet, STATO_GIOCO_JS } from './desktop-core.mjs';   // B98.15
 import { DESKTOP, chooseDisplay, nextDisplay, isOwnUrl, samePem, firewallCommand, elevatedPowershellArgs, ruleCoversExe, testiRete, readSettings, writeSettings,
   windowedBounds, needsRefit, displayToFollow, shortcutFor, fullscreenTarget, initialWanted, placeMode, UPDATE_ACTIONS,
   startupDisplayQuestion, displayAnswer, displaysState, displayPixels,
@@ -731,14 +731,19 @@ async function main(){
   win.webContents.on('render-process-gone',(_e, d) => { log('pagina del gioco chiusa', d); if (d.reason !== 'clean-exit'){ registro.crash(d.reason); setTimeout(() => win?.webContents.reload(), 1000); } });
   // B98.15: Super Shot collega il telefono via internet se la pagina pubblica e il server di collegamento rispondono;
   // altrimenti (e sempre in fiera, senza paginaTelefono) la rete locale di sempre
-  let percorso = DESKTOP.gamePath;
+  let percorso = DESKTOP.gamePath, riprova = false;
+  const provaInternet = () => telefonoInternetPronto(paginaTel, { fetchImpl: (u, o) => net.fetch(u, o) }).catch(e => ({ ok: false, motivo: String(e?.message || e) }));
   const paginaTel = paginaTelefonoDi(P);
   if (paginaTel){
-    const t = await telefonoInternetPronto(paginaTel, { fetchImpl: (u, o) => net.fetch(u, o) }).catch(e => ({ ok: false, motivo: String(e?.message || e) }));
-    if (t.ok) percorso = percorsoGioco(paginaTel);
+    const t = await provaInternet();
+    if (t.ok) percorso = percorsoGioco(paginaTel); else riprova = true;
     log('collegamento del telefono', { via: t.ok ? 'internet' : 'rete locale', pagina: paginaTel, motivo: t.motivo });
   }
   await win.loadURL(`https://localhost:${DESKTOP.port}${percorso}`);
+  // (audit per il lancio: senza internet all'avvio si riprova in sottofondo e si passa con il gioco fermo)
+  if (riprova) riprovaTelefonoInternet({ prova: provaInternet, log,
+    stato: () => (win && !win.isDestroyed() ? win.webContents.executeJavaScript(STATO_GIOCO_JS, true) : null),
+    passa: () => (win && !win.isDestroyed() ? win.loadURL(`https://localhost:${DESKTOP.port}${percorsoGioco(paginaTel)}`) : null) });
   // aggiornamenti: un controllo qualche secondo dopo l'avvio, senza bloccare niente (senza internet: stato 'error', il
   // gioco va avanti). Scaricare e installare solo con il clic dell'utente
   log('aggiornamenti', { stato: updater.state().status, versione: BUILD, indirizzo: updateConfig.base || '(non impostato)', installato: INSTALLED, prova: SIMULATE_INSTALL, errore: updateConfig.error });

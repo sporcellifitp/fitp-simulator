@@ -491,3 +491,37 @@ export async function telefonoInternetPronto(pagina, { fetchImpl = globalThis.fe
   if (s !== 'ok') return { ok: false, motivo: `server di collegamento: ${s}` };
   return { ok: true, motivo: 'internet' };
 }
+// Audit per il lancio (docs/audit-lancio): internet non pronto all'avvio (Wi-Fi che si collega dopo il programma, rete
+// lenta): prima il gioco restava in rete locale per tutta la sessione. Ora si riprova ogni ogniMs per perMs e si passa al
+// telefono via internet solo con il gioco fermo: nessun telefono collegato, nessuna sfida con un amico aperta, nel menu
+// (con la partita dimostrativa dietro) o a partita finita. Con il gioco occupato si riprova al giro dopo; passati una volta, non si torna indietro.
+export const TELEFONO_RIPROVA = Object.freeze({ ogniMs: 30000, perMs: 10*60*1000, fasiFerme: Object.freeze(['TITLE', 'MATCH_OVER']) });
+// letto nella pagina del gioco (webContents.executeJavaScript): solo stato, niente che cambi il gioco
+// (demo: la partita dimostrativa dietro al menu, autoPlayMode, che gira con le fasi di uno scambio vero)
+export const STATO_GIOCO_JS = '(() => { const E = window.__natpfTennis; return E ? { fase: String(E.phase || \'\'), demo: !!E.autoPlayMode, telefono: !!E.natpfPhone?.connected, sfida: !!E.natpfP2p?.active } : null; })()';
+export const giocoFermo = s => !!s && !s.telefono && !s.sfida && (!!s.demo || TELEFONO_RIPROVA.fasiFerme.includes(s.fase));
+// prova: () => Promise<{ ok, motivo }> (telefonoInternetPronto); stato: () => Promise<stato della pagina> (STATO_GIOCO_JS);
+// passa: ricarica il gioco con il telefono via internet. Restituisce la funzione che smette.
+export function riprovaTelefonoInternet({ prova, stato, passa, log = () => {}, timers = globalThis, ora = () => Date.now(), ogniMs = TELEFONO_RIPROVA.ogniMs, perMs = TELEFONO_RIPROVA.perMs } = {}){
+  const inizio = ora();
+  let t = null, finito = false, giri = 0;
+  const giro = async () => {
+    t = null;
+    if (finito) return;
+    giri++;
+    let r = null;
+    try { r = await prova(); } catch (e){ r = { ok: false, motivo: String(e?.message || e) }; }
+    if (finito) return;
+    if (r?.ok){
+      let s = null;
+      try { s = await stato(); } catch {}
+      if (finito) return;
+      if (giocoFermo(s)){ finito = true; log('telefono via internet: ora c\'è, si passa', { giri }); try { await passa(); } catch (e){ log('telefono via internet: passaggio non riuscito', String(e?.message || e)); } return; }
+      log('telefono via internet: c\'è, ma il gioco è occupato; si riprova', { giri, stato: s });
+    }
+    if (ora() - inizio + ogniMs > perMs){ finito = true; log('telefono via internet: smesso di riprovare, resta la rete locale', { giri, motivo: r?.motivo ?? null }); return; }
+    t = timers.setTimeout(giro, ogniMs);
+  };
+  t = timers.setTimeout(giro, ogniMs);
+  return () => { finito = true; if (t != null) timers.clearTimeout(t); t = null; };
+}
