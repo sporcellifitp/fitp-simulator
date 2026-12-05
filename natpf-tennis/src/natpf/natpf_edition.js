@@ -149,6 +149,17 @@ export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : nu
 const giocoVal = (k, ed) => { const f = giocoForzato?.[k], v = ed?.gioco?.[k]; return Number.isFinite(f) ? f : Number.isFinite(v) ? v : GIOCO_FIERA[k]; };
 // valore forzato per le prove e i banchi, o null (B94: «carica» del lancio con la palla nella mano, 0 = spenta)
 export const giocoForzatoVal = k => (Number.isFinite(giocoForzato?.[k]) ? giocoForzato[k] : null);
+// Audit per il lancio (dati della fiera, rilievo 1, docs/audit-lancio/rilievi/dati-natpf.md): regole del tempo del colpo
+// del telefono che il pacchetto accende (tempo). La fiera le ha null: lì le correzioni del B56 e del B71 vengono dalla
+// modalità fiera, come sempre, e senza modalità fiera il gioco resta quello di prima.
+//   perfettoAnticipo: unità della finestra di «Perfetto» dalla parte dell'anticipo (come FAIR_PERFECT della modalità fiera,
+//                     natpf_skill.fairPerfect); null = 0,35 di sempre
+// Nei banchi si spengono con impostaGioco({ perfettoAnticipo: 0 }) (la prova dell'impronta della fiera, b86)
+export const tempoEdizione = (ed = edizione()) => ed?.tempo || null;
+export function perfettoAnticipo(ed = edizione()){
+  const f = giocoForzatoVal('perfettoAnticipo'); if (f != null) return f > 0 ? f : null;
+  const v = tempoEdizione(ed)?.perfettoAnticipo; return Number.isFinite(v) && v > 0 ? v : null;
+}
 export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
 export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 export const salitaRete = (ed = edizione()) => giocoVal('salitaRete', ed) > 0;

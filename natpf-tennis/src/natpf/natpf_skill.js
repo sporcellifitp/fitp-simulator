@@ -14,6 +14,7 @@ import { openRun } from "./natpf_duo_rules.js"; // B25: campo aperto tra due per
 import { EVENTO, eventoK, eventoPoint, eventoReset, eventoState, blend } from "./natpf_evento.js"; // B18.2: livello «Evento» adattivo
 import { netOff } from "./natpf_net_play.js"; // B31: regole del gioco a rete (spente solo nelle prove di confronto)
 import { hotCpu } from "./natpf_hot_rally.js"; // B42: scambio caldo, la CPU attacca e sbaglia di più dal 20° colpo
+import { perfettoAnticipo } from "./natpf_edition.js"; // audit per il lancio: «Perfetto» più largo in anticipo anche a casa (tempo)
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 export const gauss = (rng = Math.random) => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
@@ -467,7 +468,14 @@ export function swingGrade(timing, level = null){
 // qualità e colpi a vuoto usano il tempo, non il voto
 export const FAIR_PERFECT = Object.freeze({ early: .55 });
 // il livello con «Perfetto» della fiera (fair: modalità fiera accesa); fuori dalla fiera lo stesso oggetto
-export const fairPerfect = (level, fair = false) => (fair && level ? { ...level, perfectEarly: FAIR_PERFECT.early } : level);
+// Audit per il lancio (dati della fiera, rilievo 1): a casa lo stesso «Perfetto» più largo in anticipo se il pacchetto lo
+// chiede (natpf_edition.perfettoAnticipo: tempo.perfettoAnticipo del generico, 0,55); la fiera non lo dichiara e fuori dalla
+// modalità fiera il livello resta lo stesso oggetto di prima
+export function fairPerfect(level, fair = false){
+  if (!level) return level;
+  const early = fair ? FAIR_PERFECT.early : perfettoAnticipo();
+  return Number.isFinite(early) ? { ...level, perfectEarly: early } : level;
+}
 // Qualità del colpo: un anticipo o un ritardo moderati sono una scelta (angolo), quelli estremi un errore.
 export const swingQuality = (timing, level = null) => clamp(1 - .55*clamp(Math.abs(timingUnits(timing, level)) - .7, 0, .9), .5, 1);
 // Con il piatto all'impatto (aimSource 'face') la mira la decide soprattutto il piatto, uguale per dritto e rovescio

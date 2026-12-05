@@ -63,6 +63,11 @@ export default Object.freeze({
   // l'ha fatto, con ogni personaggio (natpf_aura_campo.js). Solo l'aspetto: gioco, fisica, punti e CPU non cambiano.
   // false (la fiera): «Super!» e l'aura di prima (solo personaggi 3D, anche sui colpi oltre 110 km/h)
   colpi: Object.freeze({ auraShot: true }),
+  // Audit per il lancio (dati della fiera, rilievo 1, docs/audit-lancio/rilievi/dati-natpf.md): il tempo del colpo del
+  // telefono come allo stand. perfettoAnticipo: «Perfetto» più largo dalla parte dell'anticipo (0,55 unità della finestra
+  // invece di 0,35, il FAIR_PERFECT della modalità fiera: allo stand Perfetto dal 25,7 al 34,4%); cambia solo il voto
+  // (natpf_skill.fairPerfect). null (la fiera): «Perfetto» di sempre fuori dalla modalità fiera
+  tempo: Object.freeze({ perfettoAnticipo: 0.55 }),
   // B86 · nomi dei livelli contro il computer nei testi della fine partita (natpf_who.levelName): quelli del menu di Super
   // Shot (natpf_super_shot.LIVELLI). null (la fiera): i nomi di sempre (natpf_who.LEVEL_NAME: Bambini, Facile, Evento…)
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della

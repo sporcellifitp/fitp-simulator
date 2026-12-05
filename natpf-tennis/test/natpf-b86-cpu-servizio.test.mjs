@@ -53,11 +53,12 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
 
 test('B86 fiera identica: la partita fissa ha l\'impronta del gioco di prima; il generico con i valori della fiera è la stessa partita', () => {
   // (B94: la carica del lancio con la palla nella mano è la terza regola del generico: carica=0 la spegne)
-  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1,rientroGiusto=0,finePuntoMorbido=0,compagniInerzia=0,lentaInerzia=0,cpuPianta=0,doppioSpazio=0,campoLimiti=0,pausaRincorsa=0,corsaIndietro=0');
+  // (audit per il lancio, dati della fiera: «Perfetto» più largo in anticipo a casa, tempo.perfettoAnticipo: 0 lo spegne)
+  const fiera = impronta(), forzato = impronta('--edizione=generico', '--gioco=cpuImpatto=1.32,lancioVy=6.32,carica=0,lancioSopra=0,salitaRete=1,rientroGiusto=0,finePuntoMorbido=0,compagniInerzia=0,lentaInerzia=0,cpuPianta=0,doppioSpazio=0,campoLimiti=0,pausaRincorsa=0,corsaIndietro=0,perfettoAnticipo=0');
   assert.equal(fiera.edizione, 'torino-2026');
   assert.equal(fiera.hash, IMPRONTA_FIERA, JSON.stringify(fiera));
   assert.equal(forzato.edizione, 'generico');
-  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete, rientro dopo il colpo, pausa tra i punti, inerzia dei compagni e di «Lenta», CPU piantata prima del colpo, compagni del doppio che non si attraversano, frenata prima dei limiti del campo, passo svelto nella pausa per chi è lontano dal posto, corsa più piano verso il fondo) sono le sole differenze di gioco tra generico e fiera');
+  assert.equal(forzato.hash, IMPRONTA_FIERA, 'le regole del pacchetto (CPU, lancio, carica del lancio, salita a rete, rientro dopo il colpo, pausa tra i punti, inerzia dei compagni e di «Lenta», CPU piantata prima del colpo, compagni del doppio che non si attraversano, frenata prima dei limiti del campo, passo svelto nella pausa per chi è lontano dal posto, corsa più piano verso il fondo, «Perfetto» in anticipo) sono le sole differenze di gioco tra generico e fiera');
   // la CPU della fiera colpisce sempre entro 1,32 m, quasi sempre vicino al limite
   assert.ok(fiera.dzMax < 1.32 && fiera.dzMediana > 1.15, JSON.stringify(fiera));
   assert.ok(fiera.battutaMediana > 3.3, `battuta nella fiera a ${fiera.battutaMediana} m`);
