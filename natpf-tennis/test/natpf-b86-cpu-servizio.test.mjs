@@ -37,7 +37,7 @@ test('B86 gioco: valori dei pacchetti (generico 0,7 m e 5,4 m/s; fiera 1,32 m e 
   // (pausaRincorsa: nella pausa chi è lontano dal posto del servizio ci arriva, solo nel generico)
   // (corsaIndietro: chi gioca corre più piano all'indietro (R3 ridotto), solo nel generico)
   // (audit per il lancio, rilievo 6: profonditaLenta, la palla della CPU più corta a «Lenta», solo nel generico: −1,6; la fiera 0)
-  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1, compagniInerzia: 1, lentaInerzia: 1, cpuPianta: 1, doppioSpazio: 1, campoLimiti: 1, pausaRincorsa: 1, corsaIndietro: 1, profonditaLenta: -1.6 });
+  assert.deepEqual({ ...GENERICO.gioco }, { cpuImpatto: 0.7, lancioVy: 5.4, lancioSopra: 0.5, salitaRete: 0, rientroGiusto: 1, finePuntoMorbido: 1, compagniInerzia: 1, lentaInerzia: 1, cpuPianta: 1, doppioSpazio: 1, campoLimiti: 1, pausaRincorsa: 1, corsaIndietro: 1, profonditaLenta: -0.8 });
   assert.deepEqual({ ...TORINO.gioco }, { cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0, corsaIndietro: 0, profonditaLenta: 0 });
   assert.deepEqual({ ...GIOCO_FIERA }, { ...TORINO.gioco });
   assert.equal(cpuImpatto(), 1.32); assert.equal(lancioVy(), 6.32);

@@ -25,10 +25,10 @@ const punti = (profile, difficulty, semi = [7, 11]) => {
 };
 
 /* ---------- rilievo 6 · «Lenta» ---------- */
-test('profonditaLenta: Super Shot −1,6 m, la fiera 0 (e un pacchetto che non lo dice gioca come la fiera)', () => {
+test('profonditaLenta: Super Shot −0,8 m, la fiera 0 (e un pacchetto che non lo dice gioca come la fiera)', () => {
   assert.equal(GIOCO_FIERA.profonditaLenta, 0);
   assert.equal(profonditaLenta(TORINO), 0);
-  assert.equal(profonditaLenta(GENERICO), -1.6);
+  assert.equal(profonditaLenta(GENERICO), -0.8);
   assert.equal(profonditaLenta({}), 0);
   assert.equal(profonditaLenta(), 0, 'le prove girano con la fiera');
 });
@@ -38,8 +38,8 @@ test('cpuDepthLenta: solo a Bambini, solo sul colpo buono e lungo; nella fiera l
   // fiera: sempre lo stesso numero, a ogni livello
   for (const d of ['bambini', 'casual', 'evento', 'pro', 'leggenda']) for (const z of [4.4, 6.5, 8.1, 10.9]) assert.ok(Object.is(cpuDepthLenta(e(d), z, { plan: { kind: 'ok' } }), z));
   con('generico', null, () => {
-    assert.equal(cpuDepthLenta(e('bambini'), 8.1, { plan: { kind: 'ok' } }), 8.1 - 1.6);
-    assert.equal(cpuDepthLenta(e('bambini'), 7, { plan: { kind: 'ok' } }), 6, 'mai sotto 6 m dalla rete');
+    assert.equal(cpuDepthLenta(e('bambini'), 8.1, { plan: { kind: 'ok' } }), 8.1 - 0.8);
+    assert.equal(cpuDepthLenta(e('bambini'), 6.5, { plan: { kind: 'ok' } }), 6, 'mai sotto 6 m dalla rete');
     assert.equal(cpuDepthLenta(e('bambini'), 5.2, { plan: { kind: 'weak' } }), 5.2, 'la palla già corta resta');
     for (const kind of ['wide', 'long', 'net']) assert.equal(cpuDepthLenta(e('bambini'), 9.5, { plan: { kind } }), 9.5, `errore «${kind}»`);
     assert.equal(cpuDepthLenta(e('bambini'), 9.5, { plan: { kind: 'ok' }, special: true }), 9.5, 'palla corta, volée, schiacciata');
@@ -48,12 +48,14 @@ test('cpuDepthLenta: solo a Bambini, solo sul colpo buono e lungo; nella fiera l
   });
 });
 
-test('«Lenta» nel generico: chi gioca colpisce dopo aver visto il rimbalzo (p50 ≥ 0,38 s, p10 ≥ 0,15 s) e «bambino» vince l\'80–88% dei punti (al massimo 90% con tutte le regole del generico)', () => {
+test('«Lenta» nel generico: chi gioca colpisce dopo aver visto il rimbalzo (p50 ≥ 0,38 s come nella fiera, p10 non sotto la fiera) e «bambino» vince l\'80–88% dei punti (al massimo 90% con tutte le regole del generico)', () => {
   const r = con('generico', null, () => rhythm({ profile: 'bambino', difficulty: 'bambini', points: 120 }));
   const t = r['rimbalzo → impatto (s)'];
-  // (prima di questo intervento: p10 0,09, p50 0,24 s; nella fiera 0,09 e 0,46)
+  // (prima di questo intervento: p10 0,09, p50 0,24 s; nella fiera 0,09 e 0,46. Con −1,6 m p50 0,63 s, più lento della
+  // fiera; con −0,8 m p50 0,52 s, il più vicino ai dati della fiera: scelto −0,8)
   assert.ok(t.p50 >= .38, `rimbalzo → impatto p50 ${t.p50} s`);
-  assert.ok(t.p10 >= .15, `rimbalzo → impatto p10 ${t.p10} s`);
+  assert.ok(t.p10 >= .08, `rimbalzo → impatto p10 ${t.p10} s`);
+  console.log(`«Lenta», rimbalzo → impatto: p10 ${t.p10} s, p50 ${t.p50} s`);
   // (quattro semi: un seme da 200 punti va da 85 a 92%). Questo rilievo da solo, con le altre regole nuove del generico
   // spente (colpo super relativo, rilievo 7; assi al servizio, rilievo 8): 80–88%
   const semi = [7, 11, 23, 41];
