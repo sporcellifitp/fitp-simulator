@@ -154,8 +154,15 @@ export const giocoForzatoVal = k => (Number.isFinite(giocoForzato?.[k]) ? giocoF
 // modalità fiera, come sempre, e senza modalità fiera il gioco resta quello di prima.
 //   perfettoAnticipo: unità della finestra di «Perfetto» dalla parte dell'anticipo (come FAIR_PERFECT della modalità fiera,
 //                     natpf_skill.fairPerfect); null = 0,35 di sempre
-// Nei banchi si spengono con impostaGioco({ perfettoAnticipo: 0 }) (la prova dell'impronta della fiera, b86)
+//   anticipo:         'adattivo' = il gesto del telefono vale come fatto più tardi dell'anticipo abituale di chi gioca
+//                     (mediana dei suoi ultimi colpi, da 0 a 150 ms, al più 10 ms a colpo: natpf_impact.ANTICIPO), ricordato
+//                     con il telefono (natpf_telefoni_noti.js); null = nessuna correzione fuori dalla modalità fiera
+// Nei banchi si spengono con impostaGioco({ perfettoAnticipo: 0, anticipoAdattivo: 0 }) (la prova dell'impronta della fiera, b86)
 export const tempoEdizione = (ed = edizione()) => ed?.tempo || null;
+export function anticipoAdattivo(ed = edizione()){
+  const f = giocoForzatoVal('anticipoAdattivo'); if (f != null) return f > 0;
+  return tempoEdizione(ed)?.anticipo === 'adattivo';
+}
 export function perfettoAnticipo(ed = edizione()){
   const f = giocoForzatoVal('perfettoAnticipo'); if (f != null) return f > 0 ? f : null;
   const v = tempoEdizione(ed)?.perfettoAnticipo; return Number.isFinite(v) && v > 0 ? v : null;

@@ -24,7 +24,7 @@ export default Object.freeze({
   gioco: Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0, corsaIndietro: 0 }),   // B86: CPU e lancio del servizio come sempre (il generico: 0,7 m e 5,4 m/s)
   lancio: Object.freeze({ carica: null, rilascio: null, braccio: null, pallaVera: null }),   // B94: lancio e palla come sempre
   colpi: Object.freeze({ auraShot: false }),          // B86: in fiera «Super!» e l'aura dei personaggi 3D come oggi
-  tempo: Object.freeze({ perfettoAnticipo: null }),   // audit per il lancio: il tempo del colpo lo corregge la modalità fiera (B56, B71), come sempre
+  tempo: Object.freeze({ perfettoAnticipo: null, anticipo: null }),   // audit per il lancio: il tempo del colpo lo corregge la modalità fiera (B56, B71), come sempre
   regole: Object.freeze({ battuta: null }),
   guida: Object.freeze({ clip: null, asciutta: false }),   // B97.13d: clip della guida di sempre (public/guide/*.jpg)
   controlli: Object.freeze({ webcam: null }),   // B95.8: la webcam si sceglie come sempre

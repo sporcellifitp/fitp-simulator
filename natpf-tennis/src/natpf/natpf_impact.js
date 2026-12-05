@@ -22,6 +22,7 @@ import { skillLevel } from './natpf_skill.js';
 import { helpOf, helpLevel, openRun } from './natpf_duo_rules.js';
 import { NET_PLAY } from './natpf_net_play.js';
 import { runProfile, firstStep, afterHold, runTime, startHold, runThrough, lentaProfile, corsaVmax } from './natpf_movement.js'; // B32: accelerazione e primo passo
+import { anticipoAdattivo } from './natpf_edition.js'; // audit per il lancio: anticipo di chi gioca corretto a casa (tempo.anticipo)
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -388,7 +389,8 @@ const isP2 = (engine, actor) => !!actor && actor === engine.opponent;
 export const lateMargin = (engine, actor) => (isP2(engine, actor) && !engine.versus?.local ? P2_LATE_MARGIN : 0) + (helpOf(engine, actor)?.late || 0)
   + (engine?.isMultiplayer || actor !== engine?.player ? 0 : finite(skillLevel(engine?.matchConfig?.difficulty).lateMargin));
 const pendKey = (engine, actor) => (isP2(engine, actor) ? 'pendingP2Swing' : 'pendingUserSwing');
-const strike = (engine, actor, evt) => (isP2(engine, actor) ? engine._attemptP2RallyStrike(evt) : engine._attemptPlayerRallyStrike(evt, !1));
+// (audit per il lancio: il colpo preso insegna l'anticipo abituale di chi l'ha fatto, learnAnticipo; spento, niente)
+const strike = (engine, actor, evt) => { const ok = isP2(engine, actor) ? engine._attemptP2RallyStrike(evt) : engine._attemptPlayerRallyStrike(evt, !1); if (ok) learnAnticipo(engine, actor, evt); return ok; };
 // palla corta o pallonetto confermati dalla forma del colpo (natpf_stroke_intent.js)
 export const deliberateSpecial = (e = {}, conf = .15) => ['drop', 'lob'].includes(e.natpf?.intent?.shot) && finite(e.natpf.intent.conf) >= conf && finite(e.natpf.angle) >= 15;
 // Gesto morbido in attesa all'arrivo della palla (diagnostica 20261030-142317, 3 colpi su 13): una palla corta o un gesto
@@ -427,6 +429,64 @@ export function ballAtGesture(b, lat){
 // ritardo e «palla passata» si allargano di altrettanto (prima con 0,1 s il picco era accettato fino a +68 ms dopo il punto
 // d'impatto con una palla a 15 m/s, invece di +168 ms, e da 28 m/s in su bisognava colpire prima che la palla arrivasse)
 export const eventAnticipation = e => (e?.natpf?.aim === 'swing' ? clamp(finite(e.natpf.ant), 0, .15) : 0);
+// Audit per il lancio (dati della fiera, rilievo 1, docs/audit-lancio/rilievi/dati-natpf.md): a casa la correzione del B56
+// non è fissa (i 100 ms sono dello schermo e dei telefoni dello stand; a casa la TV aggiunge il suo ritardo, che fa colpire
+// più tardi) ma di ogni giocatore, solo se il pacchetto lo chiede (tempo.anticipo 'adattivo', il generico; la fiera no).
+// L'anticipo abituale è la mediana degli ultimi «keep» colpi presi (scambi di prova compresi) misurati senza correzione
+// (natpfTau + la correzione usata), da «min» colpi. Si toglie solo l'anticipo oltre «centro» s: i profili simulati dei banchi,
+// su cui il gioco è tarato, colpiscono già da soli 20–100 ms prima del punto d'impatto (mediana; il tennista a Media 100 ms)
+// e lì il gioco funziona (con «centro» 0 il tennista senza anticipo in più perdeva 4–8 punti su 100 e andava fuori il doppio).
+// La correzione va verso quel valore per «gain» della distanza a colpo e mai più di «step» s (la mediana di pochi colpi
+// oscilla di ±40 ms anche per chi colpisce sempre allo stesso modo), e resta tra 0 e «max» s (il limite dell'anticipo di
+// natpf_phone_racket: si corregge solo chi colpisce in anticipo). Si applica come quella della fiera: tolta dalla latenza
+// del gesto e scritta in natpf.ant, quindi voto, direzione, «palla passata» e limite in ritardo si spostano insieme (B71).
+// natpf.antAd = la correzione adattiva usata (anche 0), per misurare il colpo grezzo. «range»: colpi più lontani di così
+// dal punto d'impatto (s) non insegnano. Banco (scripts/audit/rally-balance.mjs, profili simulati, 5 semi × 200 punti):
+// con 120 ms di anticipo in più a Media (amatore) Perfetto 42,9 → 52,7% e punti persi con la palla fuori 17,6 → 10,9%, a
+// Esperto (tennista) 19,6 → 39,1% e 18,9 → 4,8%; senza anticipo in più tutto entro ±2 punti (test/natpf-audit-tempo)
+export const ANTICIPO = Object.freeze({ keep: 12, min: 3, centro: .09, gain: .3, step: .01, max: .15, range: .4 });
+const medianOf = a => { const v = [...a].sort((x, y) => x - y), m = v.length >> 1; return v.length % 2 ? v[m] : (v[m - 1] + v[m])/2; };
+export function createAnticipo(start = 0){
+  const h = []; let v = clamp(finite(start), 0, ANTICIPO.max);
+  return {
+    get value(){ return v; },
+    get count(){ return h.length; },
+    // raw: anticipo del colpo senza correzione (s, + in anticipo)
+    add(raw){
+      if (!Number.isFinite(raw) || Math.abs(raw) > ANTICIPO.range) return v;
+      h.push(raw); if (h.length > ANTICIPO.keep) h.shift();
+      if (h.length >= ANTICIPO.min){ const want = clamp(medianOf(h) - ANTICIPO.centro, 0, ANTICIPO.max); v = clamp(v + clamp((want - v)*ANTICIPO.gain, -ANTICIPO.step, ANTICIPO.step), 0, ANTICIPO.max); }
+      return v;
+    },
+    // start: valore da cui ripartire (telefono già noto: quello ricordato), senza colpi
+    reset(start = 0){ h.length = 0; v = clamp(finite(start), 0, ANTICIPO.max); },
+  };
+}
+const antKey = (engine, actor) => (isP2(engine, actor) ? 'p2' : 'player');
+// modello dell'anticipo di chi gioca (role 'p1' | 'p2', o l'attore): uno per giocatore, tenuto nel motore per tutte le partite
+export function anticipoModel(engine, who){
+  if (!engine) return null;
+  const k = who === 'p2' ? 'p2' : who === 'p1' || who === 'player' || who == null ? 'player' : antKey(engine, who);
+  const all = (engine.natpfAnticipo ||= {});
+  return (all[k] ||= createAnticipo());
+}
+// l'evento del telefono con la correzione adattiva (solo nel pacchetto che la accende, solo per i colpi del telefono e mai
+// sopra quella della fiera: in modalità fiera resta quella del B56); altrimenti lo stesso evento
+export function withAnticipo(engine, e, actor){
+  if (e?.natpf?.aim !== 'swing' || !anticipoAdattivo() || eventAnticipation(e) > 0) return e;
+  const a = anticipoModel(engine, actor)?.value || 0;
+  if (!(a > 0)) return { ...e, natpf: { ...e.natpf, antAd: 0 } };
+  // (solo il limite in anticipo di eventLatency, −0,15 s: quello in ritardo resta dell'evento, natpf.lm compreso, e lat − a
+  // non lo supera mai)
+  const lat = eventLatency(e), next = Math.max(-.15, lat - a), used = +(lat - next).toFixed(3);
+  return { ...e, natpf: { ...e.natpf, latency: +next.toFixed(3), ant: used, antAd: used } };
+}
+// colpo preso: anticipo grezzo = tempo del colpo + correzione adattiva usata (solo per gli eventi passati da withAnticipo)
+function learnAnticipo(engine, actor, evt){
+  const ad = evt?.natpf?.antAd;
+  if (!Number.isFinite(ad) || !Number.isFinite(evt.natpfTau)) return;
+  anticipoModel(engine, actor)?.add(evt.natpfTau + ad);
+}
 // colpo a vuoto «tardi» (queueUserSwing → 'whiff'): l'errore di tempo (lead, s, come natpfTau dei colpi) e la forza del gesto,
 // per il registro dello stand (riga «vuoto»: prima senza ms) e la diagnostica. Solo lettura
 export function lateWhiffMeasure(engine, e, actor){
@@ -440,6 +500,7 @@ export function lateWhiffMeasure(engine, e, actor){
 export function queueUserSwing(engine, e, actor){
   const W = impactWindow(engine.matchConfig?.difficulty), ttc = timeToContact(engine, actor);
   if (ttc == null) return null;
+  e = withAnticipo(engine, e, actor);   // (audit per il lancio: anticipo di chi gioca, solo con tempo.anticipo 'adattivo')
   const lat = eventLatency(e), lead = ttc + lat, now = finite(engine.elapsedTime), ant = eventAnticipation(e);
   // (B25: per chi è aiutato la finestra del livello è più larga, helpLevel; senza aiuto è lo stesso oggetto di prima)
   // … e con il campo aperto chi è in corsa o in allungo ha meno margine (openTight: 1 esatto se spento)

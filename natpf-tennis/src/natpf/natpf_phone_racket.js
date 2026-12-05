@@ -23,8 +23,8 @@ import { createPhoneLink, phoneTestSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { isAppMode, ponteApp } from '@natpf/tennis/app-transport.js';   // B98 TV.1
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
-import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome } from './natpf_edition.js';
-import { telefonoNoto, segnaTelefono, dimenticaTelefono } from './natpf_telefoni_noti.js';   // B96.8
+import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome, anticipoAdattivo } from './natpf_edition.js';
+import { telefonoNoto, segnaTelefono, dimenticaTelefono, aggiornaTelefono } from './natpf_telefoni_noti.js';   // B96.8
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
 import { lanOrigin } from './natpf_lan.js';
@@ -35,7 +35,7 @@ import { calReduce, CAL_VIEW_EMPTY } from './natpf_cal_view.js';
 import { readHand, readP2Hand, writeP2Hand, normalizeHand } from './natpf_hand.js';
 import { strokeIntent, shapeDistinct, strokePower, INTENT } from './natpf_stroke_intent.js';
 import { aimFullNow } from './natpf_aim_level.js';
-import { weakSwing, livePlan, planOf } from './natpf_impact.js';
+import { weakSwing, livePlan, planOf, anticipoModel } from './natpf_impact.js';
 import { SMASH_FROM } from './natpf_stroke_outcome.js';
 import { createTrialLearner, readCalMode, phoneThresholds, TRIAL, TRIAL_SIGN, signedSwing, wantOfSide } from './natpf_trial_learn.js';
 // B45.1: perché cade il collegamento (motivo finale, cadute di oggi per la riga del pannello dello stand)
@@ -1117,6 +1117,7 @@ export class NatpfPhoneRacket {
       return;
     }
     if (this.lagProbe){ this.lagProbe(s); return; }
+    this._salvaAnticipo();   // (audit per il lancio: l'anticipo imparato fin qui va con il telefono)
     // la palla si allontana (l'ha appena colpita chi gioca qui): è il rientro della mano o un gesto a vuoto, non un
     // colpo. Prima il motore faceva comunque partire swing e fruscio della racchetta.
     if (ballMovingAway(this.engine, this.role)){
@@ -1275,6 +1276,7 @@ export class NatpfPhoneRacket {
     this._accSignSeen(d?.accSign, { ua: d?.ua ?? null, prevUa });
     // B96.8 (Super Shot): telefono che ha già fatto gli scambi di prova su questo computer: il verso imparato torna
     if (d?.id && edizione()?.id === 'generico'){ const n = telefonoNoto(d.id); if (n && n.segno !== this.learner.sign) this.learner.ripristina?.(n.segno); }
+    this._anticipoDalTelefono(d);
     if (!d?.axesWait) this._axesSeen(d?.axes);
     this._onStory(d?.story);
   }
@@ -1394,7 +1396,26 @@ export class NatpfPhoneRacket {
   // B96.8 (Super Shot): questo telefono ha già fatto la prima prova su questo computer (scambi di prova da non rifare)
   get provaFatta(){ return edizione()?.id === 'generico' && !!telefonoNoto(this.device?.id); }
   // fine vera degli scambi di prova: si ricorda il telefono con il verso imparato
-  segnaProva(){ return edizione()?.id === 'generico' && segnaTelefono(this.device?.id, { segno: this.learner.sign }); }
+  // (audit per il lancio: con l'anticipo imparato fin qui, pacchetti con tempo.anticipo 'adattivo')
+  segnaProva(){ return edizione()?.id === 'generico' && segnaTelefono(this.device?.id, { segno: this.learner.sign, ...this._anticipoMs() }); }
+  // Audit per il lancio (dati della fiera, rilievo 1; pacchetti con tempo.anticipo 'adattivo', Super Shot): l'anticipo
+  // abituale di chi gioca (natpf_impact.anticipoModel, uno per ruolo nel motore) si ricorda con il telefono. Al «dev» di un
+  // telefono noto torna quello ricordato; un telefono diverso da quello di prima (un'altra persona) riparte da 0; lo stesso
+  // telefono che si ricollega tiene quello che il motore ha imparato
+  _anticipoMs(){ return anticipoAdattivo() ? { anticipo: Math.round((anticipoModel(this.engine, this.role)?.value || 0)*1000) } : {}; }
+  _anticipoDalTelefono(d){
+    if (!anticipoAdattivo() || !d?.id || d.id === this.antId) return;
+    const prev = this.antId, n = telefonoNoto(d.id), m = anticipoModel(this.engine, this.role);
+    this.antId = d.id;
+    if (n && Number.isFinite(n.anticipo)){ m?.reset(n.anticipo/1000); this.antSalvato = n.anticipo; }
+    else if (prev){ m?.reset(0); this.antSalvato = 0; }
+  }
+  // giocando: si scrive quando è cambiato di almeno 5 ms da quello scritto, e solo per un telefono già noto (aggiornaTelefono)
+  _salvaAnticipo(){
+    const id = this.device?.id, a = this._anticipoMs().anticipo;
+    if (!id || a == null || Math.abs(a - (this.antSalvato ?? 0)) < 5) return;
+    if (aggiornaTelefono(id, { anticipo: a })) this.antSalvato = a;
+  }
   // «Ricalibra», «Nuovo giocatore»: la prova si rifà
   dimenticaProva(){ return dimenticaTelefono(this.device?.id); }
   // colpi di prova imparati finora per lato di chi gioca: { forehand, backhand, total }
@@ -1457,6 +1478,7 @@ export class NatpfPhoneRacket {
     const turned = this.learner.sign === -1;
     this.learner.reset(); this.trial = null;
     if (turned) this._signEvent(String(causa || 'nuovo giocatore'), 1);
+    if (anticipoAdattivo()){ anticipoModel(this.engine, this.role)?.reset(0); this.antSalvato = 0; }   // (audit per il lancio)
     this.recalPending = !this.connected;
     if (this.connected && gate) this.waitTutorial(true);
     this.recalibrate();

@@ -66,8 +66,12 @@ export default Object.freeze({
   // Audit per il lancio (dati della fiera, rilievo 1, docs/audit-lancio/rilievi/dati-natpf.md): il tempo del colpo del
   // telefono come allo stand. perfettoAnticipo: «Perfetto» più largo dalla parte dell'anticipo (0,55 unità della finestra
   // invece di 0,35, il FAIR_PERFECT della modalità fiera: allo stand Perfetto dal 25,7 al 34,4%); cambia solo il voto
-  // (natpf_skill.fairPerfect). null (la fiera): «Perfetto» di sempre fuori dalla modalità fiera
-  tempo: Object.freeze({ perfettoAnticipo: 0.55 }),
+  // (natpf_skill.fairPerfect). anticipo 'adattivo': invece dei 100 ms fissi dello stand (B56: lo schermo e i telefoni dello
+  // stand; a casa la TV fa colpire più tardi) il gesto vale come fatto più tardi dell'anticipo abituale di chi gioca,
+  // misurato sui suoi colpi (scambi di prova e primi colpi della partita, da 0 a 150 ms, al più 10 ms a colpo) e ricordato
+  // con il telefono (natpf_impact.ANTICIPO). null (la fiera): «Perfetto» di sempre e nessuna correzione fuori dalla
+  // modalità fiera
+  tempo: Object.freeze({ perfettoAnticipo: 0.55, anticipo: 'adattivo' }),
   // B86 · nomi dei livelli contro il computer nei testi della fine partita (natpf_who.levelName): quelli del menu di Super
   // Shot (natpf_super_shot.LIVELLI). null (la fiera): i nomi di sempre (natpf_who.LEVEL_NAME: Bambini, Facile, Evento…)
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della
