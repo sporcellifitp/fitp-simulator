@@ -1828,3 +1828,18 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   giocato ritrova la durata salvata nel browser. Solo Super Shot: la fiera non usa queste scelte.
 - Verifiche: gioco 2407/2407, sito 408/408, build, impronta della fiera `afbcac23abc18ad4`. Non visto nel browser.
 
+## B98 · «Sincronizza lo schermo» nelle opzioni di Super Shot (05/12/2026)
+
+- File: `natpf-tennis/index.html` (riga `natpf-sincro-row` e riassunto `natpf-sincro-sum`, nascoste di base),
+  `src/natpf/natpf_lobby.js` (riga accesa solo con Super Shot, ritardo salvato sotto; voce `sincro` apre
+  `diag.lagTest.start({ casa: true })`, senza telefono un avviso; con la prova aperta i tasti non vanno al menu),
+  `src/natpf/natpf_lag_test.js` (opzione `casa`: niente riferimento del monitor né nota del ledwall; «Rifai la prova»
+  resta per casa; alla chiusura il fuoco torna alla voce delle opzioni), `test/natpf-b98-sincro.test.mjs` (3 prove).
+- Scelta dell'utente del 05/12 sulla proposta dell'audit (chi gioca con una TV lenta). La misura e il salvataggio sono
+  quelli della diagnostica (`proposeLag`, `writeDisplayLagMs`); il valore comprende anche il tempo di chi gioca, come
+  nella diagnostica. A casa vale (l'anticipo di 100 ms che lo esclude è solo della fiera, `anticipationFor`).
+- Verifiche: gioco 2410/2410, sito 408/408, build, impronta della fiera `afbcac23abc18ad4`. In Chromium a 1280×720 (telefono
+  finto): riga visibile con «non ancora misurato», avviso senza telefono, prova a tutto schermo sopra Super Shot, Esc la
+  chiude e torna alla voce, risultato «Salva 85 ms» senza il pulsante del monitor, dopo «Salva» riga e telefono a 85 ms.
+- Non verificato: con un telefono vero e una TV vera.
+

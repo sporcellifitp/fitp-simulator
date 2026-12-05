@@ -2167,4 +2167,7 @@ Tutto dietro chiavi dell'edizione: nel generico cambiano, in fiera valgono i com
 
 - **Durata di base di Super Shot (05/12/2026, scelta dell'utente):** «Al meglio di 3» (`SCELTE_BASE` in
   `natpf_super_shot.js`); la durata salvata da chi ha già giocato ha la precedenza.
+- **«Sincronizza lo schermo» (05/12/2026, scelta dell'utente):** solo in Super Shot, nelle Opzioni; apre la prova del
+  ritardo della diagnostica con `start({ casa: true })` (senza riferimento del monitor né ledwall) e salva con
+  `diag.saveLag`. Con la prova aperta la lobby non prende i tasti.
 

@@ -22,10 +22,13 @@ export class NatpfLagTest {
 
   get phone(){ return [this.diag.engine.natpfPhone, this.diag.engine.natpfPhone2].find(phone => phone?.ready); }
 
-  start({ seed = Date.now() } = {}){
+  // casa (B98, «Sincronizza lo schermo» nelle opzioni di Super Shot): stessa prova, risultato senza il riferimento del
+  // monitor e senza il ledwall (che sono dello stand); dopo «Salva» o «Chiudi» il fuoco torna alla voce delle opzioni
+  start({ seed = Date.now(), casa = false } = {}){
     const phone = this.phone;
     if (!phone) return false;
     this.cancel();
+    this.casa = !!casa;
     this.result = null;
     this.plan = lagPlan(seed);
     this.t0 = performance.now() + 3000;
@@ -47,7 +50,7 @@ export class NatpfLagTest {
       e.stopPropagation();
       const action = e.target.closest('[data-lag-action]')?.dataset.lagAction;
       if (action === 'close') this.cancel();
-      if (action === 'again') this.start();
+      if (action === 'again') this.start({ casa: this.casa });
       if (action === 'reference'){
         write(REF, { ms: this.result.lagMs, at: Date.now() });
         this.diag.ui?.toast?.('Riferimento del monitor salvato');
@@ -119,17 +122,17 @@ export class NatpfLagTest {
     this.removeProbe = null;
     const result = this.result = estimateLag(this.plan, this.peaks);
     this.diag.recorder.log('stand.provaRitardo', result);
-    const ref = read(REF, null);
+    const ref = this.casa ? null : read(REF, null);
     const hasRef = ref && Number.isFinite(ref.ms) && Date.now() - ref.at <= MAX_AGE;
     const recent = this.recent().map(row => row.ms);
     this.proposed = proposeLag({ lagMs: result.lagMs, refMs: hasRef ? ref.ms : 0, recent });
     const details = result.ok
       ? `<h2>Ritardo misurato: ${result.lagMs} ms</h2><p>${result.hits} colpi su 12 · regolarità ±${result.spreadMs} ms</p>
-         <p>${hasRef ? `Riferimento del monitor: ${ref.ms} ms. Valore proposto: <b>${this.proposed} ms</b>.` : 'Il valore comprende il tempo di chi gioca. Per stimare il ledwall, fai prima una prova sul monitor e salvala come riferimento.'}</p>
+         <p>${this.casa ? `Con «Salva» i colpi del telefono tengono conto di ${this.proposed} ms di ritardo dello schermo.` : hasRef ? `Riferimento del monitor: ${ref.ms} ms. Valore proposto: <b>${this.proposed} ms</b>.` : 'Il valore comprende il tempo di chi gioca. Per stimare il ledwall, fai prima una prova sul monitor e salvala come riferimento.'}</p>
          ${recent.length ? `<p>Ultime misure: ${recent.join(' · ')} ms</p>` : ''}
          ${recent.some(ms => Math.abs(ms - result.lagMs) > 40) ? '<p>Le prove differiscono di oltre 40 ms. Ripeti la prova.</p>' : ''}
          ${this.diag?.ui?.fiera?.on ? `<p data-lag-fiera>${LAG_FAIR_NOTE}</p>` : ''}
-         <button data-lag-action="save">Salva ${this.proposed} ms</button><button data-lag-action="reference">Questa era sul monitor</button>`
+         <button data-lag-action="save">Salva ${this.proposed} ms</button>${this.casa ? '' : '<button data-lag-action="reference">Questa era sul monitor</button>'}`
       : `<h2>Ripeti la misura</h2><p>${failure[result.why]}</p>`;
     this.layer.innerHTML = `<div class="natpf-lagtest-result">${details}<button data-lag-action="again">Rifai la prova</button><button data-lag-action="close">Chiudi</button></div>`;
     this.layer.querySelector('button').focus();
@@ -142,6 +145,7 @@ export class NatpfLagTest {
     this.removeProbe = null;
     this.layer.remove();
     this.layer = null;
-    this.diag.el?.querySelector('[data-diag="lagtest"]')?.focus();
+    if (this.casa){ this.diag.ui?.lobby?.paint?.(); document.querySelector('[data-option="sincro"]')?.focus?.({ preventScroll: true }); }
+    else this.diag.el?.querySelector('[data-diag="lagtest"]')?.focus();
   }
 }

@@ -1127,4 +1127,7 @@ Tutto è sul ramo, con le prove. Il dettaglio di ogni passo è in `docs/WORK_PRO
   chiedo all'utente e ti scrivo qui cosa ha deciso. Continua pure sulle tue aree; i miei file restano card, menu,
   Spogliatoio, «Esci», versioni e documenti vivi.
 - **Decisione dell'utente (05/12):** «Al meglio di 3» come durata di base a casa: fatto (`SCELTE_BASE.durata` '3').
+- **Decisione dell'utente (05/12):** «Sincronizza lo schermo» nelle opzioni di Super Shot: fatto (riga solo in Super Shot,
+  prova del ritardo in versione per casa, `natpf_lag_test.js` con `casa`). Se tocchi `natpf_lag_test.js` o
+  `natpf_lobby._key`, tienine conto.
 
