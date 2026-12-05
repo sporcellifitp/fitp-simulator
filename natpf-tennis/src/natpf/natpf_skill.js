@@ -14,7 +14,7 @@ import { openRun } from "./natpf_duo_rules.js"; // B25: campo aperto tra due per
 import { EVENTO, eventoK, eventoPoint, eventoReset, eventoState, blend } from "./natpf_evento.js"; // B18.2: livello «Evento» adattivo
 import { netOff } from "./natpf_net_play.js"; // B31: regole del gioco a rete (spente solo nelle prove di confronto)
 import { hotCpu } from "./natpf_hot_rally.js"; // B42: scambio caldo, la CPU attacca e sbaglia di più dal 20° colpo
-import { perfettoAnticipo } from "./natpf_edition.js"; // audit per il lancio: «Perfetto» più largo in anticipo anche a casa (tempo)
+import { perfettoAnticipo, profonditaLenta } from "./natpf_edition.js"; // audit per il lancio: «Perfetto» più largo in anticipo anche a casa (tempo); audit per il lancio (rilievo 6): palla della CPU più corta a «Lenta»
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const finite = (v, d = 0) => (Number.isFinite(Number(v)) ? Number(v) : d);
 export const gauss = (rng = Math.random) => { let u = 0, v = 0; while (!u) u = rng(); while (!v) v = rng(); return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v); };
@@ -232,6 +232,18 @@ export { eventoState, eventoK };
 // × tempo di volo dei colpi della CPU nello scambio (Bambini: palla più lenta e un poco più alta); 1 esatto negli altri
 // livelli. Non vale per il pallonetto, già lento
 export const cpuFlightFactor = (engine, shot = '') => (shot === 'LOB' || engine?.isMultiplayer ? 1 : finite(skillLevel(engine?.matchConfig?.difficulty).cpuFlight, 1) || 1);
+// Audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 6; pacchetto: gioco.profonditaLenta, fiera 0):
+// al livello Bambini («Lenta» nel generico) il colpo buono della CPU cade più vicino alla rete di |profonditaLenta| m. Con la
+// CPU che colpisce a 0,7 m davanti a sé (B86) la palla arrivava addosso a chi gioca subito dopo il rimbalzo (0,2 s, come a
+// Esperto; nella fiera 0,4 s). z: distanza dalla rete del bersaglio (m, > 0); special: colpo che sceglie da sé il punto
+// (palla corta, volée, schiacciata, errore voluto in rete). Gli errori «largo» e «lungo» e le palle già corte (≤ 6 m) restano
+// come sono. Con 0 (la fiera) restituisce z identico
+export function cpuDepthLenta(engine, z, { plan = null, special = false } = {}){
+  const d = profonditaLenta();
+  if (!d || special || engine?.isMultiplayer || engine?.matchConfig?.difficulty !== 'bambini' || !(z > 6)) return z;
+  if (plan && (plan.kind === 'wide' || plan.kind === 'long' || plan.kind === 'net')) return z;
+  return Math.max(6, z + d);
+}
 
 // Servizio della CPU (23/10, sera): flight moltiplica il tempo di volo (sotto 1 più veloce), wide quanto va verso gli
 // angoli del quadrato (dirX del motore: ±1 l'angolo). A Pro e Leggenda il servizio è l'arma della CPU: fa correre di

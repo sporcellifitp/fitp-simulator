@@ -2991,6 +2991,7 @@ export class NatpfTennisEngine {
     natpfLeg && ((g = natpfLeg.x), (c = natpfLeg.z), (y = natpfLeg.shot), (f = natpfLeg.flight), (natpfArc = natpfLeg.arc), (m = natpfLeg.net));
     // B31: la Leggenda schiaccia la palla alta (il bersaglio resta quello che ha scelto, il colpo è teso e veloce)
     natpfLeg && natpfNet && natpfNet.kind === "smash" && !natpfLeg.net && ((y = "FLAT"), (f = NP.NET_PLAY.cpu.smashFlight.pro), (natpfArc = null));
+    c = NS.cpuDepthLenta(this, c, { plan: natpfPlan, special: !!(natpfNet || natpfDropC || natpfLeg || m) }); // audit per il lancio (rilievo 6): a «Lenta» del generico la palla buona cade più corta (c identico nella fiera)
     const d = this.ball.pos.clone(), natpfSmashC = this.natpfCpuShot?.kind === "smash";
     (d.y = Math.max(0.82, Math.min(natpfSmashC ? 2.9 : 1.68, d.y))), this.ball.pos.copy(d);
     // NATPF varietà: altezza sulla rete e top spin dal tipo di colpo e dalla forza (prima: top spin fisso 13 per tutti)

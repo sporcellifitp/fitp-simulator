@@ -3,6 +3,7 @@
 // dove si colpisce, che velocità ha la palla, e dove sarebbe il colmo dopo il rimbalzo. Regole vere del motore, profili
 // simulati (scripts/audit/rally-balance.mjs). Non dice se il ritmo è giusto per una persona: lo confronta prima e dopo.
 //   npm run audit:rhythm [-- --points=120 --difficulty=pro --profiles=tennista,medio]
+// (audit per il lancio, 05/12, rilievo 6: anche Bambini, «Lenta» nel generico, tra i livelli di base: rimbalzo → impatto)
 import { pathToFileURL } from 'node:url';
 import { simulate } from './rally-balance.mjs';
 
@@ -49,7 +50,7 @@ export function rhythm({ profile = 'tennista', difficulty = 'pro', points = 120,
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href){
   const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=')[1];
-  for (const difficulty of (arg('difficulty') ? arg('difficulty').split(',') : ['casual', 'pro', 'leggenda'])) for (const profile of (arg('profiles') ? arg('profiles').split(',') : ['tennista', 'medio'])){
+  for (const difficulty of (arg('difficulty') ? arg('difficulty').split(',') : ['bambini', 'casual', 'pro', 'leggenda'])) for (const profile of (arg('profiles') ? arg('profiles').split(',') : ['tennista', 'medio'])){
     const r = rhythm({ profile, difficulty, points: +(arg('points') || 120) });
     console.log(`\n${difficulty}/${profile} (${r.n} palle riprese)`);
     for (const [k, v] of Object.entries(r)) if (k !== 'n') console.log(`  ${k.padEnd(30)} ${typeof v === 'object' ? `p10 ${v.p10}  p50 ${v.p50}  p90 ${v.p90}` : v}`);

@@ -142,7 +142,12 @@ export const AURA_SHOT_TESTI = Object.freeze({
 //               accelerazione e frenata (playerRun, non «Lenta») all'indietro, verso il proprio fondo, corre al più
 //               (1 − CORSA.indietro) della velocità massima (prima fino a 9–10 m/s di schiena); il piano d'intercetto usa
 //               lo stesso tetto (natpf_movement.corsaVmax); accelerazione e frenata restano quelle; 0 = come sempre
-export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0, corsaIndietro: 0 });
+//   profonditaLenta: audit per il lancio (05/12, docs/audit-lancio/rilievi/dati-natpf.md rilievo 6): metri di cui il colpo
+//               buono della CPU al livello Bambini («Lenta») cade più vicino alla rete (negativo: più corto). Con la CPU che
+//               colpisce a 0,7 m (cpuImpatto) chi gioca a «Lenta» doveva colpire 0,2 s dopo il rimbalzo invece di 0,4 come
+//               nella fiera; la palla più corta gli ridà il tempo di leggere il rimbalzo (natpf_skill.cpuDepthLenta). 0: come
+//               sempre
+export const GIOCO_FIERA = Object.freeze({ cpuImpatto: 1.32, lancioVy: 6.32, lancioSopra: 0, salitaRete: 1, rientroGiusto: 0, finePuntoMorbido: 0, compagniInerzia: 0, lentaInerzia: 0, cpuPianta: 0, doppioSpazio: 0, campoLimiti: 0, pausaRincorsa: 0, corsaIndietro: 0, profonditaLenta: 0 });
 // valori forzati per le prove e i banchi (null: quelli del pacchetto)
 let giocoForzato = null;
 export function impostaGioco(v){ giocoForzato = v ? Object.freeze({ ...v }) : null; return giocoForzato; }
@@ -205,6 +210,7 @@ export const doppioSpazio = (ed = edizione()) => giocoVal('doppioSpazio', ed) > 
 export const campoLimiti = (ed = edizione()) => giocoVal('campoLimiti', ed) > 0;
 export const pausaRincorsa = (ed = edizione()) => giocoVal('pausaRincorsa', ed) > 0;
 export const corsaIndietro = (ed = edizione()) => giocoVal('corsaIndietro', ed) > 0;
+export const profonditaLenta = (ed = edizione()) => Math.min(0, giocoVal('profonditaLenta', ed));
 // rientroGiusto: secondi piantati dopo il colpo (l'accompagnamento dura 0,36 s nel motore: metà con i piedi fermi), margine
 // d'arrivo prima del rimbalzo dall'altra parte, e tempo minimo della corsa dopo la pianta (palla corta o colpo al volo)
 export const RIENTRO = Object.freeze({ pianta: 0.18, margine: 0.1, minimo: 0.25 });
