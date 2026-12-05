@@ -6,7 +6,7 @@
 // La Fiera non ha le movenze: lì il disegno deve restare identico (impronta).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cattura, misuraColpi, mediana } from './movenze-contatto.mjs';
+import { cattura, misuraColpi, mediana, massimo } from './movenze-contatto.mjs';
 import { movenzeAttive, previsione, colpoAtteso, MOV } from '../src/natpf/natpf_movenze.js';
 import { contattoAttivo } from '../src/natpf/natpf_contatto_visivo.js';
 import { impostaEdizione } from '../src/natpf/natpf_edition.js';
@@ -27,17 +27,30 @@ test('Super Shot, personaggi 3D · colpi della CPU: la racchetta arriva sulla pa
   for (const tipo of ['forehand', 'backhand']){
     const g = gruppo(M, 'cpu', tipo);
     assert.ok(g.length >= 5, `abbastanza colpi da misurare (${tipo}: ${g.length})`);
-    // (oggi 0,14 e 0,03 m; prima 0,51 e 0,43 m)
-    assert.ok(med(g, 'salto') < 0.25, `${tipo}: nel fotogramma del colpo il centro delle corde fa ${med(g, 'salto').toFixed(2)} m (mediana)`);
-    // (oggi 0,15 e 0,02 m)
-    assert.ok(med(g, 'errore') < 0.25, `${tipo}: nel fotogramma del colpo le corde sono a ${med(g, 'errore').toFixed(2)} m dal punto da cui la palla riparte (mediana)`);
+    // (oggi 0,04 e 0,03 m; prima 0,51 e 0,43 m)
+    assert.ok(med(g, 'salto') < 0.15, `${tipo}: nel fotogramma del colpo il centro delle corde fa ${med(g, 'salto').toFixed(2)} m (mediana)`);
+    // (oggi 0,05 e 0,02 m)
+    assert.ok(med(g, 'errore') < 0.15, `${tipo}: nel fotogramma del colpo le corde sono a ${med(g, 'errore').toFixed(2)} m dal punto da cui la palla riparte (mediana)`);
     // prima del colpo la racchetta si muove almeno la metà di quanto si muove nel fotogramma del colpo
-    // (oggi 12,7 contro 8,3 m/s e 5,1 contro 1,9; prima, nel rovescio, 2,6 contro 25,7)
+    // (oggi 12,7 contro 2,6 m/s e 5,1 contro 1,9; prima, nel rovescio, 2,6 contro 25,7)
     assert.ok(med(g, 'vPrima') >= 0.5*med(g, 'vColpo'), `${tipo}: ${med(g, 'vPrima').toFixed(1)} m/s nei 4 fotogrammi prima, ${med(g, 'vColpo').toFixed(1)} m/s nel colpo`);
     fermi += g.reduce((a, m) => a + m.fermi, 0);
   }
-  // (oggi 0; prima 8)
+  // (oggi 1: un pallonetto in cui il motore fa partire il suo swing prima che la palla arrivi; prima 8)
   assert.ok(fermi <= 2, `fotogrammi con la racchetta ferma nei 4 prima del colpo: ${fermi}`);
+});
+
+test('Super Shot, personaggi 3D · colpi della CPU: il manico non gira più di colpo nel pugno e il gomito non scatta', () => {
+  const { M } = partita3d();
+  const d = gruppo(M, 'cpu', 'forehand'), r = gruppo(M, 'cpu', 'backhand');
+  // giro del manico nel pugno, al più in un fotogramma (mediana dei colpi). Oggi 28° e 14°; prima 103° e 108°.
+  // (non «pochi gradi»: il polso del modello non arriva alla presa di un tennista e una parte del giro resta nel pugno)
+  assert.ok(med(d, 'giroPugno') < 50, `dritto: ${med(d, 'giroPugno').toFixed(0)}° in un fotogramma`);
+  assert.ok(med(r, 'giroPugno') < 30, `rovescio: ${med(r, 'giroPugno').toFixed(0)}° in un fotogramma`);
+  // gomito, al più in un fotogramma. Oggi mediana 26° e 9°, peggiore 47° e 26°; prima mediana 66° e 81°, peggiore 111° e 131°
+  assert.ok(med(d, 'gomito') < 40 && med(r, 'gomito') < 25, `gomito (mediana): dritto ${med(d, 'gomito').toFixed(0)}°, rovescio ${med(r, 'gomito').toFixed(0)}°`);
+  const peggio = massimo([...d, ...r].map(m => m.gomito));
+  assert.ok(peggio < 65, `gomito, il colpo peggiore: ${peggio.toFixed(0)}° in un fotogramma`);
 });
 
 test('Super Shot, personaggi 3D · colpi di chi gioca (gesto senza preavviso): la racchetta è già in moto e il recupero è breve', () => {
@@ -48,10 +61,13 @@ test('Super Shot, personaggi 3D · colpi di chi gioca (gesto senza preavviso): l
   assert.ok(med(g, 'salto') < 0.4, `nel fotogramma del colpo il centro delle corde fa ${med(g, 'salto').toFixed(2)} m (mediana)`);
   for (const tipo of ['forehand', 'backhand']){
     const t = gruppo(M, 'giocatore', tipo);
-    // (oggi 12,2 contro 11,2 m/s e 6,7 contro 12,2; prima 18,9 contro 38,7 e 5,1 contro 43,3)
+    // (oggi 12,0 contro 10,6 m/s e 5,9 contro 11,3; prima 18,9 contro 38,7 e 5,1 contro 43,3)
     assert.ok(med(t, 'vPrima') >= 0.4*med(t, 'vColpo'), `${tipo}: ${med(t, 'vPrima').toFixed(1)} m/s nei 4 fotogrammi prima, ${med(t, 'vColpo').toFixed(1)} m/s nel colpo`);
   }
   assert.equal(g.reduce((a, m) => a + m.fermi, 0), 0, 'nessun fotogramma con la racchetta ferma nei 4 prima del colpo');
+  // (oggi mediana 34° il manico nel pugno e 24° il gomito; prima 63° e 43°)
+  assert.ok(med(g, 'giroPugno') < 55, `manico nel pugno: ${med(g, 'giroPugno').toFixed(0)}° in un fotogramma (mediana)`);
+  assert.ok(med(g, 'gomito') < 40, `gomito: ${med(g, 'gomito').toFixed(0)}° in un fotogramma (mediana)`);
 });
 
 test('Super Shot, personaggi costruiti nel codice: anche la loro racchetta arriva sulla palla; la partita è la stessa dei 3D', () => {

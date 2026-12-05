@@ -897,7 +897,9 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
   if (_sF.lengthSq() < 1e-8) _sF.set(0, 0, 1).addScaledVector(_sD, -_sD.z);
   _sF.normalize();
   // mano: la presa più naturale per il polso (verso del palmo)
+  rig.presaTieni = mirata && MV.cw > 0.35;
   const sg = bestFist(rig, side, _S, _sH, _sD, _sF, dt, true);
+  rig.presaTieni = false;
   // racchetta nel pugno, orientata come la mano
   rig.group.updateMatrixWorld(true);
   const s = racketScale(actor), Hw = side.hand.bone.matrixWorld;
@@ -977,8 +979,9 @@ function poseStrokeArms(rig, actor, side, other, handB, dt, clap){
 // Restituisce quanto tiene la posa dell'impatto (per il piatto). Scrive _sH e _sD (bersagli del polso e del manico).
 // entra: secondi per raggiungere una correzione cambiata di colpo; vicina: di quanto deve cambiare (m) per dirla «di colpo»;
 // palla: quanto in fretta si passa dalla palla prevista a quella del colpo (1/s); braccio: quota della portata del braccio
-// usata; prove: tentativi del braccio per fotogramma; giroMax: giro del manico verso la palla, al più (rad)
-export const CONTATTO_MOV = Object.freeze({ entra: 0.045, vicina: 0.1, palla: 90, braccio: 0.95, prove: 3, giroMax: 1.3 });
+// usata; prove: tentativi del braccio per fotogramma; giroMax: giro del manico verso la palla, al più (rad);
+// presa: vicino al colpo la presa cambia solo se l'altra è meglio di tanto (m del modello; di solito 0,06: bestFist)
+export const CONTATTO_MOV = Object.freeze({ entra: 0.045, vicina: 0.1, palla: 90, braccio: 0.95, prove: 3, giroMax: 1.3, presa: 0.15 });
 const _auB = new THREE.Vector3(), _auP = new THREE.Vector3(), _auT = new THREE.Vector3(), _auG = new THREE.Vector3(), _auF = new THREE.Vector3(), _auV = new THREE.Vector3(), _auW = new THREE.Vector3();
 const _auQ = new THREE.Quaternion(), _auH = new THREE.Quaternion();
 function mirataMovenze(rig, actor, side, MV, st, cv, m, k, dt){
@@ -1102,7 +1105,10 @@ function bestFist(rig, side, S, P, D, F, dt, sola){
     _sz.copy(D).multiplyScalar(hz); _sx.copy(F).multiplyScalar(g); _sy.crossVectors(_sz, _sx);
     _cQ.setFromRotationMatrix(_sM.makeBasis(_sx, _sy, _sz));
     solveFist(rig, side, S, _cP, _cQ, 0);
-    const e = fistError(side, _cP, _cQ) + (prima && prima !== n ? isteresi : 0);
+    // (audit per il lancio: nello swing mirato, rig.presaTieni, la presa cambia solo se l'altra è meglio di CONTATTO_MOV.presa:
+    // prima a ridosso del colpo passava da una all'altra e la mano girava intorno al manico. Non «mai»: tenuta a ogni costo
+    // restava quella sbagliata e a swing finito la racchetta scattava per tornare all'altra)
+    const e = fistError(side, _cP, _cQ) + (prima && prima !== n ? (rig.presaTieni ? CONTATTO_MOV.presa/rig.scale : isteresi) : 0);
     if (e < best - 1e-6){ best = e; sg = g*hz*side.handleZ; _cB.copy(_cQ); pick = n; }
   }
   // (... e quando cambia lo stesso, la mano passa dall'orientamento di prima a quello nuovo in CAMBIO_PRESA s)
