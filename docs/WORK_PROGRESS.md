@@ -1808,3 +1808,15 @@ Dalla verifica finale nel browser del B87 (scratchpad `b87/verifica-finale/RIEPI
   nessuna sovrapposizione nella barra a 720×1280, 1024×768, 1280×720, 1920×1080. Gioco 2361/2361, sito 376/376, Windows 73/73.
 - Non verificato: in Windows vero (serve una versione nuova del programma: il ponte è nel preload).
 
+## B98 · Commit dell'audit per il lancio presi su natpf-simulator (05/12/2026)
+
+- File: tutti quelli del ramo `claude/audit-gameplay-lancio` fino a `0c74852` (elenco e numeri in
+  `docs/audit-lancio/LEGGIMI.md` §7); di mio solo `natpf-tennis/test/natpf-b90-super-shot.test.mjs`.
+- Intervento: avanzamento lineare (il ramo dell'audit conteneva già `cdcedcd`), nessun conflitto. Prova D4: `conSuperShot`
+  aspetta lo stesso `import()` di `natpf_ui` e a ogni giro lascia 2 ms veri al caricatore delle prove
+  (`node:timers/promises`), invece di 20 giri di `setImmediate` che sotto carico non bastavano.
+- Verifiche: gioco 2407/2407, sito 408/408, programma Windows 78/78, build, impronta della fiera `afbcac23abc18ad4`;
+  `natpf-b90-super-shot.test.mjs` 18/18 passate, sei in parallelo su 4 processori. Scena di fine partita: parte con la
+  schermata finale (scritta della partita fino a 2,6 s, poi 1,8 s), quindi dopo la frenata dell'audit (al più 1,2 s).
+- Non verificato: telefono vero, reti vere, Windows vero (come scritto dall'audit); nessuna versione nuova.
+
