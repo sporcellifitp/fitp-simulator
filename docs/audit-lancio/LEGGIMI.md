@@ -128,6 +128,29 @@ dopo 1,6 s (prima 2,5). **Valori scelti a tavolino: da confermare su reti vere.*
 **Piccole cose**: `peer.reconnect()` protetto anche nel ramo normale di `link.js`; contatori del canale veloce e dei salti
 dell'orologio nella diagnostica (`link.stats()`, `natpfP2p.fast`).
 
+**Correzioni del 05/12** (richiesta dell'utente: «applica tutte le correzioni individuate»):
+
+- **Punto perso nel buco della rete** · `natpf_phone_watch.js` (`puntoNelBuco`, `PROTEGGI`), `natpf_ui.js`
+  (`_phoneWatchTick`, `_holdAction`), `game_engine.js` (`natpfPrimaDelPunto`), `link.js` (`stats().silentMs`). A casa
+  via internet, se la pausa è per la rete e il telefono taceva già da almeno 250 ms prima della fine del punto, alla
+  ripresa il punto perso si rigioca con il punteggio di prima e un avviso. Un punto vinto resta.
+- **Colpi arrivati 0,3–0,6 s dopo il gesto** · `natpf_phone_racket.js` (`latMax`, `natpf.lm`), `natpf_skill.js`
+  (`eventLatency`). A casa il ritardo vero conta fino a 0,6 s, lo stesso limite oltre il quale il colpo si scarta; prima
+  si tagliava a 0,3 s e un gesto in tempo arrivato 0,5 s dopo era giudicato 0,2 s più tardi del vero. Sotto 0,3 s
+  nulla cambia.
+- **Avviso del server di inoltro** · `natpf_phone_racket.js` (`avvisoInoltro`). A casa, la prima volta che la strada
+  con il telefono passa da un server di inoltro, un avviso di 7 s con il rimedio (stessa rete Wi-Fi). Una volta per
+  sessione.
+- **Sfida tra due computer** · `natpf_p2p.js` (`LIVE_MS_CASA`, `liveMsDi`). Con Super Shot il collegamento si dà per
+  perso dopo 10 s di silenzio, come il telefono, non dopo 5 s.
+- **Code del telefono** · `racchetta.js` (`sendSoloSubito`), `link.js` (`onTimely` `sm`). A casa via internet piatto,
+  giroscopio prima della calibrazione e diagnostica non si accodano sul canale affidabile già pieno; il giroscopio passa
+  dal canale veloce quando c'è.
+- **Programma Windows senza internet all'avvio** · `natpf-desktop/src/desktop-core.mjs` (`riprovaTelefonoInternet`,
+  `giocoFermo`, `STATO_GIOCO_JS`), `main.mjs`. Riprova ogni 30 s per 10 minuti e passa al telefono via internet solo con
+  il gioco fermo (menu o partita finita, nessun telefono collegato, nessuna sfida aperta). Il passaggio ricarica la
+  pagina del gioco. **Non provato su un Windows vero.**
+
 ## 4. Prove
 
 | | Partenza (`aa2df16`) | Dopo |
@@ -152,23 +175,18 @@ Due cose viste e **non** dovute a questo lavoro:
 
 ## 5. Cosa resta da fare sul collegamento
 
-Serve l'utente:
+Serve l'utente (dettagli e passi in `CLOUDFLARE.md`):
 
-1. **TURN nostro per Super Shot**: creare il Worker (`natpf-tennis/cloudflare/turn-worker.js`) con le origini del sito di
-   Super Shot e rifare lo zip Cloudflare con `--turn-url`. Senza, chi ha una rete che blocca la strada diretta dipende
-   dal TURN pubblico di PeerJS (solo porta 3478). Basta il lato del telefono (pagina pubblica) perché valga anche per il
-   programma Windows.
-2. **Server di incontro nostro** (oggi `0.peerjs.com`, pubblico e senza garanzie): decidere se metterne uno.
-3. **Punto perso durante un buco della rete**: rigiocarlo? Tocca il punteggio (proposta in `rilievi/collegamento.md` §4).
+1. **Server di inoltro (TURN) per Super Shot: riusare `natpf-turn`**, che c'è già per la fiera. Aggiungere l'indirizzo
+   del sito di Super Shot alla sua variabile `ALLOWED_ORIGINS` e caricare nel Worker `long-limit-7a12` lo zip fatto con
+   `--turn-url`. Nessun server nuovo. Basta il lato del telefono (pagina pubblica) perché valga anche per il programma
+   Windows.
+2. **Sito del telefono da allineare**: `long-limit-7a12` è alla `2026-11-28.1`, l'installer alla `2026-12-04.4`; chi
+   installa oggi ha una pagina del telefono senza nessuna correzione di rete. Sito e installer vanno pubblicati insieme.
+3. **Server di incontro nostro** (oggi `0.peerjs.com`, pubblico e senza garanzie): decidere se metterne uno.
 
-Codice, non fatto in questo giro:
-
-- colpi arrivati 300–600 ms dopo il gesto (rilievo 10): il motore li tratta come fatti al più 0,3 s prima. Cambia
-  l'esito dei colpi, va provato con gli scambi di prova: lasciato;
-- internet o rete locale scelti una volta sola nei primi 4 s del programma (rilievo 8): serve una prova sul programma
-  Windows vero, lasciato;
-- strada del collegamento mostrata a chi gioca fuori dal pannello di diagnostica (per esempio un avviso quando passa da
-  un rilancio): oggi è solo nel pannello Maiusc+D.
+Da provare con telefoni e reti veri (i valori sono scelti a tavolino o con reti finte): soglie della pausa a casa,
+protezione del punto (250 ms), limite dei colpi in ritardo (0,6 s), riprova del programma Windows.
 
 ## 6. Movimento, movenze, dati della fiera
 
@@ -226,3 +244,10 @@ chi lo prende serve una versione nuova.
 | `168d20b` | Movimento (R1): a punto finito chi correva frena e tutti vanno a piedi al posto del prossimo servizio, invece di bloccarsi di colpo e poi comparire sul posto (`natpf_movement.pausaStep`, chiave `gioco.finePuntoMorbido`) | salto al servizio mediano 1,6–3,5 m → 0,02 m; punti vinti, colpi per punto e motivi dei punti identici con la regola accesa e spenta; gioco 2397 (2396 superati, 1 saltato), sito 408, build; guardato nel browser (fotogrammi della pausa, `strumenti/movimento/fotogrammi-pausa.mjs`) | **sì** (gioco) |
 | `a17d18a` | Movenze: la racchetta arriva sulla palla lungo lo swing, senza fermarsi e senza saltare (`natpf_movenze.js`, `natpf_movenze_toy.js`, `natpf_mascot_rig.js`: `poseMovenzeBody`, `poseStrokeArms`, `mirataMovenze`; mai la card) | strada delle corde nel fotogramma del colpo: CPU 0,41–0,50 → 0,03–0,05 m, chi gioca 0,71–0,77 → 0,16–0,18 m | **sì** (gioco) |
 | `52659c4` | Movenze: vicino al colpo la presa non cambia da un fotogramma all'altro (`natpf_mascot_rig.js` `bestFist`, solo dallo swing) | gomito, scatto mediano 37–81° → 9–29° per fotogramma; gioco 2404 (2403 superati, 1 saltato), sito 408, build, impronta della fiera invariata | **sì** (gioco) |
+| `41bf65c`, `7f7c2a1`, `4e0f22d` | Documenti: movenze corrette e che cosa resta, messaggio del 05/12 per l'altro agente, analisi del Worker Cloudflare di Super Shot (`CLOUDFLARE.md`) | solo documenti | no |
+| `961329f` | Programma Windows senza internet all'avvio: riprova ogni 30 s per 10 minuti e passa al telefono via internet con il gioco fermo (`desktop-core.mjs` `riprovaTelefonoInternet`, `main.mjs`) | Windows 78 (5 nuove) | **sì** (installer) |
+| `0c74852` | Punto perso nel buco della rete: a casa alla ripresa si rigioca con il punteggio di prima (`natpf_phone_watch.js` `puntoNelBuco`, `natpf_ui.js`, `game_engine.js`, `link.js`) | gioco 2407 (2405 superati, 1 saltato, 1 rossa solo sotto carico), sito 408, build | **sì** (gioco) |
+| `55e93ff` | Colpi arrivati 0,3–0,6 s dopo il gesto: a casa valgono con il tempo vero (`natpf_phone_racket.js` `latMax`, `natpf_skill.eventLatency`) | 5 nuove; prove collegate con l'impronta della fiera 62/62 | **sì** (gioco) |
+| `d0f9adc` | Avviso a chi gioca quando il telefono passa da un server di inoltro (`natpf_phone_racket.js` `avvisoInoltro`) | 2 nuove | **sì** (gioco) |
+| `75fb23b` | Sfida tra due computer da casa: collegamento perso dopo 10 s di silenzio, non 5 (`natpf_p2p.js` `liveMsDi`) | 1 nuova, p2p 36/36 | **sì** (gioco) |
+| `fef9d11` | Code del telefono: piatto, giroscopio e diagnostica non si accodano sul canale affidabile pieno; giroscopio dal canale veloce (`racchetta.js` `sendSoloSubito`, `link.js`) | per `55e93ff`…`fef9d11` insieme: gioco 2415 (2412 superati, 1 saltato, 2 rosse solo sotto carico: prove di velocità del registro, da sole verdi), sito 410 (409 + 1 rossa solo sotto carico, da sola verde), Windows 78, build | **sì** (gioco e pagina del telefono) |
