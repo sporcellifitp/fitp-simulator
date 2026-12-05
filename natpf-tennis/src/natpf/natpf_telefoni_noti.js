@@ -8,9 +8,12 @@
 // Una prova saltata o interrotta non conta (si segna solo alla fine vera degli scambi di prova).
 // Audit per il lancio (dati della fiera, rilievo 1): con il telefono si ricorda anche l'anticipo abituale di chi gioca
 // (anticipo, ms da 0 a 150: natpf_impact.ANTICIPO, pacchetti con tempo.anticipo 'adattivo'), aggiornato giocando
-// (aggiornaTelefono); un telefono senza il campo riparte da 0.
+// (aggiornaTelefono); un telefono senza il campo riparte da 0. Rilievo 2: anche la mano con cui è stato imparato il verso
+// (mano, 'right' | 'left'): con l'altra mano il verso ricordato non vale e la prova si rifà (natpf_phone_racket.provaFatta);
+// e il telefono si segna solo con i voti del segno concordi. PROVA_VERSIONE 2: i telefoni segnati prima (verso deciso con due
+// voti, senza mano) rifanno la prova una volta.
 export const TELEFONI_KEY = 'supershot.telefoni';
-export const PROVA_VERSIONE = 1;
+export const PROVA_VERSIONE = 2;
 export const TELEFONI_MAX = 8;
 export const idValido = id => typeof id === 'string' && /^[0-9a-f]{16}$/.test(id);
 const leggi = storage => { try { const v = JSON.parse(storage?.getItem?.(TELEFONI_KEY) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch { return {}; } };
@@ -22,15 +25,15 @@ export function telefonoNoto(id, { storage = memoria() } = {}){
   const t = leggi(storage)[id];
   return t && t.v === PROVA_VERSIONE ? { segno: t.segno === -1 ? -1 : 1, at: Number(t.at) || 0, ...campiExtra(t) } : null;
 }
-// campi aggiunti dopo il B96.8, solo se ci sono (anticipo in ms, intero da 0 a ANTICIPO_MAX_MS)
+// campi aggiunti dopo il B96.8, solo se ci sono (mano; anticipo in ms, intero da 0 a ANTICIPO_MAX_MS)
 export const ANTICIPO_MAX_MS = 150;
 const anticipoMs = v => (Number.isFinite(v) ? Math.max(0, Math.min(ANTICIPO_MAX_MS, Math.round(v))) : null);
-function campiExtra(t){ const a = anticipoMs(t?.anticipo); return a == null ? {} : { anticipo: a }; }
+function campiExtra(t){ const a = anticipoMs(t?.anticipo); return { ...(t?.mano === 'right' || t?.mano === 'left' ? { mano: t.mano } : {}), ...(a == null ? {} : { anticipo: a }) }; }
 // prova finita davvero: si ricorda il telefono (al più TELEFONI_MAX, i più vecchi escono)
-export function segnaTelefono(id, { segno = 1, anticipo = null, storage = memoria(), now = Date.now() } = {}){
+export function segnaTelefono(id, { segno = 1, mano = null, anticipo = null, storage = memoria(), now = Date.now() } = {}){
   if (!idValido(id)) return false;
   const v = leggi(storage);
-  v[id] = { v: PROVA_VERSIONE, segno: segno === -1 ? -1 : 1, at: now, ...campiExtra({ anticipo }) };
+  v[id] = { v: PROVA_VERSIONE, segno: segno === -1 ? -1 : 1, at: now, ...campiExtra({ mano, anticipo }) };
   const ids = Object.keys(v).sort((a, b) => (v[b].at || 0) - (v[a].at || 0)).slice(0, TELEFONI_MAX);
   scrivi(storage, Object.fromEntries(ids.map(k => [k, v[k]])));
   return true;

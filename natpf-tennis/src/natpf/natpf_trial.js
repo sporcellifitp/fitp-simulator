@@ -25,7 +25,8 @@
 // statistiche né minigiochi, e nella diagnostica sono marcati come allenamento (colpo.prova, allenamento: true), fuori dal
 // «lato delle palle».
 import * as THREE from 'three';
-import { TRIAL, trialSide, trialDone, readCalMode } from './natpf_trial_learn.js';
+import { TRIAL, trialSide, trialDone, trialOltre, readCalMode } from './natpf_trial_learn.js';
+import { provaIncerta } from './natpf_edition.js';   // audit per il lancio: con i voti del segno misti qualche palla in più
 import { LEFTY_TAG, LEFTY_HINT } from './natpf_hand_notice.js';
 // B41.3: «Salta ›» appena offerto non vale per NEXT_TAP.graceMs (natpf_phone_racket.nextTapVerdict)
 import { NEXT_TAP } from './natpf_phone_racket.js';
@@ -163,7 +164,8 @@ export class NatpfTrial {
     if (this.S) this.S.dead = true;
   }
   counts(id){ return this._phone(id)?.trialCounts?.() || { forehand: 0, backhand: 0, total: 0 }; }
-  _done(id){ return trialDone({ balls: this.S.players[id].balls, counts: this.counts(id), t: this.S.t }); }
+  // (audit per il lancio, Super Shot: con i voti sul segno misti fino a 2 palle in più, trialOltre; la fiera come sempre)
+  _done(id){ const P = this.S.players[id]; return trialOltre({ done: trialDone({ balls: P.balls, counts: this.counts(id), t: this.S.t }), P, t: this.S.t, incerto: !!this._phone(id)?.trialIncerto, extra: provaIncerta() }); }
   _allDone(){ return Object.keys(this.S.players).every(id => !!this._done(id)); }
   // Palla verso il giocatore id, sul lato side del suo colpo. Contro la CPU esce dal lanciapalle; nello stesso schermo
   // parte dal punto in cui è la palla (rimando assistito del colpo dell'altro) o, se non c'è, dal fondo dell'altro
@@ -217,7 +219,7 @@ export class NatpfTrial {
       const waiting = !S.started && Object.keys(S.players).some(id => this._phone(id)?.resetting);
       if (S.wait <= 0 && !waiting){ if (this._allDone()) this._outro(); else this._send(S.turn, {}); }
     }
-    if (S.phase !== 'outro' && S.t >= TRIAL.maxS + 2) this._outro();   // sicurezza: mai fermi
+    if (S.phase !== 'outro' && S.t >= Math.max(TRIAL.maxS, provaIncerta()?.secondi || 0) + 2) this._outro();   // sicurezza: mai fermi
     this.paint();
   }
   _onHit(id){

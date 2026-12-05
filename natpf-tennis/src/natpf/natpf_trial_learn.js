@@ -38,7 +38,9 @@
 //    prima contavano solo top spin e piatto e metà dei visitatori restava «none» (i loro colpi normali, senza la salita
 //    abituale, si leggevano tagliati); ora contano anche tagliati, pallonetti e palle corte (TRIAL_SHOTS dice quali
 //    insegnano forza, salita e mira) e la salita abituale si impara anche dai tagliati, come in partita.
-//    In fiera il segno cambia solo con prova forte e concorde (TRIAL_SIGN.fiera voti, signNeed).
+//    In fiera il segno cambia solo con prova forte e concorde (TRIAL_SIGN.fiera voti, signNeed). Audit per il lancio (dati
+//    della fiera, rilievo 2): a casa, se il pacchetto lo chiede (gesti.votiSegno, Super Shot), con almeno signHome voti al
+//    contrario e nessuno a favore; con i voti misti si gioca qualche palla in più (trialOltre) e il telefono non si ricorda.
 import { memoriaStand } from './natpf_edition.js';   // B79.9: nel generico le regolazioni dello staff salvate non si leggono
 
 /* ---------- opzione dello stand ---------- */
@@ -88,6 +90,16 @@ export const TRIAL = Object.freeze({ perSide: 2, balls: 4, maxBalls: 6, maxS: 14
 // sbagliata succede per caso nel 14% degli scambi), e specchiava tutta la partita. In fiera (segno della postazione) il
 // segno cambia solo con almeno fiera voti contrari concordi (da tutti e due i lati, al più signFlip d'accordo)
 export const TRIAL_SIGN = Object.freeze({ fiera: 6, detector: 8 });
+// Audit per il lancio (dati della fiera, rilievo 2; pacchetti con gesti.provaIncerta): con i voti sul segno misti gli scambi
+// di prova che sarebbero finiti (done: trialDone) vanno avanti di TRIAL_EXTRA palle al più rispetto a quando sarebbero finiti
+// (P.oltre, segnato qui la prima volta nel giocatore P degli scambi di prova), mai oltre extra.palle palle né extra.secondi s
+// dalla prima palla. Senza extra o con i voti concordi (incerto false): done, come sempre
+export const TRIAL_EXTRA = 2;
+export function trialOltre({ done = null, P = {}, t = 0, incerto = false, extra = null } = {}){
+  if (!done || !extra || !incerto) return done;
+  if (P.oltre == null) P.oltre = P.balls || 0;
+  return (P.balls || 0) < Math.min(P.oltre + TRIAL_EXTRA, extra.palle) && t < extra.secondi ? null : done;
+}
 // B71: colpi che contano negli scambi di prova. Prima contavano solo top spin e piatto: il 49% dei visitatori restava «none»
 // e il 44% dei loro colpi di prova era letto tagliato (senza la salita abituale il colpo normale di chi scende con la testa
 // della racchetta si legge così). Ora conta ogni colpo non debole con un verso, uno per palla; tra questi:
@@ -141,12 +153,15 @@ export function signedSwing(s, sign = 1){
 
 // signNeed (B71): 0 = la regola di prima (TRIAL.signMin voti in tutto); n > 0 = segno di fiera, il segno cambia solo con
 // almeno n voti concordi (contrari per girarlo, d'accordo per tornare a +1). Resta anche dopo reset (è della postazione)
-export function createTrialLearner({ signNeed = 0 } = {}){
+// signHome (audit per il lancio, gesti.votiSegno.prova del pacchetto): n > 0 = il segno si gira solo con almeno n voti al
+// contrario (dai due lati) e nessuno a favore, altrimenti resta +1; concordi dice se i voti hanno deciso davvero. Con
+// signNeed acceso vale signNeed (la fiera)
+export function createTrialLearner({ signNeed = 0, signHome = 0 } = {}){
   // un campione per palla: { ball, raw (verso grezzo del telefono), want (verso atteso dal lato della palla), peak, rawPeak,
   // rise, heading, head, normal (top spin o piatto non debole), counts (B71: colpo non debole che conta), shot, teachRise,
   // dir (B71, revisione: verso in cui il gioco ha letto il colpo, già corretto dal segno, quando non è sign·raw: in fiera con
   // il verso incerto il lato dalla palla; null altrimenti) }
-  let samples = [], sign = 1, flips = 0, need = signNeed > 0 ? signNeed : 0;
+  let samples = [], sign = 1, flips = 0, need = signNeed > 0 ? signNeed : 0, home = signHome > 0 ? Math.round(signHome) : 0;
   // B71: l'ultimo voto (palla e se il gesto è stato tenuto): mark vale solo per il gesto tenuto per quella palla. Prima un
   // gesto più debole per la stessa palla (il rientro o la preparazione), ignorato dal voto, sovrascriveva «normale» di
   // quello più forte (natpf_phone_racket._onSwing chiama sempre mark dopo vote)
@@ -168,6 +183,7 @@ export function createTrialLearner({ signNeed = 0 } = {}){
     let next = sign;
     if (!both) next = 1;
     else if (need > 0){ if (n >= need){ const share = agree/n; next = against >= need && share <= TRIAL.signFlip ? -1 : agree >= need && share >= TRIAL.signKeep ? 1 : sign; } }
+    else if (home > 0) next = against >= home && agree === 0 ? -1 : 1;
     else if (n >= TRIAL.signMin){ const share = agree/n; next = share <= TRIAL.signFlip ? -1 : share >= TRIAL.signKeep ? 1 : sign; }
     if (next !== sign){ sign = next; flips++; }
     return sign;
@@ -193,6 +209,16 @@ export function createTrialLearner({ signNeed = 0 } = {}){
     // B71: voti concordi richiesti per cambiare il segno (0 = la regola di prima); il gioco lo mette a TRIAL_SIGN.fiera in fiera
     get signNeed(){ return need; },
     set signNeed(n){ need = Number.isFinite(n) && n > 0 ? Math.round(n) : 0; },
+    // (audit per il lancio) voti per girare il segno a casa (0 = la regola di prima); il gioco lo mette da gesti.votiSegno.prova
+    get signHome(){ return home; },
+    set signHome(n){ home = Number.isFinite(n) && n > 0 ? Math.round(n) : 0; },
+    // Il segno di adesso è deciso da voti concordi? Girato (la regola di signHome lo chiede già) o tenuto con almeno signHome
+    // voti a favore e al più signFlip al contrario. Senza signHome sempre (la regola di prima non lo chiede)
+    get concordi(){
+      if (!(home > 0) || sign === -1) return true;
+      const { agree, against } = votes(), n = agree + against;
+      return agree >= home && agree/n >= TRIAL.signKeep;
+    },
     get samples(){ return samples.map(x => ({ ...x })); },
     get votes(){ return votes(); },
     // Un colpo arrivato durante uno scambio di prova, prima di leggerlo: vota il verso. ball: numero della palla; want: verso

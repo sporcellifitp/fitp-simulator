@@ -72,6 +72,14 @@ export default Object.freeze({
   // con il telefono (natpf_impact.ANTICIPO). null (la fiera): «Perfetto» di sempre e nessuna correzione fuori dalla
   // modalità fiera
   tempo: Object.freeze({ perfettoAnticipo: 0.55, anticipo: 'adattivo' }),
+  // Audit per il lancio (dati della fiera, rilievo 2): dritto e rovescio al sicuro a casa (natpf_edition.gestiEdizione). In
+  // fiera il segno girava in 147 scambi di prova su 493 con due soli voti, e il generico ricorda il segno con il telefono.
+  // latoDallaPalla: con il verso del gesto incerto il lato lo dà la palla, come in fiera; votiSegno: il segno si gira negli
+  // scambi di prova con 3 voti al contrario e nessuno a favore, sul telefono con 6 voti (fiera 6 e 8: a casa un segno girato
+  // può servire davvero); provaIncerta: con i voti misti fino a 2 palle in più (al più 8 palle e 18 s); controlloLato: nei
+  // primi 10 colpi chiari della partita, se il 70% è dalla parte opposta alla palla, il segno si gira una volta.
+  // null (la fiera): le regole della modalità fiera (B71), come sempre
+  gesti: Object.freeze({ latoDallaPalla: true, votiSegno: Object.freeze({ prova: 3, rilevatore: 6 }), provaIncerta: Object.freeze({ palle: 8, secondi: 18 }), controlloLato: Object.freeze({ colpi: 10, quota: 0.7 }) }),
   // B86 · nomi dei livelli contro il computer nei testi della fine partita (natpf_who.levelName): quelli del menu di Super
   // Shot (natpf_super_shot.LIVELLI). null (la fiera): i nomi di sempre (natpf_who.LEVEL_NAME: Bambini, Facile, Evento…)
   // B95.7 (29/11, richiesta dell'utente: «quando ci sono i diversi game, il servizio deve essere alternato»): regola della

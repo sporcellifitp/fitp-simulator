@@ -23,7 +23,7 @@ import { createPhoneLink, phoneTestSearch } from '@natpf/tennis/link.js';
 import { pairingUrl } from '@natpf/tennis/pairing.js';
 import { isAppMode, ponteApp } from '@natpf/tennis/app-transport.js';   // B98 TV.1
 import { searchConEdizione } from '@natpf/tennis/edizione-telefono.js';
-import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome, anticipoAdattivo } from './natpf_edition.js';
+import { edizione, AURA_SHOT_TESTI, linguaGioco, telefonoChiedeNome, anticipoAdattivo, latoDallaPalla, votiSegno, controlloLato } from './natpf_edition.js';
 import { telefonoNoto, segnaTelefono, dimenticaTelefono, aggiornaTelefono } from './natpf_telefoni_noti.js';   // B96.8
 import { standPairingUrl, isSlot } from '@natpf/tennis/stand-pairing.js';
 import { gestureAim } from '@natpf/match/shot-quality.js';
@@ -286,6 +286,8 @@ const finiteOr = (v, d = 0) => (Number.isFinite(v) ? v : d);
 // della direzione. In modalità fiera (prodotto FIERA) il gesto del telefono vale come fatto ANTICIPATION_S più tardi: il
 // centro della finestra torna dove colpiscono le persone. Da rimisurare con il registro della giornata dopo.
 export const ANTICIPATION_S = .1;
+// audit per il lancio (rilievo 2): scritta della rete di sicurezza in partita (NatpfPhoneRacket._controlloLato)
+export const LATO_INVERTITO = 'Ho invertito dritto e rovescio';
 export const anticipationFor = engine => (engine?.natpfUi?.fiera?.on ? ANTICIPATION_S : 0);
 // B71 (revisione): in modalità fiera il ritardo dello schermo salvato non si somma (natpfSwingToEngine): lo dicono il pannello
 // della diagnostica, il messaggio dopo «Salva» e il risultato della prova del ritardo (natpf_diag, natpf_lag_test)
@@ -717,6 +719,7 @@ export class NatpfPhoneRacket {
     const next = normalizeHand(h);
     if (next === this.hand) return;
     this.hand = next; if (this.fixedRole) writeP2Hand(next); this.gripSent = false; this._sendGrip(); this._changed();
+    this._segnoDalTelefono();   // (audit per il lancio: il verso ricordato vale solo con la mano con cui è stato imparato)
     this._diag('mano', { mano: next, causa: String(causa || 'gioco'), ruolo: this.role });
   }
   // mano cambiata sulla pagina del telefono: la decide il gioco (onHand la applica a NatpfHand, che la rimanda qui)
@@ -911,7 +914,8 @@ export class NatpfPhoneRacket {
   // setNet); si rimanda cfg senza net al rientro
   // sn (B71): segno di fiera, in modalità fiera il rilevatore del telefono gira il segno dei sensori solo con almeno
   // TRIAL_SIGN.detector voti contrari concordi (prima 4 voti in tutto: il 18-19/11 74 cambi in partita con lo stesso telefono)
-  get signNeed(){ return this.engine.natpfUi?.fiera?.on ? TRIAL_SIGN.detector : 0; }
+  // (audit per il lancio, Super Shot: fuori dalla fiera gesti.votiSegno.rilevatore del pacchetto, 6; senza, 0 come sempre)
+  get signNeed(){ return this.engine.natpfUi?.fiera?.on ? TRIAL_SIGN.detector : votiSegno()?.rilevatore || 0; }
   // lg (B72): la lingua di chi tiene il telefono, solo quando il gioco la conosce (le pagine di prima ignorano il campo)
   // ax (B74; B77: sempre, esplicito): 1 con la voce dello staff «Assi del giroscopio: Corretti» (di base dal B77,
   // natpf_gyro_axes.js), 0 con «Come prima». Il telefono Android con 1 riordina la rotazione, con 0 torna all'ordine di
@@ -1140,14 +1144,17 @@ export class NatpfPhoneRacket {
     // B35a: il telefono ha girato da sé verso e piatto (voto del rilevatore, profilo semplice): i riferimenti per verso
     // imparati prima stanno dalla parte sbagliata e ripartono, come dopo gli scambi di prova con il segno girato
     // (B46: _detectorSign, lo stesso del messaggio «sgn», e il cambio va nel registro)
-    this._detectorSign(s.absSign === -1 ? -1 : 1, s.signVotes);
+    if (this._detectorSign(s.absSign === -1 ? -1 : 1, s.signVotes) && this.ctrlLato) Object.assign(this.ctrlLato, { n: 0, contro: 0 });
     // B71 (revisione): in fiera, con il verso del gesto incerto (verseUnsure), il lato lo dà la palla, e con lui il verso di
     // tutto il colpo: lettura (salita abituale, centro della mira, verso verticale del piatto), modelli per verso e colpo
     // contato negli scambi di prova. Prima cambiava solo il lato (ev.side): gli scambi di prova contavano il colpo nel verso
     // appena scartato (a schermo 4 dritti e 2 rovesci, imparati 0 e 6: livello «partial», 6 palle invece di 4) e i
     // riferimenti del dritto finivano in quelli del rovescio. Il voto sul segno resta sul verso grezzo (sopra).
     // fair: { side, src } dalla palla; gestSide: il lato che diceva il gesto (natpf.gs, per la regola KEEP del motore)
-    const fiera = !!this.engine.natpfUi?.fiera?.on, unsure = fiera && verseUnsure(s, Number.isFinite(s.at) ? performance.now()/1000 - s.at : null);
+    // (audit per il lancio, dati della fiera, rilievo 2: anche a casa se il pacchetto lo chiede, gesti.latoDallaPalla)
+    const arrive = Number.isFinite(s.at) ? performance.now()/1000 - s.at : null;
+    s = this._controlloLato(s, arrive);   // (audit per il lancio: rete di sicurezza in partita, gesti.controlloLato)
+    const fiera = !!this.engine.natpfUi?.fiera?.on || latoDallaPalla(), unsure = fiera && verseUnsure(s, arrive);
     let fair = null, gestSide = null;
     if (unsure && (s.dir === 1 || s.dir === -1)){
       fair = ballSide(this.engine, this.hand, this.role);
@@ -1275,7 +1282,7 @@ export class NatpfPhoneRacket {
     const prevUa = this.device?.ua ?? null; this.device = d; this._diag('dispositivo', d);
     this._accSignSeen(d?.accSign, { ua: d?.ua ?? null, prevUa });
     // B96.8 (Super Shot): telefono che ha già fatto gli scambi di prova su questo computer: il verso imparato torna
-    if (d?.id && edizione()?.id === 'generico'){ const n = telefonoNoto(d.id); if (n && n.segno !== this.learner.sign) this.learner.ripristina?.(n.segno); }
+    this._segnoDalTelefono();
     this._anticipoDalTelefono(d);
     if (!d?.axesWait) this._axesSeen(d?.axes);
     this._onStory(d?.story);
@@ -1383,7 +1390,10 @@ export class NatpfPhoneRacket {
     // (revisione del B46, punto 7: il segno imparato dagli scambi di prova di prima che torna a +1 si scrive)
     const turned = this.learner.sign === -1;
     // (B71: in fiera il segno cambia solo con prova forte e concorde, TRIAL_SIGN.fiera voti)
-    this.learner.reset(); this.learner.signNeed = this.engine.natpfUi?.fiera?.on ? TRIAL_SIGN.fiera : 0;
+    // (audit per il lancio, Super Shot: a casa almeno gesti.votiSegno.prova voti al contrario e nessuno a favore, signHome)
+    const fiera = !!this.engine.natpfUi?.fiera?.on;
+    this.learner.reset(); this.learner.signNeed = fiera ? TRIAL_SIGN.fiera : 0; this.learner.signHome = fiera ? 0 : votiSegno()?.prova || 0;
+    this.provaConcorde = null;
     this.trial = { ball: 0, want: 0, keep }; this.lastPhase = null; this.lastExpect = null;
     if (turned) this._signEvent('prova', 1);
     this._changed();
@@ -1393,11 +1403,50 @@ export class NatpfPhoneRacket {
   // palla finita (colpita o persa): fino alla prossima i gesti non votano
   trialIdle(){ if (this.trial) this.trial.want = 0; }
   get trialOn(){ return !!this.trial; }
+  // (audit per il lancio, Super Shot) scambi di prova con i voti sul segno ancora misti: natpf_trial gioca qualche palla in più
+  get trialIncerto(){ return !!this.trial && !this.trial.keep && this.learner.signHome > 0 && !this.learner.concordi; }
   // B96.8 (Super Shot): questo telefono ha già fatto la prima prova su questo computer (scambi di prova da non rifare)
-  get provaFatta(){ return edizione()?.id === 'generico' && !!telefonoNoto(this.device?.id); }
+  // (audit per il lancio, dati della fiera, rilievo 2: e con la stessa mano; chi lo prende con l'altra mano rifà la prova)
+  get provaFatta(){ const n = edizione()?.id === 'generico' ? telefonoNoto(this.device?.id) : null; return !!n && (!n.mano || n.mano === this.hand); }
   // fine vera degli scambi di prova: si ricorda il telefono con il verso imparato
-  // (audit per il lancio: con l'anticipo imparato fin qui, pacchetti con tempo.anticipo 'adattivo')
-  segnaProva(){ return edizione()?.id === 'generico' && segnaTelefono(this.device?.id, { segno: this.learner.sign, ...this._anticipoMs() }); }
+  // (audit per il lancio: solo se i voti sul segno erano concordi, provaConcorde da endTrial, e con la mano di chi gioca;
+  // con i voti misti il telefono non si ricorda e la prova si rifà la volta dopo)
+  segnaProva(){ return edizione()?.id === 'generico' && this.provaConcorde !== false && segnaTelefono(this.device?.id, { segno: this.learner.sign, mano: this.hand, ...this._anticipoMs() }); }
+  // B96.8 (Super Shot): il verso imparato con questo telefono torna. Audit per il lancio: solo con la mano con cui è stato
+  // imparato; con l'altra mano (un'altra persona, o la presa al contrario) si torna al verso del telefono (+1) e la prova si
+  // rifà (provaFatta)
+  _segnoDalTelefono(){
+    if (!this.device?.id || edizione()?.id !== 'generico' || this.trial) return;
+    const n = telefonoNoto(this.device.id), ok = !!n && (!n.mano || n.mano === this.hand);
+    if (ok && n.segno !== this.learner.sign){ this.learner.ripristina?.(n.segno); this.segnoNoto = true; }
+    else if (!ok && this.segnoNoto && this.learner.sign === -1){ this.learner.ripristina?.(1); this.segnoNoto = false; this._signEvent('mano', 1); }
+  }
+  // Audit per il lancio (dati della fiera, rilievo 2; pacchetti con gesti.controlloLato, Super Shot): rete di sicurezza in
+  // partita. Nei primi «colpi» colpi chiari di ogni attività (partita, minigioco…) il verso letto dal gesto, già corretto dai
+  // segni, si confronta con quello atteso dal lato della palla (expectedStrokeDir: palla in arrivo oltre BODY_ZONE, non
+  // alta). Colpo chiaro: verso del gesto sicuro (non verseUnsure) e palla da una parte. Se almeno quota dei colpi è al
+  // contrario (con 10 colpi e 0,7: al settimo, anche prima del decimo) il segno imparato si gira, una volta: questo colpo e i
+  // seguenti si leggono al contrario, il telefono noto si aggiorna e il computer lo dice (LATO_INVERTITO). Un cambio del
+  // segno del rilevatore del telefono fa ripartire il conto (_onSwing). Restituisce il colpo (girato o com'era)
+  _controlloLato(s, arrive = null){
+    const C = controlloLato();
+    if (!C || this.trial || this.engine.phase !== 'RALLY' || !this._incoming() || this.expectSpecial?.()) return s;
+    const seq = this.activitySeq;
+    let K = this.ctrlLato;
+    if (!K || K.seq !== seq) K = this.ctrlLato = { seq, n: 0, contro: 0, fatto: false };
+    if (K.fatto || K.n >= C.colpi || (s.dir !== 1 && s.dir !== -1) || verseUnsure(s, arrive)) return s;
+    const ex = expectedStrokeDir(this.engine, this.hand, this.role);
+    if (!ex) return s;
+    K.n++; if (s.dir !== ex) K.contro++;
+    if (K.contro < Math.ceil(C.quota*C.colpi - 1e-9)) return s;
+    K.fatto = true;
+    const next = this.learner.sign === -1 ? 1 : -1;
+    this.learner.ripristina?.(next); this.aimModel.reset(); this.riseModel.reset(); this.faceModel.reset(); this.lastExpect = null;
+    this._signEvent('controllo', next, [K.n - K.contro, K.contro]);
+    if (edizione()?.id === 'generico' && this.device?.id) aggiornaTelefono(this.device.id, { segno: next });
+    this.engine.natpfUi?.toast?.(LATO_INVERTITO);
+    return signedSwing(s, -1);
+  }
   // Audit per il lancio (dati della fiera, rilievo 1; pacchetti con tempo.anticipo 'adattivo', Super Shot): l'anticipo
   // abituale di chi gioca (natpf_impact.anticipoModel, uno per ruolo nel motore) si ricorda con il telefono. Al «dev» di un
   // telefono noto torna quello ricordato; un telefono diverso da quello di prima (un'altra persona) riparte da 0; lo stesso
@@ -1432,6 +1481,7 @@ export class NatpfPhoneRacket {
     if (!this.trial) return null;
     const keep = !!this.trial.keep;
     this.trial = null; this.lastPhase = null; this.lastExpect = null;
+    this.provaConcorde = keep || this.learner.concordi;   // (audit per il lancio: segnaProva solo con i voti concordi)
     // (keep: ha tenuto il profilo dei gesti, niente da imparare: chi mostra l'esito lo dice e riempie i puntini)
     if (keep) return { level: 'gesti', keep: true, n: { forehand: 0, backhand: 0 }, sign: 1, ref: this.profile?.ref ?? null, votes: { agree: 0, against: 0 } };
     const L = this.learner, level = L.level(), learned = L.profile(this.profile), counts = L.counts(this.hand);

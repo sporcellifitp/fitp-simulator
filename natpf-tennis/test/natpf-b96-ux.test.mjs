@@ -147,7 +147,8 @@ test('B96.8 telefoni noti: la prova si fa la prima volta, poi no; si rifà con u
   // agganci: fine vera (non saltata) segna, Ricalibra e Nuovo giocatore dimenticano, fiera esclusa
   const tr = src('../src/natpf/natpf_trial.js'), pr = src('../src/natpf/natpf_phone_racket.js'), ui = src('../src/natpf/natpf_ui.js');
   assert.match(tr, /if \(!quick\) for \(const id of Object\.keys\(S\.players\)\) this\._phone\(id\)\?\.segnaProva\?\.\(\);/);
-  assert.match(pr, /get provaFatta\(\)\{ return edizione\(\)\?\.id === 'generico' && !!telefonoNoto\(this\.device\?\.id\); \}/);
+  // (audit per il lancio, rilievo 2: e con la stessa mano, natpf-audit-gesti.test.mjs)
+  assert.match(pr, /get provaFatta\(\)\{ const n = edizione\(\)\?\.id === 'generico' \? telefonoNoto\(this\.device\?\.id\) : null; return !!n && \(!n\.mano \|\| n\.mano === this\.hand\); \}/);
   assert.match(pr, /this\.dimenticaProva\?\.\(\);   \/\/ B96\.8: «Nuovo giocatore» rifà la prova/);
   assert.match(ui, /this\.phone\?\.dimenticaProva\?\.\(\); E\.natpfPhone2\?\.dimenticaProva\?\.\(\);/);
 });

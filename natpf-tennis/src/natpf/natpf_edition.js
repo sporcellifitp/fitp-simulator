@@ -167,6 +167,32 @@ export function perfettoAnticipo(ed = edizione()){
   const f = giocoForzatoVal('perfettoAnticipo'); if (f != null) return f > 0 ? f : null;
   const v = tempoEdizione(ed)?.perfettoAnticipo; return Number.isFinite(v) && v > 0 ? v : null;
 }
+// Audit per il lancio (dati della fiera, rilievo 2): protezioni di dritto e rovescio che il pacchetto accende (gesti). La
+// fiera le ha null: lì valgono quelle della modalità fiera (B71: TRIAL_SIGN, VERSE_FAIR), come sempre. A casa un segno
+// girato può servire davvero (telefono mai visto, tenuto al contrario): per questo i voti sono meno di quelli della fiera
+// ma devono essere tutti dalla stessa parte, e c'è il controllo in partita.
+//   latoDallaPalla: con il verso del gesto incerto il lato del colpo lo dà la palla (natpf_phone_racket.verseUnsure)
+//   votiSegno:      { prova, rilevatore }: negli scambi di prova il segno si gira con almeno «prova» voti al contrario e
+//                   nessuno a favore (natpf_trial_learn, signHome); sul telefono servono «rilevatore» voti (cfg sn)
+//   provaIncerta:   { palle, secondi }: con i voti misti gli scambi di prova vanno avanti di 2 palle al più (fino a «palle»
+//                   palle e «secondi» s); se restano misti il segno non cambia e il telefono non si segna come noto
+//   controlloLato:  { colpi, quota }: nei primi «colpi» colpi chiari di una partita, se il lato letto dal gesto è contrario
+//                   a quello della palla in almeno quota dei colpi, il segno si gira una volta («Ho invertito dritto e rovescio»)
+export const gestiEdizione = (ed = edizione()) => ed?.gesti || null;
+export const latoDallaPalla = (ed = edizione()) => gestiEdizione(ed)?.latoDallaPalla === true;
+const intero = (v, lo, hi) => (Number.isFinite(v) && v >= lo ? Math.min(hi, Math.round(v)) : null);
+export function votiSegno(ed = edizione()){
+  const v = gestiEdizione(ed)?.votiSegno, prova = intero(v?.prova, 1, 50), rilevatore = intero(v?.rilevatore, 1, 50);
+  return prova || rilevatore ? { prova: prova || 0, rilevatore: rilevatore || 0 } : null;
+}
+export function provaIncerta(ed = edizione()){
+  const v = gestiEdizione(ed)?.provaIncerta, palle = intero(v?.palle, 1, 20), secondi = Number.isFinite(v?.secondi) && v.secondi > 0 ? v.secondi : null;
+  return palle && secondi ? { palle, secondi } : null;
+}
+export function controlloLato(ed = edizione()){
+  const v = gestiEdizione(ed)?.controlloLato, colpi = intero(v?.colpi, 1, 50), quota = Number.isFinite(v?.quota) && v.quota > .5 && v.quota <= 1 ? v.quota : null;
+  return colpi && quota ? { colpi, quota } : null;
+}
 export const cpuImpatto = (ed = edizione()) => giocoVal('cpuImpatto', ed);
 export const lancioVy = (ed = edizione()) => giocoVal('lancioVy', ed);
 export const salitaRete = (ed = edizione()) => giocoVal('salitaRete', ed) > 0;
