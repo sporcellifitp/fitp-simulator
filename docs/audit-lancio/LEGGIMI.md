@@ -17,11 +17,13 @@ Chromium sulla stessa macchina e la perdita di pacchetti imposta dal sistema.
 
 | Cosa | Dove |
 |---|---|
-| Messaggio per chi lavora su `natpf-simulator` | `MESSAGGIO_PER_L_ALTRO_AGENTE.md` |
+| Messaggi per chi lavora su `natpf-simulator` | `MESSAGGIO_PER_L_ALTRO_AGENTE.md` (04/12), `MESSAGGIO_05-12.md`, `MESSAGGIO_05-12-SERA.md` (l'ultimo) |
+| Il Worker Cloudflare di Super Shot e come allinearlo | `CLOUDFLARE.md` |
 | Rilievi completi, area per area (in inglese: sono i rapporti di lavoro, con file e riga, numeri, correzione proposta, come tenerla fuori dalla fiera, prova automatica) | `rilievi/collegamento.md`, `rilievi/movimento.md`, `rilievi/movenze.md`, `rilievi/dati-natpf.md` |
 | Programmi delle misure, da rilanciare dopo ogni correzione | `strumenti/` (da `natpf-tennis/`: `node --import ./test/register.mjs ../docs/audit-lancio/strumenti/<area>/<programma>.mjs`) |
 | Banco del canale veloce con due browser veri | `tools/e2e/natpf-canale-veloce.mjs` |
 | Gioco vero + pagina vera del telefono via PeerJS, con perdita di pacchetti | `tools/e2e/natpf-telefono-internet.mjs` |
+| Telefono come telecamera: gioco vero + pagina vera della telecamera, fotocamera finta di Chromium | `tools/e2e/natpf-telecamera.mjs` |
 
 ## 2. Collegamento via internet: cosa non andava
 
@@ -153,13 +155,14 @@ dell'orologio nella diagnostica (`link.stats()`, `natpfP2p.fast`).
 
 ## 4. Prove
 
-| | Partenza (`aa2df16`) | Dopo |
-|---|---|---|
-| Test del gioco (`npm test`) | 2361 · 2360 superati, 1 saltato | 2372 · 2371 superati, 1 saltato |
-| Test del sito (`node --test tools/test/*.test.mjs`) | 376 | 402 |
-| Programma Windows (`natpf-desktop`, `npm test`) | 73 | 73 |
-| Build (`npm run build`) | riuscita | riuscita |
-| Impronta della fiera | `afbcac23abc18ad4` | invariata |
+| | Partenza (`aa2df16`) | Primo giro (rete, `25eb535`) | Tutto unito (`3701825`, 05/12 sera) |
+|---|---|---|---|
+| Test del gioco (`npm test`) | 2361 · 2360 superati, 1 saltato | 2372 · 2371 superati, 1 saltato | 2487 · 2486 superati, 1 saltato, 0 rossi |
+| Test del sito (`node --test tools/test/*.test.mjs`) | 376 | 402 | 423 |
+| Programma Windows (`natpf-desktop`, `npm test`) | 73 | 73 | 78 (gli aiutanti non l'hanno toccato) |
+| Build (`npm run build`) | riuscita | riuscita | riuscita, con `natpf/tennis/telecamera.html` |
+| Impronta della fiera | `afbcac23abc18ad4` | invariata | invariata (con tutte le chiavi nuove nella lista forzata) |
+| Prove nel browser | — | — | telecamera 17/17, telefono via internet 7/7, sfida tra computer 40/42 (i 2 rossi ci sono anche in partenza, sotto) |
 
 Test nuovi: `tools/test/fast-channel.test.mjs` (10), `tools/test/audit-collegamento-casa.test.mjs` (16),
 `natpf-tennis/test/natpf-p2p-veloce.test.mjs` (10), un caso in `natpf-tennis/test/natpf-phone-watch.test.mjs`.
@@ -168,10 +171,11 @@ Due cose viste e **non** dovute a questo lavoro:
 
 - `tools/e2e/natpf-1v1-p2p.mjs` ha 2 controlli rossi anche su `aa2df16`: aspettano la riga del Player 2 in stato
   `ready`/`playing`, ma con Super Shot la riga resta `lobby` finché la finestra non è «entrata» (`natpf_versus_ui.js:398`).
-  È la prova da aggiornare, non il gioco.
+  È la prova da aggiornare, non il gioco: la sistema l'altro agente (risposta del 05/12 in `docs/TRACCIA_PASSI.md`).
 - `test/natpf-b90-super-shot.test.mjs` («D4: Sfida un amico…») è fallito 1 volta su 3 passate complete e 1 su 17 da solo:
   aspetta l'avvio di Super Shot per 20 giri e sotto carico non bastano. Con il codice di partenza 0 su 13 da solo: non
-  si può escludere che un modulo in più da caricare lo renda un po' più frequente.
+  si può escludere che un modulo in più da caricare lo renda un po' più frequente. Corretta dall'altro agente in
+  `c65f837` (unito qui): 18/18 sei alla volta.
 
 ## 5. Cosa resta da fare sul collegamento
 
@@ -183,6 +187,8 @@ Serve l'utente (dettagli e passi in `CLOUDFLARE.md`):
    Windows.
 2. **Sito del telefono da allineare**: `long-limit-7a12` è alla `2026-11-28.1`, l'installer alla `2026-12-04.4`; chi
    installa oggi ha una pagina del telefono senza nessuna correzione di rete. Sito e installer vanno pubblicati insieme.
+   Zip di prova già fatto e provato estratto in locale (24,5 MB, con `turn.json` e la pagina della telecamera): va rifatto
+   con il numero di versione nuovo, insieme all'installer (`CLOUDFLARE.md`, «Zip di prova»).
 3. **Server di incontro nostro** (oggi `0.peerjs.com`, pubblico e senza garanzie): decidere se metterne uno.
 
 Da provare con telefoni e reti veri (i valori sono scelti a tavolino o con reti finte): soglie della pausa a casa,
@@ -202,9 +208,22 @@ Rilievi completi nei tre file di `rilievi/`. In breve, in ordine di quanto si ve
   durante l'accompagnamento da 1,4–1,6 a 0,4–0,5); a punto finito chi correva frena e tutti vanno a piedi al posto del
   prossimo servizio (salto mediano al servizio da 1,6–3,5 m a 0,02 m; fermati di colpo in corsa: da 77–83% dei punti
   per la CPU a 0). Punti vinti entro ±2 punti sui quattro livelli. Guardato nel browser solo con una camera alta
-  (fotogrammi della pausa): gambe ed esultanza da vicino **non guardate**. **Resta**: la CPU di «Leggenda» in 4 punti su
-  100 è troppo lontana e fa ancora un salto (fino a 1,7 m); velocità di punta e accelerazioni nello scambio; livello
-  «Lenta» e compagni di doppio con velocità istantanea; CPU che colpisce in corsa.
+  (fotogrammi della pausa): gambe ed esultanza da vicino **non guardate**.
+  **Corretto dopo** (05/12, sempre solo generico, una chiave del pacchetto per regola, la fiera a 0):
+  - «Lenta» e i compagni del doppio accelerano e frenano invece di passare da fermi a 8–10 m/s in un passo; al servizio i
+    compagni sono già al loro posto d'attesa (`gioco.lentaInerzia`, `gioco.compagniInerzia`, R4);
+  - la CPU si pianta prima del colpo invece di colpire scivolando, e quando legge male la palla resta ferma invece di
+    partire dalla parte sbagliata; errori e scelta del colpo restano quelli di prima (`gioco.cpuPianta`, R5);
+  - nel doppio i due compagni non si attraversano più: distanza minima tra chi gioca e il compagno da 0,02–0,56 m a
+    0,58–0,91 m sui cinque livelli (`gioco.doppioSpazio`, R7);
+  - chi corre frena prima dei limiti del campo invece di finire di slancio fino a 15,5 m dalla rete, vicino ai cartelloni
+    (`gioco.campoLimiti`, R8);
+  - nella pausa tra i punti chi è troppo lontano dal posto del servizio (soprattutto la CPU di «Leggenda») parte subito
+    e ci arriva: niente più salto al servizio (`gioco.pausaRincorsa`);
+  - chi gioca corre all'indietro, verso il suo fondo, al più al 70% della velocità (`gioco.corsaIndietro`, R3 in versione
+    ridotta, dentro ±3 punti su 100 per livello).
+  **Resta**: i limiti di velocità e di accelerazione nello scambio (R3 intero: cambiano l'equilibrio delle partite, vanno
+  decisi guardando il gioco); l'affondo sul colpo in ritardo (R6: disegno e regole, decisione del proprietario).
 - **Movenze** (`rilievi/movenze.md`): la racchetta si ferma a 0,4–1,0 m dalla palla per 2–4 fotogrammi e poi salta
   sulla palla nel fotogramma dell'impatto; il servizio è colpito più in alto di dove arriva il braccio; la palla salta
   verso l'alto all'impatto della CPU (limite a 0,82 m); la racchetta gira nel pugno all'impatto; ginocchia piegate al
@@ -215,14 +234,76 @@ Rilievi completi nei tre file di `rilievi/`. In breve, in ordine di quanto si ve
   0,16–0,18 m, perché il suo gesto non è annunciato e si recupera in circa 3 fotogrammi); vicino al colpo la presa non
   cambia più da un fotogramma all'altro (gomito: scatto mediano da 37–81° a 9–29° per fotogramma; manico nel pugno da
   68–107° a 14–40°). Guardato nel browser un rovescio di chi gioca, fotogramma per fotogramma, di lato: nessuna posa
-  rotta. **Resta**: il manico che gira ancora nel pugno nei colpi preparati dal lato sbagliato (20–25% dei dritti);
-  i colpi rari in cui il motore parte prima che la palla arrivi (pallonetti); il rovescio a due mani dei personaggi 3D;
-  il servizio (non toccato); la palla che sale all'impatto della CPU (limite a 0,82 m): abbassarlo sposta l'equilibrio
-  a «Pro» di 3–4 punti a favore di chi gioca, quindi **non fatto** (serve una tua decisione, o una correzione solo del
-  disegno); ginocchia; tre soli movimenti per tutti i colpi.
+  rotta.
+  **Corretto dopo** (05/12, solo disegno, la partita è la stessa):
+  - la palla disegnata parte dalle corde quando la CPU la colpisce: il motore la porta a 0,82 m prima di lanciarla, e
+    nel disegno saltava in su di 0,2–0,5 m; ora salto mediano 0 (la fisica non cambia, quindi l'equilibrio delle partite
+    resta quello);
+  - servizio: la palla si colpisce dove arrivano le corde (prima 0,15 m più in alto per la CPU e 0,8 m per chi gioca) e
+    il braccio non scatta più sulla posa tesa;
+  - il ginocchio non si piega più contro la punta del piede («gamba d'uccello»: prima fino al 46–100% dei fotogrammi in
+    attesa e nel servizio, ora 0);
+  - cambio di lato negli ultimi fotogrammi: la racchetta torna dall'altra parte senza girare di colpo (pugno che gira in
+    un fotogramma al più da 124° a 68°);
+  - ripreso dopo l'unione con il movimento, che cambia la partita del generico: la palla presa subito dopo il rimbalzo
+    non salta più su nel disegno (al più da 0,18 m a 0,06 m) e il cambio di lato tardi non fa scattare la racchetta
+    (accelerazione delle corde al più da 1,20 a 0,85). Costo: in un colpo su quella partita, con il cambio di lato
+    11 fotogrammi prima, al contatto la racchetta sta ancora girando e le corde sono a 0,25 m dalla palla.
+  **Resta**: il rovescio a due mani dei personaggi 3D; tre soli movimenti per tutti i colpi; i colpi rari in cui il
+  motore parte prima che la palla arrivi (pallonetti); la corsa e l'inclinazione della testa (§8 e §9 di
+  `rilievi/movenze.md`: le correzioni provate erano tarate sulla partita di prima del movimento e vanno rimisurate);
+  la CPU che prende una palla bassa 1,4 m di lato (il braccio non ci arriva: è del movimento).
 - **Dati della fiera** (`rilievi/dati-natpf.md`): alcune correzioni nate in fiera sono spente a casa (anticipo di 100 ms,
   «Perfetto» più largo); a casa non c'è nessun registro (proposta: registro anonimo a scelta); taratura fatta su una sola
   famiglia di telefoni; scala dei livelli. I registri grezzi del 20–21/11 non sono nel repository.
+  **Corretto** (05/12, solo generico; numeri dai giocatori simulati, non da persone):
+  - «Perfetto» più largo dalla parte dell'anticipo, come allo stand (da 0,35 a 0,55 unità della finestra; cambia solo il
+    voto) (`tempo.perfettoAnticipo`, rilievo 1);
+  - invece dei 100 ms fissi dello stand, il gioco misura l'anticipo di ogni giocatore sui suoi colpi (da 0 a 150 ms, al
+    più 10 ms a colpo) e lo ricorda con il telefono; «Nuovo giocatore» lo azzera (`tempo.anticipo: 'adattivo'`, rilievo 1);
+  - dritto e rovescio al sicuro: con il gesto incerto il lato lo dà la palla, il segno si gira con più voti, con i voti
+    misti la prova dura fino a 2 palle in più, e nei primi 10 colpi chiari si controlla una volta. I telefoni che Super
+    Shot conosce già rifanno la prova una volta (`gesti`, `PROVA_VERSIONE` 2, rilievo 2);
+  - «Lenta»: la palla buona della CPU cade 0,8 m più corta, così il bambino colpisce di nuovo dopo aver visto il
+    rimbalzo (tempo tra rimbalzo e colpo, mediana: da 0,24 a 0,52 s, la fiera 0,46; punti vinti 82,8%) (`gioco.profonditaLenta`,
+    rilievo 6). L'aiutante aveva proposto −1,6 m, che porta a 0,63 s, più lento della fiera: scelto −0,8;
+  - scambi lunghi: un «Perfetto» non va più in rete per la sola pressione (diventa una palla corta e alta); a «Leggenda»
+    la pressione stringe la finestra del tempo (`scambio`, rilievo 10);
+  - colpo super rispetto al proprio colpo (almeno 1,1 volte la mediana dei propri ultimi colpi, mai sotto 260 °/s): lo
+    fanno anche i bambini e chi tira piano (`colpi.superRelativo`, rilievo 7);
+  - servizio: qualche ace sul servizio insegnato (7% a «Lenta», 6% a Media, 5% a Esperto, 3,7% a «Leggenda», compresi
+    quelli in cui la CPU non arriva da sola); il servizio in ritardo è più lento (−18%) e più centrale e non fa mai ace
+    (`servizio.assi`, rilievo 8). Il sorteggio proposto (7% a «Lenta» e Media) con tutte le altre regole insieme portava
+    gli ace al 9–10%: ritarato nell'unione;
+  - «Su misura» si ricorda nel browser da una visita all'altra e sale oltre Esperto verso «Leggenda»
+    (`livelli.ricordaSuMisura`, `livelli.suMisuraFinoALeggenda`, rilievo 5).
+  **Resta**: «Sincronizza lo schermo» nelle opzioni (è dei menu: altro agente); registro anonimo a scelta per chi gioca
+  da casa; taratura su altre famiglie di telefoni.
+
+## 6 bis. Telefono come telecamera (nuova modalità, solo Super Shot)
+
+Il telefono, appoggiato e fermo, fa da webcam: chi gioca tiene in mano una racchetta vera (o niente) e il gioco
+riconosce i gesti con la stessa catena della webcam del computer (stesso modello delle mani, stessi gesti e tempi). Il
+telefono non riconosce niente: riprende e manda il video.
+
+Come si avvia: menu di Super Shot → «Pronti a giocare» → «Gioca a mano libera: telefono come telecamera» → inquadrare il
+QR con il telefono → telefono in orizzontale, fermo, all'altezza del petto, a 2–3 m → nel pannello «Video in arrivo ✓».
+
+- Pagina nuova `site/tennis/telecamera.html` (+ `site/js/tennis/telecamera.js`, `camera-phone.js`), lato computer
+  `site/js/tennis/camera-link.js` sul modello di `link.js` (senza toccarlo), QR con un prefisso suo (`racchetta-cam-`):
+  la racchetta non legge il QR della telecamera e il contrario. Il video arriva con una chiamata PeerJS; il gioco lo
+  riceve senza mai chiedere la propria fotocamera (`getUserMedia` della pagina del gioco: sempre zero nella prova).
+- In partita, video fermo o finito: «Telecamera in pausa» con il motivo, e il gioco chiede al telefono di richiamare.
+  Avvisi senza fermare niente: telefono in verticale, immagine sotto 640 px.
+- **Una persona per telefono** (verificato): il doppio «2 contro 2» del gioco è una persona per computer più un compagno
+  della CPU, quindi una telecamera inquadra sempre una persona. L'unico caso con due persone davanti a una telecamera è
+  la «webcam per due» nello stesso schermo: lì si usa la webcam del computer (o i telefoni come racchette), e il gioco lo
+  dice.
+- La pagina è nella build, quindi anche nel server LAN, nel programma Windows (con internet il QR porta alla pagina
+  pubblica) e nel pacchetto Cloudflare.
+- Prova nel browser con il gioco vero e la pagina vera (`tools/e2e/natpf-telecamera.mjs`, fotocamera finta di Chromium).
+  **Non provato**: telefoni veri (soprattutto iPhone), luce e distanza vere, rete di casa vera. Senza internet (solo LAN,
+  senza server di inoltro) il video può non passare: il pannello lo dice («rete locale senza internet»).
 
 ## 7. Commit di questo ramo
 
@@ -251,3 +332,12 @@ chi lo prende serve una versione nuova.
 | `d0f9adc` | Avviso a chi gioca quando il telefono passa da un server di inoltro (`natpf_phone_racket.js` `avvisoInoltro`) | 2 nuove | **sì** (gioco) |
 | `75fb23b` | Sfida tra due computer da casa: collegamento perso dopo 10 s di silenzio, non 5 (`natpf_p2p.js` `liveMsDi`) | 1 nuova, p2p 36/36 | **sì** (gioco) |
 | `fef9d11` | Code del telefono: piatto, giroscopio e diagnostica non si accodano sul canale affidabile pieno; giroscopio dal canale veloce (`racchetta.js` `sendSoloSubito`, `link.js`) | per `55e93ff`…`fef9d11` insieme: gioco 2415 (2412 superati, 1 saltato, 2 rosse solo sotto carico: prove di velocità del registro, da sole verdi), sito 410 (409 + 1 rossa solo sotto carico, da sola verde), Windows 78, build | **sì** (gioco e pagina del telefono) |
+| `969d228`, `6b6c31e`, `5c310c5`, `29582fc`, `18870c4`, `69c8cc3` | Movimento: «Lenta» e compagni del doppio con accelerazione e frenata (R4), CPU piantata prima del colpo (R5), compagni del doppio che non si attraversano (R7), frenata prima dei limiti del campo (R8), rincorsa nella pausa, corsa all'indietro al 70% (R3 ridotto); una chiave `gioco.*` per regola, la fiera a 0 | per regola, nei commit; impronta della fiera invariata con la lista forzata | **sì** (gioco) |
+| `5c4f86d`, `d196455`, `c77717b`, `95c6966` | Movenze, solo disegno: palla disegnata dalle corde al colpo della CPU (§3), servizio dove arrivano le corde (§2), ginocchio mai contro il piede (§6), cambio di lato tardi senza scatto (§5) | partita identica (impronta della traiettoria); fotogrammi guardati nel browser | **sì** (gioco) |
+| `5fe03a5` | Unione movimento e movenze: impronta della partita del generico aggiornata nella prova delle movenze (`6d06750a235bcb79`, la stessa con e senza le movenze) | solo prove | no |
+| `6618ef6`, `a6b338e`, `ef34976`, `af7aaf4` | Telefono come telecamera (§6 bis): pagina del telefono, video nella catena della webcam, pagina nella build, nel programma Windows e nel pacchetto Cloudflare, prova nel browser | `tools/test/telecamera-*.test.mjs`, `test/natpf-telecamera*.test.mjs`, `tools/e2e/natpf-telecamera.mjs` | **sì** (gioco, pagina nuova del telefono, pacchetto Cloudflare) |
+| `7fe1dad`, `e6dd50b`, `bb22856` | Dati della fiera, tempo e gesti: «Perfetto» più largo in anticipo, anticipo di ogni giocatore ricordato con il telefono, dritto e rovescio al sicuro (`tempo`, `gesti`, `PROVA_VERSIONE` 2) | `test/natpf-audit-tempo.test.mjs`, `test/natpf-audit-gesti.test.mjs` | **sì** (gioco) |
+| `30dddcc`, `a059078` | «Lenta»: palla della CPU 0,8 m più corta (`gioco.profonditaLenta`; proposto −1,6, scelto −0,8) | `test/natpf-audit-livelli.test.mjs` | **sì** (gioco) |
+| `637ad70`, `d061f2f`, `03f47f2`, `3271e86` | Scambi lunghi (`scambio`), colpo super relativo (`colpi.superRelativo`), assi al servizio (`servizio.assi`), «Su misura» ricordato e fino verso «Leggenda» (`livelli`) | `test/natpf-audit-regole.test.mjs`, `test/natpf-audit-livelli.test.mjs` | **sì** (gioco) |
+| `33a0867` | Movenze sulla partita del movimento: palla presa nel rimbalzo e cambio di lato tardi | prove delle movenze 44/44 | **sì** (gioco) |
+| `3701825` | Unione: assi ritarati (con tutte le regole erano 9–10%), prove degli assi e dell'anticipo su più semi | prove collegate verdi | **sì** (gioco) |

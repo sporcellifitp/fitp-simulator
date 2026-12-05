@@ -46,6 +46,23 @@ Come si integra con il progetto:
    versione nuova, `/natpf/turn.json` presente, `/natpf/js/tennis/fast-channel.js` presente, la pagina del gioco e quella
    del telefono senza errori; poi una partita vera con un telefono vero.
 
+## Zip di prova fatto il 05/12 sera (ramo a `3701825`)
+
+- `VITE_SS_MENU=stadio npm run build`, poi `pacchetto-cloudflare.mjs --edizione=generico
+  --turn-url=https://natpf-turn.s-porcelli.workers.dev/`: **24.548.591 byte**, sotto i 25.000.000 ma con soli 450 KB di
+  margine (lo script avvisa già sopra i 24 MB). Pesano soprattutto i modelli MediaPipe (mani e corpo, circa 18 MB).
+  Qualunque cosa nuova di peso (grafica, video) lo porta oltre: da tenere d'occhio.
+- Dentro: `natpf/turn.json` con l'indirizzo di `natpf-turn`, `natpf/tennis/telecamera.html` (telefono come
+  telecamera), le pagine del telefono e del telecomando, le correzioni di rete.
+- Estratto e servito in locale: `/`, `/natpf/tennis/racchetta.html`, `/natpf/tennis/telecamera.html`,
+  `/natpf/tennis/telecomando.html` si aprono senza errori della pagina; i soli 404 sono `/api/match/state` e
+  `/lan/status`, le prove della rete locale (normali, vedi la guida).
+- **Porta ancora il numero `2026-12-04.4`**, lo stesso dell'installer di oggi, ma il contenuto è più nuovo: non va
+  caricato così. Va rifatto con la versione nuova insieme all'installer (lo fa chi prepara le versioni, oppure io se
+  l'utente me lo chiede).
+- Oggi (05/12 sera, controllato dall'esterno): `long-limit-7a12` ancora alla `2026-11-28.1`, `turn.json` e
+  `telecamera.html` assenti (404), `natpf-turn` risponde ancora 403 all'origine di Super Shot.
+
 ## Che cosa preparo io e che cosa serve da te
 
 - Io: lo zip allineato all'ultima versione del codice (il mio ramo unito a `natpf-simulator`), con `--turn-url` già
