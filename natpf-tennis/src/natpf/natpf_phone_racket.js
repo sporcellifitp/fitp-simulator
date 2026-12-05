@@ -458,6 +458,11 @@ export function ballIsHigh(engine, role = engine.playerRole){
   if (ret) return b.pos.y >= SMASH_FROM.always;
   return b.pos.y > 1.7 || (b.pos.y > 1.2 && b.targetLanding && Math.abs(b.vel.y) < 2 && b.pos.y > 1.5);
 }
+// Audit per il lancio (docs/audit-lancio, rete N4): a casa, quando la strada scelta con il telefono passa da un server di
+// inoltro (TURN: reti che bloccano il collegamento diretto, telefono con i dati mobili), chi gioca lo sa una volta per
+// sessione, con il rimedio. Prima lo vedeva solo la diagnostica (Maiusc+D, riga «strada»). Fiera e stand: niente.
+export const AVVISO_INOLTRO = 'Il telefono passa da un server di inoltro: i colpi possono arrivare con un po\u2019 di ritardo. Per un collegamento più diretto, metti telefono e computer sulla stessa rete Wi-Fi.';
+export const avvisoInoltro = (route, { casa = false, giaDetto = false } = {}) => (casa && !giaDetto && route?.turn === true ? AVVISO_INOLTRO : null);
 export function ballMovingAway(engine, role = engine.playerRole){
   const b = engine.ball, mine = mineOf(engine, role);
   return engine.phase === 'RALLY' && !!b?.inPlay && b.lastHitter === mine;
@@ -841,6 +846,12 @@ export class NatpfPhoneRacket {
     link.on('drop', d => { if (this.link === link) this._onDrop(d); });
     // (B46: il rilevatore del telefono ha girato il suo segno, pagine dal B46; quelle di prima lo dicono solo con il colpo)
     link.on('sign', e => this._detectorSign(e?.detector, e?.votes));
+    // (audit per il lancio: strada attraverso un server di inoltro → avviso a chi gioca, una volta, solo a casa)
+    link.on('route', r => {
+      if (this.link !== link) return;
+      const t = avvisoInoltro(r, { casa: this.casa, giaDetto: this.inoltroDetto });
+      if (t){ this.inoltroDetto = true; this.engine.natpfUi?.toast?.(t, 7000); }
+    });
     await link.start();
     // (cambiato posto mentre partiva: vale il collegamento nuovo)
     if (this.link !== link){ this._starting = null; return this.start(); }
